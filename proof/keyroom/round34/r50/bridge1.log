@@ -1,0 +1,33 @@
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+emulator: dist/ code e669917b975a14a0cd1d3f8fca6b4bfb96fd81a3b14ac94408ae0bde345c03e6 (rebuilt)
+[131s] sections | camp_extras:ready ramp_corridors:ready pillars_treasury:not bridge_keyroom:not gallery_hall:not gallery_kings_near:not gallery_scorpion:not burial:not escape:not gallery_kings_far:not
+[185s] sections | camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:ready escape:ready gallery_kings_far:not
+[190s] session | presenting true, 2 eye views, tick 0; emulator iwer 2.9.2; walker [25.56, 55.01] area 1 tick 0
+[194s] camp | start [25.56, 55.01] area 1 tick 3; torch:camp_crate,unlit prybar:camp_crate key:pedestal; pry bar at [22.00, -0.95, 54.45], torch at [22.40, -0.94, 54.39]
+[254s] camp pry bar | 152 ticks of arm swing from [25.56, 55.01] to [22.65, 54.64] (0.68 m short); right hand 0.86 m from the head (arm 1); pinch: main grab@159:pickup(Picked up prybar); torch:camp_crate,unlit prybar:main_hand key:pedestal
+[256s] camp pry bar | let go at the ride point (0.70 m from the head): main release@163:holster(prybar rides on the walker); torch:camp_crate,unlit prybar:rides_at key:pedestal
+[276s] camp torch | 26 ticks of arm swing from [22.65, 54.64] to [22.65, 54.64] (0.35 m short); left hand 0.62 m from the head; pinch: other grab@193:pickup(Picked up torch); torch:other_hand,unlit prybar:rides_at key:pedestal
+[313s] camp lamp | 126 ticks of arm swing from [22.65, 54.64] to [24.69, 53.03] (0.13 m short); left hand at the flame, 1.08 m from the head; actions: other use@323:light_torch(Lit torch at camp oil lamp); torch:other_hand,lit prybar:rides_at key:pedestal
+[313s] RESULT 0 camp set-up by tracked hands | works | torch:other_hand,lit prybar:rides_at key:pedestal at tick 329
+[313s] layout | basin stand [-1.75,-55.20], chain stand [1.80,-55.40], span start [0.00,-56.00], waits [0.00,-57.00] [0.00,-58.50] [0.00,-60.00] [0.00,-61.50], blades at z -57.40, -58.90, -60.40, -61.90, far ledge [0.00,-63.50]; a blade strikes within 0.95 m of the middle
+[334s] units | rows by unit: {"bridge":12,"bridge_keyroom":7,"burial":25,"camp":19,"corridors":1,"escape":8,"exterior":1,"front":6,"gallery":21,"hands":9,"keyroom":22,"pillars":14,"props":4,"ramp":21,"scorpion":2,"treasury":17,"world":2}; the Key Room's unit: bridge
+[335s] room start | the test put the walker at [0.00, -55.00] area 5 tick 329 after 0 tick(s) of settling; state id camp_torch_lit; set-backs 0; torch:other_hand,lit prybar:rides_at key:pedestal; 29 meshes of bridge drawn, flagged drawn 0; bridgeOilBasinLit=false bridgeGutterFireProgress=0.000 bridgeFarBowlsLit=false bridgeChainPulled=false bridgeSwingProgress=0.000
+[375s] 1 fire | 0.5s fire 0.00 bowls false | 1.0s fire 0.00 bowls false | 1.5s fire 0.00 bowls false | 2.0s fire 0.00 bowls false | 2.5s fire 0.00 bowls false | 3.0s fire 0.00 bowls false | 3.5s fire 0.00 bowls false | 4.0s fire 0.00 bowls false | 4.5s fire 0.00 bowls false
+[375s] RESULT 1 oil basin lit by the empty right pinch | does not work | 84 ticks of arm swing from [0.00, -55.00] to [-1.68, -55.19] (0.07 m short); right hand 0.72 m from the head; words before: "Take the sun disc."(disc/take, opacity 1.00, in view false); pinch: main grab@434:pickup(Picked up prybar); let go: main release@435:holster(prybar rides on the walker); no change; fire at the gutter's end by null s, far bowls lit by null s; drawn 29->29, flagged drawn 0; no row changed; words: "Take the sun disc."(disc/take, opacity 1.00, in view false); torch:other_hand,lit prybar:rides_at key:pedestal
+[462s] 2 swing | 0.5s 0.00 | 1.0s 0.00 | 1.5s 0.00 | 2.0s 0.00 | 2.5s 0.00 | 3.0s 0.00 | 3.5s 0.00 | 4.0s 0.00 | 4.5s 0.00 | 5.0s 0.00 | 5.5s 0.00 | 6.0s 0.00 | 6.5s 0.00
+[462s] RESULT 2 chain pulled by the empty right pinch | does not work | 164 ticks of arm swing from [-1.68, -55.19] to [1.74, -55.40] (0.06 m short); right hand 0.50 m from the head; words before: "Take the sun disc."(disc/take, opacity 1.00, in view false); pinch: main grab@891:light_bridge_oil(Lit blade bridge oil basin); let go: main release@892:none(No tool held); bridgeOilBasinLit: false -> true; bridgeGutterFireProgress: 0.000 -> 0.008; bridge in place by null s; drawn 29->31, flagged drawn 0; rows: bridge.dust-motes 0->1, bridge.shaft 2->3; words: "Take the sun disc."(disc/take, opacity 1.00, in view false); torch:other_hand,lit prybar:rides_at key:pedestal
+[656s] 3 try 1 | to the span's start: 88 ticks of arm swing from [1.74, -55.40] to [0.06, -55.98] (0.06 m short)
+[656s] 3 try 1 | blade 1: SET BACK on the way to its waiting point, 70 ticks of arm swing from [0.06, -55.98] to [0.00, -55.35] (1.65 m short, HELD: no nearer for 15 frames)
+exit 130
+(run 1 stopped by me at 1:47 PM after try 1 of the crossing: the chain was not pulled, so tries 2 and 3 would repeat the fall)

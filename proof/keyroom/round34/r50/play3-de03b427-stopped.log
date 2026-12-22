@@ -1,0 +1,26 @@
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+emulator: dist/ code 2e1ead71f701dfaf7599a08a2c112755393448b18d1adaea67765af1ef0cef9e (rebuilt)
+[77s] sections | camp_extras:ready ramp_corridors:ready pillars_treasury:not bridge_keyroom:not gallery_hall:not gallery_kings_near:not gallery_scorpion:not burial:not escape:not gallery_kings_far:not
+[131s] sections | camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:ready escape:ready gallery_kings_far:not
+[136s] session | presenting true, 2 eye views, tick 0; emulator iwer 2.9.2; walker [25.56, 55.01] area 1 tick 0
+[138s] camp | start [25.56, 55.01] area 1 tick 3; torch:camp_crate,unlit prybar:camp_crate key:pedestal; pry bar at [22.00, -0.95, 54.45], torch at [22.40, -0.94, 54.39]
+[302s] camp pry bar | 420 ticks of arm swing from [25.56, 55.01] to [22.62, 54.71] (0.67 m short, 0.00 m of it walked after the hands stopped, HELD: no nearer for 15 frames); right hand 0.85 m from the head (arm 1); pinch: main grab@427:pickup(Picked up prybar); torch:camp_crate,unlit prybar:main_hand key:pedestal
+[304s] camp pry bar | let go at the ride point (0.70 m from the head): main release@431:holster(prybar rides on the walker); torch:camp_crate,unlit prybar:rides_at key:pedestal
+[320s] camp torch | 26 ticks of arm swing from [22.62, 54.71] to [22.62, 54.71] (0.38 m short, 0.00 m of it walked after the hands stopped); left hand 0.63 m from the head; pinch: other grab@461:pickup(Picked up torch); torch:other_hand,unlit prybar:rides_at key:pedestal
+[389s] camp lamp | 292 ticks of arm swing from [22.62, 54.71] to [24.61, 53.10] (0.23 m short, 0.00 m of it walked after the hands stopped); left hand at the flame, 1.11 m from the head; actions: other use@757:light_torch(Lit torch at camp oil lamp); torch:other_hand,lit prybar:rides_at key:pedestal
+[389s] RESULT 0 camp set-up by tracked hands | works | torch:other_hand,lit prybar:rides_at key:pedestal at tick 763
+[409s] units | rows by unit: {"bridge":12,"bridge_keyroom":7,"burial":25,"camp":19,"corridors":1,"escape":8,"exterior":1,"front":6,"gallery":21,"hands":8,"keyroom":22,"pillars":14,"props":4,"ramp":21,"scorpion":2,"treasury":17,"world":4}; the Key Room's unit: keyroom
+[410s] room start | the test put the walker at [0.00, -63.50] area 5 tick 763 after 0 tick(s) of settling; state id camp_torch_lit; set-backs 0; torch:other_hand,lit prybar:rides_at key:pedestal; 26 meshes of keyroom drawn, flagged drawn 0 []
+[410s] room start | mechanisms: keyRoomWallTorchesLit=[false,false] keyRoomSmallCreaturesScattered=false keyRoomSmallCreaturesScatteredAtS=-1.000 keyTaken=false keyRoomTrapActive=false keyRoomDoorsDropped=false keyRoomDoorsLockedOpen=false keyRoomGearsJammed=false keyRoomCeilingDropM=0.000 keyRoomDoorDropProgress=0.000
+(run on de03b427 stopped by me at 2:15 PM before step 1 ended: Ruling 538rj orders 7144dd96 measured now; this run is owed again after it)
