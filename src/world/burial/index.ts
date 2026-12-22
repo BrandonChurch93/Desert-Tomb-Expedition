@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
+import { loadSection } from '../../core/sectionLoadRetry';
 import { buildBurialGeometry, countGeometryTriangles, makeTransform } from './geometry';
 import { createBurialMaterials } from './materials';
 import {
@@ -57,6 +58,9 @@ import type { BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
 import { attachBurialScarabs, type BurialScarabsHandle } from './scarabsMount';
 
 const FLICKER_STREAM = hashString('burial.fires.flicker');
+
+/** Deferred section name for the Burial Chamber in `BlockoutSceneCore` (Ruling 538pa). */
+export const BURIAL_SECTION = 'burial';
 
 export interface BurialBuildOptions {
   readonly seed?: number;
@@ -715,41 +719,42 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   let loadedDoorwayHaze: LoadedBurialDoorwayHazeAsset | null = null;
   let loadedDustMotes: LoadedBurialDustMotesAsset | null = null;
   let loadedSandVents: LoadedBurialSandVentsAsset | null = null;
-  // In the browser the hall and sarcophagus built in Blender replace their staging in code; the lid's mesh hangs
-  // under the same lid group, so setLidSlide() moves it as before. Node (tests) keeps the staging.
+  // In live play a refused download of any made burial file retries without end (Ruling 538ou item 2, Ruling 538pa,
+  // `src/core/sectionLoadRetry.ts`): this promise stays open, the section stays hidden and not ready, Door 5 holds
+  // the walker, and no code-made staging is drawn in its place. Elsewhere (capture, the film, tests) it is one try.
   const chamberReady: Promise<LoadedBurialChamber | null> =
     typeof window !== 'undefined'
       ? Promise.all([
-          loadBurialChamber({ lit: isFiresLit }),
-          loadBurialOilBasins(group, materials.oilBasin).catch((err) => {
+          loadSection(BURIAL_SECTION, () => loadBurialChamber({ lit: isFiresLit })),
+          loadSection(BURIAL_SECTION, () => loadBurialOilBasins(group, materials.oilBasin)).catch((err) => {
             console.warn('[burial.oilBasins] load failed:', err);
             return null;
           }),
-          loadBurialChestsAsset(group).catch((err) => {
+          loadSection(BURIAL_SECTION, () => loadBurialChestsAsset(group)).catch((err) => {
             console.warn('[burial.chests] load failed:', err);
             return null;
           }),
-          loadBurialSmokeVeilAsset().catch((err) => {
+          loadSection(BURIAL_SECTION, () => loadBurialSmokeVeilAsset()).catch((err) => {
             console.warn('[burial.smokeVeil] load failed:', err);
             return null;
           }),
-          loadBurialCanopicJarsAsset(group).catch((err) => {
+          loadSection(BURIAL_SECTION, () => loadBurialCanopicJarsAsset(group)).catch((err) => {
             console.warn('[burial.canopicJars] load failed:', err);
             return null;
           }),
-          loadBurialChamberHazeAsset().catch((err) => {
+          loadSection(BURIAL_SECTION, () => loadBurialChamberHazeAsset()).catch((err) => {
             console.warn('[burial.chamberHaze] load failed:', err);
             return null;
           }),
-          loadBurialDoorwayHazeAsset().catch((err) => {
+          loadSection(BURIAL_SECTION, () => loadBurialDoorwayHazeAsset()).catch((err) => {
             console.warn('[burial.doorwayHaze] load failed:', err);
             return null;
           }),
-          loadBurialDustMotesAsset().catch((err) => {
+          loadSection(BURIAL_SECTION, () => loadBurialDustMotesAsset()).catch((err) => {
             console.warn('[burial.dustMotes] load failed:', err);
             return null;
           }),
-          loadBurialSandVentsAsset().catch((err) => {
+          loadSection(BURIAL_SECTION, () => loadBurialSandVentsAsset()).catch((err) => {
             console.warn('[burial.sandVents] load failed:', err);
             return null;
           }),
@@ -861,7 +866,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   // tests and other non-browser runs keep the stand-in built in code.
   const maskReady: Promise<LoadedBurialMask | null> =
     typeof window !== 'undefined'
-      ? loadBurialMask(built.maskGroup)
+      ? loadSection(BURIAL_SECTION, () => loadBurialMask(built.maskGroup))
           .then((loaded) => {
             if (disposed) {
               loaded.dispose();
@@ -882,7 +887,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   // browser only; tests and other non-browser runs keep the stand-ins built in code.
   const mummyReady: Promise<LoadedBurialMummyProps | null> =
     typeof window !== 'undefined'
-      ? loadBurialMummyProps(group, { fireLitUniform: vesselFireLitUniform })
+      ? loadSection(BURIAL_SECTION, () => loadBurialMummyProps(group, { fireLitUniform: vesselFireLitUniform }))
           .then((loaded) => {
             if (disposed) {
               loaded.dispose();
@@ -908,7 +913,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
 
   const scarabsReady: Promise<BurialScarabsHandle | null> =
     options.blenderAssetIo !== undefined || typeof window !== 'undefined'
-      ? attachBurialScarabs(group, options.blenderAssetIo, () => !disposed)
+      ? loadSection(BURIAL_SECTION, () => attachBurialScarabs(group, options.blenderAssetIo, () => !disposed))
           .then((loaded) => {
             if (!loaded) return null;
             if (disposed) {

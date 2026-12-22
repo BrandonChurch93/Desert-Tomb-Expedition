@@ -3,6 +3,7 @@
 // InstancedMesh (1 draw call, +0 B on disk). With no browser page (Node tests) nothing is
 // loaded and no stand-in mesh is added.
 import * as THREE from 'three';
+import { sectionLoadRetry } from '../../core/sectionLoadRetry';
 import { defaultBlenderAssetIo, type BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
 import {
   TREASURY_SCARAB_ALBEDO,
@@ -52,9 +53,12 @@ export async function attachBurialScarabs(
 
   const failed = reads.find((r) => r.status === 'rejected');
   if (failed || !geometry || maps.length !== 3 || !isCurrent()) {
-    if (failed) console.warn('[burial] Scarabs asset not loaded; none is drawn.', (failed as PromiseRejectedResult).reason);
     for (const t of maps) t.dispose();
     (geometry as THREE.BufferGeometry | null)?.dispose();
+    if (failed && sectionLoadRetry() !== null) {
+      throw (failed as PromiseRejectedResult).reason;
+    }
+    if (failed) console.warn('[burial] Scarabs asset not loaded; none is drawn.', (failed as PromiseRejectedResult).reason);
     return null;
   }
 
