@@ -6,6 +6,7 @@
 // Zero emissive (kit/04-LOOK.md); marks swapped hero meshes isStandIn = false.
 
 import * as THREE from 'three';
+import { sectionLoadRetry } from '../core/sectionLoadRetry';
 import { isPartStandIn } from '../parts/register';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -929,12 +930,15 @@ export async function loadScorpionHeroIntoRig(
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
+  const dustAtlasLoad = loadTexture(texLoader, SCORPION_MAP_URLS.dustAtlas, THREE.SRGBColorSpace);
   const [gltfScene, albedo, normal, orm, dustAtlas] = await Promise.all([
     loadGltf(gltfLoader, SCORPION_GLB_URL),
     loadTexture(texLoader, SCORPION_MAP_URLS.albedo, THREE.SRGBColorSpace),
     loadTexture(texLoader, SCORPION_MAP_URLS.normal, THREE.NoColorSpace),
     loadTexture(texLoader, SCORPION_MAP_URLS.orm, THREE.NoColorSpace),
-    loadTexture(texLoader, SCORPION_MAP_URLS.dustAtlas, THREE.SRGBColorSpace).catch(() => null),
+    // Ruling 538pa: in live play, a refused made dust atlas must reject so
+    // loadSection retries rather than leaving stand-in dust puffs.
+    sectionLoadRetry() ? dustAtlasLoad : dustAtlasLoad.catch(() => null),
   ]);
 
   const geometries = new Map<string, THREE.BufferGeometry>();
