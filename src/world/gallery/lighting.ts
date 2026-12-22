@@ -770,6 +770,29 @@ export function createGalleryEnvCapture(
   const firePointsGroup = new THREE.Group();
   firePointsGroup.name = 'gallery_env_capture_fire_points';
   firePointsGroup.visible = false;
+  // Ruling 538qz item 2: the fire points are no part of the room. They are a light aid, drawn only into the picture
+  // of the room that the gold reflects and never into the visitor's picture, so they have no row in
+  // parts/PARTS.json. They hang in the game's tree only while a capture draws: no walk of the tree outside a
+  // capture (the stand-in flag pass, the mesh inventory) meets them. Where they hang is the group the Gallery
+  // handed them to (src/world/gallery/index.ts), learned when they are taken down.
+  let firePointsHome: THREE.Object3D | null = null;
+  const takeDownFirePoints = (): void => {
+    const home = firePointsGroup.parent;
+    if (!home) return;
+    firePointsHome = home;
+    home.remove(firePointsGroup);
+  };
+  const hangFirePoints = (): void => {
+    const home = firePointsHome;
+    if (!home || firePointsGroup.parent) return;
+    home.add(firePointsGroup);
+    // As when they stayed in the tree: a room the picture does not draw (src/scene/roomCulling.ts puts every node
+    // of it on no layer) has no fire point in its capture either.
+    const mask = home.layers.mask === 0 ? 0 : 1;
+    firePointsGroup.layers.mask = mask;
+    for (const mesh of firePointsGroup.children) mesh.layers.mask = mask;
+    firePointsGroup.updateMatrixWorld(true);
+  };
   const firePointGeom = new THREE.SphereGeometry(0.11, 10, 8);
   const firePointMeshes: THREE.Mesh[] = [];
   const firePointMats: THREE.MeshBasicMaterial[] = [];
@@ -912,6 +935,8 @@ export function createGalleryEnvCapture(
     tick: number,
     seed: number,
   ): void => {
+    // The Gallery hands the group to its own group and then tells the fires: from here on the points are down.
+    if (!capturing) takeDownFirePoints();
     while (firePointMeshes.length < positions.length) addFirePoint();
 
     let litKey = '';
@@ -1043,6 +1068,7 @@ export function createGalleryEnvCapture(
       const prevShadow = renderer.shadowMap.autoUpdate;
       renderer.xr.enabled = false;
       renderer.shadowMap.autoUpdate = false;
+      hangFirePoints();
       firePointsGroup.visible = true;
       lendFirePoint();
       try {
@@ -1123,6 +1149,7 @@ export function createGalleryEnvCapture(
       } finally {
         firePointsGroup.visible = false;
         returnFirePoint();
+        takeDownFirePoints();
         renderer.xr.enabled = prevXr;
         renderer.shadowMap.autoUpdate = prevShadow;
         renderer.setRenderTarget(prevTarget);
@@ -1146,6 +1173,7 @@ export function createGalleryEnvCapture(
     const prevShadow = renderer.shadowMap.autoUpdate;
     renderer.xr.enabled = false;
     renderer.shadowMap.autoUpdate = false;
+    hangFirePoints();
     firePointsGroup.visible = true;
     lendFirePoint();
 
@@ -1251,6 +1279,7 @@ export function createGalleryEnvCapture(
 
     firePointsGroup.visible = false;
     returnFirePoint();
+    takeDownFirePoints();
     renderer.xr.enabled = prevXr;
     renderer.shadowMap.autoUpdate = prevShadow;
     renderer.setRenderTarget(prevTarget);
