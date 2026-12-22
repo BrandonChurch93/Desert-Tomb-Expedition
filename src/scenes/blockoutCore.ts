@@ -2873,6 +2873,11 @@ export class BlockoutSceneCore {
       );
       this.keyroomUnit.setKeyTaken(m.keyTaken);
       this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit);
+      // Optional call: a test double of the Key Room unit may carry no small creatures (door4-kings-far-hold).
+      this.keyroomUnit.setCreaturesScattered?.(
+        m.keyRoomSmallCreaturesScattered,
+        m.keyRoomSmallCreaturesScatteredAtS >= 0 ? m.keyRoomSmallCreaturesScatteredAtS : undefined,
+      );
     }
     this.mechanismsSync();
 

@@ -385,6 +385,15 @@ export class WalkSimulation {
       m.treasurySmallCreaturesScattered = true;
     }
 
+    // Area 6 (Key Room): its small scorpions scatter when the walker carries a lit torch into the room.
+    if (!m.keyRoomSmallCreaturesScattered && keyRoomSide(s.walker.z) === 1) {
+      const torch = s.tools.inventory.torch;
+      if (torch.lit && (torch.location === 'main_hand' || torch.location === 'other_hand')) {
+        m.keyRoomSmallCreaturesScattered = true;
+        m.keyRoomSmallCreaturesScatteredAtS = s.elapsedSeconds;
+      }
+    }
+
     // Area 3 (Entry Ramp): its own small scorpions run when a lit torch's light reaches them, wherever the torch is.
     if (s.areaId === RAMP_AREA_ID && !m.rampSmallCreaturesScattered && s.tools.inventory.torch.lit) {
       const torchAt = s.tools.positions.torch;
