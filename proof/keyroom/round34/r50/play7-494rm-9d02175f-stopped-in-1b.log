@@ -1,0 +1,35 @@
+node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+emulator: dist/ code 4b74d4482907fd3f40bc59ecc672b7412278ed7c615ec4909225862526d2a1dd (rebuilt)
+[47s] sections | camp_extras:ready ramp_corridors:ready pillars_treasury:not bridge_keyroom:not gallery_hall:not gallery_kings_near:not gallery_scorpion:not burial:not escape:not gallery_kings_far:not
+[101s] sections | camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:ready escape:ready gallery_kings_far:ready
+[106s] session | presenting true, 2 eye views, tick 0; emulator iwer 2.9.2; walker [25.56, 55.01] area 1 tick 0
+[110s] camp | start [25.56, 55.01] area 1 tick 3; torch:camp_crate,unlit prybar:camp_crate key:pedestal; pry bar at [22.00, -0.95, 54.45], torch at [22.40, -0.94, 54.39]
+[267s] camp pry bar | 761 ticks of the shared arm swing from [25.56, 55.01] to [22.59, 54.76] (0.67 m from the point, HELD: no nearer for 1.5 s of swinging); right hand 0.85 m from the head (arm 1); pinch: main grab@768:pickup(Picked up prybar); torch:camp_crate,unlit prybar:main_hand key:pedestal
+[270s] camp pry bar | let go at the ride point (0.70 m from the head): main release@772:holster(prybar rides on the walker); torch:camp_crate,unlit prybar:rides_at key:pedestal
+[287s] camp torch | 25 ticks of the shared arm swing from [22.59, 54.76] to [22.59, 54.76] (0.41 m from the point); left hand 0.65 m from the head; pinch: other grab@801:pickup(Picked up torch); torch:other_hand,unlit prybar:rides_at key:pedestal
+[325s] camp lamp | 357 ticks of the shared arm swing from [22.59, 54.76] to [24.65, 53.07] (0.18 m from the point); left hand at the flame, 1.09 m from the head; actions: other use@1162:light_torch(Lit torch at camp oil lamp); torch:other_hand,lit prybar:rides_at key:pedestal
+[326s] RESULT 0 camp set-up by tracked hands | works | torch:other_hand,lit prybar:rides_at key:pedestal at tick 1168; WORDS: texts drawn since the last step: "Take the torch." "Take the pry bar." "Take the sun disc." "E: Light wall torch" "Light wall torch" "E: Light oil channel" "Light oil channel" "E: Strike scorpion" "Strike scorpion" "Pinch thumb to middle finger to turn." "Pinch to take the torch." "Pinch to take the sun disc." "Touch the torch to the lamp flame."; word sprites showing now: none
+[346s] units | rows by unit: {"bridge":12,"bridge_keyroom":7,"burial":25,"camp":19,"corridors":1,"escape":8,"exterior":1,"front":6,"gallery":21,"hands":8,"keyroom":22,"pillars":14,"props":4,"ramp":21,"scorpion":2,"treasury":17,"world":2}; the Key Room's unit: keyroom
+[347s] room start | the test put the walker at [0.00, -63.50] area 5 tick 1168 after 0 tick(s) of settling; state id camp_torch_lit; set-backs 0; torch:other_hand,lit prybar:rides_at key:pedestal; 26 meshes of keyroom drawn, flagged drawn 0 []
+[347s] room start | mechanisms: keyRoomWallTorchesLit=[false,false] keyRoomSmallCreaturesScattered=false keyRoomSmallCreaturesScatteredAtS=-1.000 keyTaken=false keyRoomTrapActive=false keyRoomDoorsDropped=false keyRoomDoorsLockedOpen=false keyRoomGearsJammed=false keyRoomCeilingDropM=0.000 keyRoomDoorDropProgress=0.000
+[462s] stop distance | Dig Camp's check, 189 ticks of the shared arm swing from [0.00, -63.50] to [-0.98, -64.48] (2.33 m from the point): both arms at 1.0 m/s for 2 s, then still: walker speed 0.50 m/s, walked 1.38 m in the swing, then 0.011 m more over 0.07 s
+[819s] RESULT 1 walk in by arm swing | works | 189 ticks of the shared arm swing from [0.00, -63.50] to [-0.98, -64.48] (2.33 m from the point); 317 ticks of the shared arm swing from [-0.98, -64.48] to [-0.05, -66.41] (0.20 m from the point); [-0.05, -66.41] area 6 tick 1674; mechanisms: keyRoomSmallCreaturesScattered: false -> true; keyRoomSmallCreaturesScatteredAtS: -1.000 -> 25.750; drawn 26->26, flagged drawn 0; no row changed; "Take the sun disc."(disc/take, opacity 1.00, in view false); word sprites showing at [1.20, -1.34, -67.40]; torch:other_hand,lit prybar:rides_at key:pedestal; WORDS: texts drawn since the last step: "Pinch to take the tomb key."; word sprites showing now: [1.20, -1.34, -67.40] 0.50x0.14 m opacity 1.00
+[2307s] STOPPED | page.evaluate: Target page, context or browser has been closed
+    at Object.step (/home/user/workspace/dte/tools/lib/emulator.mjs:83:19)
+    at Object.bodyTurn (/home/user/workspace/dte/tools/arm-swing.mjs:182:17)
+    at async file:///home/user/workspace/dte/out/work/keyroom_r50/keyroom_hands_play.mjs:212:17
+
+==== RESULTS ====
+0 camp set-up by tracked hands | works | torch:other_hand,lit prybar:rides_at key:pedestal at tick 1168; WORDS: texts drawn since the last step: "Take the torch." "Take the pry bar." "Take the sun disc." "E: Light wall torch" "Light wall torch" "E: Light oil channel" "Light oil channel" "E: Strike scorpion" "Strike scorpion" "Pinch thumb to middle finger to turn." "Pinch to take the torch." "Pinch to take the sun disc." "Touch the torch to the lamp flame."; word sprites showing now: none
+1 walk in by arm swing | works | 189 ticks of the shared arm swing from [0.00, -63.50] to [-0.98, -64.48] (2.33 m from the point); 317 ticks of the shared arm swing from [-0.98, -64.48] to [-0.05, -66.41] (0.20 m from the point); [-0.05, -66.41] area 6 tick 1674; mechanisms: keyRoomSmallCreaturesScattered: false -> true; keyRoomSmallCreaturesScatteredAtS: -1.000 -> 25.750; drawn 26->26, flagged drawn 0; no row changed; "Take the sun disc."(disc/take, opacity 1.00, in view false); word sprites showing at [1.20, -1.34, -67.40]; torch:other_hand,lit prybar:rides_at key:pedestal; WORDS: texts drawn since the last step: "Pinch to take the tomb key."; word sprites showing now: [1.20, -1.34, -67.40] 0.50x0.14 m opacity 1.00
