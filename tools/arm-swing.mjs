@@ -23,8 +23,8 @@
 //                  held still: the metres he still moves before he rests;
 //   body turn      hands hanging at his sides and turning with him, no swing: the body turned 90 degrees in 0.5 s
 //                  and in 1.0 s, to the left and to the right: the metres he moves (he should not move).
-// Exit 0 when every point was reached and every check asked for held, 1 when he was held short of a point or a
-// check failed, 2 on a wrong argument.
+// Exit 0 when every point was reached and every check asked for held, 1 when he was held short of a point, a
+// check failed or the run broke off with an error (printed as ERROR), 2 on a wrong argument.
 //
 // The feel it is written to is the one of merge code 494qm (candidate/arm-swing-538qw): the walker's speed follows
 // the swing and he stops within 0.1 s of the arms stopping. On a build before that merge he walks on about 0.43 m
@@ -362,6 +362,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       say('checks not made: he was held short of a point');
     }
   } catch (err) {
+    ok = false; // a run that broke off is not a run that held
     say(`ERROR ${err && err.stack ? err.stack : err}`);
   } finally {
     await e.close();
