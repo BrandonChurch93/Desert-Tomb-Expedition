@@ -433,6 +433,9 @@ export function stepLiveTicks(
         sim.recordTargetState('gallery_approaching');
       }
     }
+    if (s.areaId === '8' && !m.escapeActive && !m.burialOilLit && s.stateId !== 'burial_entry') {
+      sim.recordTargetState('burial_entry');
+    }
     if (s.danger.setBackCount === setbacks && isScorpionStrikingWalker(s)) {
       sim.performAction({ kind: 'action', action: 'take_scorpion_hit' });
       s.areaId = areaIdAtPosition(s.walker.x, s.walker.z);
@@ -894,10 +897,13 @@ function pressLive(
   // 9. Area 8 (Burial Chamber): oil channel (also reachable from the doorway entrance in Area 7), sarcophagus unlock, lid slide, mask lift
   const atBurialEntrance = s.areaId === '8' || (s.areaId === '7' && Math.abs(pos[0]) <= 1.25 && pos[2] <= -102.5);
   if (atBurialEntrance && !m.burialOilLit && s.tools.inventory.torch.lit && dist2d(-0.25, -105.375) < 3.2) {
+    if (!s.visitedStates.includes('burial_entry')) {
+      sim.recordTargetState('burial_entry');
+    }
     sim.performAction({ kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' });
     return { action: 'light_burial_oil', detail: 'Lit burial chamber oil channel' };
   }
-  if (s.areaId === '8') {
+  if (s.areaId === '8' && m.burialOilLit) {
     const nearSarcophagus = dist2d(0, -109.6) < 3.8 || dist2d(-1.312, -110.5) < 3.5;
     if (nearSarcophagus) {
       if (!m.sarcophagusUnlocked) {
@@ -1062,10 +1068,15 @@ export function liveInteractionPrompts(
       if (nearest) add('torch', 'E: Light wall torch', nearest.x, nearest.firePoint[1], nearest.z);
     }
   } else if (state.areaId === '8') {
-    if (!m.burialOilLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
-    if (!m.sarcophagusUnlocked) add('key', 'E: Unlock sarcophagus', 0, -2.0, -108.5);
-    else if (m.sarcophagusLidOpenProgress === 0) add('prybar', 'E: Push sarcophagus lid', -1.312, -2.0, -110.25);
-    else if (m.sarcophagusLidOpenProgress >= 0.85 && !m.maskLifted) add('mask', 'E: Lift golden mask', -1.312, -2.0, -111.0);
+    if (!m.burialOilLit) {
+      if (state.tools.inventory.torch.lit) add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
+    } else if (!m.sarcophagusUnlocked) {
+      add('key', 'E: Unlock sarcophagus', 0, -2.0, -108.5);
+    } else if (m.sarcophagusLidOpenProgress === 0) {
+      add('prybar', 'E: Push sarcophagus lid', -1.312, -2.0, -110.25);
+    } else if (m.sarcophagusLidOpenProgress >= 0.85 && !m.maskLifted) {
+      add('mask', 'E: Lift golden mask', -1.312, -2.0, -111.0);
+    }
   }
   return out;
 }
