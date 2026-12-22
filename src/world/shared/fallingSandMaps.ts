@@ -12,6 +12,10 @@
  */
 
 import * as THREE from 'three';
+import { loadSection, sectionLoadRetry } from '../../core/sectionLoadRetry';
+
+/** Section id used for live-play download retries of the shared falling-sand maps (Ruling 538pa). */
+export const SHARED_FALLING_SAND_SECTION = 'shared_falling_sand';
 
 export const SHARED_FALLING_SAND_BASE_URL = '/assets/shared/falling_sand';
 
@@ -61,22 +65,32 @@ export function loadSharedFallingSandMaps(): Promise<SharedFallingSandMaps | nul
     return Promise.resolve(null);
   }
   if (!cachedLoadPromise) {
-    const loader = new THREE.TextureLoader();
-    cachedLoadPromise = Promise.all([
-      loader.loadAsync(SHARED_FALLING_SAND_FILES.curtain),
-      loader.loadAsync(SHARED_FALLING_SAND_FILES.grains),
-      loader.loadAsync(SHARED_FALLING_SAND_FILES.plume),
-    ])
-      .then(([curtain, grains, plume]) => ({
+    const loadAll = async (): Promise<SharedFallingSandMaps> => {
+      const loader = new THREE.TextureLoader();
+      const [curtain, grains, plume] = await Promise.all([
+        loader.loadAsync(SHARED_FALLING_SAND_FILES.curtain),
+        loader.loadAsync(SHARED_FALLING_SAND_FILES.grains),
+        loader.loadAsync(SHARED_FALLING_SAND_FILES.plume),
+      ]);
+      return {
         curtain: configureTexture(curtain, THREE.ClampToEdgeWrapping, THREE.RepeatWrapping),
         grains: configureTexture(grains, THREE.RepeatWrapping, THREE.RepeatWrapping),
         plume: configureTexture(plume, THREE.ClampToEdgeWrapping, THREE.ClampToEdgeWrapping),
-      }))
-      .catch((err: unknown) => {
+      };
+    };
+
+    if (sectionLoadRetry()) {
+      cachedLoadPromise = loadSection(SHARED_FALLING_SAND_SECTION, loadAll).catch((err: unknown) => {
+        cachedLoadPromise = null;
+        throw err;
+      });
+    } else {
+      cachedLoadPromise = loadAll().catch((err: unknown) => {
         console.warn('shared falling-sand maps failed to load:', err);
         cachedLoadPromise = null;
         return null;
       });
+    }
   }
   return cachedLoadPromise;
 }

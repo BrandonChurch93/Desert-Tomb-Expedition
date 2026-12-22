@@ -21,6 +21,7 @@
  */
 
 import * as THREE from 'three';
+import { loadSection, sectionLoadRetry } from '../../core/sectionLoadRetry';
 import {
   createExteriorNightFraming,
   type ExteriorNightFramingBundle,
@@ -36,23 +37,27 @@ export function loadEscapeNightSkyDomeTexture(): Promise<THREE.Texture | null> {
   if (typeof window === 'undefined' || typeof Image === 'undefined') {
     return Promise.resolve(null);
   }
-  return new Promise<THREE.Texture | null>((resolve) => {
-    new THREE.TextureLoader().load(
-      ESCAPE_NIGHT_SKY_DOME_URL,
-      (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.wrapS = THREE.RepeatWrapping;
-        tex.wrapT = THREE.ClampToEdgeWrapping;
-        tex.minFilter = THREE.LinearFilter;
-        tex.magFilter = THREE.LinearFilter;
-        tex.generateMipmaps = false;
-        tex.needsUpdate = true;
-        resolve(tex);
-      },
-      undefined,
-      () => resolve(null),
-    );
-  });
+  const loadOnce = (): Promise<THREE.Texture> =>
+    new Promise<THREE.Texture>((resolve, reject) => {
+      new THREE.TextureLoader().load(
+        ESCAPE_NIGHT_SKY_DOME_URL,
+        (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.ClampToEdgeWrapping;
+          tex.minFilter = THREE.LinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.generateMipmaps = false;
+          tex.needsUpdate = true;
+          resolve(tex);
+        },
+        undefined,
+        (err) => reject(err ?? new Error(`failed to load ${ESCAPE_NIGHT_SKY_DOME_URL}`)),
+      );
+    });
+  return sectionLoadRetry()
+    ? loadSection('escape', loadOnce)
+    : loadOnce().catch(() => null);
 }
 
 export const ESCAPE_NIGHT_BLEND_START = 0.58;

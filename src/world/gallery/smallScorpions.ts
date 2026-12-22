@@ -13,6 +13,8 @@ import {
   TREASURY_SMALL_SCORPION_ORM,
 } from '../treasury/smallScorpionsAsset';
 import { GALLERY_BOUNDS, GALLERY_UNIT } from './spec';
+import { loadSection } from '../../core/sectionLoadRetry';
+import { GALLERY_HALL_SECTION } from './sections';
 
 export interface GallerySmallScorpionSpec {
   readonly id: string;
@@ -151,11 +153,13 @@ export async function attachGallerySmallScorpions(
   let orm: THREE.Texture | null = null;
 
   try {
+    // Ruling 538pa: in live play a refused file is asked for again without end, and the hall waits for it; where no
+    // rule is set (capture, the film, tests) it is one try and the hall goes without them, as before.
     [proto, albedo, normal, orm] = await Promise.all([
-      activeIo.loadGlb(TREASURY_SMALL_SCORPION_GLB),
-      activeIo.loadTexture(TREASURY_SMALL_SCORPION_ALBEDO),
-      activeIo.loadTexture(TREASURY_SMALL_SCORPION_NORMAL),
-      activeIo.loadTexture(TREASURY_SMALL_SCORPION_ORM),
+      loadSection(GALLERY_HALL_SECTION, () => activeIo.loadGlb(TREASURY_SMALL_SCORPION_GLB)),
+      loadSection(GALLERY_HALL_SECTION, () => activeIo.loadTexture(TREASURY_SMALL_SCORPION_ALBEDO)),
+      loadSection(GALLERY_HALL_SECTION, () => activeIo.loadTexture(TREASURY_SMALL_SCORPION_NORMAL)),
+      loadSection(GALLERY_HALL_SECTION, () => activeIo.loadTexture(TREASURY_SMALL_SCORPION_ORM)),
     ]);
   } catch (err) {
     console.warn('[gallery] Small scorpions asset not loaded:', err);

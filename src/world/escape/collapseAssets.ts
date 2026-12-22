@@ -4,6 +4,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadSection, sectionLoadRetry } from '../../core/sectionLoadRetry';
 
 export const ESCAPE_COLLAPSE_ASSET_URLS = {
   flagstonesGlb: '/assets/escape/collapse_flagstones.glb',
@@ -112,37 +113,42 @@ export async function loadEscapeCollapseAssets(): Promise<OwnedEscapeCollapseAss
   if (typeof window === 'undefined' || typeof Image === 'undefined') {
     return null;
   }
-  const [flagstonesGeo, flagstonesMap, ceilingDepthGeo, ceilingDepthMap] = await Promise.all([
-    loadGlbGeometry(ESCAPE_COLLAPSE_ASSET_URLS.flagstonesGlb),
-    loadSrgbTexture(
-      ESCAPE_COLLAPSE_ASSET_URLS.flagstonesAlbedo,
-      THREE.RepeatWrapping,
-      THREE.RepeatWrapping,
-    ),
-    loadGlbGeometry(ESCAPE_COLLAPSE_ASSET_URLS.ceilingDepthGlb),
-    loadSrgbTexture(
-      ESCAPE_COLLAPSE_ASSET_URLS.ceilingDepthAlbedo,
-      THREE.ClampToEdgeWrapping,
-      THREE.RepeatWrapping,
-    ),
-  ]);
-  if (!flagstonesGeo || !flagstonesMap || !ceilingDepthGeo || !ceilingDepthMap) {
-    flagstonesGeo?.dispose();
-    flagstonesMap?.dispose();
-    ceilingDepthGeo?.dispose();
-    ceilingDepthMap?.dispose();
-    return null;
-  }
-  return {
-    flagstonesGeo,
-    flagstonesMap,
-    ceilingDepthGeo,
-    ceilingDepthMap,
-    dispose: () => {
-      flagstonesGeo.dispose();
-      flagstonesMap.dispose();
-      ceilingDepthGeo.dispose();
-      ceilingDepthMap.dispose();
-    },
+  const loadOnce = async (): Promise<OwnedEscapeCollapseAssets> => {
+    const [flagstonesGeo, flagstonesMap, ceilingDepthGeo, ceilingDepthMap] = await Promise.all([
+      loadGlbGeometry(ESCAPE_COLLAPSE_ASSET_URLS.flagstonesGlb),
+      loadSrgbTexture(
+        ESCAPE_COLLAPSE_ASSET_URLS.flagstonesAlbedo,
+        THREE.RepeatWrapping,
+        THREE.RepeatWrapping,
+      ),
+      loadGlbGeometry(ESCAPE_COLLAPSE_ASSET_URLS.ceilingDepthGlb),
+      loadSrgbTexture(
+        ESCAPE_COLLAPSE_ASSET_URLS.ceilingDepthAlbedo,
+        THREE.ClampToEdgeWrapping,
+        THREE.RepeatWrapping,
+      ),
+    ]);
+    if (!flagstonesGeo || !flagstonesMap || !ceilingDepthGeo || !ceilingDepthMap) {
+      flagstonesGeo?.dispose();
+      flagstonesMap?.dispose();
+      ceilingDepthGeo?.dispose();
+      ceilingDepthMap?.dispose();
+      throw new Error('failed to load escape collapse assets');
+    }
+    return {
+      flagstonesGeo,
+      flagstonesMap,
+      ceilingDepthGeo,
+      ceilingDepthMap,
+      dispose: () => {
+        flagstonesGeo.dispose();
+        flagstonesMap.dispose();
+        ceilingDepthGeo.dispose();
+        ceilingDepthMap.dispose();
+      },
+    };
   };
+  return sectionLoadRetry()
+    ? loadSection('escape', loadOnce)
+    : loadOnce().catch(() => null);
 }
