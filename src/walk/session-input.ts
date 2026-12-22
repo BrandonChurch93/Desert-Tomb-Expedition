@@ -80,9 +80,10 @@ export function sessionNumbers(config: any): SessionNumbers {
   };
 }
 
-/** Tracked-hands arm-swing state carried across frames (Ruling 538ps / 538pz / 538qw / 538rh). */
+/** Tracked-hands arm-swing state carried across frames (Ruling 538ps / 538pz / 538qw / 538rh / 538ri). */
 export interface HandWalkState {
   prevOffset: { left: Vec3 | null; right: Vec3 | null };
+  prevHeadLocal?: { left: Vec3 | null; right: Vec3 | null };
   swingHoldTicks: number;
   swingSpeed: number;
   swingTravelM: number;
@@ -239,19 +240,25 @@ export function mapSessionSample(
   const latVel: { left: number; right: number } = { left: 0, right: 0 };
   const hadPrev: { left: boolean; right: boolean } = { left: false, right: false };
   const ht = st.handTurn;
+  if (!hw.prevHeadLocal) hw.prevHeadLocal = { left: null, right: null };
   for (const side of ['left', 'right'] as const) {
     const h = sample[side];
     if (!h || h.kind !== 'hand') {
       hw.prevOffset[side] = null;
+      hw.prevHeadLocal[side] = null;
       ht.recentSpeed[side] = 0;
       continue;
     }
     const rx = h.position[0] - hx;
     const ry = h.position[1] - hy;
     const rz = h.position[2] - hz;
+    const localRight = rx * latX + rz * latZ;
+    const localFwd = rx * fx + rz * fz;
     const prev = hw.prevOffset[side];
+    const prevLocal = hw.prevHeadLocal[side];
     hw.prevOffset[side] = [rx, ry, rz];
-    if (prev && dt > 0) {
+    hw.prevHeadLocal[side] = [localRight, ry, localFwd];
+    if (prev && prevLocal && dt > 0) {
       hadPrev[side] = true;
       const dx = rx - prev[0];
       const dy = ry - prev[1];
@@ -259,10 +266,26 @@ export function mapSessionSample(
       const stepSpeed = Math.hypot(dx, dy, dz) / dt;
       ht.recentSpeed[side] = Math.max(stepSpeed, ht.recentSpeed[side] * Math.pow(0.88, ticks));
       if (stepSpeed <= HAND_SWING_MAX_MPS) {
-        const fwdVel = (dx * fx + dz * fz) / dt;
-        const rightVel = (dx * latX + dz * latZ) / dt;
-        if (Math.abs(fwdVel) >= HAND_SWING_MIN_MPS && Math.abs(fwdVel) >= Math.abs(rightVel)) vel[side] = fwdVel;
-        if (Math.abs(rightVel) >= HAND_SWING_MIN_MPS && Math.abs(rightVel) > Math.abs(fwdVel)) latVel[side] = rightVel;
+        const floorFwdVel = (dx * fx + dz * fz) / dt;
+        const headFwdVel = (localFwd - prevLocal[2]) / dt;
+        const floorRightVel = (dx * latX + dz * latZ) / dt;
+        const headRightVel = (localRight - prevLocal[0]) / dt;
+        // Ruling 538ri 2a (494ri) + 538rh (494ra): require motion in BOTH floor space (blocks head-alone turns)
+        // and the head's turned frame (blocks body turns where hands ride round with the torso).
+        const fwdVel =
+          Math.abs(floorFwdVel) >= HAND_SWING_MIN_MPS &&
+          Math.abs(headFwdVel) >= HAND_SWING_MIN_MPS &&
+          floorFwdVel * headFwdVel > 0
+            ? Math.sign(headFwdVel) * Math.min(Math.abs(floorFwdVel), Math.abs(headFwdVel))
+            : 0;
+        const rightVel =
+          Math.abs(floorRightVel) >= HAND_SWING_MIN_MPS &&
+          Math.abs(headRightVel) >= HAND_SWING_MIN_MPS &&
+          floorRightVel * headRightVel > 0
+            ? Math.sign(headRightVel) * Math.min(Math.abs(floorRightVel), Math.abs(headRightVel))
+            : 0;
+        if (fwdVel !== 0 && Math.abs(fwdVel) >= Math.abs(rightVel)) vel[side] = fwdVel;
+        if (rightVel !== 0 && Math.abs(rightVel) > Math.abs(fwdVel)) latVel[side] = rightVel;
       }
     } else {
       ht.recentSpeed[side] = 0;
