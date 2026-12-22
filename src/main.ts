@@ -25,7 +25,9 @@ const say = (text: string) => { if (note) { note.textContent = text; note.style.
 
 // The line that says why there is no Enter VR button. It goes when the player starts to play, as the note does.
 let whyDismissed = false;
+let whyText = '';
 function showWhyNoEnterVr(text: string): void {
+  whyText = text;
   if (whyDismissed || document.getElementById('xr-why')) return;
   const line = document.createElement('div');
   line.id = 'xr-why';
@@ -280,9 +282,8 @@ async function start() {
   if (mode === 'live') {
     void attachWebXRButton(engine);
     let noteUp = !stats;
-    if (noteUp) {
-      say('Desert Tomb Expedition · WASD / Arrows to walk · Mouse drag to look\nShift runs · E or click picks up / uses · Q drops held tool');
-    }
+    const startNote = 'Desert Tomb Expedition · WASD / Arrows to walk · Mouse drag to look\nShift runs · E or click picks up / uses · K satchel key · Q drops held tool';
+    if (noteUp) say(startNote);
     bindDesktopControls(engine.renderer.domElement, window, held, {
       dismissNote: () => { if (noteUp) { noteUp = false; say(''); } dismissWhyNoEnterVr(); },
       use: () => {
@@ -290,6 +291,14 @@ async function start() {
         engine.interactBlockout();
       },
       drop: () => { engine.dropHeldBlockout(); },
+      satchelKey: () => { engine.toggleSatchelKeyBlockout(); },
+      restart: () => {
+        if (!engine.restartAtEnd()) return;
+        // The page's own start lines come back with the game, as a fresh load has them.
+        if (!stats) { noteUp = true; say(startNote); }
+        whyDismissed = false;
+        if (whyText) showWhyNoEnterVr(whyText);
+      },
       look: (dx, dy) => {
         yawDelta -= dx * 0.0025;
         pitchDelta -= dy * 0.0025;

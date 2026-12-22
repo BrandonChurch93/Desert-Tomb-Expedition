@@ -2,9 +2,12 @@ import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import {
   collectWarmupMeshesForAreas,
+  EngineWarmupQueue,
+  PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
   RoomWarmupQueue,
   visibleLightSignature,
 } from './roomWarmup';
+import { ScorpionRig } from '../creatures/scorpion';
 
 function makeWorld() {
   const world = new THREE.Group();
@@ -316,5 +319,64 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     const res = q.step(renderer, scene, camera, world);
     expect(res).toEqual({ compiledThisFrame: 3, remaining: 0, done: true });
     expect(compiled).toEqual([king, plinth, wall]);
+  });
+
+  it('prewarms hidden scorpion_contact_shadow_mat at load and keeps it visible during JIT draw while restoring hidden at rest', async () => {
+    expect(PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES).toContain('scorpion_contact_shadow');
+
+    const rig = new ScorpionRig(12345);
+    const shadow = rig.root.getObjectByName('scorpion_contact_shadow') as THREE.Mesh;
+    expect(shadow).toBeDefined();
+    expect((shadow.material as THREE.Material).name).toBe('scorpion_contact_shadow_mat');
+    expect(shadow.visible).toBe(false);
+    expect(shadow.userData.warmupWhenHidden).toBe(true);
+
+    const scene = new THREE.Scene();
+    scene.add(rig.root);
+    const camera = new THREE.PerspectiveCamera();
+
+    const compiledNames: string[] = [];
+    let shadowVisibleDuringJitDraw = false;
+    let currentTarget: THREE.WebGLRenderTarget | null = null;
+    const renderer = {
+      compile: vi.fn(),
+      compileAsync: vi.fn((obj: THREE.Object3D) => {
+        compiledNames.push(obj.name);
+        return Promise.resolve(obj);
+      }),
+      getRenderTarget: vi.fn(() => currentTarget),
+      setRenderTarget: vi.fn((t: THREE.WebGLRenderTarget | null) => {
+        currentTarget = t;
+      }),
+      render: vi.fn((s: THREE.Object3D) => {
+        // Simulate Three.js WebGLRenderer.render updating world matrices (invoking bodyGroup.updateMatrix)
+        s.updateMatrixWorld(true);
+        if ((shadow.layers.mask & (1 << 30)) !== 0 && shadow.visible) {
+          shadowVisibleDuringJitDraw = true;
+        }
+      }),
+      info: { programs: [] },
+    };
+
+    const queue = new EngineWarmupQueue();
+    const doneP = queue.enqueueDeferredObject(rig.root, { passes: [{ batchSize: 16 }] });
+    for (let f = 1; f <= 30 && !queue.getStats().idle; f++) {
+      queue.stepFrame({
+        frameToken: f,
+        renderer,
+        scene,
+        camera,
+        worldRoot: scene,
+        activeRoomSlots: [],
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+    }
+    await doneP;
+
+    expect(compiledNames).toContain('scorpion_contact_shadow');
+    expect(shadowVisibleDuringJitDraw).toBe(true);
+    expect(shadow.visible).toBe(false);
+    rig.dispose();
   });
 });

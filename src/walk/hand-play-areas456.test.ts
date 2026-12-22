@@ -455,7 +455,10 @@ describe('hand-driven play: Key Room (area 6)', () => {
   it('the key is taken by a press, the slabs shut in 1 s and stop the walker both ways', () => {
     const h = trapped();
     expect([h.m.keyRoomTrapActive, h.s.stateId, h.tools().key]).toEqual([true, 'keyroom_trap_active', 'rides_at']);
-    expect(h.prompts()).toEqual(['E: Jam gears with pry bar']);
+    // The key room's iron holder (`holder_keyroom`, [1.25, -66.8]) is within the 1.8 m desktop reach of this spot
+    // and the torch is in a hand, so the let-go key's prompt shows beside the gears' prompt. Tomb Front seal
+    // candidate's line (494lh re-cut): the iron holders answer the desktop keys.
+    expect(h.prompts()).toEqual(['Q: Stand torch in holder', 'E: Jam gears with pry bar']);
     h.wait(1.05);
     expect(h.m.keyRoomDoorDropProgress).toBe(1);
     expect(h.walkTo(0, -65.0).reached).toBe(false); expect(h.w.z).toBeLessThan(-66.0);

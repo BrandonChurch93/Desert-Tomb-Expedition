@@ -146,6 +146,10 @@ function walkUnseededToMaskLift(): { sim: WalkSimulation; colliders: BoxCollider
 
   // 3. Area 3 (Entry Ramp) -> Area 4 (Hall of Pillars)
   walkTo(sim, colliders, 0.0, -2.0, { run: true });
+  // Past the raised stone on its left: in hand play a foot on it fires the darts and sets the walker back to the
+  // top of the ramp (SP11; Ruling 538ly, the Entry Ramp hand-play candidate).
+  walkTo(sim, colliders, -0.9, -6.5, { run: true });
+  walkTo(sim, colliders, -0.9, -9.2, { run: true });
   walkTo(sim, colliders, 0.0, -28.0, { run: true });
   walkTo(sim, colliders, -1.5, -29.6, { run: true });
   expect(interactLive(sim, nums).action).toBe('light_pillars_oil');

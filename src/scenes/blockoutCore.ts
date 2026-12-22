@@ -290,6 +290,10 @@ export const DOOR_HOLD_SPECS: readonly DoorHoldSpec[] = [
 
 /** World Z where the active Hall of Pillars far-door leaf collider holds the player while bridge_keyroom loads (Ruling 538eu). */
 const PILLARS_FAR_DOOR_HOLD_Z = -52.8;
+/** A start time far behind any walk: the ramp's small scorpions are shown already hidden (see the ramp sync). */
+const RAMP_CREATURES_LONG_GONE_S = -1e6;
+/** A time of firing far in the past: the ramp's darts drawn at rest in the far wall. */
+const RAMP_DARTS_LONG_STRUCK_AT_S = -1e6;
 /**
  * How far back from the far door the hold cue shows while the door waits (Ruling 538ml item 3). The last mirror
  * stands at z = -51.5 and answers from 3.5 m, so a player who lines it up from z = -48.0 has a beam on the seal
@@ -2762,6 +2766,7 @@ export class BlockoutSceneCore {
   syncFromMechanisms(m: MechanismState, messages: readonly WorldMessagePlacement[] = [], articulatedDesktop = false): void {
     // Area 1 (camp): the loose map lies where the walk has it, or goes with the hand that holds it
     this.campUnit?.setMap(m.campMapLocation, m.campMapPosition, m.campMapYaw);
+    this.campUnit?.setCrateLids(m.campCrateLidsOpen);
 
     // Area 2 (front): tomb door slab (and parented sealSocket) grinds 3.2 m down into floor
     // In deferred live mode, keep the physical slab shut until ramp_corridors is ready (no empty doorway).
@@ -2783,6 +2788,17 @@ export class BlockoutSceneCore {
         this.simTimeS,
       );
       this.rampUnit.setTrapPressed(m.dartStonePressed ? 1 : 0);
+      // The darts fly from the moment the trap fired. A view set up with the darts spent and no walk behind it
+      // (no time of firing) shows them long struck in the far wall, not caught in flight.
+      this.rampUnit.setDartsFired(
+        m.dartsFired ? (m.rampDartsFiredAtS ?? RAMP_DARTS_LONG_STRUCK_AT_S) : null,
+      );
+      // Small scorpions: gone into the wall foot once the walker's light has reached them. A view set up with the
+      // wall torch over them already burning (no walk behind it) shows them long gone, not caught mid-run.
+      this.rampUnit.setCreaturesScattered(
+        m.rampSmallCreaturesScattered || m.rampWallTorchesLit[0],
+        m.rampSmallCreaturesScattered ? undefined : RAMP_CREATURES_LONG_GONE_S,
+      );
       this.rampUnit.setDaylightStrength(m.escapeActive ? 0.0 : (m.tombDoorOpenProgress > 0.05 ? 1.0 : 0.2));
     }
 
@@ -2866,6 +2882,11 @@ export class BlockoutSceneCore {
       );
       this.keyroomUnit.setKeyTaken(m.keyTaken);
       this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit);
+      // Optional call: a test double of the Key Room unit may carry no small creatures (door4-kings-far-hold).
+      this.keyroomUnit.setCreaturesScattered?.(
+        m.keyRoomSmallCreaturesScattered,
+        m.keyRoomSmallCreaturesScatteredAtS >= 0 ? m.keyRoomSmallCreaturesScatteredAtS : undefined,
+      );
     }
     this.mechanismsSync();
 

@@ -15,6 +15,8 @@ export interface MechanismState {
   campMapPosition: Vec3;
   campMapYaw: number;
   campClosedCratesOpened: number;
+  /** The five closed camp crates one by one (`CAMP_CRATE_LIDS` order): true once its lid is levered open. */
+  campCrateLidsOpen: boolean[];
 
   // Area 2: Tomb front & door seal
   doorSealBrushed: boolean;
@@ -28,6 +30,12 @@ export interface MechanismState {
   rampWallTorchesLit: [boolean, boolean, boolean];
   dartStonePressed: boolean;
   dartsFired: boolean;
+  /** `elapsedSeconds` at which the darts last left their holes; `null` while none has (or the trap is ready again). */
+  rampDartsFiredAtS: number | null;
+  /** After a foot on the stone: `elapsedSeconds` at which the trap is ready again; `null` when no wait runs. */
+  rampTrapRearmAtS: number | null;
+  /** The ramp's own small scorpions have run from the walker's light (hand play and the scripted walk alike). */
+  rampSmallCreaturesScattered: boolean;
 
   // Area 4: Hall of pillars
   pillarsOilLit: boolean;
@@ -64,6 +72,12 @@ export interface MechanismState {
 
   // Area 6: Key room
   keyRoomWallTorchesLit: [boolean, boolean];
+  /**
+   * Area 6 small scorpions (src/world/keyroom/smallScorpions.ts): whether the walker's lit torch has come into the
+   * room, and the second of the walk it did (-1 before). Once scattered they stay in their cracks.
+   */
+  keyRoomSmallCreaturesScattered: boolean;
+  keyRoomSmallCreaturesScatteredAtS: number;
   keyTaken: boolean;
   keyRoomTrapActive: boolean;
   keyRoomDoorsDropped: boolean;
@@ -387,6 +401,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
     campMapPosition: [CAMP_MAP_REST[0], CAMP_MAP_REST[1], CAMP_MAP_REST[2]],
     campMapYaw: 0,
     campClosedCratesOpened: 0,
+    campCrateLidsOpen: [false, false, false, false, false],
 
     doorSealBrushed: false,
     doorSunDiscFitted: false,
@@ -397,6 +412,9 @@ export function createInitialMechanismState(seed: number): MechanismState {
     rampWallTorchesLit: [false, false, false],
     dartStonePressed: false,
     dartsFired: false,
+    rampDartsFiredAtS: null,
+    rampTrapRearmAtS: null,
+    rampSmallCreaturesScattered: false,
 
     pillarsOilLit: false,
     pillarsOilFireProgress: 0,
@@ -425,6 +443,8 @@ export function createInitialMechanismState(seed: number): MechanismState {
     bladeFallen: [false, false, false, false],
 
     keyRoomWallTorchesLit: [false, false],
+    keyRoomSmallCreaturesScattered: false,
+    keyRoomSmallCreaturesScatteredAtS: -1,
     keyTaken: false,
     keyRoomTrapActive: false,
     keyRoomDoorsDropped: false,
@@ -478,6 +498,7 @@ export function cloneMechanismState(m: MechanismState): MechanismState {
   return {
     ...m,
     campMapPosition: [...m.campMapPosition],
+    campCrateLidsOpen: [...m.campCrateLidsOpen],
     rampWallTorchesLit: [...m.rampWallTorchesLit],
     mirrorsAligned: [...m.mirrorsAligned],
     pillarsSmallScorpionsScattered: [...m.pillarsSmallScorpionsScattered],

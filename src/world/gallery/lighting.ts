@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import lookConfig from '../../../config/look.json';
+import { canSpreadBlur, createBlurSpread, type BlurSpread } from './blurSpread';
 import { readStandingViewport, restoreStandingViewport } from './standingViewport';
 import { createSumBeforePicture } from './sumBeforePicture';
 
@@ -772,6 +773,45 @@ export function createGalleryEnvCapture(
   const firePointGeom = new THREE.SphereGeometry(0.11, 10, 8);
   const firePointMeshes: THREE.Mesh[] = [];
   const firePointMats: THREE.MeshBasicMaterial[] = [];
+  const addFirePoint = (): THREE.Mesh => {
+    const mat = new THREE.MeshBasicMaterial({
+      color: new THREE.Color(1, 1, 1),
+      toneMapped: false,
+    });
+    const mesh = new THREE.Mesh(firePointGeom, mat);
+    mesh.frustumCulled = false;
+    firePointsGroup.add(mesh);
+    firePointMeshes.push(mesh);
+    firePointMats.push(mat);
+    return mesh;
+  };
+  // Mail 672 point 3 (Ruling 538lu item 3, play defect): the fire points' program is made by the first room
+  // capture, not by the capture in the frame a torch is lit. A fire point is hidden while its torch is out, so with
+  // every torch out a capture draws none and three makes no program for them. Until a capture has drawn the room
+  // with a fire point in it, a capture with every fire out borrows the first point and draws it with no size: it
+  // covers no pixel, so the captured room is the same. The engine's ready step cannot do this: it compiles for
+  // the visitor's picture, and the points are drawn only into the room capture, a different program for three.
+  let firePointProgramMade = false;
+  let firePointLent: THREE.Mesh | null = null;
+  const lendFirePoint = (): void => {
+    if (firePointProgramMade || firePointLent) return;
+    if (firePointMeshes.some((m) => m.visible)) return;
+    let mesh = firePointMeshes[0];
+    if (!mesh) {
+      mesh = addFirePoint();
+      mesh.visible = false;
+    }
+    mesh.scale.setScalar(0);
+    mesh.visible = true;
+    firePointLent = mesh;
+  };
+  const returnFirePoint = (): void => {
+    const mesh = firePointLent;
+    if (!mesh) return;
+    firePointLent = null;
+    mesh.visible = false;
+    mesh.scale.setScalar(1);
+  };
 
   const materials = new Set<THREE.MeshStandardMaterial>();
   const goldTargets = new Map<string, GoldCaptureTarget>();
@@ -788,6 +828,8 @@ export function createGalleryEnvCapture(
   let zoneDirty = mirror > 0;
   let perGoldDirty = mirror > 0;
   let zoneFaceStep = -1;
+  /** The blur of the six faces, a share in each drawn frame (blurSpread.ts, Ruling 538hy); null when none is under way. */
+  let zoneBlur: BlurSpread | null = null;
   let spreadRanThisPass = false;
   let capturing = false;
   /** The viewport that stood when a capture began (one capture at a time: see `capturing`). */
@@ -870,17 +912,7 @@ export function createGalleryEnvCapture(
     tick: number,
     seed: number,
   ): void => {
-    while (firePointMeshes.length < positions.length) {
-      const mat = new THREE.MeshBasicMaterial({
-        color: new THREE.Color(1, 1, 1),
-        toneMapped: false,
-      });
-      const mesh = new THREE.Mesh(firePointGeom, mat);
-      mesh.frustumCulled = false;
-      firePointsGroup.add(mesh);
-      firePointMeshes.push(mesh);
-      firePointMats.push(mat);
-    }
+    while (firePointMeshes.length < positions.length) addFirePoint();
 
     let litKey = '';
     for (let i = 0; i < positions.length; i++) {
@@ -958,18 +990,28 @@ export function createGalleryEnvCapture(
     return total;
   };
 
+  /** Drops a blur that is under way (its unfinished target with it); the room light in use is not touched. */
+  const dropZoneBlur = (): void => {
+    zoneBlur?.cancel();
+    zoneBlur = null;
+  };
+
   const update = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void => {
     if (scene.userData?.skipEnvCapture === true) return;
     const wantPerGold = tier === 'film' && perGoldAllowed && goldTargets.size > 0;
     const liveSpread = typeof window !== 'undefined' && !exactFrames && !wantPerGold;
 
     if (!liveSpread && zoneFaceStep >= 0) {
+      dropZoneBlur();
       zoneFaceStep = -1;
       zoneDirty = mirror > 0;
     }
 
     if (liveSpread && mirror > 0) {
       if (capturing || spreadRanThisPass) return;
+      // A new set of lit fires ends the capture under way (setLitFires: a cached room light, or the faces from the
+      // first again). A blur of the set before is dropped with it: none of it is shown, the room light in use stays.
+      if (zoneFaceStep < 0 && zoneBlur) dropZoneBlur();
       if (!zoneDirty && zoneFaceStep < 0) return;
       const camPos = new THREE.Vector3();
       camera.getWorldPosition(camPos);
@@ -1002,6 +1044,7 @@ export function createGalleryEnvCapture(
       renderer.xr.enabled = false;
       renderer.shadowMap.autoUpdate = false;
       firePointsGroup.visible = true;
+      lendFirePoint();
       try {
         if (zoneFaceStep === 0) {
           for (const flush of flushes) flush(renderer);
@@ -1031,6 +1074,7 @@ export function createGalleryEnvCapture(
             const faceCam = zoneCubeCamera.children[zoneFaceStep] as THREE.PerspectiveCamera;
             renderer.setRenderTarget(zoneCubeTarget, zoneFaceStep);
             renderer.render(scene, faceCam);
+            firePointProgramMade = true;
           } finally {
             for (const entry of savedIntensity) {
               entry.mat.envMapIntensity = entry.envMapIntensity;
@@ -1038,32 +1082,47 @@ export function createGalleryEnvCapture(
           }
           zoneFaceStep += 1;
         } else {
-          const nextZone = pmrem.fromCubemap(zoneCubeTarget.texture);
-          applyZoneEnvToAll(nextZone);
-          const prevZone = zoneEnvTarget;
-          zoneEnvTarget = nextZone;
-          storeZoneEnvCache(lastLitKey, nextZone);
-          if (prevZone && prevZone !== nextZone && !isTargetCached(prevZone)) {
-            prevZone.dispose();
+          // The blur: a share of three's passes in each drawn frame where the generator allows it, three's own one
+          // call where it does not. The old room light stays on every material until the last share is drawn.
+          // The first room light has no old one to stand in for it, so it is blurred in the one call and is on the
+          // materials in the seventh frame, as before the spread (Ruling 538li).
+          let nextZone: THREE.WebGLRenderTarget | null;
+          if (zoneEnvTarget && canSpreadBlur(pmrem)) {
+            zoneBlur = zoneBlur ?? createBlurSpread(pmrem, zoneCubeTarget.texture);
+            nextZone = zoneBlur.step();
+          } else {
+            nextZone = pmrem.fromCubemap(zoneCubeTarget.texture);
           }
-          zoneCaptureCount += 1;
-          zoneFaceStep = -1;
-          lastStats = {
-            tier,
-            mode: 'zone',
-            perGoldTargetsCaptured: 0,
-            zoneCaptureCount,
-            perGoldCaptureCount,
-            gpuBytes: computeGpuBytes(),
-            zoneCacheHits,
-            zoneCacheSize: zoneEnvCache.size,
-          };
+          if (nextZone) {
+            zoneBlur = null;
+            applyZoneEnvToAll(nextZone);
+            const prevZone = zoneEnvTarget;
+            zoneEnvTarget = nextZone;
+            storeZoneEnvCache(lastLitKey, nextZone);
+            if (prevZone && prevZone !== nextZone && !isTargetCached(prevZone)) {
+              prevZone.dispose();
+            }
+            zoneCaptureCount += 1;
+            zoneFaceStep = -1;
+            lastStats = {
+              tier,
+              mode: 'zone',
+              perGoldTargetsCaptured: 0,
+              zoneCaptureCount,
+              perGoldCaptureCount,
+              gpuBytes: computeGpuBytes(),
+              zoneCacheHits,
+              zoneCacheSize: zoneEnvCache.size,
+            };
+          }
         }
       } catch (err) {
+        dropZoneBlur();
         zoneFaceStep = -1;
         if (typeof console !== 'undefined') console.warn('[gallery-lighting] env capture failed:', err);
       } finally {
         firePointsGroup.visible = false;
+        returnFirePoint();
         renderer.xr.enabled = prevXr;
         renderer.shadowMap.autoUpdate = prevShadow;
         renderer.setRenderTarget(prevTarget);
@@ -1088,6 +1147,7 @@ export function createGalleryEnvCapture(
     renderer.xr.enabled = false;
     renderer.shadowMap.autoUpdate = false;
     firePointsGroup.visible = true;
+    lendFirePoint();
 
     let capturedGold = 0;
 
@@ -1112,6 +1172,7 @@ export function createGalleryEnvCapture(
         }
         try {
           zoneCubeCamera.update(renderer, scene);
+          firePointProgramMade = true;
         } finally {
           for (const entry of savedEnv) {
             entry.mat.envMap = entry.envMap;
@@ -1157,6 +1218,7 @@ export function createGalleryEnvCapture(
           try {
             goldCubeCamera.position.set(target.position[0], target.position[1], target.position[2]);
             goldCubeCamera.update(renderer, scene);
+            firePointProgramMade = true;
             const nextGold = pmrem.fromCubemap(goldCubeTarget.texture);
             if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 1.0;
             for (const mat of target.materials) applyEnv(mat, nextGold.texture, goldMirror);
@@ -1188,6 +1250,7 @@ export function createGalleryEnvCapture(
     }
 
     firePointsGroup.visible = false;
+    returnFirePoint();
     renderer.xr.enabled = prevXr;
     renderer.shadowMap.autoUpdate = prevShadow;
     renderer.setRenderTarget(prevTarget);
@@ -1233,6 +1296,7 @@ export function createGalleryEnvCapture(
       if (nextTier !== tier) {
         tier = nextTier;
         clearZoneEnvCache();
+        dropZoneBlur();
         zoneFaceStep = -1;
         zoneDirty = mirror > 0;
         perGoldDirty = mirror > 0;
@@ -1249,6 +1313,7 @@ export function createGalleryEnvCapture(
     getStats: () => lastStats,
     dispose: () => {
       spreadRanThisPass = false;
+      dropZoneBlur();
       sumsBeforePicture.clear();
       const disposed = new Set<THREE.WebGLRenderTarget>();
       for (const t of zoneEnvCache.values()) {
