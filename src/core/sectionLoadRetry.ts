@@ -24,8 +24,11 @@ export interface SectionLoadRetry {
   readonly onFailed?: (section: string, failedTries: number, waitMs: number, err: unknown) => void;
   /** Told once the section has loaded, with the number of tries that failed before it. */
   readonly onLoaded?: (section: string, failedTries: number) => void;
-  /** Told after each refused try of one made file (Ruling 538pa), before the wait. */
-  readonly onFileRefused?: (url: string, failedTries: number, waitMs: number, err: unknown) => void;
+  /**
+   * Told after each refused try of one made file (Ruling 538pa), before the wait. `waitedOn` is false for a read
+   * no section waits on (Ruling 538pg, `askNotWaitedOn`): it is asked again, but no section is failed for it.
+   */
+  readonly onFileRefused?: (url: string, failedTries: number, waitMs: number, err: unknown, waitedOn: boolean) => void;
 }
 
 let active: SectionLoadRetry | null = null;
@@ -101,28 +104,76 @@ export function isMadeFileUrl(url: string): boolean {
 interface RefusedAsking {
   readonly url: string;
   failedTries: number;
+  /** false for a read no section waits on (Ruling 538pg): asked again like any other, but it holds nothing. */
+  readonly waitedOn: boolean;
+}
+
+/**
+ * Ruling 538pg, items 1 and 3: a read no section waits on (a far model's step up to its full file, a sheet of
+ * light or a card of dust asked for once the player is inside). It is asked again without end like every made
+ * file, but while it is refused no section is held and no door stays shut for it. `onRefused` tells the asker of
+ * each refused try, so that it can stop waiting and let the file come in later.
+ */
+export interface NotWaitedOn {
+  readonly onRefused?: (url: string, failedTries: number) => void;
 }
 
 const refusedAskings = new Map<number, RefusedAsking>();
+const notWaitedAskings = new Map<number, NotWaitedOn>();
 let nextAsking = 1;
 let noneRefusedWaiters: Array<() => void> = [];
+let notWaitedNow: NotWaitedOn | null = null;
 
-/** A new asking that may be refused; the number is handed back to the two calls below. */
-export function openMadeFileAsking(): number {
-  return nextAsking++;
+/**
+ * Every made file asked for while `ask` runs (in the same turn: `loader.load(...)`, `loader.loadAsync(...)` and
+ * `fetch(...)` all start their download at the call) is a read no section waits on. A download begun later, after
+ * an `await` inside `ask`, is an ordinary one again.
+ */
+export function askNotWaitedOn<T>(ask: () => T, how: NotWaitedOn = {}): T {
+  const before = notWaitedNow;
+  notWaitedNow = how;
+  try {
+    return ask();
+  } finally {
+    notWaitedNow = before;
+  }
+}
+
+/** The mark of the read being started at this moment: `null` for an ordinary read, one a section waits on. */
+export function notWaitedOnNow(): NotWaitedOn | null {
+  return notWaitedNow;
+}
+
+function waitedOnRefusedCount(): number {
+  let n = 0;
+  for (const a of refusedAskings.values()) if (a.waitedOn) n += 1;
+  return n;
+}
+
+/**
+ * A new asking that may be refused; the number is handed back to the two calls below. `notWaitedOn` is the mark
+ * read when the download was started (`notWaitedOnNow()`); by default the mark of this moment.
+ */
+export function openMadeFileAsking(notWaitedOn: NotWaitedOn | null = notWaitedNow): number {
+  const asking = nextAsking++;
+  if (notWaitedOn) notWaitedAskings.set(asking, notWaitedOn);
+  return asking;
 }
 
 /** The asking `asking` of `url` has now been refused `failedTries` times and will be made again. */
 export function noteMadeFileRefused(asking: number, url: string, failedTries: number): void {
+  const mark = notWaitedAskings.get(asking);
   const held = refusedAskings.get(asking);
   if (held) held.failedTries = failedTries;
-  else refusedAskings.set(asking, { url, failedTries });
+  else refusedAskings.set(asking, { url, failedTries, waitedOn: mark === undefined });
+  mark?.onRefused?.(url, failedTries);
 }
 
 /** The asking `asking` has been answered, or given up because the scene is gone. */
 export function noteMadeFileAnswered(asking: number): void {
+  notWaitedAskings.delete(asking);
   if (!refusedAskings.delete(asking)) return;
-  if (refusedAskings.size > 0) return;
+  if (waitedOnRefusedCount() > 0) return;
   const waiters = noneRefusedWaiters;
   noneRefusedWaiters = [];
   for (const wake of waiters) wake();
@@ -135,13 +186,14 @@ export function refusedMadeFiles(): Array<{ url: string; failedTries: number }> 
   return Array.from(byUrl, ([url, failedTries]) => ({ url, failedTries }));
 }
 
+/** True while no made file that a section waits on is refused (a read marked by `askNotWaitedOn` holds nothing). */
 export function noMadeFileRefused(): boolean {
-  return refusedAskings.size === 0;
+  return waitedOnRefusedCount() === 0;
 }
 
-/** Resolves once no made file is refused; at once when none is. */
+/** Resolves once no made file that a section waits on is refused; at once when none is. */
 export function whenNoMadeFileRefused(): Promise<void> {
-  if (refusedAskings.size === 0) return Promise.resolve();
+  if (waitedOnRefusedCount() === 0) return Promise.resolve();
   return new Promise<void>((resolve) => {
     noneRefusedWaiters.push(resolve);
   });
@@ -150,6 +202,7 @@ export function whenNoMadeFileRefused(): Promise<void> {
 /** For tests: forgets every refused asking and wakes whoever waits. */
 export function forgetRefusedMadeFiles(): void {
   refusedAskings.clear();
+  notWaitedAskings.clear();
   const waiters = noneRefusedWaiters;
   noneRefusedWaiters = [];
   for (const wake of waiters) wake();
@@ -185,7 +238,9 @@ export function askMadeFilesAgain(orig: FetchFn): FetchFn {
     const url = askedUrl(input);
     if (!rule || !isMadeFileUrl(url) || askedMethod(input, init) !== 'GET') return orig(input, init);
     const again = typeof Request !== 'undefined' && input instanceof Request;
-    const asking = openMadeFileAsking();
+    // Whether a section waits on this file is read now, as the download starts (Ruling 538pg).
+    const notWaitedOn = notWaitedOnNow();
+    const asking = openMadeFileAsking(notWaitedOn);
     return (async () => {
       let failedTries = 0;
       for (;;) {
@@ -214,7 +269,7 @@ export function askMadeFilesAgain(orig: FetchFn): FetchFn {
         if (!rule.keepGoing()) return giveUp();
         const waitMs = madeFileRetryWaitMs(failedTries);
         noteMadeFileRefused(asking, url, failedTries);
-        rule.onFileRefused?.(url, failedTries, waitMs, err);
+        rule.onFileRefused?.(url, failedTries, waitMs, err, notWaitedOn === null);
         await rule.sleep(waitMs);
         if (!rule.keepGoing()) return giveUp();
         // The refused answer is released before the file is asked for again (Ruling 538pb item 3).

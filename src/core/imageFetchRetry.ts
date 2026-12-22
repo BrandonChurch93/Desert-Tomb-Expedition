@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {
   noteMadeFileAnswered,
   noteMadeFileRefused,
+  notWaitedOnNow,
   openMadeFileAsking,
   madeFileRetryWaitMs,
   sectionLoadRetry,
@@ -232,6 +233,8 @@ export function wrapLoaderMethodWithRetry<TResult, TLoader extends { path?: stri
     const loaderThis = this;
     let attempt = 1;
     let asking = 0;
+    // Ruling 538pg: whether a section waits on this picture is read now, as the download starts.
+    const notWaitedOn = notWaitedOnNow();
 
     const runAttempt = (): unknown => {
       const currentAttempt = attempt;
@@ -253,7 +256,7 @@ export function wrapLoaderMethodWithRetry<TResult, TLoader extends { path?: stri
           const rule = sectionLoadRetry();
           const live = rule !== null && rule.keepGoing();
           if (live) {
-            asking ||= openMadeFileAsking();
+            asking ||= openMadeFileAsking(notWaitedOn);
             noteMadeFileRefused(asking, resolved, currentAttempt);
           }
           if (currentAttempt < opts.maxAttempts) {
@@ -280,7 +283,7 @@ export function wrapLoaderMethodWithRetry<TResult, TLoader extends { path?: stri
             attempt = currentAttempt + 1;
             tracker.totalRetries += 1;
             THREE.Cache.remove(`${cachePrefix}${resolved}`);
-            rule.onFileRefused?.(resolved, currentAttempt, waitMs, err);
+            rule.onFileRefused?.(resolved, currentAttempt, waitMs, err, notWaitedOn === null);
             void rule.sleep(waitMs).then(() => {
               if (!rule.keepGoing()) {
                 noteMadeFileAnswered(asking);
