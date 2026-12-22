@@ -42,7 +42,7 @@ const inwardTo = (id: string): Holds => (s) => !s.mechanisms.escapeActive && s.w
 /** Going out, in the escape: the walker has come up to the z of the state's own point. */
 const outwardTo = (id: string): Holds => (s) => s.mechanisms.escapeActive && s.walker.z >= nodeZ(id);
 const withWalker = (s: FullWalkState, id: 'torch' | 'prybar' | 'disc'): boolean => isToolWithWalker(s.tools.inventory[id], false);
-const outOfCamp: Holds = (s) => s.walker.z <= CAMP_LINE_Z;
+const outOfCamp: Holds = (s) => areaIdAtPosition(s.walker.x, s.walker.z) !== '1';
 /** The mask is in one of the walker's hands (the end state's own words: "gold burial mask in main hand"). */
 const maskInHand: Holds = (s) => {
   const at = s.tools.inventory.mask.location;
