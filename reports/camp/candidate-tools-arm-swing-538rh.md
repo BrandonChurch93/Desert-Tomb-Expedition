@@ -61,8 +61,8 @@ The tool itself, run on a local merge that is not pushed (`trial/arm-swing-tool-
   body-turn cure (494ri, 8376e94a). On a build without 494ri the body-turn check FAILS, and that is a true reading:
   0.335 m in 0.5 s and 0.215 m in 1.0 s on `de03b427` (`body-turn-de03b427.log`, 1,372 B,
   fc690a39de3debb51068fbe3429598722ff96aae564a6935170fe102ba826e40; read by the script the check was written from, not
-  by this file). On a build before 494qm he walks on about 0.43 m after the arms stop: pass `--coast 0.43` there, and
-  the stop-distance check fails there.
+  by this file). On a build before 494qm he walks on about 0.43 m after the arms stop: pass `--coast 0.43` there; the
+  stop-distance check was not run on such a build (0.43 m would be over its 0.1 m limit).
 - 494ri and 494ra (de03b427) together were not measured when this note was written.
 - "Reached" means within the stop distance and 0.05 m more (0.35 m at the default), not at the point.
 - The 0.3 m of room for a real step around the middle of his floor space gets used up over a long way; after that the
