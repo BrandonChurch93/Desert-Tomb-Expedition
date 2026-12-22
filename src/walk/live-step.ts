@@ -260,15 +260,42 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
  */
 export const KEYROOM_WALL_TORCH_REACH_M = 2.0;
 
+/** How far from the walker the desktop's press picks a lying thing up, on the floor plan. */
+export const DESKTOP_PICKUP_REACH_M = 3.2;
+
+/**
+ * How near the middle of his view a thing must be for the walker to aim at it: the angle between where he looks
+ * and the line from his eye to the thing (Ruling 538mr). It has no key in `config/showcase.json`: the builder's
+ * number, 20 degrees, inside the half height of every desktop view.
+ */
+export const KEYROOM_AIM_CONE_RAD = 0.35;
+
+/** The angle between where the walker looks and the line from his eye to a point in the world, in radians. */
+export function aimAngleTo(state: FullWalkState, point: readonly [number, number, number]): number {
+  const w = state.walker;
+  const cosPitch = Math.cos(w.pitch);
+  // the camera's own turn order (src/core/engine.ts): yaw about the upright, then pitch
+  const fx = -Math.sin(w.yaw) * cosPitch, fy = Math.sin(w.pitch), fz = -Math.cos(w.yaw) * cosPitch;
+  const dx = point[0] - w.x, dy = point[1] - w.eyeY, dz = point[2] - w.z;
+  const len = Math.hypot(dx, dy, dz);
+  if (len < 1e-6) return 0;
+  return Math.acos(Math.max(-1, Math.min(1, (fx * dx + fy * dy + fz * dz) / len)));
+}
+
 /**
  * The unlit key room wall torch a press lights from where the walker stands, or -1. His torch is lit and in a hand,
  * he stands inside the room, and the wall torch is in reach: the nearest one, when both are. The press and its
- * prompt both ask here, so they never disagree. Two things come before it:
+ * prompt both ask here, so they never disagree. Three things come before it:
  * - the key, while it lies on the pedestal and the walker stands nearer to it than to the wall torch;
+ * - the key, while it lies dropped within the desktop press's reach, unless he aims at a wall torch in reach:
+ *   it is within `KEYROOM_AIM_CONE_RAD` of the middle of his view and nearer the middle than the key; then that
+ *   wall torch is the one, nearest or not (Ruling 538mr: the press goes to what he aims at; aiming at neither,
+ *   the key comes first). Not for a headset hand (`byHand`), which takes what lies within its own short reach
+ *   first;
  * - the gears, while the trap runs and the walker stands where a press jams them.
  * The index is that of `KEYROOM_TORCHES` and of `keyRoomWallTorchesLit`.
  */
-export function keyRoomWallTorchInReach(state: FullWalkState): number {
+export function keyRoomWallTorchInReach(state: FullWalkState, byHand = false): number {
   const torch = state.tools.inventory.torch;
   const m = state.mechanisms;
   const { x, z } = state.walker;
@@ -284,6 +311,20 @@ export function keyRoomWallTorchInReach(state: FullWalkState): number {
   if (best >= 0 && state.tools.inventory.key.location === 'pedestal') {
     const key = state.tools.positions.key;
     if (Math.hypot(key[0] - x, key[2] - z) < bestDist) return -1;
+  }
+  if (best >= 0 && !byHand && state.tools.inventory.key.location === 'ground') {
+    const key = state.tools.positions.key;
+    if (Math.hypot(key[0] - x, key[2] - z) < DESKTOP_PICKUP_REACH_M) {
+      // of the unlit wall torches in reach, the one nearest the middle of his view
+      let aimed = -1, aimedAngle = aimAngleTo(state, key);
+      KEYROOM_TORCHES.forEach((spec, i) => {
+        if (m.keyRoomWallTorchesLit[i]) return;
+        if (Math.hypot(spec.flamePos[0] - x, spec.flamePos[2] - z) > KEYROOM_WALL_TORCH_REACH_M) return;
+        const angle = aimAngleTo(state, spec.flamePos);
+        if (angle <= KEYROOM_AIM_CONE_RAD && angle < aimedAngle) { aimedAngle = angle; aimed = i; }
+      });
+      return aimed;
+    }
   }
   return best;
 }
@@ -501,7 +542,7 @@ function pressLive(
   //    comes before the pick-up, or the press would take the key from across the room and start the trap in the
   //    dark. A session's hand takes what lies within its own short reach first, and lights the wall torch after.
   const lightKeyRoomWallTorch = (): { action: string; detail: string } | null => {
-    const wallTorch = keyRoomWallTorchInReach(s);
+    const wallTorch = keyRoomWallTorchInReach(s, Boolean(by));
     if (wallTorch < 0) return null;
     s.mechanisms.keyRoomWallTorchesLit[wallTorch] = true;
     s.events.push({ tick: s.tick, type: 'mechanism', detail: `key room wall torch lit: ${KEYROOM_TORCHES[wallTorch].id}` });
@@ -515,7 +556,7 @@ function pressLive(
   // 1. Nearest pickable tool: within 3.2 m of the walker, or within a hand's reach of the hand
   if (!by || !by.useOnly) {
     let bestId: ToolId | null = null;
-    let bestDist = by ? HAND_REACH_M : 3.2;
+    let bestDist = by ? HAND_REACH_M : DESKTOP_PICKUP_REACH_M;
     for (const id of ALL_TOOL_IDS) {
       const t = s.tools.inventory[id];
       if (t.location === 'camp_crate' && opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools()) {
@@ -979,7 +1020,7 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
     if (!m.bridgeChainPulled) add('prybar', 'E: Pull bridge chain', 1.8, -2.0, -55.4);
   } else if (state.areaId === '6') {
     if (m.keyRoomTrapActive && !m.keyRoomGearsJammed) add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8);
-    const wallTorch = keyRoomWallTorchInReach(state);
+    const wallTorch = keyRoomWallTorchInReach(state, inSession);
     if (wallTorch >= 0) {
       const flame = KEYROOM_TORCHES[wallTorch].flamePos;
       add('torch', 'E: Light wall torch', flame[0], flame[1], flame[2]);
