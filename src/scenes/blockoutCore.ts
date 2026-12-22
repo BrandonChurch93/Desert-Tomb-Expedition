@@ -1898,6 +1898,9 @@ export class BlockoutSceneCore {
     // Drawn with the made card once it has loaded; until then the points made in code stand (a flagged stand-in).
     this.doorHoldDustMade?.show(arr);
     pts.visible = !this.doorHoldDustMade;
+    // Ruling 538pa: in live play, while a made file is refused, nothing made in code is drawn in its place, so
+    // the points do not stand for a refused card; the door stays shut and the line above it still says why.
+    if (this.holdsForRefusedMadeFile()) pts.visible = false;
   }
 
   /**
