@@ -7,6 +7,7 @@ import type { HandSlot } from './state-table';
 import type { WalkSimulation } from './simulation';
 import { dropHeldLive, interactLive, stepLiveTicks, tryTouchLightGalleryTorch, tryTouchLightKeyRoomTorch, type LiveInteractOptions, type LiveMoveInput, type LiveNumbers } from './live-step';
 import { campTouchUses } from '../world/camp/campTouchUse';
+import { footstepCueForState } from '../audio/soundEvents';
 
 export type Quat = readonly [number, number, number, number];
 
@@ -77,12 +78,19 @@ export function sessionNumbers(config: any): SessionNumbers {
   };
 }
 
-/** Tracked-hands arm-swing state carried across frames (Ruling 538ps / 538pz / 538qw). */
+/** Tracked-hands arm-swing state carried across frames (Ruling 538ps / 538pz / 538qw / 538rh). */
 export interface HandWalkState {
   prevOffset: { left: Vec3 | null; right: Vec3 | null };
   swingHoldTicks: number;
   swingSpeed: number;
   swingTravelM: number;
+  /** Direction of the active arm-swing stride: forward (+1/-1/0) and right (+1/-1/0). */
+  dirForward: number;
+  dirRight: number;
+  /** Sign of the previous opposing forward swing (+1 / -1 / 0) for detecting step reversals. */
+  lastSwingSign: number;
+  /** True on the frame a new arm-swing step starts or reverses, consumed by stepSessionFrame for cue feedback. */
+  stepFired: boolean;
 }
 
 /** Tracked-hands thumb-to-middle turn state carried across frames (Ruling 538qd). */
@@ -118,6 +126,10 @@ export function newSessionRigState(): SessionRigState {
       swingHoldTicks: 0,
       swingSpeed: 0,
       swingTravelM: 0,
+      dirForward: 1,
+      dirRight: 0,
+      lastSwingSign: 0,
+      stepFired: false,
     },
     handTurn: {
       held: { left: false, right: false },
@@ -203,17 +215,23 @@ export function mapSessionSample(
   st.headX = hx;
   st.headZ = hz;
 
-  // Tracked hands have no thumbstick (Ruling 538ps / 538pz): swinging both arms forward/back in opposition
-  // walks in the gaze direction; a brisk opposing swing runs. Single-hand motions (pry-bar strikes, crate
-  // levering, torch dips, mirror turns, lid slides, mask lifts) never trigger walking.
+  // Tracked hands have no thumbstick (Ruling 538ps / 538pz / 538qw / 538rh):
+  // - Swinging both arms forward/back in opposition walks (or briskly runs) in the gaze direction.
+  // - Sweeping both arms backward together steps backward; sweeping both laterally together steps left/right.
+  // - Single-hand motions and two-hand forward reaches (lid push, seal turn) never trigger walking.
   let handForward = 0;
+  let handRight = 0;
   let handRun = false;
   const hw = st.handWalk;
+  hw.stepFired = false;
   const dt = ticks / n.tickHz;
   const fx = -Math.sin(head.yaw);
   const fz = -Math.cos(head.yaw);
+  const latX = Math.cos(head.yaw);
+  const latZ = -Math.sin(head.yaw);
   const hy = sample.head.position[1];
   const vel: { left: number; right: number } = { left: 0, right: 0 };
+  const latVel: { left: number; right: number } = { left: 0, right: 0 };
   const hadPrev: { left: boolean; right: boolean } = { left: false, right: false };
   const ht = st.handTurn;
   for (const side of ['left', 'right'] as const) {
@@ -237,7 +255,9 @@ export function mapSessionSample(
       ht.recentSpeed[side] = Math.max(stepSpeed, ht.recentSpeed[side] * Math.pow(0.88, ticks));
       if (stepSpeed <= HAND_SWING_MAX_MPS) {
         const fwdVel = (dx * fx + dz * fz) / dt;
-        if (Math.abs(fwdVel) >= HAND_SWING_MIN_MPS) vel[side] = fwdVel;
+        const rightVel = (dx * latX + dz * latZ) / dt;
+        if (Math.abs(fwdVel) >= HAND_SWING_MIN_MPS && Math.abs(fwdVel) >= Math.abs(rightVel)) vel[side] = fwdVel;
+        if (Math.abs(rightVel) >= HAND_SWING_MIN_MPS && Math.abs(rightVel) > Math.abs(fwdVel)) latVel[side] = rightVel;
       }
     } else {
       ht.recentSpeed[side] = 0;
@@ -245,12 +265,33 @@ export function mapSessionSample(
   }
   const hasTrackedHand = sample.left?.kind === 'hand' || sample.right?.kind === 'hand';
   if (hasTrackedHand && other?.kind !== 'controller') {
+    const wasHeld = hw.swingHoldTicks > 0;
     const oppositeSwing = vel.left !== 0 && vel.right !== 0 && vel.left * vel.right < 0;
-    const instantSpeed = oppositeSwing ? (Math.abs(vel.left) + Math.abs(vel.right)) * 0.5 : 0;
-    if (oppositeSwing) {
+    const backSweep = !oppositeSwing && vel.left < 0 && vel.right < 0;
+    const sideSweep = !oppositeSwing && !backSweep && latVel.left !== 0 && latVel.right !== 0 && latVel.left * latVel.right > 0;
+    const activeSwing = oppositeSwing || backSweep || sideSweep;
+    const instantSpeed = oppositeSwing || backSweep
+      ? (Math.abs(vel.left) + Math.abs(vel.right)) * 0.5
+      : sideSweep
+        ? (Math.abs(latVel.left) + Math.abs(latVel.right)) * 0.5
+        : 0;
+    if (activeSwing) {
+      const nextDirF = oppositeSwing ? 1 : backSweep ? -1 : 0;
+      const nextDirR = sideSweep ? (latVel.left > 0 ? 1 : -1) : 0;
+      if (nextDirF !== hw.dirForward || nextDirR !== hw.dirRight) {
+        hw.swingTravelM = 0;
+        hw.dirForward = nextDirF;
+        hw.dirRight = nextDirR;
+        hw.lastSwingSign = 0;
+      }
       hw.swingTravelM += instantSpeed * dt;
       if (hw.swingTravelM >= HAND_SWING_DEAD_BAND_M) {
         hw.swingHoldTicks = Math.max(1, Math.round(HAND_SWING_HOLD_S * n.tickHz));
+        const sign = oppositeSwing ? (vel.left > 0 ? 1 : -1) : backSweep ? -2 : nextDirR * 3;
+        if (!wasHeld || (oppositeSwing && hw.lastSwingSign !== 0 && sign !== hw.lastSwingSign)) {
+          hw.stepFired = true;
+        }
+        hw.lastSwingSign = sign;
       }
       hw.swingSpeed = hw.swingSpeed === 0 ? instantSpeed : hw.swingSpeed * 0.65 + instantSpeed * 0.35;
     } else if (hw.swingHoldTicks > 0) {
@@ -259,19 +300,27 @@ export function mapSessionSample(
     } else {
       hw.swingSpeed = 0;
       hw.swingTravelM = 0;
+      hw.lastSwingSign = 0;
     }
     if (hw.swingHoldTicks > 0) {
-      handRun = hw.swingSpeed >= HAND_SWING_RUN_MPS;
-      handForward = handRun
+      const forwardWalk = hw.dirForward > 0 && hw.dirRight === 0;
+      handRun = forwardWalk && hw.swingSpeed >= HAND_SWING_RUN_MPS;
+      const mag = handRun
         ? 0.5 + 0.5 * Math.min(1, Math.max(0, (hw.swingSpeed - HAND_SWING_RUN_MPS) / 0.8))
         : Math.min(1, Math.max(0, (hw.swingSpeed - 0.2) / 1.0));
+      handForward = hw.dirForward * mag;
+      handRight = hw.dirRight * mag;
       hw.swingHoldTicks = Math.max(0, hw.swingHoldTicks - ticks);
-      if (hw.swingHoldTicks === 0) hw.swingTravelM = 0;
+      if (hw.swingHoldTicks === 0) {
+        hw.swingTravelM = 0;
+        hw.lastSwingSign = 0;
+      }
     }
   } else {
     hw.swingHoldTicks = 0;
     hw.swingSpeed = 0;
     hw.swingTravelM = 0;
+    hw.lastSwingSign = 0;
   }
 
   // Tracked-hands seated turning by thumb-to-middle pinch (Ruling 538qd):
@@ -379,7 +428,7 @@ export function mapSessionSample(
   const stickForward = other ? -stickAxis(other.stick[1]) : 0;
   const input: LiveMoveInput = {
     forward: other?.kind === 'controller' ? stickForward : handForward,
-    right: other ? stickAxis(other.stick[0]) : 0,
+    right: other?.kind === 'controller' ? stickAxis(other.stick[0]) : handRight,
     turn: 0,
     run: other?.kind === 'controller' ? other.stickPressed : handRun,
     yawDelta: st.rigYaw + head.yaw - walker.yaw,
@@ -445,6 +494,8 @@ export function sessionToWorld(
 export interface SessionFrameResult {
   ticks: number;
   actions: Array<{ hand: HandSlot; kind: 'grab' | 'release' | 'use'; at: Vec3; action: string; detail: string }>;
+  /** Existing sound/cues.json footstep cue fired on an arm-swing step this frame, or null (Ruling 538rh / 494ra). */
+  stepCue?: string | null;
 }
 
 /**
@@ -466,9 +517,11 @@ export function stepSessionFrame(
   interactOpts?: LiveInteractOptions,
 ): SessionFrameResult {
   const whole = Math.max(0, Math.floor(ticks));
-  const out: SessionFrameResult = { ticks: whole, actions: [] };
+  const out: SessionFrameResult = { ticks: whole, actions: [], stepCue: null };
   if (whole === 0) return out;
   const w = sim.state.walker;
+  const beforeX = w.x;
+  const beforeZ = w.z;
   const { input, events } = mapSessionSample(st, sample, w, n, whole);
   if (beforeLastTick && whole > 1) {
     // The same ticks in two calls: the head's turn and step are given once, in the first.
@@ -477,6 +530,10 @@ export function stepSessionFrame(
     stepLiveTicks(sim, colliders, live, { forward: input.forward, right: input.right, turn: input.turn, run: input.run }, 1);
   } else {
     stepLiveTicks(sim, colliders, live, input, whole);
+  }
+  if (st.handWalk.stepFired && Math.hypot(w.x - beforeX, w.z - beforeZ) > 1e-4) {
+    w.handSwingSteps = (w.handSwingSteps ?? 0) + 1;
+    out.stepCue = footstepCueForState(sim.state);
   }
   // Area 6 (Key Room): the hand that holds the lit torch touches a wall torch and it catches, with no press.
   {

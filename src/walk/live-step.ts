@@ -235,7 +235,38 @@ function bladeReachesStandingWalker(sim: WalkSimulation, colliders: readonly Box
   sim.state.areaId = areaIdAtPosition(w.x, w.z);
 }
 
+/**
+ * Maximum horizontal distance per collision substep (Ruling 538rh / 494ra).
+ * Every closed or held door slab is at least 0.20 m thick; stepping at most 0.08 m per substep ensures no
+ * room-scale head shift or stride can tunnel through any closed or held door or thin wall.
+ */
+const MAX_COLLISION_SUBSTEP_M = 0.08;
+
 function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
+  const w = sim.state.walker;
+  const totalDx = x - w.x;
+  const totalDz = z - w.z;
+  const totalDist = Math.hypot(totalDx, totalDz);
+  const maxStep = Math.min(MAX_COLLISION_SUBSTEP_M, Math.max(0.02, n.bodyWidthM * 0.2));
+  if (totalDist <= maxStep) {
+    moveToSingleStep(sim, colliders, n, x, z);
+    return;
+  }
+  const substeps = Math.ceil(totalDist / maxStep);
+  const stepX = totalDx / substeps;
+  const stepZ = totalDz / substeps;
+  const startSetBacks = sim.state.danger.setBackCount;
+  for (let i = 0; i < substeps; i++) {
+    const prevX = w.x;
+    const prevZ = w.z;
+    moveToSingleStep(sim, colliders, n, prevX + stepX, prevZ + stepZ);
+    if (sim.state.danger.setBackCount !== startSetBacks) return;
+    // If blocked cleanly on both axes, further substeps along the same vector cannot pass the barrier.
+    if (Math.hypot(w.x - prevX, w.z - prevZ) < 1e-6) return;
+  }
+}
+
+function moveToSingleStep(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
   [x, z] = keepOnCampSand(x, z); // the dig camp's drawn sand ends: he stops short of its three open sides
   const w = sim.state.walker;
   const m = sim.state.mechanisms;
