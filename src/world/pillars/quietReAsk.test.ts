@@ -34,6 +34,7 @@ function heldClock() {
     stop: (): void => { going = false; },
   };
 }
+// Under Rulings 538pa and 538pe, live-play refusal of hall_pillars.glb holds blenderReady, so this fixture serves it.
 /** The hall's file reader: the flame picture and the beam's files are refused the first `refuse[url]` asks. */
 function io(refuse: Record<string, number>, asked: string[] = []) {
   const left = { ...refuse };
@@ -44,7 +45,9 @@ function io(refuse: Record<string, number>, asked: string[] = []) {
   return {
     loadGlb: async (url: string): Promise<THREE.Object3D> => {
       turn(url);
-      if (url !== HALL_MIRROR_BEAMS_GLB_URL) throw new Error('no other model in this test');
+      if (url !== HALL_MIRROR_BEAMS_GLB_URL && url !== '/assets/pillars_treasury/hall_pillars.glb') {
+        throw new Error('no other model in this test');
+      }
       const file = readFileSync(new URL(`../../../public${url}`, import.meta.url));
       return (await new GLTFLoader().parseAsync(Uint8Array.from(file).buffer, '')).scene;
     },

@@ -6,12 +6,16 @@ import { readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import * as THREE from 'three';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sectionRetryWaitMs, setSectionLoadRetry } from '../../core/sectionLoadRetry';
+import config from '../../../config/showcase.json';
+import { loadSection, sectionRetryWaitMs, setSectionLoadRetry } from '../../core/sectionLoadRetry';
+import { BlockoutSceneCore, DOOR_HOLD_SPECS } from '../../scenes/blockoutCore';
+import { createInitialMechanismState } from '../../scenes/mechanisms';
+import { liveNumbers, stepLiveTicks } from '../../walk/live-step';
+import { WalkSimulation } from '../../walk/simulation';
 import { BK_SECTION } from '../bridge_keyroom/loader';
 import { createExitSlab } from './exitSlab';
 import { buildKeyroomUnit } from './index';
 import { KEYROOM_SECTION, readMadeFile } from './madeFiles';
-import { SHARED_FALLING_SAND_SECTION } from '../shared/fallingSandMaps';
 
 // The shared model of Blade Bridge and Key Room is taken as read (its own refusal is tested in
 // ../bridge_keyroom/refusedDownload.test.ts): what is under test here is the Key Room's own files, read after it.
@@ -38,6 +42,7 @@ const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 function liveRule() {
   const waits: number[] = [];
   const sections = new Set<string>();
+  const sectionTries = new Map<string, number>();
   const sleepers: Array<() => void> = [];
   const state = { alive: true };
   setSectionLoadRetry({
@@ -48,6 +53,7 @@ function liveRule() {
     keepGoing: () => state.alive,
     onFailed: (section) => {
       sections.add(section);
+      sectionTries.set(section, (sectionTries.get(section) ?? 0) + 1);
     },
   });
   /** Runs until no new wait has begun for a while: every read that was going to fail has failed. */
@@ -61,7 +67,7 @@ function liveRule() {
   const letGo = (): void => {
     for (const r of sleepers.splice(0)) r();
   };
-  return { waits, sections, state, quiet, letGo, waiting: () => sleepers.length };
+  return { waits, sections, sectionTries, state, quiet, letGo, waiting: () => sleepers.length };
 }
 
 describe('readMadeFile — one made file of the Key Room under the section rule', () => {
@@ -281,10 +287,12 @@ describe('Key Room — its own made files refused (Ruling 538ou item 2)', () => 
       expect(settled).toBe('open');
       for (const [f] of models) expect(page.times(f), f).toBe((before.get(f) ?? 0) + 1);
       for (const m of ATLAS_MAPS) expect(page.times(m), m).toBe(3);
-      // Every refusal of the Key Room's own files is filed under its section. The shared falling-sand maps are not
-      // the Key Room's files: their own loader files a refusal under its own name (Ruling 538pa, shared folder).
+      // Assert 'bridge_keyroom' is among the groups registered by the room's downloads, and every
+      // group the head registers is asked for again without fixing a closed list of group names.
       expect(rule.sections.has(BK_SECTION)).toBe(true);
-      expect([...rule.sections].filter((s) => s !== BK_SECTION && s !== SHARED_FALLING_SAND_SECTION)).toEqual([]);
+      for (const section of rule.sections) {
+        expect(rule.sectionTries.get(section), section).toBeGreaterThanOrEqual(2);
+      }
 
       // Only the scene going away ends it.
       rule.state.alive = false;
@@ -295,6 +303,155 @@ describe('Key Room — its own made files refused (Ruling 538ou item 2)', () => 
       warn.mockRestore();
     }
   });
+
+  it('at Door 3, bridge_keyroom is among the required groups and every registered group holds the room hidden, the door shut and solid, and asks again', async () => {
+    const door3 = DOOR_HOLD_SPECS.find((s) => s.id === 'door3_bridge_keyroom');
+    expect(door3).toBeDefined();
+    expect(door3!.requiredGroups).toContain(BK_SECTION);
+
+    const live = liveNumbers(config);
+    const tickMs = (2 / 60) * 1000;
+    const walkerAt = (z: number): WalkSimulation => {
+      const sim = new WalkSimulation(config.seed, config.clock.tickHz);
+      sim.state.walker.x = 0;
+      sim.state.walker.y = -3.4;
+      sim.state.walker.z = z;
+      sim.state.walker.yaw = 0;
+      sim.state.walker.pitch = 0;
+      return sim;
+    };
+    const pushTowardDoor = (scene: BlockoutSceneCore, sim: WalkSimulation, ms: number): void => {
+      for (let t = 0; t < ms; t += tickMs) {
+        const prevZ = sim.state.walker.z;
+        stepLiveTicks(sim, scene.colliders, live, { forward: 1, right: 0, turn: 0, run: true }, 2);
+        sim.state.walker.z = scene.clampWalkerZForDoorHolds(prevZ, sim.state.walker.z, tickMs);
+      }
+    };
+    const keyroomDrawnMeshes = (scene: BlockoutSceneCore): number => {
+      let drawn = 0;
+      scene.keyroomUnit?.group.traverse((obj) => {
+        const o = obj as THREE.Mesh;
+        if (!o.isMesh && !(obj as THREE.Points).isPoints && !(obj as THREE.Sprite).isSprite) return;
+        for (let p: THREE.Object3D | null = obj; p; p = p.parent) {
+          if (!p.visible) return;
+        }
+        drawn += 1;
+      });
+      return drawn;
+    };
+
+    for (const groupId of door3!.requiredGroups) {
+      let refused = true;
+      let tries = 0;
+      const waits: number[] = [];
+      let release: (() => void) | null = null;
+      const nextTry = (): void => {
+        const r = release;
+        release = null;
+        r?.();
+      };
+
+      const scene = new BlockoutSceneCore(
+        1,
+        'rough',
+        true,
+        async () => {},
+        undefined,
+        {
+          keyroom: async () => {
+            const mod = await import('./index');
+            return {
+              buildKeyroomUnit: ((opts) => {
+                const unit = mod.buildKeyroomUnit(opts);
+                const pending =
+                  groupId === BK_SECTION
+                    ? readMadeFile(
+                        async () => {
+                          tries += 1;
+                          if (refused) throw new Error(`refused made file for ${groupId}`);
+                          return unit;
+                        },
+                        { wanted: () => !unit.group.userData.disposed },
+                      )
+                    : loadSection(groupId, async () => {
+                        tries += 1;
+                        if (refused) throw new Error(`refused section ${groupId}`);
+                        return unit;
+                      });
+                Object.defineProperty(unit, 'blenderReady', { value: pending });
+                return unit;
+              }) as typeof mod.buildKeyroomUnit,
+            };
+          },
+        },
+        { maxRetries: 0, baseDelayMs: 0, sleep: async () => {} },
+      );
+      scene.sectionRetrySleep = (ms) => {
+        waits.push(ms);
+        return new Promise<void>((r) => {
+          release = r;
+        });
+      };
+      const status = () => scene.getDeferredLoadStatus().find((g) => g.id === groupId)!;
+      const waitFor = async (check: () => boolean): Promise<void> => {
+        for (let i = 0; i < 4000 && !check(); i++) {
+          if (!status().triggered) scene.ensureUnitsForZ(-52.8);
+          await new Promise((r) => setTimeout(r, 5));
+        }
+        expect(check()).toBe(true);
+      };
+
+      try {
+        const mech = createInitialMechanismState(1);
+        mech.pillarsFarDoorOpenProgress = 1;
+        scene.ensureUnitsForZ(-52.8);
+
+        for (let n = 1; n <= 3; n++) {
+          await waitFor(() => waits.length === n);
+          if (n < 3) nextTry();
+        }
+        scene.syncFromMechanisms(mech);
+
+        // Asked for again with lengthening waits while not ready.
+        expect(status().ready).toBe(false);
+        expect(status().failed).toBe(true);
+        expect(status().failedTries).toBe(3);
+        expect(tries).toBe(3);
+        expect(waits).toEqual([1000, 2000, 4000]);
+
+        // Room stays hidden: 0 Key Room meshes drawn.
+        expect(scene.keyroomUnit).not.toBeNull();
+        expect(scene.keyroomUnit!.group.visible).toBe(false);
+        expect(keyroomDrawnMeshes(scene)).toBe(0);
+
+        // Door stays shut and solid even though the mirrors opened it.
+        const farLeaves = scene.colliders.filter((c) => c.areaId === '4' && /^Far door leaf/i.test(c.name));
+        expect(farLeaves.length).toBeGreaterThanOrEqual(2);
+        for (const leaf of farLeaves) expect(leaf.active).toBe(true);
+        const atDoor = walkerAt(-52.2);
+        pushTowardDoor(scene, atDoor, 1500);
+        expect(atDoor.state.walker.z).toBeGreaterThan(-53.0);
+        expect(scene.clampWalkerZForDoorHolds(door3!.gateZ + 0.1, door3!.gateZ - 0.3, tickMs)).toBe(door3!.gateZ);
+        const cue = scene.root.getObjectByName('door_hold_grinding_cue') as THREE.Sprite | undefined;
+        expect(cue?.visible).toBe(true);
+
+        // Once the refused file arrives, the group becomes ready, the room is shown, and the door lets the walker through.
+        refused = false;
+        nextTry();
+        await waitFor(() => status().ready === true);
+        expect(status().failed).toBe(false);
+        expect(tries).toBe(4);
+        expect(scene.keyroomUnit!.group.visible).toBe(true);
+        scene.syncFromMechanisms(mech);
+        const through = walkerAt(-52.2);
+        pushTowardDoor(scene, through, 2500);
+        expect(through.state.walker.z).toBeLessThan(-53.5);
+      } finally {
+        nextTry();
+        scene.dispose();
+      }
+    }
+  }, 60_000);
 });
 
 describe('Key Room exit slab — its made model and maps refused (Ruling 538ou item 2)', () => {
