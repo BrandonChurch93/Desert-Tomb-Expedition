@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { resolveHostedAssetUrl } from '../../core/assetUrl';
+import { loadRampNightLintelSealMade, mountRampNightLintelSeal } from './nightLintelSealMade';
 import {
   RAMP_BOUNDS,
   RAMP_BRAZIER,
@@ -1890,19 +1891,11 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   // Night-escape-only dark shadowed stone seal tucked between the top of the bottom doorway lintel
   // (z = -27.5..-27.96) and the sloped ramp ceiling (seals the thin light-grey gap lit by escape ambient fill
   // without affecting any normal/daytime view: visible only when daylightStrength <= 0.001).
-  const nightLintelGeo = new THREE.PlaneGeometry(RAMP_BOUNDS.width + 0.06, 0.24);
-  const nightLintelMat = new THREE.MeshBasicMaterial({
-    name: 'ramp_night_lintel_seal_mat',
-    color: 0x1b1008,
-    side: THREE.FrontSide,
-    fog: false,
-  });
-  const nightLintelSeal = new THREE.Mesh(nightLintelGeo, nightLintelMat);
-  nightLintelSeal.name = 'ramp_night_lintel_seal';
-  nightLintelSeal.position.set(0, 0.72, -27.48);
-  nightLintelSeal.visible = false;
-  nightLintelSeal.userData = { unit: 'ramp', areaId: '3', baked: true };
-  group.add(nightLintelSeal);
+  // The strip and its colour are made files (pipeline/ramp/build_night_lintel_seal.py, ./nightLintelSealMade.ts):
+  // same place, same size, same colour as the strip that was drawn here in code. Nothing of it is drawn in code.
+  const nightLintelSealMade = await loadRampNightLintelSealMade(baseUrl === RAMP_BASE_URL ? undefined : baseUrl);
+  const nightLintelSeal = mountRampNightLintelSeal(nightLintelSealMade);
+  group.add(nightLintelSeal.mesh);
 
   const setLight = (fireStrengths: readonly number[], daylightStrength: number): void => {
     const day = Number.isFinite(daylightStrength) ? Math.max(0, Math.min(1.5, daylightStrength)) : 0;
@@ -1915,7 +1908,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     entrancePortal.group.visible = day > 0.001;
     entrancePortal.portalMat.uniforms.uDay.value = Math.min(1, day);
     entrancePortal.haloMat.uniforms.uOpacity.value = 0.075 * Math.min(1, day);
-    nightLintelSeal.visible = day <= 0.001;
+    nightLintelSeal.mesh.visible = day <= 0.001;
     const w = rampLayerWeights(manifest.lightmaps, fireStrengths, daylightStrength);
     uniforms.uRampA.value.set(w[0], w[1], w[2]);
     uniforms.uRampB.value.set(w[3], w[4], w[5]);
@@ -1942,8 +1935,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     for (const d of depthHaze.disposables) d.dispose();
     for (const d of cornerCobwebs.disposables) d.dispose();
     for (const d of ceilingCorbels.disposables) d.dispose();
-    nightLintelGeo.dispose();
-    nightLintelMat.dispose();
+    nightLintelSeal.dispose();
   };
 
   return {
