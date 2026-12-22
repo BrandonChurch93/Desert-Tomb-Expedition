@@ -46,6 +46,9 @@ describe('headset pickup prompts name squeeze (useOnly blocks controller trigger
 
         const headset = formatSessionPickupMessage(fakeMsg(thing, 'take', meta.take), true);
         expect(headset.text).toMatch(/^Squeeze to take /);
+
+        const trackedHand = formatSessionPickupMessage(fakeMsg(thing, 'take', meta.take), true, 'hand');
+        expect(trackedHand.text).toMatch(/^Pinch to take /);
       }
       if (meta.dropped) {
         const desktop = formatSessionPickupMessage(fakeMsg(thing, 'dropped_above', meta.dropped), false);
@@ -53,10 +56,15 @@ describe('headset pickup prompts name squeeze (useOnly blocks controller trigger
 
         const headset = formatSessionPickupMessage(fakeMsg(thing, 'dropped_above', meta.dropped), true);
         expect(headset.text).toMatch(/^Squeeze to pick up /);
+
+        const trackedHand = formatSessionPickupMessage(fakeMsg(thing, 'dropped_above', meta.dropped), true, 'hand');
+        expect(trackedHand.text).toMatch(/^Pinch to pick up /);
       }
       if (meta.leftBehind) {
         const reminder = formatSessionPickupMessage(fakeMsg(thing, 'leftBehind', meta.leftBehind), true);
         expect(reminder.text).toBe(meta.leftBehind);
+        const handReminder = formatSessionPickupMessage(fakeMsg(thing, 'leftBehind', meta.leftBehind), true, 'hand');
+        expect(handReminder.text).toBe(meta.leftBehind);
       }
     }
   });
@@ -111,7 +119,14 @@ describe('headset pickup prompts name squeeze (useOnly blocks controller trigger
 
   it('wires formatSessionPickupMessage and sessionPickupPrompts in Engine.syncBlockoutVisuals', () => {
     const engineSrc = readFileSync('src/core/engine.ts', 'utf8');
-    expect(engineSrc).toContain('formatSessionPickupMessage(msg, this.inSession)');
+    expect(engineSrc).toContain('formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)');
     expect(engineSrc).toContain('sessionPickupPrompts(s, this.config.walk.eyeHeightM, this.inSession)');
+  });
+
+  it('rewrites squeeze prompts to pinch for tracked hands (Ruling 538ps)', () => {
+    const jewel = formatSessionPickupMessage(fakeMsg('prybar', 'take', 'Squeeze to take the gold scorpion jewel.'), true, 'hand');
+    expect(jewel.text).toBe('Pinch to take the gold scorpion jewel.');
+    const key = formatSessionPickupMessage(fakeMsg('key', 'take', 'Squeeze to take the tomb key.'), true, 'hand');
+    expect(key.text).toBe('Pinch to take the tomb key.');
   });
 });
