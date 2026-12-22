@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import showcaseConfig from '../../config/showcase.json';
 import { hashInts, hashString, SeededRandom, smoothNoise } from '../core/random';
+import { loadSection, sectionLoadRetry } from '../core/sectionLoadRetry';
 import { SCORPION_FIGHT_POS, SCORPION_REST_POS, SCORPION_TRIGGER_Z } from '../scenes/mechanisms';
 import {
   buildCarapaceGeometry,
@@ -950,19 +951,28 @@ export class ScorpionRig {
   private heroLoadStarted = false;
 
   /** Triggers async loading of the Blender-sculpted hero GLB + maps (idempotent). */
-  public startHeroLoad(): Promise<LoadedScorpionHero | null> {
+  public startHeroLoad(
+    loadHero: (root: THREE.Object3D) => Promise<LoadedScorpionHero> = loadScorpionHeroIntoRig,
+  ): Promise<LoadedScorpionHero | null> {
     if (this.heroLoadStarted) return this.heroReady;
     this.heroLoadStarted = true;
     if (typeof window === 'undefined' || typeof document === 'undefined') {
       (this as { heroReady: Promise<LoadedScorpionHero | null> }).heroReady = Promise.resolve(null);
       return this.heroReady;
     }
-    const p = loadScorpionHeroIntoRig(this.root)
+    const p = loadSection('gallery_scorpion', () => loadHero(this.root))
       .then((loaded) => {
         this.disposables.push(loaded);
         return loaded;
       })
       .catch((err) => {
+        // Ruling 538pa: in live play, never swallow a refused made file into the
+        // procedural fallback; keep gallery_scorpion unready so the door holds
+        // and no code-made scorpion is drawn.
+        if (sectionLoadRetry()) {
+          this.heroLoadStarted = false;
+          throw err;
+        }
         console.warn('[scorpion] hero GLB load failed, keeping procedural fallback:', err);
         return null;
       });
