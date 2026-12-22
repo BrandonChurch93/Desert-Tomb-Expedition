@@ -1676,6 +1676,36 @@
         },
         {
           "unit": "ramp",
+          "id": "ramp.night-lintel-seal",
+          "name": "Entry Ramp night seal over the bottom doorway",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1 node (ramp_night_lintel_seal: 4 verts, 2 tris, normals, 1 UV set); area: 3; lead order 538mx; had no row before (counted as a stand-in while drawn in code); shown only in the night escape (daylight strength 0)",
+          "files": [
+            {
+              "path": "public/assets/ramp/ramp_night_lintel_seal.glb",
+              "sha256": "dc66a2a220c08ba1435434bb48cf5b28a82a2b083a341d4e6daf5b2a08dcb869",
+              "bytes": 1164
+            },
+            {
+              "path": "public/assets/ramp/ramp_night_lintel_seal.png",
+              "sha256": "ac494ea3d4268e088416c776116307556b9970142e22fee6c5b553c648c658ad",
+              "bytes": 79
+            }
+          ],
+          "standInSha256": {
+            "src/world/ramp/loader.ts": "a6cddd4aef0542a77f9b652591f1475c7f35fe84cd0c2576e2dcee82a8cdbad5"
+          },
+          "note": "Deterministic pure-Python built night seal (public/assets/ramp/ramp_night_lintel_seal.glb + its own 8x8 RGBA sRGB PNG public/assets/ramp/ramp_night_lintel_seal.png, 2 runs byte-identical on the build machine), loaded with the ramp and set at (0, 0.72, -27.48) by src/world/ramp/nightLintelSealMade.ts (called from src/world/ramp/loader.ts); replaces the plane and the colour 0x1b1008 that loadRampArchitecture() drew in code (lead order 538mx). Same place, size and colour, behaviour unchanged: src/world/ramp/nightLintelSealMade.test.ts compares the file's points and every texel with the code's numbers.",
+          "script": "pipeline/ramp/build_night_lintel_seal.py",
+          "mapScripts": {
+            "public/assets/ramp/ramp_night_lintel_seal.png": "pipeline/ramp/build_night_lintel_seal.py"
+          },
+          "sourceBranch": "candidate/ramp-night-lintel-seal-538mx-494kw",
+          "sourceCommit": "eef867e53ba09578cc4b8f2f001434047c629434"
+        },
+        {
+          "unit": "ramp",
           "id": "ramp.cobwebs",
           "name": "Cobwebs",
           "state": "built",
@@ -1755,6 +1785,36 @@
           "note": "Gold 5-pointed stars on dark Egyptian blue top band and base field baked onto Blender-built Entry Ramp side walls (ramp.glb node ramp_arch_2, wall_albedo.jpg + wall_normal.jpg + Cycles lightmaps), loaded by src/world/ramp/loader.ts",
           "sourceBranch": "candidate/ramp-gold-stars-517b",
           "sourceCommit": "60cd5ec3b58b92ed89930dd244c49dc258025027"
+        },
+        {
+          "unit": "ramp",
+          "id": "ramp.sun-highlights",
+          "name": "Entry Ramp sunlit patches on the coffer, the cornice and the floor",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1 node (ramp_sun_highlights: 5 patches, 20 verts, 10 tris, normals, 1 UV set, colour and strength per point); area: 3; Ruling 538mi item 5; had no row before (counted as a stand-in while drawn in code)",
+          "files": [
+            {
+              "path": "public/assets/ramp/ramp_sun_highlights.glb",
+              "sha256": "df4bb57b28a47ab1ff0c7542a4a4483e2e11168894ec46191f2d1f75746931b9",
+              "bytes": 2208
+            },
+            {
+              "path": "public/assets/ramp/ramp_sun_highlight.png",
+              "sha256": "62187f34274d2e167ae2ddb85df4b14e192d647afb07318705e43584c22bf8b6",
+              "bytes": 1469
+            }
+          ],
+          "standInSha256": {
+            "src/world/ramp/loader.ts": "93a039aac37de393d890b97d36e0976f358fbf3699db5294f679746b86fc4573"
+          },
+          "note": "Deterministic pure-Python built sunlit patches (public/assets/ramp/ramp_sun_highlights.glb + 64x64 RGBA PNG public/assets/ramp/ramp_sun_highlight.png, sRGB colour with the falloff in alpha, 2 runs byte-identical on the build machine), loaded with the ramp by src/world/ramp/sunHighlightsMade.ts and put on the mesh ramp_sun_highlights by src/world/ramp/loader.ts; replaces the five planes and the DataTexture that createRampDayShafts() drew in code (Ruling 538mi item 5). Same shape and numbers: src/world/ramp/sunHighlightsMade.test.ts compares the file's points, colours and every texel with the code's numbers.",
+          "script": "pipeline/ramp/build_sun_highlights.py",
+          "mapScripts": {
+            "public/assets/ramp/ramp_sun_highlight.png": "pipeline/ramp/build_sun_highlights.py"
+          },
+          "sourceBranch": "candidate/ramp-sun-highlights-538mi-494kz",
+          "sourceCommit": "13967f4f648af6206c81c8ee24e5ed5862ad376a"
         },
         {
           "unit": "ramp",
@@ -2944,6 +3004,64 @@
           "note": "Deterministic 672-tri GLB + baked albedo/normal/ORM PBR maps built by pipeline/blender/treasury/build_amphora_dust_drifts.py (2-run SHA-256 verified), loaded by src/world/treasury/amphoraDustDriftsAsset.ts",
           "sourceBranch": "candidate/treasury-amphora-dust-drifts-538as-494dt",
           "sourceCommit": "dbb40a1b6e8e3bc708d1cf9cc8eedacdae6d2f15"
+        },
+        {
+          "unit": "treasury",
+          "id": "treasury.dust-motes",
+          "name": "Side Treasury floating dust motes hanging in sconce light",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1 card (treasury_dust_mote_card: 4 verts, 2 tris, 1 UV set, side 0.02016 m), drawn 36, 54 or 72 times by InstancedMesh treasury_dust_motes; area: 4a; Ruling 538mi item 2 & Ruling 538mo item 5",
+          "files": [
+            {
+              "path": "public/assets/treasury/treasury_dust_mote_card.glb",
+              "sha256": "0ff1b0d90e20e220182c8018a9629f22795349fd15c2d6f0d3055b95484d53ad"
+            },
+            {
+              "path": "public/assets/treasury/treasury_dust_mote.png",
+              "sha256": "cea1f062946030399176463f49fa94ccffb2d123ee45e9ab83775338803c8c03"
+            },
+            {
+              "path": "pipeline/blender/treasury/build_dust_motes.py",
+              "sha256": "3fa6c1f30fbba5db4f975a5f6e146dd826e2634cb21834b347819cf1808cf142"
+            },
+            {
+              "path": "src/world/treasury/dustMoteCard.ts",
+              "sha256": "155510e91e75c54298bb9fe71cf95eb212f7bc3f20ab76d145bf6ddb08f9a0a2"
+            }
+          ],
+          "standInSha256": {
+            "src/world/treasury/geometry.ts": "94c70742318a8fc7cb507675bfab54c942503f77ccbd8328129e9bb2232f4fc1",
+            "src/world/treasury/materials.ts": "84883a28a234d2f01380b987afa6e013cfc2d62efa9ab157f2eb5da49b0931e7"
+          },
+          "note": "Deterministic pure-Python built dust-mote card (public/assets/treasury/treasury_dust_mote_card.glb, 1,164 B, 4 verts, 2 tris) and baked 64x64 RGBA falloff map (public/assets/treasury/treasury_dust_mote.png, 2,311 B, 2-run SHA-256 verified), generated by pipeline/blender/treasury/build_dust_motes.py (Entry Ramp script reused) and adopted onto treasury_dust_motes by src/world/treasury/dustMoteCard.ts; shares dte_made_mote_card_v1 shader key with Entry Ramp.",
+          "sourceBranch": "candidate/treasury-motes-flames-494kr",
+          "sourceCommit": "e1f64e8f87f2a58fec96b28dd699cfc681787a1c"
+        },
+        {
+          "unit": "treasury",
+          "id": "treasury.sconce-flames",
+          "name": "Side Treasury wall-sconce core and outer flame plumes",
+          "state": "built",
+          "method": "texture-baked-card",
+          "notes": "count: 2 crossed-card meshes (treasury_sconce_flame_core, treasury_sconce_flame_outer; 8 triangles total <= 640 Ruling 538iv 3c ceiling); area: 4a; Ruling 538mi item 2 & Ruling 538mo item 5",
+          "files": [
+            {
+              "path": "public/assets/bridge_keyroom/bridge_flame_plume.webp",
+              "sha256": "74dd6e786d168ed92d9ee93c9b8b3ede29eb3b69fd706e5f8060aef614d53520"
+            },
+            {
+              "path": "src/world/treasury/sconceFlamesAsset.ts",
+              "sha256": "59f4c8193d09f1bb506254fb0daf7ad05999afde05b1b441d8e4be809a9d96b0"
+            }
+          ],
+          "standInSha256": {
+            "src/world/treasury/geometry.ts": "94c70742318a8fc7cb507675bfab54c942503f77ccbd8328129e9bb2232f4fc1",
+            "src/world/treasury/materials.ts": "84883a28a234d2f01380b987afa6e013cfc2d62efa9ab157f2eb5da49b0931e7"
+          },
+          "note": "Replaces both code-drawn createTorchPlumeMaterials ShaderMaterials on treasury_sconce_flame_core and treasury_sconce_flame_outer with one plain MeshBasicMaterial carrying the shipped baked flame picture public/assets/bridge_keyroom/bridge_flame_plume.webp (left half core, right half outer tongue; 0 B added to dist/, -2 shader programs), loaded by src/world/treasury/sconceFlamesAsset.ts following src/world/bridge/braziersFlamesLoader.ts.",
+          "sourceBranch": "candidate/treasury-motes-flames-494kr",
+          "sourceCommit": "e1f64e8f87f2a58fec96b28dd699cfc681787a1c"
         }
       ]
     },
@@ -3923,6 +4041,37 @@
           "note": "Deterministic flat-faceted sandstone floor rubble GLB (public/assets/keyroom/rubble_and_sand.glb, 34 grounded chunks, 2,040 verts, 680 tris) and 256x256 baked weathered sandstone albedo and bump WebP maps built by pipeline/keyroom/build_rubble_and_sand.mjs and loaded deferred by src/world/keyroom/rubbleSandLoader.ts (Ruling 538ci; 0 B first-download asset bytes, 0 new shader programs).",
           "sourceBranch": "candidate/keyroom-rubble-sand-538ci-494ep",
           "sourceCommit": "802bc151805a94bcad69928b56d7d21468c7bf00"
+        },
+        {
+          "unit": "keyroom",
+          "id": "keyroom.dust-motes",
+          "name": "Key Room falling sand and floating dust motes",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1 card (keyroom_dust_mote_card: 4 verts, 2 tris, 1 UV set), drawn 64, 96 or 128 times by the app's instanced mesh keyroom_dust_motes; area: 6; Ruling 538mj item 4; had no row before (counted as a stand-in while the card was made in code)",
+          "files": [
+            {
+              "path": "public/assets/keyroom/keyroom_dust_mote_card.glb",
+              "sha256": "3b7a32f40b5a38c6f3aeb00d5a3aa6f7393a2294e18e9990df9a8a565e0a7f0a",
+              "bytes": 1156
+            },
+            {
+              "path": "public/assets/keyroom/keyroom_dust_mote.png",
+              "sha256": "cea1f062946030399176463f49fa94ccffb2d123ee45e9ab83775338803c8c03",
+              "bytes": 2311
+            }
+          ],
+          "standInSha256": {
+            "src/world/keyroom/geometry.ts": "d945c3ce1ae2399ffcb4e4ca7f38370854f6a54ce32e3c47d0f435703d9228a1",
+            "src/world/keyroom/materials.ts": "b0aff82be96461ae17bc3d73ce64c408c1f2d9240290ef431f18a2e9aeb2c359"
+          },
+          "note": "Deterministic pure-Python built dust-mote card (public/assets/keyroom/keyroom_dust_mote_card.glb, ONE card of radius 1, side 4.8) and its baked falloff map (64x64 RGBA PNG public/assets/keyroom/keyroom_dust_mote.png, linear values, the same bytes as the ramp's map, 2 runs byte-identical on the build machine), written by King 7's pipeline/ramp/build_dust_motes.py (--out-dir public/assets/keyroom --name keyroom_dust_mote --radius 1) and put on the instanced mesh keyroom_dust_motes by src/world/keyroom/dustMotesMade.ts through King 7's loader src/world/ramp/dustMoteCard.ts (called from src/world/keyroom/index.ts with the room's other made models); replaces the card made in code (createSoftMoteGeometry(1) in src/world/keyroom/geometry.ts) and the falloff worked out in the shader of src/world/shared/softMotes.ts (Ruling 538mj item 4). The file holds one card, not every mote: the app keeps the places, the motion, each mote's size (its instance scale) and the number per tier. Same card and look: src/world/keyroom/dustMotesMade.test.ts compares the file's points with the code's. Same shader cache key as the ramp's made motes (dte_made_mote_card_v1). If the two files fail to load, or the room is built without a window, the card made in code stands (the fallback) and stays counted as a stand-in. The motes show only while a wall torch burns.",
+          "script": "pipeline/ramp/build_dust_motes.py",
+          "mapScripts": {
+            "public/assets/keyroom/keyroom_dust_mote.png": "pipeline/ramp/build_dust_motes.py"
+          },
+          "sourceBranch": "agent/keyroom-dust-motes-r42",
+          "sourceCommit": "35c5beb5546541bebdcb59fa31a6867bc9bb1c9e"
         }
       ]
     },

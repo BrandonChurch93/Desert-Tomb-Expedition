@@ -6,6 +6,7 @@ import { SeededRandom } from '../../core/random';
 import type { FrontMaterials } from './materials';
 import {
   FRONT_AREA_ID,
+  FRONT_EXIT_HAZE_HANDLE_PART_ID,
   FRONT_LOOSE_ROCKS,
   FRONT_SEATED_FIGURES,
   FRONT_SOLIDS,
@@ -1063,6 +1064,11 @@ function buildSandWisps(
     true,
   );
   exitHazeMesh.name = 'front_canyon_exit_haze';
+  // The handle draws nothing (no triangle; its material writes neither colour nor depth) and stands in for nothing:
+  // the canyon it once veiled is the made slot canyon. It carries that row's id so the parts inventory does not
+  // count a handle with no row as a stand-in on screen (Ruling 538mi item 4; the register's own rule for a carrier
+  // that draws nothing, Ruling 538mj item 4).
+  exitHazeMesh.userData.partId = FRONT_EXIT_HAZE_HANDLE_PART_ID;
   exitHazeMesh.castShadow = false;
   exitHazeMesh.receiveShadow = false;
   exitHazeMesh.renderOrder = 3;

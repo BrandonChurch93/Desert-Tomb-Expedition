@@ -816,6 +816,8 @@ float cgN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
     transparent: true,
     opacity: 1.0,
     depthWrite: false,
+    // Its only mesh is the zero-triangle handle `front_canyon_exit_haze` (geometry.ts): nothing is drawn with it.
+    colorWrite: false,
     side: THREE.FrontSide,
   });
   exitHaze.customProgramCacheKey = () => 'MeshBasicMaterial_front_exit_haze_v20';

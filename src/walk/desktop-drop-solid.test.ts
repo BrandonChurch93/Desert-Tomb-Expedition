@@ -5,6 +5,7 @@
 //    (world/layout.json, area 2: "Door slab with the socket ring", centre [0, 1.6, 0.15], size [1.2, 3.2, 0.3]).
 //    The desktop's letting go set the thing 0.75 m ahead with no test for a solid on the way.
 // Now the thing lands 0.75 m ahead, or short of the first solid on the way there. Open ground reads as before.
+// Ruling 538mq (Dec 21, 2026): the camp's two walk-over cans, as drawn, count as such a solid for the thing let go.
 // The letting go is the desktop's own (`dropHeldLive` with no hand, the Q key's path) and the walking is the live
 // step. Run in node: no page, no headset and no emulator. Nothing here is a headset's number.
 import { describe, expect, it } from 'vitest';
@@ -198,7 +199,14 @@ describe('the Q key on open ground and against the camp\'s props', () => {
   });
 
   it('all over the camp, on every heading: the thing never lies inside a solid, nothing solid lies between it and the walker, and a clear line gives the full 0.75 m', () => {
-    let n = 0, short = 0, full = 0;
+    // Ruling 538mq: the two walk-over cans, as they are drawn, are a solid to a thing let go: on the line they stop it
+    // short, and a thing that would rest nearer them than 0.18 m rests beside them, off the line (0.06 m before
+    // Ruling 538my; the collider entry itself is turned as drawn now, so the turn asked for here changes nothing).
+    const cans = (buildLayoutColliders() as BoxCollider[]).filter((c) => c.name === 'Metal cans (2)').map((c) => ({ ...c, category: 'obstacle' as const, drawnYaw: true }));
+    expect(cans.length).toBe(1);
+    const inCans = (px: number, pz: number, margin = 0.001): boolean => resolveHorizontalCollision(px, -1.2, pz, margin, EYE, cans).collidedWith.length > 0;
+    let n = 0, short = 0, full = 0, aside = 0, cansShort = 0, cansClipped = 0;
+    const behind: string[] = [];
     for (let x = 17.5; x <= 26.01; x += 0.5) for (let z = 50.0; z <= 55.51; z += 0.5) for (let h = 0; h < 8; h++) {
       const yaw = (h * Math.PI) / 4 + 0.2;
       const k = standing(x, z, yaw, '1');
@@ -208,23 +216,47 @@ describe('the Q key on open ground and against the camp\'s props', () => {
       s.walker.x = stand.x; s.walker.z = stand.z;
       const was = { x: stand.x, z: stand.z, yaw };
       let clear = true;
-      for (let i = 1; i <= 150 && clear; i++) clear = insideSolid(k, was.x - Math.sin(yaw) * i * 0.005, was.z - Math.cos(yaw) * i * 0.005) === null;
+      let onCans = inCans(was.x, was.z, 0.18); // a walker who stands on the cans (or within their 0.18 m margin) is not stopped by them: only by cans he comes to
+      let cansAhead = false;
+      for (let i = 1; i <= 150 && clear; i++) {
+        const lx = was.x - Math.sin(yaw) * i * 0.005, lz = was.z - Math.cos(yaw) * i * 0.005;
+        const c = inCans(lx, lz, 0.18);
+        if (!c) onCans = false;
+        if (c && !onCans) cansAhead = true;
+        clear = insideSolid(k, lx, lz) === null;
+      }
       hold(k, 'torch');
       const r = dropHeldLive(k.sim, k.colliders, live);
       if (r.action !== 'drop') continue;
       const at = landed(k, 'torch', was);
       const where = `from (${f3(was.x)}, ${f3(was.z)}) heading ${Math.round((yaw * 180) / Math.PI)}`;
-      expect(at.ahead, where).toBeGreaterThanOrEqual(0);
+      const offLine = at.off > 1e-9;
+      // Rulings 538nc and 538ne: were a walker to stand within the cans' 0.18 m margin, the thing he lets go would rest
+      // beside the cans at his own feet, at most his body's half width behind his middle. Since 538ne the cans stop
+      // him 0.2 m off, so none stands there; the count below says so.
+      if (offLine && at.ahead < 0) behind.push(`${where}: ${f3(-at.ahead)} m behind his middle, ${f3(at.off)} m off the line`);
+      expect(at.ahead, where).toBeGreaterThanOrEqual(offLine ? -RADIUS : 0);
       expect(at.ahead, where).toBeLessThanOrEqual(AHEAD + 1e-9);
-      expect(at.off, where).toBeLessThan(1e-9);
+      if (offLine) { // beside the cans: 0.18 m from their drawn box, no farther off the line than that box is wide
+        expect(inCans(at.p[0], at.p[2], 0.19), where).toBe(true);
+        expect(at.off, where).toBeLessThan(0.6);
+        aside++;
+      }
+      expect(inCans(at.p[0], at.p[2], 0.179), where).toBe(false);
       for (let d = 0; d <= at.ahead + 1e-9; d += 0.005) {
         expect(insideSolid(k, was.x - Math.sin(yaw) * d, was.z - Math.cos(yaw) * d), where).toBeNull();
       }
       expect(insideSolid(k, at.p[0], at.p[2]), where).toBeNull();
-      if (clear) { expect(at.ahead, where).toBeCloseTo(AHEAD, 9); full++; } else { expect(at.ahead, where).toBeLessThan(AHEAD); short++; }
+      if (offLine) { /* counted above */ }
+      else if (clear && !cansAhead) { expect(at.ahead, where).toBeCloseTo(AHEAD, 9); full++; }
+      else if (!clear) { expect(at.ahead, where).toBeLessThan(AHEAD); short++; }
+      // The cans on the line and no solid: short of them, or, where the line only clips a corner of their box by
+      // less than the sweep's 0.01 m step, the full 0.75 m past it (the rest point is clear of the box either way).
+      else if (at.ahead < AHEAD - 1e-9) cansShort++; else cansClipped++;
       n++;
     }
-    say(`camp: ${n} lettings go; ${full} on a clear line landed 0.75 m ahead; ${short} with a solid on the line landed short of it`);
+    say(`camp: ${n} lettings go; ${full} on a clear line landed 0.75 m ahead; ${short} with a solid on the line landed short of it; ${cansShort} with the two cans as drawn on the line landed short of them; ${cansClipped} whose line clips a corner of the cans' box landed the full 0.75 m, past it; ${aside} came to rest beside the cans, off the line; of those, behind his middle ${behind.length}${behind.length ? ` (${behind.join('; ')})` : ''}`);
+    expect(cansShort).toBeGreaterThan(0);
     expect(full).toBeGreaterThan(100);
     expect(short).toBeGreaterThan(10);
   }, 30_000);

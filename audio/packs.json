@@ -1,0 +1,1341 @@
+{
+  "version": 1,
+  "format": "mp3",
+  "sampleRate": 48000,
+  "totalBytes": 4321232,
+  "cueCount": 118,
+  "packs": {
+    "pack_core": {
+      "file": "audio/pack_core.mp3",
+      "bytes": 756044,
+      "channels": 1,
+      "bitrate": "96k",
+      "cueCount": 50,
+      "durationS": 62.95
+    },
+    "pack_beds": {
+      "file": "audio/pack_beds.mp3",
+      "bytes": 1744940,
+      "channels": 2,
+      "bitrate": "128k",
+      "cueCount": 12,
+      "durationS": 109
+    },
+    "pack_mechanisms": {
+      "file": "audio/pack_mechanisms.mp3",
+      "bytes": 928268,
+      "channels": 1,
+      "bitrate": "96k",
+      "cueCount": 29,
+      "durationS": 77.29
+    },
+    "pack_creatures_escape": {
+      "file": "audio/pack_creatures_escape.mp3",
+      "bytes": 891980,
+      "channels": 1,
+      "bitrate": "96k",
+      "cueCount": 27,
+      "durationS": 74.28
+    }
+  },
+  "cues": {
+    "F01": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 0.25,
+          "durationS": 0.48
+        }
+      ]
+    },
+    "F02": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 0.98,
+          "durationS": 0.48
+        }
+      ]
+    },
+    "F03": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 1.71,
+          "durationS": 0.48
+        }
+      ]
+    },
+    "F04": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 2.44,
+          "durationS": 0.48
+        }
+      ]
+    },
+    "F05": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 3.17,
+          "durationS": 0.48
+        }
+      ]
+    },
+    "F06": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 3.9,
+          "durationS": 0.6
+        }
+      ]
+    },
+    "F07": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 4.75,
+          "durationS": 0.6
+        }
+      ]
+    },
+    "F09": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 5.6,
+          "durationS": 0.48
+        }
+      ]
+    },
+    "F10": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 6.33,
+          "durationS": 1
+        }
+      ]
+    },
+    "H01": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 7.58,
+          "durationS": 1
+        }
+      ]
+    },
+    "H04": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 8.83,
+          "durationS": 0.48
+        }
+      ]
+    },
+    "H05": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 9.56,
+          "durationS": 0.6
+        }
+      ]
+    },
+    "H06": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 10.41,
+          "durationS": 0.6
+        }
+      ]
+    },
+    "H07": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 11.26,
+          "durationS": 0.8
+        }
+      ]
+    },
+    "H08": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 12.31,
+          "durationS": 0.68
+        }
+      ]
+    },
+    "H09": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 13.24,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "H10": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 14.97,
+          "durationS": 2
+        }
+      ]
+    },
+    "H11": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 17.22,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "H12": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 18.95,
+          "durationS": 0.6
+        }
+      ]
+    },
+    "H13": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 19.8,
+          "durationS": 1
+        }
+      ]
+    },
+    "H14": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 21.05,
+          "durationS": 0.48
+        }
+      ]
+    },
+    "H15": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 21.78,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "H16": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 23.51,
+          "durationS": 1
+        }
+      ]
+    },
+    "H17": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 24.76,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "H18": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 26.49,
+          "durationS": 2
+        }
+      ]
+    },
+    "H19": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 28.74,
+          "durationS": 0.8
+        }
+      ]
+    },
+    "H20": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 29.79,
+          "durationS": 0.8
+        }
+      ]
+    },
+    "H21": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 30.84,
+          "durationS": 1
+        }
+      ]
+    },
+    "H22": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 32.09,
+          "durationS": 0.8
+        }
+      ]
+    },
+    "H23": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 33.14,
+          "durationS": 0.48
+        }
+      ]
+    },
+    "H26": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 33.87,
+          "durationS": 1
+        }
+      ]
+    },
+    "P01": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 35.12,
+          "durationS": 1.2
+        }
+      ]
+    },
+    "P02": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 36.57,
+          "durationS": 0.8
+        }
+      ]
+    },
+    "P04": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 37.62,
+          "durationS": 1.2
+        }
+      ]
+    },
+    "P07": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 39.07,
+          "durationS": 0.6
+        }
+      ]
+    },
+    "P09": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 39.92,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "P10": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 41.65,
+          "durationS": 1.2
+        }
+      ]
+    },
+    "P11": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 43.1,
+          "durationS": 1
+        }
+      ]
+    },
+    "P12": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 44.35,
+          "durationS": 2
+        }
+      ]
+    },
+    "P17": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 46.6,
+          "durationS": 1
+        }
+      ]
+    },
+    "P18": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 47.85,
+          "durationS": 1.2
+        }
+      ]
+    },
+    "P19": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 49.3,
+          "durationS": 0.68
+        }
+      ]
+    },
+    "P24": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 50.23,
+          "durationS": 0.8
+        }
+      ]
+    },
+    "P25": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 51.28,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "P26": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 53.01,
+          "durationS": 0.8
+        }
+      ]
+    },
+    "P27": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 54.06,
+          "durationS": 1.2
+        }
+      ]
+    },
+    "U03": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 55.51,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "U04": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 57.24,
+          "durationS": 2
+        }
+      ]
+    },
+    "U05": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 59.49,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "U06": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 61.22,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "A01": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 0.25,
+          "durationS": 9.5
+        }
+      ]
+    },
+    "A04": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 10,
+          "durationS": 13.75
+        }
+      ]
+    },
+    "A05": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 24,
+          "durationS": 7.5
+        }
+      ]
+    },
+    "A07": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 31.75,
+          "durationS": 9
+        }
+      ]
+    },
+    "A08": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 41,
+          "durationS": 9
+        }
+      ]
+    },
+    "A10": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 50.25,
+          "durationS": 9.5
+        }
+      ]
+    },
+    "A13": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 60,
+          "durationS": 7.5
+        }
+      ]
+    },
+    "A15": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 67.75,
+          "durationS": 7.5
+        }
+      ]
+    },
+    "A16": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 75.5,
+          "durationS": 5.5
+        }
+      ]
+    },
+    "A17": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 81.25,
+          "durationS": 7.5
+        }
+      ]
+    },
+    "A19": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 89,
+          "durationS": 10
+        }
+      ]
+    },
+    "A22": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 99.25,
+          "durationS": 9.5
+        }
+      ]
+    },
+    "M01": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 0.25,
+          "durationS": 1.2
+        }
+      ]
+    },
+    "M02": {
+      "pack": "pack_mechanisms",
+      "type": "loop",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 1.7,
+          "durationS": 4
+        }
+      ]
+    },
+    "M04": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 5.95,
+          "durationS": 2
+        }
+      ]
+    },
+    "M05": {
+      "pack": "pack_mechanisms",
+      "type": "loop",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 8.2,
+          "durationS": 5.75
+        }
+      ]
+    },
+    "M06": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 14.2,
+          "durationS": 2.48
+        }
+      ]
+    },
+    "M08": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 16.93,
+          "durationS": 1
+        }
+      ]
+    },
+    "M09": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 18.18,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "M10": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 19.91,
+          "durationS": 1
+        }
+      ]
+    },
+    "M11": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 21.16,
+          "durationS": 2
+        }
+      ]
+    },
+    "M13": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 23.41,
+          "durationS": 2
+        }
+      ]
+    },
+    "M14": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 25.66,
+          "durationS": 5
+        }
+      ]
+    },
+    "M15": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 30.91,
+          "durationS": 2
+        }
+      ]
+    },
+    "M16": {
+      "pack": "pack_mechanisms",
+      "type": "loop",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 33.16,
+          "durationS": 5
+        }
+      ]
+    },
+    "M17": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 38.41,
+          "durationS": 2.48
+        }
+      ]
+    },
+    "M18": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 41.14,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "M21": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 42.87,
+          "durationS": 1
+        }
+      ]
+    },
+    "M22": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 44.12,
+          "durationS": 2
+        }
+      ]
+    },
+    "M23": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 46.37,
+          "durationS": 2
+        }
+      ]
+    },
+    "M24": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 48.62,
+          "durationS": 2.48
+        }
+      ]
+    },
+    "M26": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 51.35,
+          "durationS": 4
+        }
+      ]
+    },
+    "M27": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 55.6,
+          "durationS": 4
+        }
+      ]
+    },
+    "M28": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 59.85,
+          "durationS": 2
+        }
+      ]
+    },
+    "M29": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 62.1,
+          "durationS": 1
+        }
+      ]
+    },
+    "M30": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 63.35,
+          "durationS": 2
+        }
+      ]
+    },
+    "M31": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 65.6,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "M32": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 67.33,
+          "durationS": 2.48
+        }
+      ]
+    },
+    "M33": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 70.06,
+          "durationS": 3.48
+        }
+      ]
+    },
+    "M35": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 73.79,
+          "durationS": 1
+        }
+      ]
+    },
+    "M36": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 75.04,
+          "durationS": 2
+        }
+      ]
+    },
+    "C01": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 0.25,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "C02": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 1.98,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "C03": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 3.71,
+          "durationS": 2.48
+        }
+      ]
+    },
+    "C04": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 6.44,
+          "durationS": 1
+        }
+      ]
+    },
+    "C05": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 7.69,
+          "durationS": 0.8
+        }
+      ]
+    },
+    "C07": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 8.74,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "C08": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 10.47,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "C09": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 12.2,
+          "durationS": 1
+        }
+      ]
+    },
+    "C10": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 13.45,
+          "durationS": 1
+        }
+      ]
+    },
+    "C11": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 14.7,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "C12": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 16.43,
+          "durationS": 3
+        }
+      ]
+    },
+    "E01": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 19.68,
+          "durationS": 3
+        }
+      ]
+    },
+    "E02": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 22.93,
+          "durationS": 3
+        }
+      ]
+    },
+    "E03": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 26.18,
+          "durationS": 3
+        }
+      ]
+    },
+    "E05": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 29.43,
+          "durationS": 2.48
+        }
+      ]
+    },
+    "E06": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 32.16,
+          "durationS": 4
+        }
+      ]
+    },
+    "E07": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 36.41,
+          "durationS": 3.48
+        }
+      ]
+    },
+    "E08": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 40.14,
+          "durationS": 5
+        }
+      ]
+    },
+    "E10": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 45.39,
+          "durationS": 5
+        }
+      ]
+    },
+    "E11": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 50.64,
+          "durationS": 2.48
+        }
+      ]
+    },
+    "E13": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 53.37,
+          "durationS": 8
+        }
+      ]
+    },
+    "L01": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 61.62,
+          "durationS": 3
+        }
+      ]
+    },
+    "L05": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 64.87,
+          "durationS": 1.48
+        }
+      ]
+    },
+    "L06": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 66.6,
+          "durationS": 2
+        }
+      ]
+    },
+    "L08": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 68.85,
+          "durationS": 0.68
+        }
+      ]
+    },
+    "L09": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 69.78,
+          "durationS": 2
+        }
+      ]
+    },
+    "L10": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 72.03,
+          "durationS": 2
+        }
+      ]
+    }
+  }
+}

@@ -20,6 +20,7 @@ import {
   readLedger,
   appendLedgerRow,
   checkCallBudget,
+  checkLedgerIntegrity,
   checkPrivateSoundRepo,
 } from './lib/sound-checks.mjs';
 import {
@@ -49,6 +50,7 @@ export function parseArgs(argv) {
     bracketTest: false,
     causeTest: false,
     cues: null,
+    ledgerPath: null,
   };
 
   for (let i = 0; i < argv.length; i++) {
@@ -73,6 +75,8 @@ export function parseArgs(argv) {
       args.causeTest = true;
     } else if (a === '--cues') {
       args.cues = (argv[++i] || '').split(',').map((s) => s.trim()).filter(Boolean);
+    } else if (a === '--ledger') {
+      args.ledgerPath = argv[++i] || null;
     } else if (a === '--type') {
       args.type = argv[++i];
     } else if (a === '--seconds') {
@@ -103,10 +107,64 @@ function loadProjectSoundInputs(root = ROOT) {
   return { config, cuesData, promptsDoc };
 }
 
-export function runDryRun({ root = ROOT, row = 1 } = {}) {
+export function resolveLedgerPath(root = ROOT, ledgerPath = null) {
+  if (!ledgerPath) return join(root, 'audio/LEDGER.csv');
+  return ledgerPath.startsWith('/') ? ledgerPath : join(root, ledgerPath);
+}
+
+/**
+ * Ruling 538ob spend guard: counts a chosen ledger (e.g. out/work/ruling_538nx/ledger_dec21.csv)
+ * against cap (default 3,000 credits) without altering audio/LEDGER.csv or the six elevenlabs keys.
+ * Refuses any call where spent + plannedCredits > cap or the ledger fails integrity checks.
+ */
+export function checkLedgerSpendGuard({
+  root = ROOT,
+  ledgerPath = 'out/work/ruling_538nx/ledger_dec21.csv',
+  plannedCredits = 0,
+  cap = 3000,
+} = {}) {
+  const resolved = resolveLedgerPath(root, ledgerPath);
+  const ledger = readLedger(resolved);
+  const integrity = checkLedgerIntegrity(ledger, { cap });
+  const projected = ledger.spent + plannedCredits;
+  if (!integrity.ok) {
+    return {
+      ok: false,
+      ledgerPath: resolved,
+      spent: ledger.spent,
+      plannedCredits,
+      cap,
+      remaining: Math.max(0, cap - ledger.spent),
+      error: integrity.errors.join('; '),
+    };
+  }
+  if (projected > cap) {
+    return {
+      ok: false,
+      ledgerPath: resolved,
+      spent: ledger.spent,
+      plannedCredits,
+      cap,
+      remaining: Math.max(0, cap - ledger.spent),
+      error: `Refusing call: spent (${ledger.spent}) + planned (${plannedCredits}) = ${projected} exceeds cap (${cap})`,
+    };
+  }
+  return {
+    ok: true,
+    ledgerPath: resolved,
+    spent: ledger.spent,
+    plannedCredits,
+    cap,
+    remaining: cap - projected,
+    error: null,
+  };
+}
+
+export function runDryRun({ root = ROOT, row = 1, ledgerPath = null } = {}) {
   const { config, cuesData, promptsDoc } = loadProjectSoundInputs(root);
   const plan = buildRow1CallPlan(promptsDoc, config.elevenlabs);
-  const ledgerNow = readLedger(join(root, 'audio/LEDGER.csv'));
+  const resolvedLedger = resolveLedgerPath(root, ledgerPath);
+  const ledgerNow = readLedger(resolvedLedger);
   const bracketFailed = ledgerNow.rows.some((r) => r.note && r.note.includes('bracket_test') && r.note.startsWith('FAILED'));
   const remainingCredits = plan.calls.reduce((sum, call) => {
     if (call.kind === 'tts_bracket' && bracketFailed) return sum;
@@ -119,6 +177,7 @@ export function runDryRun({ root = ROOT, row = 1 } = {}) {
     root,
     row,
     nextCallCredits: row === 1 ? remainingCredits : 0,
+    ledgerPath: resolvedLedger,
     requirePrivateRepo: false,
     config,
     cuesData,
@@ -351,13 +410,13 @@ function commitAndPushCue(root, privateRepoDir, call, savedFile, ledgerPath, rec
   }
 }
 
-async function executeRow1({ root = ROOT, maxCalls = Infinity, credHandle = '', noPush = false } = {}) {
+async function executeRow1({ root = ROOT, maxCalls = Infinity, credHandle = '', noPush = false, ledgerPath: customLedgerPath = null } = {}) {
   if (!credHandle) {
     throw new Error('Missing credential handle: pass --cred-handle <handle> or set ELEVENLABS_CRED_HANDLE.');
   }
   const { config, cuesData, promptsDoc } = loadProjectSoundInputs(root);
   const elevenlabs = config.elevenlabs;
-  const ledgerPath = join(root, 'audio/LEDGER.csv');
+  const ledgerPath = resolveLedgerPath(root, customLedgerPath);
   const privateRepoDir = join(root, elevenlabs.sourceRepo.path);
   const sourceDir = join(privateRepoDir, elevenlabs.sourceRepo.folders.source);
   const tmpDir = join(root, 'out/work/sound-tmp');
@@ -1025,7 +1084,7 @@ async function main() {
   }
 
   if (args.mode === 'dry-run') {
-    const report = runDryRun({ root: ROOT, row: args.row });
+    const report = runDryRun({ root: ROOT, row: args.row, ledgerPath: args.ledgerPath });
     console.log(args.json ? JSON.stringify(report, null, 2) : formatDryRun(report));
     process.exit(report.ok ? 0 : 1);
   }

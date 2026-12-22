@@ -4,6 +4,8 @@ import { setCarriedFlameBurning } from '../hands/nearLightKnee';
 import { withDesktopPrybar } from '../hands/desktopPrybar';
 import { DesktopEncounter } from '../walk/desktopEncounter';
 import { SessionEncounter, barTouches } from '../walk/sessionEncounter';
+import { SoundEngine, type SoundEngineStatus } from '../audio/soundEngine';
+import type { FullWalkState } from '../walk/simulation';
 import layoutData from '../../world/layout.json';
 import { World } from '@iwsdk/core';
 import * as THREE from 'three';
@@ -91,6 +93,7 @@ import {
   interactLive,
   liveInteractionPrompts,
   liveNumbers,
+  type LiveReach,
   sessionPickupPrompts,
   stepLiveTicks,
   toggleSatchelKeyLive,
@@ -420,6 +423,10 @@ export class Engine {
   gl: { renderer: string; maxTextureSize: number } = { renderer: '', maxTextureSize: 0 };
   readingTestView: ReadingTestView | null = null;
   activePhase3View: Phase3ViewName | null = null;
+  /** Ruling 538nr: the walk tick the units were last stepped for in live play (syncBlockoutVisuals). */
+  private liveSteppedTick = -1;
+  /** True while a film frame syncs the scene: the film keeps its own time whatever the page's mode. */
+  private filmFrameSync = false;
   private readingTestMessages: WorldMessagePlacement[] = [];
   private readingTestCamera: { pos: Vec3; yaw: number; pitch: number } | null = null;
   private customCamera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg?: number } | null = null;
@@ -429,6 +436,10 @@ export class Engine {
   private readonly torchLightLocalPos = new THREE.Vector3(0, 0.305, 0);
   private readonly desktopEncounter = new DesktopEncounter();
   private readonly sessionEncounter = new SessionEncounter();
+  private readonly soundEngine: SoundEngine | null;
+  private lastSoundState: FullWalkState | null = null;
+  /** The two reaches of config walk.reach, read once with the rest of the live numbers; the prompts ask with them. */
+  private readonly liveReach: LiveReach;
   private mountedToolsInHands = false;
   private clayMaterials: ClayMaterials | null = null;
   private clayDrawActive = false;
@@ -461,6 +472,7 @@ export class Engine {
 
   constructor(config: any, opts: { seed: number; preset: string; mode: string; tier: TierName; scene?: SceneKind }) {
     this.config = config;
+    this.liveReach = liveNumbers(config);
     this.seed = opts.seed;
     this.preset = opts.preset;
     this.mode = opts.mode;
@@ -468,6 +480,7 @@ export class Engine {
     this.sceneKind = opts.scene ?? 'blockout';
     this.format = { ...config.formats.preview };
     this.clock = new FixedClock(config.clock);
+    this.soundEngine = opts.mode === 'live' ? new SoundEngine({ seed: opts.seed, enabled: true }) : null;
     installPlayableWebpResolver(this.mode);
     installImageFetchRetry();
   }
@@ -716,12 +729,33 @@ export class Engine {
       : [
           ...s.tools.activeMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession)),
           ...s.tools.doorSealMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession)),
-          ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
+          ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.liveReach) : []),
           ...(this.mode === 'live' ? sessionPickupPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
           ...(this.mode === 'live' ? liveRestartPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
         ];
+    // Ruling 538nr: in live play (desktop keys and headset hands) the scene's time is the walk tick, and the
+    // units' updates run once for each new tick, as the film frame runs them: the same ticks give the same pixels.
+    // No wall clock is read. The film frame and the still test views keep their own time.
+    // A walk state with no tick (a test's stand-in) moves nothing, as before.
+    if (this.mode === 'live' && !this.filmFrameSync && !this.readingTestView && !this.activePhase3View && Number.isFinite(s.tick)) {
+      const tickS = 1 / (s.tickHz || 60);
+      this.blockout.setLiveSceneTick(s.tick, tickS);
+      if (this.liveSteppedTick !== s.tick) {
+        this.liveSteppedTick = s.tick;
+        this.blockout.step(s.tick, tickS);
+      }
+    } else if (this.liveSteppedTick >= 0) {
+      // Live play's time was on: hand the time back to the film's own calls.
+      this.liveSteppedTick = -1;
+      this.blockout.setLiveSceneTick(null);
+    }
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
       !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
+    if (this.soundEngine && !mechanisms) {
+      const snap = this.walkSim.snapshot();
+      this.soundEngine.step(this.lastSoundState, snap, this.camera);
+      this.lastSoundState = snap;
+    }
     if ((mechanisms ?? s.mechanisms).escapeActive) {
       this.blockout.escapeUnit?.setEyePosition([s.walker.x, s.walker.eyeY, s.walker.z]);
       this.blockout.escapeUnit?.update(s.elapsedSeconds);
@@ -767,6 +801,10 @@ export class Engine {
       this.scene.userData.liveUndergroundLightBlend = 0;
     }
     this.blockout?.setReadingTestLighting(mode);
+  }
+
+  soundStatus(): SoundEngineStatus | null {
+    return this.soundEngine ? this.soundEngine.status() : null;
   }
 
   /** Apply whole deterministic live ticks of one input in blockout mode: the keys and mouse, or a session's frame. */
@@ -2847,9 +2885,14 @@ export class Engine {
       inv.prybar.location = 'rides_at';
       inv.disc.location = 'door_slab_embedded';
       inv.key.location = 'sarcophagus';
-      this.syncBlockoutVisuals();
-      this.blockout.step(snap.tick, 1 / this.config.clock.tickHz);
-      this.syncBlockoutVisuals();
+      this.filmFrameSync = true;
+      try {
+        this.syncBlockoutVisuals();
+        this.blockout.step(snap.tick, 1 / this.config.clock.tickHz);
+        this.syncBlockoutVisuals();
+      } finally {
+        this.filmFrameSync = false;
+      }
       const r = this.drawBlockoutFrame(true);
       return { ...r, index, tick };
     }

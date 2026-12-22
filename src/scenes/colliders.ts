@@ -85,8 +85,61 @@ const BENT_CANYON_BANKS = new Set([
 const FALLEN_GALLERY_KING = 'Fallen king across the aisle (King 2 in P12), broken open at the waist';
 // Low 0.2 m trickle mound in the middle of the Gallery aisle: walk-over floor, not a wall.
 const GALLERY_WALK_OVER_SAND_CONE = 'Sand cone under the ceiling crack';
-// Two 0.35 m cans on the sand at Dig Camp, by the crate stack: walk-over floor, not an obstacle (Ruling 538mk).
-const CAMP_WALK_OVER_CANS = 'Metal cans (2)';
+// Ruling 538nw: low ankle-height walk-over props/rocks (494ly two-cans model) that otherwise form narrow pinch traps.
+const WALK_OVER_FLOOR_BY_AREA: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ['4a', new Set(['Gold vessels in a heap on drifted sand (about 12)'])],
+  ['7', new Set([GALLERY_WALK_OVER_SAND_CONE])],
+]);
+
+// Ruling 538nw: collider-only seam closures for narrow (0.04..0.200 m) wall/prop pinch pockets.
+// Only the invisible collision box is extended flush into the adjacent solid; no visible mesh moves.
+const SEAM_CLOSURE_OVERRIDES: ReadonlyMap<string, { readonly centre: Vec3; readonly size: Vec3 }> = new Map([
+  // Area 1 Rank #14: close 0.103 m canyon-bend seam between left straight cliff and left bent cliff.
+  ['1:Cliff, left of the straight canyon', { centre: [-16.25, 13.8, 16.15], size: [30, 30, 12.3] }],
+  // Area 2 Ranks #1, #6, #7, #8, #16 (King 7 objection): keep canyon-mouth loose rocks 4/5/7/8 solid so desktop drop
+  // stops short of each drawn rock, and widen invisible boxes flush into adjacent cliff/rock while keeping walked-side faces unchanged.
+  ['2:Loose rock 4 at the canyon mouth', { centre: [2.0, -1.02, 9.54], size: [0.6, 0.36, 0.92] }],
+  ['2:Loose rock 5 at the canyon mouth', { centre: [-0.975, -1.08, 10.62], size: [0.55, 0.24, 0.36] }],
+  ['2:Loose rock 7 at the canyon mouth', { centre: [0.95, -1.05, 10.8], size: [0.6, 0.3, 0.4] }],
+  ['2:Loose rock 8 at the canyon mouth', { centre: [-1.05, -1.11, 11.6], size: [0.4, 0.18, 0.24] }],
+  // Area 3 Rank #9: close 0.150 m pocket between right ramp wall and tripod brazier.
+  ['3:Brazier on a tripod', { centre: [1.935, -0.136, -5.324], size: [0.67, 1.05, 0.5] }],
+  // Area 4 Rank #3: close 0.083 m pocket between left oil trough and left bronze mirror stand.
+  ['4:Bronze mirror on a stand, left', { centre: [-1.917, -2.7, -37.996], size: [0.7, 1.6, 0.3] }],
+  // Area 4a Ranks #13 & #17: close 0.105 m chest-to-chest seam and 0.094 m chest-to-jar seam.
+  ['4a:Chest, lower right of the stack', { centre: [9.458, -3.275, -39.243], size: [0.61, 0.45, 0.92] }],
+  // Area 4a Rank #15: close 0.050 m back-wall seam behind back chest.
+  ['4a:Chest at the back, by the black', { centre: [11.335, -3.275, -39.662], size: [0.57, 0.45, 0.9] }],
+  // Area 5 Ranks #4 & #5: close symmetric 0.175 m pockets between far-door gilded pillars and doorway surrounds.
+  ['5:Gilded surround of the far doorway, left', { centre: [-0.9, -2.2, -64.96], size: [0.6, 2.6, 0.08] }],
+  ['5:Gilded surround of the far doorway, right', { centre: [0.9, -2.2, -64.96], size: [0.6, 2.6, 0.08] }],
+  // Area 5 Rank #11: widen Small oil basin 0.200 m flush to left wall (walked-side face stays x = -2.05 / stop x = -1.850).
+  ['5:Small oil basin on the near ledge', { centre: [-2.4, -3.3, -55.2], size: [0.7, 0.4, 0.5] }],
+  // Area 9 Rank #10 (Gallery Hall objection): keep 0.6 m escape sand cone solid and close flush to Plinth, left 7,
+  // keeping the aisle-side (+X = -0.850) face unchanged.
+  ['9:Sand cone on the gallery floor, 1', { centre: [-1.75, -3.2, -95.025], size: [1.8, 0.6, 1.55] }],
+]);
+
+// Camp props whose box is turned the way the model is drawn: the cans (Ruling 538my) and, by name, the six other
+// turned props of the camp (Ruling 538nc). The oil lamp has no turn. One name more per prop.
+// The two cans were walk-over floor from Ruling 538mk to Ruling 538ne; by 538ne item 3 their box, turned as they are
+// drawn, stops the walker again (an obstacle, as their kind makes them).
+const CAMP_PROPS_TURNED_AS_DRAWN = new Set([
+  'Metal cans (2)',
+  'Open crate lined with straw (holds the torch, the pry bar and the sun disc)',
+  'Folding trestle map table',
+  'Canvas ridge tent',
+  'Closed crates, stack of 3 right of the tent',
+  'Closed crate left of the tent',
+  'Closed crate at the right edge',
+]);
+// Ruling 538ne item 1: these two crates are drawn 0.241 m and 0.381 m from the layout's row (src/world/camp/spec.ts
+// CAMP_CLOSED_CRATES draws them here); the box the walker meets stands where the crate is drawn. [x, z]; the
+// layout's own row is not changed.
+const CAMP_CRATES_DRAWN_MIDDLE: Readonly<Record<string, readonly [number, number]>> = {
+  'Closed crate left of the tent': [19.12, 54.12],
+  'Closed crate at the right edge': [25.18, 52.32],
+};
 
 const CEILING_CHUNK_AREA_ID: Record<EscapeRoomId, string> = {
   burial: '8',
@@ -107,22 +160,31 @@ export function buildLayoutColliders(): BoxCollider[] {
   for (const area of LAYOUT_AREAS) {
     area.solids.forEach((s, idx) => {
       const escapeOnly = Boolean(s.only_in && s.only_in.length > 0);
-      const walkOverSandCone =
-        area.id === '7' && s.kind === 'prop' && s.name === GALLERY_WALK_OVER_SAND_CONE;
-      const walkOverCans = area.id === '1' && s.kind === 'prop' && s.name === CAMP_WALK_OVER_CANS;
+      const walkOverFloor = Boolean(WALK_OVER_FLOOR_BY_AREA.get(area.id)?.has(s.name));
+      const seamOverride = SEAM_CLOSURE_OVERRIDES.get(`${area.id}:${s.name}`);
+      const drawnMiddle = area.id === '1' && s.kind === 'prop' ? CAMP_CRATES_DRAWN_MIDDLE[s.name] : undefined;
+      const centre: Vec3 = seamOverride
+        ? [seamOverride.centre[0], seamOverride.centre[1], seamOverride.centre[2]]
+        : drawnMiddle
+          ? [drawnMiddle[0], s.centre[1], drawnMiddle[1]]
+          : [s.centre[0], s.centre[1], s.centre[2]];
+      const size: Vec3 = seamOverride
+        ? [seamOverride.size[0], seamOverride.size[1], seamOverride.size[2]]
+        : [s.size[0], s.size[1], s.size[2]];
       out.push({
         id: `${area.id}:${idx}:${s.name}`,
         areaId: area.id,
         unit: area.unit,
         name: s.name,
         kind: s.kind,
-        category: walkOverSandCone || walkOverCans ? 'floor' : classifySolid(s.kind),
+        category: walkOverFloor ? 'floor' : classifySolid(s.kind),
         shape: s.shape === 'cylinder' ? 'cylinder' : 'box',
-        centre: [s.centre[0], s.centre[1], s.centre[2]],
-        size: [s.size[0], s.size[1], s.size[2]],
+        centre,
+        size,
         turnYRad: (s.turn_y_deg ?? 0) * DEG2RAD,
         ...((area.unit === 'camp' && s.kind === 'rock' && BENT_CANYON_BANKS.has(s.name)) ||
-          (area.unit === 'escape' && s.kind === 'statue' && s.name === FALLEN_GALLERY_KING)
+          (area.unit === 'escape' && s.kind === 'statue' && s.name === FALLEN_GALLERY_KING) ||
+          (area.id === '1' && s.kind === 'prop' && CAMP_PROPS_TURNED_AS_DRAWN.has(s.name))
           ? { drawnYaw: true } : {}),
         tiltXRad: (s.tilt_x_deg ?? 0) * DEG2RAD,
         tiltZRad: (s.tilt_z_deg ?? 0) * DEG2RAD,
@@ -435,23 +497,22 @@ export function areaIdAtPosition(x: number, z: number): string {
 }
 
 /**
- * Resolve horizontal circle vs active wall/obstacle OBB colliders in the walker's vertical band.
- * Keeps the walker's round body (radius = walk.bodyWidthM / 2) outside solid walls and obstacles.
+ * One pass over the solids in the list's order: the body's round is pushed out of each it is in, one at a time.
+ * `least`: a reach into a solid no deeper than this is let be (0 on a first pass: every reach is pushed out).
  */
-export function resolveHorizontalCollision(
+function pushOutOnce(
   x: number,
-  y: number,
   z: number,
+  yMin: number,
+  yMax: number,
   bodyRadius: number,
-  bodyHeight: number,
   colliders: readonly BoxCollider[],
-): { x: number; z: number; collidedWith: string[] } {
+  least: number,
+  hit: (c: BoxCollider) => void,
+): { x: number; z: number; pushed: number } {
   let rx = x;
   let rz = z;
-  const collidedWith: string[] = [];
-  const yMin = y + 0.15;
-  const yMax = y + bodyHeight;
-
+  let pushed = 0;
   for (const c of colliders) {
     if (!c.active) continue;
     if (c.category !== 'wall' && c.category !== 'obstacle') continue;
@@ -478,7 +539,8 @@ export function resolveHorizontalCollision(
     const distSq = ex * ex + ez * ez;
 
     if (distSq < bodyRadius * bodyRadius) {
-      collidedWith.push(c.name);
+      if (least > 0 && distSq > 1e-8 && bodyRadius - Math.sqrt(distSq) <= least) continue;
+      hit(c);
       let pushX = 0;
       let pushZ = 0;
       if (distSq > 1e-8) {
@@ -501,8 +563,64 @@ export function resolveHorizontalCollision(
       const wSin = Math.sin(turn);
       rx += pushX * wCos - pushZ * wSin;
       rz += pushX * wSin + pushZ * wCos;
+      pushed = Math.max(pushed, Math.hypot(pushX, pushZ));
     }
   }
+  return { x: rx, z: rz, pushed };
+}
 
-  return { x: rx, z: rz, collidedWith };
+/**
+ * After a walker's first pass a reach into a solid no deeper than this is let be (a thousandth of a millimetre): a
+ * push leaves him at his half width from a solid give or take the last bit of the sum, and that bit is not pushed again.
+ */
+const WALKER_SETTLED_M = 1e-6;
+/** His body counts as in a solid when it reaches further than this into it (0.1 mm). */
+const WALKER_IN_SOLID_M = 1e-4;
+/** The most passes a walker's step takes. A neck whose two sides face each other never settles, however many. */
+const WALKER_PASSES = 16;
+
+/**
+ * Resolve horizontal circle vs active wall/obstacle OBB colliders in the walker's vertical band.
+ * Keeps the walker's round body (radius = walk.bodyWidthM / 2) outside solid walls and obstacles.
+ *
+ * Without `from` it is one pass over the solids in their order, as it always was: a place is pushed out of each solid
+ * it is in, one at a time, and what the last push did to an earlier solid is not looked at again.
+ *
+ * With `from` (Ruling 538ng: "the walker must neither enter nor stick in a gap narrower than itself") it is a
+ * walker's step from a place to (x, z). The pass is taken again while it still pushes, so that a push out of one solid
+ * into another is itself pushed out. Where the first pass leaves the body in no solid the place is that pass's own, to
+ * the last bit. If the passes do not settle (a gap narrower than the body, whose two sides push him to and fro), he
+ * stays at `from`, where his body was in no solid. If his body was already in a solid at `from` (he was put there, or a
+ * solid moved onto him), he is not held: he gets the passes' place, so that he can always walk out.
+ */
+export function resolveHorizontalCollision(
+  x: number,
+  y: number,
+  z: number,
+  bodyRadius: number,
+  bodyHeight: number,
+  colliders: readonly BoxCollider[],
+  from?: { x: number; z: number },
+): { x: number; z: number; collidedWith: string[] } {
+  const collidedWith: string[] = [];
+  const yMin = y + 0.15;
+  const yMax = y + bodyHeight;
+  const seen = new Set<BoxCollider>();
+  const hit = (c: BoxCollider): void => {
+    if (seen.has(c)) return;
+    seen.add(c);
+    collidedWith.push(c.name);
+  };
+  let at = pushOutOnce(x, z, yMin, yMax, bodyRadius, colliders, 0, hit);
+  if (!from || at.pushed === 0) return { x: at.x, z: at.z, collidedWith };
+
+  for (let pass = 1; pass < WALKER_PASSES && at.pushed > 0; pass++) {
+    at = pushOutOnce(at.x, at.z, yMin, yMax, bodyRadius, colliders, WALKER_SETTLED_M, hit);
+  }
+  if (at.pushed === 0) return { x: at.x, z: at.z, collidedWith };
+  // Not settled. Is his body in a solid where the passes left him, and was it in none where he stood?
+  const inSolid = (px: number, pz: number): boolean =>
+    pushOutOnce(px, pz, yMin, yMax, bodyRadius - WALKER_IN_SOLID_M, colliders, 0, () => {}).pushed > 0;
+  if (inSolid(at.x, at.z) && !inSolid(from.x, from.z)) return { x: from.x, z: from.z, collidedWith };
+  return { x: at.x, z: at.z, collidedWith };
 }

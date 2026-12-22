@@ -124,7 +124,14 @@ export interface LiveNumbers {
   walkSpeedMps: number;
   runSpeedMps: number;
   smoothDegreesPerSecond: number;
+  /** config walk.reach.doorSealM: how near the walker stands to the shut door seal of the tomb front to have reached it. */
+  doorSealReachM: number;
+  /** config walk.reach.ironHolderDesktopM: how near he stands to an iron torch holder for the desktop keys to answer. */
+  ironHolderDesktopReachM: number;
 }
+
+/** The two reaches that `config/showcase.json` holds under walk.reach (Ruling 538mi item 2). */
+export type LiveReach = Pick<LiveNumbers, 'doorSealReachM' | 'ironHolderDesktopReachM'>;
 
 /** Where the Hall of Pillars oil troughs are lit from, on the floor plan [x, z]. */
 export const PILLARS_TROUGH_POINT: readonly [number, number] = [-1.9, -29.6];
@@ -147,6 +154,8 @@ export function liveNumbers(config: any): LiveNumbers {
     walkSpeedMps: config.walk.walkSpeedMps,
     runSpeedMps: config.walk.runSpeedMps,
     smoothDegreesPerSecond: config.walk.turn.smoothDegreesPerSecond,
+    doorSealReachM: config.walk.reach.doorSealM,
+    ironHolderDesktopReachM: config.walk.reach.ironHolderDesktopM,
   };
 }
 
@@ -218,7 +227,7 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
   }
   const activeChunks = escapeCeilingChunkColliders(m.escapeActive, w.z);
   const effectiveColliders = activeChunks.length > 0 ? [...colliders, ...activeChunks] : colliders;
-  const res = resolveHorizontalCollision(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, effectiveColliders);
+  const res = resolveHorizontalCollision(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, effectiveColliders, { x: w.x, z: w.z });
   // The shaft under the blade bridge (world/layout.json, area 5, "Shaft"): a walker who steps off a ledge's edge or
   // off the bridge's side has fallen, and is set back to the start of the bridge (kit/02-SUBJECT.md line 292:
   // "A blade, or a fall from the bridge | The near ledge, at the start of the bridge: [0, -3.5, -55.0]").
@@ -260,15 +269,42 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
  */
 export const KEYROOM_WALL_TORCH_REACH_M = 2.0;
 
+/** How far from the walker the desktop's press picks a lying thing up, on the floor plan. */
+export const DESKTOP_PICKUP_REACH_M = 3.2;
+
+/**
+ * How near the middle of his view a thing must be for the walker to aim at it: the angle between where he looks
+ * and the line from his eye to the thing (Ruling 538mr). It has no key in `config/showcase.json`: the builder's
+ * number, 20 degrees, inside the half height of every desktop view.
+ */
+export const KEYROOM_AIM_CONE_RAD = 0.35;
+
+/** The angle between where the walker looks and the line from his eye to a point in the world, in radians. */
+export function aimAngleTo(state: FullWalkState, point: readonly [number, number, number]): number {
+  const w = state.walker;
+  const cosPitch = Math.cos(w.pitch);
+  // the camera's own turn order (src/core/engine.ts): yaw about the upright, then pitch
+  const fx = -Math.sin(w.yaw) * cosPitch, fy = Math.sin(w.pitch), fz = -Math.cos(w.yaw) * cosPitch;
+  const dx = point[0] - w.x, dy = point[1] - w.eyeY, dz = point[2] - w.z;
+  const len = Math.hypot(dx, dy, dz);
+  if (len < 1e-6) return 0;
+  return Math.acos(Math.max(-1, Math.min(1, (fx * dx + fy * dy + fz * dz) / len)));
+}
+
 /**
  * The unlit key room wall torch a press lights from where the walker stands, or -1. His torch is lit and in a hand,
  * he stands inside the room, and the wall torch is in reach: the nearest one, when both are. The press and its
- * prompt both ask here, so they never disagree. Two things come before it:
+ * prompt both ask here, so they never disagree. Three things come before it:
  * - the key, while it lies on the pedestal and the walker stands nearer to it than to the wall torch;
+ * - the key, while it lies dropped within the desktop press's reach, unless he aims at a wall torch in reach:
+ *   it is within `KEYROOM_AIM_CONE_RAD` of the middle of his view and nearer the middle than the key; then that
+ *   wall torch is the one, nearest or not (Ruling 538mr: the press goes to what he aims at; aiming at neither,
+ *   the key comes first). Not for a headset hand (`byHand`), which takes what lies within its own short reach
+ *   first;
  * - the gears, while the trap runs and the walker stands where a press jams them.
  * The index is that of `KEYROOM_TORCHES` and of `keyRoomWallTorchesLit`.
  */
-export function keyRoomWallTorchInReach(state: FullWalkState): number {
+export function keyRoomWallTorchInReach(state: FullWalkState, byHand = false): number {
   const torch = state.tools.inventory.torch;
   const m = state.mechanisms;
   const { x, z } = state.walker;
@@ -284,6 +320,20 @@ export function keyRoomWallTorchInReach(state: FullWalkState): number {
   if (best >= 0 && state.tools.inventory.key.location === 'pedestal') {
     const key = state.tools.positions.key;
     if (Math.hypot(key[0] - x, key[2] - z) < bestDist) return -1;
+  }
+  if (best >= 0 && !byHand && state.tools.inventory.key.location === 'ground') {
+    const key = state.tools.positions.key;
+    if (Math.hypot(key[0] - x, key[2] - z) < DESKTOP_PICKUP_REACH_M) {
+      // of the unlit wall torches in reach, the one nearest the middle of his view
+      let aimed = -1, aimedAngle = aimAngleTo(state, key);
+      KEYROOM_TORCHES.forEach((spec, i) => {
+        if (m.keyRoomWallTorchesLit[i]) return;
+        if (Math.hypot(spec.flamePos[0] - x, spec.flamePos[2] - z) > KEYROOM_WALL_TORCH_REACH_M) return;
+        const angle = aimAngleTo(state, spec.flamePos);
+        if (angle <= KEYROOM_AIM_CONE_RAD && angle < aimedAngle) { aimedAngle = angle; aimed = i; }
+      });
+      return aimed;
+    }
   }
   return best;
 }
@@ -407,15 +457,21 @@ function rampWalkerHasFlame(state: FullWalkState): boolean {
 }
 
 /**
- * Desktop keys: how near the walker stands to an iron torch holder, on the floor plan, for the let-go press to stand
- * the torch in it. It has no key in `config/showcase.json`: the builder's number, as the chest's 1.8 m is.
+ * The two reaches as built, for a caller that hands `liveInteractionPrompts` no numbers (the tests that ask it for
+ * other prompts). The page always hands over the config's own (src/core/engine.ts), and so do the live step, the
+ * press and the let-go, through `liveNumbers(config)`. src/walk/live-reach-keys.test.ts holds these two equal to
+ * walk.reach in `config/showcase.json`, so they cannot drift apart unseen.
  */
-export const IRON_HOLDER_DESKTOP_REACH_M = 1.8;
+export const LIVE_REACH_AS_BUILT: LiveReach = { doorSealReachM: 3.0, ironHolderDesktopReachM: 1.8 };
 
-/** The iron holder nearest the walker within the desktop reach, or undefined. */
-function ironHolderInDesktopReach(x: number, z: number): (typeof IRON_TORCH_HOLDERS)[number] | undefined {
+/**
+ * The iron holder nearest the walker within the desktop reach, or undefined. Desktop keys: `reachM` is how near the
+ * walker stands to a holder, on the floor plan, for the let-go press to stand the torch in it
+ * (`config/showcase.json`, walk.reach.ironHolderDesktopM).
+ */
+function ironHolderInDesktopReach(x: number, z: number, reachM: number): (typeof IRON_TORCH_HOLDERS)[number] | undefined {
   let best: (typeof IRON_TORCH_HOLDERS)[number] | undefined;
-  let bestD = IRON_HOLDER_DESKTOP_REACH_M;
+  let bestD = reachM;
   for (const h of IRON_TORCH_HOLDERS) {
     const d = Math.hypot(h.position[0] - x, h.position[2] - z);
     if (d < bestD) { bestD = d; best = h; }
@@ -423,9 +479,11 @@ function ironHolderInDesktopReach(x: number, z: number): (typeof IRON_TORCH_HOLD
   return best;
 }
 
-/** The door seal of the tomb front on the floor plan (x, z), and how near the walker stands to have reached it. */
+/**
+ * The door seal of the tomb front on the floor plan (x, z). How near the walker stands to have reached it is
+ * `config/showcase.json`, walk.reach.doorSealM.
+ */
 const DOOR_SEAL_AT: readonly [number, number] = [0, 1.1];
-const DOOR_SEAL_REACH_M = 3.0;
 
 /**
  * The way-forward words at the shut door seal (src/walk/STATE-TABLE.md, Pick-up messages): shown when the walker
@@ -443,7 +501,7 @@ function syncDoorSealWords(sim: WalkSimulation, n: LiveNumbers, fromX: number, f
   const m = s.mechanisms;
   const w = s.walker;
   if (m.doorSunDiscTurned || m.escapeActive) return;
-  const inReach = (x: number, z: number) => Math.hypot(DOOR_SEAL_AT[0] - x, DOOR_SEAL_AT[1] - z) < DOOR_SEAL_REACH_M;
+  const inReach = (x: number, z: number) => Math.hypot(DOOR_SEAL_AT[0] - x, DOOR_SEAL_AT[1] - z) < n.doorSealReachM;
   if (inReach(w.x, w.z)) {
     evaluateDoorSealGate(s.tools, m.doorSealBrushed, [w.x, w.y, w.z], n.eyeHeightM, isBrightArea(s.areaId));
   } else if (inReach(fromX, fromZ)) {
@@ -501,7 +559,7 @@ function pressLive(
   //    comes before the pick-up, or the press would take the key from across the room and start the trap in the
   //    dark. A session's hand takes what lies within its own short reach first, and lights the wall torch after.
   const lightKeyRoomWallTorch = (): { action: string; detail: string } | null => {
-    const wallTorch = keyRoomWallTorchInReach(s);
+    const wallTorch = keyRoomWallTorchInReach(s, Boolean(by));
     if (wallTorch < 0) return null;
     s.mechanisms.keyRoomWallTorchesLit[wallTorch] = true;
     s.events.push({ tick: s.tick, type: 'mechanism', detail: `key room wall torch lit: ${KEYROOM_TORCHES[wallTorch].id}` });
@@ -515,7 +573,7 @@ function pressLive(
   // 1. Nearest pickable tool: within 3.2 m of the walker, or within a hand's reach of the hand
   if (!by || !by.useOnly) {
     let bestId: ToolId | null = null;
-    let bestDist = by ? HAND_REACH_M : 3.2;
+    let bestDist = by ? HAND_REACH_M : DESKTOP_PICKUP_REACH_M;
     for (const id of ALL_TOOL_IDS) {
       const t = s.tools.inventory[id];
       if (t.location === 'camp_crate' && opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools()) {
@@ -528,7 +586,7 @@ function pressLive(
       // door seal the press is the seal's, so the torch in the stake beside it stays put until the door is open.
       const atShutSeal =
         !s.mechanisms.doorSunDiscTurned &&
-        Math.hypot(DOOR_SEAL_AT[0] - pos[0], DOOR_SEAL_AT[1] - pos[2]) < DOOR_SEAL_REACH_M;
+        Math.hypot(DOOR_SEAL_AT[0] - pos[0], DOOR_SEAL_AT[1] - pos[2]) < n.doorSealReachM;
       const standing =
         !by &&
         id === 'torch' &&
@@ -622,7 +680,7 @@ function pressLive(
   // 3. Door seal check at tomb front (Area 2)
   //    Once the disc is turned it is locked in the slab (SP15) and the seal takes no further press.
   const doorDist = Math.hypot(DOOR_SEAL_AT[0] - pos[0], DOOR_SEAL_AT[1] - pos[2]);
-  if (doorDist < DOOR_SEAL_REACH_M && !s.mechanisms.doorSunDiscTurned) {
+  if (doorDist < n.doorSealReachM && !s.mechanisms.doorSunDiscTurned) {
     if (!s.mechanisms.doorSealBrushed) {
       const bLoc = s.tools.inventory.brush.location;
       if (bLoc === 'main_hand' || bLoc === 'other_hand' || bLoc === 'rides_at') {
@@ -881,8 +939,16 @@ function pressLive(
   return { action: 'none', detail: 'Nothing within reach' };
 }
 
-/** World-space prompts for live actions, in the style of the camp pickups. The desktop names its key; a session names no control. */
-export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number, inSession = false): WorldMessagePlacement[] {
+/**
+ * World-space prompts for live actions, in the style of the camp pickups. The desktop names its key; a session names no control.
+ * `reach` is the config's walk.reach, as `liveNumbers(config)` gives it; the page always hands it over.
+ */
+export function liveInteractionPrompts(
+  state: FullWalkState,
+  eyeHeightM: number,
+  inSession = false,
+  reach: LiveReach = LIVE_REACH_AS_BUILT,
+): WorldMessagePlacement[] {
   const out: WorldMessagePlacement[] = [];
   const w = state.walker;
   const m = state.mechanisms;
@@ -936,12 +1002,12 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
   if (!inSession) {
     const torch = state.tools.inventory.torch;
     if (torch.location === 'main_hand' || torch.location === 'other_hand') {
-      const h = ironHolderInDesktopReach(w.x, w.z);
+      const h = ironHolderInDesktopReach(w.x, w.z, reach.ironHolderDesktopReachM);
       if (h) add('torch', 'Q: Stand torch in holder', h.position[0], h.position[1], h.position[2]);
     } else if (torch.location === 'door_seal_holder' || (torch.location === 'rides_at' && state.tools.torchHolderId !== null)) {
       const tp = state.tools.positions.torch;
       const atShutSeal =
-        !m.doorSunDiscTurned && Math.hypot(DOOR_SEAL_AT[0] - w.x, DOOR_SEAL_AT[1] - w.z) < DOOR_SEAL_REACH_M;
+        !m.doorSunDiscTurned && Math.hypot(DOOR_SEAL_AT[0] - w.x, DOOR_SEAL_AT[1] - w.z) < reach.doorSealReachM;
       if (!(torch.location === 'door_seal_holder' && atShutSeal) && Math.hypot(tp[0] - w.x, tp[2] - w.z) < 3.2) {
         add('torch', 'E: Take torch', tp[0], tp[1], tp[2]);
       }
@@ -979,7 +1045,7 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
     if (!m.bridgeChainPulled) add('prybar', 'E: Pull bridge chain', 1.8, -2.0, -55.4);
   } else if (state.areaId === '6') {
     if (m.keyRoomTrapActive && !m.keyRoomGearsJammed) add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8);
-    const wallTorch = keyRoomWallTorchInReach(state);
+    const wallTorch = keyRoomWallTorchInReach(state, inSession);
     if (wallTorch >= 0) {
       const flame = KEYROOM_TORCHES[wallTorch].flamePos;
       add('torch', 'E: Light wall torch', flame[0], flame[1], flame[2]);
@@ -1074,6 +1140,50 @@ export function sessionPickupPrompts(
  * at the thing's riding place it rides there, at an iron holder the torch stands there, inside a solid
  * (behind a wall or a slab, in a shut crate) it is out of reach, and anywhere else it lies on the floor under the hand.
  */
+/**
+ * Ruling 538mq: a thing let go never comes to rest inside the camp's two cans. Their volume as they are drawn: the
+ * layout's own box, turned the way the model is drawn (src/world/camp/spec.ts `CAMP_METAL_CANS`, turnYDeg 35).
+ * Ruling 538my: that turn is the collider entry's own now (`drawnYaw` in src/scenes/colliders.ts); it is read from
+ * there. Ruling 538ne: the entry stops the walker again (an obstacle), so it is found by its name, whatever its
+ * category. Empty where the list has no such cans.
+ */
+const isCampCans = (c: BoxCollider): boolean => c.areaId === '1' && c.kind === 'prop' && c.name === 'Metal cans (2)';
+function drawnCampCans(colliders: readonly BoxCollider[]): BoxCollider[] {
+  return colliders.filter(isCampCans).map((c) => ({ ...c, category: 'obstacle' as const }));
+}
+/**
+ * How far a thing let go rests from the cans' turned box at the least (Ruling 538my). The upright box round the
+ * drawn cans reaches 0.176 m beyond the turned box at its farthest corner: at 0.18 m a thing rests in neither.
+ */
+const CANS_CLEAR_M = 0.18;
+/** The ring round the cans' middle tried when a solid stands where the thing would be pushed to: clear of the turned box's far corner (0.335 m) by CANS_CLEAR_M and a little more. */
+const CANS_RING_M = 0.56;
+
+/**
+ * Where a thing let go at [x, z] comes to rest on the ground: there, or, if that is within the cans' drawn box (or
+ * nearer to it than CANS_CLEAR_M), the nearest ground beside them: pushed straight out of the box, or, if a solid
+ * stands there (the crate stack), the nearest free point of a ring CANS_RING_M round the cans' middle.
+ */
+function restClearOfCans(x: number, z: number, y: number, n: LiveNumbers, colliders: readonly BoxCollider[]): [number, number] {
+  const cans = drawnCampCans(colliders);
+  if (cans.length === 0) return [x, z];
+  const out = resolveHorizontalCollision(x, y, z, CANS_CLEAR_M, n.eyeHeightM, cans);
+  if (out.collidedWith.length === 0) return [x, z];
+  const free = (px: number, pz: number): boolean =>
+    resolveHorizontalCollision(px, y, pz, 0.001, n.eyeHeightM, colliders).collidedWith.length === 0 &&
+    resolveHorizontalCollision(px, y, pz, CANS_CLEAR_M - 0.001, n.eyeHeightM, cans).collidedWith.length === 0;
+  if (free(out.x, out.z)) return [out.x, out.z];
+  let best: [number, number] = [out.x, out.z];
+  let bestD = Infinity;
+  for (let k = 0; k < 72; k++) {
+    const px = cans[0].centre[0] + CANS_RING_M * Math.sin((k * Math.PI) / 36);
+    const pz = cans[0].centre[2] + CANS_RING_M * Math.cos((k * Math.PI) / 36);
+    const d = Math.hypot(px - x, pz - z);
+    if (d < bestD && free(px, pz)) { bestD = d; best = [px, pz]; }
+  }
+  return best;
+}
+
 export function dropHeldLive(
   sim: WalkSimulation,
   colliders: readonly BoxCollider[],
@@ -1086,7 +1196,7 @@ export function dropHeldLive(
   // Desktop keys: with the torch in a hand and an iron holder in reach, the let-go press stands the torch in it.
   const deskHolder =
     !by && (inv.torch.location === 'main_hand' || inv.torch.location === 'other_hand')
-      ? ironHolderInDesktopReach(s.walker.x, s.walker.z)
+      ? ironHolderInDesktopReach(s.walker.x, s.walker.z, n.ironHolderDesktopReachM)
       : undefined;
   const held = by
     ? ALL_TOOL_IDS.find((id) => inv[id].location === (by.hand === 'main' ? 'main_hand' : 'other_hand'))
@@ -1113,17 +1223,31 @@ export function dropHeldLive(
     // never lands inside a solid or behind one. The walker's own collision test, point by point from his feet
     // outward, with a body 1 mm wide: such a point touches a solid only when it is in it.
     // A walker set down in a solid himself (no live step puts him there) gets the plain 0.75 m, as before.
+    // Ruling 538mq: the camp's cans, as they are drawn, are a solid on the way too: the thing lands 0.1 m
+    // short of them. A walker who stands on them himself (none can since Ruling 538ne) is not stopped by them;
+    // the thing then rests beside them.
+    // Ruling 538my: "them" is the cans' turned box with CANS_CLEAR_M round it, so that the thing stops on the line,
+    // short of that margin, and is not pushed on past 0.75 m from him.
     let ahead = 0.75;
+    const cans = drawnCampCans(colliders);
+    let onCans = false;
     for (let i = 0; i <= 75; i++) {
       const px = s.walker.x - Math.sin(s.walker.yaw) * i * 0.01;
       const pz = s.walker.z - Math.cos(s.walker.yaw) * i * 0.01;
-      if (resolveHorizontalCollision(px, s.walker.y, pz, 0.001, n.eyeHeightM, colliders).collidedWith.length > 0) {
+      const inCans = cans.length > 0 && resolveHorizontalCollision(px, s.walker.y, pz, CANS_CLEAR_M, n.eyeHeightM, cans).collidedWith.length > 0;
+      if (i === 0) onCans = inCans;
+      if (resolveHorizontalCollision(px, s.walker.y, pz, 0.001, n.eyeHeightM, colliders).collidedWith.length > 0 || (inCans && !onCans)) {
         if (i > 0) ahead = Math.max(0, (i - 1) * 0.01 - 0.1);
         break;
       }
+      if (!inCans) onCans = false;
     }
-    const dropX = s.walker.x - Math.sin(s.walker.yaw) * ahead;
-    const dropZ = s.walker.z - Math.cos(s.walker.yaw) * ahead;
+    let [dropX, dropZ] = restClearOfCans(
+      s.walker.x - Math.sin(s.walker.yaw) * ahead, s.walker.z - Math.cos(s.walker.yaw) * ahead, s.walker.y, n, colliders);
+    // He stands on the cans or beside them and the whole line lies over them: the nearest clear ground to him instead.
+    if (Math.hypot(dropX - s.walker.x, dropZ - s.walker.z) > 0.75 + 1e-9) {
+      [dropX, dropZ] = restClearOfCans(s.walker.x, s.walker.z, s.walker.y, n, colliders);
+    }
     if (overShaft(dropX, dropZ)) {
       markToolUnreachable(s.tools, held, [dropX, BRIDGE_SHAFT.floorY + 0.08, dropZ]);
       result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (down the shaft under the blade bridge)` };
@@ -1143,7 +1267,9 @@ export function dropHeldLive(
     const bodyRadius = n.bodyWidthM * 0.5;
     // Is the hand inside a solid at the hand's own height (a wall, a slab, a shut crate)? The walker's own
     // collision test, in a band no taller than the hand: a point inside a solid is pushed further than the body's radius.
-    const stand = resolveHorizontalCollision(at[0], at[1] - 0.15, at[2], bodyRadius, 0.15, colliders);
+    // The camp's cans are left out of this test (Ruling 538mq, kept by Ruling 538ne): a hand opened in them or
+    // over them is not out of reach; the thing rests on the ground beside them, below.
+    const stand = resolveHorizontalCollision(at[0], at[1] - 0.15, at[2], bodyRadius, 0.15, colliders.filter((c) => !isCampCans(c)));
     const pushed = Math.hypot(stand.x - at[0], stand.z - at[2]);
     if (holder) {
       placeTorchInHolder(s.tools, holder.id);
@@ -1158,7 +1284,41 @@ export function dropHeldLive(
       markToolUnreachable(s.tools, held, [at[0], at[1], at[2]]);
       result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (inside ${stand.collidedWith.join(', ') || 'a solid'})` };
     } else {
-      dropTool(s.tools, held, [at[0], floorHeightAt(at[0], at[2]) + 0.08, at[2]]);
+      // Ruling 538og item 3: the hand may be above a low solid (a rock, a crate): the floor under the hand is then
+      // inside it. The thing comes to rest on the floor at the walker's side of that solid instead, 0.1 m short of
+      // it (the desktop let-go's 0.1 m), found point by point from his feet outward to the hand with the walker's
+      // own collision test: a body 1 mm wide in a band no taller than the resting height. Open floor under the
+      // hand: as before. The camp's cans are left out of this test, as above: they are Ruling 538mq's, just below.
+      const solids = colliders.filter((c) => !isCampCans(c));
+      const restsInSolid = (x: number, z: number): boolean =>
+        resolveHorizontalCollision(x, floorHeightAt(x, z) + 0.08 - 0.15, z, 0.001, 0.15, solids).collidedWith.length > 0;
+      let underX = at[0];
+      let underZ = at[2];
+      const span = Math.hypot(at[0] - s.walker.x, at[2] - s.walker.z);
+      if (span > 0 && restsInSolid(underX, underZ)) {
+        const ux = (at[0] - s.walker.x) / span;
+        const uz = (at[2] - s.walker.z) / span;
+        for (let i = 0; i <= Math.ceil(span / 0.01); i++) {
+          const d = Math.min(span, i * 0.01);
+          if (restsInSolid(s.walker.x + ux * d, s.walker.z + uz * d)) {
+            // A walker set down in a solid himself (no live step puts him there) gets the place under the hand, as before.
+            if (i > 0) {
+              const out = Math.max(0, (i - 1) * 0.01 - 0.1);
+              underX = s.walker.x + ux * out;
+              underZ = s.walker.z + uz * out;
+            }
+            break;
+          }
+        }
+      }
+      // Ruling 538mq: a hand opened over the camp's cans; the thing rests on the ground beside them.
+      const [restX, restZ] = restClearOfCans(underX, underZ, floorHeightAt(underX, underZ), n, colliders);
+      if (overShaft(restX, restZ)) {
+        markToolUnreachable(s.tools, held, [restX, BRIDGE_SHAFT.floorY + 0.08, restZ]);
+        result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (down the shaft under the blade bridge)` };
+      } else {
+        dropTool(s.tools, held, [restX, floorHeightAt(restX, restZ) + 0.08, restZ]);
+      }
     }
   }
   stepToolSystem(s.tools, 0, walkerPos, n.eyeHeightM, isBrightArea(s.areaId));

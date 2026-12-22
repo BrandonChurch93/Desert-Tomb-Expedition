@@ -16,6 +16,7 @@ export const NESTED_KEYS = [
   'work.stepMinutes', 'work.freeDiskGb', 'work.tuningLooksPerPartPerRound', 'work.sharePsnrDb', 'work.renderProcessesPerMachine',
   'world.layout.path', 'world.layout.sha256', 'world.inventory.path', 'world.inventory.sha256',
   'walk.eyeHeightM', 'walk.bodyWidthM', 'walk.walkSpeedMps', 'walk.runSpeedMps',
+  'walk.reach.doorSealM', 'walk.reach.ironHolderDesktopM',
   'danger.healthBar', 'danger.gameOver', 'danger.flashSeconds', 'danger.causes',
   'hands.items', 'messages.items', 'look.file', 'look.target', 'look.lightGroups',
   'clock.tickHz', 'clock.physicsSubsteps', 'clock.captureFps', 'clock.maxCatchUpTicks',
@@ -182,7 +183,7 @@ export function validateConfig(config, extra = {}) {
   for (const k of ['formats.preview.width', 'formats.preview.height', 'formats.sceneStill.width', 'formats.sceneStill.height', 'tiers.rough.samples', 'tiers.preview.samples', 'tiers.film.samples']) {
     if (has(k) && !(Number.isInteger(val(k)) && val(k) > 0)) err(k, 'is not a whole number above zero');
   }
-  for (const k of ['formats.captureFovDegrees', 'walk.eyeHeightM', 'walk.bodyWidthM', 'walk.walkSpeedMps', 'quality.measures.texelsPerPixelMin', 'work.freeDiskGb', 'work.stepMinutes', 'work.tuningLooksPerPartPerRound', 'film.shutterDegrees']) {
+  for (const k of ['formats.captureFovDegrees', 'walk.eyeHeightM', 'walk.bodyWidthM', 'walk.walkSpeedMps', 'walk.reach.doorSealM', 'walk.reach.ironHolderDesktopM', 'quality.measures.texelsPerPixelMin', 'work.freeDiskGb', 'work.stepMinutes', 'work.tuningLooksPerPartPerRound', 'film.shutterDegrees']) {
     if (has(k) && !(isNum(val(k)) && val(k) > 0)) err(k, 'is not a number above zero');
   }
   if (has('seed') && !(Number.isInteger(config.seed) && config.seed >= 0 && config.seed <= 0xffffffff)) err('seed', 'is not a whole number from 0 to 4294967295');

@@ -7,7 +7,6 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { WalkSimulation } from './simulation';
 import {
-  IRON_HOLDER_DESKTOP_REACH_M,
   dropHeldLive,
   interactLive,
   liveInteractionPrompts,
@@ -223,7 +222,7 @@ describe('the tomb front door seal, by hand', () => {
     // Far from any holder there is no such prompt, and (next test) the let-go key drops as it always did.
     expect(prompts(w)).not.toContain('Q: Stand torch in holder');
     walk(w, [[0, 7], SEAL]);
-    expect(Math.hypot(holder.position[0] - s.walker.x, holder.position[2] - s.walker.z)).toBeLessThan(IRON_HOLDER_DESKTOP_REACH_M);
+    expect(Math.hypot(holder.position[0] - s.walker.x, holder.position[2] - s.walker.z)).toBeLessThan(nums.ironHolderDesktopReachM);
     expect(prompts(w)).toContain('Q: Stand torch in holder');
     expect(prompts(w, true)).toEqual([]);
     const barBefore = inv.prybar.location;

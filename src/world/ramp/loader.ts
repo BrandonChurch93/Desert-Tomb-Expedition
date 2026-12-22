@@ -8,8 +8,8 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { resolveHostedAssetUrl } from '../../core/assetUrl';
+import { loadRampNightLintelSealMade, mountRampNightLintelSeal } from './nightLintelSealMade';
 import {
   RAMP_BOUNDS,
   RAMP_BRAZIER,
@@ -20,6 +20,7 @@ import {
   RAMP_TRAP_STONE,
   rampSurfacePoint,
 } from './spec';
+import { adoptRampSunHighlightsMade, loadRampSunHighlightsMade } from './sunHighlightsMade';
 import { loadRampBrazier } from './brazierLoader';
 import { adoptRampDayShaftsMade, loadRampDayShaftsMade } from './dayShaftsMade';
 
@@ -335,6 +336,7 @@ function createRampDayShafts(): {
   mesh: THREE.Mesh;
   material: THREE.MeshBasicMaterial;
   extras: THREE.Group;
+  sunHighlights: THREE.Mesh;
   extraMats: THREE.MeshBasicMaterial[];
   extraDisposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[];
 } {
@@ -375,150 +377,34 @@ function createRampDayShafts(): {
   const extraMats: THREE.MeshBasicMaterial[] = [];
   const extraDisposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[] = [];
 
-  // 1. Soft glowing skylight aperture texture (Gaussian-tapered falloff so edges dissolve seamlessly from every angle)
-  const skN = 64;
-  const skData = new Uint8Array(skN * skN * 4);
-  for (let y = 0; y < skN; y++) {
-    const ny = (y / (skN - 1)) * 2 - 1;
-    for (let x = 0; x < skN; x++) {
-      const nx = (x / (skN - 1)) * 2 - 1;
-      const dist = Math.hypot(nx, ny);
-      const edge = Math.max(0, 1.0 - dist);
-      const val = Math.min(1, Math.exp(-dist * dist * 3.4) * edge * edge * (3 - 2 * edge) * 1.18);
-      const idx = (y * skN + x) * 4;
-      skData[idx] = 255;
-      skData[idx + 1] = 244;
-      skData[idx + 2] = 210;
-      skData[idx + 3] = Math.round(255 * val);
-    }
-  }
-  const skTex = new THREE.DataTexture(skData, skN, skN, THREE.RGBAFormat);
-  skTex.colorSpace = THREE.SRGBColorSpace;
-  skTex.magFilter = THREE.LinearFilter;
-  skTex.minFilter = THREE.LinearFilter;
-  skTex.needsUpdate = true;
-  extraDisposables.push(skTex);
+  // The five sunlit patches (the glow in the ceiling coffer under the roof breach, the bounce on the right-hand
+  // cornice, the pool and its bright core on the floor round the trap stone, the spill in from the tomb door) and
+  // their soft round map are made files (pipeline/ramp/build_sun_highlights.py, ./sunHighlightsMade.ts);
+  // loadRampArchitecture puts them on this mesh before the ramp is shown. Nothing of them is drawn in code.
+  // One additive draw; the material, the fade with distance and the daylight strength stay here.
+  const hlMat = new THREE.MeshBasicMaterial({
+    name: 'ramp_sun_highlights_mat',
+    vertexColors: true,
+    transparent: true,
+    opacity: 1.0,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.FrontSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -1,
+    fog: false,
+  });
+  applyFarPillarsFade(hlMat, 'ramp.sunhl.farfade.v1');
+  const sunHighlights = new THREE.Mesh(new THREE.BufferGeometry(), hlMat);
+  sunHighlights.name = 'ramp_sun_highlights';
+  sunHighlights.renderOrder = 3;
+  sunHighlights.userData = { unit: 'ramp', areaId: '3', baked: true };
+  extras.add(sunHighlights);
+  extraMats.push(hlMat);
+  extraDisposables.push(hlMat);
 
-  // 1 & 2. Merge ceiling skylight breach + upper-right cornice daylight bounce + sunlit floor rectangle into 1 additive draw call
-  // Seat the skylight glow flush inside the ceiling coffer (y = 3.365, between the z=-4 and z=-8 beams) with soft golden roll-off
-  // so it reads as warm coffer daylight bounce rather than a floating white disc in reverse view (ramp-back-rough)
-  const skyGeo = new THREE.PlaneGeometry(1.18, 1.48);
-  skyGeo.rotateX(Math.PI / 2 + RAMP_TILT_X_RAD);
-  skyGeo.translate(1.68, 3.365, -6.25);
-  {
-    const n = skyGeo.attributes.position.count;
-    const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xfff0d2);
-    for (let i = 0; i < n; i++) {
-      rgba[i * 4] = c.r;
-      rgba[i * 4 + 1] = c.g;
-      rgba[i * 4 + 2] = c.b;
-      rgba[i * 4 + 3] = 0.30;
-    }
-    skyGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
-  }
-
-  // Soft sunlit daylight bounce lying flush along the upper-right wall cornice directly below the skylight breach
-  const wallBreachGeo = new THREE.PlaneGeometry(2.10, 0.96);
-  wallBreachGeo.rotateY(-Math.PI / 2);
-  wallBreachGeo.rotateX(RAMP_TILT_X_RAD);
-  wallBreachGeo.translate(2.242, 2.74, -6.55);
-  {
-    const n = wallBreachGeo.attributes.position.count;
-    const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xffecd0);
-    for (let i = 0; i < n; i++) {
-      rgba[i * 4] = c.r;
-      rgba[i * 4 + 1] = c.g;
-      rgba[i * 4 + 2] = c.b;
-      rgba[i * 4 + 3] = 0.40;
-    }
-    wallBreachGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
-  }
-
-  // Broad warm sunlit floor bounce wrapping the flagstones around the pressure stone (S03 floor pool)
-  const fpGeo = new THREE.PlaneGeometry(3.55, 3.05);
-  fpGeo.rotateX(-Math.PI / 2 + RAMP_TILT_X_RAD);
-  fpGeo.translate(0.14, 0.125 * -7.55 + 0.006, -7.55);
-  {
-    const n = fpGeo.attributes.position.count;
-    const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xffe9c2);
-    for (let i = 0; i < n; i++) {
-      rgba[i * 4] = c.r;
-      rgba[i * 4 + 1] = c.g;
-      rgba[i * 4 + 2] = c.b;
-      rgba[i * 4 + 3] = 0.28;
-    }
-    fpGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
-  }
-
-  // Focused luminous ivory-gold sunlit core directly bathing the paving slabs flanking the pressure stone
-  const fpCoreGeo = new THREE.PlaneGeometry(2.35, 1.88);
-  fpCoreGeo.rotateX(-Math.PI / 2 + RAMP_TILT_X_RAD);
-  fpCoreGeo.translate(0.24, 0.125 * -7.62 + 0.008, -7.62);
-  {
-    const n = fpCoreGeo.attributes.position.count;
-    const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xffeec0);
-    for (let i = 0; i < n; i++) {
-      rgba[i * 4] = c.r;
-      rgba[i * 4 + 1] = c.g;
-      rgba[i * 4 + 2] = c.b;
-      rgba[i * 4 + 3] = 0.34;
-    }
-    fpCoreGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
-  }
-
-  // 3. Warm desert daylight floor-spill pouring inward from the outer tomb threshold (z = -0.10 .. -5.50)
-  const spillGeo = new THREE.PlaneGeometry(3.65, 5.40);
-  spillGeo.rotateX(-Math.PI / 2 + RAMP_TILT_X_RAD);
-  spillGeo.translate(0.0, 0.125 * -2.80 + 0.012, -2.80);
-  {
-    const n = spillGeo.attributes.position.count;
-    const rgba = new Float32Array(n * 4);
-    const c = new THREE.Color(0xffe5ae);
-    for (let i = 0; i < n; i++) {
-      rgba[i * 4] = c.r;
-      rgba[i * 4 + 1] = c.g;
-      rgba[i * 4 + 2] = c.b;
-      rgba[i * 4 + 3] = 0.78;
-    }
-    spillGeo.setAttribute('color', new THREE.BufferAttribute(rgba, 4));
-  }
-
-  const mergedSunHighlights = mergeGeometries([skyGeo, wallBreachGeo, fpGeo, fpCoreGeo, spillGeo], false);
-  skyGeo.dispose();
-  wallBreachGeo.dispose();
-  fpGeo.dispose();
-  fpCoreGeo.dispose();
-  spillGeo.dispose();
-  if (mergedSunHighlights) {
-    const hlMat = new THREE.MeshBasicMaterial({
-      name: 'ramp_sun_highlights_mat',
-      map: skTex,
-      vertexColors: true,
-      transparent: true,
-      opacity: 1.0,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
-      side: THREE.FrontSide,
-      polygonOffset: true,
-      polygonOffsetFactor: -1,
-      polygonOffsetUnits: -1,
-      fog: false,
-    });
-    applyFarPillarsFade(hlMat, 'ramp.sunhl.farfade.v1');
-    const hlMesh = new THREE.Mesh(mergedSunHighlights, hlMat);
-    hlMesh.name = 'ramp_sun_highlights';
-    hlMesh.renderOrder = 3;
-    hlMesh.userData = { unit: 'ramp', areaId: '3', baked: true };
-    extras.add(hlMesh);
-    extraMats.push(hlMat);
-    extraDisposables.push(mergedSunHighlights, hlMat);
-  }
-
-  return { mesh, material, extras, extraMats, extraDisposables };
+  return { mesh, material, extras, sunHighlights, extraMats, extraDisposables };
 }
 
 /**
@@ -1830,6 +1716,12 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
 
   group.add(dartBezels.group);
 
+  // The made sunlit patches and their map go on the mesh that createRampDayShafts() left empty for them.
+  const sunHighlightsMade = await loadRampSunHighlightsMade(baseUrl === RAMP_BASE_URL ? undefined : baseUrl);
+  keep(sunHighlightsMade.map);
+  adoptRampSunHighlightsMade(shafts.sunHighlights, sunHighlightsMade);
+  shafts.extraDisposables.push(sunHighlightsMade.geometry);
+
   const depthHaze = mountRampDepthHaze(depthHazeGltf.scene, depthHazeAtlas);
   group.add(depthHaze.group);
 
@@ -1841,19 +1733,11 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   // Night-escape-only dark shadowed stone seal tucked between the top of the bottom doorway lintel
   // (z = -27.5..-27.96) and the sloped ramp ceiling (seals the thin light-grey gap lit by escape ambient fill
   // without affecting any normal/daytime view: visible only when daylightStrength <= 0.001).
-  const nightLintelGeo = new THREE.PlaneGeometry(RAMP_BOUNDS.width + 0.06, 0.24);
-  const nightLintelMat = new THREE.MeshBasicMaterial({
-    name: 'ramp_night_lintel_seal_mat',
-    color: 0x1b1008,
-    side: THREE.FrontSide,
-    fog: false,
-  });
-  const nightLintelSeal = new THREE.Mesh(nightLintelGeo, nightLintelMat);
-  nightLintelSeal.name = 'ramp_night_lintel_seal';
-  nightLintelSeal.position.set(0, 0.72, -27.48);
-  nightLintelSeal.visible = false;
-  nightLintelSeal.userData = { unit: 'ramp', areaId: '3', baked: true };
-  group.add(nightLintelSeal);
+  // The strip and its colour are made files (pipeline/ramp/build_night_lintel_seal.py, ./nightLintelSealMade.ts):
+  // same place, same size, same colour as the strip that was drawn here in code. Nothing of it is drawn in code.
+  const nightLintelSealMade = await loadRampNightLintelSealMade(baseUrl === RAMP_BASE_URL ? undefined : baseUrl);
+  const nightLintelSeal = mountRampNightLintelSeal(nightLintelSealMade);
+  group.add(nightLintelSeal.mesh);
 
   const setLight = (fireStrengths: readonly number[], daylightStrength: number): void => {
     const day = Number.isFinite(daylightStrength) ? Math.max(0, Math.min(1.5, daylightStrength)) : 0;
@@ -1866,7 +1750,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     entrancePortal.group.visible = day > 0.001;
     entrancePortal.portalMat.uniforms.uDay.value = Math.min(1, day);
     entrancePortal.haloMat.uniforms.uOpacity.value = 0.075 * Math.min(1, day);
-    nightLintelSeal.visible = day <= 0.001;
+    nightLintelSeal.mesh.visible = day <= 0.001;
     const w = rampLayerWeights(manifest.lightmaps, fireStrengths, daylightStrength);
     uniforms.uRampA.value.set(w[0], w[1], w[2]);
     uniforms.uRampB.value.set(w[3], w[4], w[5]);
@@ -1892,8 +1776,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     for (const d of depthHaze.disposables) d.dispose();
     for (const d of cornerCobwebs.disposables) d.dispose();
     for (const d of ceilingCorbels.disposables) d.dispose();
-    nightLintelGeo.dispose();
-    nightLintelMat.dispose();
+    nightLintelSeal.dispose();
   };
 
   return {

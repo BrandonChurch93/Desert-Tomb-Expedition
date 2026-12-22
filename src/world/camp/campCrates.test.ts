@@ -314,6 +314,8 @@ describe('camp crates in hand-driven play: a fresh walk, the live press only', (
     expect(m.campClosedCratesOpened).toBe(0);
 
     // the tools, the torch, then the three crates
+    // Rulings 538my, 538nc, 538ne: the stack and the cans stand as they are drawn and both stop him; round them on open sand.
+    for (const via of [[21.5, 50.8], [21.9, 51.6], [22.6, 53.2]]) walkTo(sim, via[0], via[1], 0.2, 1200);
     walkTo(sim, INITIAL_TOOL_POSITIONS.prybar[0], INITIAL_TOOL_POSITIONS.prybar[2], 1.0);
     for (let i = 0; i < 3; i++) { interactLive(sim, live); stepLiveTicks(sim, colliders, live, STILL, 30); }
     walkTo(sim, 24.36, 52.154, 1.2);
