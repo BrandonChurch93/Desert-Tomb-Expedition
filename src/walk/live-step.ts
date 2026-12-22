@@ -317,6 +317,9 @@ export function stepLiveTicks(
         sim.recordTargetState('gallery_approaching');
       }
     }
+    if (s.areaId === '8' && !m.escapeActive && !m.burialOilLit && s.stateId !== 'burial_entry') {
+      sim.recordTargetState('burial_entry');
+    }
     if (s.danger.setBackCount === setbacks && isScorpionStrikingWalker(s)) {
       sim.performAction({ kind: 'action', action: 'take_scorpion_hit' });
       s.areaId = areaIdAtPosition(s.walker.x, s.walker.z);
