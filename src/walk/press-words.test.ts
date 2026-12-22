@@ -278,6 +278,7 @@ describe('inside the tomb (the walker is put in place by the test; the press is 
       const sim = freshSim();
       const s = sim.state;
       s.areaId = '8';
+      s.mechanisms.burialOilLit = true;
       s.walker.x = 0; s.walker.y = -3.0; s.walker.z = -108.5;
       const r = interactLive(sim, live);
       expect(r).toEqual({ action: 'unlock_sarcophagus_blocked', detail: 'Missing: key' });

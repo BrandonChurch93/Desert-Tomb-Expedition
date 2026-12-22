@@ -476,6 +476,14 @@ export class WalkSimulation {
     // Route nodes describe the logical escape (area 9). Actual live room tracking,
     // including on retreat, stays with the collision-resolved walker in rooms 7/8.
     if (moveStep?.resolved && s.walker.movingTowardExit && m.escapeActive &&
+        s.areaId === '8' && !s.visitedStates.includes('escape_burial_run')) {
+      const node = STATE_NODES.get('escape_burial_run')!;
+      const previousZ = s.walker.z - moveStep.dz;
+      if (previousZ < node.position[2] && s.walker.z >= node.position[2]) {
+        this.recordAreaAndState(node, s.areaId);
+      }
+    }
+    if (moveStep?.resolved && s.walker.movingTowardExit && m.escapeActive &&
         m.escapeFurthestRoom === 'gallery' && s.areaId === '7') {
       const previousZ = s.walker.z - moveStep.dz;
       for (const id of ['escape_gallery_start', 'escape_gallery_run']) {

@@ -240,6 +240,7 @@ describe('live E actions across the whole expedition', () => {
     const s = sim.state;
     const colliders = buildLayoutColliders();
     s.areaId = '8';
+    s.mechanisms.burialOilLit = true;
     s.walker.x = 0; s.walker.y = -3.0; s.walker.z = -108.5; s.walker.yaw = 0;
 
     for (const id of ['prybar', 'disc', 'brush', 'key'] as const) {

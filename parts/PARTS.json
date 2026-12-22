@@ -5753,6 +5753,42 @@
           "note": "Built in Blender 4.5.17: cobweb_drapes.glb (22 triangles, 14 sheets) with a thread map and a dust-film map, listed in src/world/gallery/assetManifest.ts and drawn by src/world/gallery/polish.ts with those maps; the threads' shape and the film's pattern are in the maps, not in the page's code. Was a code-drawn stand-in (src/world/gallery/polish.ts as recorded in standInSha256). Made model and maps: candidate/gallery-drapes-483b at bb5303c793c0c0706d64f72bcdd182077dbae26d.",
           "sourceBranch": "candidate/gallery-drapes-483b",
           "sourceCommit": "bb5303c793c0c0706d64f72bcdd182077dbae26d"
+        },
+        {
+          "unit": "gallery",
+          "id": "gallery.small-scorpions",
+          "name": "Small scorpions",
+          "state": "built",
+          "method": "rigged-mesh",
+          "notes": "count: 5 in the near bays of the hall; they sit until the light comes, then scatter (config/showcase.json, creatures.small: area 4a and every area inside, each judged in the unit of its area; src/walk/STATE-TABLE.md, Area 7); areas: 7; previously unlisted (NO_ROW), row added by Ruling 538mz; no stand-in was ever drawn for this part: standInSha256 holds src/world/gallery/index.ts as it was at join 494kc (d4721a3418de9c2eed93a629e05642ce03c01213), the last hall without them",
+          "files": [
+            {
+              "path": "public/assets/treasury/small_scorpion.glb",
+              "sha256": "5717074bc21e02df1fc0708edf720ac407285ad600bbd72e942726b809de709e"
+            },
+            {
+              "path": "public/assets/treasury/small_scorpion_albedo.png",
+              "sha256": "b5fab2f7fe532728c5f953d9cca59ee80dad884191b5c39a44926476f7bdabf9"
+            },
+            {
+              "path": "public/assets/treasury/small_scorpion_normal.png",
+              "sha256": "b38a7e656d8a25cd46e7f5f735ed7d3a53fe2f6f6338c7394f9b8145196e67b7"
+            },
+            {
+              "path": "public/assets/treasury/small_scorpion_orm.png",
+              "sha256": "cfa6f59dacf3dd59f4b403c64d5ce208671f1fa840acab93baab1d00b160ece6"
+            },
+            {
+              "path": "src/world/gallery/smallScorpions.ts",
+              "sha256": "1966e2ac8b480ef4e5a804d0adf21acd55735f25fad04f836a59fd0e847ce666"
+            }
+          ],
+          "standInSha256": {
+            "src/world/gallery/index.ts": "58ead14ec982dc69a61eba749ae2f0c17636740f3339842bfc12f418d5667fde"
+          },
+          "note": "The Blender-built small scorpion GLB and baked albedo/normal/ORM maps of treasury.small-scorpions, drawn as one instanced mesh by src/world/gallery/smallScorpions.ts",
+          "sourceBranch": "candidate/gallery-small-scorpions-scatter",
+          "sourceCommit": "aaf6a714860a63fdd14d59715a5cf5e7ca8ef32b"
         }
       ]
     },
