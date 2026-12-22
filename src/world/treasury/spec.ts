@@ -156,6 +156,38 @@ export const TREASURY_CHESTS: readonly ChestSpec[] = [
   },
 ];
 
+/**
+ * West-approach touch pad (0.34 m) on the hero chest's west rim (Ruling 538rh).
+ * A walker approaching straight east from the doorway stops at x=9.049 against chest_lower_left;
+ * widening the chest's own touch box west from x=10.60 to x=10.26 brings a 0.882 m human arm
+ * from 0.919 m to 0.329 m (<= 0.46 m held-tool touch and <= 0.60 m hand reach) without raising
+ * game-wide reach or moving the visual chest.
+ */
+export const TREASURY_CHEST_WEST_TOUCH_PAD_M = 0.34;
+
+const HERO_CHEST_SPEC = TREASURY_CHESTS.find((c) => c.isHeroOpenable)!;
+
+export const TREASURY_CHEST_TOUCH_BOX = {
+  min: [
+    HERO_CHEST_SPEC.centre[0] - HERO_CHEST_SPEC.size[0] * 0.5 - TREASURY_CHEST_WEST_TOUCH_PAD_M,
+    HERO_CHEST_SPEC.centre[1] - HERO_CHEST_SPEC.size[1] * 0.5,
+    HERO_CHEST_SPEC.centre[2] - HERO_CHEST_SPEC.size[2] * 0.5,
+  ] as const,
+  max: [
+    HERO_CHEST_SPEC.centre[0] + HERO_CHEST_SPEC.size[0] * 0.5,
+    HERO_CHEST_SPEC.centre[1] + HERO_CHEST_SPEC.size[1] * 0.5,
+    HERO_CHEST_SPEC.centre[2] + HERO_CHEST_SPEC.size[2] * 0.5,
+  ] as const,
+} as const;
+
+/** 3D distance in metres from a hand point to the hero chest's touch box (Ruling 538rh). */
+export function treasuryChestTouchDistanceM(at: readonly [number, number, number]): number {
+  const dx = Math.max(TREASURY_CHEST_TOUCH_BOX.min[0] - at[0], 0, at[0] - TREASURY_CHEST_TOUCH_BOX.max[0]);
+  const dy = Math.max(TREASURY_CHEST_TOUCH_BOX.min[1] - at[1], 0, at[1] - TREASURY_CHEST_TOUCH_BOX.max[1]);
+  const dz = Math.max(TREASURY_CHEST_TOUCH_BOX.min[2] - at[2], 0, at[2] - TREASURY_CHEST_TOUCH_BOX.max[2]);
+  return Math.hypot(dx, dy, dz);
+}
+
 /** 3 large cracked clay amphorae / jars from world/layout.json Area 4a. */
 export const TREASURY_AMPHORAE: readonly AmphoraSpec[] = [
   {
