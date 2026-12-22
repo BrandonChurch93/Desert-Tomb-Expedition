@@ -5,9 +5,11 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadSection, sectionLoadRetry } from '../../core/sectionLoadRetry';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 
 export const PILLARS_TREASURY_BASE_URL = '/assets/pillars_treasury';
+export const PILLARS_TREASURY_SECTION = 'pillars_treasury';
 
 export interface BlenderAssetDef {
   readonly id: string;
@@ -136,8 +138,8 @@ function bindMaps(m: THREE.MeshStandardMaterial, [albedo, normal, orm]: Maps): v
   m.needsUpdate = true;
 }
 
-/** Reads one asset whole. Partial/late reads never replace the visible room. */
-export async function loadBlenderAsset(d: BlenderAssetDef, io: BlenderAssetIo): Promise<LoadedBlenderAsset> {
+/** Reads one asset whole (single attempt). Partial/late reads never replace the visible room. */
+async function loadBlenderAssetOnce(d: BlenderAssetDef, io: BlenderAssetIo): Promise<LoadedBlenderAsset> {
   const [model, maps] = await Promise.allSettled([io.loadGlb(d.glb), readMaps(d, io)] as const);
   if (model.status === 'rejected') {
     if (maps.status === 'fulfilled') releaseMaps(maps.value);
@@ -215,8 +217,19 @@ export async function loadBlenderAsset(d: BlenderAssetDef, io: BlenderAssetIo): 
 }
 
 /**
+ * Reads one asset whole. Partial/late reads never replace the visible room.
+ * In live play (when `sectionLoadRetry()` is set), a refused file is tried again without end via `loadSection`
+ * (Ruling 538pa), keeping the promise open so Door 2 stays shut and no code-built shell is drawn.
+ * Elsewhere (capture, film, tests) it is one try, as before.
+ */
+export function loadBlenderAsset(d: BlenderAssetDef, io: BlenderAssetIo): Promise<LoadedBlenderAsset> {
+  return loadSection(PILLARS_TREASURY_SECTION, () => loadBlenderAssetOnce(d, io));
+}
+
+/**
  * Loads the asset and, only on a clean load, adds it to the unit's group and hides the code-built meshes it replaces.
- * On any failure the group is left untouched and null comes back (the fallback is the unit as built in code).
+ * In live play (`sectionLoadRetry()` set), a refused read retries without end and never falls back to code-built
+ * meshes (Ruling 538pa). Elsewhere (capture, film, tests), a failure leaves the group untouched and returns null.
  */
 export async function attachBlenderAsset(
   group: THREE.Group,
@@ -224,6 +237,10 @@ export async function attachBlenderAsset(
   io: BlenderAssetIo | null,
 ): Promise<LoadedBlenderAsset | null> {
   if (!io) return null;
+  if (sectionLoadRetry()) {
+    const asset = await loadBlenderAsset(d, io);
+    return installBlenderAsset(group, asset);
+  }
   let asset: LoadedBlenderAsset;
   try {
     asset = await loadBlenderAsset(d, io);
