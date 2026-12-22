@@ -242,3 +242,51 @@ export const BURIAL_SUN_DISCS: readonly {
   { pos: [-3.08, -1.68, -108.55], rotY: Math.PI / 2, radius: 0.44 },
   { pos: [3.08, -1.68, -108.55], rotY: -Math.PI / 2, radius: 0.44 },
 ];
+
+/** Seconds the burial chamber oil fire takes to race from the front short troughs to the back wall channel (Point 14, layout estimate 5 s). */
+export const BURIAL_OIL_FIRE_SECONDS = 5.0;
+
+/** Width of each flame's ignition ramp in normalized fire-race progress. */
+export const BURIAL_FIRE_IGNITE_BAND = 0.12;
+
+function smoothstep01(edge0: number, edge1: number, x: number): number {
+  if (edge1 <= edge0) return x >= edge1 ? 1 : 0;
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * Normalized progress threshold [0..0.86] at which a flame tongue at `(x, z)` ignites during the
+ * Area 8 oil fire race: south front troughs ignite first (z = -105.5 -> -107.5 over 0..0.36),
+ * then the back wall oil channel races outward from center to corners (0.42..0.86).
+ * Since max threshold + BURIAL_FIRE_IGNITE_BAND <= 0.98 < 1.0, progress = 1.0 is 100% full flame.
+ */
+export function burialFireIgnitionThreshold(x: number, z: number): number {
+  if (z > -110.0) {
+    const u = Math.max(0, Math.min(1, (-105.5 - z) / 2.0));
+    return u * 0.36;
+  }
+  const u = Math.max(0, Math.min(1, Math.abs(x) / (BURIAL_BOUNDS.widthX * 0.5)));
+  return 0.42 + u * 0.44;
+}
+
+/** Smooth [0..1] scale for one flame tongue at `(x, z)` given normalized fire-race `progress` in [0..1]. */
+export function burialFlameRaceScale(x: number, z: number, progress: number): number {
+  const p = Math.max(0, Math.min(1, progress));
+  if (p <= 0) return 0;
+  if (p >= 1) return 1;
+  const thresh = burialFireIgnitionThreshold(x, z);
+  return smoothstep01(thresh, Math.min(1, thresh + BURIAL_FIRE_IGNITE_BAND), p);
+}
+
+/** Smooth [0..1] intensity gain for one of the 4 `BURIAL_FIRE_LIGHTS` during the 5 s oil fire race. */
+export function burialLightRaceGain(lightId: string, progress: number): number {
+  const p = Math.max(0, Math.min(1, progress));
+  if (p <= 0) return 0;
+  if (p >= 1) return 1;
+  if (lightId.includes('trough')) {
+    return smoothstep01(0.0, 0.45, p);
+  }
+  return smoothstep01(0.38, 0.95, p);
+}
+
