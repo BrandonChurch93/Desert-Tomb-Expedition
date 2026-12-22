@@ -13,6 +13,7 @@ import { loadGalleryArchitecture, torchFlicker } from './architecture/loader';
 import { loadGalleryBay1 } from './bay1/loader';
 import { createGalleryLitAir } from './fire/litAir';
 import { loadFarKingsLightOnly, loadGalleryKings } from './kings/loader';
+import { GALLERY_LIGHTING_CONFIG, createGalleryEnvCapture } from './lighting';
 import { lateStepUpsWaiting, putOnLateStepUps, putOnWhenFartherThan } from './kings/lateStepUp';
 import { LATE_ARRIVAL_FADE_S, arrivalFade, readOnTheSide } from './sideReads';
 
@@ -464,6 +465,61 @@ describe("Ruling 538pg item 3 — the hall's sheets of light are reads the hall 
     expect(page.askings('/lightmaps/pack_0.webp')).toBe(3);
     hall.setLitTorches(allLit, 20);
     for (const scale of hall.lightLayerScales()) expect(scale).toBe(0);
+    hall.dispose();
+  }, 120000);
+
+  it("live play holds the made light's time still (Ruling 538nr): a late sheet still comes in, over the scene's own time", async () => {
+    const page = asInAPage(() => false, isSheet);
+    const live = livePlay();
+    const capture = createGalleryEnvCapture({ ...GALLERY_LIGHTING_CONFIG });
+    const marks = vi.spyOn(capture, 'markDirty');
+    const hall = await loadGalleryArchitecture({ lit: [], envCapture: capture });
+    // live play: the made light's time stands at 0 while the scene's own time runs on
+    const HELD = 0;
+    hall.setLitTorches(allLit, HELD, 30);
+    for (const scale of hall.lightLayerScales()) expect(scale).toBe(0);
+
+    page.serveAll();
+    await live.nextAsking();
+    await settle(60);
+    expect(refusedMadeFiles()).toEqual([]);
+
+    // as they came the sheets were summed at nothing, at the scene time the hall was last given (30 s); half at
+    // half the fade from there, then all, and the made light's time has not moved
+    const full = hall.layers.map((l) => l.range * torchFlicker(l.torchIndex, HELD));
+    expect(full.every((v) => v > 0)).toBe(true);
+    hall.setLitTorches(allLit, HELD, 30);
+    for (const scale of hall.lightLayerScales()) expect(scale).toBe(0);
+    hall.setLitTorches(allLit, HELD, 30 + LATE_ARRIVAL_FADE_S / 2);
+    hall.lightLayerScales().forEach((scale, i) => expect(scale).toBeCloseTo(full[i]! / 2, 9));
+    const before = marks.mock.calls.length;
+    hall.setLitTorches(allLit, HELD, 30 + LATE_ARRIVAL_FADE_S);
+    expect([...hall.lightLayerScales()]).toEqual(full);
+    // the room's picture of itself is asked for once more, now that the light is all there
+    expect(marks.mock.calls.length).toBe(before + 1);
+    // from then on the held time alone decides, as for a sheet that came in time
+    hall.setLitTorches(allLit, HELD, 99);
+    expect([...hall.lightLayerScales()]).toEqual(full);
+    expect(marks.mock.calls.length).toBe(before + 1);
+    hall.dispose();
+    capture.dispose();
+  }, 120000);
+
+  it('a sheet that came late for a torch not burning: lit afterwards, its light is there at once, as before', async () => {
+    const page = asInAPage(() => false, isSheet);
+    const live = livePlay();
+    const hall = await loadGalleryArchitecture({ lit: [] });
+    const noneLit = Array.from({ length: 16 }, () => false);
+    hall.setLitTorches(noneLit, 0, 30);
+    page.serveAll();
+    await live.nextAsking();
+    await settle(60);
+    expect(refusedMadeFiles()).toEqual([]);
+    hall.setLitTorches(noneLit, 0, 31);
+    for (const scale of hall.lightLayerScales()) expect(scale).toBe(0);
+    // the torches are lit later: there is nothing left to come in slowly
+    hall.setLitTorches(allLit, 0, 40);
+    expect([...hall.lightLayerScales()]).toEqual(hall.layers.map((l) => l.range * torchFlicker(l.torchIndex, 0)));
     hall.dispose();
   }, 120000);
 });
