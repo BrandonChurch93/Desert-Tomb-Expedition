@@ -9,6 +9,7 @@ import { KEYROOM_GEAR_RECESS, KEYROOM_TORCHES } from '../world/keyroom/spec';
 import { BRIDGE_SOLIDS } from '../world/bridge/spec';
 import { BURIAL_SARCOPHAGUS } from '../world/burial/spec';
 import { distanceToBurialOilTrough, BURIAL_OIL_TOUCH_M } from '../world/burial/oilTouchLight';
+import { burialMaskHandReach } from '../world/burial/maskGrabReach';
 import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import { keepOnCampSand } from '../world/camp/campSandEdge';
@@ -58,6 +59,12 @@ function hasCarriedLitTorch(state: FullWalkState): boolean {
   if (!torch.lit) return false;
   if (torch.location === 'main_hand' || torch.location === 'other_hand') return true;
   return torch.location === 'rides_at' && state.tools.torchHolderId === null;
+}
+
+/** Ruling 538rj item 5 (494rl): only a lit torch held in a hand may light oil troughs or basins. */
+function hasHeldLitTorch(state: FullWalkState): boolean {
+  const torch = state.tools.inventory.torch;
+  return torch.lit && (torch.location === 'main_hand' || torch.location === 'other_hand');
 }
 
 export function findNearestUnlitGalleryTorch(
@@ -601,11 +608,10 @@ function pressLive(
     if (lit) return lit;
   }
 
-  // 0b. Unlit oil lighting with a carried lit torch (Ruling 538rh / 494qy & Ruling 538ri 2f):
-  //     When the walker carries a lit torch in reach of an unlit oil trough or basin, an empty-hand pinch
-  //     (including King 4's floor + 1.0 m pinch beside the belt brush) lights the oil instead of pulling
-  //     the brush off the belt. Deliberate belt/satchel pickups when no unlit oil is in reach are unchanged.
-  if (by && hasCarriedLitTorch(s)) {
+  // 0b. Unlit oil lighting with a hand-held lit torch (Ruling 538rh / 494qy, 538ri 2f, 538rj item 5 / 494rl):
+  //     Only a lit torch held in a hand may light oil; when held in reach of an unlit oil trough or basin,
+  //     an empty-hand pinch lights the oil instead of pulling a belt tool.
+  if (by && hasHeldLitTorch(s)) {
     const m = s.mechanisms;
     const dist2d = (tx: number, tz: number) => Math.hypot(tx - pos[0], tz - pos[2]);
     if (
@@ -663,6 +669,16 @@ function pressLive(
       const tp = riding && t.location === 'rides_at' && !(id === 'torch' && s.tools.torchHolderId)
         ? ridingToolWorldPosition(s.walker, id, rawTp)
         : rawTp;
+      // Ruling 538rj 4b (494rl): golden mask inside the open sarcophagus uses Burial's pure
+      // burialMaskHandReach (1.10 m) and beats waist belt pickups when reaching toward the sarcophagus.
+      if (by && id === 'mask') {
+        const maskReach = burialMaskHandReach(by.at, tp, s.mechanisms.sarcophagusLidOpenProgress, t.location);
+        if (maskReach.inReach) {
+          bestId = 'mask';
+          bestDist = 0;
+          continue;
+        }
+      }
       const d = by
         ? Math.hypot(tp[0] - by.at[0], tp[1] - by.at[1], tp[2] - by.at[2])
         : Math.hypot(tp[0] - pos[0], tp[2] - pos[2]);
@@ -864,7 +880,7 @@ function pressLive(
   // the entrance stand point just outside the doorway (Area 3) as well as from inside the hall.
   if (
     !m.pillarsOilLit &&
-    s.tools.inventory.torch.lit &&
+    hasHeldLitTorch(s) &&
     (withinPillarsTroughReach(pos[0], pos[2]) || (by != null && distanceToPillarsOilTrough(by.at) <= PILLARS_TROUGH_TOUCH_M))
   ) {
     sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
@@ -899,7 +915,7 @@ function pressLive(
   }
 
   if (s.areaId === '5') {
-    if (!m.bridgeOilBasinLit && s.tools.inventory.torch.lit && dist2d(-1.75, -55.2) < 3.5) {
+    if (!m.bridgeOilBasinLit && hasHeldLitTorch(s) && dist2d(-1.75, -55.2) < 3.5) {
       sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
       return { action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' };
     }
@@ -960,7 +976,7 @@ function pressLive(
   if (
     atBurialEntrance &&
     !m.burialOilLit &&
-    hasCarriedLitTorch(s) &&
+    hasHeldLitTorch(s) &&
     (dist2d(-0.25, -105.375) < 3.2 || (by != null && distanceToBurialOilTrough(by.at) <= BURIAL_OIL_TOUCH_M))
   ) {
     if (!s.visitedStates.includes('burial_entry')) {
