@@ -32,7 +32,7 @@ import { ARCH_STAGING_MESH_NAMES, hideBay1Architecture } from './architecture/hi
 export { GALLERY_BUILT_ASSETS } from './assetManifest';
 import { archPageTier, loadGalleryArchitecture, type LoadedGalleryArchitecture } from './architecture/loader';
 import { setKingLodTier, updateKingLods } from './kings/lod';
-import { putOnLateStepUps } from './kings/lateStepUp';
+import { putOnLateStepUps, putOnLateStepUpsFromLastDraw } from './kings/lateStepUp';
 import {
   hideLoadedKingsStaging,
   loadFarKingsLightOnly,
@@ -585,6 +585,10 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     // Ruling 538nr: the fire itself (flames, sparks, lit air, the torches' live lights) and the small scorpions
     // are drawn for the scene time; the made light on the walls and the kings and the room's capture are given
     // their own time, which live play holds still, so they are made once for a set of lit torches.
+    // Ruling 538pg item 1: full files of a far king that came late go on here, at a step of the scene, judged
+    // from where the viewer was last drawn. This is the headset's path: its draw does not come through
+    // prepareEnvCapture below.
+    putOnLateStepUpsFromLastDraw();
     const tick = Math.round(madeLightTimeS * 60);
     // The hall is given the scene's own time as well: a sheet of light that came late comes in over it (538pg).
     builtArch?.setLitTorches(litFlags, madeLightTimeS, timeS);
