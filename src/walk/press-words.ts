@@ -28,9 +28,11 @@ export interface PressWordsState {
  * place), or when he has the thing. The builder's number; the same 3.0 m as the door seal's reach.
  */
 export const PRESS_WORDS_LEAVE_M = 3.0;
-/** The tomb door's seal on the floor plan and its reach (src/walk/live-step.ts, the door-seal press). */
+/**
+ * The tomb door's seal on the floor plan (src/walk/live-step.ts, the door-seal press). Its reach is not held here:
+ * the caller hands over the config's `walk.reach.doorSealM` (`LiveNumbers.doorSealReachM`).
+ */
 const DOOR_SEAL_AT: readonly [number, number] = [0, 1.1];
-const DOOR_SEAL_REACH_M = 3.0;
 /** The two kinds this file places and tidies. The renderer shows a word of these kinds before any `take` prompt. */
 const PRESS_WORD_KINDS: ReadonlySet<WorldMessagePlacement['kind']> = new Set(['leftBehind', 'dropped_far_once']);
 
@@ -166,14 +168,14 @@ export function showBlockedPressWords<T extends PressAnswer>(
 
 /**
  * Once a live tick: a press word goes when the walker has its thing, or has gone more than `PRESS_WORDS_LEAVE_M`
- * from the words. Words within the tomb door's reach (plus the reading distance) are the door seal's own and are
- * not touched here.
+ * from the words. Words within the tomb door's reach (`doorSealReachM`, the config's `walk.reach.doorSealM`, plus
+ * the reading distance) are the door seal's own and are not touched here.
  */
-export function tidyPressWords(state: PressWordsState): void {
+export function tidyPressWords(state: PressWordsState, doorSealReachM: number): void {
   const list = state.tools.doorSealMessages;
   if (list.length === 0) return;
   const w = state.walker;
-  const doorZone = DOOR_SEAL_REACH_M + MESSAGE_VISUAL_STYLE.readDistanceM;
+  const doorZone = doorSealReachM + MESSAGE_VISUAL_STYLE.readDistanceM;
   const kept = list.filter((msg) => {
     if (!PRESS_WORD_KINDS.has(msg.kind)) return true;
     const [x, , z] = msg.worldPosition;
