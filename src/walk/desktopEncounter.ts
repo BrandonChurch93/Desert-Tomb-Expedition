@@ -18,7 +18,8 @@ export function isScorpionWardedByTorch(s: FullWalkState): boolean {
   const torch = s.tools.inventory.torch;
   if (!torch.lit || (torch.location !== 'main_hand' && torch.location !== 'other_hand')) return false;
   const dist = Math.hypot(s.walker.x - m.scorpionPosition[0], s.walker.z - m.scorpionPosition[2]);
-  return dist <= SCORPION_TORCH_WARD_DIST_M;
+  const fightDist = Math.hypot(s.walker.x - SCORPION_FIGHT_POS[0], s.walker.z - SCORPION_FIGHT_POS[2]);
+  return Math.min(dist, fightDist) <= SCORPION_TORCH_WARD_DIST_M;
 }
 
 /** True when the live scorpion's strike window connects with a walker standing inside striking reach. */
@@ -105,12 +106,17 @@ export class DesktopEncounter {
     }
     if (s.areaId !== '7') { this.cancelSwing(); return; }
     if (!this.driving) { r.resetToRest(); this.pose(r, 'emerge'); }
+    const fightDist = Math.hypot(
+      r.bodyGroup.position.x - SCORPION_FIGHT_POS[0],
+      r.bodyGroup.position.z - SCORPION_FIGHT_POS[2],
+    );
     if (m.scorpionDefeated) this.pose(r, 'fall');
     else if (s.tick < this.recoilUntil) this.pose(r, 'flinch');
-    else if (this.action !== 'emerge' || Math.hypot(r.bodyGroup.position.x-SCORPION_FIGHT_POS[0],
-      r.bodyGroup.position.z-SCORPION_FIGHT_POS[2]) < .10) {
+    else if (this.action !== 'emerge' || fightDist < .10) {
       if (isScorpionWardedByTorch(s)) {
         this.pose(r, 'back_away');
+      } else if (fightDist >= .10) {
+        this.pose(r, 'walk');
       } else {
         const phase = s.elapsedSeconds % 3;
         this.pose(r, m.scorpionTailRaised ? 'hiss' : phase >= 2.4 && phase < 2.77 ? 'strike' : 'rest');

@@ -39,7 +39,7 @@ import {
   syncScorpionCollider,
   syncEscapeFallenColumnColliders,
 } from './colliders';
-import type { EscapeRoomId, MechanismState } from './mechanisms';
+import { SCORPION_FIGHT_POS, type EscapeRoomId, type MechanismState } from './mechanisms';
 import { bridgeSmallScorpionsScattered, pillarsSmallScorpionsScattered } from '../world/smallLife/scatter';
 import type { FullWalkState } from '../walk/simulation';
 import {
@@ -3146,8 +3146,16 @@ export class BlockoutSceneCore {
           rig.resetToRest();
           rig.root.userData.syncDefeatedFall = false;
           rig.root.userData.syncEmerged = false;
+          rig.root.userData.syncWarded = false;
           rig.root.userData.syncAction = 'rest';
           rig.root.userData.syncHitsTaken = 0;
+        }
+        const fightDist = Math.hypot(
+          rig.bodyGroup.position.x - SCORPION_FIGHT_POS[0],
+          rig.bodyGroup.position.z - SCORPION_FIGHT_POS[2],
+        );
+        if (!scorpionWarded && rig.root.userData.syncWarded && fightDist < 0.10) {
+          rig.root.userData.syncWarded = false;
         }
         if (!rig.root.userData.syncEmerged) {
           rig.setAction({ action: 'emerge', targetXZ: [m.scorpionPosition[0], m.scorpionPosition[2]] });
@@ -3161,9 +3169,17 @@ export class BlockoutSceneCore {
           rig.root.userData.syncHitsTaken = m.scorpionHitsTaken;
           rig.root.userData.syncAction = 'flinch';
         } else if (scorpionWarded) {
+          rig.root.userData.syncWarded = true;
           if (rig.root.userData.syncAction !== 'back_away') {
             rig.setAction({ action: 'back_away' });
             rig.root.userData.syncAction = 'back_away';
+          }
+          rig.advancePose();
+          m.scorpionPosition = [rig.bodyGroup.position.x, rig.bodyGroup.position.y, rig.bodyGroup.position.z];
+        } else if (rig.root.userData.syncWarded) {
+          if (rig.root.userData.syncAction !== 'walk') {
+            rig.setAction({ action: 'walk', targetXZ: [SCORPION_FIGHT_POS[0], SCORPION_FIGHT_POS[2]] });
+            rig.root.userData.syncAction = 'walk';
           }
           rig.advancePose();
           m.scorpionPosition = [rig.bodyGroup.position.x, rig.bodyGroup.position.y, rig.bodyGroup.position.z];
@@ -3184,6 +3200,7 @@ export class BlockoutSceneCore {
           rig.resetToRest();
           rig.root.userData.syncDefeatedFall = false;
           rig.root.userData.syncEmerged = false;
+          rig.root.userData.syncWarded = false;
           rig.root.userData.syncAction = 'rest';
           rig.root.userData.syncHitsTaken = 0;
         }
