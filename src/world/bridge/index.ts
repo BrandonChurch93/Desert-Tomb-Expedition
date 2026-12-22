@@ -19,6 +19,7 @@ import { loadBridgeCobwebsAsset } from './cobwebsLoader';
 import { loadBridgeEntryBrinkAsset } from './entryBrinkLoader';
 import { loadBridgeBraziersFlamesAsset } from './braziersFlamesLoader';
 import { loadBridgeFarPillarsPaintedAsset } from './farPillarsPaintedLoader';
+import { loadBridgeDustMotesAsset } from './dustMotesLoader';
 import {
   BRIDGE_AREA_ID,
   BRIDGE_BLADES,
@@ -924,7 +925,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             const farPillarsPaintedTarget = geom.allMeshes.find(
               (m) => m.name === 'bridge_far_pillars_painted',
             );
-            const [slabs, farDoorGilded, oilBasin, pullChain, ironChains, cobwebs, litAirOk, entryBrink, braziersFlames, farPillarsPainted] = await Promise.all([
+            const [slabs, farDoorGilded, oilBasin, pullChain, ironChains, cobwebs, litAirOk, entryBrink, braziersFlames, farPillarsPainted, dustMotesMade] = await Promise.all([
               loadBridgeSlabsAsset(breakableDeck.planks, materials.bridgeDeck, () => disposed),
               loadBridgeFarDoorGildedAsset(farDoorMesh, materials.hammeredGold, () => disposed),
               loadBridgeOilBasinGutterAsset(
@@ -956,6 +957,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                 materials.paintedPillar,
                 () => disposed,
               ),
+              // the made dust-mote card and its baked map (part bridge.dust-motes, Ruling 538mi item 5)
+              loadBridgeDustMotesAsset(geom.dustMotes, () => disposed),
             ]);
             if (slabs) {
               for (const d of slabs.disposables) {
@@ -1012,6 +1015,9 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             }
             if (farPillarsPainted) {
               for (const d of farPillarsPainted.disposables) extraDisposables.push(d);
+            }
+            if (dustMotesMade) {
+              for (const d of dustMotesMade.disposables) extraDisposables.push(d);
             }
             return (
               shellOk ||

@@ -3239,6 +3239,36 @@
           "note": "Sculpted octagonal stone oil basin, cantilevered left-wall stone gutter with 4 tapered corbels, far floor channel, and 3 ember mounds (340 tris <= 376 stand-in) + 256x256 WebP PBR maps in public/assets/bridge_keyroom/ (0 new shaders, deferred load).",
           "sourceBranch": "candidate/bridge-oil-basin-gutter-built-534j",
           "sourceCommit": "2ac38a20a66ee7e230bf3b05b2fdc06e99cff0d0"
+        },
+        {
+          "unit": "bridge",
+          "id": "bridge.dust-motes",
+          "name": "Blade Bridge hanging dust motes",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1 card (bridge_dust_mote_card: 4 verts, 2 tris, 1 UV set), drawn 48, 64 or 96 times by the app's instanced mesh bridge_dust_motes; area: 5; Ruling 538mi item 5; had no row before (counted as a stand-in while the card was made in code); shown only while a fire bowl is lit",
+          "files": [
+            {
+              "path": "public/assets/bridge_keyroom/bridge_dust_mote_card.glb",
+              "sha256": "ff022f79a11ca47c1ac624362da04dcaf798ddb75825a33a53f34ab315da0340",
+              "bytes": 1160
+            },
+            {
+              "path": "public/assets/bridge_keyroom/bridge_dust_mote.png",
+              "sha256": "b9b883c6396811bedd48360953d12691d9b7119ca2d31b11ae726a2e87a635f1",
+              "bytes": 1942
+            }
+          ],
+          "standInSha256": {
+            "src/world/bridge/dustMotesLoader.ts": "7d2c28ef75dcb3244a70413cc111d9fbc80c6789e32c696f45dbccf04935fede"
+          },
+          "note": "Deterministic pure-Python built dust-mote card (public/assets/bridge_keyroom/bridge_dust_mote_card.glb, ONE card) and its baked falloff map (64x64 RGBA PNG public/assets/bridge_keyroom/bridge_dust_mote.png, linear values, 2 runs byte-identical on the build machine), loaded with the bridge and put on the instanced mesh bridge_dust_motes by src/world/bridge/dustMotesLoader.ts (called from src/world/bridge/index.ts); replaces the card made in code (src/world/bridge/geometry.ts) and the falloff worked out in the bridge's mote shader (src/world/bridge/materials.ts, dustMote). The file holds one card, not every mote: the app keeps the places, the motion and the number per tier. The fade of a mote near the eye (1.6 m to 4.4 m) depends on the eye and stays one line in the shader. Same card and numbers: src/world/bridge/dustMotesLoader.test.ts compares the file's points and every texel with the code's. Reads the card with the Entry Ramp's reader (src/world/ramp/dustMoteCard.ts, King 7). At most 1 shader program more (its own program key; the count was not read on the page). The room waits for these two reads to end like its other maps, and is ready whether they load or are refused. If the two files fail to load, or the bridge is built with no window, the card made in code stands and stays counted as a stand-in.",
+          "script": "pipeline/bridge/build_dust_motes.py",
+          "mapScripts": {
+            "public/assets/bridge_keyroom/bridge_dust_mote.png": "pipeline/bridge/build_dust_motes.py"
+          },
+          "sourceBranch": "candidate/bridge-dust-motes-538mi",
+          "sourceCommit": "6bbac7a029afa9222b4ec8d83106e493923b2234"
         }
       ]
     },
