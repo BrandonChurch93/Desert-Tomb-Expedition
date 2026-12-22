@@ -1676,6 +1676,36 @@
         },
         {
           "unit": "ramp",
+          "id": "ramp.night-lintel-seal",
+          "name": "Entry Ramp night seal over the bottom doorway",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1 node (ramp_night_lintel_seal: 4 verts, 2 tris, normals, 1 UV set); area: 3; lead order 538mx; had no row before (counted as a stand-in while drawn in code); shown only in the night escape (daylight strength 0)",
+          "files": [
+            {
+              "path": "public/assets/ramp/ramp_night_lintel_seal.glb",
+              "sha256": "dc66a2a220c08ba1435434bb48cf5b28a82a2b083a341d4e6daf5b2a08dcb869",
+              "bytes": 1164
+            },
+            {
+              "path": "public/assets/ramp/ramp_night_lintel_seal.png",
+              "sha256": "ac494ea3d4268e088416c776116307556b9970142e22fee6c5b553c648c658ad",
+              "bytes": 79
+            }
+          ],
+          "standInSha256": {
+            "src/world/ramp/loader.ts": "a6cddd4aef0542a77f9b652591f1475c7f35fe84cd0c2576e2dcee82a8cdbad5"
+          },
+          "note": "Deterministic pure-Python built night seal (public/assets/ramp/ramp_night_lintel_seal.glb + its own 8x8 RGBA sRGB PNG public/assets/ramp/ramp_night_lintel_seal.png, 2 runs byte-identical on the build machine), loaded with the ramp and set at (0, 0.72, -27.48) by src/world/ramp/nightLintelSealMade.ts (called from src/world/ramp/loader.ts); replaces the plane and the colour 0x1b1008 that loadRampArchitecture() drew in code (lead order 538mx). Same place, size and colour, behaviour unchanged: src/world/ramp/nightLintelSealMade.test.ts compares the file's points and every texel with the code's numbers.",
+          "script": "pipeline/ramp/build_night_lintel_seal.py",
+          "mapScripts": {
+            "public/assets/ramp/ramp_night_lintel_seal.png": "pipeline/ramp/build_night_lintel_seal.py"
+          },
+          "sourceBranch": "candidate/ramp-night-lintel-seal-538mx-494kw",
+          "sourceCommit": "eef867e53ba09578cc4b8f2f001434047c629434"
+        },
+        {
+          "unit": "ramp",
           "id": "ramp.cobwebs",
           "name": "Cobwebs",
           "state": "built",
