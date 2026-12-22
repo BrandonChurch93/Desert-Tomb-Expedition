@@ -80,6 +80,7 @@ function countTrue(arr: readonly boolean[]): number {
 
 export class SoundEventRouter {
   private stepAccumM = 0;
+  private scorpionStepAccumM = 0;
   private lastEventsLen = 0;
   private ceilingWindingAnnounced = false;
   private rng: SeededRandom;
@@ -95,6 +96,7 @@ export class SoundEventRouter {
 
   reset(seed = showcaseConfig.seed): void {
     this.stepAccumM = 0;
+    this.scorpionStepAccumM = 0;
     this.lastEventsLen = 0;
     this.ceilingWindingAnnounced = false;
     this.rng = new SeededRandom(seed ^ 0x50a9d);
@@ -147,7 +149,15 @@ export class SoundEventRouter {
 
       // 3. Tools & pick-ups
       if (!isHeld(pi.prybar.location) && isHeld(ni.prybar.location)) {
-        this.push(plays, 'H14', headPos, true, 'pickup_prybar');
+        if (pi.prybar.location === 'rides_at') {
+          this.push(plays, 'H03', headPos, true, 'prybar_from_belt');
+        } else {
+          const fromCrate = pi.prybar.location === 'camp_crate';
+          this.push(plays, fromCrate ? 'H01' : 'H14', headPos, true, fromCrate ? 'prybar_from_crate' : 'pickup_prybar');
+        }
+      }
+      if (isHeld(pi.prybar.location) && ni.prybar.location === 'rides_at') {
+        this.push(plays, 'H02', headPos, true, 'prybar_to_belt');
       }
       if (!isHeld(pi.torch.location) && isHeld(ni.torch.location)) {
         const cue = pi.torch.location === 'door_seal_holder' ? 'H20' : 'H23';
@@ -155,6 +165,15 @@ export class SoundEventRouter {
       }
       if (!pi.torch.lit && ni.torch.lit) {
         this.push(plays, 'H15', headPos, true, 'torch_lit_camp');
+      }
+      if (ni.torch.lit && isHeld(ni.torch.location)) {
+        const yawDelta = Math.abs(Math.atan2(
+          Math.sin(next.walker.yaw - prev.walker.yaw),
+          Math.cos(next.walker.yaw - prev.walker.yaw),
+        ));
+        if (yawDelta >= 0.35) {
+          this.push(plays, 'H16', headPos, true, 'torch_moved_air', 0.65);
+        }
       }
       if (pi.torch.location !== 'door_seal_holder' && ni.torch.location === 'door_seal_holder') {
         this.push(plays, 'H19', headPos, true, 'torch_in_holder');
@@ -165,12 +184,24 @@ export class SoundEventRouter {
       if (pi.disc.location === 'camp_crate' && ni.disc.location !== 'camp_crate') {
         this.push(plays, 'P04', headPos, true, 'pickup_disc');
       }
+      if (
+        (pi.disc.location !== 'rides_at' && ni.disc.location === 'rides_at') ||
+        (pi.disc.location === 'rides_at' && ni.disc.location !== 'rides_at') ||
+        (pi.key.location !== 'rides_at' && ni.key.location === 'rides_at') ||
+        (pi.key.location === 'rides_at' && ni.key.location !== 'rides_at')
+      ) {
+        this.push(plays, 'P29', headPos, true, 'satchel_item');
+      }
+      if (isHeld(pi.mask.location) && !isHeld(ni.mask.location)) {
+        this.push(plays, ni.mask.location === 'ground' ? 'P27' : 'P26', wPos, true, ni.mask.location === 'ground' ? 'mask_dropped' : 'mask_set_down');
+      }
       if (pm.campMapLocation === 'table' && nm.campMapLocation !== 'table') {
+        this.push(plays, 'P01', headPos, true, 'map_unrolled');
         this.push(plays, 'P02', headPos, true, 'pickup_map');
       }
       if (nm.campClosedCratesOpened > pm.campClosedCratesOpened) {
         this.push(plays, 'H06', wPos, true, 'crate_pried_wood');
-        this.push(plays, 'H08', wPos, true, 'crate_pried');
+        this.push(plays, 'H09', wPos, true, 'crate_lid_levered');
       }
       if (pi.prybar.location !== 'ground' && ni.prybar.location === 'ground') {
         this.push(plays, isSandArea(area) ? 'H12' : 'H13', wPos, true, 'prybar_dropped');
@@ -182,6 +213,7 @@ export class SoundEventRouter {
       }
       if (!pm.doorSunDiscTurned && nm.doorSunDiscTurned) {
         this.push(plays, 'M02', TOMB_DOOR_POS, true, 'sun_disc_turned');
+        this.push(plays, 'M03', TOMB_DOOR_POS, true, 'sun_disc_lock_releases');
       }
       if (pm.tombDoorOpenProgress <= 0 && nm.tombDoorOpenProgress > 0) {
         this.push(plays, 'M04', TOMB_DOOR_POS, true, 'tomb_door_start');
@@ -213,16 +245,19 @@ export class SoundEventRouter {
       }
       if (countTrue(nm.mirrorsAligned) > countTrue(pm.mirrorsAligned)) {
         this.push(plays, 'M11', wPos, true, 'mirror_aligned');
+        this.push(plays, 'M12', wPos, true, 'mirror_settles');
       }
       if (pm.pillarsFarDoorOpenProgress <= 0 && nm.pillarsFarDoorOpenProgress > 0) {
         this.push(plays, 'M13', PILLARS_DOOR_POS, true, 'pillars_door_crack');
         this.push(plays, 'M14', PILLARS_DOOR_POS, true, 'pillars_door_open');
       }
       if (!pm.treasuryChestOpened && nm.treasuryChestOpened) {
+        this.push(plays, 'H10', wPos, true, 'treasury_chest_forced');
         this.push(plays, 'H11', wPos, true, 'treasury_chest_opened');
       }
       if (!pm.treasuryJewelTaken && nm.treasuryJewelTaken) {
         this.push(plays, 'P19', headPos, true, 'treasury_jewel_taken');
+        this.push(plays, 'P16', headPos, true, 'treasury_coins_handful');
       }
       if (!pm.treasuryWallBrushed && nm.treasuryWallBrushed) {
         this.push(plays, 'H26', headPos, true, 'treasury_wall_brushed');
@@ -254,7 +289,9 @@ export class SoundEventRouter {
         this.push(plays, 'M26', KEYROOM_POS, true, 'keyroom_far_door_lifts');
       }
       if (!pm.keyRoomGearsJammed && nm.keyRoomGearsJammed) {
-        this.push(plays, 'H07', KEYROOM_POS, true, 'keyroom_gears_jammed');
+        this.push(plays, 'M24', KEYROOM_POS, true, 'keyroom_gears_jammed');
+        this.push(plays, 'M25', KEYROOM_POS, true, 'keyroom_mechanism_strains_stops');
+        this.push(plays, 'H07', KEYROOM_POS, true, 'keyroom_gears_bronze_hit');
       }
       if (pm.keyRoomGearsJammed && !nm.keyRoomGearsJammed) {
         this.push(plays, 'M35', KEYROOM_POS, true, 'prybar_pulled_from_gears');
@@ -274,6 +311,9 @@ export class SoundEventRouter {
       if (pm.sarcophagusLidOpenProgress <= 0 && nm.sarcophagusLidOpenProgress > 0) {
         this.push(plays, 'M32', SARCOPHAGUS_POS, true, 'sarcophagus_lid_start');
       }
+      if (pm.sarcophagusLidOpenProgress < 0.75 && nm.sarcophagusLidOpenProgress >= 0.75) {
+        this.push(plays, 'M33', SARCOPHAGUS_POS, true, 'sarcophagus_lid_crash');
+      }
       if (pm.sarcophagusLidOpenProgress < 1 && nm.sarcophagusLidOpenProgress >= 1) {
         this.push(plays, 'M36', SARCOPHAGUS_POS, true, 'sarcophagus_lid_rest');
       }
@@ -283,15 +323,34 @@ export class SoundEventRouter {
 
       // 5. Creatures (giant scorpion + small scorpions + scarabs scatter)
       if (!pm.scorpionEmerged && nm.scorpionEmerged) {
-        this.push(plays, 'C09', nm.scorpionPosition, true, 'scorpion_emerge');
+        this.push(plays, 'C03', nm.scorpionPosition, true, 'scorpion_emerge');
+      }
+      if (nm.scorpionEmerged && !nm.scorpionDefeated) {
+        const scorpMoved = Math.hypot(
+          nm.scorpionPosition[0] - pm.scorpionPosition[0],
+          nm.scorpionPosition[2] - pm.scorpionPosition[2],
+        );
+        if (scorpMoved > 1e-4 && scorpMoved < 2.5) {
+          this.scorpionStepAccumM += scorpMoved;
+          if (this.scorpionStepAccumM >= 0.85) {
+            this.scorpionStepAccumM %= 0.85;
+            this.push(plays, 'C04', nm.scorpionPosition, true, 'scorpion_footfalls', 0.65);
+          }
+        }
       }
       if (!pm.scorpionTailRaised && nm.scorpionTailRaised && nm.scorpionEmerged && !nm.scorpionDefeated) {
         this.push(plays, 'C08', nm.scorpionPosition, true, 'scorpion_tail_lifts');
         this.push(plays, 'C07', nm.scorpionPosition, true, 'scorpion_hiss');
+        this.push(plays, 'C05', nm.scorpionPosition, true, 'scorpion_claws_snap');
+      }
+      if (pm.scorpionTailRaised && !nm.scorpionTailRaised && nm.scorpionEmerged && !nm.scorpionDefeated) {
+        this.push(plays, 'C09', nm.scorpionPosition, true, 'scorpion_tail_strikes');
       }
       if (nm.scorpionHitsTaken > pm.scorpionHitsTaken) {
-        this.push(plays, 'H05', nm.scorpionPosition, true, 'prybar_hit_scorpion');
+        this.push(plays, 'H08', nm.scorpionPosition, true, 'prybar_hit_scorpion');
+        this.push(plays, 'C10', nm.scorpionPosition, true, 'scorpion_hurt');
         if (!nm.scorpionDefeated && ni.torch.lit) {
+          this.push(plays, 'H24', headPos, true, 'flame_thrust_scorpion');
           this.push(plays, 'C11', nm.scorpionPosition, true, 'scorpion_recoils_fire');
         }
       }
@@ -308,26 +367,34 @@ export class SoundEventRouter {
         countTrue(nm.pillarsSmallScorpionsScattered) > countTrue(pm.pillarsSmallScorpionsScattered) ||
         countTrue(nm.bridgeSmallScorpionsScattered) > countTrue(pm.bridgeSmallScorpionsScattered)
       ) {
-        this.push(plays, 'C03', wPos, true, 'small_scorpions_scatter');
+        this.push(plays, 'C01', wPos, true, 'small_scorpions_scatter');
       }
 
       // 6. Escape collapse milestones
       if (!pm.escapeActive && nm.escapeActive) {
         this.push(plays, 'E01', headPos, false, 'escape_chamber_answers');
         this.push(plays, 'E02', headPos, false, 'escape_start');
+        this.push(plays, 'E03', headPos, true, 'escape_sand_burst');
+        this.push(plays, 'E04', headPos, true, 'escape_wall_cracks');
       }
       if (nm.escapeKingsToppled > pm.escapeKingsToppled) {
-        this.push(plays, 'E05', wPos, true, 'escape_king_toppled');
+        this.push(plays, 'E07', wPos, true, 'escape_king_toppled');
+        this.push(plays, 'E05', wPos, true, 'escape_king_block_break');
       }
       if (nm.escapePillarsFallen > pm.escapePillarsFallen) {
+        this.push(plays, 'E10', wPos, true, 'escape_column_falls');
         this.push(plays, 'E11', wPos, true, 'escape_column_drum_floor');
       }
       if (countTrue(nm.bladeFallen) > countTrue(pm.bladeFallen)) {
+        this.push(plays, 'E09', BRIDGE_POS, true, 'escape_blades_fall');
         this.push(plays, 'E08', BRIDGE_POS, true, 'escape_bridge_breaks');
       }
       if (pm.escapeTombFrontCollapseProgress <= 0 && nm.escapeTombFrontCollapseProgress > 0) {
         this.push(plays, 'E06', TOMB_DOOR_POS, true, 'escape_ceiling_slab');
         this.push(plays, 'E13', TOMB_DOOR_POS, true, 'escape_tomb_front_collapse');
+      }
+      if (pm.escapeTombFrontCollapseProgress < 1 && nm.escapeTombFrontCollapseProgress >= 1) {
+        this.push(plays, 'E14', TOMB_DOOR_POS, true, 'escape_sand_slides_rubble');
       }
 
       // 7. New explicit WalkEvents (e.g. prybar swing without hit)
@@ -337,7 +404,7 @@ export class SoundEventRouter {
       for (let i = this.lastEventsLen; i < next.events.length; i++) {
         const ev = next.events[i];
         if (ev.detail.startsWith('Desktop pry bar:') && nm.scorpionHitsTaken === pm.scorpionHitsTaken) {
-          this.push(plays, 'H01', headPos, true, 'prybar_swing');
+          this.push(plays, 'H04', headPos, true, 'prybar_swing');
         }
       }
       this.lastEventsLen = next.events.length;
@@ -346,11 +413,14 @@ export class SoundEventRouter {
       if (next.elapsedSeconds >= this.nextLifeAtS) {
         this.nextLifeAtS = next.elapsedSeconds + LIFE_GAP_MIN_S + this.rng.at('life', this.rngSeq++) * (LIFE_GAP_MAX_S - LIFE_GAP_MIN_S);
         const hasFire = ni.torch.lit || nm.rampBrazierLit || nm.pillarsOilLit || nm.burialOilLit;
-        const lifeCue = hasFire && this.rng.at('life', this.rngSeq++) < 0.45
+        const r = this.rng.at('life', this.rngSeq++);
+        const lifeCue = hasFire && r < 0.45
           ? 'L08'
-          : area === '1' || area === '2'
-            ? (this.rng.at('life', this.rngSeq++) < 0.5 ? 'L01' : 'L05')
-            : (this.rng.at('life', this.rngSeq++) < 0.5 ? 'L09' : 'L10');
+          : area === '2' && r > 0.82
+            ? 'L06'
+            : area === '1' || area === '2'
+              ? (this.rng.at('life', this.rngSeq++) < 0.5 ? 'L01' : 'L05')
+              : (this.rng.at('life', this.rngSeq++) < 0.5 ? 'L09' : 'L10');
         this.push(plays, lifeCue, wPos, true, 'ambient_life', 0.45);
       }
     } else {
@@ -366,13 +436,24 @@ export class SoundEventRouter {
 
     if (area === '1') {
       addLoop('bed_camp_wind', nm.escapeActive ? 'A22' : 'A01', [22, 1.5, 53], false, 0.2);
+      addLoop('bed_camp_canvas', 'A02', [18, 1.8, 52], true, 0.16);
       addLoop('bed_camp_lamp', 'A05', CAMP_LAMP_POS, true, 0.18);
     }
     if (area === '2') {
+      addLoop('bed_canyon_wind', 'A03', [0, 1.0, 22], false, 0.2);
       addLoop('bed_front_sand', 'A04', [0, 0, 12], false, 0.22);
+    }
+    if (area !== '1' && area !== '2') {
+      addLoop('bed_tomb_air', 'A06', wPos, false, 0.14);
     }
     if (area === '3' || area === '4') {
       addLoop('bed_sand_trickle', 'A13', wPos, false, 0.12);
+    }
+    if ((area === '3' && nm.rampBrazierLit) || (area === '5' && nm.bridgeOilBasinLit)) {
+      addLoop('bed_brazier', 'A09', area === '3' ? RAMP_BRAZIER_POS : BRIDGE_POS, true, 0.2);
+    }
+    if (area === '5') {
+      addLoop('bed_bridge_shaft', 'A14', BRIDGE_POS, false, 0.18);
     }
     if (next.tools.inventory.torch.lit && isHeld(next.tools.inventory.torch.location)) {
       addLoop('bed_torch_hand', 'A07', headPos, false, 0.16);
@@ -390,9 +471,17 @@ export class SoundEventRouter {
       (area === '8' && nm.burialOilLit)
     ) {
       addLoop('bed_oil_channel', 'A10', wPos, false, 0.2);
+      if ((area === '4' && nm.pillarsOilLit) || (area === '8' && nm.burialOilLit)) {
+        addLoop('bed_oil_fire_front', 'A11', area === '4' ? PILLARS_OIL_POS : SARCOPHAGUS_POS, true, 0.16);
+      }
     }
     if (nm.escapeActive && area !== '1' && area !== '2') {
+      addLoop('bed_escape_rumble', 'A18', wPos, false, 0.26);
       addLoop('bed_escape_sand', 'A19', wPos, false, 0.28);
+      addLoop('bed_escape_sand_room', 'A20', wPos, false, 0.22);
+      if (area === '3') {
+        addLoop('bed_escape_sand_river', 'A21', wPos, false, 0.24);
+      }
     }
     if (nm.tombDoorOpenProgress > 0 && nm.tombDoorOpenProgress < 1) {
       addLoop('mech_tomb_door', 'M05', TOMB_DOOR_POS, true, 0.55);
@@ -405,11 +494,7 @@ export class SoundEventRouter {
       addLoop('mech_keyroom_gears', 'A16', KEYROOM_POS, true, 0.32);
       if (nm.keyRoomCeilingDropM > 0) {
         addLoop('mech_keyroom_ceiling_grind', 'A17', KEYROOM_POS, true, 0.35);
-        addLoop('mech_keyroom_ceiling', 'M24', KEYROOM_POS, true, 0.45);
       }
-    }
-    if (nm.sarcophagusLidOpenProgress > 0 && nm.sarcophagusLidOpenProgress < 1) {
-      addLoop('mech_sarcophagus_lid', 'M33', SARCOPHAGUS_POS, true, 0.55);
     }
 
     return { plays, loops };

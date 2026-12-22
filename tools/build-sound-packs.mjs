@@ -20,7 +20,7 @@ const PAD_SECONDS = 0.25;
 
 const PACK_GROUPS = {
   pack_core: { sections: new Set(['F', 'H', 'P', 'U']), channels: 1, bitrate: '96k' },
-  pack_beds: { sections: new Set(['A']), channels: 2, bitrate: '128k' },
+  pack_beds: { sections: new Set(['A']), channels: 2, bitrate: '112k' },
   pack_mechanisms: { sections: new Set(['M']), channels: 1, bitrate: '96k' },
   pack_creatures_escape: { sections: new Set(['C', 'L', 'E']), channels: 1, bitrate: '96k' },
 };
