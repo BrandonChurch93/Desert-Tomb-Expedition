@@ -42,10 +42,12 @@ export const SNAP_FIRE_AT = 0.5;
 export const SNAP_REARM_BELOW = 0.3;
 export const HAND_CLOSES_AT = 0.5;
 export const HAND_OPENS_BELOW = 0.3;
-/** Tracked-hands arm-swing locomotion thresholds (Ruling 538ps): quiet floor, single-tick jump guard, and run threshold (m/s). */
+/** Tracked-hands arm-swing locomotion thresholds (Ruling 538ps / 538ql / 538qw): quiet floor, single-tick jump guard, run threshold, hold time, and opposing-travel dead band. */
 export const HAND_SWING_MIN_MPS = 0.3;
 export const HAND_SWING_MAX_MPS = 4.0;
 export const HAND_SWING_RUN_MPS = 1.5;
+export const HAND_SWING_HOLD_S = 0.12;
+export const HAND_SWING_DEAD_BAND_M = 0.03;
 /** Tracked-hands thumb-to-middle turn thresholds (Ruling 538qd). */
 export const HAND_TURN_CLOSES_AT = 0.7;
 export const HAND_TURN_OPENS_BELOW = 0.3;
@@ -75,11 +77,12 @@ export function sessionNumbers(config: any): SessionNumbers {
   };
 }
 
-/** Tracked-hands arm-swing state carried across frames (Ruling 538ps / 538pz). */
+/** Tracked-hands arm-swing state carried across frames (Ruling 538ps / 538pz / 538qw). */
 export interface HandWalkState {
   prevOffset: { left: Vec3 | null; right: Vec3 | null };
   swingHoldTicks: number;
   swingSpeed: number;
+  swingTravelM: number;
 }
 
 /** Tracked-hands thumb-to-middle turn state carried across frames (Ruling 538qd). */
@@ -114,6 +117,7 @@ export function newSessionRigState(): SessionRigState {
       prevOffset: { left: null, right: null },
       swingHoldTicks: 0,
       swingSpeed: 0,
+      swingTravelM: 0,
     },
     handTurn: {
       held: { left: false, right: false },
@@ -244,24 +248,30 @@ export function mapSessionSample(
     const oppositeSwing = vel.left !== 0 && vel.right !== 0 && vel.left * vel.right < 0;
     const instantSpeed = oppositeSwing ? (Math.abs(vel.left) + Math.abs(vel.right)) * 0.5 : 0;
     if (oppositeSwing) {
-      hw.swingHoldTicks = Math.round(0.35 * n.tickHz);
-    }
-    if (instantSpeed > 0) {
+      hw.swingTravelM += instantSpeed * dt;
+      if (hw.swingTravelM >= HAND_SWING_DEAD_BAND_M) {
+        hw.swingHoldTicks = Math.max(1, Math.round(HAND_SWING_HOLD_S * n.tickHz));
+      }
       hw.swingSpeed = hw.swingSpeed === 0 ? instantSpeed : hw.swingSpeed * 0.65 + instantSpeed * 0.35;
     } else if (hw.swingHoldTicks > 0) {
-      hw.swingSpeed *= Math.pow(0.975, ticks);
+      hw.swingSpeed *= Math.pow(0.72, ticks);
       if (hw.swingSpeed < 0.05) hw.swingSpeed = 0;
     } else {
       hw.swingSpeed = 0;
+      hw.swingTravelM = 0;
     }
     if (hw.swingHoldTicks > 0) {
-      handForward = Math.min(1, Math.max(0, (hw.swingSpeed - 0.2) / 0.8));
       handRun = hw.swingSpeed >= HAND_SWING_RUN_MPS;
+      handForward = handRun
+        ? 0.5 + 0.5 * Math.min(1, Math.max(0, (hw.swingSpeed - HAND_SWING_RUN_MPS) / 0.8))
+        : Math.min(1, Math.max(0, (hw.swingSpeed - 0.2) / 1.0));
       hw.swingHoldTicks = Math.max(0, hw.swingHoldTicks - ticks);
+      if (hw.swingHoldTicks === 0) hw.swingTravelM = 0;
     }
   } else {
     hw.swingHoldTicks = 0;
     hw.swingSpeed = 0;
+    hw.swingTravelM = 0;
   }
 
   // Tracked-hands seated turning by thumb-to-middle pinch (Ruling 538qd):

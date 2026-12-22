@@ -420,9 +420,10 @@ export function stepLiveTicks(
     if (input.turn !== 0) s.walker.yaw -= input.turn * turnRate * dt;
     const steering = input.forward !== 0 || input.right !== 0;
     if (steering && s.danger.setBackCount === setbacks) {
-      const len = Math.hypot(input.forward, input.right) || 1;
-      const f = input.forward / len;
-      const r = input.right / len;
+      const len = Math.hypot(input.forward, input.right);
+      const scale = len > 1 ? 1 / len : 1;
+      const f = input.forward * scale;
+      const r = input.right * scale;
       const speed = input.run ? n.runSpeedMps : n.walkSpeedMps;
       const sinY = Math.sin(s.walker.yaw);
       const cosY = Math.cos(s.walker.yaw);
