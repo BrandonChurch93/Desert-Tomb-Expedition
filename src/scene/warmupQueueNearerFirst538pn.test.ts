@@ -142,4 +142,39 @@ describe('EngineWarmupQueue: the job nearer the walker goes first (Ruling 538pn)
     const order = events.filter((e) => e.startsWith('compile:')).map((e) => e.replace(/^compile:(area_\d)_.*$/, '$1'));
     expect(order).toEqual([...Array(8).fill('area_6'), ...Array(4).fill('area_5'), ...Array(4).fill('area_7')]);
   });
+
+  it('the Gallery Hall job as the page makes it (named area_7_gallery, no area id, no unit) is not passed by a Burial job', async () => {
+    // MEASURED on the page (84th join e7785d8b, trace of the queue): the hall's own job arrives with a root named
+    // `area_7_gallery` that carries neither `userData.areaId` nor `userData.unit`. It must still take the gallery's
+    // place in the walk: before the Burial Chamber, after the Key Room.
+    const queue = new EngineWarmupQueue();
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera();
+    const hall = section('area_7_gallery', '7', 8);
+    delete hall.userData.areaId;
+    const burial = section('area_8_burial', '8', 4);
+    burial.userData.unit = 'burial';
+    const keyroom = section('area_6_keyroom', '6', 4);
+    scene.add(hall, burial, keyroom);
+    const { renderer, events } = makeRenderer();
+    let frame = 0;
+    const step = () => {
+      frame += 1;
+      return queue.stepFrame({ frameToken: frame, renderer, scene, camera, worldRoot: scene });
+    };
+    const done: string[] = [];
+    void queue.enqueueDeferredObject(hall, { passes: [{ batchSize: 4 }] }).then(() => done.push('hall'));
+    step();
+    await settle();
+    // The hall job is started. A Burial job (further down the walk) and a Key Room job (nearer) arrive.
+    void queue.enqueueDeferredObject(burial, { passes: [{ batchSize: 4 }] }).then(() => done.push('burial'));
+    void queue.enqueueDeferredObject(keyroom, { passes: [{ batchSize: 4 }] }).then(() => done.push('keyroom'));
+    for (let i = 0; i < 12 && done.length < 3; i += 1) {
+      step();
+      await settle();
+    }
+    expect(done).toEqual(['keyroom', 'hall', 'burial']);
+    const order = events.filter((e) => e.startsWith('compile:')).map((e) => e.replace(/^compile:(area_\d)_.*$/, '$1'));
+    expect(order).toEqual([...Array(4).fill('area_7'), ...Array(4).fill('area_6'), ...Array(4).fill('area_7'), ...Array(4).fill('area_8')]);
+  });
 });
