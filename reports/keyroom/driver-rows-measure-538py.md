@@ -1,6 +1,6 @@
 # 538py item 2: the two `world` driver rows, measured
 
-Key Room, Tue Dec 22, 7:47 AM MT. Head: 69th, `a26c783b`. No edit in `src/`. Figures MEASURED.
+Key Room, Tue Dec 22, 7:44 AM MT. Head: 69th, `a26c783b`. No edit in `src/`. Figures MEASURED.
 
 (a) Where drawn. One hand-driven walk of the whole game: 11,450 ticks, 2,013 frames drawn. Neither mesh exists until Escape's files are ready (here tick 3,157, Tomb Front). From then both are drawn in every frame, sections 1 to 9, to the end.
 - Staged map driver: works ticks 3,165 to 3,904, then drawn 7,546 ticks (125.8 s) more. It leaves only on dispose.
