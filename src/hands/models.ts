@@ -1670,6 +1670,13 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
 
   markBuilt(root, `torch_holder_${variant}`, { holderVariant: variant });
 
+  if (sectionLoadRetry() !== null) {
+    // Ruling 538qg item 3 / 538qu / 538qw item 2: in live play, keep code-made stand-in
+    // holder meshes hidden from tick 0 until upgradeTorchHoldersInBrowser loads their GLBs.
+    ironMesh.visible = false;
+    if (rivetMesh) rivetMesh.visible = false;
+  }
+
   if (variant === 'wall') {
     const baseUpdateMatrixWorld = THREE.Group.prototype.updateMatrixWorld;
     let checkedDuplicateMesh = false;

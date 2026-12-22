@@ -1,8 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { setSectionLoadRetry } from '../core/sectionLoadRetry';
 import { HANDS_BUILT_ASSETS } from './assetManifest';
 import { buildTorchHolderMesh, type TorchHolderVariant } from './models';
+import { IRON_TORCH_HOLDERS } from './tools';
 import {
   TORCH_HOLDER_GLB_URLS,
   TORCH_HOLDER_MAP_URLS,
@@ -61,5 +64,43 @@ describe('forged-iron torch holder built assets (Ruling 509b Candidate 2)', () =
     expect(shouldSkipTorchHolderGlbMesh('holder_ramp_mid')).toBe(false);
     expect(shouldSkipTorchHolderGlbMesh('holder_door_seal')).toBe(false);
     expect(shouldSkipTorchHolderGlbMesh('holder_sarcophagus')).toBe(false);
+  });
+
+  it('Ruling 538qg / 538qu / 538qw item 2: in live play (sectionLoadRetry set), buildTorchHolderMesh draws 0 code-made stand-in meshes before GLBs load', () => {
+    const countVisibleStandIns = () => {
+      let visible = 0;
+      const built = IRON_TORCH_HOLDERS.map((h) => {
+        const variant: TorchHolderVariant = h.isDoorSealHolder
+          ? 'stake'
+          : h.id.includes('sarcophagus')
+            ? 'standing'
+            : 'wall';
+        const asset = buildTorchHolderMesh({ variant });
+        asset.root.name = h.id;
+        asset.root.updateMatrixWorld(true);
+        asset.root.traverse((node) => {
+          const mesh = node as THREE.Mesh;
+          if (mesh.isMesh && mesh.visible) visible++;
+        });
+        return asset;
+      });
+      for (const a of built) a.dispose();
+      return visible;
+    };
+
+    // Offline / still / unit-test mode (sectionLoadRetry === null): procedural meshes remain visible
+    setSectionLoadRetry(null);
+    const offlineVisible = countVisibleStandIns();
+    expect(offlineVisible).toBeGreaterThan(0);
+
+    // Live play mode (sectionLoadRetry !== null): 0 stand-in meshes visible at tick 0 before GLB upgrade
+    setSectionLoadRetry({ sleep: async () => {}, keepGoing: () => true });
+    try {
+      const liveVisible = countVisibleStandIns();
+      console.log(`HOLDERS_538QW offlineVisible=${offlineVisible} liveVisibleAtTick0=${liveVisible}`);
+      expect(liveVisible).toBe(0);
+    } finally {
+      setSectionLoadRetry(null);
+    }
   });
 });
