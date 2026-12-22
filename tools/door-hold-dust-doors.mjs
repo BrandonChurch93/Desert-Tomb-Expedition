@@ -11,8 +11,10 @@
  *
  *   served:  the two dust files load. The made grains must be drawn (1 mesh, not flagged), the points made in code
  *            hidden. Then the room's file is let through: the cue must go, neither kind of grain drawn.
- *   refused: the two dust files are refused as well. The points made in code must be drawn and flagged (the
- *            fallback), and the files asked for again. Then they are served: the made grains must take over.
+ *   refused: live play under Ruling 538pa — the two dust files are refused as well. 0 code-made dust points are
+ *            drawn, the door holds shut and solid, and the ask is repeated. Then the dust files are served: the
+ *            made grains appear. Finally the room's file is let through: the door opens and the cue goes.
+ *            (Capture, film and test fallback arms live in unit tests and are unchanged.)
  *
  * No picture is saved or opened. Exit 1 if a check fails.
  *
@@ -108,20 +110,32 @@ async function arm(n, name) {
       await e.set({ left: { stick: [0, 0], click: false } });
       check(`${tag} | the room's file let through: the cue goes`, t !== null && (d3.made?.visibleCount ?? 0) === 0 && (d3.code?.visibleCount ?? 0) === 0 && (d4.made?.visibleCount ?? 0) === 0 && (d4.code?.visibleCount ?? 0) === 0 && after.z < door.gateZ - 0.3, `walker let go of the stick: ${d3.shown} | section ready after ${t === null ? 'never' : t.toFixed(1)} s; pushed again, walker at z ${after.z.toFixed(2)}: ${d4.shown}`);
     } else {
-      check(`${tag} | the fallback while the door holds`, d1.made === undefined && d1.code?.visibleCount === 1 && d1.code?.visibleStandInCount === 1 && gate.dust.refused >= 2, `${d1.shown} | ${asks()}`);
+      check(`${tag} | while refused: 0 code-made dust points drawn`, d1.made === undefined && (d1.code?.visibleCount ?? 0) === 0 && (d1.code?.visibleStandInCount ?? 0) === 0 && gate.dust.refused >= 2, `${d1.shown} | ${asks()}`);
       const before = gate.dust.refused;
       await waitFor('the dust files asked for again', async () => { await push(4); return gate.dust.refused > before; }, 60);
+      const at2 = (await e.report()).walker;
       const d2 = await dust();
-      check(`${tag} | still refused: asked for again, the points stand`, gate.dust.refused > before && d2.code?.visibleStandInCount === 1 && d2.made === undefined, `${d2.shown} | ${asks()}`);
+      check(`${tag} | still refused: asked for again, 0 code-made dust, door still holds`, gate.dust.refused > before && d2.made === undefined && (d2.code?.visibleCount ?? 0) === 0 && (d2.code?.visibleStandInCount ?? 0) === 0 && Math.abs(at2.z - door.gateZ) < 1e-6, `walker at z ${at2.z.toFixed(2)} | ${d2.shown} | ${asks()}`);
       gate.dustRefused = false;
       let d3 = d2;
       const t = await waitFor('the made grains', async () => { await push(4); d3 = await dust(); return d3.made?.visibleCount === 1; }, 120);
-      check(`${tag} | dust files served again: the made grains take over`, t !== null && d3.made?.visibleStandInCount === 0 && (d3.code?.visibleCount ?? 0) === 0, `after ${t === null ? 'never' : t.toFixed(1)} s | ${d3.shown} | ${asks()}`);
+      check(`${tag} | dust files served again: the made grains appear`, t !== null && d3.made?.visibleStandInCount === 0 && (d3.code?.visibleCount ?? 0) === 0, `after ${t === null ? 'never' : t.toFixed(1)} s | ${d3.shown} | ${asks()}`);
       const settled = JSON.stringify(gate.dust);
       await push(300);
       const d4 = await dust();
       check(`${tag} | 5 s on, nothing more is asked`, JSON.stringify(gate.dust) === settled && d4.made?.visibleCount === 1, `${d4.shown} | ${asks()}`);
+      gate.holding = false;
+      for (const route of gate.held.splice(0)) void route.continue();
       await e.set({ left: { stick: [0, 0], click: false } });
+      await push(8);
+      const d5 = await dust();
+      const tOpen = await waitFor(`${door.group} ready`, async () => { await push(4); return (await group())?.ready === true; }, 400);
+      await e.set({ left: { stick: [0, -1], click: false } });
+      await push(60);
+      const d6 = await dust();
+      const after = (await e.report()).walker;
+      await e.set({ left: { stick: [0, 0], click: false } });
+      check(`${tag} | the room's file let through: the door opens and the cue goes`, tOpen !== null && (d5.made?.visibleCount ?? 0) === 0 && (d5.code?.visibleCount ?? 0) === 0 && (d6.made?.visibleCount ?? 0) === 0 && (d6.code?.visibleCount ?? 0) === 0 && after.z < door.gateZ - 0.3, `walker let go of the stick: ${d5.shown} | section ready after ${tOpen === null ? 'never' : tOpen.toFixed(1)} s; pushed again, walker at z ${after.z.toFixed(2)}: ${d6.shown}`);
     }
   } finally {
     gate.holding = false;
