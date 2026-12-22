@@ -2,40 +2,40 @@
   "version": 1,
   "format": "mp3",
   "sampleRate": 48000,
-  "totalBytes": 4321232,
-  "cueCount": 118,
+  "totalBytes": 5611376,
+  "cueCount": 138,
   "packs": {
     "pack_core": {
       "file": "audio/pack_core.mp3",
-      "bytes": 756044,
+      "bytes": 822860,
       "channels": 1,
       "bitrate": "96k",
-      "cueCount": 50,
-      "durationS": 62.95
+      "cueCount": 55,
+      "durationS": 68.52
     },
     "pack_beds": {
       "file": "audio/pack_beds.mp3",
-      "bytes": 1744940,
+      "bytes": 2748524,
       "channels": 2,
-      "bitrate": "128k",
-      "cueCount": 12,
-      "durationS": 109
+      "bitrate": "112k",
+      "cueCount": 21,
+      "durationS": 196.25
     },
     "pack_mechanisms": {
       "file": "audio/pack_mechanisms.mp3",
-      "bytes": 928268,
+      "bytes": 1006892,
       "channels": 1,
       "bitrate": "96k",
-      "cueCount": 29,
-      "durationS": 77.29
+      "cueCount": 32,
+      "durationS": 83.84
     },
     "pack_creatures_escape": {
       "file": "audio/pack_creatures_escape.mp3",
-      "bytes": 891980,
+      "bytes": 1033100,
       "channels": 1,
       "bitrate": "96k",
-      "cueCount": 27,
-      "durationS": 74.28
+      "cueCount": 30,
+      "durationS": 86.03
     }
   },
   "cues": {
@@ -149,13 +149,35 @@
         }
       ]
     },
-    "H04": {
+    "H02": {
       "pack": "pack_core",
       "type": "shot",
       "channels": 1,
       "takes": [
         {
           "startS": 8.83,
+          "durationS": 0.68
+        }
+      ]
+    },
+    "H03": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 9.76,
+          "durationS": 0.68
+        }
+      ]
+    },
+    "H04": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 10.69,
           "durationS": 0.48
         }
       ]
@@ -166,7 +188,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 9.56,
+          "startS": 11.42,
           "durationS": 0.6
         }
       ]
@@ -177,7 +199,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 10.41,
+          "startS": 12.27,
           "durationS": 0.6
         }
       ]
@@ -188,7 +210,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 11.26,
+          "startS": 13.12,
           "durationS": 0.8
         }
       ]
@@ -199,7 +221,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 12.31,
+          "startS": 14.17,
           "durationS": 0.68
         }
       ]
@@ -210,7 +232,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 13.24,
+          "startS": 15.1,
           "durationS": 1.48
         }
       ]
@@ -221,7 +243,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 14.97,
+          "startS": 16.83,
           "durationS": 2
         }
       ]
@@ -232,7 +254,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 17.22,
+          "startS": 19.08,
           "durationS": 1.48
         }
       ]
@@ -243,7 +265,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 18.95,
+          "startS": 20.81,
           "durationS": 0.6
         }
       ]
@@ -254,7 +276,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 19.8,
+          "startS": 21.66,
           "durationS": 1
         }
       ]
@@ -265,7 +287,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 21.05,
+          "startS": 22.91,
           "durationS": 0.48
         }
       ]
@@ -276,7 +298,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 21.78,
+          "startS": 23.64,
           "durationS": 1.48
         }
       ]
@@ -287,7 +309,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 23.51,
+          "startS": 25.37,
           "durationS": 1
         }
       ]
@@ -298,7 +320,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 24.76,
+          "startS": 26.62,
           "durationS": 1.48
         }
       ]
@@ -309,7 +331,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 26.49,
+          "startS": 28.35,
           "durationS": 2
         }
       ]
@@ -320,7 +342,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 28.74,
+          "startS": 30.6,
           "durationS": 0.8
         }
       ]
@@ -331,7 +353,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 29.79,
+          "startS": 31.65,
           "durationS": 0.8
         }
       ]
@@ -342,7 +364,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 30.84,
+          "startS": 32.7,
           "durationS": 1
         }
       ]
@@ -353,7 +375,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 32.09,
+          "startS": 33.95,
           "durationS": 0.8
         }
       ]
@@ -364,8 +386,19 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 33.14,
+          "startS": 35,
           "durationS": 0.48
+        }
+      ]
+    },
+    "H24": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 35.73,
+          "durationS": 1.48
         }
       ]
     },
@@ -375,7 +408,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 33.87,
+          "startS": 37.46,
           "durationS": 1
         }
       ]
@@ -386,7 +419,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 35.12,
+          "startS": 38.71,
           "durationS": 1.2
         }
       ]
@@ -397,7 +430,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 36.57,
+          "startS": 40.16,
           "durationS": 0.8
         }
       ]
@@ -408,7 +441,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 37.62,
+          "startS": 41.21,
           "durationS": 1.2
         }
       ]
@@ -419,7 +452,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 39.07,
+          "startS": 42.66,
           "durationS": 0.6
         }
       ]
@@ -430,7 +463,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 39.92,
+          "startS": 43.51,
           "durationS": 1.48
         }
       ]
@@ -441,7 +474,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 41.65,
+          "startS": 45.24,
           "durationS": 1.2
         }
       ]
@@ -452,7 +485,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 43.1,
+          "startS": 46.69,
           "durationS": 1
         }
       ]
@@ -463,8 +496,19 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 44.35,
+          "startS": 47.94,
           "durationS": 2
+        }
+      ]
+    },
+    "P16": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 50.19,
+          "durationS": 0.8
         }
       ]
     },
@@ -474,7 +518,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 46.6,
+          "startS": 51.24,
           "durationS": 1
         }
       ]
@@ -485,7 +529,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 47.85,
+          "startS": 52.49,
           "durationS": 1.2
         }
       ]
@@ -496,7 +540,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 49.3,
+          "startS": 53.94,
           "durationS": 0.68
         }
       ]
@@ -507,7 +551,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 50.23,
+          "startS": 54.87,
           "durationS": 0.8
         }
       ]
@@ -518,7 +562,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 51.28,
+          "startS": 55.92,
           "durationS": 1.48
         }
       ]
@@ -529,7 +573,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 53.01,
+          "startS": 57.65,
           "durationS": 0.8
         }
       ]
@@ -540,8 +584,19 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 54.06,
+          "startS": 58.7,
           "durationS": 1.2
+        }
+      ]
+    },
+    "P29": {
+      "pack": "pack_core",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 60.15,
+          "durationS": 0.68
         }
       ]
     },
@@ -551,7 +606,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 55.51,
+          "startS": 61.08,
           "durationS": 1.48
         }
       ]
@@ -562,7 +617,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 57.24,
+          "startS": 62.81,
           "durationS": 2
         }
       ]
@@ -573,7 +628,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 59.49,
+          "startS": 65.06,
           "durationS": 1.48
         }
       ]
@@ -584,7 +639,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 61.22,
+          "startS": 66.79,
           "durationS": 1.48
         }
       ]
@@ -600,13 +655,35 @@
         }
       ]
     },
-    "A04": {
+    "A02": {
       "pack": "pack_beds",
       "type": "loop",
       "channels": 2,
       "takes": [
         {
           "startS": 10,
+          "durationS": 10
+        }
+      ]
+    },
+    "A03": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 20.25,
+          "durationS": 10
+        }
+      ]
+    },
+    "A04": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 30.5,
           "durationS": 13.75
         }
       ]
@@ -617,8 +694,19 @@
       "channels": 2,
       "takes": [
         {
-          "startS": 24,
+          "startS": 44.5,
           "durationS": 7.5
+        }
+      ]
+    },
+    "A06": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 52.25,
+          "durationS": 10
         }
       ]
     },
@@ -628,7 +716,7 @@
       "channels": 2,
       "takes": [
         {
-          "startS": 31.75,
+          "startS": 62.5,
           "durationS": 9
         }
       ]
@@ -639,8 +727,19 @@
       "channels": 2,
       "takes": [
         {
-          "startS": 41,
+          "startS": 71.75,
           "durationS": 9
+        }
+      ]
+    },
+    "A09": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 81,
+          "durationS": 10
         }
       ]
     },
@@ -650,8 +749,19 @@
       "channels": 2,
       "takes": [
         {
-          "startS": 50.25,
+          "startS": 91.25,
           "durationS": 9.5
+        }
+      ]
+    },
+    "A11": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 101,
+          "durationS": 5
         }
       ]
     },
@@ -661,8 +771,19 @@
       "channels": 2,
       "takes": [
         {
-          "startS": 60,
+          "startS": 106.25,
           "durationS": 7.5
+        }
+      ]
+    },
+    "A14": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 114,
+          "durationS": 10
         }
       ]
     },
@@ -672,7 +793,7 @@
       "channels": 2,
       "takes": [
         {
-          "startS": 67.75,
+          "startS": 124.25,
           "durationS": 7.5
         }
       ]
@@ -683,7 +804,7 @@
       "channels": 2,
       "takes": [
         {
-          "startS": 75.5,
+          "startS": 132,
           "durationS": 5.5
         }
       ]
@@ -694,8 +815,19 @@
       "channels": 2,
       "takes": [
         {
-          "startS": 81.25,
+          "startS": 137.75,
           "durationS": 7.5
+        }
+      ]
+    },
+    "A18": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 145.5,
+          "durationS": 10
         }
       ]
     },
@@ -705,7 +837,29 @@
       "channels": 2,
       "takes": [
         {
-          "startS": 89,
+          "startS": 155.75,
+          "durationS": 10
+        }
+      ]
+    },
+    "A20": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 166,
+          "durationS": 10
+        }
+      ]
+    },
+    "A21": {
+      "pack": "pack_beds",
+      "type": "loop",
+      "channels": 2,
+      "takes": [
+        {
+          "startS": 176.25,
           "durationS": 10
         }
       ]
@@ -716,7 +870,7 @@
       "channels": 2,
       "takes": [
         {
-          "startS": 99.25,
+          "startS": 186.5,
           "durationS": 9.5
         }
       ]
@@ -743,7 +897,7 @@
         }
       ]
     },
-    "M04": {
+    "M03": {
       "pack": "pack_mechanisms",
       "type": "shot",
       "channels": 1,
@@ -754,13 +908,24 @@
         }
       ]
     },
+    "M04": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 8.2,
+          "durationS": 2
+        }
+      ]
+    },
     "M05": {
       "pack": "pack_mechanisms",
       "type": "loop",
       "channels": 1,
       "takes": [
         {
-          "startS": 8.2,
+          "startS": 10.45,
           "durationS": 5.75
         }
       ]
@@ -771,7 +936,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 14.2,
+          "startS": 16.45,
           "durationS": 2.48
         }
       ]
@@ -782,7 +947,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 16.93,
+          "startS": 19.18,
           "durationS": 1
         }
       ]
@@ -793,7 +958,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 18.18,
+          "startS": 20.43,
           "durationS": 1.48
         }
       ]
@@ -804,7 +969,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 19.91,
+          "startS": 22.16,
           "durationS": 1
         }
       ]
@@ -815,8 +980,19 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 21.16,
+          "startS": 23.41,
           "durationS": 2
+        }
+      ]
+    },
+    "M12": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 25.66,
+          "durationS": 0.8
         }
       ]
     },
@@ -826,7 +1002,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 23.41,
+          "startS": 26.71,
           "durationS": 2
         }
       ]
@@ -837,7 +1013,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 25.66,
+          "startS": 28.96,
           "durationS": 5
         }
       ]
@@ -848,7 +1024,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 30.91,
+          "startS": 34.21,
           "durationS": 2
         }
       ]
@@ -859,7 +1035,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 33.16,
+          "startS": 36.46,
           "durationS": 5
         }
       ]
@@ -870,7 +1046,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 38.41,
+          "startS": 41.71,
           "durationS": 2.48
         }
       ]
@@ -881,7 +1057,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 41.14,
+          "startS": 44.44,
           "durationS": 1.48
         }
       ]
@@ -892,7 +1068,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 42.87,
+          "startS": 46.17,
           "durationS": 1
         }
       ]
@@ -903,7 +1079,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 44.12,
+          "startS": 47.42,
           "durationS": 2
         }
       ]
@@ -914,7 +1090,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 46.37,
+          "startS": 49.67,
           "durationS": 2
         }
       ]
@@ -925,8 +1101,19 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 48.62,
+          "startS": 51.92,
           "durationS": 2.48
+        }
+      ]
+    },
+    "M25": {
+      "pack": "pack_mechanisms",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 54.65,
+          "durationS": 3
         }
       ]
     },
@@ -936,7 +1123,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 51.35,
+          "startS": 57.9,
           "durationS": 4
         }
       ]
@@ -947,7 +1134,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 55.6,
+          "startS": 62.15,
           "durationS": 4
         }
       ]
@@ -958,7 +1145,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 59.85,
+          "startS": 66.4,
           "durationS": 2
         }
       ]
@@ -969,7 +1156,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 62.1,
+          "startS": 68.65,
           "durationS": 1
         }
       ]
@@ -980,7 +1167,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 63.35,
+          "startS": 69.9,
           "durationS": 2
         }
       ]
@@ -991,7 +1178,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 65.6,
+          "startS": 72.15,
           "durationS": 1.48
         }
       ]
@@ -1002,7 +1189,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 67.33,
+          "startS": 73.88,
           "durationS": 2.48
         }
       ]
@@ -1013,7 +1200,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 70.06,
+          "startS": 76.61,
           "durationS": 3.48
         }
       ]
@@ -1024,7 +1211,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 73.79,
+          "startS": 80.34,
           "durationS": 1
         }
       ]
@@ -1035,7 +1222,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 75.04,
+          "startS": 81.59,
           "durationS": 2
         }
       ]
@@ -1194,13 +1381,24 @@
         }
       ]
     },
-    "E05": {
+    "E04": {
       "pack": "pack_creatures_escape",
       "type": "shot",
       "channels": 1,
       "takes": [
         {
           "startS": 29.43,
+          "durationS": 2
+        }
+      ]
+    },
+    "E05": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 31.68,
           "durationS": 2.48
         }
       ]
@@ -1211,7 +1409,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 32.16,
+          "startS": 34.41,
           "durationS": 4
         }
       ]
@@ -1222,7 +1420,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 36.41,
+          "startS": 38.66,
           "durationS": 3.48
         }
       ]
@@ -1233,8 +1431,19 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 40.14,
+          "startS": 42.39,
           "durationS": 5
+        }
+      ]
+    },
+    "E09": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 47.64,
+          "durationS": 4
         }
       ]
     },
@@ -1244,7 +1453,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 45.39,
+          "startS": 51.89,
           "durationS": 5
         }
       ]
@@ -1255,7 +1464,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 50.64,
+          "startS": 57.14,
           "durationS": 2.48
         }
       ]
@@ -1266,8 +1475,19 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 53.37,
+          "startS": 59.87,
           "durationS": 8
+        }
+      ]
+    },
+    "E14": {
+      "pack": "pack_creatures_escape",
+      "type": "shot",
+      "channels": 1,
+      "takes": [
+        {
+          "startS": 68.12,
+          "durationS": 5
         }
       ]
     },
@@ -1277,7 +1497,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 61.62,
+          "startS": 73.37,
           "durationS": 3
         }
       ]
@@ -1288,7 +1508,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 64.87,
+          "startS": 76.62,
           "durationS": 1.48
         }
       ]
@@ -1299,7 +1519,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 66.6,
+          "startS": 78.35,
           "durationS": 2
         }
       ]
@@ -1310,7 +1530,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 68.85,
+          "startS": 80.6,
           "durationS": 0.68
         }
       ]
@@ -1321,7 +1541,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 69.78,
+          "startS": 81.53,
           "durationS": 2
         }
       ]
@@ -1332,7 +1552,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 72.03,
+          "startS": 83.78,
           "durationS": 2
         }
       ]

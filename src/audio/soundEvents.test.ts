@@ -8,9 +8,9 @@ function makeSim() {
   return new WalkSimulation(showcaseConfig.seed);
 }
 
-describe('Ruling 538nx: live-game sound packs & event routing (118 cues)', () => {
-  it('audio/packs.json holds all 118 live-game cues in multi-sound packs under 6,000,000 B', () => {
-    expect(SOUND_PACK_INDEX.cueCount).toBe(118);
+describe('Ruling 538nx/538rc: live-game sound packs & event routing (138 cues)', () => {
+  it('audio/packs.json holds all 138 live-game cues in multi-sound packs under 6,000,000 B', () => {
+    expect(SOUND_PACK_INDEX.cueCount).toBe(138);
     expect(SOUND_PACK_INDEX.totalBytes).toBeLessThan(6_000_000);
     expect(Object.keys(SOUND_PACK_INDEX.packs).length).toBeGreaterThanOrEqual(2);
     for (const pack of Object.values(SOUND_PACK_INDEX.packs)) {
@@ -256,5 +256,61 @@ describe('Ruling 538nx: live-game sound packs & event routing (118 cues)', () =>
     };
     const rCrush = router.step(prev, sim.snapshot());
     expect(rCrush.plays.map((p) => p.cue)).toEqual(['U04']);
+  });
+
+  it('Ruling 538rc: routes all 11 new Must SFX, all 9 new Must beds, plus H16/P26/P27', () => {
+    const router = new SoundEventRouter({ seed: showcaseConfig.seed });
+    const sim = makeSim();
+    let prev = sim.snapshot();
+    router.step(null, prev);
+
+    const expectPlay = (mutate: () => void, cue: string) => {
+      prev = sim.snapshot();
+      mutate();
+      const res = router.step(prev, sim.snapshot());
+      expect(res.plays.map((p) => p.cue)).toContain(cue);
+    };
+
+    // H02 / H03 (pry bar belt loop), H16 (torch moved through air), P29 (satchel), P26/P27 (mask set down/dropped)
+    sim.state.tools.inventory.prybar.location = 'main_hand';
+    expectPlay(() => { sim.state.tools.inventory.prybar.location = 'rides_at'; }, 'H02');
+    expectPlay(() => { sim.state.tools.inventory.prybar.location = 'main_hand'; }, 'H03');
+
+    sim.state.tools.inventory.torch.location = 'main_hand';
+    sim.state.tools.inventory.torch.lit = true;
+    expectPlay(() => { sim.state.walker.yaw += 0.6; }, 'H16');
+
+    expectPlay(() => { sim.state.tools.inventory.disc.location = 'rides_at'; }, 'P29');
+    sim.state.tools.inventory.mask.location = 'main_hand';
+    expectPlay(() => { sim.state.tools.inventory.mask.location = 'sarcophagus'; }, 'P26');
+    sim.state.tools.inventory.mask.location = 'main_hand';
+    expectPlay(() => { sim.state.tools.inventory.mask.location = 'ground'; }, 'P27');
+
+    // Remaining new Must SFX: M03, M12, P16, M25, H24, E04, E09, E14
+    expectPlay(() => { sim.state.mechanisms.doorSunDiscTurned = true; }, 'M03');
+    expectPlay(() => { sim.state.mechanisms.mirrorsAligned[0] = true; }, 'M12');
+    expectPlay(() => { sim.state.mechanisms.treasuryJewelTaken = true; }, 'P16');
+    expectPlay(() => { sim.state.mechanisms.keyRoomGearsJammed = true; }, 'M25');
+    sim.state.mechanisms.scorpionEmerged = true;
+    expectPlay(() => { sim.state.mechanisms.scorpionHitsTaken = 1; }, 'H24');
+    expectPlay(() => { sim.state.mechanisms.escapeActive = true; }, 'E04');
+    expectPlay(() => { sim.state.mechanisms.bladeFallen[0] = true; }, 'E09');
+    sim.state.mechanisms.escapeTombFrontCollapseProgress = 0.5;
+    expectPlay(() => { sim.state.mechanisms.escapeTombFrontCollapseProgress = 1.0; }, 'E14');
+
+    // All 9 new Must beds: A02, A03, A06, A09, A11, A14, A18, A20, A21
+    const loopsFor = (mutate: () => void) => {
+      prev = sim.snapshot();
+      mutate();
+      return router.step(prev, sim.snapshot()).loops.map((l) => l.cue);
+    };
+    expect(loopsFor(() => { sim.state.areaId = '1'; })).toContain('A02');
+    expect(loopsFor(() => { sim.state.areaId = '2'; })).toContain('A03');
+    expect(loopsFor(() => { sim.state.areaId = '3'; sim.state.mechanisms.rampBrazierLit = true; sim.state.mechanisms.escapeActive = true; }))
+      .toEqual(expect.arrayContaining(['A06', 'A09', 'A18', 'A20', 'A21']));
+    expect(loopsFor(() => { sim.state.areaId = '4'; sim.state.mechanisms.pillarsOilLit = true; }))
+      .toEqual(expect.arrayContaining(['A06', 'A11']));
+    expect(loopsFor(() => { sim.state.areaId = '5'; }))
+      .toEqual(expect.arrayContaining(['A06', 'A14']));
   });
 });
