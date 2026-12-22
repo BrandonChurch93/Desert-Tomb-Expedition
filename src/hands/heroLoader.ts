@@ -77,6 +77,8 @@ export interface HeroToolSpec {
   readonly localScale?: number;
   /** Static stand-in child mesh names hidden when the Blender hero GLB mounts (keeps dynamic flames/lights/anchors). */
   readonly standInMeshNames: readonly string[];
+  /** Optional secondary GLB containing built BufferGeometries swapped onto named dynamic child meshes (e.g. torch flames/sparks). */
+  readonly geometrySwapGlb?: string;
 }
 
 export const HERO_TOOL_SPECS: readonly HeroToolSpec[] = [
@@ -84,6 +86,7 @@ export const HERO_TOOL_SPECS: readonly HeroToolSpec[] = [
     id: 'torch',
     label: 'Held Torch (T-A / DS T1)',
     glb: 'torch/torch.glb',
+    geometrySwapGlb: 'torch/torch_flame.glb',
     albedo: 'torch/maps/torch_albedo.png',
     normal: 'torch/maps/torch_normal.png',
     orm: 'torch/maps/torch_orm.png',
@@ -238,6 +241,7 @@ export interface LoadedHeroTool {
   readonly spec: HeroToolSpec;
   readonly root: THREE.Object3D;
   readonly material: THREE.MeshStandardMaterial;
+  readonly geometrySwaps?: ReadonlyMap<string, THREE.BufferGeometry>;
   readonly dispose: () => void;
 }
 
@@ -981,9 +985,24 @@ export async function loadHeroTool(
 
   const glbUrl = `${resolvedBase}/${spec.glb}`;
   const isSharedTombKey = spec.id === 'key';
-  const gltf = isSharedTombKey
-    ? await loadSharedTombKeyGlb(glbUrl, gltfLoader)
-    : await gltfLoader.loadAsync(glbUrl);
+  const [gltf, swapGltf] = await Promise.all([
+    isSharedTombKey
+      ? loadSharedTombKeyGlb(glbUrl, gltfLoader)
+      : gltfLoader.loadAsync(glbUrl),
+    spec.geometrySwapGlb
+      ? gltfLoader.loadAsync(`${resolvedBase}/${spec.geometrySwapGlb}`)
+      : Promise.resolve(null),
+  ]);
+  let geometrySwaps: Map<string, THREE.BufferGeometry> | undefined;
+  if (swapGltf) {
+    geometrySwaps = new Map<string, THREE.BufferGeometry>();
+    swapGltf.scene.traverse((obj) => {
+      if (obj instanceof THREE.Mesh && obj.name && obj.geometry instanceof THREE.BufferGeometry) {
+        geometrySwaps!.set(obj.name, obj.geometry);
+        disposables.push(obj.geometry);
+      }
+    });
+  }
   let material: THREE.MeshStandardMaterial;
   if (spec.embeddedMaps) {
     let embedded: THREE.MeshStandardMaterial | null = null;
@@ -1132,6 +1151,7 @@ export async function loadHeroTool(
     spec,
     root,
     material,
+    ...(geometrySwaps ? { geometrySwaps } : {}),
     dispose: () => {
       for (const d of disposables) d.dispose();
     },
@@ -1161,6 +1181,34 @@ export async function loadHeroTools(
 }
 
 /**
+ * Swaps procedural geometries on named dynamic child meshes (e.g. torch flame/smoke/spark envelopes)
+ * with built GLB BufferGeometries while keeping their animated ShaderMaterials and loaded flame maps.
+ */
+export function applyHeroGeometrySwaps(
+  root: THREE.Object3D,
+  geometrySwaps?: ReadonlyMap<string, THREE.BufferGeometry>,
+): void {
+  if (!geometrySwaps || geometrySwaps.size === 0) return;
+  root.traverse((obj) => {
+    if (obj instanceof THREE.Mesh && obj.name) {
+      const builtGeom = geometrySwaps.get(obj.name);
+      if (builtGeom && obj.geometry !== builtGeom) {
+        const prev = obj.geometry;
+        obj.geometry = builtGeom;
+        prev?.dispose();
+        obj.userData = {
+          ...obj.userData,
+          builtBy: 'glb',
+          heroTool: true,
+          isStandIn: false,
+          standin: false,
+        };
+      }
+    }
+  });
+}
+
+/**
  * Mounts a loaded Blender hero tool onto its existing procedural tool root, hiding only the
  * static stand-in meshes so dynamic flame, ember, light, and grip anchors continue working.
  */
@@ -1181,6 +1229,7 @@ export function upgradeToolRootWithHero(
       (obj as THREE.Mesh).geometry?.dispose();
     }
   }
+  applyHeroGeometrySwaps(toolRoot, loaded.geometrySwaps);
   // Avoid double-mounting if called twice
   const existing = toolRoot.getObjectByName(loaded.root.name);
   if (existing) {

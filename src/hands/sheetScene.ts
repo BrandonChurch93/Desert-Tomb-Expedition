@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { HERO_TOOL_SPECS, loadHeroTool } from './heroLoader';
+import { HERO_TOOL_SPECS, applyHeroGeometrySwaps, loadHeroTool } from './heroLoader';
 import { loadMpfbHandModel } from './loader';
 import { buildPitchTorch } from './models';
 
@@ -338,6 +338,7 @@ export async function mountSheetScene(
     const torchSpec = HERO_TOOL_SPECS.find((s) => s.id === 'torch')!;
     const loadedTorch = await loadHeroTool(torchSpec);
     const procTorch = buildPitchTorch();
+    applyHeroGeometrySwaps(procTorch.flameGroup, loadedTorch.geometrySwaps);
     procTorch.update(1.4, !clay);
 
     // Pose matching T-A: torch resting its cage neck directly on the flat-topped stone block on the left,
