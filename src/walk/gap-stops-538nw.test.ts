@@ -6,6 +6,9 @@ import {
   resolveHorizontalCollision,
   type BoxCollider,
 } from '../scenes/colliders';
+import { FRONT_LOOSE_ROCKS } from '../world/front/spec';
+import { dropHeldLive, liveNumbers, stepLiveTicks } from './live-step';
+import { WalkSimulation } from './simulation';
 
 const RADIUS = config.walk.bodyWidthM * 0.5; // 0.20 m
 const EYE = config.walk.eyeHeightM; // 1.65 m
@@ -33,7 +36,6 @@ const REAL_GAP_STOPS: readonly GapStopCase[] = [
     b: 'Loose rock 6 at the canyon mouth',
     start: [0.15, 10.78],
     mouth: [-0.70, 10.78],
-    expectWalkOverProp: 'Loose rock 5 at the canyon mouth',
   },
   {
     rank: 2,
@@ -75,7 +77,6 @@ const REAL_GAP_STOPS: readonly GapStopCase[] = [
     b: 'Loose rock 5 at the canyon mouth',
     start: [-1.18, 9.59],
     mouth: [-1.18, 10.44],
-    expectWalkOverProp: 'Loose rock 5 at the canyon mouth',
   },
   {
     rank: 7,
@@ -84,7 +85,6 @@ const REAL_GAP_STOPS: readonly GapStopCase[] = [
     b: 'Loose rock 7 at the canyon mouth',
     start: [0.60, 11.20],
     mouth: [1.20, 10.60],
-    expectWalkOverProp: 'Loose rock 7 at the canyon mouth',
   },
   {
     rank: 8,
@@ -93,7 +93,6 @@ const REAL_GAP_STOPS: readonly GapStopCase[] = [
     b: 'Loose rock 8 at the canyon mouth',
     start: [-0.60, 12.08],
     mouth: [-1.20, 11.48],
-    expectWalkOverProp: 'Loose rock 8 at the canyon mouth',
   },
   {
     rank: 9,
@@ -111,7 +110,6 @@ const REAL_GAP_STOPS: readonly GapStopCase[] = [
     start: [-3.10, -95.17],
     mouth: [-2.50, -95.78],
     escapeOnly: true,
-    expectWalkOverProp: 'Sand cone on the gallery floor, 1',
   },
   {
     rank: 11,
@@ -161,7 +159,6 @@ const REAL_GAP_STOPS: readonly GapStopCase[] = [
     b: 'Loose rock 4 at the canyon mouth',
     start: [2.90, 9.72],
     mouth: [2.30, 9.12],
-    expectWalkOverProp: 'Loose rock 4 at the canyon mouth',
   },
   {
     rank: 17,
@@ -304,6 +301,53 @@ describe('Ruling 538nw: 17 real solid-gap stops cleared by collider-only fixes',
         }
         expect(maxSlide).toBeGreaterThan(0.15);
       }
+    });
+  }
+});
+
+describe('Ruling 538nw King 7 sustained objection: Area 2 loose rocks 4/5/7/8 stay solid so desktop drop stops short', () => {
+  const DROP_CASES: readonly { rock: number; from: readonly [number, number] }[] = [
+    { rock: 4, from: [1.34, 9.4] },
+    { rock: 5, from: [-0.24, 10.6] },
+    { rock: 7, from: [0.24, 10.8] },
+    { rock: 8, from: [-1.0, 12.26] },
+  ];
+
+  for (const tc of DROP_CASES) {
+    it(`Loose rock ${tc.rock}: desktop dropHeldLive stops short and never rests inside the drawn rock`, () => {
+      const rock = FRONT_LOOSE_ROCKS.find((r) => r.index === tc.rock)!;
+      const nums = liveNumbers(config);
+      const cols = buildLayoutColliders();
+      const col = cols.find((c) => c.areaId === '2' && c.name === rock.name)!;
+      expect(col.category).toBe('obstacle');
+
+      const sim = new WalkSimulation(config.seed, nums.tickHz);
+      const s = sim.state;
+      s.areaId = '2';
+      s.walker.x = tc.from[0];
+      s.walker.z = tc.from[1];
+      s.walker.y = floorHeightAt(tc.from[0], tc.from[1]);
+      s.tools.inventory.prybar.location = 'main_hand';
+
+      const dx = rock.centre[0] - s.walker.x;
+      const dz = rock.centre[2] - s.walker.z;
+      stepLiveTicks(
+        sim,
+        cols,
+        nums,
+        { forward: 0, right: 0, turn: 0, run: false, yawDelta: Math.atan2(-dx, -dz) - s.walker.yaw },
+        1,
+      );
+
+      const res = dropHeldLive(sim, cols, nums);
+      expect(res.action).toBe('drop');
+      const at = s.tools.positions.prybar;
+      const insideDrawnRock =
+        Math.abs(at[0] - rock.centre[0]) < rock.size[0] / 2 &&
+        Math.abs(at[2] - rock.centre[2]) < rock.size[2] / 2 &&
+        at[1] > rock.centre[1] - rock.size[1] / 2 &&
+        at[1] < rock.centre[1] + rock.size[1] / 2;
+      expect(insideDrawnRock).toBe(false);
     });
   }
 });

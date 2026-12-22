@@ -90,25 +90,21 @@ const CAMP_WALK_OVER_CANS = 'Metal cans (2)';
 // Ruling 538nw: low ankle-height walk-over props/rocks (494ly two-cans model) that otherwise form narrow pinch traps.
 const WALK_OVER_FLOOR_BY_AREA: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ['1', new Set([CAMP_WALK_OVER_CANS])],
-  [
-    '2',
-    new Set([
-      'Loose rock 4 at the canyon mouth',
-      'Loose rock 5 at the canyon mouth',
-      'Loose rock 7 at the canyon mouth',
-      'Loose rock 8 at the canyon mouth',
-    ]),
-  ],
   ['4a', new Set(['Gold vessels in a heap on drifted sand (about 12)'])],
   ['7', new Set([GALLERY_WALK_OVER_SAND_CONE])],
-  ['9', new Set(['Sand cone on the gallery floor, 1'])],
 ]);
 
-// Ruling 538nw: collider-only seam closures for narrow (0.05..0.200 m) wall/prop pinch pockets.
+// Ruling 538nw: collider-only seam closures for narrow (0.04..0.200 m) wall/prop pinch pockets.
 // Only the invisible collision box is extended flush into the adjacent solid; no visible mesh moves.
 const SEAM_CLOSURE_OVERRIDES: ReadonlyMap<string, { readonly centre: Vec3; readonly size: Vec3 }> = new Map([
   // Area 1 Rank #14: close 0.103 m canyon-bend seam between left straight cliff and left bent cliff.
   ['1:Cliff, left of the straight canyon', { centre: [-16.25, 13.8, 16.15], size: [30, 30, 12.3] }],
+  // Area 2 Ranks #1, #6, #7, #8, #16 (King 7 objection): keep canyon-mouth loose rocks 4/5/7/8 solid so desktop drop
+  // stops short of each drawn rock, and widen invisible boxes flush into adjacent cliff/rock while keeping walked-side faces unchanged.
+  ['2:Loose rock 4 at the canyon mouth', { centre: [2.0, -1.02, 9.54], size: [0.6, 0.36, 0.92] }],
+  ['2:Loose rock 5 at the canyon mouth', { centre: [-0.975, -1.08, 10.62], size: [0.55, 0.24, 0.36] }],
+  ['2:Loose rock 7 at the canyon mouth', { centre: [0.95, -1.05, 10.8], size: [0.6, 0.3, 0.4] }],
+  ['2:Loose rock 8 at the canyon mouth', { centre: [-1.05, -1.11, 11.6], size: [0.4, 0.18, 0.24] }],
   // Area 3 Rank #9: close 0.150 m pocket between right ramp wall and tripod brazier.
   ['3:Brazier on a tripod', { centre: [1.935, -0.136, -5.324], size: [0.67, 1.05, 0.5] }],
   // Area 4 Rank #3: close 0.083 m pocket between left oil trough and left bronze mirror stand.
@@ -122,6 +118,9 @@ const SEAM_CLOSURE_OVERRIDES: ReadonlyMap<string, { readonly centre: Vec3; reado
   ['5:Gilded surround of the far doorway, right', { centre: [0.9, -2.2, -64.96], size: [0.6, 2.6, 0.08] }],
   // Area 5 Rank #11: widen Small oil basin 0.200 m flush to left wall (walked-side face stays x = -2.05 / stop x = -1.850).
   ['5:Small oil basin on the near ledge', { centre: [-2.4, -3.3, -55.2], size: [0.7, 0.4, 0.5] }],
+  // Area 9 Rank #10 (Gallery Hall objection): keep 0.6 m escape sand cone solid and close flush to Plinth, left 7,
+  // keeping the aisle-side (+X = -0.850) face unchanged.
+  ['9:Sand cone on the gallery floor, 1', { centre: [-1.75, -3.2, -95.025], size: [1.8, 0.6, 1.55] }],
 ]);
 
 const CEILING_CHUNK_AREA_ID: Record<EscapeRoomId, string> = {
