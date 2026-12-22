@@ -1,0 +1,13 @@
+[keyroom.test] atlas ticks: bestMaxTick=8.51 ms (attempts=[24.22, 15.86, 8.51]; by the wall clock alone [73.74, 76.43, 84.37]), bestMedianWallTick=11.36 ms, syncBuild=1903.10 ms
+[keyroom.test] max slice ms: deferredAtlasBest=8.51 ms (attempts=[24.22, 15.86, 8.51]), unitBest=9.14 ms (attempts=[16.03, 18.81, 9.14]; by the wall clock alone [76.02, 77.99, 62.09]), unitBestMedianWallTick=11.15 ms
+[keyroom.test] exitSlab A0: syncCall=24.92 ms (calls=[71.47, 53.26, 45.30, 24.92, 31.10]), slices=[283, 257, 222], bestMaxSlice=10.11 ms (attempts=[17.51, 13.31, 10.11], by the wall clock alone=[63.58, 67.45, 52.12]), medianWallSlice=12.73 ms
+      Tests  12 passed (12)
+[keyroom.test] atlas ticks: bestMaxTick=8.85 ms (attempts=[8.85, 19.71, 31.53]; by the wall clock alone [64.69, 66.97, 72.16]), bestMedianWallTick=11.95 ms, syncBuild=2098.79 ms
+[keyroom.test] max slice ms: deferredAtlasBest=8.85 ms (attempts=[8.85, 19.71, 31.53]), unitBest=9.00 ms (attempts=[19.18, 14.91, 9.00]; by the wall clock alone [116.92, 84.30, 77.55]), unitBestMedianWallTick=11.22 ms
+[keyroom.test] exitSlab A0: syncCall=11.38 ms (calls=[36.53, 18.46, 32.10, 11.38, 27.19]), slices=[278, 290, 254], bestMaxSlice=8.87 ms (attempts=[8.87, 17.18, 10.10], by the wall clock alone=[56.49, 84.02, 77.71]), medianWallSlice=12.29 ms
+      Tests  12 passed (12)
+[keyroom.test] atlas ticks: bestMaxTick=8.91 ms (attempts=[13.29, 8.91, 10.46]; by the wall clock alone [60.14, 69.33, 62.38]), bestMedianWallTick=10.71 ms, syncBuild=1643.44 ms
+[keyroom.test] max slice ms: deferredAtlasBest=8.91 ms (attempts=[13.29, 8.91, 10.46]), unitBest=9.88 ms (attempts=[12.61, 15.57, 9.88]; by the wall clock alone [55.97, 61.66, 59.96]), unitBestMedianWallTick=12.20 ms
+[keyroom.test] exitSlab A0: syncCall=9.19 ms (calls=[33.82, 54.28, 10.76, 48.10, 9.19]), slices=[248, 276, 284], bestMaxSlice=11.17 ms (attempts=[21.75, 11.17, 20.63], by the wall clock alone=[64.77, 62.29, 85.07]), medianWallSlice=12.98 ms
+      Tests  12 passed (12)
+done 3 runs, 8 busy processes

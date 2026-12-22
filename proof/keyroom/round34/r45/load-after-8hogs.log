@@ -1,0 +1,21 @@
+[keyroom.test] atlas ticks: bestMaxTick=20.90 ms (attempts=[20.90, 25.16, 20.90]; by the wall clock alone [73.77, 72.48, 82.29]), bestMedianWallTick=12.26 ms, syncBuild=2039.17 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] atlas ticks: bestMaxTick=9.18 ms (attempts=[24.90, 19.39, 9.18]; by the wall clock alone [84.16, 77.34, 55.87]), bestMedianWallTick=9.66 ms, syncBuild=2057.02 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] atlas ticks: bestMaxTick=22.64 ms (attempts=[24.04, 24.82, 22.64]; by the wall clock alone [76.55, 80.60, 64.07]), bestMedianWallTick=14.67 ms, syncBuild=2003.58 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] atlas ticks: bestMaxTick=18.76 ms (attempts=[29.98, 22.85, 18.76]; by the wall clock alone [98.17, 77.18, 60.04]), bestMedianWallTick=13.76 ms, syncBuild=1959.92 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] atlas ticks: bestMaxTick=16.77 ms (attempts=[29.42, 16.77, 16.93]; by the wall clock alone [75.90, 71.99, 74.33]), bestMedianWallTick=15.31 ms, syncBuild=1962.95 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] atlas ticks: bestMaxTick=20.78 ms (attempts=[20.78, 27.18, 24.03]; by the wall clock alone [102.70, 82.14, 74.32]), bestMedianWallTick=11.24 ms, syncBuild=2080.43 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] atlas ticks: bestMaxTick=23.55 ms (attempts=[35.90, 23.55, 26.30]; by the wall clock alone [79.79, 74.68, 61.92]), bestMedianWallTick=11.16 ms, syncBuild=2008.40 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] atlas ticks: bestMaxTick=16.34 ms (attempts=[20.99, 24.43, 16.34]; by the wall clock alone [77.89, 88.02, 68.04]), bestMedianWallTick=13.31 ms, syncBuild=1960.50 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] atlas ticks: bestMaxTick=24.76 ms (attempts=[24.96, 24.76, 25.89]; by the wall clock alone [84.68, 88.16, 88.04]), bestMedianWallTick=11.71 ms, syncBuild=1940.86 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] atlas ticks: bestMaxTick=22.80 ms (attempts=[25.40, 30.99, 22.80]; by the wall clock alone [87.66, 48.00, 70.81]), bestMedianWallTick=10.40 ms, syncBuild=2156.54 ms
+      Tests  1 passed | 11 skipped (12)
+done 10 runs, 8 busy processes

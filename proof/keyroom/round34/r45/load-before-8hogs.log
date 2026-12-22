@@ -1,0 +1,31 @@
+AssertionError: expected 70.33066800000233 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:249:31
+      Tests  1 failed | 11 skipped (12)
+AssertionError: expected 62.33842100000038 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:249:31
+      Tests  1 failed | 11 skipped (12)
+AssertionError: expected 61.45373599999584 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:249:31
+      Tests  1 failed | 11 skipped (12)
+AssertionError: expected 68.0150250000006 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:249:31
+      Tests  1 failed | 11 skipped (12)
+AssertionError: expected 60.087649000000965 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:249:31
+      Tests  1 failed | 11 skipped (12)
+AssertionError: expected 60.969011999999566 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:249:31
+      Tests  1 failed | 11 skipped (12)
+AssertionError: expected 60.938162999998895 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:249:31
+      Tests  1 failed | 11 skipped (12)
+AssertionError: expected 62.84515000000101 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:249:31
+      Tests  1 failed | 11 skipped (12)
+AssertionError: expected 58.71118600000045 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:249:31
+      Tests  1 failed | 11 skipped (12)
+AssertionError: expected 68.00597999999991 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:249:31
+      Tests  1 failed | 11 skipped (12)
+done 10 runs, 8 busy processes

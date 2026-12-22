@@ -1,0 +1,21 @@
+== M1 atlas ticks of 60 ms of work (tickBudgetMs: 60): must fail
+[keyroom.test] atlas ticks: bestMaxTick=60.63 ms (attempts=[64.51, 60.87, 60.63]; by the wall clock alone [72.84, 70.61, 69.74]), bestMedianWallTick=60.17 ms, syncBuild=1983.92 ms
+AssertionError: expected 60.63101199999983 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:286:31
+      Tests  1 failed | 11 skipped (12)
+== M2 unit ticks of 60 ms of work (textureTickBudgetMs: 60): must fail
+[keyroom.test] atlas ticks: bestMaxTick=16.32 ms (attempts=[21.38, 17.44, 16.32]; by the wall clock alone [21.87, 29.83, 19.74]), bestMedianWallTick=8.32 ms, syncBuild=1901.42 ms
+[keyroom.test] max slice ms: deferredAtlasBest=16.32 ms (attempts=[21.38, 17.44, 16.32]), unitBest=60.63 ms (attempts=[62.98, 60.63, 60.74]; by the wall clock alone [68.09, 65.10, 74.80]), unitBestMedianWallTick=60.33 ms
+AssertionError: expected 60.625 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:366:27
+      Tests  1 failed | 11 skipped (12)
+== M3 unit does not pass textureYieldFn on: must fail
+[keyroom.test] atlas ticks: bestMaxTick=18.39 ms (attempts=[21.74, 23.75, 18.39]; by the wall clock alone [30.20, 27.25, 20.33]), bestMedianWallTick=8.47 ms, syncBuild=1931.83 ms
+AssertionError: expected 0 to be greater than or equal to 2
+ ❯ src/world/keyroom/keyroom.test.ts:352:26
+      Tests  1 failed | 11 skipped (12)
+== M4 unit builds its textures in one go (deferTextures ignored): must fail
+[keyroom.test] atlas ticks: bestMaxTick=22.67 ms (attempts=[22.67, 25.32, 26.12]; by the wall clock alone [28.47, 32.78, 26.12]), bestMedianWallTick=8.57 ms, syncBuild=2026.16 ms
+AssertionError: expected 0 to be greater than or equal to 2
+ ❯ src/world/keyroom/keyroom.test.ts:352:26
+      Tests  1 failed | 11 skipped (12)
