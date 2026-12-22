@@ -100,6 +100,9 @@ export interface MechanismState {
 
   // Area 8: Burial chamber
   burialOilLit: boolean;
+  /** Area 8 Point 17 scarabs (src/world/burial/scarabs.ts): scattered once torchlight or oil fire reaches Area 8. */
+  burialSmallCreaturesScattered: boolean;
+  burialSmallCreaturesScatteredAtS: number;
   sarcophagusUnlocked: boolean;
   /** 0 = closed, 1 = pushed aside half its width (0.75 m). */
   sarcophagusLidOpenProgress: number;
@@ -458,6 +461,8 @@ export function createInitialMechanismState(seed: number): MechanismState {
     scorpionStrikeCooldownS: 0,
 
     burialOilLit: false,
+    burialSmallCreaturesScattered: false,
+    burialSmallCreaturesScatteredAtS: -1,
     sarcophagusUnlocked: false,
     sarcophagusLidOpenProgress: 0,
     maskLifted: false,
