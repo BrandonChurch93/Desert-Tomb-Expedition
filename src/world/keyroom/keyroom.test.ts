@@ -336,42 +336,83 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
   });
 
   it('builds exit slab relief maps off-frame in <= 50 ms slices, hides slab until ready, and matches sync bytes (Ruling 504v A0)', async () => {
+    // Ruling 538nq(1): both timings below are taken on real clocks and both keep the 50 ms limit. What changed is
+    // only how a busy host is kept out of them (MEASURED with eight busy processes on four processors: 10 of 11
+    // runs of this test failed, 1 at the single timed call and 9 at the slices).
+    const cpuNowMs = (): number => {
+      const used = process.cpuUsage();
+      return (used.user + used.system) / 1000;
+    };
+    const median = (values: readonly number[]): number => [...values].sort((x, y) => x - y)[values.length >> 1];
+
+    // The synchronous call, by the wall clock: one warm-up call, then the best of five cold calls. Each call starts
+    // from an empty cache, so each one would block for the whole build if the build were synchronous again.
     resetExitSlabCacheForTest();
-    const syncCallStart = performance.now();
-    const slab = createExitSlab(1.02, 2.0, 0.22);
-    const syncCallMs = performance.now() - syncCallStart;
+    let slab = createExitSlab(1.02, 2.0, 0.22);
+    const syncCallsMs: number[] = [];
+    for (let call = 0; call < 5; call++) {
+      slab.dispose();
+      resetExitSlabCacheForTest();
+      const syncCallStart = performance.now();
+      slab = createExitSlab(1.02, 2.0, 0.22);
+      syncCallsMs.push(performance.now() - syncCallStart);
+      // Slab must stay hidden until all three 512x1024 relief maps finish populating.
+      expect(slab.mesh.visible).toBe(false);
+    }
+    const syncCallMs = Math.min(...syncCallsMs);
 
     // Today's synchronous code blocks ~1,200–1,500 ms here and fails this assertion.
     expect(syncCallMs).toBeLessThanOrEqual(50);
-    // Slab must stay hidden until all three 512x1024 relief maps finish populating.
-    expect(slab.mesh.visible).toBe(false);
 
     await slab.ready;
     expect(slab.mesh.visible).toBe(true);
 
-    // Ruling 511f(2b): measure best of three fresh cold async builds under the 8 ms
-    // slice budget so transient OS scheduler preemption on a busy host does not flake
-    // the 50 ms guard while keeping the 50 ms limit and byte-identity checks unchanged.
+    // Ruling 511f(2b): best of three fresh cold async builds under the 8 ms slice budget, the 50 ms limit and the
+    // byte-identity checks unchanged. Ruling 538nq(1): on a busy host the thread is held off the processor in the
+    // middle of a slice, in nearly every build (MEASURED under that load: 29 of 30 builds had a slice over 50 ms by
+    // the wall clock). That wait is not the slice's work. So a slice's own time is its wall time, or the processor
+    // time this process spent since the slice before it ended if that is less: a slice that works for more than
+    // 50 ms is over on both clocks and still fails. The wall clock alone still guards the usual slice: the median
+    // slice of the best build stays within 50 ms.
     const attemptMaxes: number[] = [];
+    const attemptWallMaxes: number[] = [];
+    const attemptWallMedians: number[] = [];
     const attemptSliceCounts: number[] = [];
     let asyncBufs!: Awaited<ReturnType<typeof buildFarDoorReliefBuffersAsync>>;
     for (let attempt = 0; attempt < 3; attempt++) {
       const slices: number[] = [];
+      const ownMs: number[] = [];
+      let cpuMark = cpuNowMs();
       asyncBufs = await buildFarDoorReliefBuffersAsync({
-        onSlice: (ms) => slices.push(ms),
+        onSlice: (ms) => {
+          const cpu = cpuNowMs();
+          slices.push(ms);
+          ownMs.push(Math.min(ms, cpu - cpuMark));
+          cpuMark = cpu;
+        },
       });
       expect(slices.length).toBeGreaterThanOrEqual(5);
       attemptSliceCounts.push(slices.length);
-      attemptMaxes.push(Math.max(...slices));
+      attemptMaxes.push(Math.max(...ownMs));
+      attemptWallMaxes.push(Math.max(...slices));
+      attemptWallMedians.push(median(slices));
     }
     const bestMaxSliceMs = Math.min(...attemptMaxes);
+    const bestMedianWallSliceMs = Math.min(...attemptWallMedians);
+    const list = (values: readonly number[]): string => values.map((m) => m.toFixed(2)).join(', ');
     console.log(
-      `[keyroom.test] exitSlab A0: syncCall=${syncCallMs.toFixed(2)} ms, slices=[${attemptSliceCounts.join(', ')}], bestMaxSlice=${bestMaxSliceMs.toFixed(2)} ms (attempts=[${attemptMaxes.map((m) => m.toFixed(2)).join(', ')}])`,
+      `[keyroom.test] exitSlab A0: syncCall=${syncCallMs.toFixed(2)} ms (calls=[${list(syncCallsMs)}]), slices=[${attemptSliceCounts.join(', ')}], bestMaxSlice=${bestMaxSliceMs.toFixed(2)} ms (attempts=[${list(attemptMaxes)}], by the wall clock alone=[${list(attemptWallMaxes)}]), medianWallSlice=${bestMedianWallSliceMs.toFixed(2)} ms`
     );
     expect(bestMaxSliceMs).toBeLessThanOrEqual(50);
+    expect(bestMedianWallSliceMs).toBeLessThanOrEqual(50);
+
+    // The slice measure above must not be blind: by it the synchronous build, one unbroken piece of work, is over.
+    const syncBuildWallStart = performance.now();
+    const syncBuildCpuStart = cpuNowMs();
+    const syncBufs = buildFarDoorReliefBuffersSync();
+    expect(Math.min(performance.now() - syncBuildWallStart, cpuNowMs() - syncBuildCpuStart)).toBeGreaterThan(50);
 
     // Exact byte-for-byte identity against the synchronous reference across all three 512x1024 RGBA maps.
-    const syncBufs = buildFarDoorReliefBuffersSync();
     expect(Buffer.compare(Buffer.from(asyncBufs.data), Buffer.from(syncBufs.data))).toBe(0);
     expect(Buffer.compare(Buffer.from(asyncBufs.normalData), Buffer.from(syncBufs.normalData))).toBe(0);
     expect(Buffer.compare(Buffer.from(asyncBufs.roughData), Buffer.from(syncBufs.roughData))).toBe(0);
