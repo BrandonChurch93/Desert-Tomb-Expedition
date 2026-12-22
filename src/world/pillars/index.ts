@@ -16,7 +16,9 @@ import {
   PILLARS_OPENINGS,
   PILLARS_UNIT,
   type PillarsTier,
+  PILLARS_SMALL_SCORPIONS,
 } from './spec';
+import { attachRoomSmallScorpions, ScatterClock, type RoomSmallScorpionsHandle } from '../smallLife/roomScorpions';
 import { createPillarsTextureAtlas } from './textures';
 import {
   attachBlenderAsset,
@@ -84,6 +86,10 @@ export interface PillarsUnitResult {
   readonly setFarDoorWaitingForNextSection: (waiting: boolean) => void;
   readonly setMirrorAngle: (index: number, yawRad: number) => void;
   readonly setEscapeNight: (isNight: boolean) => void;
+  /** One flag per small scorpion of PILLARS_SMALL_SCORPIONS: true once it has run from the light. */
+  readonly setSmallScorpionsScattered: (flags: readonly boolean[]) => void;
+  /** The drawn small scorpions, or null until their files are read (and in Node, where nothing is read). */
+  readonly getSmallScorpions: () => RoomSmallScorpionsHandle | null;
   /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
   readonly blenderReady: Promise<boolean>;
   readonly getBlenderAsset: () => LoadedBlenderAsset | null;
@@ -279,9 +285,16 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     }
   };
 
+  // Small scorpions on the hall floor (walk state table, area 4): the scatter times are kept from the first frame,
+  // the mesh comes when its files are read.
+  const smallScorpionClock = new ScatterClock(PILLARS_SMALL_SCORPIONS.length);
+  let smallScorpions: RoomSmallScorpionsHandle | null = null;
+
   const update = (t: number): void => {
     lastTime = t;
     applyLightingAndEffects(t);
+    smallScorpionClock.tick(t);
+    smallScorpions?.update(t);
   };
 
   // Initialize deterministic t = 0 state
@@ -1132,10 +1145,22 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     loadHallOilBeds(blenderIo),
     loadHallSunShaft(blenderIo),
     loadHallSurfaceMaps(blenderIo),
+    attachRoomSmallScorpions(
+      group,
+      { unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID, specs: PILLARS_SMALL_SCORPIONS },
+      blenderIo,
+      () => !disposed,
+      smallScorpionClock,
+    ).then((handle) => {
+      smallScorpions = handle;
+      return handle !== null;
+    }),
   ]).then(([pillarsOk]) => pillarsOk);
 
   const dispose = (): void => {
     disposed = true;
+    smallScorpions?.dispose();
+    smallScorpions = null;
     for (const fn of extraDisposables) fn();
     extraDisposables.length = 0;
     stoneworkDispose?.();
@@ -1169,6 +1194,8 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     },
     setMirrorAngle,
     setEscapeNight,
+    setSmallScorpionsScattered: (flags) => smallScorpionClock.set(flags),
+    getSmallScorpions: () => smallScorpions,
     blenderReady,
     getBlenderAsset: () => blenderAsset,
   };

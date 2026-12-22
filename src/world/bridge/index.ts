@@ -34,7 +34,10 @@ import {
   BRIDGE_UNIT,
   type BridgeBudgetStats,
   type BridgeTier,
+  BRIDGE_SMALL_SCORPIONS,
 } from './spec';
+import { defaultBlenderAssetIo, type BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
+import { attachRoomSmallScorpions, ScatterClock, type RoomSmallScorpionsHandle } from '../smallLife/roomScorpions';
 import { createBridgeTextureAtlas } from './textures';
 import { createBridgeEnvMap } from './envMap';
 import { createBridgeLitAir } from './air';
@@ -48,6 +51,8 @@ export interface BridgeBuildOptions {
   readonly initialFiresLit?: readonly boolean[];
   /** Initial bridge deployment in [0, 1] (1 = level across chasm as in S06, 0 = hanging in shaft). */
   readonly initialDeployed?: number;
+  /** Reads for the small scorpions' files; tests pass their own, the browser gets the default, false reads nothing. */
+  readonly smallScorpionAssets?: BlenderAssetIo | false;
 }
 
 export interface PendulumBladeHandle {
@@ -83,6 +88,12 @@ export interface BridgeUnitResult {
   readonly dispose: () => void;
   readonly getBudgetStats: () => BridgeBudgetStats;
   readonly setFiresLit: (litFlags: readonly boolean[], timeS?: number) => void;
+  /** One flag per small scorpion of BRIDGE_SMALL_SCORPIONS: true once it has run from the light. */
+  readonly setSmallScorpionsScattered: (flags: readonly boolean[]) => void;
+  /** The drawn small scorpions, or null until their files are read (and in Node, where nothing is read). */
+  readonly getSmallScorpions: () => RoomSmallScorpionsHandle | null;
+  /** Settles once the small scorpions are on (true) or are not to come (false). */
+  readonly smallScorpionsReady: Promise<boolean>;
   /**
    * Settles once the Blender-made parts (public/assets/bridge_keyroom) are on: true if they were put on,
    * false if the unit stays as built in code (no window, a failed fetch, a missing node).
@@ -381,8 +392,15 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
 
   let lastTimeS = 0;
 
+  // Small scorpions on the two ledges (walk state table, area 5): the scatter times are kept from the first frame,
+  // the mesh comes when its files are read.
+  const smallScorpionClock = new ScatterClock(BRIDGE_SMALL_SCORPIONS.length);
+  let smallScorpions: RoomSmallScorpionsHandle | null = null;
+
   const update = (t: number): void => {
     lastTimeS = t;
+    smallScorpionClock.tick(t);
+    smallScorpions?.update(t);
     for (let i = 0; i < geom.bladeRigs.length; i++) {
       applyBladeTransform(i, t);
     }
@@ -1011,8 +1029,21 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
           })
       : Promise.resolve(false);
 
+  const smallScorpionsReady: Promise<boolean> = attachRoomSmallScorpions(
+    group,
+    { unit: BRIDGE_UNIT, areaId: BRIDGE_AREA_ID, specs: BRIDGE_SMALL_SCORPIONS },
+    options.smallScorpionAssets === false ? null : (options.smallScorpionAssets ?? defaultBlenderAssetIo()),
+    () => !disposed,
+    smallScorpionClock,
+  ).then((handle) => {
+    smallScorpions = handle;
+    return handle !== null;
+  });
+
   const dispose = (): void => {
     disposed = true;
+    smallScorpions?.dispose();
+    smallScorpions = null;
     builtEmberMat = null;
     blender?.undo();
     blender = null;
@@ -1040,6 +1071,9 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     dispose,
     getBudgetStats: () => budgetStats,
     setFiresLit,
+    setSmallScorpionsScattered: (flags) => smallScorpionClock.set(flags),
+    getSmallScorpions: () => smallScorpions,
+    smallScorpionsReady,
   };
 }
 

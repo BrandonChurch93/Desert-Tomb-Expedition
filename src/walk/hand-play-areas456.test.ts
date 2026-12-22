@@ -6,6 +6,9 @@ import { readFileSync } from 'node:fs';
 import { WalkSimulation, buildFullRouteScript } from './simulation';
 import { dropHeldLive, interactLive, liveInteractionPrompts, liveNumbers, stepLiveTicks, type LiveHand } from './live-step';
 import { buildLayoutColliders, KEY_ROOM_SLABS, keyRoomSlabCentreY, type BoxCollider } from '../scenes/colliders';
+import { PILLARS_SMALL_SCORPIONS } from '../world/pillars/spec';
+import { BRIDGE_SMALL_SCORPIONS } from '../world/bridge/spec';
+import { SMALL_SCORPION_LIGHT_REACH_M } from '../world/smallLife/scatter';
 
 const config = JSON.parse(readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'));
 const n = liveNumbers(config);
@@ -365,6 +368,99 @@ describe('hand-driven play: the escape through the Key Room, the Blade Bridge an
     expect([p.m.escapePillarsFallen, p.m.escapeBridgeSegmentsBroken, p.tools().mask]).toEqual([0, 5, 'main_hand']);
     const b = mk(); b.walkTo(0, -65, true); b.walkTo(0, -52, true);
     expect(b.walkTo(0, -57, true).setBack).toBe('sb_escape_pillars');
+  });
+});
+
+describe('hand-driven play: small scorpions of the hall and the bridge room (walk state table: scatter away from walker\'s light)', () => {
+  const bits = (flags: readonly boolean[]) => flags.map((f) => (f ? 1 : 0)).join('');
+  const nearest = (h: Hand, specs: ReadonlyArray<{ homePos: readonly number[] }>, i: number) =>
+    Math.hypot(h.w.x - specs[i].homePos[0], h.w.z - specs[i].homePos[2]);
+
+  it('hall, troughs unlit: each one stays out until the walker\'s lit torch is within reach of it, then runs; none comes back', () => {
+    const h = new Hand('pillars_entry');
+    expect(h.tools().torch).toBe('other_hand(lit)');
+    expect(bits(h.m.pillarsSmallScorpionsScattered)).toBe('0000');
+    const seen: string[] = ['0000'];
+    const ranAt: number[] = [];
+    // down the middle of the aisle, one tick at a time
+    for (let t = 0; t < 40 * HZ && h.w.z > -52; t++) {
+      h.face(0, -52.5); h.step({ forward: 1 });
+      const now = bits(h.m.pillarsSmallScorpionsScattered);
+      if (now !== seen[seen.length - 1]) {
+        seen.push(now);
+        const i = [...now].findIndex((c, k) => c === '1' && seen[seen.length - 2][k] === '0');
+        ranAt[i] = nearest(h, PILLARS_SMALL_SCORPIONS, i);
+      }
+    }
+    expect(seen).toEqual(['0000', '1000', '1100', '1110', '1111']);
+    for (const d of ranAt) {
+      expect(d).toBeLessThanOrEqual(SMALL_SCORPION_LIGHT_REACH_M);
+      expect(d).toBeGreaterThan(SMALL_SCORPION_LIGHT_REACH_M - 0.05); // one tick's walk is 0.022 m
+    }
+    expect(h.m.pillarsOilLit).toBe(false);
+    // back to the entry: they stay in the dark
+    h.walkTo(0, -29);
+    expect(bits(h.m.pillarsSmallScorpionsScattered)).toBe('1111');
+    expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('000');
+  });
+  it('hall, troughs lit from the entry: the fire sends them off one after another as it runs down the hall', () => {
+    const h = new Hand('pillars_entry');
+    h.walkTo(-1.6, -29.6);
+    expect(bits(h.m.pillarsSmallScorpionsScattered)).toBe('0000'); // the nearest is 3.8 m off
+    expect(h.press()).toBe('light_pillars_oil');
+    const seen: string[] = []; const atS: number[] = [];
+    for (let t = 0; t <= 6.2 * HZ; t++) {
+      h.wait(1 / HZ);
+      const now = bits(h.m.pillarsSmallScorpionsScattered);
+      if (now !== seen[seen.length - 1]) { seen.push(now); atS.push(t / HZ); }
+    }
+    expect(seen).toEqual(['0000', '1000', '1100', '1110', '1111']);
+    expect(atS[4]).toBeLessThan(6);
+    expect(atS[1]).toBeGreaterThan(1);
+  });
+  it('bridge room: the two on the near ledge run as the walker\'s torch comes through the door; the one on the far ledge runs when the bowls take fire', () => {
+    const h = new Hand('pillars_mirrors_aligned'); h.wait(3.1);
+    h.walkTo(0, -52.5);
+    expect(h.s.areaId).toBe('4');
+    expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('000');
+    h.walkTo(0, -55);
+    expect(h.s.areaId).toBe('5');
+    expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('110');
+    expect(nearest(h, BRIDGE_SMALL_SCORPIONS, 2)).toBeGreaterThan(SMALL_SCORPION_LIGHT_REACH_M);
+    h.walkTo(-1.75, -54.9);
+    expect(h.press()).toBe('light_bridge_oil');
+    h.wait(4.1);
+    expect(h.m.bridgeFarBowlsLit).toBe(true);
+    expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('111');
+  });
+  it('bridge room, basin left unlit: the one on the far ledge runs only when the walker\'s torch reaches it; a fall or a blade brings none back', () => {
+    const h = new Hand('pillars_mirrors_aligned'); h.wait(3.1); h.walkTo(0, -55);
+    h.walkTo(2.2, -55.1);
+    expect(h.press()).toBe('pull_bridge_chain');
+    h.wait(6.2);
+    expect(h.m.bridgeOilBasinLit).toBe(false);
+    expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('110');
+    // a step off the ledge beside the bridge: a fall, back on the near ledge
+    const sb0 = h.s.danger.setBackCount;
+    h.walkTo(1.9, -57.5);
+    expect(h.s.danger.setBackCount).toBe(sb0 + 1);
+    expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('110');
+    // across, as many tries as the blades ask for
+    let across = false;
+    for (let k = 0; k < 12 && !across; k++) {
+      h.walkTo(0, -55.5); h.wait(0.37 * k);
+      let far = false;
+      for (let t = 0; t < 12 * HZ; t++) {
+        const before = h.s.danger.setBackCount;
+        h.face(0, -64.2); h.step({ forward: 1 });
+        if (h.s.danger.setBackCount !== before) break;
+        if (!far && h.w.z < -58 && h.w.z > -60) expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('110');
+        if (h.w.z < -63.8) { across = true; break; }
+        far = h.w.z < -60;
+      }
+    }
+    expect(across).toBe(true);
+    expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('111');
   });
 });
 
