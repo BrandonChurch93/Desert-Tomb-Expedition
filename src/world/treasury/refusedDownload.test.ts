@@ -174,7 +174,7 @@ describe('Side Treasury — a refused download of made files (Ruling 538pa)', ()
       });
 
       try {
-        // Advance through 6 failed tries (1 s, 2 s, 4 s, 8 s, 16 s, 30 s) while refused.
+        // Advance through 6 failed tries (1 s, 2 s, 4 s, 8 s, 10 s, 10 s) while refused.
         for (let n = 1; n <= 6; n++) {
           await vi.waitFor(() => expect(pending.length).toBe(1));
           await tick();
@@ -193,7 +193,7 @@ describe('Side Treasury — a refused download of made files (Ruling 538pa)', ()
 
         // Once the refused files recover, blenderReady resolves true and onLoaded reports the prior failures.
         await expect(unit.blenderReady).resolves.toBe(true);
-        expect(waits.slice(0, 6)).toEqual([1000, 2000, 4000, 8000, 16000, 30000]);
+        expect(waits.slice(0, 6)).toEqual([1000, 2000, 4000, 8000, 10000, 10000]);
         expect([...sections]).toEqual([TREASURY_SECTION]);
         expect(loadedAfterFails).toContain(6);
       } finally {

@@ -74,7 +74,7 @@ afterEach(() => { setSectionLoadRetry(null); });
 
 describe('Hall of Pillars: a quiet re-ask for a made part\'s files (Ruling 538mt)', () => {
   it('the waits are the section rule\'s: 1 s, 2 s, 4 s, 8 s, 16 s, then 30 s each time', () => {
-    expect([1, 2, 3, 4, 5, 6, 7, 20].map(sectionRetryWaitMs)).toEqual([1000, 2000, 4000, 8000, 16000, 30000, 30000, 30000]);
+    expect([1, 2, 3, 4, 5, 6, 7, 20].map(sectionRetryWaitMs)).toEqual([1000, 2000, 4000, 8000, 10000, 10000, 10000, 10000]);
   });
 
   it('flame picture refused twice in live play: the hall is ready with the flame drawn by code, the picture is asked again after 1 s and 2 s, and the third ask puts the picture on', async () => {

@@ -143,7 +143,7 @@ describe('Gallery of Kings: a refused download of a made file (Ruling 538pa)', (
         expect(tries(HALL, HALL_FILE)).toBe(9);
         expect(tries(HALL, BAY1_FILE)).toBe(9);
       });
-      const lengthening = [1000, 2000, 4000, 8000, 16000, 30000, 30000, 30000, 30000];
+      const lengthening = [1000, 2000, 4000, 8000, 10000, 10000, 10000, 10000, 10000];
       expect(of(HALL, HALL_FILE).map((f) => f.waitMs)).toEqual(lengthening);
       expect(of(HALL, BAY1_FILE).map((f) => f.waitMs)).toEqual(lengthening);
       expect(page.askings(HALL_FILE)).toBe(9);

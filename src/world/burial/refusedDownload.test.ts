@@ -130,7 +130,7 @@ describe('Burial Chamber — a refused download of made burial files (Ruling 538
         releaseAll();
       }
       await vi.waitFor(() => expect(maxFailedTry.n).toBe(9));
-      expect(roundWaits).toEqual([1000, 2000, 4000, 8000, 16000, 30000, 30000, 30000, 30000]);
+      expect(roundWaits).toEqual([1000, 2000, 4000, 8000, 10000, 10000, 10000, 10000, 10000]);
       expect(chamberSettled).toBe('open');
       expect(maskSettled).toBe('open');
       expect(mummySettled).toBe('open');

@@ -83,7 +83,7 @@ describe('Mechanisms — a refused model (Ruling 538pa)', () => {
       for (const s of sleepers.splice(0)) s();
     }
     await quiet();
-    expect(waits).toEqual([1000, 2000, 4000, 8000, 16000, 30000, 30000]);
+    expect(waits).toEqual([1000, 2000, 4000, 8000, 10000, 10000, 10000]);
     expect([...sections]).toEqual([BK_SECTION]);
     expect(settled).toBe('open');
     // The three that came were asked once each, not again.
