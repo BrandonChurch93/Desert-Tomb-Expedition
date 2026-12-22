@@ -53,8 +53,11 @@ describe('Ruling 538pa — while a made file is refused, in live play', () => {
       // The ramp is built and prepared, which is the last step before it is shown.
       await waitFor(scene, 40, () => !!scene.rampUnit && prepared.includes(scene.rampUnit.group));
       noteMadeFileRefused(asking, '/assets/corridors/corridors_kit.glb', 5);
+      // Ruling 538pg: told of a refused read no section waits on, the scene fails no section.
+      sectionLoadRetry()!.onFileRefused!('/assets/gallery/air/shaped_haze_veil.glb', 1, 1000, new Error('refused'), false);
+      expect(group(scene, 'ramp_corridors').failed).not.toBe(true);
       // The scene is told of each refused try (in the page by `askMadeFilesAgain`): the section counts as failed.
-      sectionLoadRetry()!.onFileRefused!('/assets/corridors/corridors_kit.glb', 5, 4000, new Error('refused'));
+      sectionLoadRetry()!.onFileRefused!('/assets/corridors/corridors_kit.glb', 5, 4000, new Error('refused'), true);
       await pause(250);
 
       expect(group(scene, 'ramp_corridors').triggered).toBe(true);

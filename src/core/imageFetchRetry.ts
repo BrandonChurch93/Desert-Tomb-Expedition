@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {
   noteMadeFileAnswered,
   noteMadeFileRefused,
+  notWaitedOnNow,
   openMadeFileAsking,
   madeFileRetryWaitMs,
   sectionLoadRetry,
@@ -35,6 +36,11 @@ export const IMAGE_FAILURE_BANNER_KEEP_CLEAR_BELOW_PX = 72;
 export interface ImageFetchFailureRecord {
   readonly url: string;
   readonly attempts: number;
+  /**
+   * Ruling 538pk item 1, live play only: the picture has not been given up; it is asked again without end. The
+   * notice then says it is still being fetched and offers no Reload. Absent where the tries have ended.
+   */
+  readonly stillAsking?: true;
 }
 
 export interface ImageFetchRetryState {
@@ -131,11 +137,27 @@ function defaultRenderFailureBanner(failures: readonly ImageFetchFailureRecord[]
   }
 
   const latest = failures[failures.length - 1];
+  banner.textContent = '';
+  if (failures.every((f) => f.stillAsking === true)) {
+    // Ruling 538pk item 1: live play asks again without end, so this is no dead end and nothing is asked of the
+    // player. The notice goes by itself once the pictures have come.
+    banner.setAttribute('role', 'status');
+    banner.setAttribute('aria-live', 'polite');
+    banner.style.borderColor = '#D4A85C';
+    const still = document.createElement('span');
+    still.textContent = failures.length === 1
+      ? `Still fetching "${shortAssetLabel(latest.url)}". Asking again; the world carries on by itself once it arrives.`
+      : `Still fetching ${failures.length} pictures (latest: "${shortAssetLabel(latest.url)}"). Asking again; the world carries on by itself once they arrive.`;
+    banner.appendChild(still);
+    return;
+  }
+  banner.setAttribute('role', 'alert');
+  banner.setAttribute('aria-live', 'assertive');
+  banner.style.borderColor = '#E06A4B';
   const countLabel = failures.length === 1
     ? `Asset "${shortAssetLabel(latest.url)}" failed to load after ${latest.attempts} attempts.`
     : `${failures.length} texture assets failed to load after ${latest.attempts} attempts (latest: "${shortAssetLabel(latest.url)}").`;
 
-  banner.textContent = '';
   const msg = document.createElement('span');
   msg.textContent = `${countLabel} Check your connection or reload.`;
   banner.appendChild(msg);
@@ -211,6 +233,8 @@ export function wrapLoaderMethodWithRetry<TResult, TLoader extends { path?: stri
     const loaderThis = this;
     let attempt = 1;
     let asking = 0;
+    // Ruling 538pg: whether a section waits on this picture is read now, as the download starts.
+    const notWaitedOn = notWaitedOnNow();
 
     const runAttempt = (): unknown => {
       const currentAttempt = attempt;
@@ -232,7 +256,7 @@ export function wrapLoaderMethodWithRetry<TResult, TLoader extends { path?: stri
           const rule = sectionLoadRetry();
           const live = rule !== null && rule.keepGoing();
           if (live) {
-            asking ||= openMadeFileAsking();
+            asking ||= openMadeFileAsking(notWaitedOn);
             noteMadeFileRefused(asking, resolved, currentAttempt);
           }
           if (currentAttempt < opts.maxAttempts) {
@@ -248,7 +272,10 @@ export function wrapLoaderMethodWithRetry<TResult, TLoader extends { path?: stri
             return;
           }
 
-          tracker.failedUrls.set(resolved, { url: resolved, attempts: currentAttempt });
+          tracker.failedUrls.set(
+            resolved,
+            live ? { url: resolved, attempts: currentAttempt, stillAsking: true } : { url: resolved, attempts: currentAttempt },
+          );
           updateBanner();
           if (live) {
             const failedSinceBounded = currentAttempt - opts.maxAttempts + 1;
@@ -256,10 +283,13 @@ export function wrapLoaderMethodWithRetry<TResult, TLoader extends { path?: stri
             attempt = currentAttempt + 1;
             tracker.totalRetries += 1;
             THREE.Cache.remove(`${cachePrefix}${resolved}`);
-            rule.onFileRefused?.(resolved, currentAttempt, waitMs, err);
+            rule.onFileRefused?.(resolved, currentAttempt, waitMs, err, notWaitedOn === null);
             void rule.sleep(waitMs).then(() => {
               if (!rule.keepGoing()) {
                 noteMadeFileAnswered(asking);
+                // The scene is gone: the asking has ended, and the notice says so.
+                tracker.failedUrls.set(resolved, { url: resolved, attempts: currentAttempt });
+                updateBanner();
                 onError?.(err);
                 return;
               }

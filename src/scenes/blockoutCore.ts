@@ -458,7 +458,14 @@ export class BlockoutSceneCore {
       const entry = this.deferredGroups.get(section);
       if (entry) entry.status.failed = false;
     },
-    onFileRefused: (url, failedTries, waitMs) => {
+    onFileRefused: (url, failedTries, waitMs, _err, waitedOn) => {
+      if (!waitedOn) {
+        // Ruling 538pg: a read no section waits on. It is asked again, and no section is failed or held for it.
+        console.warn(
+          `[blockout] made file "${url}" refused (try ${failedTries}); no section waits on it, asked again in ${waitMs} ms`,
+        );
+        return;
+      }
       // Every section that is being loaded counts as failed for now: it is not ready and its door stays shut.
       for (const entry of this.deferredGroups.values()) {
         if (!entry.status.triggered || entry.status.ready) continue;
