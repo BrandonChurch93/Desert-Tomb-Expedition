@@ -14,7 +14,14 @@ import { loadGalleryBay1 } from './bay1/loader';
 import { createGalleryLitAir } from './fire/litAir';
 import { loadFarKingsLightOnly, loadGalleryKings } from './kings/loader';
 import { GALLERY_LIGHTING_CONFIG, createGalleryEnvCapture } from './lighting';
-import { lateStepUpsWaiting, putOnLateStepUps, putOnWhenFartherThan } from './kings/lateStepUp';
+import {
+  lateStepUpsWaiting,
+  noteLateStepUpViewer,
+  putOnLateStepUps,
+  putOnLateStepUpsFromLastDraw,
+  putOnWhenFartherThan,
+} from './kings/lateStepUp';
+import { buildGalleryLookSample } from './index';
 import { LATE_ARRIVAL_FADE_S, arrivalFade, readOnTheSide } from './sideReads';
 
 /**
@@ -523,3 +530,92 @@ describe("Ruling 538pg item 3 — the hall's sheets of light are reads the hall 
     hall.dispose();
   }, 120000);
 });
+
+describe("Ruling 538pg item 1 — in the headset, where the session draws the scene itself", () => {
+  // The headset's draw (core/engine.ts drawSession) does not ask the Gallery for the room's picture of itself, so
+  // nothing there hands the Gallery a camera. The hall's stone notes where the viewer is at each draw of the view;
+  // the full files that came late go on at the next step of the scene, from that place.
+  const eyeAt = (x: number, y: number, z: number): THREE.PerspectiveCamera => {
+    // as the session's eyes: placed in the world by the session alone, never asked to place themselves
+    const eye = new THREE.PerspectiveCamera();
+    eye.matrixWorldAutoUpdate = false;
+    eye.matrixWorld.makeTranslation(x, y, z);
+    return eye;
+  };
+  const noneLit = Array.from({ length: 16 }, () => false);
+
+  it('late full files go on at a step of the scene, from where the viewer was last drawn, and only from afar', () => {
+    const unit = buildGalleryLookSample({ seed: 1 });
+    let putOn = 0;
+    putOnWhenFartherThan([0, 0, -80], 11.5, () => (putOn += 1));
+    // no draw yet since the files came: nothing is known of the viewer, nothing goes on
+    unit.setLitTorches(noneLit, 1 / 60, 0);
+    expect(putOn).toBe(0);
+    // drawn from 3 m: he keeps his lighter model
+    const eye = eyeAt(0, 0, -77);
+    noteLateStepUpViewer(eye);
+    unit.setLitTorches(noneLit, 2 / 60, 0);
+    expect(putOn).toBe(0);
+    // drawn from 11.6 m: nothing changes in the middle of a draw; the files go on at the next step
+    eye.matrixWorld.makeTranslation(0, 0, -68.4);
+    const placed = eye.matrixWorld.toArray();
+    noteLateStepUpViewer(eye);
+    expect(putOn).toBe(0);
+    unit.setLitTorches(noneLit, 3 / 60, 0);
+    expect(putOn).toBe(1);
+    expect(lateStepUpsWaiting()).toBe(0);
+    // the session's eye is left exactly as the session placed it
+    expect(eye.matrixWorld.toArray()).toEqual(placed);
+    expect(eye.position.toArray()).toEqual([0, 0, 0]);
+    // a place seen before other files came does not count for them: they wait for a draw of their own
+    putOnWhenFartherThan([0, 0, -80], 11.5, () => (putOn += 1));
+    unit.setLitTorches(noneLit, 4 / 60, 0);
+    expect(putOn).toBe(1);
+    noteLateStepUpViewer(eye);
+    putOnLateStepUpsFromLastDraw();
+    expect(putOn).toBe(2);
+    unit.dispose();
+  });
+
+  it("the hall's stone notes the viewer at a draw of the view, and not at a draw for the room's picture of itself", async () => {
+    asInAPage(() => false, () => false);
+    const capture = createGalleryEnvCapture({ ...GALLERY_LIGHTING_CONFIG });
+    let capturing = false;
+    vi.spyOn(capture, 'isCapturing').mockImplementation(() => capturing);
+    vi.spyOn(capture, 'update').mockImplementation(() => undefined as never);
+    const hall = await loadGalleryArchitecture({ lit: [], envCapture: capture });
+    const stone = hall.meshes.find((mesh) => mesh.name === 'arch_floor')!;
+    const scene = new THREE.Scene();
+    const draw = (camera: THREE.Camera): void =>
+      stone.onBeforeRender(drawsNothing(), scene, camera, stone.geometry, stone.material as THREE.Material, null as unknown as THREE.Group);
+    let putOn = 0;
+    putOnWhenFartherThan([0, 0, -80], 11.5, () => (putOn += 1));
+    // a draw for the room's picture of itself, from the middle of the hall, far from him: not the viewer
+    capturing = true;
+    draw(eyeAt(0, 0, -95));
+    putOnLateStepUpsFromLastDraw();
+    expect(putOn).toBe(0);
+    // a draw of the view from 3 m: he keeps his lighter model
+    capturing = false;
+    draw(eyeAt(0, 0, -77));
+    putOnLateStepUpsFromLastDraw();
+    expect(putOn).toBe(0);
+    // a draw of the view from 11.6 m
+    draw(eyeAt(0, 0, -68.4));
+    putOnLateStepUpsFromLastDraw();
+    expect(putOn).toBe(1);
+    hall.dispose();
+    capture.dispose();
+  }, 120000);
+});
+
+/** A renderer that draws nothing and answers anything: enough for a part's own work before a draw. */
+function drawsNothing(): THREE.WebGLRenderer {
+  const answer = (): unknown => any;
+  const any: unknown = new Proxy(answer, {
+    get: (_target, key) => (key === Symbol.toPrimitive ? () => 0 : any),
+    set: () => true,
+    apply: () => any,
+  });
+  return any as THREE.WebGLRenderer;
+}
