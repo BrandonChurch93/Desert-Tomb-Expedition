@@ -221,4 +221,214 @@ describe('a session’s inputs as the inputs of the tick', () => {
     expect(sim.state.tools.positions.prybar[0]).toBeCloseTo(w.x - Math.sin(w.yaw) * 0.75, 9);
     expect(sim.state.tools.positions.prybar[2]).toBeCloseTo(w.z - Math.cos(w.yaw) * 0.75, 9);
   });
+
+  it('tracked hands walk by arm-swing (even while pinching both hands), run on a brisk swing, and ignore one-way reaches or 1-tick jumps (Ruling 538ps)', () => {
+    // 1. Opposing arm-swing walks smoothly in gaze direction even with both hands pinched (holding tools)
+    const walkSim = freshWalk();
+    const walkSt = newSessionRigState();
+    const startX = walkSim.state.walker.x;
+    const startZ = walkSim.state.walker.z;
+    for (let i = 0; i < 120; i++) {
+      const phase = (i / 60) * 2 * Math.PI * 1.1; // 1.1 Hz gentle walk swing (~1.1 m/s peak)
+      const swing = 0.16 * Math.sin(phase);
+      stepSessionFrame(
+        walkSim,
+        colliders,
+        live,
+        numbers,
+        walkSt,
+        sample({
+          left: hand({ kind: 'hand', position: [-0.22, 1.1, -0.35 + swing], pinch: 1 }),
+          right: hand({ kind: 'hand', position: [0.22, 1.1, -0.35 - swing], pinch: 1 }),
+        }),
+        1,
+      );
+    }
+    const walkDist = Math.hypot(walkSim.state.walker.x - startX, walkSim.state.walker.z - startZ);
+    expect(walkDist).toBeGreaterThan(2.0);
+    expect(walkSim.state.walker.running).toBe(false);
+
+    // 2. Brisk arm-swing triggers running (needed to outrun escape sand while carrying the golden mask)
+    const runSim = freshWalk();
+    const runSt = newSessionRigState();
+    let sawRunning = false;
+    for (let i = 0; i < 120; i++) {
+      const phase = (i / 60) * 2 * Math.PI * 1.7; // 1.7 Hz brisk swing (~2.35 m/s peak)
+      const swing = 0.22 * Math.sin(phase);
+      stepSessionFrame(
+        runSim,
+        colliders,
+        live,
+        numbers,
+        runSt,
+        sample({
+          left: hand({ kind: 'hand', position: [-0.22, 1.1, -0.35 + swing], pinch: 1 }),
+          right: hand({ kind: 'hand', position: [0.22, 1.1, -0.35 - swing], pinch: 1 }),
+        }),
+        1,
+      );
+      if (runSim.state.walker.running) sawRunning = true;
+    }
+    const runDist = Math.hypot(runSim.state.walker.x - startX, runSim.state.walker.z - startZ);
+    expect(sawRunning).toBe(true);
+    expect(runDist).toBeGreaterThan(walkDist * 1.3);
+
+    // 3. One-way reach (e.g. reaching out to touch the lamp) and 1-tick hand teleport cause 0 movement
+    const reachSim = freshWalk();
+    const reachSt = newSessionRigState();
+    for (let i = 0; i < 30; i++) {
+      const z = -0.25 - (0.35 * i) / 30; // smooth one-way forward reach of left hand
+      stepSessionFrame(
+        reachSim,
+        colliders,
+        live,
+        numbers,
+        reachSt,
+        sample({
+          left: hand({ kind: 'hand', position: [-0.2, 1.1, z], pinch: 0 }),
+          right: hand({ kind: 'hand', position: [0.2, 1.1, -0.3], pinch: 0 }),
+        }),
+        1,
+      );
+    }
+    // 1-tick jump (like w.hand(side, point) in emulator-hands.mjs)
+    stepSessionFrame(
+      reachSim,
+      colliders,
+      live,
+      numbers,
+      reachSt,
+      sample({
+        left: hand({ kind: 'hand', position: [-0.2, 0.8, -0.95], pinch: 0 }),
+        right: hand({ kind: 'hand', position: [0.2, 1.1, -0.3], pinch: 0 }),
+      }),
+      1,
+    );
+    expect(Math.hypot(reachSim.state.walker.x - startX, reachSim.state.walker.z - startZ)).toBe(0);
+  });
+
+  it('Ruling 538pz item 2: walker moves 0.000 m during every single-hand use gesture (each with other hand empty and with other hand holding a tool steady)', () => {
+    // Seven single-hand use gestures performed across the game, each tested twice (14 cases):
+    // once with the other hand empty (pinch 0) and once with the other hand holding a tool steady (pinch 1).
+    type GestureSpec = {
+      name: string;
+      activeSide: 'left' | 'right';
+      activePinch: number;
+      /** Active hand position in session floor space at tick i (0..ticks-1). */
+      posAt: (i: number) => [number, number, number];
+      ticks: number;
+    };
+
+    const gestures: GestureSpec[] = [
+      {
+        name: 'pry-bar swings at scorpion',
+        activeSide: 'right',
+        activePinch: 1,
+        ticks: 120,
+        // Repeated back-and-forth strike arc (1.5 Hz, 0.25 m forward/back + 0.15 m chop)
+        posAt: (i) => {
+          const ph = (i / 60) * 2 * Math.PI * 1.5;
+          return [0.22, 1.15 + 0.12 * Math.cos(ph), -0.45 + 0.25 * Math.sin(ph)];
+        },
+      },
+      {
+        name: 'crate-lid lever',
+        activeSide: 'right',
+        activePinch: 1,
+        ticks: 90,
+        // Pry-bar levering back-and-forth / up-and-down on a shut crate lid
+        posAt: (i) => {
+          const ph = (i / 60) * 2 * Math.PI * 1.2;
+          return [0.2, 0.85 + 0.18 * Math.sin(ph), -0.5 + 0.16 * Math.sin(ph)];
+        },
+      },
+      {
+        name: 'torch dip at camp oil lamp',
+        activeSide: 'left',
+        activePinch: 1,
+        ticks: 90,
+        // Unlit torch dipped forward to lamp flame and drawn back
+        posAt: (i) => {
+          const ph = (i / 60) * Math.PI * 2;
+          const dip = Math.sin(ph);
+          return [-0.2, 1.05 - 0.15 * Math.max(0, dip), -0.35 - 0.28 * Math.max(0, dip)];
+        },
+      },
+      {
+        name: 'torch dip at oil trough',
+        activeSide: 'left',
+        activePinch: 1,
+        ticks: 90,
+        // Lit torch dipped forward/down to pillars or burial oil trough and pulled back
+        posAt: (i) => {
+          const ph = (i / 60) * Math.PI * 2;
+          const dip = Math.sin(ph);
+          return [-0.2, 0.95 - 0.22 * Math.max(0, dip), -0.35 - 0.26 * Math.max(0, dip)];
+        },
+      },
+      {
+        name: 'mirror turn',
+        activeSide: 'right',
+        activePinch: 1,
+        ticks: 90,
+        // Reaching to Pillars mirror rim and turning it back and forth
+        posAt: (i) => {
+          const ph = (i / 60) * 2 * Math.PI * 1.0;
+          return [0.25 + 0.18 * Math.sin(ph), 1.25, -0.55 + 0.14 * Math.cos(ph)];
+        },
+      },
+      {
+        name: 'sarcophagus lid slide',
+        activeSide: 'right',
+        activePinch: 1,
+        ticks: 90,
+        // Pushing/sliding sarcophagus lid forward and resetting hand back
+        posAt: (i) => {
+          const ph = (i / 60) * 2 * Math.PI * 0.9;
+          return [0.22, 1.0, -0.45 - 0.24 * Math.sin(ph)];
+        },
+      },
+      {
+        name: 'golden mask lift',
+        activeSide: 'right',
+        activePinch: 1,
+        ticks: 90,
+        // Reaching forward/down into sarcophagus and lifting mask up and back toward chest
+        posAt: (i) => {
+          const ph = (i / 60) * Math.PI * 2;
+          return [0.18, 0.95 + 0.25 * (1 - Math.cos(ph)) * 0.5, -0.62 + 0.22 * (1 - Math.cos(ph)) * 0.5];
+        },
+      },
+    ];
+
+    for (const g of gestures) {
+      for (const otherHoldingTool of [false, true]) {
+        const sim = freshWalk();
+        const st = newSessionRigState();
+        const startX = sim.state.walker.x;
+        const startZ = sim.state.walker.z;
+        const steadyPos: [number, number, number] =
+          g.activeSide === 'right' ? [-0.22, 1.15, -0.42] : [0.22, 1.15, -0.42];
+        const otherPinch = otherHoldingTool ? 1 : 0;
+
+        for (let i = 0; i < g.ticks; i++) {
+          const activeP = g.posAt(i);
+          const left =
+            g.activeSide === 'left'
+              ? hand({ kind: 'hand', position: activeP, pinch: g.activePinch })
+              : hand({ kind: 'hand', position: steadyPos, pinch: otherPinch });
+          const right =
+            g.activeSide === 'right'
+              ? hand({ kind: 'hand', position: activeP, pinch: g.activePinch })
+              : hand({ kind: 'hand', position: steadyPos, pinch: otherPinch });
+          stepSessionFrame(sim, colliders, live, numbers, st, sample({ left, right }), 1);
+        }
+        const movedM = Math.hypot(sim.state.walker.x - startX, sim.state.walker.z - startZ);
+        expect(
+          movedM,
+          `${g.name} (other hand ${otherHoldingTool ? 'holding tool steady' : 'empty'}) moved ${movedM.toFixed(4)} m`,
+        ).toBe(0);
+      }
+    }
+  });
 });

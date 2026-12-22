@@ -40,6 +40,10 @@ export const SNAP_FIRE_AT = 0.5;
 export const SNAP_REARM_BELOW = 0.3;
 export const HAND_CLOSES_AT = 0.5;
 export const HAND_OPENS_BELOW = 0.3;
+/** Tracked-hands arm-swing locomotion thresholds (Ruling 538ps): quiet floor, single-tick jump guard, and run threshold (m/s). */
+export const HAND_SWING_MIN_MPS = 0.3;
+export const HAND_SWING_MAX_MPS = 4.0;
+export const HAND_SWING_RUN_MPS = 1.5;
 
 export interface SessionNumbers {
   tickHz: number;
@@ -57,6 +61,13 @@ export function sessionNumbers(config: any): SessionNumbers {
   };
 }
 
+/** Tracked-hands arm-swing state carried across frames (Ruling 538ps / 538pz). */
+export interface HandWalkState {
+  prevOffset: { left: Vec3 | null; right: Vec3 | null };
+  swingHoldTicks: number;
+  swingSpeed: number;
+}
+
 /** What the session carries from one stepped frame to the next. It is no part of the walker's state. */
 export interface SessionRigState {
   started: boolean;
@@ -68,12 +79,18 @@ export interface SessionRigState {
   turnArmed: boolean;
   closed: { main: boolean; other: boolean };
   using: { main: boolean; other: boolean };
+  handWalk: HandWalkState;
 }
 
 export function newSessionRigState(): SessionRigState {
   return {
     started: false, rigYaw: 0, headX: 0, headZ: 0, turnArmed: true,
     closed: { main: false, other: false }, using: { main: false, other: false },
+    handWalk: {
+      prevOffset: { left: null, right: null },
+      swingHoldTicks: 0,
+      swingSpeed: 0,
+    },
   };
 }
 
@@ -151,12 +168,71 @@ export function mapSessionSample(
   st.headX = hx;
   st.headZ = hz;
 
+  // Tracked hands have no thumbstick (Ruling 538ps / 538pz): swinging both arms forward/back in opposition
+  // walks in the gaze direction; a brisk opposing swing runs. Single-hand motions (pry-bar strikes, crate
+  // levering, torch dips, mirror turns, lid slides, mask lifts) never trigger walking.
+  let handForward = 0;
+  let handRun = false;
+  const hw = st.handWalk;
+  const dt = ticks / n.tickHz;
+  const fx = -Math.sin(head.yaw);
+  const fz = -Math.cos(head.yaw);
+  const hy = sample.head.position[1];
+  const vel: { left: number; right: number } = { left: 0, right: 0 };
+  for (const side of ['left', 'right'] as const) {
+    const h = sample[side];
+    if (!h || h.kind !== 'hand') {
+      hw.prevOffset[side] = null;
+      continue;
+    }
+    const rx = h.position[0] - hx;
+    const ry = h.position[1] - hy;
+    const rz = h.position[2] - hz;
+    const prev = hw.prevOffset[side];
+    hw.prevOffset[side] = [rx, ry, rz];
+    if (prev && dt > 0) {
+      const dx = rx - prev[0];
+      const dy = ry - prev[1];
+      const dz = rz - prev[2];
+      const stepSpeed = Math.hypot(dx, dy, dz) / dt;
+      if (stepSpeed <= HAND_SWING_MAX_MPS) {
+        const fwdVel = (dx * fx + dz * fz) / dt;
+        if (Math.abs(fwdVel) >= HAND_SWING_MIN_MPS) vel[side] = fwdVel;
+      }
+    }
+  }
+  const hasTrackedHand = sample.left?.kind === 'hand' || sample.right?.kind === 'hand';
+  if (hasTrackedHand && other?.kind !== 'controller') {
+    const oppositeSwing = vel.left !== 0 && vel.right !== 0 && vel.left * vel.right < 0;
+    const instantSpeed = oppositeSwing ? (Math.abs(vel.left) + Math.abs(vel.right)) * 0.5 : 0;
+    if (oppositeSwing) {
+      hw.swingHoldTicks = Math.round(0.35 * n.tickHz);
+    }
+    if (instantSpeed > 0) {
+      hw.swingSpeed = hw.swingSpeed === 0 ? instantSpeed : hw.swingSpeed * 0.65 + instantSpeed * 0.35;
+    } else if (hw.swingHoldTicks > 0) {
+      hw.swingSpeed *= Math.pow(0.975, ticks);
+      if (hw.swingSpeed < 0.05) hw.swingSpeed = 0;
+    } else {
+      hw.swingSpeed = 0;
+    }
+    if (hw.swingHoldTicks > 0) {
+      handForward = Math.min(1, Math.max(0, (hw.swingSpeed - 0.2) / 0.8));
+      handRun = hw.swingSpeed >= HAND_SWING_RUN_MPS;
+      hw.swingHoldTicks = Math.max(0, hw.swingHoldTicks - ticks);
+    }
+  } else {
+    hw.swingHoldTicks = 0;
+    hw.swingSpeed = 0;
+  }
+
   // The other hand's stick walks: forward is the stick pushed away, which WebXR gives as -y.
+  const stickForward = other ? -stickAxis(other.stick[1]) : 0;
   const input: LiveMoveInput = {
-    forward: other ? -stickAxis(other.stick[1]) : 0,
+    forward: other?.kind === 'controller' ? stickForward : handForward,
     right: other ? stickAxis(other.stick[0]) : 0,
     turn: 0,
-    run: other ? other.stickPressed : false,
+    run: other?.kind === 'controller' ? other.stickPressed : handRun,
     yawDelta: st.rigYaw + head.yaw - walker.yaw,
     pitchDelta: head.pitch - walker.pitch,
     headShift: [sx, sz],
