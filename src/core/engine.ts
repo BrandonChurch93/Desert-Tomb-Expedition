@@ -724,12 +724,18 @@ export class Engine {
     // Ruling 538nr: in live play (desktop keys and headset hands) the scene's time is the walk tick, and the
     // units' updates run once for each new tick, as the film frame runs them: the same ticks give the same pixels.
     // No wall clock is read. The film frame and the still test views keep their own time.
-    const liveTime = this.mode === 'live' && !this.filmFrameSync && !this.readingTestView && !this.activePhase3View;
-    const tickS = 1 / (this.config.clock.tickHz || 60);
-    this.blockout.setLiveSceneTick(liveTime ? s.tick : null, tickS);
-    if (liveTime && this.liveSteppedTick !== s.tick) {
-      this.liveSteppedTick = s.tick;
-      this.blockout.step(s.tick, tickS);
+    // A walk state with no tick (a test's stand-in) moves nothing, as before.
+    if (this.mode === 'live' && !this.filmFrameSync && !this.readingTestView && !this.activePhase3View && Number.isFinite(s.tick)) {
+      const tickS = 1 / (s.tickHz || 60);
+      this.blockout.setLiveSceneTick(s.tick, tickS);
+      if (this.liveSteppedTick !== s.tick) {
+        this.liveSteppedTick = s.tick;
+        this.blockout.step(s.tick, tickS);
+      }
+    } else if (this.liveSteppedTick >= 0) {
+      // Live play's time was on: hand the time back to the film's own calls.
+      this.liveSteppedTick = -1;
+      this.blockout.setLiveSceneTick(null);
     }
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
       !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
