@@ -31,7 +31,7 @@ The points made in code are kept as the flagged fallback: they are drawn only wh
 
 Unit tests (`doorHoldDust.test.ts` 6, and the scene test `pillars-fardoor-hold-cue.test.ts`): with no file loaded the row `world / door_hold_lintel_dust` reads drawn 1, flagged and drawn 1; with the made grains handed over the row `pillars / pillars.door-hold-dust` reads drawn 1, flagged 0, and the points row reads drawn 0; each made grain sits at its point's place; cue and grains go when the section arrives.
 
-Built page, live play, rough, emulated Quest 3 session, far door of the Hall of Pillars asked open by the test, `bridge.glb` refused so the door holds (`node tools/door-hold-dust-made.mjs`, 10:53 to 10:58 PM, 11 checks of 11):
+Built page, live play, rough, emulated Quest 3 session, far door of the Hall of Pillars asked open by the test, `bridge.glb` refused so the door holds (`node tools/door-hold-dust-made.mjs`, 10:53 to 10:58 PM, 10 checks of 10; this line said 11 until 11:40 PM, a miscount of mine, the result line counted as a check):
 
 | Arm and moment | Made grains: drawn / flagged and drawn | Points made in code: drawn / flagged and drawn | Flagged and drawn, units pillars and world | Askings for the two dust files |
 |---|---|---|---|---|
@@ -45,6 +45,21 @@ Built page, live play, rough, emulated Quest 3 session, far door of the Hall of 
 
 The assets: two runs of the script gave the same bytes. The map's bytes are the same as the Entry Ramp's dust map.
 
+### The other four doors (Ruling 538ok item 4), added 11:40 PM on `candidate/door-hold-dust-doors-538ok`
+
+`node tools/door-hold-dust-doors.mjs` (new; a tool only, no line of `src`): the same 10 checks at doors 1, 2, 4 and 5, built page, live play, rough, emulated Quest 3 session, 11:22 to 11:38 PM. At each door the code file of a room behind it is held back (a slow download, not a refusal) so that the section is not ready; the walker is put 0.15 m before the door and pushes at it. 40 checks of 40.
+
+| Door (gate z, section held) | Held at / hold counted | Served: made grains drawn / flagged; points drawn | Section let through | Refused: points drawn / flagged | Dust files served again | Askings in the refused arm |
+|---|---|---|---|---|---|---|
+| 1 Tomb Entrance (12.0, `ramp_corridors`) | z 12.00 / 933 ms | 1 / 0; 0 | ready 85.7 s on; neither drawn; walker through to z 10.70 | 1 / 1 | made 1 / 0 after 7.9 s; points 0 | 14 refused, 2 served |
+| 2 Pillars Hall Entry (−18.0, `pillars_treasury`) | z −18.00 / 933 ms | 1 / 0; 0 | ready 60.3 s on; neither drawn; through to z −19.30 | 1 / 1 | made 1 / 0 after 9.7 s; points 0 | 13 refused, 3 served |
+| 4 Gallery South Door (−69.6, `gallery_hall`) | z −69.60 / 933 ms | 1 / 0; 0 | ready 174.5 s on; neither drawn; through to z −70.90 | 1 / 1 | made 1 / 0 after 9.6 s; points 0 | 13 refused, 2 served |
+| 5 Burial Chamber Seal (−103.5, `burial`) | z −103.50 / 933 ms | 1 / 0; 0 | ready 57.4 s on; neither drawn; through to z −104.80 | 1 / 1 | made 1 / 0 after 6.1 s; points 0 | 15 refused, 2 served |
+
+In the served arm the two dust files were asked once each (2 askings) at every door, and 5 s on nothing more was asked in either arm. At door 2 the refused arm counted 3 served askings, not 2; which file was asked twice is UNKNOWN.
+
+Play note, not this candidate's and not changed: at these four doors the cue (word and dust) shows only while the walker pushes at the door. With the stick let go and the section still not ready, neither kind of grain was drawn (MEASURED at all four). At the hall's far door the cue stays while the walker stands in front of it.
+
 ## STATED
 
 How a grain is drawn differs: it was a square point whose width on screen followed the view angle; it is a round soft card 0.055 m wide whose brightest point has the points' colour (0xd8bd8a), opacity 0.78, no depth write. No claim on its look; no picture opened.
@@ -54,5 +69,4 @@ The cue is one for all five doors (`DOOR_HOLD_SPECS`), so the made grains show a
 ## UNKNOWN
 
 - A headset. Preview and film detail (read in rough only).
-- The other four doors on the page (read at the hall's far door only).
 - Why a refused round counts an odd number of askings (27): not looked into.
