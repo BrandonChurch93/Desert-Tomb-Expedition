@@ -32,6 +32,7 @@ import {
 } from '../pillarsTreasury/blenderAssets';
 import { loadHallTroughFlamesAsset } from './troughFlamesLoader';
 import { HALL_MIRROR_BEAMS_PART_ID, loadHallMirrorBeamsAsset } from './mirrorBeamsLoader';
+import { quietReAsk } from './quietReAsk';
 import {
   loadSharedBridgeKeyroomStoneMaps,
   type BkSharedStoneMaps,
@@ -1192,21 +1193,29 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   // two code-drawn plume materials. A failed read leaves the code-drawn flames, still flagged as stand-ins.
   const loadHallTroughFlames = async (io: BlenderAssetIo | null): Promise<void> => {
     if (!io) return;
-    const loaded = await loadHallTroughFlamesAsset(
-      built.flameCoreMesh,
-      built.flameOuterMesh,
-      (url) => io.loadTexture(url),
-      () => disposed,
-    );
-    if (loaded) extraDisposables.push(loaded.dispose);
+    const once = async (): Promise<boolean> => {
+      const loaded = await loadHallTroughFlamesAsset(
+        built.flameCoreMesh,
+        built.flameOuterMesh,
+        (url) => io.loadTexture(url),
+        () => disposed,
+      );
+      if (loaded) extraDisposables.push(loaded.dispose);
+      return loaded !== null;
+    };
+    if (!(await once())) quietReAsk(once, () => disposed); // Ruling 538mt: asked again quietly in live play
   };
 
   // The beams between the mirrors as a made mesh and a baked map (part pillars.mirror-beams, Ruling 538mi).
   // A failed read leaves the legs made in code, still flagged as a stand-in.
   const loadHallMirrorBeams = async (io: BlenderAssetIo | null): Promise<void> => {
     if (!io) return;
-    const loaded = await loadHallMirrorBeamsAsset(built.mirrorBeamMesh, materials.mirrorBeam, io, () => disposed);
-    if (loaded) extraDisposables.push(loaded.dispose);
+    const once = async (): Promise<boolean> => {
+      const loaded = await loadHallMirrorBeamsAsset(built.mirrorBeamMesh, materials.mirrorBeam, io, () => disposed);
+      if (loaded) extraDisposables.push(loaded.dispose);
+      return loaded !== null;
+    };
+    if (!(await once())) quietReAsk(once, () => disposed);
   };
 
   const blenderReady = Promise.all([
