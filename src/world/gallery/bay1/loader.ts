@@ -152,7 +152,7 @@ export async function loadGalleryBay1(
   king1LmTex.needsUpdate = true;
 
   // Prefer bay1's own 5-torch King 1 sheets (${baseUrl}/sheets.json) baked on his current mesh with the hall's
-  // 500 W flame emitter; fall back to architecture's sheets or single fires_left2_king1.png if absent.
+  // 500 W flame emitter. Where its list names no sheets for this model: architecture's sheets, or the single sheet.
   const KING1_MODEL_COMMIT = 'e3f9fe8';
   let multiSheets: Array<{ torchIndex: number; range: number; tex: THREE.Texture }> | null = null;
   let multiLampColor: readonly [number, number, number] = [1.0, 0.6, 0.27];
@@ -161,39 +161,40 @@ export async function loadGalleryBay1(
     [KING1_MULTI_SHEETS_BASE_URL, true] as const,
   ]) {
     if (multiSheets) break;
-    try {
-      const sheetsRes = await fetch(resolveHostedAssetUrl(`${sheetsBase}/sheets.json`));
-      if (sheetsRes.ok) {
-        const sheetsDoc = (await sheetsRes.json()) as {
-          model?: string;
-          lightColor?: [number, number, number];
-          sheets: Array<{ file: string; torchIndex: number; range: number }>;
-        };
-        const modelMatches =
-          !requireCommit || (typeof sheetsDoc.model === 'string' && sheetsDoc.model.includes(KING1_MODEL_COMMIT));
-        if (modelMatches && Array.isArray(sheetsDoc.sheets) && sheetsDoc.sheets.length > 0) {
-          if (Array.isArray(sheetsDoc.lightColor) && sheetsDoc.lightColor.length === 3) {
-            multiLampColor = sheetsDoc.lightColor;
-          }
-          multiSheets = await Promise.all(
-            sheetsDoc.sheets.map(async (s) => {
-              const tex = await loadFireTexture(texLoader, `${sheetsBase}/${s.file}`, {
-                priority: fireSheetUploadPriority(s.file, s.torchIndex),
-                enqueue: false,
-              });
-              tex.premultiplyAlpha = false;
-              tex.generateMipmaps = false;
-              tex.minFilter = THREE.LinearFilter;
-              tex.magFilter = THREE.LinearFilter;
-              tex.needsUpdate = true;
-              enqueueFireTextureUpload(tex, fireSheetUploadPriority(s.file, s.torchIndex));
-              return { torchIndex: s.torchIndex, range: s.range, tex };
-            }),
-          );
-        }
+    // Ruling 538pg item 2: King 1's own sheets of light are made files. A refused list or sheet is not passed
+    // over for another set or for the single sheet: the bay's load fails as it does for any made file (in live
+    // play asked again without end, Ruling 538pa; one loud failure elsewhere). The other set and the single
+    // sheet are reached only where a list that was read names no sheets for this model.
+    const sheetsRes = await fetch(resolveHostedAssetUrl(`${sheetsBase}/sheets.json`));
+    if (!sheetsRes.ok) {
+      throw new Error(`[gallery.bay1] sheets of light not read (${sheetsRes.status}): ${sheetsBase}/sheets.json`);
+    }
+    const sheetsDoc = (await sheetsRes.json()) as {
+      model?: string;
+      lightColor?: [number, number, number];
+      sheets: Array<{ file: string; torchIndex: number; range: number }>;
+    };
+    const modelMatches =
+      !requireCommit || (typeof sheetsDoc.model === 'string' && sheetsDoc.model.includes(KING1_MODEL_COMMIT));
+    if (modelMatches && Array.isArray(sheetsDoc.sheets) && sheetsDoc.sheets.length > 0) {
+      if (Array.isArray(sheetsDoc.lightColor) && sheetsDoc.lightColor.length === 3) {
+        multiLampColor = sheetsDoc.lightColor;
       }
-    } catch {
-      multiSheets = null;
+      multiSheets = await Promise.all(
+        sheetsDoc.sheets.map(async (s) => {
+          const tex = await loadFireTexture(texLoader, `${sheetsBase}/${s.file}`, {
+            priority: fireSheetUploadPriority(s.file, s.torchIndex),
+            enqueue: false,
+          });
+          tex.premultiplyAlpha = false;
+          tex.generateMipmaps = false;
+          tex.minFilter = THREE.LinearFilter;
+          tex.magFilter = THREE.LinearFilter;
+          tex.needsUpdate = true;
+          enqueueFireTextureUpload(tex, fireSheetUploadPriority(s.file, s.torchIndex));
+          return { torchIndex: s.torchIndex, range: s.range, tex };
+        }),
+      );
     }
   }
 
@@ -305,12 +306,10 @@ export async function loadGalleryBay1(
     const norUrl = part.normal.replace(BAY1_BASE_URL, baseUrl);
     const ormUrl = part.orm.replace(BAY1_BASE_URL, baseUrl);
 
-    const lowGlbPromise = !useLightKing
-      ? gltfLoader.loadAsync(lowGlbUrl).catch((err) => {
-          console.warn(`[gallery.bay1] light LOD load failed for ${part.id}:`, err);
-          return null;
-        })
-      : Promise.resolve(null);
+    // Ruling 538pg item 2: the lighter model is a made file like the full one. Refused, it is not passed over
+    // and the full model is not drawn in its stead at every distance: the bay's load fails as it does for any
+    // made file (in live play asked again without end, Ruling 538pa; one loud failure elsewhere).
+    const lowGlbPromise = !useLightKing ? gltfLoader.loadAsync(lowGlbUrl) : Promise.resolve(null);
 
     const [gltf, albedoTex, normalTex, ormTex, lowGltf] = await Promise.all([
       gltfLoader.loadAsync(glbUrl),

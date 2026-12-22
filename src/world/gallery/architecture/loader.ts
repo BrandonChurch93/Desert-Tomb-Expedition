@@ -46,6 +46,7 @@ import {
 } from '../lighting';
 import { buildPlinthRubbleMesh } from './rubble';
 import { readStandingViewport, restoreStandingViewport } from '../standingViewport';
+import { arrivalFade, readOnTheSide } from '../sideReads';
 import { createSumProgramAhead } from './sumProgramAhead';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
@@ -245,6 +246,11 @@ export interface LoadedGalleryArchitecture {
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
   /** Preloads every torch's baked light sheet so deterministic capture frames never race lazy fetches. */
   readonly preloadAllLayers: () => Promise<void>;
+  /**
+   * Ruling 538pg: the strength each torch's sheet of light is summed at as of the last `setLitTorches` (0 while
+   * the torch is out or its sheet has not come; rising over the short fade when the sheet came late). Read only.
+   */
+  readonly lightLayerScales: () => readonly number[];
   /**
    * Rulings 538ht and 538hy: the Hall's pictures that have arrived are handed to the Gallery's one queue of uploads,
    * and the queue is asked for this drawn frame's one upload. True when a picture was uploaded on this call.
@@ -905,13 +911,26 @@ export async function loadGalleryArchitecture(
   const bakeLampColor = lightFile?.lightColor ?? [1.0, 0.6, 0.27];
   let onLayerHere: () => void = () => undefined;
 
+  // Ruling 538pg item 3: a torch's sheet of light is a read the hall does not wait on. In live play a refused
+  // sheet is asked again without end at the download; from its first refusal the hall counts as ready and no
+  // door is held; meanwhile that torch's light on the hall is simply absent (nothing made in code stands in for
+  // it). A sheet that came late comes in over LATE_ARRIVAL_FADE_S of the scene's time (setLitTorches below).
+  // Capture, the film and tests keep one try and what they did before.
+  const sheetLate = new Map<string, () => boolean>();
+  const sheetUntilRefused = new Map<string, (used: Promise<unknown>) => Promise<void>>();
+  const layerFade = layers.map(() => arrivalFade());
   const fetchLayer = (i: number): Promise<void> => {
     const known = layerWanted[i];
     if (known) return known;
     const file = layers[i]!.file;
     let sheet = sheetWanted.get(file);
     if (!sheet) {
-      sheet = loadTexture(texLoader, `${baseUrl}/lightmaps/${file}`, THREE.NoColorSpace, false).then((tex) => {
+      const side = readOnTheSide(() =>
+        loadTexture(texLoader, `${baseUrl}/lightmaps/${file}`, THREE.NoColorSpace, false),
+      );
+      sheetLate.set(file, side.cameLate);
+      sheetUntilRefused.set(file, side.waitedOnUntilRefused);
+      sheet = side.arrived.then((tex) => {
         tex.premultiplyAlpha = false;
         tex.generateMipmaps = false;
         tex.minFilter = THREE.LinearFilter;
@@ -924,13 +943,15 @@ export async function loadGalleryArchitecture(
       });
       sheetWanted.set(file, sheet);
     }
-    const p = sheet
+    const here = sheet
       .then((tex) => {
         layerMaterials[i]!.uniforms.tLayer!.value = tex;
+        layerFade[i]!.arrive(sheetLate.get(file)?.() ?? false);
         layerHere[i] = true;
         onLayerHere();
       })
       .catch((err) => console.warn(`[gallery.architecture] no sheet of light for ${layers[i]!.id}:`, err));
+    const p = sheetUntilRefused.get(file)!(here);
     layerWanted[i] = p;
     return p;
   };
@@ -1475,7 +1496,9 @@ export async function loadGalleryArchitecture(
     layers.forEach((layer, i) => {
       const lit = litFlags[layer.torchIndex] ?? false;
       if (lit && !layerHere[i]) void fetchLayer(i);
-      const scale = lit && layerHere[i] ? layer.range * torchFlicker(layer.torchIndex, timeS) : 0;
+      const fade = layerFade[i]!;
+      const full = lit && layerHere[i] ? layer.range * torchFlicker(layer.torchIndex, timeS) : 0;
+      const scale = full > 0 && fade.fading() ? full * fade.at(timeS) : full;
       if (scale !== scales[i]) {
         scales[i] = scale;
         const mat = layerMaterials[i]!;
@@ -1516,6 +1539,7 @@ export async function loadGalleryArchitecture(
     preloadAllLayers: async () => {
       await Promise.all(layers.map((_, i) => fetchLayer(i)));
     },
+    lightLayerScales: () => scales,
     uploadPictureAhead: (renderer) => picturesAhead.step(renderer),
     addPictureAhead: (source, priority) => picturesAhead.add(source, priority),
     setTier: (tier: string) => {
