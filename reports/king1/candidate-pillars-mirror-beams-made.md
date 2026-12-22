@@ -4,7 +4,9 @@ King 1's builder, Dec 21, 2026 (Mountain Time). Branch `candidate/pillars-mirror
 
 ## What it stands on, and why
 
-`join/candidate-494kv @ 5259ddde` (the newest join head at 4:55 PM) merged into my trough flames head `b039f5ac` (494mk, gated in at 4:05 PM). It stands on that stack, not on the join head alone, because 494kx to 494lo and 494mk are not yet in a join head, and one of them (494lj, the beam drawn leg by leg) changed the same lines of `src/world/pillars/index.ts` that this part hooks into. The bridge dust motes (494mn) are not under it. Merges only.
+`join/candidate-494kx @ 4e18b9b9` (the newest join head at 5:22 PM) merged into my trough flames head `b039f5ac` (494mk, gated in at 4:05 PM). It stands on that stack, not on the join head alone, because 494la to 494lo and 494mk are not yet in a join head, and one of them (494lj, the beam drawn leg by leg) changed the same lines of `src/world/pillars/index.ts` that this part hooks into. The bridge dust motes (494mn) are not under it. Merges only: join 494kt, then 494kv, then 494kx, none with a conflict. A trial merge of this head onto 494kx is clean.
+
+What was read on which head: the full page reading (three details, before and after, the stills, the frame times) on `e4dab8f4`, which holds join 494kv. After 494kx was merged in (it brings Escape's fallen pillars and my small scorpions; the hook lines did not move) the tests by folder, the type check, the gate and the three sessions of the page reading were run again, and the numbers below marked "494kx" are from that head.
 
 ## What was there
 
@@ -76,9 +78,9 @@ The beam still shows: the legs made in code stand and are counted (1 flagged and
 
 ## Tests (MEASURED)
 
-- By folder (`src/walk src/world/pillars src/world/smallLife src/scenes src/parts src/core src/perform src/world/mechanisms src/world/bridge src/world/bridge_keyroom src/world/keyroom src/hands src/capture src/world/treasury src/world/escape src/world/burial src/world/gallery src/world/ramp parts`), on this head with join 494kv in it: 214 files, 1,125 of 1,125.
-- Type check: 0 errors. Start gate: 14 PASS, 0 FAIL (5:14 PM).
-- `node tools/pillars-mirror-beams-made.mjs`: every check holds, ends with 0 (three details, before and after, three sessions; about 14 minutes).
+- By folder (`src/walk src/world/pillars src/world/smallLife src/scenes src/parts src/core src/perform src/world/mechanisms src/world/bridge src/world/bridge_keyroom src/world/keyroom src/hands src/capture src/world/treasury src/world/escape src/world/burial src/world/gallery src/world/ramp parts`), 494kx: 215 files, 1,128 of 1,128. (With 494kv: 214 files, 1,125 of 1,125.)
+- Type check, 494kx: 0 errors. Start gate, 494kx: 14 PASS, 0 FAIL (5:22 PM).
+- `node tools/pillars-mirror-beams-made.mjs` with 494kv: every check holds, ends with 0 (three details, before and after, three sessions; about 14 minutes). With 494kx, the three sessions again (`--tier none --no-before-after`): every check holds; legs 1, 2, 3, 4 in each, night 0 legs, day 4; the hall drawn after 120, 112 and 152 ticks.
 - The whole-repo run is off for this builder; the joiner runs it at merge.
 
 ## UNKNOWN
