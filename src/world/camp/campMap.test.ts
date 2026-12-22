@@ -249,7 +249,7 @@ describe('camp map: the rules of taking, carrying and letting go', () => {
     expect(campMapReachDistance(m, bridge)).toBe(Number.POSITIVE_INFINITY);
   });
 
-  it('carried: it keeps to the walker; a tool that comes into its hand sends it to the other hand, or to the floor', () => {
+  it('carried: it keeps to the walker; a tool that comes into its hand sends it to the other hand, or a tool to ride (Ruling 538oc item 2)', () => {
     const tools = freshSim().state.tools;
     const w = { x: 30, y: -1.2, z: 60, yaw: 1.1 };
     const m = fields();
@@ -262,9 +262,11 @@ describe('camp map: the rules of taking, carrying and letting go', () => {
     pickUpTool(tools, 'prybar'); // into the main hand
     carryCampMap(tools, m, moved, live.eyeHeightM, colliders, NO_SHAFT);
     expect(m.campMapLocation).toBe('other_hand');
-    pickUpTool(tools, 'torch'); // into the other hand
+    pickUpTool(tools, 'torch'); // into the other hand; it cannot ride, so the pry bar goes to the belt and the map to its hand
     carryCampMap(tools, m, moved, live.eyeHeightM, colliders, NO_SHAFT);
-    expect(m.campMapLocation).toBe('ground');
+    expect(m.campMapLocation).toBe('main_hand');
+    expect(tools.inventory.prybar.location).toBe('rides_at');
+    expect(tools.inventory.torch.location).toBe('other_hand');
   });
 });
 
