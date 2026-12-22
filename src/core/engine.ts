@@ -97,6 +97,7 @@ import {
   type LiveHand,
   type LiveMoveInput,
 } from '../walk/live-step';
+import { atWalkEnd, liveRestartPrompts, sessionAsksRestart } from '../walk/live-restart';
 import {
   newSessionRigState,
   sessionNumbers,
@@ -717,6 +718,7 @@ export class Engine {
           ...s.tools.doorSealMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession)),
           ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
           ...(this.mode === 'live' ? sessionPickupPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
+          ...(this.mode === 'live' ? liveRestartPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
         ];
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
       !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
@@ -897,6 +899,32 @@ export class Engine {
     return r;
   }
 
+  /**
+   * The restart at the end (desktop R; a session's trigger press): only at the walk's end state, the whole game
+   * goes back to the Dig Camp start with every state cleared, as a fresh load has it. True if it restarted.
+   */
+  restartAtEnd(): boolean {
+    if (!this.walkSim || !this.blockout || this.mode !== 'live' || !atWalkEnd(this.walkSim.state)) return false;
+    this.reset();
+    // The camp's oil lamp: the night of the way out hands back the strength it found, and it found the lamp put
+    // out by the way out's light budget (0). The camp sets its lamp again, as it did when the lamp loaded.
+    this.blockout.campUnit.update(0);
+    // The ticks are owed from now: no time spent at the end is caught up at the start.
+    if (!this.clock.stepped) this.clock.release();
+    if (this.sessionState) {
+      // The session's floor space is laid again where the walker now stands and looks; a held press stays held.
+      this.sessionState.started = false;
+      this.sessionEncounter.reset();
+      this.sessionPrev = null;
+      this.sessionCur = null;
+      if (this.clock.stepped) this.sessionTrace.push(JSON.stringify({ restart: true }));
+    } else {
+      this.placeBlockoutCamera();
+    }
+    this.syncBlockoutVisuals();
+    return true;
+  }
+
   // ---- headset session (kit/05-ARCHITECTURE.md, The state): what a session tracks becomes the inputs of the tick --
 
   /** True while a session's frames step the ticks and draw the world. */
@@ -996,6 +1024,7 @@ export class Engine {
     if (this.sessionBlendDrawn) { this.syncBlockoutVisuals(); this.sessionBlendDrawn = false; }
     const before = this.sessionCur;
     const prevZ = this.walkSim.state.walker.z;
+    const wasAtEnd = atWalkEnd(this.walkSim.state);
     let mid: SessionDrawn | null = null;
     const r = stepSessionFrame(
       this.walkSim, this.blockout.colliders, liveNumbers(this.config), this.sessionTurnNumbers(),
@@ -1048,6 +1077,8 @@ export class Engine {
       this.sessionTrace.push(JSON.stringify({ ticks: r.ticks, sample }));
       for (const a of r.actions) this.sessionActions.push({ tick: this.walkSim.state.tick, ...a });
     }
+    // The restart at the end: a hand's press that did nothing else, in a frame that began at the end state.
+    if (sessionAsksRestart(wasAtEnd, this.walkSim.state, r.actions)) this.restartAtEnd();
     return r;
   }
 

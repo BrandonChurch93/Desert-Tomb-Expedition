@@ -17,7 +17,10 @@ import * as THREE from 'three';
  */
 
 export const PILLARS_FAR_DOOR_WARMUP_AREAS: readonly string[] = ['5', '6', '7', '8'];
-export const PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES: readonly string[] = ['pillars_mirror_beams'];
+export const PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES: readonly string[] = [
+  'pillars_mirror_beams',
+  'scorpion_contact_shadow',
+];
 export const PILLARS_BRIDGE_K14_WARMUP_AREAS: readonly string[] = ['4', '4a', '5', '6', '7', '8'];
 export const GALLERY_ENV_WARMUP_AREAS: readonly string[] = ['7'];
 export const BURIAL_K14_WARMUP_AREAS: readonly string[] = ['8'];
@@ -590,7 +593,12 @@ function collectUniqueMaterialMeshes(root: THREE.Object3D): THREE.Mesh[] {
   const meshes: THREE.Mesh[] = [];
   const visit = (obj: THREE.Object3D): void => {
     if (obj.userData?.colliderHelper === true) return;
-    if (obj !== root && !obj.visible && obj.userData?.warmupShownLater !== true) return;
+    if (
+      obj !== root &&
+      !obj.visible &&
+      obj.userData?.warmupShownLater !== true &&
+      obj.userData?.warmupWhenHidden !== true
+    ) return;
     const mesh = obj as THREE.Mesh;
     if (mesh.isMesh && mesh.material) {
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];

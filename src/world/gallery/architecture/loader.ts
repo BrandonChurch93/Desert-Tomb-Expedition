@@ -46,6 +46,7 @@ import {
 } from '../lighting';
 import { buildPlinthRubbleMesh } from './rubble';
 import { readStandingViewport, restoreStandingViewport } from '../standingViewport';
+import { createSumProgramAhead } from './sumProgramAhead';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
 /** The crack's jagged line is part of the hall's form: one fixed seed, the same in every run. */
@@ -1027,6 +1028,8 @@ export async function loadGalleryArchitecture(
   };
   let sumDirty = true;
   const sumStandingViewport = new THREE.Vector4();
+  // Mail 672 point 3: the sum's program is made by the first sum, not in the frame a torch is lit.
+  const sumProgramAhead = createSumProgramAhead(layerMaterials);
   const sumLayers = (renderer: THREE.WebGLRenderer): void => {
     if (!sumDirty) return;
     sumDirty = false;
@@ -1051,7 +1054,12 @@ export async function loadGalleryArchitecture(
       renderer.setClearColor(clearScratch, 1);
     }
     renderer.clear();
-    renderer.render(sumScene, sumCamera);
+    const giveBackQuad = sumProgramAhead.lend();
+    try {
+      renderer.render(sumScene, sumCamera);
+    } finally {
+      giveBackQuad();
+    }
     renderer.setRenderTarget(prevTarget);
     if (heldViewport) restoreStandingViewport(renderer, sumStandingViewport);
     renderer.setClearColor(prevClear, prevAlpha);
