@@ -20,6 +20,8 @@ import {
   pumpFireTextureUpload,
 } from './fireUpload';
 import { isPartStandIn } from '../../../parts/register';
+import { loadSection } from '../../../core/sectionLoadRetry';
+import { GALLERY_KINGS_FAR_SECTION, GALLERY_KINGS_NEAR_SECTION } from '../sections';
 import {
   applyGalleryKingClamp,
   GALLERY_PLINTH_GRID,
@@ -505,6 +507,12 @@ export interface LoadGalleryKingsOptions {
   readonly kingIds?: readonly InWorkKingSpec['id'][];
   /** When true, load kings sequentially with a frame yield between each king to spread decode/upload spikes. */
   readonly yieldBetweenKings?: boolean;
+  /**
+   * The scene's name for the section these kings belong to (../sections.ts). Each made file is read through
+   * `loadSection(section, ...)`: in live play a refused file is asked for again without end (Ruling 538pa); where
+   * no rule is set (capture, the film, tests) it is one try and the king is left out, as before.
+   */
+  readonly section?: string;
 }
 
 /**
@@ -1659,6 +1667,7 @@ export async function loadGalleryKings(
   options: LoadGalleryKingsOptions = {},
 ): Promise<LoadedGalleryKings> {
   const baseUrl = options.baseUrl ?? KINGS_BASE_URL;
+  const section = options.section ?? GALLERY_KINGS_NEAR_SECTION;
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
@@ -1684,7 +1693,9 @@ export async function loadGalleryKings(
     loaded = [];
     for (let i = 0; i < specs.length; i++) {
       const spec = specs[i];
-      const item = await loadSingleKing(spec, baseUrl, gltfLoader, texLoader, options.envCapture).catch((err) => {
+      const item = await loadSection(section, () =>
+        loadSingleKing(spec, baseUrl, gltfLoader, texLoader, options.envCapture),
+      ).catch((err) => {
         console.warn(`[gallery.kings] failed to load ${spec.id}:`, err);
         return null;
       });
@@ -1696,10 +1707,12 @@ export async function loadGalleryKings(
   } else {
     loaded = await Promise.all(
       specs.map((spec) =>
-        loadSingleKing(spec, baseUrl, gltfLoader, texLoader, options.envCapture).catch((err) => {
-          console.warn(`[gallery.kings] failed to load ${spec.id}:`, err);
-          return null;
-        }),
+        loadSection(section, () => loadSingleKing(spec, baseUrl, gltfLoader, texLoader, options.envCapture)).catch(
+          (err) => {
+            console.warn(`[gallery.kings] failed to load ${spec.id}:`, err);
+            return null;
+          },
+        ),
       ),
     );
   }
@@ -1724,7 +1737,9 @@ export async function loadGalleryKings(
 
   const [rubbleStoneMap, rubbleGltf, footAoMap] = await Promise.all([
     byId.has('king3')
-      ? loadTexture(texLoader, `${baseUrl}/shared/rubble_stone_albedo.png`, THREE.SRGBColorSpace)
+      ? loadSection(section, () =>
+          loadTexture(texLoader, `${baseUrl}/shared/rubble_stone_albedo.png`, THREE.SRGBColorSpace),
+        )
           .then((tex) => {
             tex.wrapS = THREE.RepeatWrapping;
             tex.wrapT = THREE.RepeatWrapping;
@@ -1737,12 +1752,12 @@ export async function loadGalleryKings(
           .catch(() => null)
       : Promise.resolve(null),
     byId.has('king3')
-      ? gltfLoader.loadAsync(`${baseUrl}/king3/king3_rubble.glb`).catch((err) => {
+      ? loadSection(section, () => gltfLoader.loadAsync(`${baseUrl}/king3/king3_rubble.glb`)).catch((err) => {
           console.warn('[gallery.kings] failed to load king3_rubble.glb:', err);
           return null;
         })
       : Promise.resolve(null),
-    loadTexture(texLoader, `${baseUrl}/shared/foot_contact_ao.png`, THREE.SRGBColorSpace)
+    loadSection(section, () => loadTexture(texLoader, `${baseUrl}/shared/foot_contact_ao.png`, THREE.SRGBColorSpace))
       .then((tex) => {
         tex.wrapS = THREE.ClampToEdgeWrapping;
         tex.wrapT = THREE.ClampToEdgeWrapping;
@@ -1842,6 +1857,7 @@ export async function loadFarKingsLightOnly(
   options: LoadGalleryKingsOptions = {},
 ): Promise<LoadedFarKingsLight> {
   const baseUrl = options.baseUrl ?? KINGS_BASE_URL;
+  const section = options.section ?? GALLERY_KINGS_FAR_SECTION;
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
   const envCapture = options.envCapture;
@@ -1867,7 +1883,7 @@ export async function loadFarKingsLightOnly(
     specs.map(async (spec) => {
       const lightRel = spec.glb.replace(/\.glb$/i, '_light.glb');
       try {
-        const gltf = await gltfLoader.loadAsync(`${baseUrl}/${lightRel}`);
+        const gltf = await loadSection(section, () => gltfLoader.loadAsync(`${baseUrl}/${lightRel}`));
         const geom = prepareLightKingGeometry(gltf);
         return geom ? { spec, gltf, geom } : null;
       } catch (err) {
@@ -2358,7 +2374,9 @@ export async function loadFarKingsLightOnly(
 
       const [rubbleStoneMap, rubbleGltf, footAoMap] = await Promise.all([
         primaryById.has('king3')
-          ? loadTexture(texLoader, `${baseUrl}/shared/rubble_stone_albedo.png`, THREE.SRGBColorSpace)
+          ? loadSection(section, () =>
+              loadTexture(texLoader, `${baseUrl}/shared/rubble_stone_albedo.png`, THREE.SRGBColorSpace),
+            )
               .then((tex) => {
                 tex.wrapS = THREE.RepeatWrapping;
                 tex.wrapT = THREE.RepeatWrapping;
@@ -2371,12 +2389,14 @@ export async function loadFarKingsLightOnly(
               .catch(() => null)
           : Promise.resolve(null),
         primaryById.has('king3')
-          ? gltfLoader.loadAsync(`${baseUrl}/king3/king3_rubble.glb`).catch((err) => {
+          ? loadSection(section, () => gltfLoader.loadAsync(`${baseUrl}/king3/king3_rubble.glb`)).catch((err) => {
               console.warn('[gallery.kings] failed to load king3_rubble.glb:', err);
               return null;
             })
           : Promise.resolve(null),
-        loadTexture(texLoader, `${baseUrl}/shared/foot_contact_ao.png`, THREE.SRGBColorSpace)
+        loadSection(section, () =>
+          loadTexture(texLoader, `${baseUrl}/shared/foot_contact_ao.png`, THREE.SRGBColorSpace),
+        )
           .then((tex) => {
             tex.wrapS = THREE.ClampToEdgeWrapping;
             tex.wrapT = THREE.ClampToEdgeWrapping;
