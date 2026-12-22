@@ -1,0 +1,25 @@
+[keyroom.test] exitSlab A0: syncCall=12.57 ms (calls=[21.73, 28.37, 12.57, 45.59, 56.07]), slices=[256, 279, 245], bestMaxSlice=14.73 ms (attempts=[24.55, 17.05, 14.73], by the wall clock alone=[72.24, 88.45, 57.21]), medianWallSlice=13.09 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=15.26 ms (calls=[24.25, 29.68, 15.26, 31.31, 16.40]), slices=[272, 259, 280], bestMaxSlice=9.02 ms (attempts=[16.62, 10.86, 9.02], by the wall clock alone=[76.84, 63.77, 113.48]), medianWallSlice=12.41 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=8.45 ms (calls=[19.23, 23.22, 11.97, 8.45, 11.49]), slices=[294, 260, 240], bestMaxSlice=8.91 ms (attempts=[8.99, 15.01, 8.91], by the wall clock alone=[101.88, 49.20, 70.97]), medianWallSlice=13.51 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=19.85 ms (calls=[34.07, 35.37, 31.75, 19.85, 40.38]), slices=[275, 249, 258], bestMaxSlice=9.03 ms (attempts=[16.59, 15.04, 9.03], by the wall clock alone=[120.21, 73.68, 61.47]), medianWallSlice=12.95 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=10.00 ms (calls=[32.15, 12.05, 22.16, 10.00, 20.30]), slices=[267, 299, 258], bestMaxSlice=11.53 ms (attempts=[25.79, 11.53, 13.89], by the wall clock alone=[100.48, 104.03, 78.34]), medianWallSlice=13.57 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=11.81 ms (calls=[40.22, 14.56, 29.84, 31.72, 11.81]), slices=[249, 257, 268], bestMaxSlice=9.22 ms (attempts=[9.22, 24.42, 15.06], by the wall clock alone=[56.66, 82.76, 73.46]), medianWallSlice=11.12 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=11.68 ms (calls=[32.35, 11.68, 13.05, 18.78, 13.49]), slices=[282, 260, 279], bestMaxSlice=13.40 ms (attempts=[15.73, 13.40, 19.31], by the wall clock alone=[84.58, 74.02, 74.63]), medianWallSlice=11.30 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=8.78 ms (calls=[41.21, 47.89, 76.75, 8.78, 21.84]), slices=[275, 271, 255], bestMaxSlice=8.93 ms (attempts=[8.93, 14.38, 19.94], by the wall clock alone=[87.89, 95.59, 84.65]), medianWallSlice=14.36 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=15.29 ms (calls=[39.86, 15.29, 28.23, 20.61, 20.06]), slices=[202, 258, 292], bestMaxSlice=10.23 ms (attempts=[10.23, 20.75, 15.14], by the wall clock alone=[55.94, 64.83, 67.74]), medianWallSlice=11.56 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=17.47 ms (calls=[38.78, 37.82, 59.32, 29.29, 17.47]), slices=[256, 242, 275], bestMaxSlice=9.06 ms (attempts=[9.06, 9.06, 15.61], by the wall clock alone=[92.34, 51.97, 79.71]), medianWallSlice=11.89 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=16.62 ms (calls=[31.71, 64.30, 16.62, 35.86, 27.22]), slices=[290, 233, 242], bestMaxSlice=9.45 ms (attempts=[9.49, 11.06, 9.45], by the wall clock alone=[60.67, 90.28, 68.32]), medianWallSlice=13.13 ms
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=8.69 ms (calls=[25.84, 29.61, 12.64, 29.29, 8.69]), slices=[274, 275, 264], bestMaxSlice=9.76 ms (attempts=[23.57, 14.69, 9.76], by the wall clock alone=[74.98, 81.93, 101.70]), medianWallSlice=11.71 ms
+      Tests  1 passed | 11 skipped (12)
+done 12 runs, 8 busy processes

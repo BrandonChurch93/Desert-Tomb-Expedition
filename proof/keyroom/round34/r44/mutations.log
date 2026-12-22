@@ -1,0 +1,9 @@
+M1 idle (slices made to work 80 ms):
+[keyroom.test] exitSlab A0: syncCall=8.95 ms (calls=[11.65, 8.97, 9.88, 8.95, 9.12]), slices=[20, 22, 22], bestMaxSlice=80.38 ms (attempts=[80.38, 80.66, 80.62], by the wall clock alone=[80.88, 86.89, 88.19]), medianWallSlice=80.40 ms
+AssertionError: expected 80.38367299999982 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:404:28
+      Tests  1 failed | 11 skipped (12)
+M2 idle (the call made to build synchronously):
+AssertionError: expected 1234.3582770000003 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:364:24
+      Tests  1 failed | 11 skipped (12)

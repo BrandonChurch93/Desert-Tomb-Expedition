@@ -1,0 +1,51 @@
+[keyroom.test] exitSlab A0: syncCall=21.78 ms, slices=[253, 265, 296], bestMaxSlice=64.98 ms (attempts=[64.98, 76.46, 80.12])
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 64.97601000000031 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:371:28
+      Tests  1 failed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=32.33 ms, slices=[233, 274, 257], bestMaxSlice=49.43 ms (attempts=[49.43, 100.76, 68.85])
+      Tests  1 passed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=14.48 ms, slices=[240, 258, 247], bestMaxSlice=54.20 ms (attempts=[76.42, 84.19, 54.20])
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 54.196028000002116 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:371:28
+      Tests  1 failed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=10.44 ms, slices=[293, 312, 269], bestMaxSlice=55.27 ms (attempts=[72.76, 55.27, 93.78])
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 55.27309199999945 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:371:28
+      Tests  1 failed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=14.42 ms, slices=[310, 278, 287], bestMaxSlice=60.89 ms (attempts=[60.89, 74.69, 80.68])
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 60.88669899999877 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:371:28
+      Tests  1 failed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=46.47 ms, slices=[258, 236, 264], bestMaxSlice=82.74 ms (attempts=[82.74, 98.94, 130.15])
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 82.74415000000045 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:371:28
+      Tests  1 failed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=24.71 ms, slices=[254, 270, 263], bestMaxSlice=66.68 ms (attempts=[66.68, 94.25, 68.29])
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 66.68127199999981 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:371:28
+      Tests  1 failed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=30.57 ms, slices=[278, 280, 267], bestMaxSlice=68.60 ms (attempts=[74.28, 68.60, 112.00])
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 68.59624899999835 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:371:28
+      Tests  1 failed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=27.68 ms, slices=[258, 278, 258], bestMaxSlice=52.75 ms (attempts=[52.75, 84.74, 68.91])
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 52.752684000000954 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:371:28
+      Tests  1 failed | 11 skipped (12)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 52.96277700000019 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:345:24
+      Tests  1 failed | 11 skipped (12)
+[keyroom.test] exitSlab A0: syncCall=22.40 ms, slices=[236, 261, 287], bestMaxSlice=51.39 ms (attempts=[78.77, 73.99, 51.39])
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 51.393465000001015 to be less than or equal to 50
+ ❯ src/world/keyroom/keyroom.test.ts:371:28
+      Tests  1 failed | 11 skipped (12)
