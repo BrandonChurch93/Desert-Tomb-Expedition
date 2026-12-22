@@ -387,6 +387,14 @@ export class WalkSimulation {
     // Areas 4 and 5 (Hall of Pillars, Blade Bridge): small scorpions run from the walker's burning torch.
     stepSmallScorpions(m, carriedTorchLight(s.tools.inventory.torch, s.areaId, s.walker.x, s.walker.z));
 
+    // Area 7 (Gallery of Kings): small scorpions scatter away from the aisle when torchlight reaches the hall.
+    if (
+      s.areaId === '7' &&
+      !m.gallerySmallScorpionsScattered &&
+      (s.tools.inventory.torch.lit || m.galleryTorchesLit.some(Boolean))
+    ) {
+      m.gallerySmallScorpionsScattered = true;
+    }
     // Route nodes describe the logical escape (area 9). Actual live room tracking,
     // including on retreat, stays with the collision-resolved walker in rooms 7/8.
     if (moveStep?.resolved && s.walker.movingTowardExit && m.escapeActive &&
