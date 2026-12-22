@@ -1284,9 +1284,41 @@ export function dropHeldLive(
       markToolUnreachable(s.tools, held, [at[0], at[1], at[2]]);
       result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (inside ${stand.collidedWith.join(', ') || 'a solid'})` };
     } else {
+      // Ruling 538og item 3: the hand may be above a low solid (a rock, a crate): the floor under the hand is then
+      // inside it. The thing comes to rest on the floor at the walker's side of that solid instead, 0.1 m short of
+      // it (the desktop let-go's 0.1 m), found point by point from his feet outward to the hand with the walker's
+      // own collision test: a body 1 mm wide in a band no taller than the resting height. Open floor under the
+      // hand: as before. The camp's cans are left out of this test, as above: they are Ruling 538mq's, just below.
+      const solids = colliders.filter((c) => !isCampCans(c));
+      const restsInSolid = (x: number, z: number): boolean =>
+        resolveHorizontalCollision(x, floorHeightAt(x, z) + 0.08 - 0.15, z, 0.001, 0.15, solids).collidedWith.length > 0;
+      let underX = at[0];
+      let underZ = at[2];
+      const span = Math.hypot(at[0] - s.walker.x, at[2] - s.walker.z);
+      if (span > 0 && restsInSolid(underX, underZ)) {
+        const ux = (at[0] - s.walker.x) / span;
+        const uz = (at[2] - s.walker.z) / span;
+        for (let i = 0; i <= Math.ceil(span / 0.01); i++) {
+          const d = Math.min(span, i * 0.01);
+          if (restsInSolid(s.walker.x + ux * d, s.walker.z + uz * d)) {
+            // A walker set down in a solid himself (no live step puts him there) gets the place under the hand, as before.
+            if (i > 0) {
+              const out = Math.max(0, (i - 1) * 0.01 - 0.1);
+              underX = s.walker.x + ux * out;
+              underZ = s.walker.z + uz * out;
+            }
+            break;
+          }
+        }
+      }
       // Ruling 538mq: a hand opened over the camp's cans; the thing rests on the ground beside them.
-      const [restX, restZ] = restClearOfCans(at[0], at[2], floorHeightAt(at[0], at[2]), n, colliders);
-      dropTool(s.tools, held, [restX, floorHeightAt(restX, restZ) + 0.08, restZ]);
+      const [restX, restZ] = restClearOfCans(underX, underZ, floorHeightAt(underX, underZ), n, colliders);
+      if (overShaft(restX, restZ)) {
+        markToolUnreachable(s.tools, held, [restX, BRIDGE_SHAFT.floorY + 0.08, restZ]);
+        result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (down the shaft under the blade bridge)` };
+      } else {
+        dropTool(s.tools, held, [restX, floorHeightAt(restX, restZ) + 0.08, restZ]);
+      }
     }
   }
   stepToolSystem(s.tools, 0, walkerPos, n.eyeHeightM, isBrightArea(s.areaId));
