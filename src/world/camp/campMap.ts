@@ -278,7 +278,10 @@ export function dropCampMap(
 
 /**
  * Keeps a held map with the walker, once a tick. A hand holds one thing: when a tool has come into the map's hand,
- * the map goes to the other hand if that is empty, else it is let go as the desktop lets go.
+ * the map goes to the other hand if that is empty. With a tool there too (Ruling 538oc item 2) the map leaves the
+ * hand only when the player lets it go: the tool that came goes to ride (belt, satchel) if it can and the map keeps
+ * its hand; else the other hand's tool goes to ride and the map takes that hand. Only two things that cannot ride
+ * (the torch and the mask) put the map down, as the desktop lets go.
  */
 export function carryCampMap(
   tools: ToolSystemState,
@@ -290,13 +293,20 @@ export function carryCampMap(
 ): void {
   if (!isCampMapHeld(m)) return;
   let hand: HandSlot = m.campMapLocation === 'main_hand' ? 'main' : 'other';
-  if (toolInHand(tools, hand)) {
+  const came = toolInHand(tools, hand);
+  if (came) {
     const alt: HandSlot = hand === 'main' ? 'other' : 'main';
-    if (toolInHand(tools, alt)) {
+    const there = toolInHand(tools, alt);
+    if (!there) {
+      hand = alt;
+    } else if (holsterTool(tools, came)) {
+      // the tool that came rides; the map keeps its hand
+    } else if (holsterTool(tools, there)) {
+      hand = alt;
+    } else {
       dropCampMap(m, walker, colliders, shaft);
       return;
     }
-    hand = alt;
     m.campMapLocation = handLocation(hand);
   }
   const pose = campMapCarryPose(walker, eyeHeightM, hand);
