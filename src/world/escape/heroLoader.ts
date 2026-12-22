@@ -706,10 +706,28 @@ function stripInteriorDoorwayFrame(geometry: THREE.BufferGeometry): void {
         targets.fallenKingMesh.geometry = laidGeo;
         targets.fallenKingMesh.material = loaded.material;
         tagHero(targets.fallenKingMesh);
+        const hollow = targets.group.getObjectByName('escape_fallen_king_hollow');
+        if (hollow) {
+          hollow.visible = false;
+          hollow.removeFromParent();
+        }
       }
-      const hollow = targets.group.getObjectByName('escape_fallen_king_hollow');
-      if (hollow) hollow.visible = false;
       break;
+    }
+  }
+}
+
+/**
+ * Removes permanently disabled code-made daylight rescue shaft cones from `group`
+ * in live browser play (Escape ends at night so both cones are forced opacity=0 / visible=false
+ * on every frame). Keeps them out of warmup traversal and stand-in inventory (Roll call 538ra).
+ */
+export function detachDisabledEscapeStandIns(group: THREE.Object3D): void {
+  for (const name of ['escape_daylight_shaft_outer', 'escape_daylight_shaft_core']) {
+    const obj = group.getObjectByName(name);
+    if (obj) {
+      obj.visible = false;
+      obj.removeFromParent();
     }
   }
 }
@@ -729,6 +747,7 @@ export async function upgradeEscapeUnitInBrowser(
   if (typeof window === 'undefined' || typeof fetch !== 'function') {
     return [];
   }
+  detachDisabledEscapeStandIns(targets.group);
   const baseUrl = options.baseUrl ?? ESCAPE_HERO_BASE_URL;
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();

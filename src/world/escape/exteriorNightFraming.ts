@@ -2366,6 +2366,30 @@ attribute float aMouthWing;`,
   sandFloorMesh.add(sandSpillMesh);
   group.add(sandFloorMesh);
 
+  // Tag every exterior night framing mesh with its built Escape row so the stand-in flag pass
+  // recognizes them as built night-escape geometry/FX rather than unmapped stand-ins (Roll call 538ra).
+  const collapseStoneNames = new Set([
+    'escape_night_canyon_s13a_cliffs',
+    'escape_night_canyon_s13b_cliffs',
+    'escape_night_doorway_collapse_seal',
+    'escape_night_doorway_collapse_rubble',
+  ]);
+  group.traverse((obj) => {
+    if (obj instanceof THREE.Mesh) {
+      const partId = collapseStoneNames.has(obj.name)
+        ? 'escape.falling-ceiling-pieces'
+        : 'escape.sand-streams';
+      obj.userData = {
+        ...obj.userData,
+        unit: 'escape',
+        areaId: '9',
+        partId,
+        isStandIn: false,
+        standin: false,
+      };
+    }
+  });
+
   return {
     group,
     doorwaySealMesh,
