@@ -12,8 +12,10 @@ import { ALL_TOOL_IDS, INITIAL_TOOL_POSITIONS, pickUpTool } from '../../hands/to
 import { WalkSimulation } from '../../walk/simulation';
 import { dropHeldLive, interactLive, liveNumbers, stepLiveTicks } from '../../walk/live-step';
 import {
+  CAMP_MAP_DESKTOP_REACH_M,
   CAMP_MAP_HALF_LONG_M,
   CAMP_MAP_HALF_SHORT_M,
+  CAMP_MAP_LAY_BACK_M,
   CAMP_MAP_REST,
   CAMP_MAP_REST_TURN_RAD,
   campMapCarryPose,
@@ -356,6 +358,69 @@ describe('camp map in hand-driven play: a fresh walk, the live press and let-go 
     expect(interactLive(sim, live).action).toBe('pickup_map');
   });
 
+  it('Rulings 538nv, 538oc: the key takes the map from beside the table only; the first press at the camp entry, 2.92 m off, takes nothing', () => {
+    const sim = freshSim();
+    const s = sim.state;
+    const m = s.mechanisms as typeof s.mechanisms & CampMapFields;
+    const w = s.walker;
+    const off = (): number => Math.hypot(CAMP_MAP_REST[0] - w.x, CAMP_MAP_REST[2] - w.z);
+    // at the entry, not a step taken: the map is the one loose thing within the 3.2 m a lying tool is given
+    const atEntry = off();
+    const toolsOff = ALL_TOOL_IDS.filter((id) => s.tools.inventory[id].location === 'camp_crate')
+      .map((id) => Math.hypot(INITIAL_TOOL_POSITIONS[id][0] - w.x, INITIAL_TOOL_POSITIONS[id][2] - w.z));
+    const first = interactLive(sim, live);
+    say(`at the entry (${f3(w.x)}, ${f3(w.z)}) the map is ${f3(atEntry)} m off, the nearest tool in the crate ${f3(Math.min(...toolsOff))} m: the press: ${first.action}; map ${m.campMapLocation}, read ${m.campMapRead}, id ${s.stateId}`);
+    expect(atEntry).toBeGreaterThan(2.9);
+    expect(atEntry).toBeLessThan(3.2);
+    expect(Math.min(...toolsOff)).toBeGreaterThan(3.2);
+    expect(first.action).toBe('none');
+    expect(m.campMapLocation).toBe('table');
+    expect(m.campMapRead).toBe(false);
+    expect(s.stateId).toBe('camp_arrival');
+
+    // walking up to it on W, down the camp's right side where no tool in the crate is within its 3.2 m:
+    // just outside the reach the map still waits, just inside it is taken
+    walkTo(sim, 25.5, 53.3, 0.05);
+    walkTo(sim, CAMP_MAP_REST[0], CAMP_MAP_REST[2], CAMP_MAP_DESKTOP_REACH_M + 0.1);
+    const outside = off();
+    const toolsOffThere = Math.min(...ALL_TOOL_IDS.filter((id) => s.tools.inventory[id].location === 'camp_crate')
+      .map((id) => Math.hypot(INITIAL_TOOL_POSITIONS[id][0] - w.x, INITIAL_TOOL_POSITIONS[id][2] - w.z)));
+    const second = interactLive(sim, live);
+    expect(outside).toBeGreaterThan(CAMP_MAP_DESKTOP_REACH_M);
+    expect(outside).toBeLessThanOrEqual(CAMP_MAP_DESKTOP_REACH_M + 0.1);
+    expect(toolsOffThere).toBeGreaterThan(3.2);
+    // the shut crate at the right edge answers that press (no pry bar in a hand): the map does not
+    expect(second.action).toBe('camp_crate_blocked');
+    expect(m.campMapLocation).toBe('table');
+    expect(m.campMapRead).toBe(false);
+    walkTo(sim, CAMP_MAP_REST[0], CAMP_MAP_REST[2], CAMP_MAP_DESKTOP_REACH_M - 0.1);
+    const inside = off();
+    const third = interactLive(sim, live);
+    stepLiveTicks(sim, colliders, live, STILL, 1);
+    say(`on W by (25.5, 53.3) toward the table: at (${f3(w.x)}, ${f3(w.z)}); ${f3(outside)} m off (nearest tool ${f3(toolsOffThere)} m): ${second.action}; ${f3(inside)} m off: ${third.action}; map ${m.campMapLocation}, read ${m.campMapRead}, id ${s.stateId}`);
+    expect(inside).toBeLessThan(CAMP_MAP_DESKTOP_REACH_M);
+    expect(inside).toBeGreaterThan(CAMP_MAP_DESKTOP_REACH_M - 0.2);
+    expect(third.action).toBe('pickup_map');
+    expect(m.campMapLocation).toBe('main_hand');
+    expect(m.campMapRead).toBe(true);
+    expect(s.stateId).toBe('camp_map_read');
+
+    // let go on the sand away from the table, it lies 0.75 m ahead and the key takes it up again from there
+    face(sim, w.x + (w.x - CAMP_MAP_REST[0]), w.z + (w.z - CAMP_MAP_REST[2]));
+    const drop = dropHeldLive(sim, colliders, live);
+    const where = m.campMapLocation;
+    const lying = Math.hypot(m.campMapPosition[0] - w.x, m.campMapPosition[2] - w.z);
+    const again = interactLive(sim, live);
+    say(`turned away and let go: ${drop.action}, the map on the ${where} ${f3(lying)} m ahead; the press: ${again.action}`);
+    expect(drop.action).toBe('drop');
+    expect(where).toBe('ground');
+    expect(lying).toBeGreaterThan(0.5);
+    expect(lying).toBeLessThan(0.8);
+    expect(again.action).toBe('pickup_map');
+    // the key's reach to the sheet is the distance the key lays it back from
+    expect(CAMP_MAP_DESKTOP_REACH_M).toBe(CAMP_MAP_LAY_BACK_M);
+  });
+
   it('a tracked hand takes it at the sheet and lets it go under the hand; a copy of the state keeps its own place', () => {
     const sim = freshSim();
     const s = sim.state;
@@ -384,11 +449,14 @@ describe('camp map in hand-driven play: a fresh walk, the live press and let-go 
     const s = sim.state;
     const m = s.mechanisms as typeof s.mechanisms & CampMapFields;
     const crate = INITIAL_TOOL_POSITIONS.prybar;
-    s.walker.x = crate[0] + 0.6;
-    s.walker.z = crate[2] + 0.6;
+    // on the line from the map to the pry bar, 1.45 m from the map: the map in the key's reach, the hidden bar nearer
+    const span = Math.hypot(crate[0] - CAMP_MAP_REST[0], crate[2] - CAMP_MAP_REST[2]);
+    s.walker.x = CAMP_MAP_REST[0] + (crate[0] - CAMP_MAP_REST[0]) * 1.45 / span;
+    s.walker.z = CAMP_MAP_REST[2] + (crate[2] - CAMP_MAP_REST[2]) * 1.45 / span;
     const toMap = Math.hypot(CAMP_MAP_REST[0] - s.walker.x, CAMP_MAP_REST[2] - s.walker.z);
     const atCrate = interactLive(sim, live, undefined, hidden);
-    expect(toMap).toBeLessThan(3.2); // the map is in reach from there, and still it waits
+    expect(toMap).toBeLessThan(CAMP_MAP_DESKTOP_REACH_M); // the map is in reach from there, and still it waits
+    expect(Math.hypot(crate[0] - s.walker.x, crate[2] - s.walker.z)).toBeLessThan(toMap);
     expect(atCrate.action).toBe('none');
     expect(m.campMapLocation).toBe('table');
     for (const id of ['torch', 'prybar', 'disc'] as const) expect(s.tools.inventory[id].location).toBe('camp_crate');
