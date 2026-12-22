@@ -31,6 +31,7 @@ import { loadBurialCanopicJarsAsset, type LoadedBurialCanopicJars } from './cham
 import { loadBurialSmokeVeilAsset } from './chamber/smokeVeilAsset';
 import { loadBurialChamberHazeAsset, type LoadedBurialChamberHazeAsset } from './chamber/chamberHazeAsset';
 import { loadBurialDoorwayHazeAsset, type LoadedBurialDoorwayHazeAsset } from './chamber/doorwayHazeAsset';
+export { loadBurialFarDoorwayBlockerAsset } from './chamber/farDoorwayBlockerAsset';
 import {
   applyBuiltBurialDustMotes,
   loadBurialDustMotesAsset,

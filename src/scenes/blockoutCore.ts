@@ -371,7 +371,7 @@ export class BlockoutSceneCore {
   private handsMaterials: HandsMaterialLibrary;
   private disposables: Array<{ dispose(): void }> = [];
   /** Ruling 538gl: single unlit opaque quad behind the 7->6 far doorway (z = -70.2), shown only while headset cut hides keyroom. */
-  farDoorwayBlocker!: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  farDoorwayBlocker!: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
   private messageSprites = new Map<string, THREE.Sprite>();
   private prewarmedMessageSprites = new Map<string, THREE.Sprite>();
   private lastMessages: readonly WorldMessagePlacement[] = [];
@@ -1063,6 +1063,30 @@ export class BlockoutSceneCore {
     this.refs.sarcophagusLidBaseX = BURIAL_SARCOPHAGUS.lidRestCentre[0];
     this.refs.burialMaskMesh = burial.maskGroup;
     this.replaceAreaEntry(area.id, burial.group, meshes, [...burial.lights]);
+    const loadBlocker = (mod as {
+      loadBurialFarDoorwayBlockerAsset?: () => Promise<{
+        readonly geometry: THREE.BufferGeometry;
+        readonly map: THREE.Texture;
+        dispose(): void;
+      } | null>;
+    }).loadBurialFarDoorwayBlockerAsset;
+    if (typeof loadBlocker === 'function') {
+      void loadBlocker()
+        .then((asset) => {
+          if (!asset) return;
+          if (this.disposed) {
+            asset.dispose();
+            return;
+          }
+          const prevGeo = this.farDoorwayBlocker.geometry;
+          this.farDoorwayBlocker.geometry = asset.geometry;
+          this.farDoorwayBlocker.material.map = asset.map;
+          this.farDoorwayBlocker.material.needsUpdate = true;
+          prevGeo.dispose();
+          this.disposables.push(asset);
+        })
+        .catch(() => {});
+    }
   }
 
   private buildEscapeArea(): void {

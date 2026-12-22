@@ -966,6 +966,10 @@ Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torc
 
 - `public/assets/burial/chamber/burial_chamber_haze.glb` (2,016 B, 25 verts, 32 tris, 1 draw call) and `public/assets/burial/chamber/burial_chamber_haze.webp` (5,912 B, 256×256 lossless linear RGBA ceiling haze map) — deterministic offline-built ceiling smoke haze (`pipeline/burial/build_chamber_haze.py`, 2-run SHA-256 identical) loaded deferred via `src/world/burial/chamber/chamberHazeAsset.ts` in `src/world/burial/index.ts` (`-1` live shader program, `+0 B` first download).
 
+### Burial Chamber Headset Far-Doorway Light Blocker (`burial.far-doorway-blocker`, Ruling 538ra / 538gl)
+
+- `public/assets/burial/chamber/burial_far_doorway_blocker.glb` (1,172 B, 4 verts, 2 tris, 1 draw call) and `public/assets/burial/chamber/burial_far_doorway_blocker.webp` (30 B, 4×4 lossless opaque sRGB tint map) — deterministic offline-built 1.6 × 2.6 m vertical light-blocker quad (`pipeline/burial/build_far_doorway_blocker.py`, 2-run SHA-256 identical) loaded deferred in the `burial` load group via `src/world/burial/chamber/farDoorwayBlockerAsset.ts` onto `burial_far_doorway_blocker` (`+0 B` first download).
+
 ### Burial Chamber Built Floor Rubble Scatter (`burial.floor-rubble-scatter`, Ruling 538bj)
 
 - `public/assets/burial/chamber/burial_floor_rubble.glb` (76,112 B, 1,800 verts, 2,880 tris, 1 draw call, SHA-256 `636cadf7c5592783689b1de24f1243a1921ae6266cdaed03f3337e2f7d63ea81`) — 180 faceted fractured-limestone and charcoal-ash rubble chips grounded to the exact dais, lower step, and foreground flagstone planes (`y = -3.00, -3.25, -3.50`), replacing procedural `OctahedronGeometry` + `mergeGeometries` in `src/world/burial/chamber/loader.ts`. Built deterministically by `pipeline/burial/build_floor_rubble.py` (zero `bpy`, 2-run SHA-256 identical).

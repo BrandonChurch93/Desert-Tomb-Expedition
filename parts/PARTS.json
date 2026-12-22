@@ -6525,17 +6525,31 @@
           "unit": "burial",
           "id": "burial.far-doorway-blocker",
           "name": "Headset Burial-escape far-doorway light blocker quad",
-          "state": "fallback",
+          "state": "built",
           "method": "mesh",
           "class": "light blocker",
-          "notes": "Ruling 538gl / 538gi Option B: single unlit opaque quad (0x0a0908) on the 7->6 far doorway plane z = -70.2, shown only while the headset far-room cut hides keyroom; hidden on desktop and whenever keyroom is drawn. Classed as light blocker so built count stays 146 of 146.",
-          "note": "Ruling 538gl / 538gi Option B: single unlit opaque light-blocker quad (0x0a0908) at z = -70.2, visible only while the headset Burial-escape far-room cut hides keyroom.",
+          "notes": "Ruling 538ra / 538gl / 538gi Option B: deterministic 1.6 x 2.6 m 2-tri GLB quad (pipeline/burial/build_far_doorway_blocker.py) loaded in the burial deferred group onto burial_far_doorway_blocker at z = -70.2 with unlit opaque 0x0a0908 material, shown only while the headset far-room cut hides keyroom.",
+          "note": "Deterministic 1.6 x 2.6 m 2-tri GLB quad (pipeline/burial/build_far_doorway_blocker.py) loaded onto burial_far_doorway_blocker at z = -70.2, visible only while the headset Burial-escape far-room cut hides keyroom.",
           "files": [
             {
-              "path": "src/scenes/blockoutCore.ts"
+              "path": "public/assets/burial/chamber/burial_far_doorway_blocker.glb",
+              "sha256": "8fbae2fa1d8b21764dcf092edb07fc59c6e0840327ab5d9e25cd516a98a69d39",
+              "bytes": 1172,
+              "script": "pipeline/burial/build_far_doorway_blocker.py"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_far_doorway_blocker.webp",
+              "sha256": "d76844bced7a5b7beb46078e212d0d56b50851dc366a74f5ee47f06c41e7ae3b",
+              "bytes": 30,
+              "script": "pipeline/burial/build_far_doorway_blocker.py"
             }
           ],
-          "standInSha256": {}
+          "script": "pipeline/burial/build_far_doorway_blocker.py",
+          "standInSha256": {
+            "src/scenes/blockoutCore.ts": "e93459c1251f80049e21f256d6b9977c6a59bcb94202965e46d2cf080a127d7b"
+          },
+          "sourceBranch": "candidate/burial-far-doorway-blocker-538ra-494pw",
+          "sourceCommit": "19677de2727c7b7f7bc878158abcf27535fa97d6"
         },
         {
           "unit": "burial",
