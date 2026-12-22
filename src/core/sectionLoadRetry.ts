@@ -227,6 +227,23 @@ function askingStopped(input: RequestInfo | URL, init?: RequestInit): boolean {
 }
 
 /**
+ * Ruling 538qk item 2: who shows the page notice ("Still fetching …", `imageFetchRetry.ts`) hears of a made file
+ * that is asked for by `fetch` (a model, a manifest) as it hears of a picture: at each refused try, when the file
+ * has come, and when the asking has ended because the scene is gone. Nobody listens where no notice is installed.
+ */
+export interface MadeFileNotice {
+  stillAsked(url: string, failedTries: number): void;
+  came(url: string): void;
+  ended(url: string, failedTries: number): void;
+}
+
+let madeFileNotice: MadeFileNotice | null = null;
+
+export function setMadeFileNotice(next: MadeFileNotice | null): void {
+  madeFileNotice = next;
+}
+
+/**
  * `orig` with the rule above: a read of a made file that is refused (the network fails, or the answer is not
  * a good one) is made again after 1 s, 2 s, then every 4 s, and the caller hears nothing until the file has
  * come. The refused answer is let go of before the next asking. Every other request, and every request where
@@ -250,12 +267,14 @@ export function askMadeFilesAgain(orig: FetchFn): FetchFn {
           answer = await orig(again ? (input as Request).clone() : input, init);
           if (answer.ok || answer.status === 0) {
             noteMadeFileAnswered(asking);
+            if (failedTries > 0) madeFileNotice?.came(url);
             return answer;
           }
           err = new Error(`answer ${answer.status} for ${url}`);
         } catch (e) {
           if (askingStopped(input, init)) {
             noteMadeFileAnswered(asking);
+            if (failedTries > 0) madeFileNotice?.came(url);
             throw e;
           }
           err = e;
@@ -263,12 +282,15 @@ export function askMadeFilesAgain(orig: FetchFn): FetchFn {
         failedTries += 1;
         const giveUp = (): Response => {
           noteMadeFileAnswered(asking);
+          // The scene is gone: the asking has ended, and the notice says so (as for a picture).
+          madeFileNotice?.ended(url, failedTries);
           if (answer) return answer;
           throw err;
         };
         if (!rule.keepGoing()) return giveUp();
         const waitMs = madeFileRetryWaitMs(failedTries);
         noteMadeFileRefused(asking, url, failedTries);
+        madeFileNotice?.stillAsked(url, failedTries);
         rule.onFileRefused?.(url, failedTries, waitMs, err, notWaitedOn === null);
         await rule.sleep(waitMs);
         if (!rule.keepGoing()) return giveUp();
