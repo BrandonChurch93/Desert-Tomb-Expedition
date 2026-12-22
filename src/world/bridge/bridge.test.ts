@@ -136,12 +136,14 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
   it('animates swinging pendulum blades deterministically and supports breakable deck + escape controls', () => {
     const bridge = buildBridgeUnit({ seed: 11, tier: 'rough' });
 
-    // Blades start out of phase (blade 0 at left extreme, blade 1 at right extreme)
+    // Blades start out of phase, as the acting blades do (Ruling 538pm item 4): blade 0 at the middle, blade 1
+    // near its right extreme (phase 1.45 rad).
     bridge.update(0);
     const c0At0 = bridge.blades[0].getWorldBladeCentre();
     const c1At0 = bridge.blades[1].getWorldBladeCentre();
-    expect(c0At0.x).toBeCloseTo(-BRIDGE_BLADES[0].maxLateralSwing, 2);
-    expect(c1At0.x).toBeCloseTo(BRIDGE_BLADES[1].maxLateralSwing, 2);
+    expect(c0At0.x).toBeCloseTo(0, 6);
+    expect(c1At0.x).toBeGreaterThan(BRIDGE_BLADES[1].maxLateralSwing * 0.99);
+    expect(c1At0.x).toBeLessThanOrEqual(BRIDGE_BLADES[1].maxLateralSwing + 1e-9);
     expect(c0At0.z).toBeCloseTo(BRIDGE_BLADES[0].z, 3);
 
     // Advancing t swings blades across the chasm within [-1.75, +1.75]
