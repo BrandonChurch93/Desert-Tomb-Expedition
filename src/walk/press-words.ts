@@ -9,6 +9,7 @@
 
 import { MESSAGE_VISUAL_STYLE, type ToolSystemState, type WorldMessagePlacement } from '../hands/tools';
 import { areaIdAtPosition, buildLayoutColliders, type BoxCollider } from '../scenes/colliders';
+import { isCampLampTouchWords } from '../world/camp/campLampTouchWords';
 import { WALK_STATE_TABLE, isToolWithWalker, type ToolId, type Vec3 } from './state-table';
 
 /** A press's answer, as `interactLive` gives it. */
@@ -177,6 +178,9 @@ export function tidyPressWords(state: PressWordsState, doorSealReachM: number): 
   const w = state.walker;
   const doorZone = doorSealReachM + MESSAGE_VISUAL_STYLE.readDistanceM;
   const kept = list.filter((msg) => {
+    // The camp lamp's words for tracked hands stand for one frame's draw: the session's next frame puts them back
+    // while they hold (src/world/camp/campLampTouchWords.ts, Ruling 538pd). The desktop's ticks never do.
+    if (isCampLampTouchWords(msg)) return false;
     if (!PRESS_WORD_KINDS.has(msg.kind)) return true;
     const [x, , z] = msg.worldPosition;
     if (Math.hypot(x - DOOR_SEAL_AT[0], z - DOOR_SEAL_AT[1]) <= doorZone) return true;

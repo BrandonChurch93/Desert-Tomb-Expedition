@@ -280,7 +280,7 @@ export function stepSessionFrame(
     }
   }
   // Area 1 (camp): the hand that holds the unlit torch at the lamp's flame lights it, the hand that holds the pry bar at a shut crate levers its lid, with no press.
-  for (const u of campTouchUses(sim.state, (slot) => { const h = sample[slot === 'main' ? MAIN_SIDE : OTHER_SIDE]; return h ? sessionToWorld(st, sample, w, h.position) : null; })) {
+  for (const u of campTouchUses(sim.state, (slot) => { const h = sample[slot === 'main' ? MAIN_SIDE : OTHER_SIDE]; return h ? sessionToWorld(st, sample, w, h.position) : null; }, (slot) => sample[slot === 'main' ? MAIN_SIDE : OTHER_SIDE]?.kind ?? null)) {
     out.actions.push({ hand: u.hand, kind: 'use', at: u.at, action: u.action, detail: u.detail });
   }
   for (const e of events) {
