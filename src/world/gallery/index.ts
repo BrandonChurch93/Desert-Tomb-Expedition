@@ -583,6 +583,9 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
         return b;
       });
     });
+    // Ruling 538ql: in one try an unreadable made file fails this load, for whoever waits on it (the stills, in
+    // src/main.ts). A run that builds the Gallery and never waits on it is not failed by it.
+    void bay1Ready.catch(() => undefined);
   }
 
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0, madeLightTimeS = timeS): void => {
