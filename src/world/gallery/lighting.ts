@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import lookConfig from '../../../config/look.json';
+import { setSubtreeDrawn } from '../../scene/roomCulling';
 import { canSpreadBlur, createBlurSpread, type BlurSpread } from './blurSpread';
 import { readStandingViewport, restoreStandingViewport } from './standingViewport';
 import { createSumBeforePicture } from './sumBeforePicture';
@@ -781,16 +782,17 @@ export function createGalleryEnvCapture(
     if (!home) return;
     firePointsHome = home;
     home.remove(firePointsGroup);
+    // Down, they are in no room: whatever the room switch (src/scene/roomCulling.ts) kept of them is given back.
+    setSubtreeDrawn(firePointsGroup, true);
   };
   const hangFirePoints = (): void => {
     const home = firePointsHome;
     if (!home || firePointsGroup.parent) return;
     home.add(firePointsGroup);
-    // As when they stayed in the tree: a room the picture does not draw (src/scene/roomCulling.ts puts every node
-    // of it on no layer) has no fire point in its capture either.
-    const mask = home.layers.mask === 0 ? 0 : 1;
-    firePointsGroup.layers.mask = mask;
-    for (const mesh of firePointsGroup.children) mesh.layers.mask = mask;
+    // As when they stayed in the tree: they are in or out with their room. A room that is out (the room switch
+    // puts every node of it on no layer) takes them out by the same switch, so the capture's own draw, which sets
+    // the rooms for its own camera, puts them back with the room.
+    if (home.layers.mask === 0) setSubtreeDrawn(firePointsGroup, false);
     firePointsGroup.updateMatrixWorld(true);
   };
   const firePointGeom = new THREE.SphereGeometry(0.11, 10, 8);
