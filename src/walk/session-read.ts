@@ -2,6 +2,26 @@
 // in the session's own floor space. This file reads the session and decides nothing; it reads no clock.
 import type { SessionHandSample, SessionSample } from './session-input';
 
+// Thumb-to-fingertip distance (m) mapped to [0, 1] for tracked-hands index/middle pinch (Ruling 538qd).
+const PINCH_CLOSED_M = 0.022;
+const PINCH_OPEN_M = 0.04;
+
+function jointPinchOf(frame: any, space: any, hand: any, tipJointName: string): number {
+  if (!hand || typeof frame.getJointPose !== 'function') return 0;
+  const thumbJoint = hand.get('thumb-tip');
+  const tipJoint = hand.get(tipJointName);
+  if (!thumbJoint || !tipJoint) return 0;
+  const thumbPose = frame.getJointPose(thumbJoint, space);
+  const tipPose = frame.getJointPose(tipJoint, space);
+  if (!thumbPose || !tipPose) return 0;
+  const a = thumbPose.transform.position;
+  const b = tipPose.transform.position;
+  const dist = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+  if (dist <= PINCH_CLOSED_M) return 1;
+  if (dist >= PINCH_OPEN_M) return 0;
+  return (PINCH_OPEN_M - dist) / (PINCH_OPEN_M - PINCH_CLOSED_M);
+}
+
 function handOf(frame: any, space: any, source: any): SessionHandSample | null {
   if (!source) return null;
   const isHand = Boolean(source.hand);
@@ -23,7 +43,8 @@ function handOf(frame: any, space: any, source: any): SessionHandSample | null {
     position: [p.x, p.y, p.z],
     quaternion: [o.x, o.y, o.z, o.w],
     squeeze: isHand ? 0 : button(1),
-    pinch: button(0),
+    pinch: isHand ? Math.max(button(0), jointPinchOf(frame, space, source.hand, 'index-finger-tip')) : button(0),
+    middlePinch: isHand ? jointPinchOf(frame, space, source.hand, 'middle-finger-tip') : 0,
     stick: isHand ? [0, 0] : [axis(2), axis(3)],
     stickPressed: isHand ? false : Boolean(pad && pad.buttons && pad.buttons[3] && pad.buttons[3].pressed),
   };

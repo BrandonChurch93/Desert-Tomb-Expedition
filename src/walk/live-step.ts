@@ -1179,6 +1179,31 @@ export function sessionPickupPrompts(
   return out;
 }
 
+/** Exact one-time prompt shown on first tracked-hand play (Ruling 538qd). */
+export const HAND_TURN_PROMPT_TEXT = 'Pinch thumb to middle finger to turn.';
+
+/** Places the one-time tracked-hands turning prompt 1.6 m ahead of the walker's eye. */
+export function handTurnPrompt(
+  state: FullWalkState,
+  eyeHeightM: number,
+): WorldMessagePlacement {
+  const w = state.walker;
+  const d = 1.6;
+  const x = w.x - Math.sin(w.yaw) * d;
+  const z = w.z - Math.cos(w.yaw) * d;
+  return {
+    thing: 'torch',
+    kind: 'take',
+    text: HAND_TURN_PROMPT_TEXT,
+    worldPosition: [x, w.y + eyeHeightM - 0.12, z],
+    atReadingDistance: true,
+    strongShadow: !isBrightArea(state.areaId),
+    style: MESSAGE_VISUAL_STYLE,
+    walkerDistanceM: d,
+    opacity: 1,
+  };
+}
+
 /**
  * Lets go of a held thing. The desktop's press drops it 0.75 m ahead. A hand lets go where the hand is:
  * at the thing's riding place it rides there, at an iron holder the torch stands there, inside a solid
