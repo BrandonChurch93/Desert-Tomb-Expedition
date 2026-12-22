@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setSectionLoadRetry, type SectionLoadRetry } from '../core/sectionLoadRetry';
 import { ensureHeroToolUpgradedInBrowser, upgradeBlockoutToolsInBrowser } from './heroLoader';
-import { buildExplorerHand, buildGoldMask, buildTorchHolderMesh, buildPitchTorch, buildPryBar, buildSunDisc } from './models';
+import { buildBronzeKey, buildExplorerHand, buildGoldMask, buildTorchHolderMesh, buildPitchTorch, buildPryBar, buildSunDisc } from './models';
 import { upgradeTorchHoldersInBrowser } from './torchHolderLoader';
 import type { ToolId } from '../walk/state-table';
 
@@ -244,5 +244,40 @@ describe('Hands refused-download hold & retry (Ruling 538pa)', () => {
     ctrl.stop();
     await p;
     holder.dispose();
+  });
+
+  it('Ruling 538pz Part B: refused tomb key download retries with every gap <= 10_000 ms and draws 0 flagged key meshes', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.stubGlobal('window', {});
+    const { glbUrls } = refuseAssetLoaders();
+    const ctrl = makeControlledRetry();
+    setSectionLoadRetry(ctrl.rule);
+
+    const key = buildBronzeKey({ seed: 1 });
+    const map = new Map<ToolId, THREE.Object3D>([['key', key.root]]);
+    let settled = false;
+    const p = upgradeBlockoutToolsInBrowser(map, { toolIds: ['key'] }).then(
+      () => {
+        settled = true;
+      },
+      () => {
+        settled = true;
+      },
+    );
+
+    await ctrl.advance(8);
+
+    expect(settled).toBe(false);
+    expect(glbUrls.filter((u) => u.includes('tomb_key.glb')).length).toBeGreaterThanOrEqual(8);
+    expect(countDrawn(key.root).flaggedDrawn).toBe(0);
+    expect(ctrl.waits.length).toBeGreaterThanOrEqual(8);
+    for (const ms of ctrl.waits) {
+      expect(ms).toBeLessThanOrEqual(10_000);
+    }
+    expect(Math.max(...ctrl.waits)).toBe(10_000);
+
+    ctrl.stop();
+    await p;
+    key.dispose();
   });
 });
