@@ -1532,7 +1532,7 @@
             },
             {
               "path": "src/world/ramp/flame.ts",
-              "sha256": "9a51f50b4cd19c512585e358d8a38c2f7c411771fcf9c6cc07f1a711666f2682"
+              "sha256": "1bb44a39bafe9a4b274beaab44ef8da42ad33f42c823a1dc03f6ff9f1d37ac9e"
             },
             {
               "path": "src/world/ramp/loader.ts",
@@ -1553,7 +1553,7 @@
           "usedBy": [
             "bridge"
           ],
-          "note": "Built: deterministic sculpted bronze tripod brazier + embers GLB (ramp_brazier.glb) + 4 WebP PBR maps + made flame tongue GLB (ramp_brazier_flame.glb) reusing shared hosted flame maps (/assets/shared/flame/); 206,530 B deferred, 0 B first download, 0 new shaders (-1 removed).",
+          "note": "Built: deterministic sculpted bronze tripod brazier + embers GLB (ramp_brazier.glb) + 4 WebP PBR maps + made flame tongue GLB (ramp_brazier_flame.glb) reusing shared hosted flame maps (/assets/shared/flame/); 206,530 B deferred, 0 B first download, 0 new shaders (-1 removed). Ruling 538mi item 4 (lead order 2:33 PM Dec 21, 2026): the lit flame is the one batched mesh ramp_flame_brazier_batched, drawn from the made tongue; src/world/ramp/flame.ts now carries the tongue's UV set through the join of its layers, so the lit flame is counted as the made model it is (src/world/ramp/flameMadeUv.test.ts). Failed-ramp-load case, kept counted as a stand-in: if the ramp's made files do not load, the staging drawn in code stands (src/world/ramp/index.ts, flame cores and outers shaped in code); if only the made tongue is missing, the tongue shaped in code is drawn with no UV set. Neither is measured in play.",
           "sourceBranch": "candidate/ramp-braziers-494ca",
           "sourceCommit": "4660091d4720fe0a987256dfceb61e4c54087df8"
         },
