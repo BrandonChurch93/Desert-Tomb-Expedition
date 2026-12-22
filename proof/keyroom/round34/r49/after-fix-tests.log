@@ -1,0 +1,204 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+stderr | src/world/burial/refusedDownload.test.ts > Burial Chamber — a refused download of made burial files (Ruling 538ou item 2, Ruling 538pa) > in the live scene: 0 meshes of burial drawn, section not ready, and Door 5 holds the walker at z >= -103.5
+[burial.oilBasins] load failed: ReferenceError: document is not defined
+    at createElementNS [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:1851:2[90m)[39m
+    at ImageLoader.load [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:45175:17[90m)[39m
+    at TextureLoader.load [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:45576:10[90m)[39m
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:44367:10
+    at new Promise (<anonymous>)
+    at TextureLoader.loadAsync [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:44365:10[90m)[39m
+    at loadBurialOilBasins [90m(/home/user/workspace/dte/[39msrc/world/burial/chamber/oilBasinsAsset.ts:27:15[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/burial/index.ts:729:45
+    at loadWithoutEnd [90m(/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:50:27[90m)[39m
+    at async Promise.all (index 1)
+[burial.chests] load failed: ReferenceError: document is not defined
+    at createElementNS [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:1851:2[90m)[39m
+    at ImageLoader.load [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:45175:17[90m)[39m
+    at TextureLoader.load [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:45576:10[90m)[39m
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:44367:10
+    at new Promise (<anonymous>)
+    at TextureLoader.loadAsync [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:44365:10[90m)[39m
+    at loadBurialChestsAsset [90m(/home/user/workspace/dte/[39msrc/world/burial/chamber/chestsAsset.ts:25:15[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/burial/index.ts:733:45
+    at loadWithoutEnd [90m(/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:50:27[90m)[39m
+    at async Promise.all (index 2)
+[burial.canopicJars] load failed: ReferenceError: document is not defined
+    at createElementNS [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:1851:2[90m)[39m
+    at ImageLoader.load [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:45175:17[90m)[39m
+    at TextureLoader.load [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:45576:10[90m)[39m
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:44367:10
+    at new Promise (<anonymous>)
+    at TextureLoader.loadAsync [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:44365:10[90m)[39m
+    at loadBurialCanopicJarsAsset [90m(/home/user/workspace/dte/[39msrc/world/burial/chamber/canopicJarsAsset.ts:40:15[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/burial/index.ts:741:45
+    at loadWithoutEnd [90m(/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:50:27[90m)[39m
+    at async Promise.all (index 4)
+
+stderr | src/world/burial/refusedDownload.test.ts > Burial Chamber — a refused download of made burial files (Ruling 538ou item 2, Ruling 538pa) > in the live scene: 0 meshes of burial drawn, section not ready, and Door 5 holds the walker at z >= -103.5
+[burial.mask] load failed: ReferenceError: document is not defined
+    at createElementNS [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:1851:2[90m)[39m
+    at ImageLoader.load [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:45175:17[90m)[39m
+    at TextureLoader.load [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:45576:10[90m)[39m
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:44367:10
+    at new Promise (<anonymous>)
+    at TextureLoader.loadAsync [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:44365:10[90m)[39m
+    at loadMap [90m(/home/user/workspace/dte/[39msrc/world/burial/mask/loader.ts:220:28[90m)[39m
+    at loadBurialMask [90m(/home/user/workspace/dte/[39msrc/world/burial/mask/loader.ts:257:5[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/burial/index.ts:869:43
+    at loadWithoutEnd [90m(/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:50:27[90m)[39m
+[burial.mummy] load failed: ReferenceError: document is not defined
+    at createElementNS [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:1851:2[90m)[39m
+    at ImageLoader.load [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:45175:17[90m)[39m
+    at TextureLoader.load [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:45576:10[90m)[39m
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:44367:10
+    at new Promise (<anonymous>)
+    at TextureLoader.loadAsync [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:44365:10[90m)[39m
+    at loadMap [90m(/home/user/workspace/dte/[39msrc/world/burial/mummyLoader.ts:414:28[90m)[39m
+    at loadBurialProp [90m(/home/user/workspace/dte/[39msrc/world/burial/mummyLoader.ts:457:5[90m)[39m
+    at loadBurialMummyProps [90m(/home/user/workspace/dte/[39msrc/world/burial/mummyLoader.ts:560:5[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/burial/index.ts:890:43
+[burial.chamber] load failed: TypeError: refused: /assets/burial/chamber/manifest.json
+    at [90m/home/user/workspace/dte/[39msrc/world/burial/refusedDownload.test.ts:28:11
+    at loadBurialChamber [90m(/home/user/workspace/dte/[39msrc/world/burial/chamber/loader.ts:162:21[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/burial/index.ts:728:45
+    at loadWithoutEnd [90m(/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:50:27[90m)[39m
+    at async Promise.all (index 0)
+    at async Promise.all (index 0)
+    at [90m/home/user/workspace/dte/[39msrc/scenes/blockoutCore.ts:1560:11
+
+ ✓ src/world/burial/refusedDownload.test.ts (3 tests) 1839ms
+   ✓ Burial Chamber — a refused download of made burial files (Ruling 538ou item 2, Ruling 538pa) > in live play refused burial downloads retry with lengthening waits and stay open until the scene goes away  668ms
+   ✓ Burial Chamber — a refused download of made burial files (Ruling 538ou item 2, Ruling 538pa) > in the live scene: 0 meshes of burial drawn, section not ready, and Door 5 holds the walker at z >= -103.5  882ms
+ ✓ src/scenes/door4-scorpion-hold.test.ts (4 tests) 1459ms
+   ✓ Ruling 538pb item 1 (538py) — door 4 holds for the scorpion too > door 4 stays shut and solid while only the scorpion is not ready, and opens when it is  666ms
+   ✓ Ruling 538pb item 1 (538py) — door 4 holds for the scorpion too > a walker in the Hall of Pillars sets the scorpion download off in the same step as the hall, before the near kings  381ms
+   ✓ Ruling 538pb item 1 (538py) — door 4 holds for the scorpion too > the page's own loading order starts the scorpion in the same step as the hall and the near kings  407ms
+stderr | src/world/gallery/refusedDownload.test.ts > Gallery of Kings: a refused download of a made file (Ruling 538pa) > in the live scene: the three sections not ready, 0 meshes of the Gallery drawn, the south door hold stops the walker
+[gallery.kings] failed to load king7: ReferenceError: document is not defined
+    at createElementNS [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:1851:2[90m)[39m
+    at ImageLoader.load [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:45175:17[90m)[39m
+    at TextureLoader.load [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:45576:10[90m)[39m
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:44367:10
+    at new Promise (<anonymous>)
+    at TextureLoader.loadAsync [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:44365:10[90m)[39m
+    at loadTexture [90m(/home/user/workspace/dte/[39msrc/world/gallery/kings/loader.ts:472:28[90m)[39m
+    at loadSingleKing [90m(/home/user/workspace/dte/[39msrc/world/gallery/kings/loader.ts:1005:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/gallery/kings/loader.ts:1710:36
+    at loadWithoutEnd [90m(/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:50:27[90m)[39m
+[gallery.kings] failed to load king2: ReferenceError: document is not defined
+    at createElementNS [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:1851:2[90m)[39m
+    at ImageLoader.load [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:45175:17[90m)[39m
+    at TextureLoader.load [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:45576:10[90m)[39m
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:44367:10
+    at new Promise (<anonymous>)
+    at TextureLoader.loadAsync [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:44365:10[90m)[39m
+    at loadTexture [90m(/home/user/workspace/dte/[39msrc/world/gallery/kings/loader.ts:472:28[90m)[39m
+    at loadSingleKing [90m(/home/user/workspace/dte/[39msrc/world/gallery/kings/loader.ts:964:9[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/gallery/kings/loader.ts:1710:36
+    at loadWithoutEnd [90m(/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:50:27[90m)[39m
+
+stderr | src/world/gallery/refusedDownload.test.ts > Gallery of Kings: a refused download of a made file (Ruling 538pa) > in the live scene: the three sections not ready, 0 meshes of the Gallery drawn, the south door hold stops the walker
+[gallery.bay1] load failed: TypeError: refused: /assets/gallery/bay1/fires_left2_king1.json
+    at [90m/home/user/workspace/dte/[39msrc/world/gallery/refusedDownload.test.ts:53:11
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:290:59
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:250:26
+    at loadGalleryBay1 [90m(/home/user/workspace/dte/[39msrc/world/gallery/bay1/loader.ts:137:24[90m)[39m
+    at loadWithoutEnd [90m(/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:50:21[90m)[39m
+    at async Promise.all (index 1)
+    at Object.loadHallAndBay1 [90m(/home/user/workspace/dte/[39msrc/world/gallery/index.ts:461:5[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/scenes/blockoutCore.ts:1524:11
+[gallery.kings] rough LOD load failed for king7: TypeError: refused: http://tomb.test/assets/gallery/kings/king7/king7_rough.glb
+    at [90m/home/user/workspace/dte/[39msrc/world/gallery/refusedDownload.test.ts:53:11
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:290:59
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:250:26
+[gallery.kings] rough LOD load failed for king7: TypeError: refused: http://tomb.test/assets/gallery/kings/king7/king7_rough.glb
+    at [90m/home/user/workspace/dte/[39msrc/world/gallery/refusedDownload.test.ts:53:11
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:290:59
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:250:26
+[gallery.kings] rough LOD load failed for king7: TypeError: refused: http://tomb.test/assets/gallery/kings/king7/king7_rough.glb
+    at [90m/home/user/workspace/dte/[39msrc/world/gallery/refusedDownload.test.ts:53:11
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:290:59
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:250:26
+[gallery.kings] rough LOD load failed for king7: TypeError: refused: http://tomb.test/assets/gallery/kings/king7/king7_rough.glb
+    at [90m/home/user/workspace/dte/[39msrc/world/gallery/refusedDownload.test.ts:53:11
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:290:59
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:250:26
+[gallery.architecture] load failed: TypeError: refused: /assets/gallery/architecture/placement.json
+    at [90m/home/user/workspace/dte/[39msrc/world/gallery/refusedDownload.test.ts:53:11
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:290:59
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:250:26
+    at fetchJson [90m(/home/user/workspace/dte/[39msrc/world/gallery/architecture/loader.ts:708:15[90m)[39m
+    at loadGalleryArchitecture [90m(/home/user/workspace/dte/[39msrc/world/gallery/architecture/loader.ts:859:21[90m)[39m
+    at loadWithoutEnd [90m(/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:50:21[90m)[39m
+    at async Promise.all (index 0)
+    at Object.loadHallAndBay1 [90m(/home/user/workspace/dte/[39msrc/world/gallery/index.ts:461:5[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/scenes/blockoutCore.ts:1524:11
+[gallery.kings] light-only load failed for king6: TypeError: refused: http://tomb.test/assets/gallery/kings/king6/king6_light.glb
+    at [90m/home/user/workspace/dte/[39msrc/world/gallery/refusedDownload.test.ts:53:11
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:290:59
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:250:26
+[gallery.kings] light-only load failed for king3: TypeError: refused: http://tomb.test/assets/gallery/kings/king3/king3_light.glb
+    at [90m/home/user/workspace/dte/[39msrc/world/gallery/refusedDownload.test.ts:53:11
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:290:59
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:250:26
+[gallery.kings] light-only load failed for king4: TypeError: refused: http://tomb.test/assets/gallery/kings/king4/king4_light.glb
+    at [90m/home/user/workspace/dte/[39msrc/world/gallery/refusedDownload.test.ts:53:11
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:290:59
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:250:26
+[gallery.kings] light-only load failed for king8: TypeError: refused: http://tomb.test/assets/gallery/kings/king8/king8_light.glb
+    at [90m/home/user/workspace/dte/[39msrc/world/gallery/refusedDownload.test.ts:53:11
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:290:59
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:250:26
+[gallery.kings] light-only load failed for king5: TypeError: refused: http://tomb.test/assets/gallery/kings/king5/king5_light.glb
+    at [90m/home/user/workspace/dte/[39msrc/world/gallery/refusedDownload.test.ts:53:11
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:290:59
+    at [90m/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:250:26
+[blockout] deferred group "camp_extras" failed to load; door stays shut ReferenceError: document is not defined
+    at createElementNS [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:1851:2[90m)[39m
+    at ImageLoader.load [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:45175:17[90m)[39m
+    at TextureLoader.load [90m(file:///home/user/workspace/dte/[39mnode_modules/[4mthree[24m/build/three.core.js:45576:10[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/hands/loader.ts:127:12
+    at new Promise (<anonymous>)
+    at loadTexture [90m(/home/user/workspace/dte/[39msrc/hands/loader.ts:126:10[90m)[39m
+    at getSharedHandsMaterial [90m(/home/user/workspace/dte/[39msrc/hands/loader.ts:149:7[90m)[39m
+    at loadMpfbHandModel [90m(/home/user/workspace/dte/[39msrc/hands/loader.ts:1232:5[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/hands/models.ts:1955:49
+    at loadWithoutEnd [90m(/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:50:27[90m)[39m
+
+ ✓ src/world/gallery/refusedDownload.test.ts (3 tests) 3518ms
+   ✓ Gallery of Kings: a refused download of a made file (Ruling 538pa) > with no rule set (capture, the film, tests) it is one try and the hall in code stands, as before  541ms
+   ✓ Gallery of Kings: a refused download of a made file (Ruling 538pa) > in live play each is asked for again with waits that lengthen and stays open, and nothing in code stands in  1036ms
+   ✓ Gallery of Kings: a refused download of a made file (Ruling 538pa) > in the live scene: the three sections not ready, 0 meshes of the Gallery drawn, the south door hold stops the walker  1939ms
+stdout | src/core/door4-hold-position.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ src/scenes/escape-gate.test.ts (7 tests) 1772ms
+   ✓ Ruling 496f Mechanism 1: burial/escape split, escape start gate, and setback/re-entry paths > (3a) splits burial_escape into tracked burial and escape groups with burial ahead of gallery_kings_far  648ms
+   ✓ Ruling 496f Mechanism 1: burial/escape split, escape start gate, and setback/re-entry paths > (3c) Door 5 holds until gallery_scorpion + burial are ready, opens without waiting on escape/gallery_kings_far, and passes re-entry + outward escape cleanly  384ms
+   ✓ Ruling 496f Mechanism 1: burial/escape split, escape start gate, and setback/re-entry paths > (4) Ruling 498f: escape finishes before gallery_kings_far starts so small escape files never queue behind the 14.8 MB far-kings pack  393ms
+   ✓ Ruling 496f Mechanism 1: burial/escape split, escape start gate, and setback/re-entry paths > (5) Ruling 538ep Task 2b: escape start waits for gallery_kings_far (late-arrival proof on desktop + headset) while keeping Ruling 498f load order unchanged  316ms
+ ✓ src/scenes/door4-kings-far-hold.test.ts (1 test) 707ms
+   ✓ Lead Rulings 538jl / 538kh — Door 4 holds for gallery_kings_far and eases slab release > holds walker, shows hold cue, keeps exit slab shut (1) while not ready, eases reopen at normal rate, keeps trap unchanged, and adds 0 escape-return hold ticks  705ms
+ ✓ src/world/gallery/kings/farLightDoor4.test.ts (3 tests) 10ms
+ ✓ src/core/door4-hold-position.test.ts (2 tests) 1213ms
+   ✓ Ruling 538ep Task 1: Door 4 holds inside Key Room at z = -69.6 before exit slab on desktop and headset > holds both desktop and headset sessions at z = -69.6 (north of exit slab -70.15) while Gallery is unready and releases once ready  893ms
+   ✓ Ruling 538ep Task 1: Door 4 holds inside Key Room at z = -69.6 before exit slab on desktop and headset > Task 1(d): Key Room trap sequence (entry, pedestal, gears, interior movement) records 0 held ticks while Door 4 hold is active, and holds only at the exit threshold z = -69.6  318ms
+
+ Test Files  7 passed (7)
+      Tests  23 passed (23)
+   Start at  15:00:07
+   Duration  8.80s (transform 3.31s, setup 85ms, collect 11.09s, tests 10.52s, environment 1ms, prepare 748ms)
+

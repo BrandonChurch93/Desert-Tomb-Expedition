@@ -1,0 +1,100 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+ ❯ src/scenes/door4-scorpion-hold.test.ts (4 tests | 4 failed) 1211ms
+   × Ruling 538pb item 1 (538py) — door 4 holds for the scorpion too > door 4 requires gallery_scorpion, and door 5 still does 10ms
+     → expected [ 'gallery_hall', …(2) ] to deeply equal [ 'gallery_hall', …(3) ]
+   × Ruling 538pb item 1 (538py) — door 4 holds for the scorpion too > door 4 stays shut and solid while only the scorpion is not ready, and opens when it is 497ms
+     → expected -69.9 to be -69.6 // Object.is equality
+   × Ruling 538pb item 1 (538py) — door 4 holds for the scorpion too > a walker in the Hall of Pillars sets the scorpion download off in the same step as the hall, before the near kings 303ms
+     → expected [ 'ramp_corridors', …(6) ] to include 'gallery_scorpion'
+   × Ruling 538pb item 1 (538py) — door 4 holds for the scorpion too > the page's own loading order starts the scorpion in the same step as the hall and the near kings 398ms
+     → expected [ 'ramp_corridors', …(6) ] to deeply equal [ 'ramp_corridors', …(7) ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/scenes/door4-scorpion-hold.test.ts > Ruling 538pb item 1 (538py) — door 4 holds for the scorpion too > door 4 requires gallery_scorpion, and door 5 still does
+AssertionError: expected [ 'gallery_hall', …(2) ] to deeply equal [ 'gallery_hall', …(3) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[2m    "gallery_hall",[22m
+[2m    "gallery_kings_near",[22m
+[2m    "gallery_kings_far",[22m
+[32m-   "gallery_scorpion",[39m
+[2m  ][22m
+
+ ❯ src/scenes/door4-scorpion-hold.test.ts:28:34
+     26|     const door4 = DOOR_HOLD_SPECS.find((d) => d.id === 'door4_gallery_…
+     27|     const door5 = DOOR_HOLD_SPECS.find((d) => d.id === 'door5_burial_s…
+     28|     expect(door4.requiredGroups).toEqual(['gallery_hall', 'gallery_kin…
+       |                                  ^
+     29|     expect(door5.requiredGroups).toEqual(['gallery_scorpion', 'burial'…
+     30|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/scenes/door4-scorpion-hold.test.ts > Ruling 538pb item 1 (538py) — door 4 holds for the scorpion too > door 4 stays shut and solid while only the scorpion is not ready, and opens when it is
+AssertionError: expected -69.9 to be -69.6 // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- -69.6[39m
+[31m+ -69.9[39m
+
+ ❯ src/scenes/door4-scorpion-hold.test.ts:56:65
+     54| 
+     55|       // Solid: a step through the door is put back at the door, and t…
+     56|       expect(scene.clampWalkerZForDoorHolds(-69.3, -69.9, 350)).toBe(-…
+       |                                                                 ^
+     57|       expect(triggered).toContain('gallery_scorpion');
+     58|       expect(internal.activeDoorHold?.spec.id).toBe('door4_gallery_sou…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/scenes/door4-scorpion-hold.test.ts > Ruling 538pb item 1 (538py) — door 4 holds for the scorpion too > a walker in the Hall of Pillars sets the scorpion download off in the same step as the hall, before the near kings
+AssertionError: expected [ 'ramp_corridors', …(6) ] to include 'gallery_scorpion'
+ ❯ src/scenes/door4-scorpion-hold.test.ts:94:25
+     92|       expect(internal.deferredGroups.get('gallery_hall')!.status.ready…
+     93|       expect(triggered).toContain('gallery_hall');
+     94|       expect(triggered).toContain('gallery_scorpion');
+       |                         ^
+     95|       // The near kings keep their own rule (after the hall); nothing …
+     96|       expect(triggered).not.toContain('gallery_kings_near');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/scenes/door4-scorpion-hold.test.ts > Ruling 538pb item 1 (538py) — door 4 holds for the scorpion too > the page's own loading order starts the scorpion in the same step as the hall and the near kings
+AssertionError: expected [ 'ramp_corridors', …(6) ] to deeply equal [ 'ramp_corridors', …(7) ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[33m@@ -4,7 +4,6 @@[39m
+[2m    "pillars_treasury",[22m
+[2m    "pillars_treasury ready",[22m
+[2m    "bridge_keyroom",[22m
+[2m    "gallery_hall",[22m
+[2m    "gallery_kings_near",[22m
+[32m-   "gallery_scorpion",[39m
+[2m  ][22m
+
+ ❯ src/scenes/door4-scorpion-hold.test.ts:134:21
+    132|       // The bridge and Key Room get their 3 s head start; then the ga…
+    133|       await vi.advanceTimersByTimeAsync(3000);
+    134|       expect(steps).toEqual([
+       |                     ^
+    135|         'ramp_corridors',
+    136|         'ramp_corridors ready',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  14:45:16
+   Duration  4.50s (transform 2.13s, setup 20ms, collect 2.95s, tests 1.21s, environment 0ms, prepare 74ms)
+

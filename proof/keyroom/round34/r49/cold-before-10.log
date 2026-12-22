@@ -1,0 +1,12 @@
+dist/ code bdcde8a19de3cf328fab97a5be28eb63609e0f7df8884ca38c425576cab9b5c9
+  7 s: asked 28, come 27, failed 0, 8.0 MB, loading screen up, ready 
+  22 s: asked 216, come 213, failed 0, 17.6 MB, loading screen gone, ready camp_extras
+  37 s: asked 359, come 355, failed 0, 29.1 MB, loading screen gone, ready camp_extras ramp_corridors pillars_treasury
+  52 s: asked 515, come 505, failed 0, 41.0 MB, loading screen gone, ready camp_extras ramp_corridors pillars_treasury
+  67 s: asked 593, come 593, failed 0, 60.2 MB, loading screen gone, ready camp_extras ramp_corridors pillars_treasury bridge_keyroom gallery_kings_near
+  82 s: asked 593, come 593, failed 0, 60.2 MB, loading screen gone, ready camp_extras ramp_corridors pillars_treasury bridge_keyroom gallery_kings_near
+  97 s: asked 671, come 671, failed 0, 66.3 MB, loading screen gone, ready camp_extras ramp_corridors pillars_treasury bridge_keyroom gallery_hall gallery_kings_near gallery_scorpion
+  113 s: asked 771, come 767, failed 0, 76.8 MB, loading screen gone, ready camp_extras ramp_corridors pillars_treasury bridge_keyroom gallery_hall gallery_kings_near gallery_scorpion burial escape
+before 10 Mbit/s cold | loading screen gone at 16.5 s (13.76 MB by then) | after that: door 3 at 41.4 s; door 4 can open at 103 s by (hall, near kings, far kings), 103 s with the scorpion too; door 5 at 81.2 s | all 89.52 MB
+before 10 Mbit/s cold | asked/ready after the loading screen left (s): camp_extras -8.8/-3.1, ramp_corridors 0/19, pillars_treasury 6.1/20.6, bridge_keyroom 20.6/41.4, gallery_hall 23.7/70.3, gallery_kings_near 23.7/47.9, gallery_scorpion 70.3/73.6, burial 70.3/81.2, escape 81.2/84.7, gallery_kings_far 84.7/103
+console errors 0

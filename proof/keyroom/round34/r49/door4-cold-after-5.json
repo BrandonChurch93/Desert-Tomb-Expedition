@@ -1,0 +1,61 @@
+{
+ "mbit": 5,
+ "label": "after",
+ "head": "c76d37b8c",
+ "distCode": "129e46322a328fbd5c004266fb274933260d61f1513efcfa3ea62a64a41db802",
+ "firstDownloadMB": 13.76,
+ "loadingGoneS": 27.272299999952317,
+ "groups": {
+  "camp_extras": {
+   "asked": 14.0655,
+   "ready": 24.274199999809266
+  },
+  "ramp_corridors": {
+   "asked": 27.272299999952317,
+   "ready": 57.03239999985695
+  },
+  "pillars_treasury": {
+   "asked": 33.26189999985695,
+   "ready": 52.21489999985695
+  },
+  "bridge_keyroom": {
+   "asked": 57.03239999985695,
+   "ready": 108.89309999990463
+  },
+  "gallery_hall": {
+   "asked": 60.07,
+   "ready": 135.53
+  },
+  "gallery_kings_near": {
+   "asked": 60.07,
+   "ready": 112.7725
+  },
+  "gallery_scorpion": {
+   "asked": 60.07,
+   "ready": 82.38569999980926
+  },
+  "burial": {
+   "asked": 135.53,
+   "ready": 150.0985
+  },
+  "escape": {
+   "asked": 150.0985,
+   "ready": 156.35329999995233
+  },
+  "gallery_kings_far": {
+   "asked": 156.35329999995233,
+   "ready": 190.39359999990464
+  }
+ },
+ "totalMB": 89.52,
+ "requests": {
+  "asked": 773,
+  "come": 773,
+  "failed": 0
+ },
+ "door4OldRuleS": 163.1,
+ "door4WithScorpionS": 163.1,
+ "door3S": 81.6,
+ "door5S": 122.8,
+ "consoleErrors": 0
+}
