@@ -3,14 +3,16 @@
 // No wall clock and no chance: the state changes from the inputs alone.
 import { areaIdAtPosition, BRIDGE_SHAFT, escapeCeilingChunkColliders, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, keyRoomSide, LAYOUT_AREAS, overBridgeShaft, resolveHorizontalCollision, syncBridgeBladeColliders, syncEscapeFallenColumnColliders, syncScorpionCollider, type BoxCollider } from '../scenes/colliders';
 import { GALLERY_TORCHES, type GalleryTorchSpec } from '../world/gallery/spec';
-import { PILLARS_MIRRORS } from '../world/pillars/spec';
-import { KEYROOM_TORCHES } from '../world/keyroom/spec';
+import { PILLARS_MIRRORS, PILLARS_OIL_TROUGHS } from '../world/pillars/spec';
+import { KEYROOM_GEAR_RECESS, KEYROOM_TORCHES } from '../world/keyroom/spec';
+import { BRIDGE_SOLIDS } from '../world/bridge/spec';
+import { BURIAL_FIRE_TROUGHS, BURIAL_SARCOPHAGUS } from '../world/burial/spec';
 import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import { keepOnCampSand } from '../world/camp/campSandEdge';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
 import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
-import { CAMP_LAMP_KEY_REACH_M, campLampPressLights } from '../world/camp/campTouchUse';
+import { CAMP_CRATE_BAR_TOUCH_M, CAMP_LAMP_KEY_REACH_M, CAMP_LAMP_TOUCH_M, campLampPressLights } from '../world/camp/campTouchUse';
 import { showBlockedPressWords, tidyPressWords } from './press-words';
 import {
   RAMP_AREA_ID,
@@ -1440,4 +1442,209 @@ export function toggleSatchelKeyLive(
   }
 
   return { action: 'none', detail: 'Tomb key is not in satchel' };
+}
+
+/** World rest centre of the Area 2 tomb door bronze sun-disc seal socket (src/world/front/geometry.ts). */
+export const DOOR_SEAL_SOCKET_POS: Vec3 = [0, 0.9, 0.32];
+/** 3D touch radius from a hand holding the sun disc (or brush) to the Area 2 door seal socket. */
+export const DOOR_SEAL_TOUCH_M = 0.45;
+/** 3D touch radius from a hand holding the tomb key to the Area 8 sarcophagus lock. */
+export const SARCOPHAGUS_LOCK_TOUCH_M = 0.45;
+/** Dwell (in ticks) required for a held tool touching its valid target to trigger: 0 (immediate, matching campTouchUse.ts). */
+export const HELD_TOOL_TOUCH_DWELL_TICKS = 0;
+
+export interface HeldToolTouchUse {
+  readonly hand: HandSlot;
+  readonly at: Vec3;
+  readonly action: string;
+  readonly detail: string;
+}
+
+function dist3d(a: readonly [number, number, number], b: readonly [number, number, number]): number {
+  return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+}
+
+function distToBox3d(
+  centre: readonly [number, number, number],
+  size: readonly [number, number, number],
+  p: readonly [number, number, number],
+): number {
+  const dx = Math.max(0, Math.abs(p[0] - centre[0]) - size[0] * 0.5);
+  const dy = Math.max(0, Math.abs(p[1] - centre[1]) - size[1] * 0.5);
+  const dz = Math.max(0, Math.abs(p[2] - centre[2]) - size[2] * 0.5);
+  return Math.hypot(dx, dy, dz);
+}
+
+/**
+ * Ruling 538rb: unified held-tool touch uses across Areas 2–8, using the same 0-tick immediate
+ * touch rule and tool-length 3D radii as campTouchUses (src/world/camp/campTouchUse.ts).
+ * A hand holding the required tool triggers the valid target on touch without a new pinch-close;
+ * a wrong tool or an unlit torch does nothing.
+ */
+export function heldToolTouchUses(
+  sim: WalkSimulation,
+  n: LiveNumbers,
+  handAt: (hand: HandSlot) => Vec3 | null,
+): HeldToolTouchUse[] {
+  const uses: HeldToolTouchUse[] = [];
+  const s = sim.state;
+  const m = s.mechanisms;
+  const inv = s.tools.inventory;
+  const pos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
+  const slotOf = (loc: string): HandSlot | null =>
+    loc === 'main_hand' ? 'main' : loc === 'other_hand' ? 'other' : null;
+
+  // 1. Area 2 (Tomb Front) door seal: sun disc (or brush) touching the socket
+  if (!m.doorSunDiscTurned && Math.hypot(DOOR_SEAL_AT[0] - pos[0], DOOR_SEAL_AT[1] - pos[2]) < n.doorSealReachM) {
+    const brushHand = slotOf(inv.brush.location);
+    if (brushHand && !m.doorSealBrushed) {
+      const at = handAt(brushHand);
+      if (at && dist3d(at, DOOR_SEAL_SOCKET_POS) <= DOOR_SEAL_TOUCH_M) {
+        m.doorSealBrushed = true;
+        uses.push({ hand: brushHand, at, action: 'brush_door_seal', detail: 'Brushed dust off door seal' });
+      }
+    }
+    const discHand = slotOf(inv.disc.location);
+    if (discHand) {
+      const at = handAt(discHand);
+      if (at && dist3d(at, DOOR_SEAL_SOCKET_POS) <= DOOR_SEAL_TOUCH_M) {
+        if (!m.doorSealBrushed) {
+          const bLoc = inv.brush.location;
+          if (bLoc === 'main_hand' || bLoc === 'other_hand' || bLoc === 'rides_at') {
+            m.doorSealBrushed = true;
+          }
+        }
+        const check = evaluateDoorSealGate(s.tools, m.doorSealBrushed, pos, n.eyeHeightM, false);
+        s.lastDoorSealCheck = check;
+        if (check.allowed) {
+          m.doorSunDiscFitted = true;
+          m.doorSunDiscTurned = true;
+          embedSunDiscInDoorSlab(s.tools);
+          uses.push({ hand: discHand, at, action: 'door_open', detail: 'Sun disc turned in door seal' });
+        }
+      }
+    }
+  }
+
+  // Held lit torch touches (Areas 3, 4, 5, 8)
+  const torchHand = inv.torch.lit ? slotOf(inv.torch.location) : null;
+  const torchAt = torchHand ? handAt(torchHand) : null;
+  if (torchHand && torchAt) {
+    // 2a & 2b. Area 3 (Entry Ramp): brazier and 3 wall torches
+    if (s.areaId === RAMP_AREA_ID && !m.escapeActive) {
+      if (!m.rampBrazierLit && dist3d(torchAt, RAMP_BRAZIER.firePoint) <= CAMP_LAMP_TOUCH_M) {
+        sim.performAction({ kind: 'action', action: 'light_ramp_brazier', targetStateId: 'ramp_brazier_lit' });
+        uses.push({ hand: torchHand, at: torchAt, action: 'light_ramp_brazier', detail: 'Lit the ramp brazier' });
+      } else {
+        let best = -1;
+        let bestD = KEYROOM_WALL_TORCH_TOUCH_M;
+        RAMP_WALL_TORCHES.forEach((t, i) => {
+          if (m.rampWallTorchesLit[i]) return;
+          const d = dist3d(torchAt, t.firePoint);
+          if (d <= bestD) { bestD = d; best = i; }
+        });
+        if (best >= 0) {
+          m.rampWallTorchesLit[best] = true;
+          const lit = m.rampWallTorchesLit.filter(Boolean).length;
+          uses.push({ hand: torchHand, at: torchAt, action: 'light_ramp_wall_torch', detail: `Lit ramp wall torch ${best + 1} (${lit} of 3 lit)` });
+        }
+      }
+    }
+    // 3. Area 4 (Hall of Pillars): oil troughs (also reachable from the doorway entrance)
+    if (!m.pillarsOilLit && (s.areaId === '4' || withinPillarsTroughReach(pos[0], pos[2]))) {
+      const hitTrough = PILLARS_OIL_TROUGHS.some(
+        (t) => distToBox3d(t.centre, t.size, torchAt) <= CAMP_LAMP_TOUCH_M,
+      );
+      if (hitTrough) {
+        sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
+        uses.push({ hand: torchHand, at: torchAt, action: 'light_pillars_oil', detail: 'Lit Hall of Pillars oil troughs' });
+      }
+    }
+    // 5. Area 5 (Blade Bridge): oil basin
+    if (s.areaId === '5' && !m.bridgeOilBasinLit) {
+      if (distToBox3d(BRIDGE_SOLIDS.oilBasin.centre, BRIDGE_SOLIDS.oilBasin.size, torchAt) <= CAMP_LAMP_TOUCH_M) {
+        sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
+        uses.push({ hand: torchHand, at: torchAt, action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' });
+      }
+    }
+    // 7a. Area 8 (Burial Chamber): oil channel (also reachable from Area 7 doorway entrance)
+    const atBurialEntrance = s.areaId === '8' || (s.areaId === '7' && Math.abs(pos[0]) <= 1.25 && pos[2] <= -102.5);
+    if (atBurialEntrance && !m.burialOilLit) {
+      const troughs = [BURIAL_FIRE_TROUGHS.leftShort, BURIAL_FIRE_TROUGHS.rightShort, BURIAL_FIRE_TROUGHS.backChannel];
+      if (troughs.some((t) => distToBox3d(t.centre, t.size, torchAt) <= CAMP_LAMP_TOUCH_M)) {
+        if (!s.visitedStates.includes('burial_entry')) {
+          sim.recordTargetState('burial_entry');
+        }
+        sim.performAction({ kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' });
+        uses.push({ hand: torchHand, at: torchAt, action: 'light_burial_oil', detail: 'Lit burial chamber oil channel' });
+      }
+    }
+  }
+
+  // Held pry bar touches (Areas 3, 4a, 6)
+  const barHand = slotOf(inv.prybar.location);
+  const barAt = barHand ? handAt(barHand) : null;
+  if (barHand && barAt) {
+    // 2c. Area 3 (Entry Ramp): dart trap raised stone
+    if (
+      s.areaId === RAMP_AREA_ID &&
+      !m.escapeActive &&
+      !m.dartStonePressed &&
+      !isOnRampTrapStone(pos[0], pos[2]) &&
+      distToBox3d(RAMP_TRAP_STONE.centre, RAMP_TRAP_STONE.size, barAt) <= CAMP_CRATE_BAR_TOUCH_M
+    ) {
+      sim.performAction({ kind: 'action', action: 'press_dart_stone_prybar' });
+      uses.push({ hand: barHand, at: barAt, action: 'press_dart_stone_prybar', detail: 'Pressed the raised stone with the pry bar — darts spent' });
+    }
+    // 4a. Area 4a (Treasury): hero chest (walker must be inside room)
+    const insideChestRoom = pos.every((v, axis) => v >= chestRoom.min[axis] && v <= chestRoom.max[axis]);
+    if (
+      insideChestRoom &&
+      !m.treasuryChestOpened &&
+      distToBox3d(heroChest.centre, heroChest.size, barAt) <= CAMP_CRATE_BAR_TOUCH_M
+    ) {
+      m.treasuryChestOpened = true;
+      m.treasurySmallCreaturesScattered = true;
+      uses.push({ hand: barHand, at: barAt, action: 'pry_treasury_chest', detail: 'Pried open treasury chest' });
+    }
+    // 6. Area 6 (Key Room): ceiling trap gears
+    if (s.areaId === '6' && m.keyRoomTrapActive && !m.keyRoomGearsJammed) {
+      const nearLarge = dist3d(barAt, KEYROOM_GEAR_RECESS.largeGearCenter) <= KEYROOM_GEAR_RECESS.largeGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M;
+      const nearSmall = dist3d(barAt, KEYROOM_GEAR_RECESS.smallGearCenter) <= KEYROOM_GEAR_RECESS.smallGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M;
+      if (nearLarge || nearSmall) {
+        const ok = sim.performAction({ kind: 'action', action: 'jam_gears', targetStateId: 'keyroom_unlocked' });
+        if (ok) {
+          uses.push({ hand: barHand, at: barAt, action: 'jam_gears', detail: 'Jammed key room gears with pry bar' });
+        }
+      }
+    }
+  }
+
+  // Held brush touch (Area 4a Treasury relief wall)
+  const brushHand = slotOf(inv.brush.location);
+  const brushAt = brushHand ? handAt(brushHand) : null;
+  if (brushHand && brushAt && !m.treasuryWallBrushed) {
+    const insideChestRoom = pos.every((v, axis) => v >= chestRoom.min[axis] && v <= chestRoom.max[axis]);
+    if (insideChestRoom) {
+      const wallX = Math.max(6.25, Math.min(10.95, brushAt[0]));
+      if (dist3d(brushAt, [wallX, -2.2, -42.195]) <= TREASURY_CHEST_HAND_REACH_M) {
+        m.treasuryWallBrushed = true;
+        uses.push({ hand: brushHand, at: brushAt, action: 'brush_treasury_wall', detail: 'Brushed dust off treasury relief wall' });
+      }
+    }
+  }
+
+  // Held tomb key touch (Area 8 Burial Chamber sarcophagus lock)
+  const keyHand = slotOf(inv.key.location);
+  const keyAt = keyHand ? handAt(keyHand) : null;
+  if (keyHand && keyAt && s.areaId === '8' && m.burialOilLit && !m.sarcophagusUnlocked) {
+    if (dist3d(keyAt, BURIAL_SARCOPHAGUS.lockCentre) <= SARCOPHAGUS_LOCK_TOUCH_M) {
+      const ok = sim.performAction({ kind: 'action', action: 'unlock_sarcophagus', targetStateId: 'burial_unlocked' });
+      if (ok) {
+        uses.push({ hand: keyHand, at: keyAt, action: 'unlock_sarcophagus', detail: 'Unlocked sarcophagus with tomb key' });
+      }
+    }
+  }
+
+  return uses;
 }
