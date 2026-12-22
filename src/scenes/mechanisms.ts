@@ -3,12 +3,17 @@
 
 import { SeededRandom } from '../core/random';
 import type { Vec3 } from '../walk/state-table';
+import { CAMP_MAP_REST, type CampMapLocation } from '../world/camp/spec';
 
 export type EscapeRoomId = 'burial' | 'gallery' | 'keyroom' | 'bridge' | 'pillars' | 'ramp' | 'outside';
 
 export interface MechanismState {
   // Area 1: Camp
   campMapRead: boolean;
+  /** The loose map: where it is, the centre of its sheet, and its turn away from the pose it lies in on the table. */
+  campMapLocation: CampMapLocation;
+  campMapPosition: Vec3;
+  campMapYaw: number;
   campClosedCratesOpened: number;
 
   // Area 2: Tomb front & door seal
@@ -23,6 +28,12 @@ export interface MechanismState {
   rampWallTorchesLit: [boolean, boolean, boolean];
   dartStonePressed: boolean;
   dartsFired: boolean;
+  /** `elapsedSeconds` at which the darts last left their holes; `null` while none has (or the trap is ready again). */
+  rampDartsFiredAtS: number | null;
+  /** After a foot on the stone: `elapsedSeconds` at which the trap is ready again; `null` when no wait runs. */
+  rampTrapRearmAtS: number | null;
+  /** The ramp's own small scorpions have run from the walker's light (hand play and the scripted walk alike). */
+  rampSmallCreaturesScattered: boolean;
 
   // Area 4: Hall of pillars
   pillarsOilLit: boolean;
@@ -371,6 +382,9 @@ export function createInitialMechanismState(seed: number): MechanismState {
 
   return {
     campMapRead: false,
+    campMapLocation: 'table',
+    campMapPosition: [CAMP_MAP_REST[0], CAMP_MAP_REST[1], CAMP_MAP_REST[2]],
+    campMapYaw: 0,
     campClosedCratesOpened: 0,
 
     doorSealBrushed: false,
@@ -382,6 +396,9 @@ export function createInitialMechanismState(seed: number): MechanismState {
     rampWallTorchesLit: [false, false, false],
     dartStonePressed: false,
     dartsFired: false,
+    rampDartsFiredAtS: null,
+    rampTrapRearmAtS: null,
+    rampSmallCreaturesScattered: false,
 
     pillarsOilLit: false,
     pillarsOilFireProgress: 0,
@@ -458,6 +475,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
 export function cloneMechanismState(m: MechanismState): MechanismState {
   return {
     ...m,
+    campMapPosition: [...m.campMapPosition],
     rampWallTorchesLit: [...m.rampWallTorchesLit],
     mirrorsAligned: [...m.mirrorsAligned],
     bladeAnglesRad: [...m.bladeAnglesRad],
