@@ -1,0 +1,91 @@
+start keyroom {"x":25.556,"z":55.011,"area":"1","st":"camp_arrival","tick":41,"sb":0}
+  E -> pickup
+  E -> pickup
+  E -> pickup
+  E -> light_torch
+camp {"torch":"other_hand*","prybar":"rides_at","disc":"main_hand","brush":"rides_at","key":"pedestal","mask":"sarcophagus"}
+  loading ramp_corridors
+  E -> door_open
+  E -> press_dart_stone_prybar
+  E -> light_pillars_oil
+  E -> align_mirror
+  E -> align_mirror
+  E -> align_mirror
+  E -> align_four_mirrors
+mirrors {"aligned":[true,true,true,true],"beam":true}
+at the far door {"x":0.006,"z":-51.183,"area":"4","st":"pillars_mirrors_aligned","tick":3625,"sb":0} door open 0.9555555555555532
+LOADS camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:loading gallery_hall:- gallery_kings_near:- gallery_scorpion:- burial:- escape:- gallery_kings_far:-
+AFTER 40 s camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:loading gallery_hall:loading gallery_kings_near:ready gallery_scorpion:- burial:- escape:- gallery_kings_far:-
+ASKED files asked 10, askings 10, refused 0, most-asked exit_slab.glb x1, exit_slab_albedo.webp x1
+FLAGS key room meshes 52 shown 0 flagged 31 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+KEY ROOM GROUP area_6_keyroom shown=false
+PUSH past door 3: HELD z -52.8 hold stats [{"id":"door1_tomb_entrance","label":"Tomb Entrance","gateZ":12,"requiredGroups":["ramp_corridors"],"holdMs":1050.21,"holdTicks":63},{"id":"door3_bridge_keyroom","label":"Bridge & Key Room","gateZ":-56,"requiredGroups":["bridge_keyroom"],"holdMs":21902.92,"holdTicks":881}]
+FLAGS after push key room meshes 52 shown 0 flagged 31 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+HELD (not refused) requests let go at the lift: 10 exit_slab.glb, exit_slab_albedo.webp, exit_slab_normal.webp, exit_slab_roughness.webp, shell_ashlar_albedo.webp, shell_ashlar_normal.webp, frame_stone_albedo.webp, frame_stone_normal.webp, monolith_stone_albedo.webp, monolith_stone_normal.webp
+MARKS set: keyroom unit bridge unit
+TIMING ms from the lift: ready at 30031 | refused files first asked again: count 0 earliest Infinity latest -Infinity | gap between the last refused ask and the next ask, per file: least Infinity most -Infinity
+TIMING asset requests before ready: 51 (of the refused folder 46 ) last asset asked at 29830 last asset finished at 29955 | all requests 51 failed 0 unfinished 0
+TIMING unit loads settled, ms from the lift: key room 232 bridge 23
+    req -42138 28 42166 ok keyroom/exit_slab.glb
+    req -42137 23 42160 ok keyroom/exit_slab_albedo.webp
+    req -42133 24 42157 ok keyroom/exit_slab_normal.webp
+    req -42132 32 42164 ok keyroom/exit_slab_roughness.webp
+    req -37374 32 37406 ok keyroom/shell_ashlar_albedo.webp
+    req -37374 34 37408 ok keyroom/shell_ashlar_normal.webp
+    req -37373 30 37403 ok keyroom/frame_stone_albedo.webp
+    req -37373 34 37407 ok keyroom/frame_stone_normal.webp
+    req -37373 39 37412 ok keyroom/monolith_stone_albedo.webp
+    req -37372 40 37412 ok keyroom/monolith_stone_normal.webp
+    req 56 80 24 ok keyroom/keyroom_dust_mote_card.glb
+    req 58 115 57 ok keyroom/ceiling_cavity.glb
+    req 59 116 57 ok keyroom/sand_curtains.glb
+    req 59 120 61 ok keyroom/pedestal.glb
+    req 59 111 52 ok keyroom/exit_haze.glb
+    req 59 119 60 ok keyroom/slab_monolith_dress.glb
+    req 59 111 52 ok keyroom/recess_grease.glb
+    req 60 139 79 ok keyroom/recess_sill_stone.glb
+    req 60 140 80 ok keyroom/right_sand_mound.glb
+    req 60 135 75 ok keyroom/torch_soot_plumes.glb
+    req 61 153 92 ok keyroom/iron_hardware.glb
+    req 61 143 82 ok keyroom/exit_inner_reveal.glb
+    req 64 141 77 ok keyroom/left_wall_seam_masonry.glb
+    req 64 152 88 ok keyroom/key_contact_shadow.glb
+    req 65 160 95 ok keyroom/cobwebs.glb
+    req 65 171 106 ok keyroom/rubble_and_sand.glb
+    req 66 162 96 ok keyroom/keyroom_dust_mote.png
+    req 66 168 102 ok keyroom/pedestal_albedo.webp
+    req 69 184 115 ok keyroom/pedestal_normal.webp
+    req 69 179 110 ok keyroom/exit_haze.webp
+    req 69 182 113 ok keyroom/slab_monolith_albedo.webp
+    req 70 186 116 ok keyroom/slab_monolith_normal.webp
+    req 70 189 119 ok keyroom/recess_grease_albedo.webp
+    req 70 195 125 ok keyroom/recess_sill_albedo.webp
+    req 70 202 132 ok keyroom/recess_sill_normal.webp
+    req 70 210 140 ok keyroom/right_sand_mound_albedo.webp
+    req 71 208 137 ok keyroom/torch_soot_plume.webp
+    req 72 205 133 ok keyroom/forged_iron_albedo.webp
+    req 72 209 137 ok keyroom/forged_iron_roughness.webp
+    req 72 215 143 ok keyroom/forged_iron_bump.webp
+    req 72 225 153 ok keyroom/exit_reveal_albedo.webp
+    req 75 224 149 ok keyroom/exit_reveal_bump.webp
+    req 76 227 151 ok keyroom/key_contact_shadow.webp
+    req 76 230 154 ok keyroom/cobweb_threads.webp
+    req 76 231 155 ok keyroom/rubble_sandstone_albedo.webp
+    req 76 233 157 ok keyroom/rubble_sandstone_bump.webp
+    req 29827 29955 128 ok creatures/scorpion/scorpion.glb
+    req 29829 29929 100 ok creatures/scorpion/scorpion_dust_atlas.png
+    req 29829 29955 126 ok /assets-playable/creatures/scorpion/scorpion_albedo.webp
+    req 29829 29955 126 ok /assets-playable/creatures/scorpion/scorpion_normal.webp
+    req 29830 29955 125 ok /assets-playable/creatures/scorpion/scorpion_orm.webp
+REFUSAL LIFTED: section ready true after 30.1 s; camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:loading burial:loading escape:- gallery_kings_far:-
+ASKED files asked 46, askings 46, refused 0, most-asked exit_slab.glb x1, exit_slab_albedo.webp x1
+FLAGS key room meshes 46 shown 26 flagged 9 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+KEY ROOM GROUP area_6_keyroom shown=true
+PUSH past door 3 after the files came: PAST z -54.183
+  E -> light_bridge_oil
+  E -> pull_bridge_chain
+  E -> take_key
+  E -> jam_gears
+IN THE KEY ROOM {"x":-1.343,"z":-68.456,"area":"6","st":"keyroom_unlocked","tick":6251,"sb":0} doors locked open true
+FLAGS in the room key room meshes 46 shown 23 flagged 9 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+END {"x":-1.343,"z":-68.456,"area":"6","st":"keyroom_unlocked","tick":6251,"sb":0}
