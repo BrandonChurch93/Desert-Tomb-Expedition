@@ -9,7 +9,11 @@
  * set the rule without pulling a room's loader into the first download.
  */
 
-/** Rulings 538pf and 538pz: in live play the gap between two askings never exceeds this, for a file or a section. */
+/**
+ * Rulings 538pf and 538pz: in live play the scheduled wait between two askings never exceeds this, for a file or a
+ * section. Ruling 538qx: it caps the wait that is scheduled, not the time on the wall clock. Where the page itself
+ * stands still (one long frame), two askings can lie further apart on the wall clock than this.
+ */
 export const ASK_AGAIN_MAX_GAP_MS = 10_000;
 
 /** Wait before the next try after `failedTries` failed tries: 1 s, 2 s, 4 s, 8 s, then 10 s each time. */
