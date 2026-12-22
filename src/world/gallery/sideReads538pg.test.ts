@@ -1,0 +1,469 @@
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  askMadeFilesAgain,
+  forgetRefusedMadeFiles,
+  noMadeFileRefused,
+  refusedMadeFiles,
+  setSectionLoadRetry,
+} from '../../core/sectionLoadRetry';
+import { installImageFetchRetry, uninstallImageFetchRetry } from '../../core/imageFetchRetry';
+import { loadGalleryArchitecture, torchFlicker } from './architecture/loader';
+import { loadGalleryBay1 } from './bay1/loader';
+import { createGalleryLitAir } from './fire/litAir';
+import { loadFarKingsLightOnly, loadGalleryKings } from './kings/loader';
+import { lateStepUpsWaiting, putOnLateStepUps, putOnWhenFartherThan } from './kings/lateStepUp';
+import { LATE_ARRIVAL_FADE_S, arrivalFade, readOnTheSide } from './sideReads';
+
+/**
+ * Ruling 538pg, the follow-up to Ruling 538pa (./refusedDownload.test.ts).
+ *
+ * 1. A far king's step up to his full files: the lighter made model stays drawn, the section counts as ready, no
+ *    door is held; in live play the full file is asked again without end and put on when it has come, where the
+ *    usual switch between the two models allows it.
+ * 2. One made file standing in for another inside a load (a king's lighter model, the first bay's lighter model,
+ *    King 1's own sheets of light): a refused one is not passed over. The load fails as for any made file.
+ * 3. Reads no section waits on (the four models of the lit air; the hall's sheets of light share their helper):
+ *    asked again without end, the effect absent meanwhile, the section ready, and a short fade when it comes.
+ *
+ * Capture, the film and tests keep one try.
+ */
+const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
+const settle = async (n = 12): Promise<void> => {
+  for (let i = 0; i < n; i++) await tick();
+};
+
+afterEach(() => {
+  uninstallImageFetchRetry();
+  setSectionLoadRetry(null);
+  forgetRefusedMadeFiles();
+  THREE.DefaultLoadingManager.setURLModifier(undefined);
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+/**
+ * As in a page: there is a `window`, addresses have a host, pictures decode (to a small blank one), and every
+ * model and list is read from the repo's own `public/` folder through `fetch`, the central asking again around it
+ * as the scene installs it. `refuse` picks the files the network refuses until it is set to answer again.
+ */
+let pages = 0;
+function asInAPage(
+  refuse: (path: string) => boolean,
+  refusePicture: (path: string) => boolean = () => false,
+): {
+  askings: (ending: string) => number;
+  serveAll: () => void;
+} {
+  const asked: string[] = [];
+  let refusing = true;
+  vi.stubGlobal('window', { location: { search: '' } });
+  vi.stubGlobal('Image', class {});
+  vi.stubGlobal('ProgressEvent', class {});
+  vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+  vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  // a host of its own for each page: three.js keeps one list of downloads under way by address, so a download
+  // left unanswered by one test would otherwise be joined, and waited on, by the next
+  pages += 1;
+  const host = `http://tomb${pages}.test`;
+  THREE.DefaultLoadingManager.setURLModifier((url) => (url.startsWith('/') ? `${host}${url}` : url));
+  vi.spyOn(THREE.ImageLoader.prototype, 'load').mockImplementation(function (
+    this: THREE.ImageLoader,
+    url: string,
+    onLoad?: (image: HTMLImageElement) => void,
+    _onProgress?: (event: ProgressEvent) => void,
+    onError?: (err: unknown) => void,
+  ) {
+    const picture = { width: 8, height: 8 } as unknown as HTMLImageElement;
+    const path = new URL(this.manager.resolveURL((this.path ?? '') + url), host).pathname;
+    asked.push(path);
+    if (refusing && refusePicture(path)) queueMicrotask(() => onError?.(new Error(`refused: ${path}`)));
+    else queueMicrotask(() => onLoad?.(picture));
+    return picture;
+  });
+  // the central asking again for pictures, around the page's picture loader as the page installs it; its short
+  // waits between the first tries are not real time here
+  installImageFetchRetry({ schedule: (fn) => queueMicrotask(fn), renderFailureBanner: () => undefined });
+  const network = async (input: RequestInfo | URL): Promise<Response> => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    const path = new URL(url, host).pathname;
+    asked.push(path);
+    if (refusing && refuse(path)) throw new TypeError(`refused: ${path}`);
+    let bytes: Buffer;
+    try {
+      bytes = readFileSync(`public${path}`);
+    } catch {
+      return new Response('', { status: 404 });
+    }
+    return new Response(new Uint8Array(bytes), { status: 200 });
+  };
+  vi.stubGlobal('fetch', askMadeFilesAgain(network));
+  return {
+    askings: (ending) => asked.filter((p) => p.endsWith(ending)).length,
+    serveAll: () => {
+      refusing = false;
+    },
+  };
+}
+
+/** Live play: the scene's rule is set. The waits between askings are let go by the test, no real time runs. */
+function livePlay(): { nextAsking: () => Promise<void> } {
+  const sleepers: Array<() => void> = [];
+  setSectionLoadRetry({
+    sleep: () =>
+      new Promise<void>((r) => {
+        sleepers.push(r);
+      }),
+    keepGoing: () => true,
+  });
+  return {
+    nextAsking: async () => {
+      for (const wake of sleepers.splice(0)) wake();
+      await settle();
+    },
+  };
+}
+
+const outcome = async (p: Promise<unknown>, turns = 40): Promise<'over' | 'failed' | 'still waiting'> => {
+  let state: 'over' | 'failed' | 'still waiting' = 'still waiting';
+  void p.then(
+    () => (state = 'over'),
+    () => (state = 'failed'),
+  );
+  for (let i = 0; i < turns && state === 'still waiting'; i++) await tick();
+  return state;
+};
+
+/** Why a load failed (its error's words), or 'did not fail'. */
+const failure = async (p: Promise<unknown>, turns = 400): Promise<string> => {
+  let words: string | null = null;
+  void p.then(
+    () => (words = 'did not fail'),
+    (err: unknown) => (words = err instanceof Error ? err.message : String(err)),
+  );
+  for (let i = 0; i < turns && words === null; i++) await tick();
+  return words ?? 'still waiting';
+};
+
+const vertices = (root: THREE.Object3D, name: string): number => {
+  const mesh = root.getObjectByName(name) as THREE.Mesh | undefined;
+  return mesh?.geometry.getAttribute('position')?.count ?? 0;
+};
+
+const mapped = (root: THREE.Object3D): number => {
+  let n = 0;
+  root.traverse((o) => {
+    const m = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+    if ((o as THREE.Mesh).isMesh && m && (m as THREE.MeshStandardMaterial).isMeshStandardMaterial && m.map) n += 1;
+  });
+  return n;
+};
+
+const FAR_KINGS = ['king6', 'king3', 'king8', 'king4', 'king5'] as const;
+const isFullKingModel = (path: string): boolean => /\/kings\/king\d\/king\d\.glb$/.test(path);
+
+describe('Ruling 538pg — the helper for a read no section waits on', () => {
+  it('live play: over for the section at the first refusal, the file itself comes when it is served', async () => {
+    const live = livePlay();
+    let serve = false;
+    const fetchFn = askMadeFilesAgain(async () => {
+      if (!serve) throw new TypeError('refused');
+      return new Response('made', { status: 200 });
+    });
+    const side = readOnTheSide(() => fetchFn('/assets/gallery/air/shaped_haze_veil.glb'));
+    expect(await outcome(side.noLongerWaitedOn)).toBe('over');
+    expect(side.cameLate()).toBe(true);
+    expect(await outcome(side.arrived, 6)).toBe('still waiting');
+    expect(noMadeFileRefused()).toBe(true);
+    expect(refusedMadeFiles().map((f) => f.url)).toEqual(['/assets/gallery/air/shaped_haze_veil.glb']);
+    serve = true;
+    await live.nextAsking();
+    expect(await outcome(side.arrived)).toBe('over');
+    expect(refusedMadeFiles()).toEqual([]);
+  });
+
+  it('capture, the film and tests: one try, the refusal is handed on, and nothing is called late', async () => {
+    let askings = 0;
+    const fetchFn = askMadeFilesAgain(async () => {
+      askings += 1;
+      throw new TypeError('refused');
+    });
+    const side = readOnTheSide(() => fetchFn('/assets/gallery/air/shaped_haze_veil.glb'));
+    expect(await outcome(side.noLongerWaitedOn)).toBe('over');
+    expect(await outcome(side.arrived)).toBe('failed');
+    expect(side.cameLate()).toBe(false);
+    expect(askings).toBe(1);
+  });
+
+  it('a file in time is at full share from the start; a late one rises from 0 to 1 over the fade, by scene time', () => {
+    const inTime = arrivalFade();
+    inTime.arrive(false);
+    expect(inTime.fading()).toBe(false);
+    expect(inTime.at(3)).toBe(1);
+
+    const late = arrivalFade();
+    expect(late.fading()).toBe(false);
+    late.arrive(true);
+    expect(late.fading()).toBe(true);
+    expect(late.at(10)).toBe(0);
+    expect(late.at(10 + LATE_ARRIVAL_FADE_S / 2)).toBeCloseTo(0.5, 9);
+    expect(late.fading()).toBe(true);
+    expect(late.at(10 + LATE_ARRIVAL_FADE_S)).toBe(1);
+    expect(late.fading()).toBe(false);
+    expect(late.at(10)).toBe(1);
+  });
+
+  it('late full files are put on a king only while the viewer is beyond his switch distance', () => {
+    const camera = new THREE.PerspectiveCamera();
+    let putOn = 0;
+    putOnWhenFartherThan([0, 0, -80], 11.5, () => (putOn += 1));
+    expect(lateStepUpsWaiting()).toBe(1);
+    camera.position.set(0, 0, -77);
+    camera.updateMatrixWorld(true);
+    putOnLateStepUps(camera);
+    expect(putOn).toBe(0);
+    camera.position.set(0, 0, -68.6);
+    camera.updateMatrixWorld(true);
+    putOnLateStepUps(camera);
+    expect(putOn).toBe(0);
+    camera.position.set(0, 0, -68.4);
+    camera.updateMatrixWorld(true);
+    putOnLateStepUps(camera);
+    expect(putOn).toBe(1);
+    expect(lateStepUpsWaiting()).toBe(0);
+    putOnLateStepUps(camera);
+    expect(putOn).toBe(1);
+    const drop = putOnWhenFartherThan([0, 0, -80], 11.5, () => (putOn += 1));
+    drop();
+    expect(lateStepUpsWaiting()).toBe(0);
+  });
+});
+
+describe('Ruling 538pg item 1 — a far king steps up to his full files', () => {
+  it('live play: full models refused, the lighter kings stay, the load is over, and the full files come in later from afar', async () => {
+    const page = asInAPage(isFullKingModel);
+    const live = livePlay();
+    const far = await loadFarKingsLightOnly({ kingIds: FAR_KINGS, lit: [] });
+    const lighter = far.kings.length;
+    expect(lighter).toBeGreaterThan(0);
+    expect(mapped(far.group)).toBe(0);
+
+    // the section's wait on the step up is over at the first refusal: no door is held for it
+    expect(await outcome(far.upgradeWithFullAssets(), 200)).toBe('over');
+    expect(noMadeFileRefused()).toBe(true);
+    expect(refusedMadeFiles().length).toBe(FAR_KINGS.length);
+    // nothing has changed on the kings, and nothing made in code has been added
+    expect(far.kings.length).toBe(lighter);
+    expect(mapped(far.group)).toBe(0);
+    expect(lateStepUpsWaiting()).toBe(0);
+
+    // asked again, still refused
+    const before = page.askings('/king6/king6.glb');
+    await live.nextAsking();
+    expect(page.askings('/king6/king6.glb')).toBe(before + 1);
+    expect(mapped(far.group)).toBe(0);
+
+    // served: the files have come, and wait for the viewer to be beyond each king's switch distance
+    page.serveAll();
+    await live.nextAsking();
+    await settle(200);
+    expect(refusedMadeFiles()).toEqual([]);
+    expect(lateStepUpsWaiting()).toBeGreaterThan(0);
+    expect(mapped(far.group)).toBe(0);
+
+    const camera = new THREE.PerspectiveCamera();
+    const first = far.kings[0]!.spec.captureCenter;
+    camera.position.set(first[0], first[1], first[2] + 3);
+    camera.updateMatrixWorld(true);
+    putOnLateStepUps(camera);
+    expect(lateStepUpsWaiting()).toBeGreaterThan(0);
+    camera.position.set(0, 0, 60);
+    camera.updateMatrixWorld(true);
+    putOnLateStepUps(camera);
+    expect(lateStepUpsWaiting()).toBe(0);
+    expect(mapped(far.group)).toBeGreaterThan(0);
+    far.dispose();
+  }, 120000);
+
+  it('capture, the film and tests: one try, and the maps go on at once as before', async () => {
+    const page = asInAPage(isFullKingModel);
+    const far = await loadFarKingsLightOnly({ kingIds: FAR_KINGS, lit: [] });
+    expect(await outcome(far.upgradeWithFullAssets(), 200)).toBe('over');
+    expect(page.askings('/king6/king6.glb')).toBe(1);
+    expect(lateStepUpsWaiting()).toBe(0);
+    expect(mapped(far.group)).toBeGreaterThan(0);
+    far.dispose();
+  }, 120000);
+});
+
+describe('Ruling 538pg item 2 — one made file is not passed over for another inside a load', () => {
+  it('a king whose lighter model is refused is not loaded with his full model at every distance (one try: loud)', async () => {
+    asInAPage((path) => path.endsWith('/king7/king7_rough.glb'));
+    const kings = await loadGalleryKings({ kingIds: ['king7'], lit: [] });
+    expect(kings.kings.length).toBe(0);
+    kings.dispose();
+  }, 120000);
+
+  it('live play: the king is not there while his lighter model is refused, and that file holds the section', async () => {
+    const page = asInAPage((path) => path.endsWith('/king7/king7_rough.glb'));
+    const live = livePlay();
+    const load = loadGalleryKings({ kingIds: ['king7'], lit: [] });
+    expect(await outcome(load, 200)).toBe('still waiting');
+    expect(noMadeFileRefused()).toBe(false);
+    expect(refusedMadeFiles().map((f) => f.url.replace(/^.*\/kings\//, ''))).toEqual(['king7/king7_rough.glb']);
+    page.serveAll();
+    await live.nextAsking();
+    expect(await outcome(load, 400)).toBe('over');
+    const kings = await load;
+    expect(kings.kings.length).toBeGreaterThan(0);
+    expect(noMadeFileRefused()).toBe(true);
+    kings.dispose();
+  }, 120000);
+
+  it('the first bay does not load without its lighter model (one try: loud)', async () => {
+    asInAPage((path) => path.endsWith('/bay1/king_left1_light.glb'));
+    expect(await failure(loadGalleryBay1({ seed: 1 }))).toContain('/bay1/king_left1_light.glb');
+  }, 120000);
+
+  it("the first bay does not load without King 1's own sheets of light (one try: loud)", async () => {
+    asInAPage((path) => path.endsWith('/bay1/sheets.json'));
+    expect(await failure(loadGalleryBay1({ seed: 1 }))).toContain('/bay1/sheets.json');
+  }, 120000);
+});
+
+describe('Ruling 538pg item 3 — the models of the lit air are reads no section waits on', () => {
+  const AIR = [
+    ['/air/lit_air_mote_cards.glb', 'gallery_lit_air_motes'],
+    ['/air/rolling_floor_dust.glb', 'gallery_rolling_floor_dust_0'],
+    ['/air/shaped_haze_veil.glb', 'gallery_shaped_haze_veil_0'],
+    ['/air/near_field_ember_cards.glb', 'gallery_near_field_embers'],
+  ] as const;
+  const isAirModel = (path: string): boolean => AIR.some(([file]) => path.endsWith(file));
+  const opacity = (root: THREE.Object3D, name: string): number =>
+    ((root.getObjectByName(name) as THREE.Mesh).material as THREE.ShaderMaterial).uniforms.uOpacity!.value as number;
+  const burning = Array.from({ length: 16 }, () => ({ flicker: 1 })) as never;
+
+  it('live play: refused, each is asked again; that part of the air is absent; nothing is held; then it fades in', async () => {
+    const page = asInAPage(isAirModel);
+    const live = livePlay();
+    const air = createGalleryLitAir(7);
+    // what the hall waits on is over although the four models are refused
+    expect(await outcome(air.mapsReady, 200)).toBe('over');
+    expect(noMadeFileRefused()).toBe(true);
+    expect(refusedMadeFiles().length).toBe(4);
+    for (const [, mesh] of AIR) expect(vertices(air.group, mesh)).toBe(0);
+    const sheetFull = opacity(air.group, 'gallery_rolling_floor_dust_0');
+    const veilFull = opacity(air.group, 'gallery_shaped_haze_veil_0');
+
+    await live.nextAsking();
+    for (const [file] of AIR) expect(page.askings(file)).toBe(2);
+    for (const [, mesh] of AIR) expect(vertices(air.group, mesh)).toBe(0);
+
+    page.serveAll();
+    await live.nextAsking();
+    await settle(60);
+    expect(refusedMadeFiles()).toEqual([]);
+    for (const [, mesh] of AIR) expect(vertices(air.group, mesh)).toBeGreaterThan(0);
+
+    // the scene's own time: at the first tick after they came they are at nothing, half way in at half the fade
+    const embers = (air.group.getObjectByName('gallery_near_field_embers') as THREE.Mesh).material as THREE.ShaderMaterial;
+    const motes = (air.group.getObjectByName('gallery_lit_air_motes') as THREE.Mesh).material as THREE.ShaderMaterial;
+    const fadeTicks = Math.round(LATE_ARRIVAL_FADE_S * 60);
+    air.update(burning, 600);
+    expect(opacity(air.group, 'gallery_rolling_floor_dust_0')).toBe(0);
+    expect(opacity(air.group, 'gallery_shaped_haze_veil_0')).toBe(0);
+    expect(embers.uniforms.uFireGain!.value).toBe(0);
+    expect((motes.uniforms.uFlicker!.value as number[])[0]).toBe(0);
+    air.update(burning, 600 + fadeTicks / 2);
+    expect(opacity(air.group, 'gallery_rolling_floor_dust_0')).toBeCloseTo(sheetFull / 2, 9);
+    expect(opacity(air.group, 'gallery_shaped_haze_veil_0')).toBeCloseTo(veilFull / 2, 9);
+    expect(embers.uniforms.uFireGain!.value).toBeCloseTo(0.5, 9);
+    expect((motes.uniforms.uFlicker!.value as number[])[0]).toBeCloseTo(0.5, 9);
+    air.update(burning, 600 + fadeTicks);
+    expect(opacity(air.group, 'gallery_rolling_floor_dust_0')).toBe(sheetFull);
+    expect(opacity(air.group, 'gallery_shaped_haze_veil_0')).toBe(veilFull);
+    expect(embers.uniforms.uFireGain!.value).toBe(1);
+    expect((motes.uniforms.uFlicker!.value as number[])[0]).toBe(1);
+    air.dispose();
+  }, 120000);
+
+  it('capture, the film and tests: one try each; served in time they are at full strength at once', async () => {
+    const page = asInAPage(() => false);
+    const air = createGalleryLitAir(7);
+    expect(await outcome(air.mapsReady, 200)).toBe('over');
+    await settle(60);
+    for (const [file] of AIR) expect(page.askings(file)).toBe(1);
+    for (const [, mesh] of AIR) expect(vertices(air.group, mesh)).toBeGreaterThan(0);
+    const sheetFull = opacity(air.group, 'gallery_rolling_floor_dust_0');
+    air.update(burning, 600);
+    expect(opacity(air.group, 'gallery_rolling_floor_dust_0')).toBe(sheetFull);
+    const embers = (air.group.getObjectByName('gallery_near_field_embers') as THREE.Mesh).material as THREE.ShaderMaterial;
+    expect(embers.uniforms.uFireGain!.value).toBe(1);
+    air.dispose();
+  }, 120000);
+});
+
+describe("Ruling 538pg item 3 — the hall's sheets of light are reads the hall does not wait on", () => {
+  const isSheet = (path: string): boolean => /\/architecture\/lightmaps\/pack_\d\.webp$/.test(path);
+  const allLit = Array.from({ length: 16 }, () => true);
+
+  it('live play: refused, each is asked again; the hall has loaded without that light; then it fades in', async () => {
+    const page = asInAPage(() => false, isSheet);
+    const live = livePlay();
+    const load = loadGalleryArchitecture({ lit: [] });
+    // the hall's load is over although every sheet of light is refused: it is ready and no door is held
+    expect(await outcome(load, 400)).toBe('over');
+    const hall = await load;
+    expect(noMadeFileRefused()).toBe(true);
+    expect(refusedMadeFiles().length).toBe(4);
+    // every torch burning: the light of none is summed, and nothing stands in for it
+    hall.setLitTorches(allLit, 10);
+    expect(hall.lightLayerScales().length).toBe(16);
+    for (const scale of hall.lightLayerScales()) expect(scale).toBe(0);
+
+    const before = page.askings('/lightmaps/pack_0.webp');
+    await live.nextAsking();
+    expect(page.askings('/lightmaps/pack_0.webp')).toBe(before + 1);
+    hall.setLitTorches(allLit, 11);
+    for (const scale of hall.lightLayerScales()) expect(scale).toBe(0);
+
+    page.serveAll();
+    await live.nextAsking();
+    await settle(60);
+    expect(refusedMadeFiles()).toEqual([]);
+
+    // the scene's own time: as they came the sheets were summed at nothing, at the time the hall was last given
+    // (11 s); half at half the fade from there, then all
+    const full = (timeS: number): number[] => hall.layers.map((l) => l.range * torchFlicker(l.torchIndex, timeS));
+    for (const scale of hall.lightLayerScales()) expect(scale).toBe(0);
+    hall.setLitTorches(allLit, 11);
+    for (const scale of hall.lightLayerScales()) expect(scale).toBe(0);
+    const half = 11 + LATE_ARRIVAL_FADE_S / 2;
+    hall.setLitTorches(allLit, half);
+    hall.lightLayerScales().forEach((scale, i) => expect(scale).toBeCloseTo(full(half)[i]! / 2, 9));
+    const end = 11 + LATE_ARRIVAL_FADE_S;
+    hall.setLitTorches(allLit, end);
+    expect([...hall.lightLayerScales()]).toEqual(full(end));
+    expect(full(end).every((v) => v > 0)).toBe(true);
+    hall.dispose();
+  }, 120000);
+
+  it('capture, the film and tests: served in time the sheets are summed in full at once, as before', async () => {
+    const page = asInAPage(() => false);
+    const hall = await loadGalleryArchitecture({ lit: [] });
+    expect(page.askings('/lightmaps/pack_0.webp')).toBe(1);
+    hall.setLitTorches(allLit, 20);
+    expect([...hall.lightLayerScales()]).toEqual(hall.layers.map((l) => l.range * torchFlicker(l.torchIndex, 20)));
+    hall.dispose();
+  }, 120000);
+
+  it('capture, the film and tests: a refused sheet is not asked without end, and its light is absent', async () => {
+    const page = asInAPage(() => false, isSheet);
+    const hall = await loadGalleryArchitecture({ lit: [] });
+    expect(page.askings('/lightmaps/pack_0.webp')).toBe(3);
+    hall.setLitTorches(allLit, 20);
+    for (const scale of hall.lightLayerScales()) expect(scale).toBe(0);
+    hall.dispose();
+  }, 120000);
+});
