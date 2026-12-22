@@ -330,7 +330,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               });
               lightCountPads.track(fills);
               loaded.setTier(lastTier);
-              loaded.setLitTorches(lastLit, lastMadeLightS);
+              loaded.setLitTorches(lastLit, lastMadeLightS, lastTimeS);
               // Ruling 538hy: the soot arc over each wall torch (fire/torchFire.ts) is the Hall's picture too; its
               // map comes when it comes, so it is asked for each frame until it has.
               if (fireAndAir) {
@@ -586,7 +586,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     // are drawn for the scene time; the made light on the walls and the kings and the room's capture are given
     // their own time, which live play holds still, so they are made once for a set of lit torches.
     const tick = Math.round(madeLightTimeS * 60);
-    builtArch?.setLitTorches(litFlags, madeLightTimeS);
+    // The hall is given the scene's own time as well: a sheet of light that came late comes in over it (538pg).
+    builtArch?.setLitTorches(litFlags, madeLightTimeS, timeS);
     for (const bk of builtKingsList) bk.setLitTorches(litFlags, madeLightTimeS);
     torches.setLitTorches(litFlags, timeS);
     envCapture?.setLitFires(torchPositions, litFlags, tick, seed);
