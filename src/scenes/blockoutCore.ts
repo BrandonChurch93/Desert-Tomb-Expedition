@@ -371,6 +371,8 @@ export class BlockoutSceneCore {
   private hemiBaseIntensity = 0.65;
   private sunBaseIntensity = 1.15;
   private simTimeS = 0;
+  /** True while live play hands the scene its time by the walk tick (setLiveSceneTick); false for the film. */
+  private liveSceneTime = false;
   private door4ExitWasHeld = false;
   private door4ExitHoldProgress = 0;
   private door4ExitHoldTimeS = 0;
@@ -2654,6 +2656,17 @@ export class BlockoutSceneCore {
     }
   }
 
+  /**
+   * Ruling 538nr: live play's scene time is the walk tick. The engine calls this before every live
+   * `syncFromMechanisms`, and `step(tick, dt)` once for each new tick, so the units' fires, lights and small life
+   * run in hand play as on the film frame, and the same ticks give the same pixels. No wall clock is read.
+   * `null` hands the time back to the film's own calls (`step`, `syncFromWalkState`).
+   */
+  setLiveSceneTick(tick: number | null, dt = 1 / 60): void {
+    this.liveSceneTime = tick !== null;
+    if (tick !== null) this.simTimeS = Number.isFinite(tick) && Number.isFinite(dt) ? tick * dt : 0;
+  }
+
   /** Advance deterministic time-based animation on all 10 world units and carried torch. */
   step(tick: number, dt = 1 / 60): void {
     const t = Number.isFinite(tick) && Number.isFinite(dt) ? tick * dt : 0;
@@ -2795,6 +2808,7 @@ export class BlockoutSceneCore {
     state: FullWalkState,
     messages?: readonly WorldMessagePlacement[],
   ): void {
+    this.liveSceneTime = false;
     this.simTimeS = state.elapsedSeconds;
     const msgs = messages ?? [...state.tools.activeMessages, ...state.tools.doorSealMessages];
     this.syncFromMechanisms(state.mechanisms, msgs);
@@ -2933,7 +2947,9 @@ export class BlockoutSceneCore {
     // Area 7 (gallery + scorpion): wall torches, light-scattered small scorpions, and articulated scorpion
     if (this.galleryUnit) {
       this.galleryUnit.setSmallScorpionsScattered(m.gallerySmallScorpionsScattered, this.simTimeS);
-      this.galleryUnit.setLitTorches(m.galleryTorchesLit, this.simTimeS);
+      // Live play (Ruling 538nr): the hall's fire and small life follow the scene time; its made light keeps the
+      // held time it had in play before (0), so it is not worked out again on every tick.
+      this.galleryUnit.setLitTorches(m.galleryTorchesLit, this.simTimeS, this.liveSceneTime ? 0 : this.simTimeS);
     }
     if (this.refs.scorpionMesh && !articulatedDesktop) {
       const rig = this.scorpionRig;
