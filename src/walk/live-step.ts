@@ -185,7 +185,7 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
     sim.state.areaId = areaIdAtPosition(w.x, w.z);
     return;
   }
-  const res = resolveHorizontalCollision(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, colliders);
+  const res = resolveHorizontalCollision(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, colliders, { x: w.x, z: w.z });
   // The shaft under the blade bridge (world/layout.json, area 5, "Shaft"): a walker who steps off a ledge's edge or
   // off the bridge's side has fallen, and is set back to the start of the bridge (kit/02-SUBJECT.md line 292:
   // "A blade, or a fall from the bridge | The near ledge, at the start of the bridge: [0, -3.5, -55.0]").
