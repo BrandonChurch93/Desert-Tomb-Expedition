@@ -191,11 +191,17 @@ try {
   check(`refused, ${s1(lift - pushFrom)} s of pushing on: still hidden, the door still holds`, g1?.ready === false && at1.z > DOOR.heldBeforeZ && u1.drawn === 0 && u1.flaggedDrawn === 0, `${SECTION} ready ${g1?.ready}; walker at z ${at1.z.toFixed(2)} | ${u1.shown}`);
 
   // the refusal is lifted; the page is not loaded again
+  const tickAtLift = (await e.report()).tick;
   gate.refusing = false;
+  const liftedAt = Date.now();
   const t = await waitFor(`${SECTION} ready`, async () => { await e.step(4, 2); return (await section())?.ready === true; }, READY_S);
   stage = 'lifted: the checks after ready';
   const ready = Date.now();
-  check('lifted: the section comes ready', t !== null, `${SECTION} ready ${t === null ? 'never' : `${s1(ready - lift)} s after the lift`} | asks: ${counts()}`);
+  // the session's frames run only as this tool steps them (2 frames to each look at the page), so the ticks
+  // stepped are printed beside the seconds of the wall clock, and when each file was served
+  const ticksToReady = (await e.report()).tick - tickAtLift;
+  const servedShown = Object.entries(asks).map(([k, v]) => `${k} ${v.served.length === 0 ? 'not served' : `served ${s1(v.served[0] - liftedAt)} s after the lift`}`).join('; ');
+  check('lifted: the section comes ready', t !== null, `${SECTION} ready ${t === null ? 'never' : `${s1(ready - liftedAt)} s after the lift by the wall clock, ${ticksToReady} ticks of the session (${(ticksToReady / config.clock.tickHz).toFixed(1)} s of play) stepped in that time`} | ${servedShown} | asks: ${counts()}`);
   await e.step(30, 4);
   const u2 = await unit();
   const served = Object.values(asks).every((v) => v.served.length >= 1);
