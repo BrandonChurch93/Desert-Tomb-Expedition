@@ -80,7 +80,7 @@ function walkTo(
       const blocked = bladeZs.some((bz, idx) => {
         if (sim.state.mechanisms.bladeFallen[idx]) return false;
         const aheadDist = w.z - bz;
-        return aheadDist > 0.15 && aheadDist < 0.75 && Math.abs(sim.state.mechanisms.bladeAnglesRad[idx]) < 0.55;
+        return aheadDist > 0.15 && aheadDist < 0.75 && Math.abs(sim.state.mechanisms.bladeAnglesRad[idx]) < 0.2165; // within 1.6 m of the middle, of 1.75 m (Ruling 538qd; was 0.55 rad: 2.19 m of 3.16 m)
       });
       if (blocked) {
         stepLiveTicks(sim, colliders, nums, { forward: 0, right: 0, turn: 0, run: false }, 1);

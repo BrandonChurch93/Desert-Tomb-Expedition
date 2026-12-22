@@ -277,7 +277,7 @@ export function fallsIntoBridgeShaft(x: number, z: number, swingProgress: number
 }
 
 const BRONZE_BLADE_NAME = /^Bronze blade ([1-4])$/i;
-const BLADE_CHAIN_LENGTH_M = 4.2;
+const BLADE_CHAIN_LENGTH_M = 7.45; // the drawn blades' chains (world/layout.json, area 5; Ruling 538qd)
 const GIANT_SCORPION_NAME = /^Giant scorpion$/i;
 const SCORPION_REST_CENTRE: Vec3 = [-2.3, -2.9, -103.4];
 const SCORPION_REST_SIZE: Vec3 = [1.6, 1.2, 3.0];

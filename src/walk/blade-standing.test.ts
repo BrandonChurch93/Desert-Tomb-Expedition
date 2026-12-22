@@ -17,7 +17,7 @@ const still = { forward: 0, right: 0, turn: 0, run: false };
 const area5 = (layout as any).areas.find((a: any) => a.id === '5');
 const blade1 = area5.solids.find((s: any) => s.name === 'Bronze blade 1');
 const waitPoint1 = area5.path[5].p as [number, number, number];
-const CHAIN_LEN_M = 4.2; // src/scenes/colliders.ts, BLADE_CHAIN_LENGTH_M
+const CHAIN_LEN_M = 7.45; // src/scenes/colliders.ts, BLADE_CHAIN_LENGTH_M
 const HIT_X_M = blade1.size[0] / 2 + config.walk.bodyWidthM / 2;
 const tipX = (sim: WalkSimulation) => Math.sin(sim.state.mechanisms.bladeAnglesRad[0]) * CHAIN_LEN_M;
 
@@ -29,8 +29,8 @@ function bridgeInPlace(): { sim: WalkSimulation; colliders: ReturnType<typeof bu
   sim.state.mechanisms.bridgeChainPulled = true;
   sim.state.mechanisms.bridgeSwingProgress = 1;
   const colliders = buildLayoutColliders();
-  for (let i = 0; i < 600 && Math.abs(tipX(sim)) < 2.6; i++) stepLiveTicks(sim, colliders, live, still, 1);
-  expect(Math.abs(tipX(sim))).toBeGreaterThanOrEqual(2.6);
+  for (let i = 0; i < 600 && Math.abs(tipX(sim)) < 1.44; i++) stepLiveTicks(sim, colliders, live, still, 1);
+  expect(Math.abs(tipX(sim))).toBeGreaterThanOrEqual(1.44); // 0.82 of the 1.75 m swing, as 2.6 m was of 3.16 m (Ruling 538qd)
   expect(sim.state.danger.setBackCount).toBe(0);
   return { sim, colliders };
 }

@@ -55,7 +55,7 @@ const BASIN_STAND = [P5[2][0], P5[2][2]];
 const CHAIN_STAND = [P5[3][0], P5[3][2]];
 const SPAN_START = [P5[4][0], P5[4][2]];
 const WAIT1 = [P5[5][0], P5[5][2]];
-const CHAIN_LEN_M = 4.2; // src/scenes/colliders.ts, BLADE_CHAIN_LENGTH_M
+const CHAIN_LEN_M = 7.45; // src/scenes/colliders.ts, BLADE_CHAIN_LENGTH_M
 const BODY_HALF_M = config.walk?.bodyWidthM ? config.walk.bodyWidthM / 2 : 0.2;
 const HIT_X_M = BLADE1.size[0] / 2 + BODY_HALF_M; // a blade strikes within this of the middle
 const STEP_M = config.walk.walkSpeedMps / config.clock.tickHz;
@@ -212,8 +212,9 @@ try {
   // 4. a blade meets a walker who walks into it
   {
     const c = (await after(count0)).count;
-    // the blade is coming in and is 1.0 to 1.7 m off the middle: it is over the walk's line when he reaches it
-    const at = await toWait1((x, before) => x < before && x <= 1.7 && x >= 1.0);
+    // the blade is coming in and is 1.0 to 1.5 m off the middle: it is over the walk's line when he reaches it
+    // (Ruling 538qd: the blades swing 1.75 m; with the 3.16 m swing this was 1.0 to 1.7 m)
+    const at = await toWait1((x, before) => x < before && x <= 1.5 && x >= 1.0);
     const went = await walkOn([0, BLADE1.centre[2] - 0.6], 60);
     const a = await after(count0);
     check('bridge | a blade meets a walker who walks into it: set back to the near ledge, the bridge and the fires stay', at.to.left < 0.1 && went.came && a.count === c + 1 && a.id === 'sb_bridge_blade' && backAt(a, SB_BLADE) && a.m.bridgeSwingProgress >= 1 && a.m.bridgeChainPulled === true && a.m.bridgeOilBasinLit === true && a.m.bridgeFarBowlsLit === true && a.torch.lit === true && a.torch.location === 'other_hand', `stood ${at.stood} tick(s) at [${f2(at.to.walker.x)}, ${f2(at.to.walker.z)}] until blade 1 came in to ${f2(at.x)} m off the middle; stick held on for ${went.ticks} tick(s); set-back came ${went.came}: ${a.id}; set-backs in the room ${a.count}; ${where(a)} (the table: [${SB_BLADE.setBackPosition.join(', ')}]); ${kept(a)}`);
@@ -223,7 +224,7 @@ try {
   {
     const c = (await after(count0)).count;
     // the blade is far out and still going out: the walker has the time to walk into its line and stand
-    const at = await toWait1((x, before) => x > before && x >= 2.6);
+    const at = await toWait1((x, before) => x > before && x >= 1.44); // 0.82 of the 1.75 m swing, as 2.6 m was of 3.16 m (Ruling 538qd)
     const went = await walkOn([0, BLADE1.centre[2]], 40);
     const rIn = await e.report(); const xIn = Math.abs(tipX((await mech()).bladeAnglesRad[0]));
     let stood = 0; let passes = 0; let was = xIn; let came = false; let xAt = null;

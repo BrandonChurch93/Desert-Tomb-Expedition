@@ -821,7 +821,7 @@ describe('hand-driven play: one walk from the hall\'s entry to the gallery door'
       tries++;
       h.walkTo(0, -55.9);
       across = h.walkTo(0, -63.5).reached;
-      if (!across) { expect(h.s.danger.lastSetBack!.id).toBe('sb_bridge_blade'); h.wait(0.4 * tries); }
+      if (!across) { expect(h.s.danger.lastSetBack!.id).toBe('sb_bridge_blade'); h.wait(0.5 * tries); } // Ruling 538qd, the blades swing 1.75 m: 0.5 s more each try (was 0.4 s)
     }
     expect(across).toBe(true);
     expect(tries).toBeLessThan(6);
