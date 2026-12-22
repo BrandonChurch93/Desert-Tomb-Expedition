@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { SeededRandom } from '../../core/random';
+import { realNowMs } from '../../core/realtime';
 import { buildGalleryArchitecture } from './architecture';
 import { countGeometryTriangles, makeTransform, mergeGeometryParts, type GeometryPart } from './geometry';
 import { buildGalleryKings } from './kings';
@@ -53,6 +54,62 @@ export interface GalleryBuildOptions {
   readonly onPrepareGroup?: (obj: THREE.Object3D) => Promise<void>;
   /** Optional asset loader override for unit tests. */
   readonly io?: BlenderAssetIo | null;
+  /**
+   * Real milliseconds for the hall's own play clock (see createGalleryHallClock); null switches that clock off.
+   * Left out: on in a page opened for play, off in capture and probe pages and where there is no browser.
+   */
+  readonly liveClockNowMs?: (() => number) | null;
+}
+
+/** The hall's time for the things it moves itself (its small scorpions). */
+export interface GalleryHallClock {
+  /** The time to move by, for the time the scene handed over at this sync. */
+  timeFor(givenS: number): number;
+}
+
+/**
+ * The hall's own clock for live play (Ruling 538nn). On desktop keys and headset hands the scene hands the hall
+ * the same time (0) on every sync, because the scene's time only moves on the film's frames; measured in hand play,
+ * the small scorpions never left home. So, while the time handed over stands still, the hall adds the real time
+ * that passes between syncs, at most `maxStepS` for one sync (a stall is not a jump). While the time handed over
+ * moves (the film), nothing is added: the hall follows the scene exactly. With no `nowMs` the clock is off and
+ * the time handed over is the time used (stills, the film's pages, tests).
+ */
+export function createGalleryHallClock(nowMs: (() => number) | null, maxStepS = 0.1): GalleryHallClock {
+  let addedS = 0;
+  let lastGivenS: number | null = null;
+  let lastMs: number | null = null;
+  return {
+    timeFor(givenS: number): number {
+      if (nowMs) {
+        const ms = nowMs();
+        if (Number.isFinite(ms)) {
+          if (lastMs !== null && lastGivenS === givenS) {
+            addedS += Math.min(maxStepS, Math.max(0, (ms - lastMs) / 1000));
+          }
+          lastMs = ms;
+          lastGivenS = givenS;
+        }
+      }
+      return givenS + addedS;
+    },
+  };
+}
+
+/**
+ * Real time for the play clock in a page opened for play; null in capture and probe pages (their frames must not
+ * depend on the frames drawn before them) and outside a browser. Real time is read only through
+ * src/core/realtime.ts. It moves what is drawn in live play and nothing else: no state and no decision reads it.
+ */
+function pagePlayClockNowMs(): (() => number) | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const mode = new URLSearchParams(window.location.search).get('mode');
+    if (mode === 'capture' || mode === 'probe') return null;
+  } catch {
+    return null;
+  }
+  return realNowMs;
 }
 
 export interface GalleryStats {
@@ -243,6 +300,10 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   let disposed = false;
   let lastLit: readonly boolean[] = options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT;
   let lastTimeS = 0;
+  // Ruling 538nn: the small scorpions move by the hall's own clock, which runs in live play.
+  const hallClock = createGalleryHallClock(
+    options.liveClockNowMs === undefined ? pagePlayClockNowMs() : options.liveClockNowMs,
+  );
   let lastBay1Lit = lastLit[0] ?? true;
   const prepareGroup = options.onPrepareGroup;
 
@@ -430,7 +491,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     smallScorpionsPromise = attachGallerySmallScorpions(group, options.io, () => !disposed).then((handle) => {
       if (handle) {
         smallScorpionsHandle = handle;
-        handle.update(lastTimeS, smallScorpionsScatterStartTime);
+        handle.update(hallClock.timeFor(lastTimeS), smallScorpionsScatterStartTime);
       }
       return handle;
     });
@@ -555,18 +616,19 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
       builtBay1.flame.light.intensity = 0;
     }
     fireAndAir?.update(litFlags, timeS);
-    smallScorpionsHandle?.update(timeS, smallScorpionsScatterStartTime);
+    smallScorpionsHandle?.update(hallClock.timeFor(timeS), smallScorpionsScatterStartTime);
   };
 
   const setSmallScorpionsScattered = (scattered: boolean, atTime?: number): void => {
+    const nowS = hallClock.timeFor(atTime ?? lastTimeS);
     if (scattered && !smallScorpionsScattered) {
       smallScorpionsScattered = true;
-      smallScorpionsScatterStartTime = atTime ?? lastTimeS;
+      smallScorpionsScatterStartTime = nowS;
     } else if (!scattered) {
       smallScorpionsScattered = false;
       smallScorpionsScatterStartTime = null;
     }
-    smallScorpionsHandle?.update(atTime ?? lastTimeS, smallScorpionsScatterStartTime);
+    smallScorpionsHandle?.update(nowS, smallScorpionsScatterStartTime);
   };
 
   if (typeof window !== 'undefined') {
