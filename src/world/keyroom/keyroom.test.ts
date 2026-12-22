@@ -219,26 +219,57 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
   });
 
   it('yields across <= 50 ms ticks in deferGeneration mode and produces byte-identical textures (Ruling 498m guard)', async () => {
+    // The Ruling 538nq(1) measure of the exit slab test below, used here too. Every timing is on a real clock and the
+    // 50 ms limit stands. What changed is only how a busy host is kept out of it (MEASURED with eight busy processes
+    // on four processors: this test failed 10 of 10 runs, each by the wall clock alone, 58.7 to 70.3 ms).
+    const cpuNowMs = (): number => {
+      const used = process.cpuUsage();
+      return (used.user + used.system) / 1000;
+    };
+    const median = (values: readonly number[]): number => [...values].sort((x, y) => x - y)[values.length >> 1];
+
+    // The synchronous atlas is the byte reference, and one unbroken piece of work: timed for the self-check below.
+    const syncWallStart = performance.now();
+    const syncCpuStart = cpuNowMs();
     const syncAtlas = createKeyroomTextureAtlas(1, 'rough');
+    const syncBuildOwnMs = Math.min(performance.now() - syncWallStart, cpuNowMs() - syncCpuStart);
+
     // Ruling 511f(2b): best of three attempts for deferredAtlas max slice as well,
     // keeping the 50 ms limit and every byte-identity assertion unchanged.
+    // On a busy host the thread is held off the processor in the middle of a tick. That wait is not the tick's work.
+    // So a tick's own time is the atlas's own wall time for it, or the processor time this process spent between
+    // the two yields around it if that is less: a tick that works for more than 50 ms is over on both clocks and
+    // still fails. The wall clock alone still guards the usual tick: the median tick of the best attempt.
     const deferredAttemptMaxes: number[] = [];
+    const deferredAttemptWallMaxes: number[] = [];
+    const deferredAttemptWallMedians: number[] = [];
     let deferredAtlas!: ReturnType<typeof createKeyroomTextureAtlas>;
     for (let attempt = 0; attempt < 3; attempt++) {
       let yieldCount = 0;
+      const cpuPerTickMs: number[] = [];
+      let cpuMark = 0;
       const atlas = createKeyroomTextureAtlas(1, 'rough', {
         deferGeneration: true,
         yieldFn: async () => {
+          // The atlas yields once before its first tick and once after every tick but the last.
+          if (yieldCount > 0) cpuPerTickMs.push(cpuNowMs() - cpuMark);
           yieldCount += 1;
           await new Promise<void>((r) => setTimeout(r, 0));
+          cpuMark = cpuNowMs();
         },
       });
       // Must not generate all maps synchronously in the calling tick
       expect(atlas.getTickCount()).toBe(0);
       await atlas.ready;
+      cpuPerTickMs.push(cpuNowMs() - cpuMark);
       expect(yieldCount).toBeGreaterThanOrEqual(2);
       expect(atlas.getTickCount()).toBeGreaterThanOrEqual(2);
-      deferredAttemptMaxes.push(atlas.getMaxTickMs());
+      const wallPerTickMs = atlas.getTickDurationsMs();
+      expect(atlas.getMaxTickMs()).toBe(Math.max(...wallPerTickMs));
+      expect(cpuPerTickMs.length).toBe(wallPerTickMs.length);
+      deferredAttemptMaxes.push(Math.max(...wallPerTickMs.map((ms, i) => Math.min(ms, cpuPerTickMs[i]))));
+      deferredAttemptWallMaxes.push(atlas.getMaxTickMs());
+      deferredAttemptWallMedians.push(median(wallPerTickMs));
       if (attempt < 2) {
         atlas.dispose();
       } else {
@@ -246,7 +277,15 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
       }
     }
     const deferredBestMaxMs = Math.min(...deferredAttemptMaxes);
+    const deferredBestMedianWallMs = Math.min(...deferredAttemptWallMedians);
+    const listMs = (values: readonly number[]): string => values.map((m) => m.toFixed(2)).join(', ');
+    console.log(
+      `[keyroom.test] atlas ticks: bestMaxTick=${deferredBestMaxMs.toFixed(2)} ms (attempts=[${listMs(deferredAttemptMaxes)}]; by the wall clock alone [${listMs(deferredAttemptWallMaxes)}]), bestMedianWallTick=${deferredBestMedianWallMs.toFixed(2)} ms, syncBuild=${syncBuildOwnMs.toFixed(2)} ms`,
+    );
     expect(deferredBestMaxMs).toBeLessThanOrEqual(50);
+    expect(deferredBestMedianWallMs).toBeLessThanOrEqual(50);
+    // The tick measure above must not be blind: by it the synchronous atlas, one unbroken piece of work, is over.
+    expect(syncBuildOwnMs).toBeGreaterThan(50);
 
     const texturesToCheck: Array<[THREE.Texture, THREE.Texture]> = [
       [syncAtlas.sandstoneBlock.map, deferredAtlas.sandstoneBlock.map],
@@ -281,18 +320,50 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
 
     // Ruling 511f(2b): best of three attempts so transient OS scheduler preemption
     // on a loaded test host does not flake the 50 ms slice guard.
+    // The unit gives its longest tick by the wall clock only, so here both clocks are read at the yields around
+    // each tick (`textureYieldFn`, the unit's own 4 ms wait kept): a tick's own time is the lesser of the two.
     const unitAttemptMaxes: number[] = [];
+    const unitAttemptWallMaxes: number[] = [];
+    const unitAttemptWallMedians: number[] = [];
     for (let attempt = 0; attempt < 3; attempt++) {
-      const unit = buildKeyroomUnit({ seed: 1, tier: 'rough', deferTextures: true });
+      let yieldCount = 0;
+      const cpuPerTickMs: number[] = [];
+      const wallPerTickMs: number[] = [];
+      let cpuMark = 0;
+      let wallMark = 0;
+      const closeTick = (): void => {
+        cpuPerTickMs.push(cpuNowMs() - cpuMark);
+        wallPerTickMs.push(performance.now() - wallMark);
+      };
+      const unit = buildKeyroomUnit({
+        seed: 1,
+        tier: 'rough',
+        deferTextures: true,
+        textureYieldFn: async () => {
+          if (yieldCount > 0) closeTick();
+          yieldCount += 1;
+          await new Promise<void>((r) => setTimeout(r, 4));
+          cpuMark = cpuNowMs();
+          wallMark = performance.now();
+        },
+      });
       await unit.texturesReady;
-      unitAttemptMaxes.push(unit.getTextureMaxTickMs());
+      closeTick();
+      expect(yieldCount).toBeGreaterThanOrEqual(2);
+      // The readings between the yields hold every tick: none is shorter than the unit's own longest tick.
+      expect(Math.max(...wallPerTickMs)).toBeGreaterThanOrEqual(unit.getTextureMaxTickMs());
+      unitAttemptMaxes.push(Math.max(...wallPerTickMs.map((ms, i) => Math.min(ms, cpuPerTickMs[i]))));
+      unitAttemptWallMaxes.push(unit.getTextureMaxTickMs());
+      unitAttemptWallMedians.push(median(wallPerTickMs));
       unit.dispose();
     }
     const unitBestMaxMs = Math.min(...unitAttemptMaxes);
+    const unitBestMedianWallMs = Math.min(...unitAttemptWallMedians);
     console.log(
-      `[keyroom.test] max slice ms: deferredAtlasBest=${deferredBestMaxMs.toFixed(2)} ms (attempts=[${deferredAttemptMaxes.map((m) => m.toFixed(2)).join(', ')}]), unitBest=${unitBestMaxMs.toFixed(2)} ms (attempts=[${unitAttemptMaxes.map((m) => m.toFixed(2)).join(', ')}])`,
+      `[keyroom.test] max slice ms: deferredAtlasBest=${deferredBestMaxMs.toFixed(2)} ms (attempts=[${listMs(deferredAttemptMaxes)}]), unitBest=${unitBestMaxMs.toFixed(2)} ms (attempts=[${listMs(unitAttemptMaxes)}]; by the wall clock alone [${listMs(unitAttemptWallMaxes)}]), unitBestMedianWallTick=${unitBestMedianWallMs.toFixed(2)} ms`,
     );
     expect(unitBestMaxMs).toBeLessThanOrEqual(50);
+    expect(unitBestMedianWallMs).toBeLessThanOrEqual(50);
   });
 
   it('stops each deferred slice on the injected clock budget and never overruns by more than one work unit (Ruling 502b)', async () => {
