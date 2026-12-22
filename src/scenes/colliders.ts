@@ -100,12 +100,11 @@ const WALK_OVER_FLOOR_BY_AREA: ReadonlyMap<string, ReadonlySet<string>> = new Ma
     ]),
   ],
   ['4a', new Set(['Gold vessels in a heap on drifted sand (about 12)'])],
-  ['5', new Set(['Small oil basin on the near ledge'])],
   ['7', new Set([GALLERY_WALK_OVER_SAND_CONE])],
   ['9', new Set(['Sand cone on the gallery floor, 1'])],
 ]);
 
-// Ruling 538nw: collider-only seam closures for narrow (0.05..0.175 m) wall/prop pinch pockets.
+// Ruling 538nw: collider-only seam closures for narrow (0.05..0.200 m) wall/prop pinch pockets.
 // Only the invisible collision box is extended flush into the adjacent solid; no visible mesh moves.
 const SEAM_CLOSURE_OVERRIDES: ReadonlyMap<string, { readonly centre: Vec3; readonly size: Vec3 }> = new Map([
   // Area 1 Rank #14: close 0.103 m canyon-bend seam between left straight cliff and left bent cliff.
@@ -121,6 +120,8 @@ const SEAM_CLOSURE_OVERRIDES: ReadonlyMap<string, { readonly centre: Vec3; reado
   // Area 5 Ranks #4 & #5: close symmetric 0.175 m pockets between far-door gilded pillars and doorway surrounds.
   ['5:Gilded surround of the far doorway, left', { centre: [-0.9, -2.2, -64.96], size: [0.6, 2.6, 0.08] }],
   ['5:Gilded surround of the far doorway, right', { centre: [0.9, -2.2, -64.96], size: [0.6, 2.6, 0.08] }],
+  // Area 5 Rank #11: widen Small oil basin 0.200 m flush to left wall (walked-side face stays x = -2.05 / stop x = -1.850).
+  ['5:Small oil basin on the near ledge', { centre: [-2.4, -3.3, -55.2], size: [0.7, 0.4, 0.5] }],
 ]);
 
 const CEILING_CHUNK_AREA_ID: Record<EscapeRoomId, string> = {

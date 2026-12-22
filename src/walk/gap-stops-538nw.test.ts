@@ -120,7 +120,6 @@ const REAL_GAP_STOPS: readonly GapStopCase[] = [
     b: 'Small oil basin on the near ledge',
     start: [-2.05, -56.05],
     mouth: [-2.65, -55.45],
-    expectWalkOverProp: 'Small oil basin on the near ledge',
   },
   {
     rank: 12,
