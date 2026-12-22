@@ -1222,7 +1222,9 @@ export class BlockoutSceneCore {
     if (!this.deferInterior) return Promise.resolve();
     return this.triggerDeferredGroup('camp_extras', walkerZ, async () => {
       const toolsP = upgradeBlockoutToolsInBrowser(this.toolMeshes, {
-        toolIds: ['torch', 'prybar', 'brush'],
+        // The three things in the camp's open crate and the brush he starts with: the loading screen waits for
+        // their made files, so none of them is drawn as made in code (Ruling 538qd item 3a).
+        toolIds: ['torch', 'prybar', 'disc', 'brush'],
         isDisposed: () => this.disposed,
       }).then((loaded) => {
         for (const item of loaded) this.disposables.push(item);
@@ -1468,20 +1470,13 @@ export class BlockoutSceneCore {
           if (this.disposed) return;
           await runSerializedLiveBuild('pillars', () => this.buildPillarsArea());
           await runSerializedLiveBuild('treasury', () => this.buildTreasuryArea());
-          const discToolP = upgradeBlockoutToolsInBrowser(this.toolMeshes, {
-            toolIds: ['disc'],
-            isDisposed: () => this.disposed,
-          }).then((loaded) => {
-            for (const item of loaded) this.disposables.push(item);
-            this.syncCrateToolsGate();
-          });
           const treasuryPropsP = dressWorldWithPropsInBrowser(this.root, {
             placements: WORLD_PROP_PLACEMENTS.filter((p) => p.propId !== 'canopic_jar'),
             isDisposed: () => this.disposed,
           }).then((dressed) => {
             if (dressed) this.disposables.push(dressed);
           });
-          await Promise.all([this.pillarsUnit?.blenderReady, this.treasuryUnit?.blenderReady, discToolP, treasuryPropsP]);
+          await Promise.all([this.pillarsUnit?.blenderReady, this.treasuryUnit?.blenderReady, treasuryPropsP]);
           await Promise.all([
             this.prepareAndShowGroupTree(this.pillarsUnit?.group, '4'),
             this.prepareAndShowGroupTree(this.treasuryUnit?.group, '4a'),
