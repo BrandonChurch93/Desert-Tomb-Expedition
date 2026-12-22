@@ -305,3 +305,17 @@ export const PILLARS_LIGHTING = {
   secondaryFlickerHz: 11.7,
   flickerAmplitude: 0.14,
 } as const;
+
+/**
+ * 4 small scorpions on the hall floor (walk state table, area 4: they scatter away from the walker's light).
+ * Builder's choice, logged: each sits on the open aisle floor between the two oil troughs, clear of the four mirror
+ * stands and of the centre line, and runs sideways (away from the aisle the walker comes down) to the dark foot of
+ * the nearer trough, inside the trough block of world/layout.json, where it is out of sight.
+ * The shape is Treasury's SmallCreatureSpec (src/world/treasury/spec.ts) so the same run is used.
+ */
+export const PILLARS_SMALL_SCORPIONS = [
+  { id: 'pillars_small_scorpion_1', kind: 'scorpion', homePos: [-1.45, -3.48, -33.4], hidePos: [-2.5, -3.5, -33.9], headingRad: 0.6, scale: 1.0, scatterDelayS: 0.06, scatterDurationS: 0.95 },
+  { id: 'pillars_small_scorpion_2', kind: 'scorpion', homePos: [1.6, -3.48, -35.6], hidePos: [2.5, -3.5, -36.3], headingRad: -2.1, scale: 0.92, scatterDelayS: 0.12, scatterDurationS: 0.85 },
+  { id: 'pillars_small_scorpion_3', kind: 'scorpion', homePos: [-1.7, -3.48, -42.2], hidePos: [-2.5, -3.5, -41.6], headingRad: 1.9, scale: 1.0, scatterDelayS: 0.05, scatterDurationS: 0.8 },
+  { id: 'pillars_small_scorpion_4', kind: 'scorpion', homePos: [1.35, -3.48, -47.4], hidePos: [2.5, -3.5, -48.1], headingRad: -0.8, scale: 0.88, scatterDelayS: 0.15, scatterDurationS: 1.0 },
+] as const;

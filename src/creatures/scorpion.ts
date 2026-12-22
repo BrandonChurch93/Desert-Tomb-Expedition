@@ -361,6 +361,7 @@ export class ScorpionRig {
     this.hitsRequired = rng.stream('scorpion').int(2) === 0 ? 3 : 4;
 
     markHeroPart(this.root, 'scorpion_root');
+    this.root.userData.warmupShownLater = true;
     markHeroPart(this.bodyGroup, 'scorpion_body');
     this.root.add(this.bodyGroup);
 
@@ -896,6 +897,7 @@ export class ScorpionRig {
     this.contactShadow.castShadow = false;
     this.contactShadow.receiveShadow = false;
     this.contactShadow.userData.scorpionFx = true;
+    this.contactShadow.userData.warmupShownLater = true;
     // Draw AFTER gallery flanking sand drifts (arch_sand uses renderOrder = 2) so foot-tip shadows & puffs stay crisp
     this.contactShadow.renderOrder = 3;
     this.root.add(this.contactShadow);

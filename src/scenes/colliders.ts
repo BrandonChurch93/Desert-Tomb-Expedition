@@ -3,6 +3,7 @@
 
 import layout from '../../world/layout.json';
 import type { Vec3 } from '../walk/state-table';
+import { ESCAPE_FALLEN_COLUMNS } from './mechanisms';
 
 export interface LayoutSolid {
   name: string;
@@ -221,6 +222,40 @@ export function fallsIntoBridgeShaft(x: number, z: number, swingProgress: number
 
 const BRONZE_BLADE_NAME = /^Bronze blade ([1-4])$/i;
 const BLADE_CHAIN_LENGTH_M = 4.2;
+const GIANT_SCORPION_NAME = /^Giant scorpion$/i;
+const SCORPION_REST_CENTRE: Vec3 = [-2.3, -2.9, -103.4];
+const SCORPION_REST_SIZE: Vec3 = [1.6, 1.2, 3.0];
+const SCORPION_FIGHT_BLOCK_SIZE: Vec3 = [4.4, 1.6, 2.2];
+
+/**
+ * Keep the Area 7 Giant Scorpion collider aligned with emergence, movement, defeat, and escape.
+ * While emerged and undefeated, it spans the gallery aisle so the walker cannot walk past into Area 8;
+ * once defeated (or during the escape), it deactivates so the passage is clear.
+ */
+export function syncScorpionCollider(
+  colliders: readonly BoxCollider[],
+  scorpionEmerged: boolean,
+  scorpionDefeated: boolean,
+  escapeActive: boolean,
+  scorpionPosition: readonly [number, number, number],
+): void {
+  for (const c of colliders) {
+    if (c.areaId !== '7' || !GIANT_SCORPION_NAME.test(c.name)) continue;
+    if (scorpionDefeated || escapeActive) {
+      c.active = false;
+    } else if (scorpionEmerged) {
+      c.active = true;
+      c.centre = [scorpionPosition[0], scorpionPosition[1], scorpionPosition[2]];
+      c.size = [...SCORPION_FIGHT_BLOCK_SIZE];
+      c.turnYRad = 0;
+    } else {
+      c.active = true;
+      c.centre = [...SCORPION_REST_CENTRE];
+      c.size = [...SCORPION_REST_SIZE];
+      c.turnYRad = Math.PI * 0.5;
+    }
+  }
+}
 
 /**
  * Keep the four Area 5 bronze blade colliders aligned with their pendulum swing
@@ -239,6 +274,57 @@ export function syncBridgeBladeColliders(
     c.active = !bladeFallen[idx];
     const angle = bladeAnglesRad[idx] ?? 0;
     c.centre = [Math.sin(angle) * BLADE_CHAIN_LENGTH_M, c.centre[1], c.centre[2]];
+  }
+}
+
+const ESCAPE_FALLEN_COLUMN_STANDING: readonly {
+  readonly layoutName: string;
+  readonly standingCentre: readonly [number, number, number];
+  readonly standingSize: readonly [number, number, number];
+}[] = [
+  { layoutName: 'Column, left 3', standingCentre: [-3.9, 1.25, -42.5], standingSize: [1.8, 8.5, 1.8] },
+  { layoutName: 'Column, right 2', standingCentre: [3.9, 1.25, -37.0], standingSize: [1.8, 8.5, 1.8] },
+  { layoutName: 'Column, left 1', standingCentre: [-3.9, 1.25, -31.5], standingSize: [1.8, 8.5, 1.8] },
+];
+
+/**
+ * Transforms the 3 Hall of Pillars standing column colliders (`world/layout.json` Area 4,
+ * "In the escape: comes down") in-place into their fallen aisle-flank boxes as
+ * `m.escapePillarsFallen` advances, and restores them to standing cylinders on reset or way-in.
+ * Adds 1 mm XZ clearance so brushing the solid collider never false-triggers float-boundary hits.
+ */
+export function syncEscapeFallenColumnColliders(
+  colliders: readonly BoxCollider[],
+  escapeActive: boolean,
+  pillarsFallen: number,
+): void {
+  for (let i = 0; i < ESCAPE_FALLEN_COLUMN_STANDING.length && i < ESCAPE_FALLEN_COLUMNS.length; i++) {
+    const entry = ESCAPE_FALLEN_COLUMN_STANDING[i];
+    const c = colliders.find((x) => x.areaId === '4' && x.name === entry.layoutName);
+    if (!c) continue;
+    const fallen = escapeActive && pillarsFallen >= i + 1;
+    if (fallen) {
+      const spec = ESCAPE_FALLEN_COLUMNS[i];
+      c.shape = 'box';
+      c.centre[0] = spec.landingPos[0];
+      c.centre[1] = spec.landingPos[1];
+      c.centre[2] = spec.landingPos[2];
+      c.size[0] = spec.halfExtentsXZ[0] * 2 + 0.002;
+      c.size[1] = 1.8;
+      c.size[2] = spec.halfExtentsXZ[1] * 2 + 0.002;
+      c.moves = true;
+      c.active = true;
+    } else {
+      c.shape = 'cylinder';
+      c.centre[0] = entry.standingCentre[0];
+      c.centre[1] = entry.standingCentre[1];
+      c.centre[2] = entry.standingCentre[2];
+      c.size[0] = entry.standingSize[0];
+      c.size[1] = entry.standingSize[1];
+      c.size[2] = entry.standingSize[2];
+      c.moves = false;
+      c.active = true;
+    }
   }
 }
 
@@ -317,23 +403,22 @@ export function areaIdAtPosition(x: number, z: number): string {
 }
 
 /**
- * Resolve horizontal circle vs active wall/obstacle OBB colliders in the walker's vertical band.
- * Keeps the walker's round body (radius = walk.bodyWidthM / 2) outside solid walls and obstacles.
+ * One pass over the solids in the list's order: the body's round is pushed out of each it is in, one at a time.
+ * `least`: a reach into a solid no deeper than this is let be (0 on a first pass: every reach is pushed out).
  */
-export function resolveHorizontalCollision(
+function pushOutOnce(
   x: number,
-  y: number,
   z: number,
+  yMin: number,
+  yMax: number,
   bodyRadius: number,
-  bodyHeight: number,
   colliders: readonly BoxCollider[],
-): { x: number; z: number; collidedWith: string[] } {
+  least: number,
+  hit: (c: BoxCollider) => void,
+): { x: number; z: number; pushed: number } {
   let rx = x;
   let rz = z;
-  const collidedWith: string[] = [];
-  const yMin = y + 0.15;
-  const yMax = y + bodyHeight;
-
+  let pushed = 0;
   for (const c of colliders) {
     if (!c.active) continue;
     if (c.category !== 'wall' && c.category !== 'obstacle') continue;
@@ -360,7 +445,8 @@ export function resolveHorizontalCollision(
     const distSq = ex * ex + ez * ez;
 
     if (distSq < bodyRadius * bodyRadius) {
-      collidedWith.push(c.name);
+      if (least > 0 && distSq > 1e-8 && bodyRadius - Math.sqrt(distSq) <= least) continue;
+      hit(c);
       let pushX = 0;
       let pushZ = 0;
       if (distSq > 1e-8) {
@@ -383,8 +469,64 @@ export function resolveHorizontalCollision(
       const wSin = Math.sin(turn);
       rx += pushX * wCos - pushZ * wSin;
       rz += pushX * wSin + pushZ * wCos;
+      pushed = Math.max(pushed, Math.hypot(pushX, pushZ));
     }
   }
+  return { x: rx, z: rz, pushed };
+}
 
-  return { x: rx, z: rz, collidedWith };
+/**
+ * After a walker's first pass a reach into a solid no deeper than this is let be (a thousandth of a millimetre): a
+ * push leaves him at his half width from a solid give or take the last bit of the sum, and that bit is not pushed again.
+ */
+const WALKER_SETTLED_M = 1e-6;
+/** His body counts as in a solid when it reaches further than this into it (0.1 mm). */
+const WALKER_IN_SOLID_M = 1e-4;
+/** The most passes a walker's step takes. A neck whose two sides face each other never settles, however many. */
+const WALKER_PASSES = 16;
+
+/**
+ * Resolve horizontal circle vs active wall/obstacle OBB colliders in the walker's vertical band.
+ * Keeps the walker's round body (radius = walk.bodyWidthM / 2) outside solid walls and obstacles.
+ *
+ * Without `from` it is one pass over the solids in their order, as it always was: a place is pushed out of each solid
+ * it is in, one at a time, and what the last push did to an earlier solid is not looked at again.
+ *
+ * With `from` (Ruling 538ng: "the walker must neither enter nor stick in a gap narrower than itself") it is a
+ * walker's step from a place to (x, z). The pass is taken again while it still pushes, so that a push out of one solid
+ * into another is itself pushed out. Where the first pass leaves the body in no solid the place is that pass's own, to
+ * the last bit. If the passes do not settle (a gap narrower than the body, whose two sides push him to and fro), he
+ * stays at `from`, where his body was in no solid. If his body was already in a solid at `from` (he was put there, or a
+ * solid moved onto him), he is not held: he gets the passes' place, so that he can always walk out.
+ */
+export function resolveHorizontalCollision(
+  x: number,
+  y: number,
+  z: number,
+  bodyRadius: number,
+  bodyHeight: number,
+  colliders: readonly BoxCollider[],
+  from?: { x: number; z: number },
+): { x: number; z: number; collidedWith: string[] } {
+  const collidedWith: string[] = [];
+  const yMin = y + 0.15;
+  const yMax = y + bodyHeight;
+  const seen = new Set<BoxCollider>();
+  const hit = (c: BoxCollider): void => {
+    if (seen.has(c)) return;
+    seen.add(c);
+    collidedWith.push(c.name);
+  };
+  let at = pushOutOnce(x, z, yMin, yMax, bodyRadius, colliders, 0, hit);
+  if (!from || at.pushed === 0) return { x: at.x, z: at.z, collidedWith };
+
+  for (let pass = 1; pass < WALKER_PASSES && at.pushed > 0; pass++) {
+    at = pushOutOnce(at.x, at.z, yMin, yMax, bodyRadius, colliders, WALKER_SETTLED_M, hit);
+  }
+  if (at.pushed === 0) return { x: at.x, z: at.z, collidedWith };
+  // Not settled. Is his body in a solid where the passes left him, and was it in none where he stood?
+  const inSolid = (px: number, pz: number): boolean =>
+    pushOutOnce(px, pz, yMin, yMax, bodyRadius - WALKER_IN_SOLID_M, colliders, 0, () => {}).pushed > 0;
+  if (inSolid(at.x, at.z) && !inSolid(from.x, from.z)) return { x: from.x, z: from.z, collidedWith };
+  return { x: at.x, z: at.z, collidedWith };
 }
