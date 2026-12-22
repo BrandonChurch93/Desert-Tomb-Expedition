@@ -242,8 +242,12 @@ export interface LoadedGalleryArchitecture {
   readonly layers: readonly ArchLightLayer[];
   readonly uniforms: ArchLightUniforms;
   readonly triangles: number;
-  /** Which torches burn (the gallery's sixteen flags); their baked sheets are summed on the next draw. */
-  readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
+  /**
+   * Which torches burn (the gallery's sixteen flags); their baked sheets are summed on the next draw. `timeS` is
+   * the made light's time, which live play holds still (Ruling 538nr). `sceneTimeS` is the scene's own time, which
+   * always runs: a sheet that came late comes in over it (Ruling 538pg). Left out, it is `timeS`.
+   */
+  readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number, sceneTimeS?: number) => void;
   /** Preloads every torch's baked light sheet so deterministic capture frames never race lazy fetches. */
   readonly preloadAllLayers: () => Promise<void>;
   /**
@@ -914,7 +918,9 @@ export async function loadGalleryArchitecture(
   // Ruling 538pg item 3: a torch's sheet of light is a read the hall does not wait on. In live play a refused
   // sheet is asked again without end at the download; from its first refusal the hall counts as ready and no
   // door is held; meanwhile that torch's light on the hall is simply absent (nothing made in code stands in for
-  // it). A sheet that came late comes in over LATE_ARRIVAL_FADE_S of the scene's time (setLitTorches below).
+  // it). A sheet that came late comes in over LATE_ARRIVAL_FADE_S of the scene's time (setLitTorches below): the
+  // scene's own time, not the made light's, which live play holds still (Ruling 538nr) and by which a late sheet
+  // would never come in.
   // Capture, the film and tests keep one try and what they did before.
   const sheetLate = new Map<string, () => boolean>();
   const sheetUntilRefused = new Map<string, (used: Promise<unknown>) => Promise<void>>();
@@ -1484,7 +1490,7 @@ export async function loadGalleryArchitecture(
   const emissiveScratch = new THREE.Color();
   const scales = layers.map(() => -1);
   let litKey = '';
-  const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+  const setLitTorches = (litFlags: readonly boolean[], timeS = 0, sceneTimeS = timeS): void => {
     const key = layers.map((layer) => (litFlags[layer.torchIndex] ? '1' : '0')).join('');
     if (key !== litKey) {
       litKey = key;
@@ -1493,12 +1499,17 @@ export async function loadGalleryArchitecture(
       syncUnlitFloor();
       envCapture.markDirty();
     }
+    let fadeOver = false;
     layers.forEach((layer, i) => {
       const lit = litFlags[layer.torchIndex] ?? false;
       if (lit && !layerHere[i]) void fetchLayer(i);
       const fade = layerFade[i]!;
       const full = lit && layerHere[i] ? layer.range * torchFlicker(layer.torchIndex, timeS) : 0;
-      const scale = full > 0 && fade.fading() ? full * fade.at(timeS) : full;
+      // A sheet that came late while its torch was out has nothing to bring in: lit afterwards, it is as any other.
+      if (fade.fading() && !(full > 0)) fade.arrive(false);
+      const fading = fade.fading();
+      const scale = fading ? full * fade.at(sceneTimeS) : full;
+      if (fading && !fade.fading()) fadeOver = true;
       if (scale !== scales[i]) {
         scales[i] = scale;
         const mat = layerMaterials[i]!;
@@ -1507,16 +1518,20 @@ export async function loadGalleryArchitecture(
         sumDirty = true;
       }
     });
+    // The light that came late is all there: the room's picture of itself is made once more, with it.
+    if (fadeOver) envCapture.markDirty();
   };
   let lastFlags: readonly boolean[] = startLit;
   let lastTime = 0;
-  const setLit = (litFlags: readonly boolean[], timeS = 0): void => {
+  let lastSceneTime = 0;
+  const setLit = (litFlags: readonly boolean[], timeS = 0, sceneTimeS = timeS): void => {
     // The Gallery's one upload of this frame (kings/fireUpload.ts): granted here too, so the Hall's pictures go up
     // when no king has been loaded yet.
     allowOneFireUploadThisFrame();
     lastFlags = litFlags;
     lastTime = timeS;
-    setLitTorches(litFlags, timeS);
+    lastSceneTime = sceneTimeS;
+    setLitTorches(litFlags, timeS, sceneTimeS);
     setGalleryPolishLit(polishUniforms, litFlags);
     opening?.update(timeS, openingShare(litFlags));
     air.update(timeS, openingShare(litFlags));
@@ -1525,7 +1540,7 @@ export async function loadGalleryArchitecture(
   };
   onLayerHere = () => {
     envCapture.markDirty();
-    setLitTorches(lastFlags, lastTime);
+    setLitTorches(lastFlags, lastTime, lastSceneTime);
   };
 
   return {
