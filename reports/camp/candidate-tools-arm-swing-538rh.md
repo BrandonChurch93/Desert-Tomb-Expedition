@@ -9,6 +9,10 @@ One new file, no change to the game and no change to any other tool: `tools/arm-
 21,896 B, sha256 8bfc5b67c768b662cae07f714542a78c8e72d08d87a01ab2168e1798be0a7474; MEASURED,
 `git diff --numstat 43fe31f8 49338daa`). The tool commit is `49338daa4c1537de2151c23a48ad875258a81d94`.
 
+A second commit, `fe74c27137709d8b697d4a5c9f69ab3a97de4ae9` (+3, 2 removed), mends a defect of the first found after the
+Judge had cleared it: a run that broke off with an error printed "ERROR ..." and exited 0. It now exits 1. With it the
+file is 22,011 B, sha256 64acf2201f09adc920ff20796ffc3da0d54646cced314408ed48c07977f7c80c.
+
 An emulated wearer on tracked hands walks by truly swinging both arms. Only what a headset tracks is set: the head's
 place and turn and the two hands' places. No stick, no controller, no game code imported. It drives the kit's own
 `tools/lib/emulator.mjs` (iwer 2.9.2, Quest 3 profile) and is not in the page: 0 bytes added to the site and to the
@@ -22,8 +26,8 @@ From the shell (after `npm run build`):
 As a library: `armSwinger(e, w, config, opts)` gives `begin`, `rest`, `swingTo`, `walkWay(points, { stop, run, onLeg })`,
 `lookToward`, `stopDistance({ mps })`, `bodyTurn({ seconds, sign, degrees, sideM, sideY })`.
 
-Exit 0: every point reached and every check asked for held. Exit 1: held short of a point, or a check failed. Exit 2:
-a wrong argument.
+Exit 0: every point reached and every check asked for held. Exit 1: held short of a point, a check failed, or the run
+broke off with an error. Exit 2: a wrong argument.
 
 The two checks of Ruling 538ri item 3, made where he stands after the walk (they need about 2.5 m of open floor ahead):
 
@@ -55,7 +59,26 @@ The tool itself, run on a local merge that is not pushed (`trial/arm-swing-tool-
 | a run from the camp's start to the canyon mouth: `--to 26.4,52.7 --to 25.6,51.0 --to 22.5,49.5 --to 4.589,28.553 --to 4.2,27.5 --run` | five points reached, 1,654 ticks (27.567 s), exit 0 | `tool-run-to-mouth-9751e643.log`, 1,326 B, 9cfb07781d482b78b0c480530bb2e188cce4a26ce8f0dd0dd781a4a86596c8f2 |
 | a wrong argument: `--to nonsense` | exit 2 | `tool-bad-argument.log`, 40 B, 1e10b90c66edab33c10cd378442b8614a24e7f3f9f8511682cdcee2594862e93 |
 
+The tool on Hands' joined head (`candidate/hands-joined-538rk-494rm @ 9d02175f`, which holds the 87th merge, 494qm,
+494ri and 494ra), on a local branch that is not pushed; dist code 4b74d4482907:
+
+| run | result | log, bytes, sha256 |
+|---|---|---|
+| camp walk and the two checks, the file as of 49338daa | the same as on 9751e643: 464 ticks; stop 0.023 m, at rest after 0.067 s, PASS; body turn 0.000 m four times, PASS; exit 0 | `tool-camp-walk-checks-494rm.log`, 2,302 B, 9e8a8b4d1c76cb172fba01c942432ffa263e8b43bbfc86df3cb1057021c0928b |
+| the run to the canyon mouth, the file as of 49338daa | the browser closed during the fourth leg; the tool printed "ERROR ... browser has been closed" and exited 0: the defect | `tool-run-to-mouth-494rm.log`, 20,442 B, 2326e7cce7d73c61044a5fbdf5fa37b464d9a394c7478d418ed2b54e3ac7c8a6 |
+| a run broken off on purpose (the browser killed 30 s in), the file as of fe74c271 | "ERROR ... browser has been closed", exit 1 | `tool-broken-off-494rm.log`, 506 B, a18b54e36fb6abecdc22e3b35508a551019eabac74a13ce14e4ad24f166770ac |
+| the run to the canyon mouth again, the file as of fe74c271 | five points reached, 1,654 ticks (27.567 s), exit 0: the same as on 9751e643 | `tool-run-to-mouth-494rm-b.log`, 1,326 B, a0cfe3e3ed7c6d36f86383a19adf57515f67652606600e3405b63216f7a69bfe (the ARMSWING lines of the run's whole output) |
+
+On fe74c271: `node --check tools/arm-swing.mjs` exit 0; `node tools/gate.mjs --start` "no line fails", 14 PASS, 0 FAIL,
+exit 0 (`gate-start-tool-fix.log`, 2,458 B, fd3abfb3699188dc34a280286fa04f7011ed392f48922f524f2272cdf559ccd5).
+
 ## What went worse, plainly
+
+- The first commit exited 0 on a run that broke off with an error. I found it only when a browser closed under a run,
+  after the Judge had cleared a74fe6b8. Why that browser closed is UNKNOWN: the same run made again went through, but
+  took about 10 minutes of the machine's time where the run on 9751e643 took about 3.
+- After the mend only `node --check`, the gate's start check and the two runs above were made. The whole suite was not
+  run again: no test in it runs this file.
 
 - The tool was not run on this branch. The 87th merge holds neither Hands' arm-swing cure (494qm, 8ad8f312) nor the
   body-turn cure (494ri, 8376e94a). On a build without 494ri the body-turn check FAILS, and that is a true reading:
@@ -63,7 +86,8 @@ The tool itself, run on a local merge that is not pushed (`trial/arm-swing-tool-
   fc690a39de3debb51068fbe3429598722ff96aae564a6935170fe102ba826e40; read by the script the check was written from, not
   by this file). On a build before 494qm he walks on about 0.43 m after the arms stop: pass `--coast 0.43` there; the
   stop-distance check was not run on such a build (0.43 m would be over its 0.1 m limit).
-- 494ri and 494ra (de03b427) together were not measured when this note was written.
+- 494ri and 494ra together were measured only by this tool's walk and two checks (the table above); 494ra's own back
+  and side sweeps are not exercised by it: the tool only swings forward.
 - "Reached" means within the stop distance and 0.05 m more (0.35 m at the default), not at the point.
 - The 0.3 m of room for a real step around the middle of his floor space gets used up over a long way; after that the
   last part of a leg is not made up.
