@@ -54,7 +54,7 @@ function walkTo(k: Walk, x: number, z: number, o: { run?: boolean; tolM?: number
     if (Math.hypot(x - w.x, z - w.z) <= tol) return i;
     if (o.blades && !m.escapeActive && w.z <= -55.0 && w.z >= -64.0) {
       const near = [-57.0, -58.667, -60.333, -62.0].some((bz, idx) =>
-        !m.bladeFallen[idx] && w.z - bz > 0.15 && w.z - bz < 0.75 && Math.abs(m.bladeAnglesRad[idx]) < 0.55);
+        !m.bladeFallen[idx] && w.z - bz > 0.15 && w.z - bz < 0.75 && Math.abs(m.bladeAnglesRad[idx]) < 0.2165); // blade within 1.6 m of the middle, of 1.75 m (Ruling 538qd; was 0.55 rad: 2.19 m of 3.16 m)
       if (near) { stepLiveTicks(k.sim, k.colliders, live, STILL, 1); continue; }
     }
     const want = Math.atan2(-(x - w.x), -(z - w.z));

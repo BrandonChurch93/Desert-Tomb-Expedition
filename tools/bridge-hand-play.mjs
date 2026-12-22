@@ -39,7 +39,7 @@ const CHAIN_STAND = [P5[3][0], P5[3][2]];
 const SPAN_START = [P5[4][0], P5[4][2]];
 const WAITS = [5, 6, 7, 8].map((i) => [P5[i][0], P5[i][2]]);
 const FAR_LEDGE = [P5[9][0], P5[9][2]];
-const CHAIN_LEN_M = 4.2; // src/scenes/colliders.ts, BLADE_CHAIN_LENGTH_M
+const CHAIN_LEN_M = 7.45; // src/scenes/colliders.ts, BLADE_CHAIN_LENGTH_M
 const BODY_HALF_M = config.walk?.bodyWidthM ? config.walk.bodyWidthM / 2 : 0.2;
 // a blade strikes where the walker's body overlaps it: half the blade's width and the body's half width
 const HIT_X_M = BLADES[0].size[0] / 2 + BODY_HALF_M;

@@ -179,18 +179,27 @@ export interface EscapeInPassWarmupOptions {
   /** Run a tiny 4x4 HalfFloat offscreen render per batch to trigger texture upload & PSO JIT. Default: false. */
   readonly jitOffscreen?: boolean;
   /**
-   * Standing lid-open pre-warm window (`f0460..f0466`, Ruling 538eg): when `camera.z <= lidOpenMaxZ`
-   * and after skipping `lidOpenSkipFrames` frames (so `f0458..f0459` stay untouched), warms at most
-   * 1 escape-only mesh per frame via `compile` + aimed 4x4 offscreen render + 1x1 `readPixels`.
+   * Standing lid-open pre-warm window (Rulings 538eg / 538qd): begins when Door 5 opens
+   * (`isDoor5Open(scene)`, outside the `gallery_scorpion_fight` band) OR when the eye is
+   * within `lidOpenSarcophagusRadiusM` (default 3.0 m) of `lidOpenSarcophagusCenter`
+   * (default `[0.0, -2.625, -110.25]`), whichever is first (plus optional `lidOpenMaxZ`).
+   * After skipping `lidOpenSkipFrames` frames, warms at most 1 escape-only mesh per frame
+   * via `compile` + aimed 4x4 offscreen render + 1x1 `readPixels`.
    */
   readonly lidOpenMaxZ?: number;
   readonly lidOpenSkipFrames?: number;
+  readonly lidOpenSarcophagusCenter?: readonly [number, number, number] | null;
+  readonly lidOpenSarcophagusRadiusM?: number;
+  readonly isDoor5Open?: ((scene: THREE.Scene) => boolean) | null;
+  readonly scorpionFightExcludeMinZ?: number;
+  readonly scorpionFightExcludeMaxZ?: number;
   readonly collectLidOpenMeshes?: (scene: THREE.Scene) => readonly THREE.Object3D[];
 }
 
 export interface EscapeInPassWarmupHandle {
   readonly driver: THREE.Mesh;
   readonly getRemaining: () => number;
+  readonly isDone: () => boolean;
   readonly dispose: () => void;
 }
 
@@ -511,8 +520,29 @@ export function createEscapeInPassWarmupDriver(
       : null;
   const jitOffscreen = options.jitOffscreen === true;
   const collectLidOpenMeshes = options.collectLidOpenMeshes ?? null;
-  const lidOpenMaxZ = options.lidOpenMaxZ ?? -110.0;
+  const lidOpenMaxZ = options.lidOpenMaxZ;
   const lidOpenSkipFrames = Math.max(0, Math.floor(options.lidOpenSkipFrames ?? 2));
+  const lidOpenSarcophagusCenter: readonly [number, number, number] | null =
+    options.lidOpenSarcophagusCenter === undefined
+      ? [0.0, -2.625, -110.25]
+      : options.lidOpenSarcophagusCenter;
+  const lidOpenSarcophagusRadiusM = Math.max(0, options.lidOpenSarcophagusRadiusM ?? 3.0);
+  const scorpionFightExcludeMinZ = options.scorpionFightExcludeMinZ ?? -97.5;
+  const scorpionFightExcludeMaxZ = options.scorpionFightExcludeMaxZ ?? -93.0;
+  let cachedBurialGroup: THREE.Object3D | null = null;
+  const defaultIsDoor5Open = (scene: THREE.Scene): boolean => {
+    if (!cachedBurialGroup) {
+      cachedBurialGroup = scene.getObjectByName('area_8_burial') ?? null;
+    }
+    if (!cachedBurialGroup) return false;
+    for (let p: THREE.Object3D | null = cachedBurialGroup; p; p = p.parent) {
+      if (!p.visible) return false;
+    }
+    return true;
+  };
+  const isDoor5Open =
+    options.isDoor5Open === undefined ? defaultIsDoor5Open : options.isDoor5Open;
+  let lidOpenStarted = false;
   const queue: THREE.Object3D[] = collectUniqueMaterialMeshes(escapeRoot);
   const seenKeys = new Set<string>();
   for (const obj of queue) {
@@ -653,58 +683,75 @@ export function createEscapeInPassWarmupDriver(
       return;
     }
 
-    // Phase 2: standing burial_lid_open escape-only warmup (f0460..f0466, max 1 program/frame, Ruling 538eg).
-    if (
-      collectLidOpenMeshes !== null &&
-      (!collectedLidOpen || lidOpenQueue.length > 0) &&
-      tmpCamPos.z <= lidOpenMaxZ
-    ) {
-      lastRenderFrame = frame;
-      if (lidOpenSkipped < lidOpenSkipFrames) {
-        lidOpenSkipped += 1;
-        return;
-      }
-      if (!collectedLidOpen) {
-        collectedLidOpen = true;
-        const extra = collectLidOpenMeshes(scene);
-        for (let i = 0; i < extra.length; i++) {
-          lidOpenQueue.push(extra[i]!);
+    // Phase 2: lid-open escape-only warmup (Rulings 538eg / 538qd).
+    // Begins when Door 5 opens (outside the gallery_scorpion_fight band) OR when the eye is
+    // within 3 m of the sarcophagus, whichever is first (never blocked on a z line the walk can miss).
+    if (collectLidOpenMeshes !== null && (!collectedLidOpen || lidOpenQueue.length > 0)) {
+      const inScorpionFightBand =
+        tmpCamPos.z > scorpionFightExcludeMinZ && tmpCamPos.z <= scorpionFightExcludeMaxZ;
+      if (!inScorpionFightBand) {
+        if (!lidOpenStarted) {
+          const withinSarcophagusRadius =
+            lidOpenSarcophagusCenter !== null &&
+            Math.hypot(
+              tmpCamPos.x - lidOpenSarcophagusCenter[0],
+              tmpCamPos.z - lidOpenSarcophagusCenter[2],
+            ) <= lidOpenSarcophagusRadiusM;
+          const door5Open = isDoor5Open !== null && isDoor5Open(scene);
+          const pastMaxZ = lidOpenMaxZ !== undefined && tmpCamPos.z <= lidOpenMaxZ;
+          if (withinSarcophagusRadius || door5Open || pastMaxZ) {
+            lidOpenStarted = true;
+          }
         }
-        if (lidOpenQueue.length === 0) {
+        if (lidOpenStarted) {
+          lastRenderFrame = frame;
+          if (lidOpenSkipped < lidOpenSkipFrames) {
+            lidOpenSkipped += 1;
+            return;
+          }
+          if (!collectedLidOpen) {
+            collectedLidOpen = true;
+            const extra = collectLidOpenMeshes(scene);
+            for (let i = 0; i < extra.length; i++) {
+              lidOpenQueue.push(extra[i]!);
+            }
+            if (lidOpenQueue.length === 0) {
+              if (isAllDone()) {
+                driver.visible = false;
+                driver.removeFromParent();
+              }
+              return;
+            }
+          }
+
+          const targetMesh = lidOpenQueue.shift()!;
+          try {
+            renderer.compile(targetMesh, camera, scene);
+          } catch {
+            // Fallback to first-draw compile if a transient mesh cannot compile yet.
+          }
+          if (!warmupTarget) {
+            warmupTarget = new THREE.WebGLRenderTarget(4, 4, {
+              type: THREE.HalfFloatType,
+              depthBuffer: true,
+              stencilBuffer: false,
+            });
+          }
+          if (!warmupCam) {
+            warmupCam = new THREE.PerspectiveCamera();
+          }
+          inWarmupRender = true;
+          try {
+            jitWarmupSingleObjectOffscreen(renderer, scene, camera, targetMesh, warmupTarget, warmupCam);
+          } finally {
+            inWarmupRender = false;
+          }
+
           if (isAllDone()) {
             driver.visible = false;
             driver.removeFromParent();
           }
-          return;
         }
-      }
-
-      const targetMesh = lidOpenQueue.shift()!;
-      try {
-        renderer.compile(targetMesh, camera, scene);
-      } catch {
-        // Fallback to first-draw compile if a transient mesh cannot compile yet.
-      }
-      if (!warmupTarget) {
-        warmupTarget = new THREE.WebGLRenderTarget(4, 4, {
-          type: THREE.HalfFloatType,
-          depthBuffer: true,
-          stencilBuffer: false,
-        });
-      }
-      if (!warmupCam) {
-        warmupCam = new THREE.PerspectiveCamera();
-      }
-      inWarmupRender = true;
-      try {
-        jitWarmupSingleObjectOffscreen(renderer, scene, camera, targetMesh, warmupTarget, warmupCam);
-      } finally {
-        inWarmupRender = false;
-      }
-
-      if (isAllDone()) {
-        driver.visible = false;
-        driver.removeFromParent();
       }
     }
   };
@@ -726,6 +773,7 @@ export function createEscapeInPassWarmupDriver(
   return {
     driver,
     getRemaining: () => queue.length + lidOpenQueue.length,
+    isDone: isAllDone,
     dispose,
   };
 }
