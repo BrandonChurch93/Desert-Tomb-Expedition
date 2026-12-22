@@ -1,0 +1,74 @@
+// The camp's two uses by touch in a headset session (kit/03-METHOD.md, The hands and the tools: "A use is forgiving:
+// it is read by where things end up, not by a precise gesture"). The hand that holds the unlit torch at the oil
+// lamp's flame lights it; the hand that holds the pry bar at a shut crate that nothing stands on levers its lid.
+// No press: a wearer with the torch in one hand and the bar in the other has both hands shut, and a tracked hand has
+// no trigger. The presses (desktop key, a controller's trigger, an empty hand's close) are as they were.
+// Pure state and arithmetic: no three.js, no clock, no chance.
+
+import { lightWalkerTorch, type ToolSystemState, type Vec3 } from '../../hands/tools';
+import type { HandSlot } from '../../walk/state-table';
+import { CAMP_CRATE_LIDS, distanceToCrateBox, type CampCrateFields } from './campCrates';
+import { CAMP_OIL_LAMP } from './spec';
+
+/**
+ * From the hand that holds the unlit torch to the lamp's flame, in three dimensions. The torch's own length
+ * (0.624 m from grip to head in the model), up to the next 10 mm: its head can be at the flame from that far.
+ */
+export const CAMP_LAMP_TOUCH_M = 0.65;
+/**
+ * From the hand that holds the pry bar to a shut crate's box, in three dimensions. The bar's own length
+ * (0.456 m in the model), up to the next 10 mm: its tip can be under the lid from that far.
+ */
+export const CAMP_CRATE_BAR_TOUCH_M = 0.46;
+
+export interface CampTouchUse {
+  readonly hand: HandSlot;
+  readonly at: Vec3;
+  readonly action: 'light_torch' | 'pry_camp_crate';
+  readonly detail: string;
+}
+
+const SLOT_OF: Record<string, HandSlot | undefined> = { main_hand: 'main', other_hand: 'other' };
+
+/**
+ * What the two hands, as they are now, light or lever by touch alone. `handAt` gives a hand's place in the world,
+ * or null when it is not tracked. Changes the state it is given; at most one use for each tool in a call.
+ */
+export function campTouchUses(
+  state: { readonly tools: ToolSystemState; readonly mechanisms: CampCrateFields },
+  handAt: (hand: HandSlot) => Vec3 | null,
+): CampTouchUse[] {
+  const uses: CampTouchUse[] = [];
+  const inv = state.tools.inventory;
+
+  const torchHand = SLOT_OF[inv.torch.location];
+  if (torchHand && !inv.torch.lit) {
+    const at = handAt(torchHand);
+    const f = CAMP_OIL_LAMP.firePoint;
+    if (at && Math.hypot(at[0] - f[0], at[1] - f[1], at[2] - f[2]) <= CAMP_LAMP_TOUCH_M) {
+      lightWalkerTorch(state.tools);
+      uses.push({ hand: torchHand, at, action: 'light_torch', detail: 'Lit torch at camp oil lamp' });
+    }
+  }
+
+  const barHand = SLOT_OF[inv.prybar.location];
+  if (barHand) {
+    const at = handAt(barHand);
+    if (at) {
+      const m = state.mechanisms;
+      let best = -1;
+      let bestD = CAMP_CRATE_BAR_TOUCH_M;
+      CAMP_CRATE_LIDS.forEach((crate, i) => {
+        if (crate.blocked || m.campCrateLidsOpen[i]) return;
+        const d = distanceToCrateBox(crate, at);
+        if (d <= bestD) { bestD = d; best = i; }
+      });
+      if (best >= 0) {
+        m.campCrateLidsOpen[best] = true;
+        m.campClosedCratesOpened = m.campCrateLidsOpen.filter(Boolean).length;
+        uses.push({ hand: barHand, at, action: 'pry_camp_crate', detail: `Levered open the ${CAMP_CRATE_LIDS[best].name}` });
+      }
+    }
+  }
+  return uses;
+}
