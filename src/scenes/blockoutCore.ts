@@ -75,6 +75,7 @@ import { buildFrontUnit, type FrontUnitResult } from '../world/front';
 import type { RampUnitResult } from '../world/ramp';
 import type { LoadedCorridors } from '../world/corridors/corridorsLoader';
 import { PILLARS_FAR_DOOR, pillarsBeamLegs, pillarsMirrorAlignedYaw } from '../world/pillars/spec';
+import { loadDoorHoldDustMade, type DoorHoldDustMade } from '../world/pillars/doorHoldDust';
 import { bridgeFiresLitFlags } from '../world/bridge/spec';
 import type { PillarsUnitResult } from '../world/pillars';
 import type { TreasuryUnitResult } from '../world/treasury';
@@ -385,6 +386,8 @@ export class BlockoutSceneCore {
   private doorHoldCueBaseScale: [number, number] | null = null;
   private doorHoldDustPoints: THREE.Points | null = null;
   private doorHoldDustSeeds: Float32Array | null = null;
+  /** The cue's dust as a made card and baked map (part pillars.door-hold-dust); null until its two files have loaded. */
+  private doorHoldDustMade: DoorHoldDustMade | null = null;
   private pillarsFarDoorWaiting = false;
   private prefetchChainStarted = false;
   /**
@@ -1485,6 +1488,12 @@ export class BlockoutSceneCore {
     if (!this.deferInterior || this.prefetchChainStarted || this.disposed) return;
     if (typeof window === 'undefined') return;
     this.prefetchChainStarted = true;
+    // The door-hold cue's made dust (two small files), asked for before any door can hold.
+    loadDoorHoldDustMade((made) => {
+      this.doorHoldDustMade = made;
+      this.root.add(made.mesh);
+      this.disposables.push(...made.disposables);
+    }, () => this.disposed);
     void (async () => {
       if (this.disposed) return;
       const delay = (ms: number): Promise<void> =>
@@ -1632,6 +1641,7 @@ export class BlockoutSceneCore {
     if (!showCue || !hold) {
       if (this.doorHoldCueSprite) this.doorHoldCueSprite.visible = false;
       if (this.doorHoldDustPoints) this.doorHoldDustPoints.visible = false;
+      this.doorHoldDustMade?.hide();
       return;
     }
 
@@ -1749,7 +1759,9 @@ export class BlockoutSceneCore {
           : gateZ - 0.38 + z0;
     }
     attr.needsUpdate = true;
-    pts.visible = true;
+    // Drawn with the made card once it has loaded; until then the points made in code stand (a flagged stand-in).
+    this.doorHoldDustMade?.show(arr);
+    pts.visible = !this.doorHoldDustMade;
   }
 
   /**
