@@ -2255,6 +2255,36 @@
           },
           "sourceBranch": "candidate/pillars-mirror-beams-made-538mv",
           "sourceCommit": "dc625fd96be114c40045f6f86067854f2a90d014"
+        },
+        {
+          "unit": "pillars",
+          "id": "pillars.door-hold-dust",
+          "name": "Dust falling from the lintel while a door waits for the next rooms",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1 card (door_hold_dust_card: 4 verts, 2 tris, 1 UV set, side 0.055 m), drawn 28 times by the app's instanced mesh door_hold_lintel_dust_made; areas: the five doorways that can hold (z 12, -18, -52.8, -70, -103.5), read at the Hall of Pillars' far door; had no row before (28 points made in code, counted as a stand-in whenever a door held); shown only while a door holds for 0.3 s or more",
+          "files": [
+            {
+              "path": "public/assets/shared/door_hold/door_hold_dust_card.glb",
+              "sha256": "bc626ca5bbf6b89d1b58487889c661fca74fb82a0952761c8c77fc594939a0a2",
+              "bytes": 1148
+            },
+            {
+              "path": "public/assets/shared/door_hold/door_hold_dust.png",
+              "sha256": "cea1f062946030399176463f49fa94ccffb2d123ee45e9ab83775338803c8c03",
+              "bytes": 2311
+            }
+          ],
+          "standInSha256": {
+            "src/world/pillars/doorHoldDust.ts": "4784a2cd447a3b267f1b00091d8e254b2a9e2282a2bffffc04f2b730c4e27e53"
+          },
+          "note": "Deterministic pure-Python built dust card (public/assets/shared/door_hold/door_hold_dust_card.glb, ONE card) and its baked falloff map (64x64 RGBA PNG public/assets/shared/door_hold/door_hold_dust.png, linear values, 2 runs byte-identical on the build machine), written by the Entry Ramp's script (pipeline/ramp/build_dust_motes.py --out-dir public/assets/shared/door_hold --name door_hold_dust --radius 0.0114583, King 7) and read with the Entry Ramp's reader (src/world/ramp/dustMoteCard.ts). The map's bytes equal the Entry Ramp's map (the same falloff). Asked for once at the start of the prefetch chain in live play (src/scenes/blockoutCore.ts, startPrefetchChain), before any door can hold, and drawn by src/world/pillars/doorHoldDust.ts at the places the scene works out for its 28 grains each frame (updateDoorHoldCue): the motion, the count and the doors are the scene's, unchanged. Replaces, where it has loaded, the 28 points made in code (THREE.Points door_hold_lintel_dust), which are kept hidden as the fallback. If the two files fail to load the points stand, still counted as a stand-in, and the files are asked for again with the section rule's waits (src/world/pillars/quietReAsk.ts). With no window (tests, capture without live play) nothing is asked for. A grain was a square point whose width on screen followed the view angle; it is now a round soft card 0.055 m wide whose brightest point is the points' colour.",
+          "script": "pipeline/ramp/build_dust_motes.py",
+          "mapScripts": {
+            "public/assets/shared/door_hold/door_hold_dust.png": "pipeline/ramp/build_dust_motes.py"
+          },
+          "sourceBranch": "candidate/door-hold-dust-made-538mi",
+          "sourceCommit": "bf0e24e4e545a31c0c3d2750cc17026a69f7c28b"
         }
       ]
     },
