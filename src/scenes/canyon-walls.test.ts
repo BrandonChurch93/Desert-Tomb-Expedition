@@ -8,7 +8,7 @@ import { liveNumbers, stepLiveTicks } from '../walk/live-step';
 type Wall = BoxCollider & { drawnYaw?: boolean };
 type Point = readonly [number, number];
 const walls: Wall[] = buildLayoutColliders();
-const former = walls.map(c => (c.unit === 'camp' && c.drawnYaw) ? { ...c, drawnYaw: false } : c);
+const former = walls.map(c => (c.unit === 'camp' && c.kind === 'rock' && c.drawnYaw) ? { ...c, drawnYaw: false } : c);
 const bent = walls.filter(c => c.unit === 'camp' && c.kind === 'rock' && c.turnYRad !== 0);
 const fallenKing = walls.filter(
   c => c.unit === 'escape' && c.kind === 'statue' && c.escapeOnly === true && c.name === 'Fallen king across the aisle (King 2 in P12), broken open at the waist',
@@ -56,7 +56,9 @@ describe('drawn canyon and live walking contacts', () => {
   it('only the two camp bent rock boxes and the escape fallen king opt into drawnYaw across the whole world', () => {
     expect(bent).toHaveLength(2);
     expect(fallenKing).toHaveLength(1);
-    expect(walls.filter(c => c.drawnYaw)).toEqual([...bent, ...fallenKing]);
+    // Rulings 538my, 538nc and 538ne (Dig Camp): seven camp props are turned as drawn too, by name; `former` undoes the rocks only.
+    expect(walls.filter(c => c.drawnYaw && c.kind !== 'prop')).toEqual([...bent, ...fallenKing]);
+    expect(walls.filter(c => c.drawnYaw && c.kind === 'prop').map(c => `${c.unit}/${c.category}`)).toEqual(Array(7).fill('camp/obstacle'));
     expect(former.filter((c, i) => c !== walls[i])).toHaveLength(2);
   });
   it.each([false,true])('meets both visible faces at one body radius at seven stations, running=%s', run => {
