@@ -36,6 +36,7 @@ export class SoundEngine {
   private buffers = new Map<string, AudioBuffer>();
   private loading = new Set<string>();
   private failed = new Set<string>();
+  private pendingShots: Array<{ pack: string; ev: SoundPlayEvent; queuedAtMs: number }> = [];
   private activeLoops = new Map<string, ActiveLoop>();
   private router: SoundEventRouter;
   private rng: SeededRandom;
@@ -69,6 +70,12 @@ export class SoundEngine {
     if (this.ctx.state === 'suspended') {
       try { await this.ctx.resume(); } catch { /* autoplay policy */ }
     }
+    if (this.ctx.state === 'running') {
+      // Prefetch all lazy packs strictly after user gesture so first-shot cues never drop (0 B in first download).
+      for (const packName of Object.keys(SOUND_PACK_INDEX.packs)) {
+        this.ensurePackLoaded(packName);
+      }
+    }
   }
 
   private ensurePackLoaded(packName: string): AudioBuffer | null {
@@ -92,16 +99,34 @@ export class SoundEngine {
         return this.ctx.decodeAudioData(buf);
       })
       .then((decoded) => {
-        if (decoded && !this.disposed) this.buffers.set(packName, decoded);
+        if (decoded && !this.disposed) {
+          this.buffers.set(packName, decoded);
+          this.flushPendingShots(packName);
+        }
       })
       .catch(() => {
         // Silent world fallback when public/audio/ is not deployed (kit/12-SOUND.md §10)
         this.failed.add(packName);
+        this.pendingShots = this.pendingShots.filter((p) => p.pack !== packName);
       })
       .finally(() => {
         this.loading.delete(packName);
       });
     return null;
+  }
+
+  private flushPendingShots(packName: string): void {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const ready: SoundPlayEvent[] = [];
+    const remaining: typeof this.pendingShots = [];
+    for (const item of this.pendingShots) {
+      if (nowMs - item.queuedAtMs > 1500) continue;
+      if (item.pack === packName) ready.push(item.ev);
+      else remaining.push(item);
+    }
+    this.pendingShots = remaining;
+    for (const ev of ready) this.playShot(ev);
   }
 
   private updateListener(camera: Camera): void {
@@ -129,7 +154,14 @@ export class SoundEngine {
     const entry = SOUND_PACK_INDEX.cues[ev.cue];
     if (!entry || entry.takes.length === 0) return;
     const buffer = this.ensurePackLoaded(entry.pack);
-    if (!buffer) return;
+    if (!buffer) {
+      if (!this.failed.has(entry.pack)) {
+        const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        this.pendingShots.push({ pack: entry.pack, ev, queuedAtMs: nowMs });
+        if (this.pendingShots.length > 16) this.pendingShots.shift();
+      }
+      return;
+    }
 
     const take = entry.takes[Math.floor(this.rng.at('take', this.rngSeq++) * entry.takes.length)] ?? entry.takes[0];
     const src = this.ctx.createBufferSource();
@@ -257,6 +289,7 @@ export class SoundEngine {
       active.panner?.disconnect();
     }
     this.activeLoops.clear();
+    this.pendingShots = [];
     if (this.ctx) {
       void this.ctx.close().catch(() => {});
       this.ctx = null;
