@@ -480,9 +480,18 @@ function materialHasLoadedImageMap(mat: THREE.Material | null | undefined): bool
   return false;
 }
 
+/** True when every material of the mesh writes neither colour nor depth: the mesh draws nothing. */
+function drawsNothing(obj: THREE.Mesh): boolean {
+  const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+  return mats.length > 0 && mats.every((m) => !!m && m.colorWrite === false && m.depthWrite === false);
+}
+
 /**
  * Rule-56 drawn-object check: inspects what is actually drawn on `obj` rather than trusting
  * the `parts/PARTS.json` mark alone.
+ *
+ * A mesh whose materials all write neither colour nor depth draws nothing and is never flagged for what it
+ * draws (its row's state still flags it).
  *
  * Returns `true` (stand-in) if:
  * - the register row is not `built`/`fallback` (or unmapped), OR
@@ -508,6 +517,9 @@ export function isDrawnAsStandIn(
   if (isRule55Code) return false;
 
   if (!(obj instanceof THREE.Mesh)) return true;
+  // A carrier that writes neither colour nor depth draws nothing (a transform proxy that only holds a built
+  // child): there is no stand-in drawing on it to flag (Key Room's rule, Ruling 538mj item 4).
+  if (drawsNothing(obj)) return false;
   const geo = obj.geometry;
   if (!geo || geo.type !== 'BufferGeometry') return true;
   const pos = geo.getAttribute('position');
@@ -560,9 +572,18 @@ export interface MeshInventoryRow {
   resolvedPartId: string | null;
   rawLabel: string;
   parentName: string;
+  /**
+   * A stand-in is drawn in this row: some mesh of the row that shows is flagged. Where no mesh of the row shows,
+   * true if any mesh of the row is flagged (a stand-in that would be drawn were the row shown).
+   * (Ruling 538mj item 4: a row is flagged only when a showing mesh is.)
+   */
   isStandIn: boolean;
   meshCount: number;
   visibleCount: number;
+  /** How many meshes of the row carry the stand-in flag. */
+  standInCount: number;
+  /** How many of those are drawn (visible with every parent). 0 means no stand-in of this row is on screen. */
+  visibleStandInCount: number;
 }
 
 /**
@@ -605,14 +626,20 @@ export function collectMeshInventory(
           resolvedPartId: resolvedHere,
           rawLabel,
           parentName,
-          isStandIn,
+          isStandIn: false,
           meshCount: 0,
           visibleCount: 0,
+          standInCount: 0,
+          visibleStandInCount: 0,
         };
         map.set(key, rec);
       }
       rec.meshCount += 1;
       if (isVisible) rec.visibleCount += 1;
+      if (isStandIn) {
+        rec.standInCount += 1;
+        if (isVisible) rec.visibleStandInCount += 1;
+      }
     }
 
     for (const child of obj.children) {
@@ -621,6 +648,10 @@ export function collectMeshInventory(
   };
 
   visit(root, 'world', '', true);
+  // The row's flag is read from what shows, not from whichever mesh of the row was met first.
+  for (const rec of map.values()) {
+    rec.isStandIn = rec.visibleCount > 0 ? rec.visibleStandInCount > 0 : rec.standInCount > 0;
+  }
   return [...map.values()].sort(
     (a, b) => a.unit.localeCompare(b.unit) || a.rawLabel.localeCompare(b.rawLabel),
   );
