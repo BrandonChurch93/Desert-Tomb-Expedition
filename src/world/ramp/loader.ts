@@ -21,6 +21,7 @@ import {
   rampSurfacePoint,
 } from './spec';
 import { loadRampBrazier } from './brazierLoader';
+import { adoptRampDayShaftsMade, loadRampDayShaftsMade } from './dayShaftsMade';
 
 export const RAMP_BASE_URL = '/assets/ramp';
 export const RAMP_COBWEBS_GLB_URL = '/assets/ramp/cobwebs.glb';
@@ -333,65 +334,13 @@ export function rampShaftProfile(u: number, v: number): number {
 function createRampDayShafts(): {
   mesh: THREE.Mesh;
   material: THREE.MeshBasicMaterial;
-  texture: THREE.DataTexture;
   extras: THREE.Group;
   extraMats: THREE.MeshBasicMaterial[];
   extraDisposables: (THREE.BufferGeometry | THREE.Material | THREE.Texture)[];
 } {
-  const nw = 128;
-  const nh = 128;
-  const data = new Uint8Array(nw * nh * 4);
-  for (let y = 0; y < nh; y++) {
-    const vf = y / (nh - 1);
-    // Warm golden desert-daylight ivory near the skylight (vf=0) -> rich amber-gold dust toward floor (vf=1)
-    const rTint = 1.0;
-    const gTint = 0.91 - 0.05 * vf;
-    const bTint = 0.72 - 0.10 * vf;
-    for (let x = 0; x < nw; x++) {
-      const uf = x / (nw - 1);
-      const p = rampShaftProfile(uf, vf);
-      const i = (y * nw + x) * 4;
-      data[i] = Math.round(255 * p * rTint);
-      data[i + 1] = Math.round(255 * p * gTint);
-      data[i + 2] = Math.round(255 * p * bTint);
-      data[i + 3] = 255;
-    }
-  }
-  const texture = new THREE.DataTexture(data, nw, nh, THREE.RGBAFormat);
-  texture.magFilter = THREE.LinearFilter;
-  texture.minFilter = THREE.LinearFilter;
-  texture.needsUpdate = true;
-
-  const src = new THREE.Vector3(...RAMP_DAY_SHAFT.source);
-  const tgt = new THREE.Vector3(...RAMP_DAY_SHAFT.target);
-  const axis = tgt.clone().sub(src).normalize();
-  const positions: number[] = [];
-  const uvs: number[] = [];
-  const indices: number[] = [];
-  const side = new THREE.Vector3();
-  for (let k = 0; k < RAMP_DAY_SHAFT.sheets; k++) {
-    const t = k - (RAMP_DAY_SHAFT.sheets - 1) / 2;
-    side.set(1, 0, 0).applyAxisAngle(axis, t * 0.10).normalize();
-    const a = src.clone().addScaledVector(side, t * 0.02);
-    const b = tgt.clone().addScaledVector(side, t * 0.05);
-    const wa = 0.40;
-    const wb = 1.08;
-    const base = positions.length / 3;
-    for (const [p, w, v] of [
-      [a, -wa, 0],
-      [a, wa, 0],
-      [b, wb, 1],
-      [b, -wb, 1],
-    ] as [THREE.Vector3, number, number][]) {
-      positions.push(p.x + side.x * w, p.y + side.y * w, p.z + side.z * w);
-      uvs.push(w < 0 ? 0 : 1, v);
-    }
-    indices.push(base, base + 1, base + 2, base, base + 2, base + 3);
-  }
+  // The sheets and their map are made files (pipeline/ramp/build_day_shafts.py, ./dayShaftsMade.ts);
+  // loadRampArchitecture puts them on this mesh before the ramp is shown. Nothing of them is drawn in code.
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
-  geometry.setIndex(indices);
   const applyFarPillarsFade = (mat: THREE.MeshBasicMaterial, key: string) => {
     mat.onBeforeCompile = (shader) => {
       shader.fragmentShader = shader.fragmentShader.replace(
@@ -405,7 +354,6 @@ function createRampDayShafts(): {
     mat.customProgramCacheKey = () => key;
   };
   const material = new THREE.MeshBasicMaterial({
-    map: texture,
     color: RAMP_DAY_SHAFT.color,
     transparent: true,
     opacity: RAMP_DAY_SHAFT.opacity,
@@ -570,7 +518,7 @@ function createRampDayShafts(): {
     extraDisposables.push(mergedSunHighlights, hlMat);
   }
 
-  return { mesh, material, texture, extras, extraMats, extraDisposables };
+  return { mesh, material, extras, extraMats, extraDisposables };
 }
 
 /**
@@ -1862,6 +1810,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
   const trapRest = trapStone ? trapStone.position.clone() : new THREE.Vector3();
 
   const shafts = createRampDayShafts();
+  const dayShaftsMade = await loadRampDayShaftsMade(baseUrl === RAMP_BASE_URL ? undefined : baseUrl);
+  keep(dayShaftsMade.map);
+  adoptRampDayShaftsMade(shafts.mesh, shafts.material, dayShaftsMade);
   group.add(shafts.mesh);
   group.add(shafts.extras);
 
@@ -1933,7 +1884,6 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
     for (const t of textures) t.dispose();
     shafts.mesh.geometry.dispose();
     shafts.material.dispose();
-    shafts.texture.dispose();
     for (const d of shafts.extraDisposables) d.dispose();
     for (const d of entrancePortal.disposables) d.dispose();
     heroBrazier.dispose();

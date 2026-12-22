@@ -1782,6 +1782,36 @@
         },
         {
           "unit": "ramp",
+          "id": "ramp.daylight-shafts",
+          "name": "Entry Ramp shafts of daylight in the air",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1 node (ramp_day_shafts_baked: 3 sheets, 12 verts, 6 tris, 1 UV set); area: 3; Ruling 538mi item 5; had no row before (counted as a stand-in while drawn in code)",
+          "files": [
+            {
+              "path": "public/assets/ramp/ramp_day_shafts.glb",
+              "sha256": "b456d99a5fde65257af2601065725fd01036e715eb86ea69dbd46764a4ed831a",
+              "bytes": 1184
+            },
+            {
+              "path": "public/assets/ramp/ramp_day_shaft.png",
+              "sha256": "9dca4d4f59e979896395d8723a702b298c8b8c3dde2d26200806ae1c65493531",
+              "bytes": 9828
+            }
+          ],
+          "standInSha256": {
+            "src/world/ramp/loader.ts": "a6cddd4aef0542a77f9b652591f1475c7f35fe84cd0c2576e2dcee82a8cdbad5"
+          },
+          "note": "Deterministic pure-Python built shafts of daylight (public/assets/ramp/ramp_day_shafts.glb + 128x128 RGBA PNG public/assets/ramp/ramp_day_shaft.png, linear values, 2 runs byte-identical on the build machine), loaded with the ramp by src/world/ramp/dayShaftsMade.ts and put on the mesh ramp_day_shafts_baked by src/world/ramp/loader.ts; replaces the sheets and the DataTexture that createRampDayShafts() drew in code (Ruling 538mi item 5). Same shape and numbers: src/world/ramp/dayShaftsMade.test.ts compares the file's points and every texel with the code's numbers.",
+          "script": "pipeline/ramp/build_day_shafts.py",
+          "mapScripts": {
+            "public/assets/ramp/ramp_day_shaft.png": "pipeline/ramp/build_day_shafts.py"
+          },
+          "sourceBranch": "candidate/ramp-day-shafts-538mi-494kn",
+          "sourceCommit": "091583cd331163d8706bbf1ca318da647d086854"
+        },
+        {
+          "unit": "ramp",
           "id": "ramp.sand-feather",
           "name": "Entry Ramp sand feather ribbons and contact shadows",
           "state": "built",
