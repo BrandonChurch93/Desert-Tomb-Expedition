@@ -13,9 +13,16 @@ function poseWrist(hand: Object3D, age: number) {
   if (age < 0 || age >= SWING_END) {
     hand.position.set(rest[0], rest[1], rest[2]); hand.rotation.set(rest[3], rest[4], rest[5]); return;
   }
-  const [a,b,u,lift] = age <= SWING_WIND ? [rest,wind,smooth(age/SWING_WIND),smooth(age/SWING_WIND)] as const
-    : age <= SWING_DRIVE ? [wind,follow,smooth((age-SWING_WIND)/(SWING_DRIVE-SWING_WIND)),1] as const
-    : [follow,rest,smooth((age-SWING_DRIVE)/(SWING_END-SWING_DRIVE)),1-smooth((age-SWING_DRIVE)/(SWING_END-SWING_DRIVE))] as const;
+  const [a,b,u,lift] = age <= SWING_WIND
+    ? [rest,wind,smooth(age/SWING_WIND),smooth(age/SWING_WIND)] as const
+    : age <= SWING_DRIVE ? (() => {
+      const t = (age-SWING_WIND)/(SWING_DRIVE-SWING_WIND);
+      return [wind,follow,smooth(t/.30),t <= .60 ? 1 : 1-smooth((t-.60)/.40)] as const;
+    })()
+    : (() => {
+      const rec = (age-SWING_DRIVE)/(SWING_END-SWING_DRIVE);
+      return [follow,rest,rec <= .25 ? 0 : smooth((rec-.25)/.75),0] as const;
+    })();
   const p = a.map((v,i) => v+(b[i]-v)*u);
   hand.position.set(p[0],p[1],p[2]); hand.rotation.set(p[3],p[4],p[5],'XYZ');
   const q = new Quaternion().setFromAxisAngle(eyeX, .50*lift);
