@@ -62,9 +62,10 @@ const LIVE_MOTION_EPS_M = 1e-8;
 
 export interface WalkEvent {
   tick: number;
-  type: 'state' | 'mechanism' | 'tool' | 'setback' | 'gate_blocked' | 'gate_opened';
+  type: 'state' | 'mechanism' | 'tool' | 'setback' | 'gate_blocked' | 'gate_opened' | 'prybar_stone_strike';
   cue?: string;
   detail: string;
+  position?: Vec3;
 }
 
 export interface SetBackRecord {
@@ -773,6 +774,13 @@ export class WalkSimulation {
         m.dartsFired = true;
         m.rampDartsFiredAtS = s.elapsedSeconds;
         m.rampTrapRearmAtS = null;
+        s.events.push({
+          tick: s.tick,
+          type: 'prybar_stone_strike',
+          cue: 'H05',
+          detail: 'pry bar struck stone (ramp dart-trap stone)',
+          position: [s.walker.x, s.walker.y, s.walker.z],
+        });
         break;
       case 'step_on_dart_stone':
         m.dartStonePressed = true;
