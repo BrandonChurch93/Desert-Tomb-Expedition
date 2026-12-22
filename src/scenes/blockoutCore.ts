@@ -3041,7 +3041,10 @@ export class BlockoutSceneCore {
     if (this.burialUnit) {
       this.burialUnit.setLidSlide(m.sarcophagusLidOpenProgress);
       this.burialUnit.setMaskTaken(m.maskLifted);
-      this.burialUnit.setFiresLit(m.burialOilLit);
+      this.burialUnit.setFiresLit(
+        m.burialOilLit,
+        m.burialOilLit ? (m.burialOilFireProgress > 0 ? m.burialOilFireProgress : 1) : 0,
+      );
       this.burialUnit.setCreaturesScattered?.(
         m.burialSmallCreaturesScattered,
         m.burialSmallCreaturesScatteredAtS >= 0 ? m.burialSmallCreaturesScatteredAtS : undefined,

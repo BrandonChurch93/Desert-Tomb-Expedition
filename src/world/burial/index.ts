@@ -17,6 +17,8 @@ import {
   BURIAL_MASK,
   BURIAL_SARCOPHAGUS,
   BURIAL_UNIT,
+  burialFlameRaceScale,
+  burialLightRaceGain,
   type BurialTier,
 } from './spec';
 import { createBurialTextureAtlas } from './textures';
@@ -86,7 +88,7 @@ export interface BurialUnitResult {
   /** In the browser: settles when the in-work wrapped body and offering mounds have joined `group` (null if they could not load; the stand-ins then stay). */
   readonly mummyReady: Promise<LoadedBurialMummyProps | null>;
   readonly setMaskTaken: (taken: boolean) => void;
-  readonly setFiresLit: (lit: boolean) => void;
+  readonly setFiresLit: (lit: boolean, progress?: number) => void;
   /** Triggers or resets the Point 17 Burial scarab scatter when light reaches Area 8. */
   readonly setCreaturesScattered?: (scattered: boolean, scatterStartTime?: number) => void;
   readonly setFireViewer: (
@@ -161,6 +163,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   });
 
   let isFiresLit = options.firesLit ?? true;
+  let fireProgress = isFiresLit ? 1 : 0;
   let isMaskTaken = false;
   let lastTime = 0;
   let builtChamber: LoadedBurialChamber | null = null;
@@ -213,23 +216,26 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
       const n1 = smoothNoise(seed, FLICKER_STREAM, i * 2, t * BURIAL_FLICKER.primaryHz + spec.phaseOffset);
       const n2 = smoothNoise(seed, FLICKER_STREAM, i * 2 + 1, t * BURIAL_FLICKER.secondaryHz + spec.phaseOffset);
       const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * BURIAL_FLICKER.amplitude;
-      light.intensity = spec.baseIntensity * Math.max(0.65, flicker);
-      flickerSum += Math.max(0.65, flicker);
+      const clampedFlicker = Math.max(0.65, flicker);
+      light.intensity = spec.baseIntensity * clampedFlicker * burialLightRaceGain(spec.id, fireProgress);
+      flickerSum += clampedFlicker;
     }
     const meanFlicker = lights.length > 0 && isFiresLit ? flickerSum / lights.length : 1;
-    builtChamber?.setFiresLit(isFiresLit, meanFlicker);
-    trenchFire?.setLit(isFiresLit, meanFlicker);
+    const chamberFireHeat = meanFlicker * (0.25 + 0.75 * fireProgress);
+    builtChamber?.setFiresLit(isFiresLit, chamberFireHeat);
+    trenchFire?.setLit(isFiresLit, meanFlicker, fireProgress);
     trenchFire?.update(t);
-    vesselFireLitUniform.value = isFiresLit ? meanFlicker : 0;
+    vesselFireLitUniform.value = isFiresLit ? chamberFireHeat : 0;
 
     if (!isFiresLit) return;
 
     // Update animated flame tongues along the back channel and both short troughs
     for (let i = 0; i < built.flameSeeds.length; i++) {
       const f = built.flameSeeds[i];
+      const raceScale = burialFlameRaceScale(f.baseX, f.baseZ, fireProgress);
       const wave = Math.sin(t * f.speed + f.phase);
       const wave2 = Math.cos(t * f.speed * 1.43 + f.phase * 1.7);
-      const hMul = 0.85 + wave * 0.22 + wave2 * 0.1;
+      const hMul = (0.85 + wave * 0.22 + wave2 * 0.1) * raceScale;
       const swayX = wave2 * 0.018;
       const swayZ = wave * 0.014;
       const tiltZ = wave2 * 0.12;
@@ -242,9 +248,9 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
           0,
           f.phase,
           tiltZ * 0.6,
-          f.scaleX * 0.72,
+          f.scaleX * 0.72 * raceScale,
           f.scaleY * hMul * 0.78,
-          f.scaleZ * 0.72,
+          f.scaleZ * 0.72 * raceScale,
         ),
       );
       built.flameCoresMesh.setMatrixAt(i, tmpMatrix);
@@ -257,9 +263,9 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
           0,
           f.phase * 1.3,
           tiltZ,
-          f.scaleX * (1.0 + wave * 0.08),
+          f.scaleX * (1.0 + wave * 0.08) * raceScale,
           f.scaleY * hMul,
-          f.scaleZ * (1.0 + wave2 * 0.08),
+          f.scaleZ * (1.0 + wave2 * 0.08) * raceScale,
         ),
       );
       built.flameOuterMesh.setMatrixAt(i, tmpMatrix);
@@ -695,8 +701,9 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     return uploaded;
   };
 
-  const setFiresLit = (lit: boolean): void => {
+  const setFiresLit = (lit: boolean, progress?: number): void => {
     isFiresLit = lit;
+    fireProgress = lit ? Math.max(0, Math.min(1, progress ?? 1)) : 0;
     refineDaisCanopicJars();
     applyFireState(lastTime);
   };

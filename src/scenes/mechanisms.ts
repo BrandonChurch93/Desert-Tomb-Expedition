@@ -3,6 +3,7 @@
 
 import { SeededRandom } from '../core/random';
 import type { Vec3 } from '../walk/state-table';
+import { BURIAL_OIL_FIRE_SECONDS } from '../world/burial/spec';
 import { CAMP_MAP_REST, type CampMapLocation } from '../world/camp/spec';
 
 export type EscapeRoomId = 'burial' | 'gallery' | 'keyroom' | 'bridge' | 'pillars' | 'ramp' | 'outside';
@@ -104,6 +105,8 @@ export interface MechanismState {
 
   // Area 8: Burial chamber
   burialOilLit: boolean;
+  /** 0 = unlit, 1 = fire has raced from front short troughs to the back wall oil channel (Point 14, 5 s). */
+  burialOilFireProgress: number;
   /** Area 8 Point 17 scarabs (src/world/burial/scarabs.ts): scattered once torchlight or oil fire reaches Area 8. */
   burialSmallCreaturesScattered: boolean;
   burialSmallCreaturesScatteredAtS: number;
@@ -467,6 +470,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
     scorpionStrikeCooldownS: 0,
 
     burialOilLit: false,
+    burialOilFireProgress: 0,
     burialSmallCreaturesScattered: false,
     burialSmallCreaturesScatteredAtS: -1,
     sarcophagusUnlocked: false,
@@ -605,6 +609,11 @@ export function stepMechanisms(
     m.scorpionTailRaised = cycle >= 1.5 && cycle < 2.4;
   } else {
     m.scorpionTailRaised = false;
+  }
+
+  // Area 8: Oil fire races from front short troughs to back wall channel over 5 s (Point 14)
+  if (m.burialOilLit && m.burialOilFireProgress < 1) {
+    m.burialOilFireProgress = Math.min(1, m.burialOilFireProgress + dtSeconds / BURIAL_OIL_FIRE_SECONDS);
   }
 
   // Area 8: Sarcophagus lid slides aside
