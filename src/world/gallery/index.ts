@@ -300,6 +300,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   let disposed = false;
   let lastLit: readonly boolean[] = options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT;
   let lastTimeS = 0;
+  /** The hall's own time at the last sync (see createGalleryHallClock): what the fire is drawn for. */
+  let lastHallS = 0;
   // Ruling 538nn: the small scorpions move by the hall's own clock, which runs in live play.
   const hallClock = createGalleryHallClock(
     options.liveClockNowMs === undefined ? pagePlayClockNowMs() : options.liveClockNowMs,
@@ -422,7 +424,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               loaded.flame.group.visible = false;
               loaded.flame.light.visible = false;
               loaded.flame.light.intensity = 0;
-              fireAndAir?.update(lastLit, lastTimeS);
+              fireAndAir?.update(lastLit, lastHallS);
               if (builtArch) hideBay1Architecture(loaded.group);
               const prepareBay1Subgroup = !options.deferSubgroups && prepareGroup;
               if (prepareBay1Subgroup) loaded.group.visible = false;
@@ -603,10 +605,16 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
     lastLit = litFlags;
     lastTimeS = timeS;
+    // Ruling 538nq: the fire itself (flames, sparks, lit air, the torches' live lights) is drawn for the hall's own
+    // time, which runs in live play; measured in hand play, a lit wall torch stood still. The made light on the
+    // walls and the kings and the room's capture keep the time handed over: in play each is made once for a set of
+    // lit torches, and a moving time would make every one of them again on every frame.
+    const hallS = hallClock.timeFor(timeS);
+    lastHallS = hallS;
     const tick = Math.round(timeS * 60);
     builtArch?.setLitTorches(litFlags, timeS);
     for (const bk of builtKingsList) bk.setLitTorches(litFlags, timeS);
-    torches.setLitTorches(litFlags, timeS);
+    torches.setLitTorches(litFlags, hallS);
     envCapture?.setLitFires(torchPositions, litFlags, tick, seed);
     lastBay1Lit = litFlags[0] ?? false;
     if (builtBay1) {
@@ -615,8 +623,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
       builtBay1.flame.light.visible = false;
       builtBay1.flame.light.intensity = 0;
     }
-    fireAndAir?.update(litFlags, timeS);
-    smallScorpionsHandle?.update(hallClock.timeFor(timeS), smallScorpionsScatterStartTime);
+    fireAndAir?.update(litFlags, hallS);
+    smallScorpionsHandle?.update(hallS, smallScorpionsScatterStartTime);
   };
 
   const setSmallScorpionsScattered = (scattered: boolean, atTime?: number): void => {
