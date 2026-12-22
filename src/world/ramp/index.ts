@@ -27,6 +27,7 @@ import {
 import { createRampTextureAtlas, createRampTextureAtlasAsync, type RampTextureAtlas } from './textures';
 import { hideRampStaging, loadRampArchitecture, type LoadedRampArchitecture } from './loader';
 import { createRampFlames, type RampFlamesRig } from './flame';
+import { adoptRampDustMoteMade, loadRampDustMoteMade, type MadeMoteCard } from './dustMoteCard';
 import { loadRampSmallScorpions, type RampSmallScorpionsHandle } from './smallScorpions';
 import { loadRampDarts, type RampDartsHandle } from './darts';
 
@@ -213,6 +214,7 @@ function assembleRampUnit(
   // With the baked ramp come sculpted flame tongues (src/world/ramp/flame.ts); the staging's cone flames are hidden.
   let flames: RampFlamesRig | null = null;
   let wallTorches: LoadedRampWallTorches | null = null;
+  let madeMote: MadeMoteCard | null = null;
   let disposed = false;
   let lastTimeS = 0;
   let trapPressed01 = 0;
@@ -409,14 +411,22 @@ function assembleRampUnit(
           loadRampSmallScorpions().catch(() => null),
           // The darts are the built dart model, one per hole; a failed read leaves the trap working, undrawn.
           loadRampDarts().catch(() => null),
+          // the made dust-mote card and its baked map; if they fail to load, the card made in code stands
+          loadRampDustMoteMade().catch(() => null),
         ])
-          .then(([loaded, loadedTorches, loadedScorpions, loadedDarts]) => {
+          .then(([loaded, loadedTorches, loadedScorpions, loadedDarts, loadedMote]) => {
             if (disposed) {
               loaded.dispose();
               loadedTorches?.dispose();
               loadedScorpions?.dispose();
               loadedDarts?.dispose();
+              loadedMote?.geometry.dispose();
+              loadedMote?.map.dispose();
               return null;
+            }
+            if (loadedMote) {
+              madeMote = loadedMote;
+              adoptRampDustMoteMade(geom.dustMotes, loadedMote);
             }
             baked = loaded;
             wallTorches = loadedTorches;
@@ -469,6 +479,8 @@ function assembleRampUnit(
     flames?.dispose();
     smallScorpions?.dispose();
     darts?.dispose();
+    madeMote?.geometry.dispose();
+    madeMote?.map.dispose();
     for (const d of geom.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
