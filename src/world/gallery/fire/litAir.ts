@@ -860,9 +860,15 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   let rollingDustReady: Promise<void> = Promise.resolve();
   const SHAPED_HAZE_VEIL_GLB = '/assets/gallery/air/shaped_haze_veil.glb';
   let shapedVeilReady: Promise<void> = Promise.resolve();
+  // Ruling 538qb item 2: the air is never drawn without its map. Where the map is asked for (a page), the air is
+  // hidden until the map has come as it was made. Refused in one try (capture, the film and tests), the read fails
+  // naming the file, as the air's models do, and with it the hall's load. In live play the picture is asked again
+  // without end at the download and this read stays open, so the hall waits for it (Ruling 538pa).
+  const dustMapAsked = typeof window !== 'undefined' && typeof Image !== 'undefined';
+  if (dustMapAsked) group.visible = false;
   const dustMapReady: Promise<void> =
-    typeof window !== 'undefined' && typeof Image !== 'undefined'
-      ? new Promise<void>((resolve) => {
+    dustMapAsked
+      ? new Promise<void>((resolve, reject) => {
           new THREE.TextureLoader().load(
             M.url,
             (tex) => {
@@ -885,12 +891,13 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
               tex.anisotropy = 1;
               tex.needsUpdate = true;
               dustMap.value = tex;
+              group.visible = true;
               resolve();
             },
             undefined,
             () => {
               console.error(`gallery lit air: ${M.url} did not load`);
-              resolve();
+              reject(new Error(`gallery lit air: ${M.url} did not load`));
             },
           );
         })
@@ -1375,6 +1382,9 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     shapedVeilReady,
     emberGlbReady,
   ]).then(() => undefined);
+  // The failure is for whoever waits on the air (the hall's load, a still). It may come before anyone does: it is
+  // kept for them here, not let loose in the page.
+  mapsReady.catch(() => undefined);
 
   const update = (states: readonly TorchFireState[], tick: number): void => {
     const timeS = tick / 60;
