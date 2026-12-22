@@ -3,11 +3,11 @@
 // No wall clock and no chance: the state changes from the inputs alone.
 import { areaIdAtPosition, BRIDGE_SHAFT, escapeCeilingChunkColliders, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, keyRoomSide, LAYOUT_AREAS, overBridgeShaft, resolveHorizontalCollision, syncBridgeBladeColliders, syncEscapeFallenColumnColliders, syncScorpionCollider, type BoxCollider } from '../scenes/colliders';
 import { GALLERY_TORCHES, type GalleryTorchSpec } from '../world/gallery/spec';
-import { PILLARS_MIRRORS } from '../world/pillars/spec';
+import { PILLARS_MIRRORS, PILLARS_OIL_TROUGHS } from '../world/pillars/spec';
 import { distanceToPillarsOilTrough, PILLARS_TROUGH_TOUCH_M } from '../world/pillars/oilTroughTouchUse';
 import { KEYROOM_GEAR_RECESS, KEYROOM_TORCHES } from '../world/keyroom/spec';
 import { BRIDGE_SOLIDS } from '../world/bridge/spec';
-import { BURIAL_SARCOPHAGUS } from '../world/burial/spec';
+import { BURIAL_FIRE_TROUGHS, BURIAL_SARCOPHAGUS } from '../world/burial/spec';
 import { distanceToBurialOilTrough, BURIAL_OIL_TOUCH_M } from '../world/burial/oilTouchLight';
 import { burialMaskHandReach } from '../world/burial/maskGrabReach';
 import { isScorpionStrikingWalker } from './desktopEncounter';
