@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { GALLERY_AREA_ID, GALLERY_BOUNDS, GALLERY_TORCHES, GALLERY_UNIT } from '../spec';
 import { type TorchFireState } from './flicker';
+import { arrivalFade, readOnTheSide } from '../sideReads';
 
 const LIT_AIR_MOTES_URL = '/assets/gallery/air/lit_air_mote_cards.glb';
 
@@ -859,9 +860,15 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   let rollingDustReady: Promise<void> = Promise.resolve();
   const SHAPED_HAZE_VEIL_GLB = '/assets/gallery/air/shaped_haze_veil.glb';
   let shapedVeilReady: Promise<void> = Promise.resolve();
+  // Ruling 538qb item 2: the air is never drawn without its map. Where the map is asked for (a page), the air is
+  // hidden until the map has come as it was made. Refused in one try (capture, the film and tests), the read fails
+  // naming the file, as the air's models do, and with it the hall's load. In live play the picture is asked again
+  // without end at the download and this read stays open, so the hall waits for it (Ruling 538pa).
+  const dustMapAsked = typeof window !== 'undefined' && typeof Image !== 'undefined';
+  if (dustMapAsked) group.visible = false;
   const dustMapReady: Promise<void> =
-    typeof window !== 'undefined' && typeof Image !== 'undefined'
-      ? new Promise<void>((resolve) => {
+    dustMapAsked
+      ? new Promise<void>((resolve, reject) => {
           new THREE.TextureLoader().load(
             M.url,
             (tex) => {
@@ -884,12 +891,13 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
               tex.anisotropy = 1;
               tex.needsUpdate = true;
               dustMap.value = tex;
+              group.visible = true;
               resolve();
             },
             undefined,
             () => {
               console.error(`gallery lit air: ${M.url} did not load`);
-              resolve();
+              reject(new Error(`gallery lit air: ${M.url} did not load`));
             },
           );
         })
@@ -1044,14 +1052,25 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   group.add(motePoints);
   disposables.push(emptyMoteGeo, moteMat);
 
+  // Ruling 538pg item 3: the four models of the air (motes, rolling floor dust, haze veil, ember cards) are reads
+  // no section waits on. In live play a refused one is asked again without end at the download; meanwhile its
+  // mesh keeps the empty shape it was mounted with, so that part of the air is simply absent (nothing made in
+  // code stands in for it), the hall counts as ready and no door is held. One that came late comes in over
+  // LATE_ARRIVAL_FADE_S of the scene's time (`update` below), through the strength its program already has.
+  const moteFade = arrivalFade();
+  const sheetFade = arrivalFade();
+  const veilFade = arrivalFade();
+  const emberFade = arrivalFade();
   const moteLoader = new GLTFLoader();
-  void moteLoader
-    .loadAsync(LIT_AIR_MOTES_URL)
+  const moteRead = readOnTheSide(() => moteLoader.loadAsync(LIT_AIR_MOTES_URL));
+  void moteRead.arrived
     .then((gltf) => {
       if (disposed) return;
       const geo = readGalleryLitAirMoteCards(gltf.scene);
       motePoints.geometry = geo;
       disposables.push(geo);
+      moteFade.arrive(moteRead.cameLate());
+      if (moteFade.fading()) flickerUniform.fill(0);
     })
     .catch(() => {
       // Headless unit tests without an HTTP server ignore the async GLB fetch.
@@ -1073,6 +1092,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   const emptySheetGeo = new THREE.BufferGeometry();
   disposables.push(emptySheetGeo);
   const sheetMeshes: THREE.Mesh[] = [];
+  const sheetMats: THREE.ShaderMaterial[] = [];
   for (let li = 0; li < floorOpacities.length; li++) {
     const mat = new THREE.ShaderMaterial({
       vertexShader: ROLLING_DUST_VERT,
@@ -1090,6 +1110,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
     });
+    sheetMats.push(mat);
     const sheet = new THREE.Mesh(emptySheetGeo, mat);
     sheet.name = `gallery_rolling_floor_dust_${li}`;
     sheet.renderOrder = 7;
@@ -1106,8 +1127,8 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   }
 
   if (typeof window !== 'undefined' && typeof Image !== 'undefined') {
-    rollingDustReady = new GLTFLoader()
-      .loadAsync(ROLLING_FLOOR_DUST_GLB)
+    const sheetRead = readOnTheSide(() => new GLTFLoader().loadAsync(ROLLING_FLOOR_DUST_GLB));
+    const sheetsHung = sheetRead.arrived
       .then((gltf) => {
         if (disposed) {
           gltf.scene.traverse((o) => {
@@ -1134,10 +1155,13 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
           target.updateMatrix();
           disposables.push(loaded.geometry);
         }
+        sheetFade.arrive(sheetRead.cameLate());
+        if (sheetFade.fading()) for (const mat of sheetMats) mat.uniforms.uOpacity.value = 0;
       })
       .catch((err) => {
         console.error(`gallery lit air: ${ROLLING_FLOOR_DUST_GLB} did not load`, err);
       });
+    rollingDustReady = sheetRead.waitedOnUntilRefused(sheetsHung);
   }
 
   // 10 staggered floor-hugging billowing dust banks strictly low on the floor (height 1.55 m so far end above floor stays pitch black!)
@@ -1195,13 +1219,14 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   const veilCount = M.kinds.veil.count;
   const veilMeshes: THREE.Mesh[] = [];
   const veilMats: THREE.ShaderMaterial[] = [];
+  const VEIL_OPACITY = 0.078;
   for (let vi = 0; vi < veilCount; vi++) {
     const mat = new THREE.ShaderMaterial({
       vertexShader: ROLLING_DUST_VERT,
       fragmentShader: ROLLING_DUST_FRAG,
       uniforms: {
         uTimeS: { value: 0 },
-        uOpacity: { value: 0.078 },
+        uOpacity: { value: VEIL_OPACITY },
         uMode: { value: 2.0 },
         ...cardUniforms('veil', vi),
         uTorchPos: { value: torchPositions },
@@ -1229,8 +1254,8 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   }
 
   if (typeof window !== 'undefined' && typeof Image !== 'undefined') {
-    shapedVeilReady = new GLTFLoader()
-      .loadAsync(SHAPED_HAZE_VEIL_GLB)
+    const veilRead = readOnTheSide(() => new GLTFLoader().loadAsync(SHAPED_HAZE_VEIL_GLB));
+    const veilsHung = veilRead.arrived
       .then((gltf) => {
         if (disposed) {
           gltf.scene.traverse((o) => {
@@ -1258,10 +1283,13 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
           skipCardInsideItsNearFade(target, veilMats[vi], AIR_DUST_NEAR_FADE_M);
           disposables.push(loaded.geometry);
         }
+        veilFade.arrive(veilRead.cameLate());
+        if (veilFade.fading()) for (const mat of veilMats) mat.uniforms.uOpacity.value = 0;
       })
       .catch((err) => {
         console.error(`gallery lit air: ${SHAPED_HAZE_VEIL_GLB} did not load`, err);
       });
+    shapedVeilReady = veilRead.waitedOnUntilRefused(veilsHung);
   }
 
   // --- 5. Deterministic low near-field drifting embers (single draw call; Blender-made cards, near_field_ember_cards.glb) ---
@@ -1324,34 +1352,29 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     },
   });
 
-  const emberGlbReady: Promise<void> =
-    typeof window !== 'undefined' && typeof Image !== 'undefined'
-      ? new Promise<void>((resolve) => {
-          new GLTFLoader().load(
-            GALLERY_NEAR_FIELD_EMBER_CARDS.glb,
-            (gltf) => {
-              if (disposed) {
-                resolve();
-                return;
-              }
-              try {
-                const loadedGeo = readGalleryNearFieldEmberCards(gltf.scene);
-                const prevGeo = emberPoints.geometry;
-                emberPoints.geometry = loadedGeo;
-                prevGeo.dispose();
-              } catch (err) {
-                console.error(`gallery lit air: ${GALLERY_NEAR_FIELD_EMBER_CARDS.glb} is not the made ember cards`, err);
-              }
-              resolve();
-            },
-            undefined,
-            () => {
-              console.error(`gallery lit air: ${GALLERY_NEAR_FIELD_EMBER_CARDS.glb} did not load`);
-              resolve();
-            },
-          );
-        })
-      : Promise.resolve();
+  let emberGlbReady: Promise<void> = Promise.resolve();
+  if (typeof window !== 'undefined' && typeof Image !== 'undefined') {
+    const emberRead = readOnTheSide(() => new GLTFLoader().loadAsync(GALLERY_NEAR_FIELD_EMBER_CARDS.glb));
+    const embersHung = emberRead.arrived.then(
+      (gltf) => {
+        if (disposed) return;
+        try {
+          const loadedGeo = readGalleryNearFieldEmberCards(gltf.scene);
+          const prevGeo = emberPoints.geometry;
+          emberPoints.geometry = loadedGeo;
+          prevGeo.dispose();
+          emberFade.arrive(emberRead.cameLate());
+          if (emberFade.fading()) emberMat.uniforms.uFireGain.value = 0;
+        } catch (err) {
+          console.error(`gallery lit air: ${GALLERY_NEAR_FIELD_EMBER_CARDS.glb} is not the made ember cards`, err);
+        }
+      },
+      () => {
+        console.error(`gallery lit air: ${GALLERY_NEAR_FIELD_EMBER_CARDS.glb} did not load`);
+      },
+    );
+    emberGlbReady = emberRead.waitedOnUntilRefused(embersHung);
+  }
 
   const mapsReady: Promise<void> = Promise.all([
     dustMapReady,
@@ -1359,16 +1382,30 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     shapedVeilReady,
     emberGlbReady,
   ]).then(() => undefined);
+  // The failure is for whoever waits on the air (the hall's load, a still). It may come before anyone does: it is
+  // kept for them here, not let loose in the page.
+  mapsReady.catch(() => undefined);
 
   const update = (states: readonly TorchFireState[], tick: number): void => {
     const timeS = tick / 60;
     moteMat.uniforms.uTimeS.value = timeS;
     emberMat.uniforms.uTimeS.value = timeS;
 
+    // A model of the air that came late (Ruling 538pg item 3) comes in over LATE_ARRIVAL_FADE_S of this time.
+    const moteShare = moteFade.fading() ? moteFade.at(timeS) : 1;
+    if (sheetFade.fading()) {
+      const share = sheetFade.at(timeS);
+      for (let li = 0; li < sheetMats.length; li++) sheetMats[li].uniforms.uOpacity.value = floorOpacities[li] * share;
+    }
+    if (veilFade.fading()) {
+      const share = veilFade.at(timeS);
+      for (const mat of veilMats) mat.uniforms.uOpacity.value = VEIL_OPACITY * share;
+    }
+
     let maxNearFlicker = 0;
     for (let i = 0; i < GALLERY_TORCHES.length; i++) {
       const flk = states[i]?.flicker ?? 0;
-      flickerUniform[i] = flk;
+      flickerUniform[i] = moteShare < 1 ? flk * moteShare : flk;
       torchIntensities[i] = flk;
       if (flk > maxNearFlicker) maxNearFlicker = flk;
 
@@ -1380,7 +1417,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
         fm.uniforms.uFlicker.value = flk;
       }
     }
-    emberMat.uniforms.uFireGain.value = maxNearFlicker;
+    emberMat.uniforms.uFireGain.value = emberFade.fading() ? maxNearFlicker * emberFade.at(timeS) : maxNearFlicker;
 
     for (let i = 0; i < dustMats.length; i++) {
       dustMats[i].uniforms.uTimeS.value = timeS;

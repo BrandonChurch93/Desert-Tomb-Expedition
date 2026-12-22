@@ -46,6 +46,8 @@ import {
 } from '../lighting';
 import { buildPlinthRubbleMesh } from './rubble';
 import { readStandingViewport, restoreStandingViewport } from '../standingViewport';
+import { noteLateStepUpViewer } from '../kings/lateStepUp';
+import { arrivalFade, readOnTheSide } from '../sideReads';
 import { createSumProgramAhead } from './sumProgramAhead';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
@@ -241,10 +243,19 @@ export interface LoadedGalleryArchitecture {
   readonly layers: readonly ArchLightLayer[];
   readonly uniforms: ArchLightUniforms;
   readonly triangles: number;
-  /** Which torches burn (the gallery's sixteen flags); their baked sheets are summed on the next draw. */
-  readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
+  /**
+   * Which torches burn (the gallery's sixteen flags); their baked sheets are summed on the next draw. `timeS` is
+   * the made light's time, which live play holds still (Ruling 538nr). `sceneTimeS` is the scene's own time, which
+   * always runs: a sheet that came late comes in over it (Ruling 538pg). Left out, it is `timeS`.
+   */
+  readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number, sceneTimeS?: number) => void;
   /** Preloads every torch's baked light sheet so deterministic capture frames never race lazy fetches. */
   readonly preloadAllLayers: () => Promise<void>;
+  /**
+   * Ruling 538pg: the strength each torch's sheet of light is summed at as of the last `setLitTorches` (0 while
+   * the torch is out or its sheet has not come; rising over the short fade when the sheet came late). Read only.
+   */
+  readonly lightLayerScales: () => readonly number[];
   /**
    * Rulings 538ht and 538hy: the Hall's pictures that have arrived are handed to the Gallery's one queue of uploads,
    * and the queue is asked for this drawn frame's one upload. True when a picture was uploaded on this call.
@@ -905,13 +916,28 @@ export async function loadGalleryArchitecture(
   const bakeLampColor = lightFile?.lightColor ?? [1.0, 0.6, 0.27];
   let onLayerHere: () => void = () => undefined;
 
+  // Ruling 538pg item 3: a torch's sheet of light is a read the hall does not wait on. In live play a refused
+  // sheet is asked again without end at the download; from its first refusal the hall counts as ready and no
+  // door is held; meanwhile that torch's light on the hall is simply absent (nothing made in code stands in for
+  // it). A sheet that came late comes in over LATE_ARRIVAL_FADE_S of the scene's time (setLitTorches below): the
+  // scene's own time, not the made light's, which live play holds still (Ruling 538nr) and by which a late sheet
+  // would never come in.
+  // Capture, the film and tests keep one try and what they did before.
+  const sheetLate = new Map<string, () => boolean>();
+  const sheetUntilRefused = new Map<string, (used: Promise<unknown>) => Promise<void>>();
+  const layerFade = layers.map(() => arrivalFade());
   const fetchLayer = (i: number): Promise<void> => {
     const known = layerWanted[i];
     if (known) return known;
     const file = layers[i]!.file;
     let sheet = sheetWanted.get(file);
     if (!sheet) {
-      sheet = loadTexture(texLoader, `${baseUrl}/lightmaps/${file}`, THREE.NoColorSpace, false).then((tex) => {
+      const side = readOnTheSide(() =>
+        loadTexture(texLoader, `${baseUrl}/lightmaps/${file}`, THREE.NoColorSpace, false),
+      );
+      sheetLate.set(file, side.cameLate);
+      sheetUntilRefused.set(file, side.waitedOnUntilRefused);
+      sheet = side.arrived.then((tex) => {
         tex.premultiplyAlpha = false;
         tex.generateMipmaps = false;
         tex.minFilter = THREE.LinearFilter;
@@ -924,13 +950,15 @@ export async function loadGalleryArchitecture(
       });
       sheetWanted.set(file, sheet);
     }
-    const p = sheet
+    const here = sheet
       .then((tex) => {
         layerMaterials[i]!.uniforms.tLayer!.value = tex;
+        layerFade[i]!.arrive(sheetLate.get(file)?.() ?? false);
         layerHere[i] = true;
         onLayerHere();
       })
       .catch((err) => console.warn(`[gallery.architecture] no sheet of light for ${layers[i]!.id}:`, err));
+    const p = sheetUntilRefused.get(file)!(here);
     layerWanted[i] = p;
     return p;
   };
@@ -1436,6 +1464,9 @@ export async function loadGalleryArchitecture(
     mesh.onBeforeRender = (renderer, scene, camera) => {
       doorwayScissor.update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
       if (!(envCapture.isCapturing() || scene.userData?.skipEnvCapture === true)) {
+        // Ruling 538pg item 1: where the viewer is at this draw of the view, for full files of a far king that
+        // came late (kings/lateStepUp.ts). The headset's draw hands the Gallery no camera anywhere else.
+        noteLateStepUpViewer(camera);
         syncUnlitFloor(scene as THREE.Scene);
         picturesAhead.step(renderer as THREE.WebGLRenderer);
         sumLayers(renderer as THREE.WebGLRenderer);
@@ -1463,7 +1494,7 @@ export async function loadGalleryArchitecture(
   const emissiveScratch = new THREE.Color();
   const scales = layers.map(() => -1);
   let litKey = '';
-  const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+  const setLitTorches = (litFlags: readonly boolean[], timeS = 0, sceneTimeS = timeS): void => {
     const key = layers.map((layer) => (litFlags[layer.torchIndex] ? '1' : '0')).join('');
     if (key !== litKey) {
       litKey = key;
@@ -1472,10 +1503,17 @@ export async function loadGalleryArchitecture(
       syncUnlitFloor();
       envCapture.markDirty();
     }
+    let fadeOver = false;
     layers.forEach((layer, i) => {
       const lit = litFlags[layer.torchIndex] ?? false;
       if (lit && !layerHere[i]) void fetchLayer(i);
-      const scale = lit && layerHere[i] ? layer.range * torchFlicker(layer.torchIndex, timeS) : 0;
+      const fade = layerFade[i]!;
+      const full = lit && layerHere[i] ? layer.range * torchFlicker(layer.torchIndex, timeS) : 0;
+      // A sheet that came late while its torch was out has nothing to bring in: lit afterwards, it is as any other.
+      if (fade.fading() && !(full > 0)) fade.arrive(false);
+      const fading = fade.fading();
+      const scale = fading ? full * fade.at(sceneTimeS) : full;
+      if (fading && !fade.fading()) fadeOver = true;
       if (scale !== scales[i]) {
         scales[i] = scale;
         const mat = layerMaterials[i]!;
@@ -1484,16 +1522,20 @@ export async function loadGalleryArchitecture(
         sumDirty = true;
       }
     });
+    // The light that came late is all there: the room's picture of itself is made once more, with it.
+    if (fadeOver) envCapture.markDirty();
   };
   let lastFlags: readonly boolean[] = startLit;
   let lastTime = 0;
-  const setLit = (litFlags: readonly boolean[], timeS = 0): void => {
+  let lastSceneTime = 0;
+  const setLit = (litFlags: readonly boolean[], timeS = 0, sceneTimeS = timeS): void => {
     // The Gallery's one upload of this frame (kings/fireUpload.ts): granted here too, so the Hall's pictures go up
     // when no king has been loaded yet.
     allowOneFireUploadThisFrame();
     lastFlags = litFlags;
     lastTime = timeS;
-    setLitTorches(litFlags, timeS);
+    lastSceneTime = sceneTimeS;
+    setLitTorches(litFlags, timeS, sceneTimeS);
     setGalleryPolishLit(polishUniforms, litFlags);
     opening?.update(timeS, openingShare(litFlags));
     air.update(timeS, openingShare(litFlags));
@@ -1502,7 +1544,7 @@ export async function loadGalleryArchitecture(
   };
   onLayerHere = () => {
     envCapture.markDirty();
-    setLitTorches(lastFlags, lastTime);
+    setLitTorches(lastFlags, lastTime, lastSceneTime);
   };
 
   return {
@@ -1516,6 +1558,7 @@ export async function loadGalleryArchitecture(
     preloadAllLayers: async () => {
       await Promise.all(layers.map((_, i) => fetchLayer(i)));
     },
+    lightLayerScales: () => scales,
     uploadPictureAhead: (renderer) => picturesAhead.step(renderer),
     addPictureAhead: (source, priority) => picturesAhead.add(source, priority),
     setTier: (tier: string) => {

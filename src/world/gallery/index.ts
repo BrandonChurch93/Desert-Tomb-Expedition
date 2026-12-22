@@ -32,6 +32,7 @@ import { ARCH_STAGING_MESH_NAMES, hideBay1Architecture } from './architecture/hi
 export { GALLERY_BUILT_ASSETS } from './assetManifest';
 import { archPageTier, loadGalleryArchitecture, type LoadedGalleryArchitecture } from './architecture/loader';
 import { setKingLodTier, updateKingLods } from './kings/lod';
+import { putOnLateStepUps, putOnLateStepUpsFromLastDraw } from './kings/lateStepUp';
 import {
   hideLoadedKingsStaging,
   loadFarKingsLightOnly,
@@ -329,7 +330,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               });
               lightCountPads.track(fills);
               loaded.setTier(lastTier);
-              loaded.setLitTorches(lastLit, lastMadeLightS);
+              loaded.setLitTorches(lastLit, lastMadeLightS, lastTimeS);
               // Ruling 538hy: the soot arc over each wall torch (fire/torchFire.ts) is the Hall's picture too; its
               // map comes when it comes, so it is asked for each frame until it has.
               if (fireAndAir) {
@@ -489,6 +490,11 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
                 envCapture: envCapture ?? undefined,
                 kingIds: ['king6', 'king3', 'king8', 'king4', 'king5'],
                 section: GALLERY_KINGS_FAR_SECTION,
+                // Ruling 538pg item 1: a far king was given full files that came late; his sum is drawn again.
+                onLateStepUp: () => {
+                  sumAllKingsOnce = true;
+                  envCapture?.markDirty();
+                },
               }),
             )
               .then(async (loaded) => {
@@ -579,8 +585,13 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     // Ruling 538nr: the fire itself (flames, sparks, lit air, the torches' live lights) and the small scorpions
     // are drawn for the scene time; the made light on the walls and the kings and the room's capture are given
     // their own time, which live play holds still, so they are made once for a set of lit torches.
+    // Ruling 538pg item 1: full files of a far king that came late go on here, at a step of the scene, judged
+    // from where the viewer was last drawn. This is the headset's path: its draw does not come through
+    // prepareEnvCapture below.
+    putOnLateStepUpsFromLastDraw();
     const tick = Math.round(madeLightTimeS * 60);
-    builtArch?.setLitTorches(litFlags, madeLightTimeS);
+    // The hall is given the scene's own time as well: a sheet of light that came late comes in over it (538pg).
+    builtArch?.setLitTorches(litFlags, madeLightTimeS, timeS);
     for (const bk of builtKingsList) bk.setLitTorches(litFlags, madeLightTimeS);
     torches.setLitTorches(litFlags, timeS);
     envCapture?.setLitFires(torchPositions, litFlags, tick, seed);
@@ -638,6 +649,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     markEnvDirty: () => envCapture?.markDirty(),
     prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
       updateKingLods(camera);
+      // Ruling 538pg item 1: full files that came late go onto a far king while the viewer is far from him.
+      putOnLateStepUps(camera);
       // Rulings 538ht and 538hy: one picture of the Gallery is uploaded ahead of its first use, before the picture.
       builtArch?.uploadPictureAhead(renderer);
       envCapture?.update(renderer, scene, camera);
