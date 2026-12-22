@@ -20,6 +20,7 @@ import { loadBridgeEntryBrinkAsset } from './entryBrinkLoader';
 import { loadBridgeBraziersFlamesAsset } from './braziersFlamesLoader';
 import { loadBridgeFarPillarsPaintedAsset } from './farPillarsPaintedLoader';
 import { loadBridgeDustMotesAsset } from './dustMotesLoader';
+import { quietReAsk } from '../pillars/quietReAsk';
 import {
   BRIDGE_AREA_ID,
   BRIDGE_BLADES,
@@ -925,6 +926,26 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             const farPillarsPaintedTarget = geom.allMeshes.find(
               (m) => m.name === 'bridge_far_pillars_painted',
             );
+            // The fire bowls with their flame picture, and the made dust-mote card with its baked map (part
+            // bridge.dust-motes, Ruling 538mi item 5). Each is one ask that can be made again: if its files fail,
+            // the part made in code stands, still counted as a stand-in, and in live play the files are asked for
+            // again quietly (Ruling 538mt, ../pillars/quietReAsk.ts).
+            const braziersFlamesOnce = async (): Promise<boolean> => {
+              const made = await loadBridgeBraziersFlamesAsset(
+                fireBowlTargets,
+                geom.flameCores,
+                geom.flameOuters,
+                materials.fireBowlBronze,
+                () => disposed,
+              );
+              if (made) for (const d of made.disposables) extraDisposables.push(d);
+              return made !== null;
+            };
+            const dustMotesOnce = async (): Promise<boolean> => {
+              const made = await loadBridgeDustMotesAsset(geom.dustMotes, () => disposed);
+              if (made) for (const d of made.disposables) extraDisposables.push(d);
+              return made !== null;
+            };
             const [slabs, farDoorGilded, oilBasin, pullChain, ironChains, cobwebs, litAirOk, entryBrink, braziersFlames, farPillarsPainted, dustMotesMade] = await Promise.all([
               loadBridgeSlabsAsset(breakableDeck.planks, materials.bridgeDeck, () => disposed),
               loadBridgeFarDoorGildedAsset(farDoorMesh, materials.hammeredGold, () => disposed),
@@ -945,20 +966,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               loadBridgeCobwebsAsset(cobwebTarget, materials.cobweb, () => disposed),
               litAir.loadAsset(),
               loadBridgeEntryBrinkAsset(entryBrinkTarget, materials.entryBrink, () => disposed),
-              loadBridgeBraziersFlamesAsset(
-                fireBowlTargets,
-                geom.flameCores,
-                geom.flameOuters,
-                materials.fireBowlBronze,
-                () => disposed,
-              ),
+              braziersFlamesOnce(),
               loadBridgeFarPillarsPaintedAsset(
                 farPillarsPaintedTarget,
                 materials.paintedPillar,
                 () => disposed,
               ),
-              // the made dust-mote card and its baked map (part bridge.dust-motes, Ruling 538mi item 5)
-              loadBridgeDustMotesAsset(geom.dustMotes, () => disposed),
+              dustMotesOnce(),
             ]);
             if (slabs) {
               for (const d of slabs.disposables) {
@@ -1010,15 +1024,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             if (entryBrink) {
               for (const d of entryBrink.disposables) extraDisposables.push(d);
             }
-            if (braziersFlames) {
-              for (const d of braziersFlames.disposables) extraDisposables.push(d);
-            }
+            if (!braziersFlames) quietReAsk(braziersFlamesOnce, () => disposed);
             if (farPillarsPainted) {
               for (const d of farPillarsPainted.disposables) extraDisposables.push(d);
             }
-            if (dustMotesMade) {
-              for (const d of dustMotesMade.disposables) extraDisposables.push(d);
-            }
+            if (!dustMotesMade) quietReAsk(dustMotesOnce, () => disposed);
             return (
               shellOk ||
               slabs !== null ||
@@ -1029,7 +1039,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               cobwebs !== null ||
               litAirOk ||
               entryBrink !== null ||
-              braziersFlames !== null ||
+              braziersFlames ||
               farPillarsPainted !== null
             );
           })
