@@ -2910,6 +2910,11 @@ export class BlockoutSceneCore {
     this.torchAsset.update(this.simTimeS, this.lastTorchLit);
   }
 
+  /** Ruling 538ql: forward walker floor position to units that react to footsteps (Hall of Pillars pilot). */
+  setWalkerPosition(x: number, y: number, z: number): void {
+    (this.pillarsUnit as { setWalkerPosition?(x: number, y: number, z: number): void } | undefined)?.setWalkerPosition?.(x, y, z);
+  }
+
   /** Convenience helper to sync mechanisms, tools, and time-stepped unit animations from a FullWalkState. */
   syncFromWalkState(
     state: FullWalkState,
@@ -2919,6 +2924,7 @@ export class BlockoutSceneCore {
     this.simTimeS = state.elapsedSeconds;
     const msgs = messages ?? [...state.tools.activeMessages, ...state.tools.doorSealMessages];
     this.syncFromMechanisms(state.mechanisms, msgs);
+    this.setWalkerPosition(state.walker.x, state.walker.y, state.walker.z);
     this.syncTools(state.tools);
     this.step(state.tick, 1 / (state.tickHz || 60));
   }

@@ -765,6 +765,7 @@ export class Engine {
       this.blockout.escapeUnit?.setEyePosition([s.walker.x, s.walker.eyeY, s.walker.z]);
       this.blockout.escapeUnit?.update(s.elapsedSeconds);
     }
+    this.blockout.setWalkerPosition(s.walker.x, s.walker.y, s.walker.z);
     this.blockout.syncTools(s.tools);
     if (this.blockout.carriedLight.parent === this.blockout.root) {
       if (s.tools.inventory.torch.lit) {
