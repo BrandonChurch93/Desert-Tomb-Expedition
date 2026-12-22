@@ -108,6 +108,7 @@ import {
 import {
   forgetRefusedMadeFiles,
   installMadeFileAskAgain,
+  loadSection,
   loadWithoutEnd,
   noMadeFileRefused,
   sectionLoadRetry,
@@ -414,6 +415,23 @@ export class BlockoutSceneCore {
 
   /** The wait between tries of a failed section download; a test puts its own here so no real time runs. */
   sectionRetrySleep: (ms: number) => Promise<void> = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+  /**
+   * Reads the made Key Room wall torches (models and maps) and puts them in the room. `null` where there is no
+   * page (unit tests); a test may set its own before the room is built.
+   */
+  keyroomWallTorchRead:
+    | ((
+        group: THREE.Group,
+        lights: readonly THREE.PointLight[],
+      ) => Promise<{ sync: (timeS: number) => void; dispose: () => void }>)
+    | null =
+    typeof window !== 'undefined'
+      ? (group, lights) =>
+          import('../hands/keyroomWallTorches').then(({ loadKeyroomWallTorches }) =>
+            loadKeyroomWallTorches(group, lights),
+          )
+      : null;
 
   /**
    * Ruling 538ml item 2, live play only: a failed section download counts as not ready and is tried again with
@@ -938,10 +956,12 @@ export class BlockoutSceneCore {
     let lastTimeS = 0;
     let keyroomDisposed = false;
     let madeWallTorches: { sync: (timeS: number) => void; dispose: () => void } | null = null;
+    const readWallTorches = this.keyroomWallTorchRead;
+    // Ruling 538pa item 1: in live play a refused read is asked again without end and the section is not ready
+    // meanwhile, so the code-made torches are never shown in its place. Capture, film and tests keep one try.
     const wallTorchesReady: Promise<void> =
-      typeof window !== 'undefined'
-        ? import('../hands/keyroomWallTorches')
-            .then(({ loadKeyroomWallTorches }) => loadKeyroomWallTorches(rawKeyroom.group, rawKeyroom.lights))
+      readWallTorches
+        ? loadSection('bridge_keyroom', () => readWallTorches(rawKeyroom.group, rawKeyroom.lights))
             .then((loaded) => {
               if (keyroomDisposed || this.disposed) {
                 loaded.dispose();

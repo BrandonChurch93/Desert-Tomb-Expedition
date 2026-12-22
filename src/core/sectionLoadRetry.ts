@@ -76,14 +76,17 @@ export function loadSection<T>(section: string, load: () => Promise<T>): Promise
 // Where no rule is set (capture, the film, tests) every download is one try, as before.
 // ---------------------------------------------------------------------------------------------------------------
 
+/** Ruling 538pf: in live play the gap between two asks for a refused made file never exceeds this. */
+export const ASK_AGAIN_MAX_GAP_MS = 10_000;
+
 /**
  * Wait before a refused made file is asked again, after `failedTries` refused tries: 1 s, 2 s, then 4 s each
- * time (Ruling 538pb item 3: the waits grow to a ceiling of a few seconds).
+ * time (Ruling 538pb item 3: the waits grow to a ceiling of a few seconds; Ruling 538pf: never above 10 s).
  */
 export const MADE_FILE_RETRY_CEILING_MS = 4000;
 export function madeFileRetryWaitMs(failedTries: number): number {
   const n = Math.max(1, Math.floor(failedTries));
-  return Math.min(MADE_FILE_RETRY_CEILING_MS, 1000 * 2 ** Math.min(n - 1, 5));
+  return Math.min(MADE_FILE_RETRY_CEILING_MS, ASK_AGAIN_MAX_GAP_MS, 1000 * 2 ** Math.min(n - 1, 5));
 }
 
 /** A made file is anything under an `assets/` or `assets-playable/` folder that is not program text. */
