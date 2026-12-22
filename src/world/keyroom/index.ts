@@ -91,6 +91,8 @@ export interface KeyroomBuildOptions {
   readonly deferTextures?: boolean;
   /** Optional per-tick budget in ms when deferTextures is true. */
   readonly textureTickBudgetMs?: number;
+  /** Optional yield between texture ticks when deferTextures is true (the tests time each tick with it). */
+  readonly textureYieldFn?: () => Promise<void>;
 }
 
 export interface KeyroomBudgetStats {
@@ -147,6 +149,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const atlas = createKeyroomTextureAtlas(seed, tier, {
     deferGeneration: options.deferTextures ?? false,
     tickBudgetMs: options.textureTickBudgetMs,
+    yieldFn: options.textureYieldFn,
   });
   const materials = createKeyroomMaterials(atlas);
   const built = buildKeyroomGeometry(materials, rng, tier);
