@@ -166,6 +166,33 @@ export const HAND_REACH_M = 0.35;
 const RIDE_HEIGHT_M = 0.9;
 /** Reach, on the floor plan, from the walker to a hall-of-pillars mirror on its stand (centres from world/layout.json area 4). */
 export const PILLARS_MIRROR_REACH_M = 2.2;
+/**
+ * Hip-slot offsets in walker-local space (`right` along +X when yaw = 0, `forward` along -Z when yaw = 0).
+ * Keeping belt/pack tools at waist centre preserves centre-waist grab order while placing the tomb key
+ * at the left-hip canvas satchel so a headset hand reaching to the left hip pulls the key directly
+ * without being blocked behind pry bar, sun disc, or brush.
+ */
+export const RIDING_SLOT_OFFSETS: Readonly<Partial<Record<ToolId, { right: number; forward: number }>>> = {
+  key: { right: -0.16, forward: 0.08 },
+};
+
+export function ridingToolWorldPosition(
+  walker: { x: number; y: number; z: number; yaw: number },
+  id: ToolId,
+  fallback: Vec3,
+): Vec3 {
+  const off = RIDING_SLOT_OFFSETS[id];
+  if (off) {
+    const cosY = Math.cos(walker.yaw);
+    const sinY = Math.sin(walker.yaw);
+    return [
+      walker.x + cosY * off.right - sinY * off.forward,
+      walker.y + RIDE_HEIGHT_M,
+      walker.z - sinY * off.right - cosY * off.forward,
+    ];
+  }
+  return fallback;
+}
 const heroChest = TREASURY_CHESTS.find((chest) => chest.isHeroOpenable)!;
 const chestRoom = LAYOUT_AREAS.find((area) => area.id === TREASURY_AREA_ID)!.bounds;
 /** Aim at the rim of the same chest the renderer builds, in world space. */
@@ -507,7 +534,10 @@ function pressLive(
       // The key is taken from inside the key room only (kit/02-SUBJECT.md line 307: taking it drops both slabs shut).
       // From the far ledge it is within 3.2 m of the set-back point: taken there, the slabs shut the walker out.
       if (id === 'key' && t.location === 'pedestal' && keyRoomSide(pos[2]) !== 1) continue;
-      const tp = s.tools.positions[id];
+      const rawTp = s.tools.positions[id];
+      const tp = riding && t.location === 'rides_at' && !(id === 'torch' && s.tools.torchHolderId)
+        ? ridingToolWorldPosition(s.walker, id, rawTp)
+        : rawTp;
       const d = by
         ? Math.hypot(tp[0] - by.at[0], tp[1] - by.at[1], tp[2] - by.at[2])
         : Math.hypot(tp[0] - pos[0], tp[2] - pos[2]);
@@ -1081,7 +1111,10 @@ export function dropHeldLive(
     const holder = held === 'torch'
       ? IRON_TORCH_HOLDERS.find((h) => Math.hypot(h.position[0] - at[0], h.position[1] - at[1], h.position[2] - at[2]) < HAND_REACH_M)
       : undefined;
-    const atRide = Math.hypot(s.walker.x - at[0], s.walker.y + RIDE_HEIGHT_M - at[1], s.walker.z - at[2]) < HAND_REACH_M;
+    const rideSlot = ridingToolWorldPosition(s.walker, held, [s.walker.x, s.walker.y + RIDE_HEIGHT_M, s.walker.z]);
+    const atRide =
+      Math.hypot(s.walker.x - at[0], s.walker.y + RIDE_HEIGHT_M - at[1], s.walker.z - at[2]) < HAND_REACH_M ||
+      Math.hypot(rideSlot[0] - at[0], rideSlot[1] - at[1], rideSlot[2] - at[2]) < HAND_REACH_M;
     const bodyRadius = n.bodyWidthM * 0.5;
     // Is the hand inside a solid at the hand's own height (a wall, a slab, a shut crate)? The walker's own
     // collision test, in a band no taller than the hand: a point inside a solid is pushed further than the body's radius.
@@ -1105,4 +1138,52 @@ export function dropHeldLive(
   }
   stepToolSystem(s.tools, 0, walkerPos, n.eyeHeightM, isBrightArea(s.areaId));
   return result;
+}
+
+/**
+ * Desktop key (`K`) action for the tomb key in the satchel:
+ * - If the key is riding in the satchel (`rides_at`), takes it into hand; when already beside the locked
+ *   sarcophagus in Burial Chamber (Area 8), also unlocks the sarcophagus in one press.
+ * - If the key is already held in either hand, unlocks the sarcophagus when beside it in Area 8,
+ *   otherwise returns the key to the satchel (`rides_at`).
+ */
+export function toggleSatchelKeyLive(
+  sim: WalkSimulation,
+  n: LiveNumbers,
+): { action: string; detail: string } {
+  const s = sim.state;
+  const pos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
+  const isBright = isBrightArea(s.areaId);
+  const key = s.tools.inventory.key;
+  const dist2d = (tx: number, tz: number): number => Math.hypot(tx - pos[0], tz - pos[2]);
+  const nearLockedSarcophagus =
+    s.areaId === '8' &&
+    !s.mechanisms.sarcophagusUnlocked &&
+    (dist2d(0, -109.6) < 3.8 || dist2d(-1.312, -110.5) < 3.5);
+
+  if (key.location === 'rides_at') {
+    pickUpTool(s.tools, 'key');
+    s.tools.doorSealMessages = [];
+    if (nearLockedSarcophagus) {
+      sim.performAction({ kind: 'action', action: 'unlock_sarcophagus', targetStateId: 'burial_unlocked' });
+      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+      return { action: 'unlock_sarcophagus', detail: 'Took tomb key from satchel and unlocked sarcophagus' };
+    }
+    stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+    return { action: 'take_key_from_satchel', detail: 'Took tomb key from satchel' };
+  }
+
+  if (key.location === 'main_hand' || key.location === 'other_hand') {
+    if (nearLockedSarcophagus) {
+      sim.performAction({ kind: 'action', action: 'unlock_sarcophagus', targetStateId: 'burial_unlocked' });
+      s.tools.doorSealMessages = [];
+      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+      return { action: 'unlock_sarcophagus', detail: 'Unlocked sarcophagus with tomb key' };
+    }
+    holsterTool(s.tools, 'key');
+    stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+    return { action: 'holster_key', detail: 'Returned tomb key to satchel' };
+  }
+
+  return { action: 'none', detail: 'Tomb key is not in satchel' };
 }

@@ -4,6 +4,7 @@ type DesktopActions = {
   dismissNote(): void;
   use(): void;
   drop(): void;
+  satchelKey?(): void;
   look(dx: number, dy: number): void;
 };
 
@@ -36,6 +37,7 @@ export function bindDesktopControls(
     held.add(e.code);
     if (e.code === 'KeyE' && !e.repeat) actions.use();
     if (e.code === 'KeyQ' && !e.repeat) actions.drop();
+    if (e.code === 'KeyK' && !e.repeat) actions.satchelKey?.();
   });
   events.addEventListener('keyup', (e) => { held.delete(e.code); });
 }
