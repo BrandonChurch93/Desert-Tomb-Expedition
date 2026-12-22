@@ -135,22 +135,25 @@ describe('Ruling 538rj / 494rl: gear-jam bolster, Burial mask reach, and hand-on
       return sim;
     };
 
-    // Hall of Pillars (waist torch): pinch & desktop press both stay unlit
+    // Hall of Pillars (waist torch): desktop press, useOnly trigger, and outstretched empty-hand pinch all stay unlit
     const pWaist = makeWaistTorchSim('4', 0, -3.5, -31.0);
-    interactLive(pWaist, live, { hand: 'main', at: [0, -2.5, -31.0], useOnly: false });
     interactLive(pWaist, live);
+    interactLive(pWaist, live, { hand: 'main', at: [0, -2.5, -31.0], useOnly: true });
+    interactLive(pWaist, live, { hand: 'main', at: [0, -2.5, -31.9], useOnly: false });
     expect(pWaist.state.mechanisms.pillarsOilLit).toBe(false);
 
-    // Blade Bridge (waist torch): pinch & desktop press both stay unlit
+    // Blade Bridge (waist torch): desktop press, useOnly trigger, and outstretched empty-hand pinch all stay unlit
     const bWaist = makeWaistTorchSim('5', -1.5, -3.5, -55.2);
-    interactLive(bWaist, live, { hand: 'main', at: [-1.5, -2.5, -55.2], useOnly: false });
     interactLive(bWaist, live);
+    interactLive(bWaist, live, { hand: 'main', at: [-1.5, -2.5, -55.2], useOnly: true });
+    interactLive(bWaist, live, { hand: 'main', at: [-2.2, -2.5, -55.2], useOnly: false });
     expect(bWaist.state.mechanisms.bridgeOilBasinLit).toBe(false);
 
-    // Burial Chamber (waist torch): pinch & desktop press both stay unlit
+    // Burial Chamber (waist torch): desktop press, useOnly trigger, and outstretched empty-hand pinch all stay unlit
     const uWaist = makeWaistTorchSim('8', -0.25, -3.5, -105.5);
-    interactLive(uWaist, live, { hand: 'main', at: [-0.25, -2.5, -105.5], useOnly: false });
     interactLive(uWaist, live);
+    interactLive(uWaist, live, { hand: 'main', at: [-0.25, -2.5, -105.5], useOnly: true });
+    interactLive(uWaist, live, { hand: 'main', at: [-0.25, -2.5, -106.4], useOnly: false });
     expect(uWaist.state.mechanisms.burialOilLit).toBe(false);
 
     // Holder-standing lit torch (Pillars & Bridge): press stays unlit
