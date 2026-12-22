@@ -75,7 +75,7 @@ describe('Ruling 538pa — a refused picture is asked again without end in live 
     expect(quick).toEqual([150, 300]);
     expect(errors).toBe(0);
     // The notice is up, and the picture is asked again all the same.
-    expect(banner[banner.length - 1]).toEqual([{ url: URL_, attempts: 3 }]);
+    expect(banner[banner.length - 1]).toEqual([{ url: URL_, attempts: 3, stillAsking: true }]);
 
     for (let n = 1; n <= 4; n++) {
       await turns();
