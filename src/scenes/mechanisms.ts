@@ -30,6 +30,10 @@ export interface MechanismState {
   rampWallTorchesLit: [boolean, boolean, boolean];
   dartStonePressed: boolean;
   dartsFired: boolean;
+  /** `elapsedSeconds` at which the darts last left their holes; `null` while none has (or the trap is ready again). */
+  rampDartsFiredAtS: number | null;
+  /** After a foot on the stone: `elapsedSeconds` at which the trap is ready again; `null` when no wait runs. */
+  rampTrapRearmAtS: number | null;
   /** The ramp's own small scorpions have run from the walker's light (hand play and the scripted walk alike). */
   rampSmallCreaturesScattered: boolean;
 
@@ -408,6 +412,8 @@ export function createInitialMechanismState(seed: number): MechanismState {
     rampWallTorchesLit: [false, false, false],
     dartStonePressed: false,
     dartsFired: false,
+    rampDartsFiredAtS: null,
+    rampTrapRearmAtS: null,
     rampSmallCreaturesScattered: false,
 
     pillarsOilLit: false,

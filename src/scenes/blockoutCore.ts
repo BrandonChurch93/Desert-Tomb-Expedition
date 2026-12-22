@@ -292,6 +292,8 @@ export const DOOR_HOLD_SPECS: readonly DoorHoldSpec[] = [
 const PILLARS_FAR_DOOR_HOLD_Z = -52.8;
 /** A start time far behind any walk: the ramp's small scorpions are shown already hidden (see the ramp sync). */
 const RAMP_CREATURES_LONG_GONE_S = -1e6;
+/** A time of firing far in the past: the ramp's darts drawn at rest in the far wall. */
+const RAMP_DARTS_LONG_STRUCK_AT_S = -1e6;
 /**
  * How far back from the far door the hold cue shows while the door waits (Ruling 538ml item 3). The last mirror
  * stands at z = -51.5 and answers from 3.5 m, so a player who lines it up from z = -48.0 has a beam on the seal
@@ -2786,6 +2788,11 @@ export class BlockoutSceneCore {
         this.simTimeS,
       );
       this.rampUnit.setTrapPressed(m.dartStonePressed ? 1 : 0);
+      // The darts fly from the moment the trap fired. A view set up with the darts spent and no walk behind it
+      // (no time of firing) shows them long struck in the far wall, not caught in flight.
+      this.rampUnit.setDartsFired(
+        m.dartsFired ? (m.rampDartsFiredAtS ?? RAMP_DARTS_LONG_STRUCK_AT_S) : null,
+      );
       // Small scorpions: gone into the wall foot once the walker's light has reached them. A view set up with the
       // wall torch over them already burning (no walk behind it) shows them long gone, not caught mid-run.
       this.rampUnit.setCreaturesScattered(

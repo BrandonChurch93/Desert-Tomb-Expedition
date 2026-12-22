@@ -394,6 +394,15 @@ export class WalkSimulation {
       }
     }
 
+    // Area 3 (Entry Ramp): after a foot fired the darts, the trap is ready again once its wait has run
+    // (state table, sb_ramp_dart). The stone comes up, and the darts are gone from the far wall.
+    if (m.rampTrapRearmAtS !== null && s.elapsedSeconds >= m.rampTrapRearmAtS) {
+      m.dartStonePressed = false;
+      m.dartsFired = false;
+      m.rampDartsFiredAtS = null;
+      m.rampTrapRearmAtS = null;
+    }
+
     // Area 3 (Entry Ramp): its own small scorpions run when a lit torch's light reaches them, wherever the torch is.
     if (s.areaId === RAMP_AREA_ID && !m.rampSmallCreaturesScattered && s.tools.inventory.torch.lit) {
       const torchAt = s.tools.positions.torch;
@@ -692,10 +701,13 @@ export class WalkSimulation {
       case 'press_dart_stone_prybar':
         m.dartStonePressed = true;
         m.dartsFired = true;
+        m.rampDartsFiredAtS = s.elapsedSeconds;
+        m.rampTrapRearmAtS = null;
         break;
       case 'step_on_dart_stone':
         m.dartStonePressed = true;
         m.dartsFired = true;
+        m.rampDartsFiredAtS = s.elapsedSeconds;
         this.triggerSetBack('sb_ramp_dart');
         return true;
       case 'light_ramp_torches':

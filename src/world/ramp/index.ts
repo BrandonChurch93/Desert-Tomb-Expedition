@@ -28,6 +28,7 @@ import { createRampTextureAtlas, createRampTextureAtlasAsync, type RampTextureAt
 import { hideRampStaging, loadRampArchitecture, type LoadedRampArchitecture } from './loader';
 import { createRampFlames, type RampFlamesRig } from './flame';
 import { loadRampSmallScorpions, type RampSmallScorpionsHandle } from './smallScorpions';
+import { loadRampDarts, type RampDartsHandle } from './darts';
 
 export interface RampBuildOptions {
   readonly seed?: number;
@@ -58,6 +59,13 @@ export interface RampUnitResult {
   readonly setCreaturesScattered: (scattered: boolean, atTime?: number) => void;
   /** When the scorpions began to run, in the unit's own seconds; `null` while they sit. Read by code, for proof. */
   readonly getCreatureScatterStartTime: () => number | null;
+  /**
+   * The darts of the wall trap: the unit time at which they left their holes, or `null` while none has (nothing is
+   * drawn). From then each flies to the wall across and stays in it (`rampDartPose` in `./spec`).
+   */
+  readonly setDartsFired: (firedAtS: number | null) => void;
+  /** The time last given to `setDartsFired`. Read by code, for proof. */
+  readonly getDartsFiredAt: () => number | null;
   /**
    * The ramp made in Blender with its light baked (src/world/ramp/loader.ts), in work. Browser only: in Node and
    * Vitest this is `null` at once and the staging in code stands. Once loaded, the staging it replaces is hidden.
@@ -210,6 +218,8 @@ function assembleRampUnit(
   let trapPressed01 = 0;
   let smallScorpions: RampSmallScorpionsHandle | null = null;
   let creatureScatterStartTime: number | null = null;
+  let darts: RampDartsHandle | null = null;
+  let dartsFiredAtS: number | null = null;
   const fireStrengths: number[] = fireSpecs.map(() => 0);
   const syncBaked = (): void => {
     if (wallTorches) {
@@ -329,6 +339,13 @@ function assembleRampUnit(
     applyFires(t);
     applyDustMotes(t);
     smallScorpions?.update(t, creatureScatterStartTime);
+    darts?.update(t, dartsFiredAtS);
+  };
+
+  const setDartsFired = (firedAtS: number | null): void => {
+    if (firedAtS === dartsFiredAtS) return;
+    dartsFiredAtS = firedAtS;
+    darts?.update(lastTimeS, dartsFiredAtS);
   };
 
   const setCreaturesScattered = (scattered: boolean, atTime?: number): void => {
@@ -390,18 +407,23 @@ function assembleRampUnit(
           loadRampWallTorches().catch(() => null),
           // The small scorpions share the Treasury's model; a failed read leaves the ramp standing without them.
           loadRampSmallScorpions().catch(() => null),
+          // The darts are the built dart model, one per hole; a failed read leaves the trap working, undrawn.
+          loadRampDarts().catch(() => null),
         ])
-          .then(([loaded, loadedTorches, loadedScorpions]) => {
+          .then(([loaded, loadedTorches, loadedScorpions, loadedDarts]) => {
             if (disposed) {
               loaded.dispose();
               loadedTorches?.dispose();
               loadedScorpions?.dispose();
+              loadedDarts?.dispose();
               return null;
             }
             baked = loaded;
             wallTorches = loadedTorches;
             smallScorpions = loadedScorpions;
             if (loadedScorpions) group.add(loadedScorpions.object);
+            darts = loadedDarts;
+            if (loadedDarts) group.add(loadedDarts.object);
             hideRampStaging(geom.meshes);
             const stagingEmbers = geom.meshes.find((m) => m.name === 'ramp_brazier_embers');
             if (stagingEmbers) {
@@ -446,6 +468,7 @@ function assembleRampUnit(
     wallTorches?.dispose();
     flames?.dispose();
     smallScorpions?.dispose();
+    darts?.dispose();
     for (const d of geom.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -466,6 +489,8 @@ function assembleRampUnit(
     setTrapPressed,
     setCreaturesScattered,
     getCreatureScatterStartTime: () => creatureScatterStartTime,
+    setDartsFired,
+    getDartsFiredAt: () => dartsFiredAtS,
     bakedReady,
   };
 }
