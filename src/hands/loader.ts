@@ -235,6 +235,9 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
         leatherCuffMaterial,
         textures: [albedo, normal, orm, sleeveAlbedo, sleeveNormal, sleeveRoughness, cuffHemAlbedo, cuffHemNormal],
       };
+    }).catch((err) => {
+      delete sharedMaterialPromises[detail];
+      throw err;
     });
   }
   return sharedMaterialPromises[detail]!;

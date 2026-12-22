@@ -22,6 +22,9 @@ import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting
 import { createGalleryFireAndAir } from './fire';
 import { createGalleryLightCountPads } from './lightCountPads';
 import { prepareShownLater } from './shownLater';
+import { loadSection } from '../../core/sectionLoadRetry';
+import { GALLERY_HALL_SECTION, GALLERY_KINGS_FAR_SECTION, GALLERY_KINGS_NEAR_SECTION } from './sections';
+export { GALLERY_HALL_SECTION, GALLERY_KINGS_FAR_SECTION, GALLERY_KINGS_NEAR_SECTION } from './sections';
 import { galleryFallingSandMapsWired, gallerySandMoundDustMapWired } from './polish';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
@@ -308,7 +311,11 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     if (archPromise) return archPromise;
     archPromise =
       typeof window !== 'undefined'
-        ? loadGalleryArchitecture({ lit: lastLit, envCapture: envCapture ?? undefined, tier: lastTier })
+        ? // Ruling 538pa: in live play a refused file of the made hall is asked for again without end, so the catch
+          // below (the hall in code) is reached only where no rule is set: capture, the film, tests.
+          loadSection(GALLERY_HALL_SECTION, () =>
+            loadGalleryArchitecture({ lit: lastLit, envCapture: envCapture ?? undefined, tier: lastTier }),
+          )
             .then(async (loaded) => {
               if (disposed) {
                 loaded.dispose();
@@ -356,7 +363,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     if (bay1Promise) return bay1Promise;
     bay1Promise =
       typeof window !== 'undefined'
-        ? loadGalleryBay1({ seed, envCapture: envCapture ?? undefined })
+        ? loadSection(GALLERY_HALL_SECTION, () => loadGalleryBay1({ seed, envCapture: envCapture ?? undefined }))
             .then(async (loaded) => {
               if (disposed) {
                 loaded.dispose();
@@ -394,14 +401,18 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     kingIds?: readonly ('king7' | 'king6' | 'king2' | 'king3' | 'king4' | 'king8' | 'king5')[],
     yieldBetweenKings = false,
     onLoadedBeforePrepare?: () => void,
+    section: string = GALLERY_KINGS_NEAR_SECTION,
   ): Promise<LoadedGalleryKings | null> =>
     typeof window !== 'undefined'
-      ? loadGalleryKings({
-          lit: lastLit,
-          envCapture: envCapture ?? undefined,
-          kingIds,
-          yieldBetweenKings,
-        })
+      ? loadSection(section, () =>
+          loadGalleryKings({
+            lit: lastLit,
+            envCapture: envCapture ?? undefined,
+            kingIds,
+            yieldBetweenKings,
+            section,
+          }),
+        )
           .then(async (loaded) => {
             if (disposed) {
               loaded.dispose();
@@ -472,11 +483,14 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     if (!farKingsLightPromise) {
       farKingsLightPromise =
         typeof window !== 'undefined'
-          ? loadFarKingsLightOnly({
-              lit: lastLit,
-              envCapture: envCapture ?? undefined,
-              kingIds: ['king6', 'king3', 'king8', 'king4', 'king5'],
-            })
+          ? loadSection(GALLERY_KINGS_FAR_SECTION, () =>
+              loadFarKingsLightOnly({
+                lit: lastLit,
+                envCapture: envCapture ?? undefined,
+                kingIds: ['king6', 'king3', 'king8', 'king4', 'king5'],
+                section: GALLERY_KINGS_FAR_SECTION,
+              }),
+            )
               .then(async (loaded) => {
                 if (disposed) {
                   loaded.dispose();
@@ -523,7 +537,12 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
           }
           return lightLoaded;
         }
-        const fallback = await startKingsSubset(['king6', 'king3', 'king8', 'king4', 'king5'], false);
+        const fallback = await startKingsSubset(
+          ['king6', 'king3', 'king8', 'king4', 'king5'],
+          false,
+          undefined,
+          GALLERY_KINGS_FAR_SECTION,
+        );
         sumAllKingsOnce = true;
         return fallback;
       })();

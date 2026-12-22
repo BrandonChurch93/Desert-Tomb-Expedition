@@ -11,6 +11,10 @@ const pathOf = (id) => layout.areas.find((a) => String(a.id) === String(id)).pat
 const SLOT = { left: 'other', right: 'main' };
 const LOCATION = { left: 'other_hand', right: 'main_hand' };
 const RIDE_UP = 0.9; // where a riding thing rides above the floor under the walker (src/hands/tools.ts)
+const LAMP_FLAME = [24.36, -0.2, 52.154]; // the camp lamp's fire point (src/world/camp/spec.ts, CAMP_OIL_LAMP.firePoint)
+const LAMP_TOUCH_M = 0.65; // the held torch this near the flame is lit by the touch alone (src/world/camp/campTouchUse.ts)
+const LAMP_PRESS_M = 1.6; // a press from the hand that holds the torch lights it when the walker is this near (the same file)
+const fromFlame = (p) => Math.hypot(p[0] - LAMP_FLAME[0], p[1] - LAMP_FLAME[1], p[2] - LAMP_FLAME[2]);
 
 const lines = [];
 // Each line is also said at once on the error stream, so that a long run shows where it is.
@@ -20,8 +24,8 @@ const checks = [];
 const say = (thing, step, by, text) => lines.push(`${thing} | ${step} | ${by} | ${text}`);
 const check = (thing, step, by, ok, text) => { checks.push(ok); lines.push(`${thing} | ${step} | ${by} | check ${ok ? 'pass' : 'FAIL'} | ${text}`); };
 
-const e = await openEmulator({ tier: 'rough' });
-const w = wearer(e, config);
+let e = await openEmulator({ tier: 'rough' });
+let w = wearer(e, config);
 const by = () => (w.mode === 'hand' ? 'tracked hand, pinch' : 'controller, squeeze');
 const at = (p) => `x ${f3(p[0])} y ${f3(p[1])} z ${f3(p[2])}`;
 const one = (actions) => (actions.length ? actions.map((a) => `${a.hand} hand ${a.kind} at tick ${a.tick}: ${a.action} (${a.detail})`).join('; ') : 'no action');
@@ -107,13 +111,40 @@ try {
   await letGo('torch', 'left', await floorBeside('left'), 'the floor beside the walker', 'drop', ['ground']);
   await grab('torch', 'left', await placeOf('torch'), 'the torch on the floor');
   await w.setHead([0, 1.6, 0]);
+  // The lamp's rule as built (src/world/camp/campTouchUse.ts): the held torch within 0.65 m of the flame is lit by the
+  // touch alone; a controller's press from the hand that holds it lights it when the walker is within 1.6 m; a tracked
+  // hand's pinch lights nothing. The torch cannot be put out, so the press is tried from a place where no touch can
+  // light it first: 1.3 m from the flame on the line of the layout's stop at the table, the torch hand at the waist
+  // on the side away from the lamp. The touch itself is tried in a session of its own, at the end of this record.
   const table = pathOf(1)[3];
-  const toTable = await w.walkTo([table[0], table[2]], { stop: 0.1 });
-  await w.hand('left', [24.36, -0.33 + 0.2, 52.154]);
-  await e.step(1);
-  const litBy = await use('torch', 'left');
+  const tableOff = Math.hypot(table[0] - LAMP_FLAME[0], table[2] - LAMP_FLAME[2]);
+  await e.set({ left: { p: [-0.2, 1.1, -0.3] } });
+  const toLamp = await w.walkTo([LAMP_FLAME[0] + ((table[0] - LAMP_FLAME[0]) * 1.3) / tableOff, LAMP_FLAME[2] + ((table[2] - LAMP_FLAME[2]) * 1.3) / tableOff], { stop: 0.1 });
   let r = await e.report();
-  check('torch', 'use', 'controller, trigger', litBy.length === 1 && litBy[0].action === 'light_torch' && r.tools.torch.lit === true, `walked ${toTable.ticks} ticks to the map table, the torch held over the lamp; ${one(litBy)}; the torch is lit: ${r.tools.torch.lit}`);
+  const stands = Math.hypot(r.walker.x - LAMP_FLAME[0], r.walker.z - LAMP_FLAME[2]);
+  const lampSide = [(LAMP_FLAME[0] - r.walker.x) / stands, (LAMP_FLAME[2] - r.walker.z) / stands];
+  const torchHand = [r.walker.x - lampSide[0] * 0.25, r.walker.y + 1.1, r.walker.z - lampSide[1] * 0.25];
+  const emptyHand = [r.walker.x + lampSide[0] * 0.4, r.walker.y + 1.3, r.walker.z + lampSide[1] * 0.4];
+  await w.hand('left', torchHand);
+  await w.hand('right', emptyHand);
+  await e.step(1);
+  const placed = `the walker stands ${f3(stands)} m from the flame on the ground (a press lights within ${LAMP_PRESS_M} m), the torch hand ${f3(fromFlame(torchHand))} m from the flame and the empty hand ${f3(fromFlame(emptyHand))} m (the touch lights within ${LAMP_TOUCH_M} m)`;
+  const clear = stands <= LAMP_PRESS_M && fromFlame(torchHand) > LAMP_TOUCH_M && fromFlame(emptyHand) > LAMP_TOUCH_M;
+  // Tracked hands first, while the torch is unlit: the hand that holds the torch is shut on it, so the pinch left to him is the empty hand's.
+  await w.setMode('hand', { left: true });
+  r = await e.report();
+  const unlitForPinch = r.tools.torch.lit === false && r.tools.torch.location === 'other_hand';
+  const pinched = await w.grip('right', 1);
+  const opened = await w.grip('right', 0);
+  r = await e.report();
+  check('torch', 'use', 'tracked hand, pinch', clear && unlitForPinch && ![...pinched, ...opened].some((a) => a.action === 'light_torch') && r.tools.torch.lit === false && r.tools.torch.location === 'other_hand', `${placed}; unlit before the pinch: ${unlitForPinch}; the empty right hand shut: ${one(pinched)}; opened: ${one(opened)}; the torch is ${r.tools.torch.location}, lit: ${r.tools.torch.lit} (with tracked hands the touch alone lights it)`);
+  await w.setMode('controller', { left: true });
+  await e.step(1);
+  r = await e.report();
+  const unlitForPress = r.tools.torch.lit === false && r.tools.torch.location === 'other_hand';
+  const litBy = await use('torch', 'left');
+  r = await e.report();
+  check('torch', 'use', 'controller, trigger', clear && unlitForPress && litBy.length === 1 && litBy[0].action === 'light_torch' && r.tools.torch.lit === true, `walked ${toLamp.ticks} ticks toward the map table; ${placed}; unlit before the press: ${unlitForPress}; ${one(litBy)}; the torch is lit: ${r.tools.torch.lit}`);
 
   // ---- tracked hands -----------------------------------------------------------------------------------------
   await w.setMode('hand', { left: true });
@@ -177,6 +208,45 @@ try {
 } catch (err) {
   checks.push(false);
   lines.push(`the run stopped: ${String((err && err.message) || err).split('\n')[0]}`);
+} finally {
+  await e.close();
+}
+// The lamp's touch, in a session of its own (the torch of the run above is lit and cannot be put out): the unlit torch
+// is taken from the open crate and held toward the lamp by a tracked hand. No trigger is pressed and no hand is shut or opened there.
+try {
+  e = await openEmulator({ tier: 'rough' });
+  w = wearer(e, config);
+  lines.push('a second session, for the lamp\'s touch alone: the torch of the run above is lit and no code puts a torch out');
+  await e.enter();
+  await w.setHead([0, 1.6, 0], 0);
+  await e.set({ left: { p: [-0.2, 1.1, -0.3] }, right: { p: [0.2, 1.1, -0.3] } });
+  await e.step(1);
+  await grab('torch', 'left', await placeOf('torch'), 'the torch in the open crate');
+  await w.setHead([0, 1.6, 0]);
+  await e.set({ left: { p: [-0.2, 1.1, -0.3] } });
+  const table = pathOf(1)[3];
+  const toTable = await w.walkTo([table[0], table[2]], { stop: 0.1 });
+  await w.setMode('hand', { left: true });
+  let r = await e.report();
+  const stands = Math.hypot(r.walker.x - LAMP_FLAME[0], r.walker.z - LAMP_FLAME[2]);
+  const away = [r.walker.x + ((r.walker.x - LAMP_FLAME[0]) / stands) * 0.25, r.walker.y + 1.1, r.walker.z + ((r.walker.z - LAMP_FLAME[2]) / stands) * 0.25];
+  await w.hand('left', away);
+  await e.step(1);
+  r = await e.report();
+  const unlit = r.tools.torch.lit === false && r.tools.torch.location === 'other_hand' && fromFlame(away) > LAMP_TOUCH_M;
+  const before = r.actions.length;
+  // toward the lamp, on his own side of it: 0.5 m from the flame, within an arm of the head
+  const near = [LAMP_FLAME[0] + ((r.walker.x - LAMP_FLAME[0]) / stands) * 0.5, -0.33 + 0.2, LAMP_FLAME[2] + ((r.walker.z - LAMP_FLAME[2]) / stands) * 0.5];
+  const far = await w.hand('left', near);
+  await e.step(1);
+  r = await e.report();
+  const since = r.actions.slice(before);
+  check('torch', 'use', 'tracked hand, touch', unlit && far <= ARM_M && fromFlame(near) <= LAMP_TOUCH_M && since.length === 1 && since[0].action === 'light_torch' && r.tools.torch.lit === true && r.tools.torch.location === 'other_hand', `walked ${toTable.ticks} ticks to the map table, ${f3(stands)} m from the flame on the ground; the torch hand at the waist ${f3(fromFlame(away))} m from the flame, unlit: ${unlit}; then held toward the lamp, ${f3(fromFlame(near))} m from the flame (the touch lights within ${LAMP_TOUCH_M} m) and ${f3(far)} m from the head (an arm here is ${ARM_M} m at most), one tick, no trigger pressed and no hand shut or opened: ${one(since)}; the torch is lit: ${r.tools.torch.lit}`);
+  const end2 = await e.report();
+  lines.push(`end of the second session: tick ${end2.tick}; ${end2.inputsCount} session inputs, sha256 ${end2.inputsSha256}; end state sha256 ${end2.stateSha256}`);
+} catch (err) {
+  checks.push(false);
+  lines.push(`the second session stopped: ${String((err && err.message) || err).split('\n')[0]}`);
 } finally {
   await e.close();
 }
