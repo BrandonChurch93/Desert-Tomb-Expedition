@@ -11,6 +11,7 @@ import { BK_SECTION } from '../bridge_keyroom/loader';
 import { createExitSlab } from './exitSlab';
 import { buildKeyroomUnit } from './index';
 import { KEYROOM_SECTION, readMadeFile } from './madeFiles';
+import { SHARED_FALLING_SAND_SECTION } from '../shared/fallingSandMaps';
 
 // The shared model of Blade Bridge and Key Room is taken as read (its own refusal is tested in
 // ../bridge_keyroom/refusedDownload.test.ts): what is under test here is the Key Room's own files, read after it.
@@ -280,7 +281,10 @@ describe('Key Room — its own made files refused (Ruling 538ou item 2)', () => 
       expect(settled).toBe('open');
       for (const [f] of models) expect(page.times(f), f).toBe((before.get(f) ?? 0) + 1);
       for (const m of ATLAS_MAPS) expect(page.times(m), m).toBe(3);
-      expect([...rule.sections]).toEqual([BK_SECTION]);
+      // Every refusal of the Key Room's own files is filed under its section. The shared falling-sand maps are not
+      // the Key Room's files: their own loader files a refusal under its own name (Ruling 538pa, shared folder).
+      expect(rule.sections.has(BK_SECTION)).toBe(true);
+      expect([...rule.sections].filter((s) => s !== BK_SECTION && s !== SHARED_FALLING_SAND_SECTION)).toEqual([]);
 
       // Only the scene going away ends it.
       rule.state.alive = false;
