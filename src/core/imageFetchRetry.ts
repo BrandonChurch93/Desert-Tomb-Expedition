@@ -6,6 +6,7 @@ import {
   openMadeFileAsking,
   madeFileRetryWaitMs,
   sectionLoadRetry,
+  setMadeFileNotice,
 } from './sectionLoadRetry';
 
 /**
@@ -96,6 +97,11 @@ function shortAssetLabel(url: string): string {
   return parts.length > 0 ? parts[parts.length - 1] : clean;
 }
 
+/** Ruling 538qk item 2: the notice counts "pictures" only where every file it lists is one. */
+function isPictureUrl(url: string): boolean {
+  return /\.(png|webp|jpe?g|avif|gif|ktx2)$/i.test(url.split('?')[0].split('#')[0]);
+}
+
 function defaultRenderFailureBanner(failures: readonly ImageFetchFailureRecord[]): void {
   tracker.bannerVisible = failures.length > 0;
   if (typeof document === 'undefined' || !document.body) return;
@@ -140,14 +146,15 @@ function defaultRenderFailureBanner(failures: readonly ImageFetchFailureRecord[]
   banner.textContent = '';
   if (failures.every((f) => f.stillAsking === true)) {
     // Ruling 538pk item 1: live play asks again without end, so this is no dead end and nothing is asked of the
-    // player. The notice goes by itself once the pictures have come.
+    // player. The notice goes by itself once the pictures have come. Ruling 538qk item 2: the same for a made
+    // file asked for by `fetch` (a model, a manifest).
     banner.setAttribute('role', 'status');
     banner.setAttribute('aria-live', 'polite');
     banner.style.borderColor = '#D4A85C';
     const still = document.createElement('span');
     still.textContent = failures.length === 1
       ? `Still fetching "${shortAssetLabel(latest.url)}". Asking again; the world carries on by itself once it arrives.`
-      : `Still fetching ${failures.length} pictures (latest: "${shortAssetLabel(latest.url)}"). Asking again; the world carries on by itself once they arrive.`;
+      : `Still fetching ${failures.length} ${failures.every((f) => isPictureUrl(f.url)) ? 'pictures' : 'files'} (latest: "${shortAssetLabel(latest.url)}"). Asking again; the world carries on by itself once they arrive.`;
     banner.appendChild(still);
     return;
   }
@@ -341,6 +348,22 @@ export function installImageFetchRetry(options: ImageFetchRetryOptions = {}): vo
     { maxAttempts, backoffMs, schedule },
   ) as typeof THREE.ImageBitmapLoader.prototype.load;
 
+  // Ruling 538qk item 2: a made file asked for by `fetch` (a model, a manifest) that is refused in live play shows
+  // the same notice as a refused picture, from its first refused try until it has come.
+  setMadeFileNotice({
+    stillAsked: (url, failedTries) => {
+      tracker.failedUrls.set(url, { url, attempts: failedTries, stillAsking: true });
+      updateBanner();
+    },
+    came: (url) => {
+      if (tracker.failedUrls.delete(url)) updateBanner();
+    },
+    ended: (url, failedTries) => {
+      tracker.failedUrls.set(url, { url, attempts: failedTries });
+      updateBanner();
+    },
+  });
+
   tracker.installed = true;
 
   if (typeof window !== 'undefined') {
@@ -360,6 +383,7 @@ export function uninstallImageFetchRetry(): void {
     THREE.ImageBitmapLoader.prototype.load = tracker.origImageBitmapLoad;
     tracker.origImageBitmapLoad = null;
   }
+  setMadeFileNotice(null);
   tracker.installed = false;
   tracker.totalRetries = 0;
   tracker.recoveredUrls.clear();
