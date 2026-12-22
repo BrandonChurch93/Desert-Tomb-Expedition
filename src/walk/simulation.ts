@@ -397,6 +397,15 @@ export class WalkSimulation {
     // Areas 4 and 5 (Hall of Pillars, Blade Bridge): small scorpions run from the walker's burning torch.
     stepSmallScorpions(m, carriedTorchLight(s.tools.inventory.torch, s.areaId, s.walker.x, s.walker.z));
 
+    // Area 6 (Key Room): its small scorpions scatter when the walker carries a lit torch into the room.
+    if (!m.keyRoomSmallCreaturesScattered && keyRoomSide(s.walker.z) === 1) {
+      const torch = s.tools.inventory.torch;
+      if (torch.lit && (torch.location === 'main_hand' || torch.location === 'other_hand')) {
+        m.keyRoomSmallCreaturesScattered = true;
+        m.keyRoomSmallCreaturesScatteredAtS = s.elapsedSeconds;
+      }
+    }
+
     // Area 7 (Gallery of Kings): small scorpions scatter away from the aisle when torchlight reaches the hall.
     if (
       s.areaId === '7' &&
