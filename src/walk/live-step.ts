@@ -46,7 +46,9 @@ export const GALLERY_TORCH_TOUCH_RADIUS_M = 0.85;
 
 function hasCarriedLitTorch(state: FullWalkState): boolean {
   const torch = state.tools.inventory.torch;
-  return torch.lit && (torch.location === 'main_hand' || torch.location === 'other_hand' || torch.location === 'rides_at');
+  if (!torch.lit) return false;
+  if (torch.location === 'main_hand' || torch.location === 'other_hand') return true;
+  return torch.location === 'rides_at' && state.tools.torchHolderId === null;
 }
 
 export function findNearestUnlitGalleryTorch(
@@ -783,7 +785,7 @@ export function interactLive(
 
   // 9. Area 8 (Burial Chamber): oil channel (also reachable from the doorway entrance in Area 7), sarcophagus unlock, lid slide, mask lift
   const atBurialEntrance = s.areaId === '8' || (s.areaId === '7' && Math.abs(pos[0]) <= 1.25 && pos[2] <= -102.5);
-  if (atBurialEntrance && !m.burialOilLit && s.tools.inventory.torch.lit && dist2d(-0.25, -105.375) < 3.2) {
+  if (atBurialEntrance && !m.burialOilLit && hasCarriedLitTorch(s) && dist2d(-0.25, -105.375) < 3.2) {
     sim.performAction({ kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' });
     return { action: 'light_burial_oil', detail: 'Lit burial chamber oil channel' };
   }
@@ -929,7 +931,7 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
   } else if (state.areaId === '7') {
     if (m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive) {
       add('prybar', 'E: Strike scorpion', m.scorpionPosition[0], -2.0, m.scorpionPosition[2]);
-    } else if (!m.burialOilLit && state.tools.inventory.torch.lit && Math.abs(w.x) <= 1.25 && w.z <= -102.5) {
+    } else if (!m.burialOilLit && hasCarriedLitTorch(state) && Math.abs(w.x) <= 1.25 && w.z <= -102.5) {
       add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
     }
     if (hasCarriedLitTorch(state)) {
@@ -937,7 +939,7 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
       if (nearest) add('torch', 'E: Light wall torch', nearest.x, nearest.firePoint[1], nearest.z);
     }
   } else if (state.areaId === '8') {
-    if (!m.burialOilLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
+    if (!m.burialOilLit && hasCarriedLitTorch(state)) add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
     if (!m.sarcophagusUnlocked) add('key', 'E: Unlock sarcophagus', 0, -2.0, -108.5);
     else if (m.sarcophagusLidOpenProgress === 0) add('prybar', 'E: Push sarcophagus lid', -1.312, -2.0, -110.25);
     else if (m.sarcophagusLidOpenProgress >= 0.85 && !m.maskLifted) add('mask', 'E: Lift golden mask', -1.312, -2.0, -111.0);
