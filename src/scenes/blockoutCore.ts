@@ -106,9 +106,14 @@ import {
   type LazyAreaModuleLoaders,
 } from './areaModuleLoader';
 import {
+  forgetRefusedMadeFiles,
+  installMadeFileAskAgain,
   loadWithoutEnd,
+  noMadeFileRefused,
   sectionLoadRetry,
   setSectionLoadRetry,
+  uninstallMadeFileAskAgain,
+  whenNoMadeFileRefused,
   type SectionLoadRetry,
 } from '../core/sectionLoadRetry';
 import {
@@ -435,7 +440,43 @@ export class BlockoutSceneCore {
       const entry = this.deferredGroups.get(section);
       if (entry) entry.status.failed = false;
     },
+    onFileRefused: (url, failedTries, waitMs) => {
+      // Every section that is being loaded counts as failed for now: it is not ready and its door stays shut.
+      for (const entry of this.deferredGroups.values()) {
+        if (!entry.status.triggered || entry.status.ready) continue;
+        entry.status.failed = true;
+        entry.status.failedTries = Math.max(entry.status.failedTries ?? 0, failedTries);
+      }
+      console.warn(
+        `[blockout] made file "${url}" refused (try ${failedTries}); nothing is shown in its place, asked again in ${waitMs} ms`,
+      );
+    },
   };
+
+  /**
+   * Ruling 538pa, live play only: while a made file is refused, no section is shown, none counts as ready (so
+   * the door before it stays shut) and the first load is not over (so the loading screen stays up). The asking
+   * again is done at the download itself (`askMadeFilesAgain`, and `imageFetchRetry.ts` for pictures), so no
+   * room hears of the refusal and none draws what it would make in code. In normal play nothing is refused and
+   * this adds no wait.
+   */
+  private holdsForRefusedMadeFile(): boolean {
+    return this.deferInterior && !this.disposed && !noMadeFileRefused();
+  }
+
+  private async untilNoMadeFileRefused(): Promise<void> {
+    while (this.holdsForRefusedMadeFile()) await whenNoMadeFileRefused();
+  }
+
+  /** `prepareDeferredObject`, and after it the hold above: whoever shows the object once this resolves waits too. */
+  private prepareThenHoldForMadeFiles(): ((obj: THREE.Object3D) => Promise<void>) | undefined {
+    const prepare = this.prepareDeferredObject;
+    if (!prepare || !this.deferInterior) return prepare;
+    return async (obj) => {
+      await prepare(obj);
+      if (this.holdsForRefusedMadeFile()) await this.untilNoMadeFileRefused();
+    };
+  }
 
   constructor(
     seed = 1,
@@ -447,7 +488,11 @@ export class BlockoutSceneCore {
     retryOptions?: AreaModuleRetryOptions,
   ) {
     this.seed = seed >>> 0;
-    if (this.deferInterior) setSectionLoadRetry(this.sectionRetryRule);
+    if (this.deferInterior) {
+      setSectionLoadRetry(this.sectionRetryRule);
+      // Ruling 538pa: in the page, every read of a made file is asked again without end while it is refused.
+      if (typeof window !== 'undefined') installMadeFileAskAgain();
+    }
     if (eagerModules) {
       Object.assign(this.loadedModules, eagerModules);
     }
@@ -537,11 +582,12 @@ export class BlockoutSceneCore {
       // after the loading screen clears.
       this.startCampExtrasLoad(55.0);
       const campExtrasPromise = this.deferredGroups.get('camp_extras')?.promise ?? Promise.resolve();
+      // Ruling 538pa: the first load is not over while a made file is refused; the loading screen stays up.
       this.firstCampReady = Promise.all([
         this.campUnit?.assetsReady ?? Promise.resolve(null),
         this.frontUnit?.assetsReady ?? Promise.resolve(null),
         campExtrasPromise,
-      ]).then(() => undefined);
+      ]).then(() => (this.holdsForRefusedMadeFile() ? this.untilNoMadeFileRefused() : undefined));
     } else {
       this.firstCampReady = Promise.resolve();
     }
@@ -956,7 +1002,7 @@ export class BlockoutSceneCore {
     const gallery = galleryMod.buildGalleryLookSample({
       seed: this.seed,
       deferSubgroups: this.deferInterior,
-      onPrepareGroup: this.prepareDeferredObject,
+      onPrepareGroup: this.prepareThenHoldForMadeFiles(),
     });
     (this as { galleryUnit: GalleryBuildResult }).galleryUnit = gallery;
     this.disposables.push(gallery);
@@ -1099,8 +1145,15 @@ export class BlockoutSceneCore {
     const run = retryWithoutEnd && this.deferInterior ? loadWithoutEnd(id, start, this.sectionRetryRule) : start();
     entry.promise = run.then(
       () => {
-        entry.status.ready = true;
-        entry.status.readyAtMs = Math.round(this.simTimeS * 1000);
+        const markReady = (): void => {
+          entry.status.ready = true;
+          entry.status.failed = false;
+          entry.status.readyAtMs = Math.round(this.simTimeS * 1000);
+        };
+        // Ruling 538pa: not ready while a made file is refused, so the door before this section stays shut.
+        if (this.holdsForRefusedMadeFile()) return this.untilNoMadeFileRefused().then(markReady);
+        markReady();
+        return undefined;
       },
       (err: unknown) => {
         // Keep ready = false so the door stays shut when a module fetch fails after 3 retries.
@@ -1127,6 +1180,8 @@ export class BlockoutSceneCore {
     if (this.prepareDeferredObject) {
       await this.prepareDeferredObject(obj);
     }
+    // Ruling 538pa: the section stays hidden while a made file is refused.
+    if (this.holdsForRefusedMadeFile()) await this.untilNoMadeFileRefused();
     if (!this.disposed) {
       if (padAreaId) {
         const pad = this.deferredPointLightPads.get(padAreaId);
@@ -1377,7 +1432,7 @@ export class BlockoutSceneCore {
             loadCorridorsHidden: () => this.startCorridorsLoad(true).then((c) => c?.group ?? null),
             loadIronHolders: () => this.startIronHoldersLoad(),
             getHoldersGroup: () => this.holdersGroup,
-            prepareObject: this.prepareDeferredObject,
+            prepareObject: this.prepareThenHoldForMadeFiles(),
           });
         });
       case 'pillars_treasury':
@@ -3247,7 +3302,11 @@ export class BlockoutSceneCore {
 
   dispose(): void {
     this.disposed = true;
-    if (sectionLoadRetry() === this.sectionRetryRule) setSectionLoadRetry(null);
+    if (sectionLoadRetry() === this.sectionRetryRule) {
+      setSectionLoadRetry(null);
+      uninstallMadeFileAskAgain();
+      forgetRefusedMadeFiles();
+    }
     if (this.doorHoldCueSprite) {
       if (this.doorHoldCueSprite.material instanceof THREE.SpriteMaterial) {
         this.doorHoldCueSprite.material.map?.dispose();
