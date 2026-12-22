@@ -7,6 +7,7 @@ import { PILLARS_MIRRORS } from '../world/pillars/spec';
 import { KEYROOM_TORCHES } from '../world/keyroom/spec';
 import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
+import { keepOnCampSand } from '../world/camp/campSandEdge';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
 import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
 import { CAMP_LAMP_HAND_PRESS_REACH_M, CAMP_LAMP_KEY_REACH_M } from '../world/camp/campTouchUse';
@@ -216,6 +217,7 @@ export const TREASURY_CHEST_DESKTOP_REACH_M = 2.2;
 export const TREASURY_CHEST_HAND_REACH_M = 0.6;
 
 function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
+  [x, z] = keepOnCampSand(x, z); // the dig camp's drawn sand ends: he stops short of its three open sides
   const w = sim.state.walker;
   const m = sim.state.mechanisms;
   syncBridgeBladeColliders(colliders, m.bladeAnglesRad, m.bladeFallen);
