@@ -2993,6 +2993,7 @@ export class BlockoutSceneCore {
       const openProgress = door1Ready ? m.tombDoorOpenProgress : 0;
       this.refs.tombDoorSlab.position.y = this.refs.tombDoorBaseY - openProgress * 3.2;
     }
+    this.frontUnit?.setDoorSealBrushed(m.doorSealBrushed);
 
     // Area 3 (ramp): brazier + wall torches, trap stone, and doorway daylight
     if (this.rampUnit) {
