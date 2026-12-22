@@ -965,6 +965,8 @@ export class BlockoutSceneCore {
     gallery.group.add(this.scorpionRig.root);
     this.refs.scorpionMesh = this.scorpionRig.bodyGroup;
     this.replaceAreaEntry(area.id, gallery.group, [...galleryOnlyMeshes, ...scorpionMeshes], [...gallery.lights]);
+    // Ruling 538mw: warm Gallery prompt SpriteMaterials before Door 4 opens so msg_torch_take never compiles mid-walk.
+    this.prewarmGalleryPromptSprites();
   }
 
   private buildBurialArea(): void {
@@ -1186,6 +1188,75 @@ export class BlockoutSceneCore {
    * sprite from `this.root` and restores its real opacity/scale so the visual
    * output is bit-for-bit unchanged.
    */
+  private prewarmMessageSprite(msg: WorldMessagePlacement): boolean {
+    if (this.disposed || typeof document === 'undefined' || !isMessageFontLoadedInBrowser()) return false;
+    const key = `${msg.thing}|${msg.kind}|${msg.text}|${msg.strongShadow ? 1 : 0}`;
+    if (this.prewarmedMessageSprites.has(key) || this.messageSprites.has(key)) return false;
+    const sprite = createFloatingWordSprite(msg);
+    sprite.userData = {
+      ...sprite.userData,
+      unit: 'hands',
+      partId: 'hands.pickup-messages',
+      isStandIn: true,
+      standin: true,
+    };
+    this.prewarmedMessageSprites.set(key, sprite);
+
+    const origScale = sprite.scale.clone();
+    const origOpacity = sprite.material.opacity;
+    const origFrustumCulled = sprite.frustumCulled;
+    sprite.frustumCulled = false;
+    sprite.scale.set(0.0001, 0.0001, 1);
+    sprite.material.opacity = 0;
+
+    let restored = false;
+    const restoreAndRemove = () => {
+      if (restored) return;
+      restored = true;
+      this.root.remove(sprite);
+      sprite.scale.copy(origScale);
+      sprite.material.opacity = origOpacity;
+      sprite.frustumCulled = origFrustumCulled;
+      sprite.onAfterRender = () => {};
+    };
+    sprite.userData.__restorePrewarm = restoreAndRemove;
+    sprite.onAfterRender = restoreAndRemove;
+    this.root.add(sprite);
+    return true;
+  }
+
+  /**
+   * Ruling 538mw — Pre-create and render-warm the Gallery prompt sprites (desktop + headset
+   * session text variants) before the Gallery opens so `msg_torch_take` never triggers a
+   * mid-walk SpriteMaterial compile or mipmap upload hitch.
+   */
+  private prewarmGalleryPromptSprites(): boolean {
+    if (this.disposed || typeof document === 'undefined' || !isMessageFontLoadedInBrowser()) return false;
+    const galleryPrompts: readonly { thing: ToolId; text: string }[] = [
+      { thing: 'torch', text: 'E: Light wall torch' },
+      { thing: 'torch', text: 'Light wall torch' },
+      { thing: 'torch', text: 'E: Light oil channel' },
+      { thing: 'torch', text: 'Light oil channel' },
+      { thing: 'prybar', text: 'E: Strike scorpion' },
+      { thing: 'prybar', text: 'Strike scorpion' },
+    ];
+    let warmed = false;
+    for (const entry of galleryPrompts) {
+      const ok = this.prewarmMessageSprite({
+        thing: entry.thing,
+        kind: 'take',
+        text: entry.text,
+        worldPosition: [0, -1.9, -74.0],
+        atReadingDistance: true,
+        strongShadow: true,
+        style: MESSAGE_VISUAL_STYLE,
+        opacity: 1,
+      });
+      if (ok) warmed = true;
+    }
+    return warmed;
+  }
+
   private async warmupWorldMessageSpriteUnderOverlay(): Promise<void> {
     if (!this.prepareDeferredObject || this.disposed) return;
 
@@ -1199,42 +1270,11 @@ export class BlockoutSceneCore {
     if (this.disposed) return;
 
     let warmedAny = false;
-    if (typeof document !== 'undefined' && isMessageFontLoadedInBrowser() && this.lastMessages.length > 0) {
+    if (typeof document !== 'undefined' && isMessageFontLoadedInBrowser()) {
       for (const msg of this.lastMessages) {
-        const key = `${msg.thing}|${msg.kind}|${msg.text}|${msg.strongShadow ? 1 : 0}`;
-        if (this.prewarmedMessageSprites.has(key) || this.messageSprites.has(key)) continue;
-        const sprite = createFloatingWordSprite(msg);
-        sprite.userData = {
-          ...sprite.userData,
-          unit: 'hands',
-          partId: 'hands.pickup-messages',
-          isStandIn: true,
-          standin: true,
-        };
-        this.prewarmedMessageSprites.set(key, sprite);
-
-        const origScale = sprite.scale.clone();
-        const origOpacity = sprite.material.opacity;
-        const origFrustumCulled = sprite.frustumCulled;
-        sprite.frustumCulled = false;
-        sprite.scale.set(0.0001, 0.0001, 1);
-        sprite.material.opacity = 0;
-
-        let restored = false;
-        const restoreAndRemove = () => {
-          if (restored) return;
-          restored = true;
-          this.root.remove(sprite);
-          sprite.scale.copy(origScale);
-          sprite.material.opacity = origOpacity;
-          sprite.frustumCulled = origFrustumCulled;
-          sprite.onAfterRender = () => {};
-        };
-        sprite.userData.__restorePrewarm = restoreAndRemove;
-        sprite.onAfterRender = restoreAndRemove;
-        this.root.add(sprite);
-        warmedAny = true;
+        if (this.prewarmMessageSprite(msg)) warmedAny = true;
       }
+      if (this.prewarmGalleryPromptSprites()) warmedAny = true;
     }
 
     if (warmedAny) return;
@@ -3107,13 +3147,15 @@ export class BlockoutSceneCore {
       wantedKeys.add(key);
       let sprite = this.messageSprites.get(key);
       if (!sprite) {
-        const prewarmed = this.prewarmedMessageSprites.get(key);
-        if (prewarmed) {
-          const restore = prewarmed.userData.__restorePrewarm;
+        const cached = this.prewarmedMessageSprites.get(key);
+        if (cached) {
+          const restore = cached.userData.__restorePrewarm;
           if (typeof restore === 'function') restore();
-          sprite = prewarmed;
+          sprite = cached;
           sprite.position.set(msg.worldPosition[0], msg.worldPosition[1], msg.worldPosition[2]);
         } else {
+          // Ruling 538mw: create each prompt's SpriteMaterial + CanvasTexture once and cache it for the
+          // lifetime of the scene so entering/leaving reach never disposes and recompiles the shader.
           sprite = createFloatingWordSprite(msg);
           sprite.userData = {
             ...sprite.userData,
@@ -3122,10 +3164,13 @@ export class BlockoutSceneCore {
             isStandIn: true,
             standin: true,
           };
+          this.prewarmedMessageSprites.set(key, sprite);
         }
+        sprite.visible = true;
         this.messageSprites.set(key, sprite);
         this.messagesGroup.add(sprite);
       } else {
+        sprite.visible = true;
         sprite.position.set(msg.worldPosition[0], msg.worldPosition[1], msg.worldPosition[2]);
       }
       // The far words fade (kit/02-SUBJECT.md, The pick-up messages): the state gives how strongly they are drawn.
@@ -3133,11 +3178,9 @@ export class BlockoutSceneCore {
     }
     for (const [key, sprite] of this.messageSprites.entries()) {
       if (!wantedKeys.has(key)) {
+        // Ruling 538mw: hide and detach without disposing material/texture while the scene lives.
+        sprite.visible = false;
         this.messagesGroup.remove(sprite);
-        if (this.prewarmedMessageSprites.get(key) !== sprite && sprite.material instanceof THREE.SpriteMaterial) {
-          sprite.material.map?.dispose();
-          sprite.material.dispose();
-        }
         this.messageSprites.delete(key);
       }
     }
@@ -3153,15 +3196,11 @@ export class BlockoutSceneCore {
       }
       this.doorHoldCueSprite = null;
     }
-    for (const sprite of this.messageSprites.values()) {
-      this.messagesGroup.remove(sprite);
-      if (sprite.material instanceof THREE.SpriteMaterial) {
-        sprite.material.map?.dispose();
-        sprite.material.dispose();
-      }
-    }
-    this.messageSprites.clear();
-    for (const sprite of this.prewarmedMessageSprites.values()) {
+    const allMessageSprites = new Set<THREE.Sprite>([
+      ...this.messageSprites.values(),
+      ...this.prewarmedMessageSprites.values(),
+    ]);
+    for (const sprite of allMessageSprites) {
       this.root.remove(sprite);
       this.messagesGroup.remove(sprite);
       if (sprite.material instanceof THREE.SpriteMaterial) {
@@ -3169,6 +3208,7 @@ export class BlockoutSceneCore {
         sprite.material.dispose();
       }
     }
+    this.messageSprites.clear();
     this.prewarmedMessageSprites.clear();
     for (const d of this.disposables) d.dispose();
     this.disposables = [];
