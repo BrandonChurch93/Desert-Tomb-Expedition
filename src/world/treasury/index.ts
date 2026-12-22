@@ -49,6 +49,8 @@ import {
   TREASURY_AMPHORA_DUST_DRIFTS_MESH_NAME,
   type TreasuryAmphoraDustDriftsHandle,
 } from './amphoraDustDriftsAsset';
+import { attachTreasuryDustMoteCard, type TreasuryDustMotesHandle } from './dustMoteCard';
+import { attachTreasurySconceFlames, type TreasurySconceFlamesHandle } from './sconceFlamesAsset';
 
 export const TREASURY_SHELL_ASSET_URLS = {
   glb: '/assets/pillars_treasury/treasury.glb',
@@ -138,6 +140,8 @@ export interface TreasuryUnitResult {
   readonly getRockCeilingAsset: () => LoadedTreasuryRockCeiling | null;
   readonly getCobwebsAsset: () => LoadedTreasuryCobwebs | null;
   readonly getAmphoraDustDriftsAsset: () => TreasuryAmphoraDustDriftsHandle | null;
+  readonly getDustMotesAsset: () => TreasuryDustMotesHandle | null;
+  readonly getSconceFlamesAsset: () => TreasurySconceFlamesHandle | null;
   readonly setFigureTier: (tier: TreasuryTier, opts?: { readonly keepCurrent?: boolean }) => Promise<boolean>;
   readonly setShellTier: (tier: TreasuryTier) => Promise<boolean>;
 }
@@ -1191,6 +1195,24 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         return loaded !== null;
       });
 
+  let dustMotes: TreasuryDustMotesHandle | null = null;
+  const dustMotesReady: Promise<boolean> = !standInsActive
+    ? Promise.resolve(false)
+    : attachTreasuryDustMoteCard(built.dustMotesMesh, blenderIo, () => !disposed).then((loaded) => {
+        if (disposed) { loaded?.dispose(); return false; }
+        dustMotes = loaded;
+        return loaded !== null;
+      });
+
+  let sconceFlames: TreasurySconceFlamesHandle | null = null;
+  const sconceFlamesReady: Promise<boolean> = !standInsActive
+    ? Promise.resolve(false)
+    : attachTreasurySconceFlames(built.flameCoreMesh, built.flameOuterMesh, blenderIo, () => !disposed).then((loaded) => {
+        if (disposed) { loaded?.dispose(); return false; }
+        sconceFlames = loaded;
+        return loaded !== null;
+      });
+
   // Ruling 504x: while deferred procedural textures are still filling across ~8 ms slices,
   // keep all procedural Treasury meshes hidden so nothing in the Treasury can ever appear
   // without its textures, and keep blenderReady waiting until texturesReady resolves.
@@ -1235,6 +1257,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     cobwebs?.dispose(); cobwebs = null;
     wallDustVeil?.dispose(); wallDustVeil = null;
     amphoraDustDrifts?.dispose(); amphoraDustDrifts = null;
+    dustMotes?.dispose(); dustMotes = null;
+    sconceFlames?.dispose(); sconceFlames = null;
     figure?.dispose(); figure = null;
     if (blenderAsset) { group.remove(blenderAsset.object); blenderAsset.dispose(); }
     blenderAsset = null;
@@ -1273,6 +1297,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         cobwebsReady,
         wallDustVeilReady,
         amphoraDustDriftsReady,
+        dustMotesReady,
+        sconceFlamesReady,
       ]).then(([, shell]) => shell);
     },
     texturesReady,
@@ -1291,6 +1317,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     getRockCeilingAsset: () => rockCeiling,
     getCobwebsAsset: () => cobwebs,
     getAmphoraDustDriftsAsset: () => amphoraDustDrifts,
+    getDustMotesAsset: () => dustMotes,
+    getSconceFlamesAsset: () => sconceFlames,
     setFigureTier,
     setShellTier,
   };

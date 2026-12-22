@@ -56,6 +56,15 @@ describe('public/assets/treasury model files on disk (Ruling 488 + Ruling 512m #
         continue;
       }
 
+      if (stem === 'treasury_dust_mote_card') {
+        expect(tris).toBe(2);
+        const buf = readFileSync(resolve(TREASURY_ASSETS_DIR, 'treasury_dust_mote.png'));
+        expect(buf.readUInt32BE(0)).toBe(0x89504e47);
+        expect(buf.readUInt32BE(16)).toBeGreaterThanOrEqual(64);
+        expect(buf.readUInt32BE(20)).toBeGreaterThanOrEqual(64);
+        continue;
+      }
+
       expect(tris).toBeGreaterThan(50);
 
       if (stem === 'doorway_sconce') {
