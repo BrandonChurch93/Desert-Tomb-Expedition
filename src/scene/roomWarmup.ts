@@ -548,9 +548,12 @@ interface DeferredWarmupJob {
 }
 
 function deferredJobWalkPriority(root: THREE.Object3D): number {
-  const areaId = typeof root.userData?.areaId === 'string' ? root.userData.areaId : '';
   const unit = typeof root.userData?.unit === 'string' ? root.userData.unit : '';
   const name = root.name || '';
+  // Ruling 538pn: a section root that carries no area id is ranked by its own name (`area_7_gallery` is the
+  // Gallery Hall's job on the page, MEASURED), so a job further down the walk cannot go ahead of it.
+  const areaId =
+    typeof root.userData?.areaId === 'string' ? root.userData.areaId : (/^area_(\d+a?)_/.exec(name)?.[1] ?? '');
   if (areaId === '1' || areaId === '2' || unit === 'camp' || unit === 'front') return 0;
   if (
     areaId === '3' ||
