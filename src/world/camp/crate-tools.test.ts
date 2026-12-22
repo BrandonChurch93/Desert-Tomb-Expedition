@@ -315,7 +315,9 @@ describe('camp foreground open crate tools — single interactive tool per item,
         for (const s of spies) s.mockRestore();
       }
 
-      // 2. Crate load failure/abort: gate releases on settle so tools appear and can be taken (Ruling 505m(2))
+      // 2. Crate load failure/abort: gate releases on settle so tools appear and can be taken (Ruling 505m(2)).
+      //    Ruling 538pa: in live play a refused camp file is asked again without end and the camp is not ready
+      //    (src/world/camp/campRefusedFiles.test.ts), so this half is the scene with no live rule set: one try.
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
       const rejectSpies = loaderNames.map((fn) =>
         vi.spyOn(campLoader, fn).mockImplementation(() => {
@@ -323,7 +325,7 @@ describe('camp foreground open crate tools — single interactive tool per item,
           return Promise.resolve(makeStubAsset(`${fn}_stub`)) as never;
         }),
       );
-      const failScene = new BlockoutScene(1922, 'rough', true);
+      const failScene = new BlockoutScene(1922, 'rough', false);
       const failSim = makeCrateSim();
       try {
         failScene.syncTools(failSim.state.tools);
@@ -455,7 +457,10 @@ describe('camp foreground open crate tools — single interactive tool per item,
         for (const s of spies) s.mockRestore();
       }
 
-      // 2. Failure/abort path: gate releases on settle
+      // 2. Failure/abort path: gate releases on settle. Ruling 538pa: in live play a refused camp file is asked
+      //    again without end, so this half is the scene with no live rule set: one try. That scene builds every
+      //    room at once, and the gallery reads the page's address.
+      vi.stubGlobal('window', { location: { search: '' } });
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
       const rejectSpies = loaderNames.map((fn) =>
         vi.spyOn(campLoader, fn).mockImplementation(() => {
@@ -463,7 +468,7 @@ describe('camp foreground open crate tools — single interactive tool per item,
           return Promise.resolve(makeStubAsset(`${fn}_stub`)) as never;
         }),
       );
-      const failScene = new BlockoutScene(1922, 'rough', true);
+      const failScene = new BlockoutScene(1922, 'rough', false);
       const failSim = makeSim();
       try {
         failScene.syncTools(failSim.state.tools);

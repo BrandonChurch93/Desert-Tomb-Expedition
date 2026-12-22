@@ -3,9 +3,13 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadSection } from '../../core/sectionLoadRetry';
 import { isPartStandIn } from '../../parts/register';
 
 export const EXTERIOR_HORIZON_BASE_URL = '/assets/exterior';
+
+/** The name the horizon's refused reads are reported under (Ruling 538pa). */
+export const EXTERIOR_HORIZON_SECTION = 'exterior_horizon';
 
 export const EXTERIOR_HORIZON_SPEC = {
   id: 'desert_horizon',
@@ -231,11 +235,20 @@ export async function loadExteriorHorizonAsset(
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
+  // Ruling 538pa: each of the four files is read under the section rule. In live play a refused one is asked again
+  // without end and this stays open, so the horizon's mount never reports "nothing read" in its place; with no rule
+  // set (capture, the film, tests) it is one try each, as before.
   const [gltf, albedo, normal, orm] = await Promise.all([
-    gltfLoader.loadAsync(`${baseUrl}/${EXTERIOR_HORIZON_SPEC.glb}`),
-    loadTexture(texLoader, `${baseUrl}/${EXTERIOR_HORIZON_SPEC.albedo}`, THREE.SRGBColorSpace),
-    loadTexture(texLoader, `${baseUrl}/${EXTERIOR_HORIZON_SPEC.normal}`, THREE.NoColorSpace),
-    loadTexture(texLoader, `${baseUrl}/${EXTERIOR_HORIZON_SPEC.orm}`, THREE.NoColorSpace),
+    loadSection(EXTERIOR_HORIZON_SECTION, () => gltfLoader.loadAsync(`${baseUrl}/${EXTERIOR_HORIZON_SPEC.glb}`)),
+    loadSection(EXTERIOR_HORIZON_SECTION, () =>
+      loadTexture(texLoader, `${baseUrl}/${EXTERIOR_HORIZON_SPEC.albedo}`, THREE.SRGBColorSpace),
+    ),
+    loadSection(EXTERIOR_HORIZON_SECTION, () =>
+      loadTexture(texLoader, `${baseUrl}/${EXTERIOR_HORIZON_SPEC.normal}`, THREE.NoColorSpace),
+    ),
+    loadSection(EXTERIOR_HORIZON_SECTION, () =>
+      loadTexture(texLoader, `${baseUrl}/${EXTERIOR_HORIZON_SPEC.orm}`, THREE.NoColorSpace),
+    ),
   ]);
 
   const geometry = extractMergedGeometry(gltf.scene);

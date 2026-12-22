@@ -1103,21 +1103,32 @@ export function liveInteractionPrompts(
 }
 
 /**
- * In a headset session, controller trigger (`useOnly: true`) cannot start pickups; only squeeze (`grab`) can.
- * Rewrites pickup messages (`take`, `dropped_above`, `dropped_far_once`) to name the squeeze, while leaving
- * desktop prompts and non-pickup reminders (`leftBehind`, escape-wait notices) unchanged.
+ * In a headset session, controller trigger (`useOnly: true`) cannot start pickups; only controller squeeze (`grab`)
+ * or a tracked hand's pinch can. Rewrites pickup messages (`take`, `dropped_above`, `dropped_far_once`) to name
+ * `Squeeze` for controllers or `Pinch` for tracked hands (Ruling 538ps), while leaving desktop prompts and
+ * non-pickup reminders (`leftBehind`, escape-wait notices) unchanged.
  */
 export function formatSessionPickupMessage(
   msg: WorldMessagePlacement,
   inSession: boolean,
+  inputKind: 'controller' | 'hand' = 'controller',
 ): WorldMessagePlacement {
   if (!inSession) return msg;
   if (msg.kind === 'leftBehind') return msg;
   const text = msg.text;
-  if (/^squeeze\b/i.test(text)) return msg;
+  const verb = inputKind === 'hand' ? 'Pinch' : 'Squeeze';
+  if (/^(squeeze|pinch)\b/i.test(text)) {
+    if (inputKind === 'hand' && /^squeeze\b/i.test(text)) {
+      return { ...msg, text: text.replace(/^squeeze\b/i, 'Pinch') };
+    }
+    if (inputKind === 'controller' && /^pinch\b/i.test(text)) {
+      return { ...msg, text: text.replace(/^pinch\b/i, 'Squeeze') };
+    }
+    return msg;
+  }
   if (/^(Take|Pick up)\s+/i.test(text)) {
     const body = text.charAt(0).toLowerCase() + text.slice(1);
-    return { ...msg, text: `Squeeze to ${body}` };
+    return { ...msg, text: `${verb} to ${body}` };
   }
   return msg;
 }
