@@ -35,6 +35,11 @@ import {
   type LoadedFarKingsLight,
   type LoadedGalleryKings,
 } from './kings/loader';
+import type { BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
+import {
+  attachGallerySmallScorpions,
+  type GallerySmallScorpionsHandle,
+} from './smallScorpions';
 
 const DEG2RAD = Math.PI / 180;
 
@@ -46,6 +51,8 @@ export interface GalleryBuildOptions {
   readonly deferSubgroups?: boolean;
   /** Optional callback to spread GPU texture uploads across frames before mounting a subgroup. */
   readonly onPrepareGroup?: (obj: THREE.Object3D) => Promise<void>;
+  /** Optional asset loader override for unit tests. */
+  readonly io?: BlenderAssetIo | null;
 }
 
 export interface GalleryStats {
@@ -63,6 +70,7 @@ export interface GalleryBuildResult {
   readonly scorpionMesh: THREE.Mesh;
   readonly stats: GalleryStats;
   readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
+  readonly setSmallScorpionsScattered: (scattered: boolean, atTime?: number) => void;
   readonly setLookSampleLighting: () => void;
   readonly setTier: (tier: string) => void;
   readonly getEnvCaptureStats: () => GalleryEnvCaptureStats | null;
@@ -412,8 +420,25 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
           })
       : Promise.resolve(null);
 
+  let smallScorpionsHandle: GallerySmallScorpionsHandle | null = null;
+  let smallScorpionsPromise: Promise<GallerySmallScorpionsHandle | null> | null = null;
+  let smallScorpionsScattered = false;
+  let smallScorpionsScatterStartTime: number | null = null;
+
+  const startSmallScorpionsLoad = (): Promise<GallerySmallScorpionsHandle | null> => {
+    if (smallScorpionsPromise) return smallScorpionsPromise;
+    smallScorpionsPromise = attachGallerySmallScorpions(group, options.io, () => !disposed).then((handle) => {
+      if (handle) {
+        smallScorpionsHandle = handle;
+        handle.update(lastTimeS, smallScorpionsScatterStartTime);
+      }
+      return handle;
+    });
+    return smallScorpionsPromise;
+  };
+
   const loadHallAndBay1 = async (): Promise<void> => {
-    await Promise.all([startArchLoad(), startBay1Load()]);
+    await Promise.all([startArchLoad(), startBay1Load(), startSmallScorpionsLoad()]);
     await Promise.all([flameMapsReady, litAirMapReady, galleryFallingSandMapsWired(), gallerySandMoundDustMapWired()]);
   };
 
@@ -498,10 +523,11 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   } else {
     const aP = startArchLoad();
     const bP = startBay1Load();
+    const sP = startSmallScorpionsLoad();
     allKingsPromise = startKingsSubset(undefined, false);
     // Stills wait on bay1Ready (src/main.ts), so architecture, bay1, and the kings join here;
     // once both load, bay1's five architecture parts are hidden and King 1 stays.
-    bay1Ready = Promise.all([bP, aP, allKingsPromise, fireAndAir?.ready ?? Promise.resolve()]).then(([b, a]) => {
+    bay1Ready = Promise.all([bP, aP, allKingsPromise, sP, fireAndAir?.ready ?? Promise.resolve()]).then(([b, a]) => {
       if (a && b) {
         hideBay1Architecture(b.group);
       }
@@ -529,6 +555,18 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
       builtBay1.flame.light.intensity = 0;
     }
     fireAndAir?.update(litFlags, timeS);
+    smallScorpionsHandle?.update(timeS, smallScorpionsScatterStartTime);
+  };
+
+  const setSmallScorpionsScattered = (scattered: boolean, atTime?: number): void => {
+    if (scattered && !smallScorpionsScattered) {
+      smallScorpionsScattered = true;
+      smallScorpionsScatterStartTime = atTime ?? lastTimeS;
+    } else if (!scattered) {
+      smallScorpionsScattered = false;
+      smallScorpionsScatterStartTime = null;
+    }
+    smallScorpionsHandle?.update(atTime ?? lastTimeS, smallScorpionsScatterStartTime);
   };
 
   if (typeof window !== 'undefined') {
@@ -542,6 +580,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     scorpionMesh: scorpion.mesh,
     stats,
     setLitTorches,
+    setSmallScorpionsScattered,
     setLookSampleLighting: () => setLitTorches(LOOK_SAMPLE_TORCHES_LIT, 0),
     setTier: (tier: string) => {
       lastTier = tier;
@@ -575,6 +614,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     },
     dispose: () => {
       disposed = true;
+      smallScorpionsHandle?.dispose();
+      smallScorpionsHandle = null;
       builtBay1?.dispose();
       builtArch?.dispose();
       for (const bk of builtKingsList) bk.dispose();

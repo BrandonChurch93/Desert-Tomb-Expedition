@@ -2869,8 +2869,9 @@ export class BlockoutSceneCore {
     }
     this.mechanismsSync();
 
-    // Area 7 (gallery + scorpion): wall torches and articulated scorpion position & defeated tilt
+    // Area 7 (gallery + scorpion): wall torches, light-scattered small scorpions, and articulated scorpion
     if (this.galleryUnit) {
+      this.galleryUnit.setSmallScorpionsScattered(m.gallerySmallScorpionsScattered, this.simTimeS);
       this.galleryUnit.setLitTorches(m.galleryTorchesLit, this.simTimeS);
     }
     if (this.refs.scorpionMesh && !articulatedDesktop) {

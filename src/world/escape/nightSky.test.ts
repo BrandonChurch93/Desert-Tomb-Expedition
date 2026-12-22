@@ -497,4 +497,46 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
       (m.material as THREE.Material).dispose();
     }
   });
+
+  it('Ruling 538mr: restores camp_oil_lamp_light to its pre-escape baseline when pointLightBudget suppressed it before night began', () => {
+    const scene = new THREE.Scene();
+    const lamp = new THREE.PointLight(0xffbb66, 0.936, 12, 2.0);
+    lamp.name = 'camp_oil_lamp_light';
+    lamp.position.set(0, 1.5, 22);
+    scene.add(lamp);
+
+    // Place 16 interior PointLights near the player in Burial/Gallery so the
+    // 14-light escape budget suppresses far-away camp_oil_lamp_light to 0
+    // before atmosphereNightBlend crosses 0.001.
+    for (let i = 0; i < 16; i++) {
+      const torch = new THREE.PointLight(0xffaa55, 2.5, 10, 2);
+      torch.name = `interior_torch_${i}`;
+      torch.position.set(0, 2.0, -108 + i * 2);
+      scene.add(torch);
+    }
+
+    const escape = buildEscapeUnit({ seed: 1, tier: 'rough', initialActive: false, initialProgress: 0 });
+    scene.add(escape.group);
+
+    // 1. Escape starts deep inside Burial (progress 0.10, night blend 0): budget suppresses camp lamp to 0.
+    escape.setEyePosition([0, 1.65, -110]);
+    escape.setActive(true);
+    escape.setEscapeProgress(0.1);
+    expect(lamp.intensity).toBe(0);
+
+    // 2. Escape crosses into night transition (progress 0.65 -> night blend > 0) while still inside.
+    escape.setEyePosition([0, 1.65, -90]);
+    escape.setEscapeProgress(0.65);
+
+    // 3. Escape reaches camp at full night (progress 1.0, eye at z = +22): lamp is now closest and bright.
+    escape.setEyePosition([0, 1.65, 22]);
+    escape.setEscapeProgress(1.0);
+    expect(lamp.intensity).toBeCloseTo(ESCAPE_NIGHT_SPEC.campLampIntensity, 4);
+
+    // 4. Escape ends (restart): lamp must return to its true pre-escape 0.936 baseline, never 0.
+    escape.setActive(false);
+    expect(lamp.intensity).toBeCloseTo(0.936, 4);
+
+    escape.dispose();
+  });
 });
