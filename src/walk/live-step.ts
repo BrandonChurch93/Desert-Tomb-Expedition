@@ -314,6 +314,37 @@ export function stepLiveTicks(
     });
     afterEachLiveTick?.();
     const m = s.mechanisms;
+    const wx = s.walker.x;
+    const wz = s.walker.z;
+    if (!m.escapeActive) {
+      if (s.areaId === '2' && wx >= -3.5 && wx <= 5.7 && wz >= 0 && wz <= 29.6 && !s.visitedStates.includes('front_canyon_entry')) {
+        sim.recordTargetState('front_canyon_entry', s.areaId);
+      } else if (s.areaId === '3' && wz <= 0 && wz >= -28 && !s.visitedStates.includes('ramp_top')) {
+        sim.recordTargetState('ramp_top', s.areaId);
+      } else if (s.areaId === '4' && wz <= -28 && wz >= -53 && !s.visitedStates.includes('pillars_entry')) {
+        sim.recordTargetState('pillars_entry', s.areaId);
+      } else if (s.areaId === '4a' && wx >= 5.6 && wx <= 11.6 && wz >= -42.25 && wz <= -37.25 && !s.visitedStates.includes('treasury_entry')) {
+        sim.recordTargetState('treasury_entry', s.areaId);
+      } else if (s.areaId === '5' && wz <= -54 && wz >= -65 && !s.visitedStates.includes('bridge_near_ledge')) {
+        sim.recordTargetState('bridge_near_ledge', s.areaId);
+      } else if (s.areaId === '6' && wz <= -66 && wz >= -70 && !s.visitedStates.includes('keyroom_entry')) {
+        sim.recordTargetState('keyroom_entry', s.areaId);
+      } else if (s.areaId === '7' && wz <= -70.2 && wz >= -104.5 && !s.visitedStates.includes('gallery_entry')) {
+        sim.recordTargetState('gallery_entry', s.areaId);
+      }
+    } else {
+      if (s.areaId === '6' && wz >= -70 && wz <= -66 && !s.visitedStates.includes('escape_keyroom_start')) {
+        sim.recordTargetState('escape_keyroom_start', s.areaId);
+      } else if (s.areaId === '5' && wz >= -65 && wz <= -54 && !s.visitedStates.includes('escape_bridge_start')) {
+        sim.recordTargetState('escape_bridge_start', s.areaId);
+      } else if (s.areaId === '4' && wz >= -53 && wz <= -28 && !s.visitedStates.includes('escape_pillars_start')) {
+        sim.recordTargetState('escape_pillars_start', s.areaId);
+      } else if (s.areaId === '3' && wz >= -28 && wz <= 0 && !s.visitedStates.includes('escape_ramp_start')) {
+        sim.recordTargetState('escape_ramp_start', s.areaId);
+      } else if (s.areaId === '2' && wx >= -3.5 && wx <= 5.7 && wz >= 0 && wz <= 29.6 && !s.visitedStates.includes('escape_tomb_front')) {
+        sim.recordTargetState('escape_tomb_front', s.areaId);
+      }
+    }
     if (s.areaId === '7' && !m.escapeActive) {
       if (m.scorpionDefeated) {
         if (!s.visitedStates.includes('gallery_scorpion_defeated')) {
@@ -327,8 +358,8 @@ export function stepLiveTicks(
         sim.recordTargetState('gallery_approaching');
       }
     }
-    if (s.areaId === '8' && !m.escapeActive && !m.burialOilLit && s.stateId !== 'burial_entry') {
-      sim.recordTargetState('burial_entry');
+    if (s.areaId === '8' && wz <= -105.0 && !m.escapeActive && !m.burialOilLit && !s.visitedStates.includes('burial_entry')) {
+      sim.recordTargetState('burial_entry', s.areaId);
     }
     if (s.danger.setBackCount === setbacks && isScorpionStrikingWalker(s)) {
       sim.performAction({ kind: 'action', action: 'take_scorpion_hit' });
