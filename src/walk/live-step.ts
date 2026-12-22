@@ -3,10 +3,12 @@
 // No wall clock and no chance: the state changes from the inputs alone.
 import { areaIdAtPosition, BRIDGE_SHAFT, escapeCeilingChunkColliders, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, keyRoomSide, LAYOUT_AREAS, overBridgeShaft, resolveHorizontalCollision, syncBridgeBladeColliders, syncEscapeFallenColumnColliders, syncScorpionCollider, type BoxCollider } from '../scenes/colliders';
 import { GALLERY_TORCHES, type GalleryTorchSpec } from '../world/gallery/spec';
-import { PILLARS_MIRRORS, PILLARS_OIL_TROUGHS } from '../world/pillars/spec';
+import { PILLARS_MIRRORS } from '../world/pillars/spec';
+import { distanceToPillarsOilTrough, PILLARS_TROUGH_TOUCH_M } from '../world/pillars/oilTroughTouchUse';
 import { KEYROOM_GEAR_RECESS, KEYROOM_TORCHES } from '../world/keyroom/spec';
 import { BRIDGE_SOLIDS } from '../world/bridge/spec';
-import { BURIAL_FIRE_TROUGHS, BURIAL_SARCOPHAGUS } from '../world/burial/spec';
+import { BURIAL_SARCOPHAGUS } from '../world/burial/spec';
+import { distanceToBurialOilTrough, BURIAL_OIL_TOUCH_M } from '../world/burial/oilTouchLight';
 import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import { keepOnCampSand } from '../world/camp/campSandEdge';
@@ -599,6 +601,38 @@ function pressLive(
     if (lit) return lit;
   }
 
+  // 0b. Unlit oil lighting with a carried lit torch (Ruling 538rh / 494qy & Ruling 538ri 2f):
+  //     When the walker carries a lit torch in reach of an unlit oil trough or basin, an empty-hand pinch
+  //     (including King 4's floor + 1.0 m pinch beside the belt brush) lights the oil instead of pulling
+  //     the brush off the belt. Deliberate belt/satchel pickups when no unlit oil is in reach are unchanged.
+  if (by && hasCarriedLitTorch(s)) {
+    const m = s.mechanisms;
+    const dist2d = (tx: number, tz: number) => Math.hypot(tx - pos[0], tz - pos[2]);
+    if (
+      !m.pillarsOilLit &&
+      (withinPillarsTroughReach(pos[0], pos[2]) || distanceToPillarsOilTrough(by.at) <= PILLARS_TROUGH_TOUCH_M)
+    ) {
+      sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
+      return { action: 'light_pillars_oil', detail: 'Lit Hall of Pillars oil troughs' };
+    }
+    if (s.areaId === '5' && !m.bridgeOilBasinLit && dist2d(-1.75, -55.2) < 3.5) {
+      sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
+      return { action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' };
+    }
+    const atBurialEntrance = s.areaId === '8' || (s.areaId === '7' && Math.abs(pos[0]) <= 1.25 && pos[2] <= -102.5);
+    if (
+      atBurialEntrance &&
+      !m.burialOilLit &&
+      (dist2d(-0.25, -105.375) < 3.2 || distanceToBurialOilTrough(by.at) <= BURIAL_OIL_TOUCH_M)
+    ) {
+      if (!s.visitedStates.includes('burial_entry')) {
+        sim.recordTargetState('burial_entry');
+      }
+      sim.performAction({ kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' });
+      return { action: 'light_burial_oil', detail: 'Lit burial chamber oil channel' };
+    }
+  }
+
   // 1. Nearest pickable tool: within 3.2 m of the walker, or within a hand's reach of the hand
   if (!by || !by.useOnly) {
     let bestId: ToolId | null = null;
@@ -828,7 +862,11 @@ function pressLive(
 
   // 5a. Hall of Pillars oil troughs: by distance from the trough point alone (Ruling 538mm), so they light from
   // the entrance stand point just outside the doorway (Area 3) as well as from inside the hall.
-  if (!m.pillarsOilLit && s.tools.inventory.torch.lit && withinPillarsTroughReach(pos[0], pos[2])) {
+  if (
+    !m.pillarsOilLit &&
+    s.tools.inventory.torch.lit &&
+    (withinPillarsTroughReach(pos[0], pos[2]) || (by != null && distanceToPillarsOilTrough(by.at) <= PILLARS_TROUGH_TOUCH_M))
+  ) {
     sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
     return { action: 'light_pillars_oil', detail: 'Lit Hall of Pillars oil troughs' };
   }
@@ -919,7 +957,12 @@ function pressLive(
 
   // 9. Area 8 (Burial Chamber): oil channel (also reachable from the doorway entrance in Area 7), sarcophagus unlock, lid slide, mask lift
   const atBurialEntrance = s.areaId === '8' || (s.areaId === '7' && Math.abs(pos[0]) <= 1.25 && pos[2] <= -102.5);
-  if (atBurialEntrance && !m.burialOilLit && hasCarriedLitTorch(s) && dist2d(-0.25, -105.375) < 3.2) {
+  if (
+    atBurialEntrance &&
+    !m.burialOilLit &&
+    hasCarriedLitTorch(s) &&
+    (dist2d(-0.25, -105.375) < 3.2 || (by != null && distanceToBurialOilTrough(by.at) <= BURIAL_OIL_TOUCH_M))
+  ) {
     if (!s.visitedStates.includes('burial_entry')) {
       sim.recordTargetState('burial_entry');
     }
@@ -1550,33 +1593,13 @@ export function heldToolTouchUses(
         }
       }
     }
-    // 3. Area 4 (Hall of Pillars): oil troughs (also reachable from the doorway entrance)
-    if (!m.pillarsOilLit && (s.areaId === '4' || withinPillarsTroughReach(pos[0], pos[2]))) {
-      const hitTrough = PILLARS_OIL_TROUGHS.some(
-        (t) => distToBox3d(t.centre, t.size, torchAt) <= CAMP_LAMP_TOUCH_M,
-      );
-      if (hitTrough) {
-        sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
-        uses.push({ hand: torchHand, at: torchAt, action: 'light_pillars_oil', detail: 'Lit Hall of Pillars oil troughs' });
-      }
-    }
+    // 3 & 7a. Area 4 (Hall of Pillars) and Area 8 (Burial Chamber) oil troughs are handled in stepSessionFrame
+    // by the pure world helpers tryTouchLightPillarsOil (494qx) and tryTouchLightBurialOil (494rd).
     // 5. Area 5 (Blade Bridge): oil basin
     if (s.areaId === '5' && !m.bridgeOilBasinLit) {
       if (distToBox3d(BRIDGE_SOLIDS.oilBasin.centre, BRIDGE_SOLIDS.oilBasin.size, torchAt) <= CAMP_LAMP_TOUCH_M) {
         sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
         uses.push({ hand: torchHand, at: torchAt, action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' });
-      }
-    }
-    // 7a. Area 8 (Burial Chamber): oil channel (also reachable from Area 7 doorway entrance)
-    const atBurialEntrance = s.areaId === '8' || (s.areaId === '7' && Math.abs(pos[0]) <= 1.25 && pos[2] <= -102.5);
-    if (atBurialEntrance && !m.burialOilLit) {
-      const troughs = [BURIAL_FIRE_TROUGHS.leftShort, BURIAL_FIRE_TROUGHS.rightShort, BURIAL_FIRE_TROUGHS.backChannel];
-      if (troughs.some((t) => distToBox3d(t.centre, t.size, torchAt) <= CAMP_LAMP_TOUCH_M)) {
-        if (!s.visitedStates.includes('burial_entry')) {
-          sim.recordTargetState('burial_entry');
-        }
-        sim.performAction({ kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' });
-        uses.push({ hand: torchHand, at: torchAt, action: 'light_burial_oil', detail: 'Lit burial chamber oil channel' });
       }
     }
   }
