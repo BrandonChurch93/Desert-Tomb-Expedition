@@ -35,7 +35,9 @@ export interface GallerySmallScorpionPose {
  * Five small scorpions in the near-to-mid Gallery of Kings hall (Bays 1–3, north of
  * the giant scorpion fight at z = -96). Each starts well clear of the walker's central
  * path (|x| >= 0.85 m) and scatters outward into dark plinth/pillar-base shadows away
- * from Door 4 and the walker's torch, never crossing or touching the walker.
+ * from Door 4 and the walker's torch, never crossing or touching the walker. Every hide spot
+ * stays at least 0.30 m clear of every plinth box of the hall in `world/layout.json`
+ * (checked in smallScorpions.test.ts).
  */
 export const GALLERY_SMALL_SCORPIONS: readonly GallerySmallScorpionSpec[] = [
   {
@@ -50,7 +52,8 @@ export const GALLERY_SMALL_SCORPIONS: readonly GallerySmallScorpionSpec[] = [
   {
     id: 'gallery_small_scorpion_2',
     homePos: [0.95, GALLERY_BOUNDS.floorLevel, -74.1],
-    hidePos: [2.62, GALLERY_BOUNDS.floorLevel, -75.2],
+    // South of 'Plinth, right 1' (0.50 m clear of its box in world/layout.json), the mirror of scorpion 3's spot.
+    hidePos: [2.62, GALLERY_BOUNDS.floorLevel, -76.5],
     headingRad: -1.35,
     scale: 0.94,
     scatterDelayS: 0.14,
@@ -68,7 +71,8 @@ export const GALLERY_SMALL_SCORPIONS: readonly GallerySmallScorpionSpec[] = [
   {
     id: 'gallery_small_scorpion_4',
     homePos: [1.1, GALLERY_BOUNDS.floorLevel, -77.6],
-    hidePos: [3.25, GALLERY_BOUNDS.floorLevel, -78.6],
+    // In the gap north of 'Plinth, right 2' (0.40 m clear of its box in world/layout.json), not inside it.
+    hidePos: [3.25, GALLERY_BOUNDS.floorLevel, -77.9],
     headingRad: -0.65,
     scale: 0.9,
     scatterDelayS: 0.1,

@@ -173,4 +173,43 @@ describe('Area 7 Gallery small scorpions light-scatter', () => {
     stepLiveTicks(sim, [], live, { forward: 1, right: 0, turn: 0, run: false }, 2);
     expect(sim.state.mechanisms.gallerySmallScorpionsScattered).toBe(true);
   });
+
+  it('keeps every hide spot at least 0.30 m clear of every plinth box of the hall in world/layout.json', () => {
+    interface LayoutSolid {
+      readonly name: string;
+      readonly kind: string;
+      readonly shape: string;
+      readonly centre: readonly [number, number, number];
+      readonly size: readonly [number, number, number];
+      readonly turn_y_deg: number;
+    }
+    const layout = JSON.parse(readFileSync(resolve(process.cwd(), 'world', 'layout.json'), 'utf8')) as {
+      areas: Array<{ id: string; solids: LayoutSolid[] }>;
+    };
+    const hall = layout.areas.find((area) => area.id === '7');
+    expect(hall).toBeDefined();
+    const plinths = hall!.solids.filter((solid) => solid.kind === 'plinth');
+    // Eight on each side of the hall; the check must never pass because no box was found.
+    expect(plinths.length).toBe(16);
+
+    const minClearM = 0.3;
+    const tooClose: string[] = [];
+    for (const spec of GALLERY_SMALL_SCORPIONS) {
+      const x = spec.hidePos[0];
+      const z = spec.hidePos[2];
+      for (const plinth of plinths) {
+        // The distance below is for a box that stands square to the hall.
+        expect(plinth.shape).toBe('box');
+        expect(plinth.turn_y_deg).toBe(0);
+        const outX = Math.max(Math.abs(x - plinth.centre[0]) - plinth.size[0] / 2, 0);
+        const outZ = Math.max(Math.abs(z - plinth.centre[2]) - plinth.size[2] / 2, 0);
+        // 0 when the spot is inside the box, else the floor distance to its nearest face or corner.
+        const clearM = Math.hypot(outX, outZ);
+        if (clearM < minClearM - 1e-9) {
+          tooClose.push(`${spec.id} hides at (${x}, ${z}), ${clearM.toFixed(3)} m from "${plinth.name}"`);
+        }
+      }
+    }
+    expect(tooClose).toEqual([]);
+  });
 });
