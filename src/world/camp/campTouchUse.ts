@@ -20,6 +20,15 @@ export const CAMP_LAMP_TOUCH_M = 0.65;
  * (0.456 m in the model), up to the next 10 mm: its tip can be under the lid from that far.
  */
 export const CAMP_CRATE_BAR_TOUCH_M = 0.46;
+/**
+ * From the walker to the lamp's flame, on the ground, for the desktop key's press to light the unlit torch he holds:
+ * beside the table, the same 1.6 m from which the key takes the map and lays it back (campMap.ts). It was 3.0 m,
+ * which lit the torch from the camp's entry side on the way to the tool crate (Ruling 538oc item 2).
+ * A hand's press in a headset session keeps the older 3.0 m, measured from the walker (not changed here).
+ */
+export const CAMP_LAMP_KEY_REACH_M = 1.6;
+/** A hand's press (a controller's trigger) lights the torch when the walker is this near the lamp, as before. */
+export const CAMP_LAMP_HAND_PRESS_REACH_M = 3.0;
 
 export interface CampTouchUse {
   readonly hand: HandSlot;
