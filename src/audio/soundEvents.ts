@@ -177,6 +177,9 @@ export class SoundEventRouter {
       }
 
       // 4. Doors, traps, fire & mechanisms
+      if (!pm.doorSealBrushed && nm.doorSealBrushed) {
+        this.push(plays, 'H26', TOMB_DOOR_POS, true, 'door_seal_brushed');
+      }
       if (!pm.doorSunDiscFitted && nm.doorSunDiscFitted) {
         this.push(plays, 'M01', TOMB_DOOR_POS, true, 'sun_disc_fitted');
       }

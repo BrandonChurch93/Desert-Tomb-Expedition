@@ -77,6 +77,8 @@ export interface FrontUnitResult {
   readonly group: THREE.Group;
   readonly entrySlab: THREE.Mesh;
   readonly sealSocket: THREE.Mesh;
+  readonly doorSealSand: THREE.Mesh;
+  readonly setDoorSealBrushed: (brushed: boolean) => void;
   readonly update: (t: number) => void;
   readonly dispose: () => void;
   readonly getBudgetStats: () => FrontBudgetStats;
@@ -138,9 +140,10 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
 
   let disposed = false;
   let heroDoorSlab: THREE.Mesh | null = null;
-  // Keep front_door_slab_hero synced synchronously whenever built.entrySlab.position.y changes
-  // (e.g. via BlockoutScene.syncFromMechanisms() even when update(t) is not called).
+  // Keep front_door_slab_hero and front_door_seal_sand synced synchronously whenever
+  // built.entrySlab.position.y changes (e.g. via BlockoutScene.syncFromMechanisms()).
   let entrySlabY = built.entrySlab.position.y;
+  const sealSocketOffsetY = FRONT_SOLIDS.sealSocket.localOffset[1];
   Object.defineProperty(built.entrySlab.position, 'y', {
     configurable: true,
     enumerable: true,
@@ -150,6 +153,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
       if (heroDoorSlab) {
         heroDoorSlab.position.y = v;
       }
+      built.doorSealSand.position.y = v + sealSocketOffsetY;
     },
   });
 
@@ -402,6 +406,9 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               sandMesh.userData.unit = FRONT_UNIT;
               sandMesh.userData.areaId = FRONT_AREA_ID;
               group.add(sandMesh);
+              built.doorSealSand.material = sandDriftsMat;
+              built.doorSealSand.userData.standin = false;
+              built.doorSealSand.userData.isStandIn = false;
               hideMeshes(['front_sand_drifts']);
               // Swap the Blender-built sculpted canyon & court ground GLB onto front_canyon_court_ground in-place
               // (preserving exact mesh name, layout bounds, and Escape night-apron clearances; sharing sandDriftsMat -> +0 shader programs).
@@ -553,10 +560,16 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
   // Initialize deterministic rest pose at t = 0
   update(0);
 
+  const setDoorSealBrushed = (brushed: boolean): void => {
+    built.doorSealSand.visible = !brushed;
+  };
+
   return {
     group,
     entrySlab: built.entrySlab,
     sealSocket: built.sealSocket,
+    doorSealSand: built.doorSealSand,
+    setDoorSealBrushed,
     update,
     dispose: () => {
       disposed = true;

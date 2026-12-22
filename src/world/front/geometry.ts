@@ -37,6 +37,7 @@ export interface FrontGeometryBuild {
   readonly meshes: THREE.Mesh[];
   readonly entrySlab: THREE.Mesh;
   readonly sealSocket: THREE.Mesh;
+  readonly doorSealSand: THREE.Mesh;
   readonly sandWisps: SandWispHandle[];
   readonly disposables: Array<{ dispose(): void }>;
 }
@@ -829,6 +830,7 @@ function buildEntrySlabAndSealSocket(
 ): {
   entrySlab: THREE.Mesh;
   sealSocket: THREE.Mesh;
+  doorSealSand: THREE.Mesh;
   meshes: THREE.Mesh[];
   disposables: Array<{ dispose(): void }>;
 } {
@@ -943,11 +945,51 @@ function buildEntrySlabAndSealSocket(
   sealSocket.add(rayRingMesh);
   entrySlab.add(sealSocket);
 
+  // Wind-blown sand cover seated over the bronze seal socket (Ruling 538re).
+  // Kept as a top-level mesh (not parented to entrySlab) so it stays visible when the
+  // fallback entrySlab is hidden behind tomb_door_slab.glb, and clears via setDoorSealBrushed(true).
+  const sealSandGeom = new THREE.SphereGeometry(0.45, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5);
+  sealSandGeom.rotateX(Math.PI * 0.5);
+  const sPos = sealSandGeom.attributes.position;
+  for (let i = 0; i < sPos.count; i++) {
+    const x = sPos.getX(i);
+    const y = sPos.getY(i);
+    const z = sPos.getZ(i);
+    const r = Math.hypot(x, y);
+    const ang = Math.atan2(y, x);
+    // Irregular wind-drifted outline + gravity thickening toward lower socket recess
+    const driftScale = 1.0 + 0.08 * Math.sin(ang * 3.0 + 0.7) + 0.05 * Math.cos(ang * 5.0 - 0.4);
+    const nx = x * driftScale * 1.04;
+    const ny = y * driftScale * 0.96 - 0.02 * (1 - Math.min(1, r / 0.45));
+    const lowerBias = 1.0 + Math.max(0, -y / 0.45) * 0.35;
+    const ripple = 1.0 + 0.14 * Math.sin(x * 18.0 + y * 9.0);
+    const nz = z * 0.11 * lowerBias * ripple;
+    sPos.setXYZ(i, nx, ny, nz);
+  }
+  sealSandGeom.computeVertexNormals();
+  const sealSandBufGeom = mergeGeometryParts([{ geometry: sealSandGeom }]);
+  const doorSealSand = tagFrontMesh(
+    new THREE.Mesh(sealSandBufGeom, materials.rippledSand),
+    'Wind-blown sand over the door seal',
+    'prop',
+    false,
+  );
+  doorSealSand.name = 'front_door_seal_sand';
+  doorSealSand.userData.partId = 'front.tomb-door-slab-with-its-round-socket-ring';
+  doorSealSand.position.set(
+    socketSpec.worldCentre[0],
+    socketSpec.worldCentre[1],
+    socketSpec.worldCentre[2] + 0.015,
+  );
+  doorSealSand.castShadow = false;
+  doorSealSand.receiveShadow = true;
+
   return {
     entrySlab,
     sealSocket,
-    meshes: [entrySlab, sealSocket, rayRingMesh],
-    disposables: [slabGeom, bronzeSeatGeom, rayRingGeom],
+    doorSealSand,
+    meshes: [entrySlab, sealSocket, rayRingMesh, doorSealSand],
+    disposables: [slabGeom, bronzeSeatGeom, rayRingGeom, sealSandBufGeom],
   };
 }
 
@@ -1106,6 +1148,7 @@ export function buildFrontGeometry(
     ],
     entrySlab: door.entrySlab,
     sealSocket: door.sealSocket,
+    doorSealSand: door.doorSealSand,
     sandWisps: wisps.wisps,
     disposables: [
       ...ground.disposables,
