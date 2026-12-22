@@ -2808,6 +2808,7 @@ export class BlockoutSceneCore {
     this.pillarsFarDoorWaiting = farDoorWaiting;
     if (this.pillarsUnit) {
       this.pillarsUnit.setTroughsLit(m.pillarsOilLit);
+      this.pillarsUnit.setTroughFireProgress(m.pillarsOilFireProgress);
       this.pillarsUnit.setBeamActive(m.sunBeamHitsSeal);
       this.pillarsUnit.setFarDoorOpen(door3Ready ? m.pillarsFarDoorOpenProgress : 0);
       (this.pillarsUnit as PillarsFarDoorWaitingApi).setFarDoorWaitingForNextSection?.(farDoorWaiting);

@@ -5,7 +5,7 @@
 
 import type { MechanismState } from '../../scenes/mechanisms';
 import { BRIDGE_SMALL_SCORPIONS } from '../bridge/spec';
-import { PILLARS_SMALL_SCORPIONS } from '../pillars/spec';
+import { PILLARS_SMALL_SCORPIONS, pillarsFireRaceReached } from '../pillars/spec';
 import type { SmallCreatureSpec } from '../treasury/spec';
 
 /** How near, on the floor plan, the walker's burning torch must come to a small scorpion for it to run. */
@@ -54,15 +54,10 @@ function onFarLedge(spec: SmallCreatureSpec): boolean {
   return spec.homePos[2] < -60;
 }
 
-/** The hall is 25 m long from z -28 (entry) to z -53; the trough fire runs its length as its progress goes 0 to 1. */
-const HALL_ENTRY_Z = -28;
-const HALL_LENGTH_M = 25;
-
-/** True once the trough fire, racing from the entry end, has come level with this hall scorpion. */
+/** True once the trough fire, racing round the hall from the point of lighting, has come level with this scorpion. */
 function troughFireReached(m: MechanismState, spec: SmallCreatureSpec): boolean {
   if (!m.pillarsOilLit) return false;
-  const along = Math.min(1, Math.max(0, (HALL_ENTRY_Z - spec.homePos[2]) / HALL_LENGTH_M));
-  return m.pillarsOilFireProgress >= along;
+  return pillarsFireRaceReached(m.pillarsOilFireProgress, spec.homePos[0], spec.homePos[2]);
 }
 
 /** True once the bridge room's own fire burns by this scorpion: the basin on the near ledge, the bowls on the far. */

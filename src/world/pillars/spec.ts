@@ -307,6 +307,56 @@ export const PILLARS_LIGHTING = {
 } as const;
 
 /**
+ * The trough fire race. kit/02-SUBJECT.md line 94: "Fire races round the whole room from the point of lighting";
+ * world/layout.json area 4: "Touch the torch to the left oil trough ...; fire runs round the hall 6 s."
+ * The walker lights the entry end of the left trough (live press at [-1.9, -29.6]). Builder's choice, logged: the
+ * fire runs down the left trough to the far door, crosses by the two far bowls, and runs back up the right trough
+ * (over the 1.4 m treasury gap) to the entry, at one even speed. The numbers are the drawn flame rows of geometry.ts.
+ */
+export const PILLARS_FIRE_RACE = {
+  /** Left trough flames, entry end to far end (z). */
+  leftStartZ: -29.4,
+  leftEndZ: -51.6,
+  /** Across the far end between the two troughs' centre lines (x -2.55 to 2.55). */
+  crossM: 5.1,
+  /** Right trough flames, far end back to the entry end (z). */
+  rightStartZ: -51.65,
+  rightEndZ: -29.3,
+  /** Part of the whole run a flame takes to stand up once the fire reaches it. */
+  riseShare: 0.04,
+} as const;
+
+const PILLARS_FIRE_RACE_LEFT_M = PILLARS_FIRE_RACE.leftStartZ - PILLARS_FIRE_RACE.leftEndZ;
+const PILLARS_FIRE_RACE_RIGHT_M = PILLARS_FIRE_RACE.rightEndZ - PILLARS_FIRE_RACE.rightStartZ;
+/** Length of the whole run in metres (22.2 + 5.1 + 22.35). */
+export const PILLARS_FIRE_RACE_LENGTH_M =
+  PILLARS_FIRE_RACE_LEFT_M + PILLARS_FIRE_RACE.crossM + PILLARS_FIRE_RACE_RIGHT_M;
+
+/** How far along the fire's run (0 at the point of lighting, 1 at its end) the place [x, z] of the hall lies. */
+export function pillarsFireRaceAlong(x: number, z: number): number {
+  const clamp = (v: number, hi: number): number => Math.min(hi, Math.max(0, v));
+  const metres = x < 0
+    ? clamp(PILLARS_FIRE_RACE.leftStartZ - z, PILLARS_FIRE_RACE_LEFT_M)
+    : PILLARS_FIRE_RACE_LEFT_M + PILLARS_FIRE_RACE.crossM + clamp(z - PILLARS_FIRE_RACE.rightStartZ, PILLARS_FIRE_RACE_RIGHT_M);
+  return metres / PILLARS_FIRE_RACE_LENGTH_M;
+}
+
+/**
+ * How high the fire stands (0 none, 1 full) at a place `along` the run when the race's progress
+ * (`pillarsOilFireProgress`, 0 to 1 over 6 s) is `progress`. Nothing burns at progress 0; all burns at progress 1.
+ */
+export function pillarsFireRaceBurn(progress: number, along: number): number {
+  const rise = PILLARS_FIRE_RACE.riseShare;
+  const p = Math.min(1, Math.max(0, progress));
+  return Math.min(1, Math.max(0, (p * (1 + rise) - along) / rise));
+}
+
+/** True once the racing fire has come to the place [x, z]. */
+export function pillarsFireRaceReached(progress: number, x: number, z: number): boolean {
+  return pillarsFireRaceBurn(progress, pillarsFireRaceAlong(x, z)) > 0;
+}
+
+/**
  * 4 small scorpions on the hall floor (walk state table, area 4: they scatter away from the walker's light).
  * Builder's choice, logged: each sits on the open aisle floor between the two oil troughs, clear of the four mirror
  * stands and of the centre line, and runs sideways (away from the aisle the walker comes down) to the dark foot of

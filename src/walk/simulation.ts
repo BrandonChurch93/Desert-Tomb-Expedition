@@ -37,6 +37,7 @@ import {
 import {
   CEILING_SPIKE_REST_HEIGHT_M,
   ESCAPE_BRIDGE_STALL_FALL_S,
+  ESCAPE_CEILING_CHUNKS,
   createInitialMechanismState,
   cloneMechanismState,
   findFallingPieceWalkerHits,
@@ -468,6 +469,16 @@ export class WalkSimulation {
       }
       if (pieceHits.some((id) => id.startsWith('column_'))) {
         this.triggerSetBack('sb_escape_pillars');
+        return true;
+      }
+      const hitChunkId = pieceHits.find((id) => id.startsWith('chunk_'));
+      if (hitChunkId) {
+        const chunkSpec = ESCAPE_CEILING_CHUNKS.find((c) => c.id === hitChunkId);
+        const sbRoom =
+          m.escapeFurthestRoom !== 'outside'
+            ? m.escapeFurthestRoom
+            : (chunkSpec?.room ?? 'ramp');
+        this.triggerSetBack(ESCAPE_ROOM_SETBACK_ID[sbRoom]);
         return true;
       }
     }

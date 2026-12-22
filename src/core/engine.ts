@@ -2217,6 +2217,7 @@ export class Engine {
       s.mechanisms.rampBrazierLit = true;
       s.mechanisms.rampWallTorchesLit = [true, true, true];
       s.mechanisms.pillarsOilLit = true;
+      s.mechanisms.pillarsOilFireProgress = 1;
     } else {
       s.mechanisms.galleryTorchesLit = s.mechanisms.galleryTorchesLit.map(() => true);
       s.mechanisms.burialOilLit = true;

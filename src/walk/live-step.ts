@@ -1,7 +1,7 @@
 // The live tick of the walk (kit/05-ARCHITECTURE.md, The state): one code path for the desktop's keys and mouse
 // and for what a headset session tracks. The engine calls these; a node test can call them with no page.
 // No wall clock and no chance: the state changes from the inputs alone.
-import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, keyRoomSide, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, syncEscapeFallenColumnColliders, syncScorpionCollider, type BoxCollider } from '../scenes/colliders';
+import { areaIdAtPosition, BRIDGE_SHAFT, escapeCeilingChunkColliders, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, keyRoomSide, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, syncEscapeFallenColumnColliders, syncScorpionCollider, type BoxCollider } from '../scenes/colliders';
 import { GALLERY_TORCHES, type GalleryTorchSpec } from '../world/gallery/spec';
 import { PILLARS_MIRRORS } from '../world/pillars/spec';
 import { KEYROOM_TORCHES } from '../world/keyroom/spec';
@@ -9,6 +9,7 @@ import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
 import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
+import { showBlockedPressWords, tidyPressWords } from './press-words';
 import {
   RAMP_AREA_ID,
   RAMP_BRAZIER,
@@ -187,7 +188,9 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
     sim.state.areaId = areaIdAtPosition(w.x, w.z);
     return;
   }
-  const res = resolveHorizontalCollision(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, colliders);
+  const activeChunks = escapeCeilingChunkColliders(m.escapeActive, w.z);
+  const effectiveColliders = activeChunks.length > 0 ? [...colliders, ...activeChunks] : colliders;
+  const res = resolveHorizontalCollision(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, effectiveColliders);
   // The shaft under the blade bridge (world/layout.json, area 5, "Shaft"): a walker who steps off a ledge's edge or
   // off the bridge's side has fallen, and is set back to the start of the bridge (kit/02-SUBJECT.md line 292:
   // "A blade, or a fall from the bridge | The near ledge, at the start of the bridge: [0, -3.5, -55.0]").
@@ -311,6 +314,7 @@ export function stepLiveTicks(
     moveTo(sim, colliders, n, frameX + input.headShift[0], frameZ + input.headShift[1]);
   }
   for (let i = 0; i < steps; i++) {
+    tidyPressWords(s); // words of a blocked press go when the walker has the thing or has left the place
     const x0 = i === 0 ? frameX : s.walker.x, z0 = i === 0 ? frameZ : s.walker.z;
     const setbacks = i === 0 ? frameSetbacks : s.danger.setBackCount;
     if (input.turn !== 0) s.walker.yaw -= input.turn * turnRate * dt;
@@ -442,6 +446,17 @@ export interface LiveInteractOptions {
  * or the door seal is tried. With a hand, reach is measured from the hand and the thing goes to that hand.
  */
 export function interactLive(
+  sim: WalkSimulation,
+  n: LiveNumbers,
+  by?: LiveHand,
+  opts?: LiveInteractOptions,
+): { action: string; detail: string } {
+  // A blocked press shows the kit's words for the missing thing (src/walk/press-words.ts), keys and hands alike.
+  return showBlockedPressWords(sim.state, n.eyeHeightM, pressLive(sim, n, by, opts), by);
+}
+
+/** The press itself, as `interactLive` answers it. */
+function pressLive(
   sim: WalkSimulation,
   n: LiveNumbers,
   by?: LiveHand,
