@@ -1,0 +1,142 @@
+start keyroom {"x":25.556,"z":55.011,"area":"1","st":"camp_arrival","tick":43,"sb":0}
+  E -> pickup
+  E -> pickup
+  E -> pickup
+  E -> light_torch
+camp {"torch":"other_hand*","prybar":"rides_at","disc":"main_hand","brush":"rides_at","key":"pedestal","mask":"sarcophagus"}
+  loading ramp_corridors
+  E -> door_open
+  E -> press_dart_stone_prybar
+  E -> light_pillars_oil
+  E -> align_mirror
+  E -> align_mirror
+  E -> align_mirror
+  E -> align_four_mirrors
+mirrors {"aligned":[true,true,true,true],"beam":true}
+at the far door {"x":0.006,"z":-51.183,"area":"4","st":"pillars_mirrors_aligned","tick":3597,"sb":0} door open 0.9555555555555532
+LOADS camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:loading gallery_hall:- gallery_kings_near:- gallery_scorpion:- burial:- escape:- gallery_kings_far:-
+AFTER 40 s camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:loading gallery_hall:loading gallery_kings_near:ready gallery_scorpion:- burial:- escape:- gallery_kings_far:-
+ASKED files asked 10, askings 10, refused 0, most-asked exit_slab.glb x1, exit_slab_albedo.webp x1
+FLAGS key room meshes 52 shown 0 flagged 31 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+KEY ROOM GROUP area_6_keyroom shown=false
+PUSH past door 3: HELD z -52.8 hold stats [{"id":"door1_tomb_entrance","label":"Tomb Entrance","gateZ":12,"requiredGroups":["ramp_corridors"],"holdMs":1050.21,"holdTicks":63},{"id":"door3_bridge_keyroom","label":"Bridge & Key Room","gateZ":-56,"requiredGroups":["bridge_keyroom"],"holdMs":21586.26,"holdTicks":883}]
+FLAGS after push key room meshes 52 shown 0 flagged 31 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+LOADS at the lift camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:loading gallery_hall:loading gallery_kings_near:ready gallery_scorpion:- burial:- escape:- gallery_kings_far:-
+SETUP {"queueAtLift":"area_7_gallery:95/111p1","stats":{"pendingDeferredJobs":1,"hasPendingCompile":false,"totalCompileSlices":84,"totalJitSlices":84,"idle":false},"gl":{"renderer":"ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)","maxTextureSize":8192},"size":{"width":640,"height":360,"fps":30},"jitters":1,"hasGroup":true,"meshesKr":52,"meshesBr":38,"programs":184,"textures":325,"tier":"rough"}
+HELD (not refused) requests let go: 10
+READY true s from letting go: section ready 32.10 | last held file in (node clock) 0.30 | key room unit settled 0.29 bridge unit settled 0.00
+PREPARE area_5_bridge@5 called 0.29 done 17.47
+PREPARE area_6_keyroom@6 called 0.29 done 32.10
+PREPARE scorpion_root@7 called 32.41 done -
+ENQUEUE area_5_bridge@5 at 0.29 unique-material meshes 18 passes 2 priority 3 place in queue 1 done 17.47 | queue: area_7_gallery:91/111p1 area_5_bridge@5:18/18p0
+ENQUEUE area_6_keyroom@6 at 0.29 unique-material meshes 28 passes 2 priority 3 place in queue 2 done 32.10 | queue: area_7_gallery:91/111p1 area_5_bridge@5:18/18p0 area_6_keyroom@6:28/28p0
+ENQUEUE scorpion_root@7 at 32.41 unique-material meshes 7 passes 2 priority 4 place in queue 0 done - | queue: scorpion_root@7:7/7p0
+PART A let-go to prepare called (download, parse, unit build): wall 0.29 s | frames drawn 1 (mean gap 295 ms) | in drawDesktopLive 0.01 s = main renders 0.00 (4 calls) + warm-up compile dispatch 0.00 (4 compileAsync) + warm-up draw step 0.00 (of it renders 0.00, texture uploads 0.00 x0) + other 0.00 | sim steps 0.00 s (0) | outside both (waiting on the drawing to finish, page idle) 0.29 s
+    queue steps compile|area_7_gallery: 1 frames, meshes 4, 0.00 s inside the step
+PART B prepare called to section ready (the show step): wall 31.80 s | frames drawn 95 (mean gap 335 ms) | in drawDesktopLive 0.83 s = main renders 0.29 (395 calls) + warm-up compile dispatch 0.07 (183 compileAsync) + warm-up draw step 0.46 (of it renders 0.17, texture uploads 0.28 x88) + other 0.00 | sim steps 0.23 s (151) | outside both (waiting on the drawing to finish, page idle) 30.75 s
+    queue steps jit|area_7_gallery: 24 frames, meshes 95, 0.03 s inside the step
+    queue steps compile|area_7_gallery: 23 frames, meshes 91, 0.01 s inside the step
+    queue steps compile|area_6_keyroom@6: 14 frames, meshes 56, 0.02 s inside the step
+    queue steps jit|area_6_keyroom@6: 14 frames, meshes 56, 0.27 s inside the step
+    queue steps compile|area_5_bridge@5: 10 frames, meshes 36, 0.04 s inside the step
+    queue steps jit|area_5_bridge@5: 10 frames, meshes 36, 0.16 s inside the step
+COMPILE compileAsync calls in B 183 time until each said done ms: least 10 middle 10 most 34 | sync part total s 0.07
+TOTALS programs 184 -> 217 textures 325 -> 416 | rAF ticks 247 draws 97 | queue stats end {"pendingDeferredJobs":1,"hasPendingCompile":true,"totalCompileSlices":133,"totalJitSlices":132,"idle":false}
+FRAMES (t s, draw ms, main ms, warm-up ms, phase, owner, meshes, jobs waiting):
+    0.01 5 4 1 compile area_7_gallery 4 1
+    0.58 4 3 1 jit area_7_gallery 4 3
+    0.81 4 3 0 compile area_7_gallery 4 3
+    1.03 5 3 1 jit area_7_gallery 4 3
+    1.29 3 2 0 compile area_7_gallery 4 3
+    1.50 4 2 1 jit area_7_gallery 4 3
+    1.86 5 5 1 compile area_7_gallery 4 3
+    2.15 5 3 1 jit area_7_gallery 4 3
+    2.44 3 3 0 compile area_7_gallery 4 3
+    2.69 5 3 2 jit area_7_gallery 4 3
+    2.93 3 2 0 compile area_7_gallery 4 3
+    3.16 4 2 1 jit area_7_gallery 4 3
+    3.42 3 3 0 compile area_7_gallery 4 3
+    3.67 4 3 1 jit area_7_gallery 4 3
+    3.90 3 2 0 compile area_7_gallery 4 3
+    4.11 4 2 1 jit area_7_gallery 4 3
+    4.35 3 2 0 compile area_7_gallery 4 3
+    4.56 4 3 1 jit area_7_gallery 4 3
+    4.76 6 3 2 compile area_7_gallery 4 3
+    5.01 7 4 3 jit area_7_gallery 4 3
+    5.25 3 2 0 compile area_7_gallery 4 3
+    5.47 4 3 1 jit area_7_gallery 4 3
+    5.74 4 4 1 compile area_7_gallery 4 3
+    5.96 4 3 1 jit area_7_gallery 4 3
+    6.21 4 3 1 compile area_7_gallery 4 3
+    6.43 4 3 1 jit area_7_gallery 4 3
+    6.63 6 6 1 compile area_7_gallery 4 3
+    6.84 5 3 2 jit area_7_gallery 4 3
+    7.05 3 3 0 compile area_7_gallery 4 3
+    7.27 4 3 1 jit area_7_gallery 4 3
+    7.48 3 2 0 compile area_7_gallery 4 3
+    7.68 3 2 1 jit area_7_gallery 4 3
+    7.94 4 3 0 compile area_7_gallery 4 3
+    8.24 4 3 1 jit area_7_gallery 4 3
+    8.45 3 3 0 compile area_7_gallery 4 3
+    8.66 4 2 1 jit area_7_gallery 4 3
+    8.85 3 2 1 compile area_7_gallery 4 3
+    9.05 4 3 1 jit area_7_gallery 4 3
+    9.26 4 3 0 compile area_7_gallery 4 3
+    9.48 3 2 1 jit area_7_gallery 4 3
+    9.69 3 2 0 compile area_7_gallery 4 3
+    9.90 3 2 1 jit area_7_gallery 4 3
+    10.10 3 2 0 compile area_7_gallery 4 3
+    10.32 4 2 1 jit area_7_gallery 4 3
+    10.53 3 2 0 compile area_7_gallery 4 3
+    10.73 4 2 1 jit area_7_gallery 4 3
+    10.94 3 2 0 compile area_7_gallery 3 3
+    11.17 6 4 2 jit area_7_gallery 3 2
+    11.48 29 18 26 compile area_5_bridge@5 4 2
+    12.08 35 3 32 jit area_5_bridge@5 4 2
+    12.75 3 3 1 compile area_5_bridge@5 4 2
+    12.97 10 3 7 jit area_5_bridge@5 4 2
+    13.23 6 2 3 compile area_5_bridge@5 4 2
+    13.51 49 3 46 jit area_5_bridge@5 4 2
+    14.06 6 3 3 compile area_5_bridge@5 4 2
+    14.38 34 4 30 jit area_5_bridge@5 4 2
+    14.88 5 3 2 compile area_5_bridge@5 2 2
+    15.12 31 3 28 jit area_5_bridge@5 2 2
+    15.59 3 3 0 compile area_5_bridge@5 4 2
+    15.80 4 3 1 jit area_5_bridge@5 4 2
+    16.00 3 3 0 compile area_5_bridge@5 4 2
+    16.20 4 2 1 jit area_5_bridge@5 4 2
+    16.40 3 3 0 compile area_5_bridge@5 4 2
+    16.60 4 2 1 jit area_5_bridge@5 4 2
+    16.81 3 2 0 compile area_5_bridge@5 4 2
+    17.01 4 3 1 jit area_5_bridge@5 4 2
+    17.20 3 2 0 compile area_5_bridge@5 2 2
+    17.45 18 5 12 jit area_5_bridge@5 2 1
+    17.72 7 3 3 compile area_6_keyroom@6 4 1
+    18.28 73 3 70 jit area_6_keyroom@6 4 1
+    19.03 6 3 3 compile area_6_keyroom@6 4 1
+    19.50 28 3 25 jit area_6_keyroom@6 4 1
+    20.19 6 3 3 compile area_6_keyroom@6 4 1
+    20.75 23 3 20 jit area_6_keyroom@6 4 1
+    21.36 6 3 3 compile area_6_keyroom@6 4 1
+    21.85 49 3 46 jit area_6_keyroom@6 4 1
+    22.61 7 3 4 compile area_6_keyroom@6 4 1
+    23.08 28 3 25 jit area_6_keyroom@6 4 1
+    23.94 5 3 2 compile area_6_keyroom@6 4 1
+    24.40 34 3 30 jit area_6_keyroom@6 4 1
+    25.02 6 3 3 compile area_6_keyroom@6 4 1
+    25.54 45 3 43 jit area_6_keyroom@6 4 1
+    26.31 3 3 0 compile area_6_keyroom@6 4 1
+    26.87 5 3 1 jit area_6_keyroom@6 4 1
+    27.30 4 3 0 compile area_6_keyroom@6 4 1
+    27.72 5 4 1 jit area_6_keyroom@6 4 1
+    28.16 3 3 0 compile area_6_keyroom@6 4 1
+    28.58 4 3 1 jit area_6_keyroom@6 4 1
+    29.00 4 3 0 compile area_6_keyroom@6 4 1
+    29.42 7 5 2 jit area_6_keyroom@6 4 1
+    29.91 3 3 0 compile area_6_keyroom@6 4 1
+    30.35 6 4 2 jit area_6_keyroom@6 4 1
+    30.79 5 4 0 compile area_6_keyroom@6 4 1
+    31.22 5 4 1 jit area_6_keyroom@6 4 1
+    31.66 4 4 0 compile area_6_keyroom@6 4 1
+    32.09 6 4 1 jit area_6_keyroom@6 4 0
+    32.87 117 111 7 compile scorpion_root@7 4 1

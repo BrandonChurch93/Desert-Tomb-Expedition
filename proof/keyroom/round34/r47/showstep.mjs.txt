@@ -1,0 +1,195 @@
+// Refused Key Room files, measured by the hand paths on desktop (engine.stepBlockoutLive, engine.interactBlockout,
+// called from the page with the clock held). The named files are refused at the network. No pictures are taken or
+// opened. Usage: node refused.mjs <url> <keyroom|shared|scorpion|none> <label>
+import { launch } from '../../../tools/lib/browser.mjs';
+const url = process.argv[2] || 'http://127.0.0.1:5199/';
+const what = process.argv[3] || 'keyroom';
+const log = (...a) => console.log(...a);
+const PAT = { keyroom: /\/assets\/keyroom\//, shared: /\/assets\/shared\//, scorpion: /\/assets\/treasury\/small_scorpion/, mechanisms: /\/assets\/mechanisms\//, none: /^$/ }[what];
+let refusing = true; const asked = new Map(); const refusedN = new Map();
+
+const b = await launch({ width: 640, height: 360 });
+const page = b.page;
+let tLift = 0; const reqs = []; const lastRefusedAt = new Map();
+const HOLD = process.argv[4] === 'hold'; const heldRoutes = [];
+page.on('request', (r) => { const u = new URL(r.url()).pathname; if (/\/assets/.test(u)) reqs.push({ u, A: Date.now(), r }); });
+const fin = (r, how) => { const e = reqs.find((x) => x.r === r); if (e) { e.F = Date.now(); e.how = how; } };
+page.on('requestfinished', (r) => fin(r, 'ok')); page.on('requestfailed', (r) => fin(r, 'failed'));
+await page.route('**/*', (route) => {
+  const u = new URL(route.request().url()).pathname;
+  if (PAT.test(u)) { asked.set(u, (asked.get(u) || 0) + 1); if (refusing) { if (HOLD) { heldRoutes.push(route); return; } refusedN.set(u, (refusedN.get(u) || 0) + 1); lastRefusedAt.set(u, Date.now()); return route.abort(); } }
+  return route.continue();
+});
+for (let attempt = 0; attempt < 3; attempt++) {
+  await page.goto(url);
+  try { await page.waitForFunction(() => window.__DTE__ && window.__ENG__ && window.__DTE__.state && window.__DTE__.state(), undefined, { timeout: 90000 }); break; } catch (e) { log('retry load', String(e).slice(0, 80)); }
+}
+await page.waitForTimeout(3000);
+await page.evaluate(() => {
+  const eng = window.__ENG__; const r3 = (v) => Math.round(v * 1000) / 1000; const P = (window.__P = {});
+  P.w = () => { const s = eng.walkSim.state; return { x: r3(s.walker.x), z: r3(s.walker.z), area: s.areaId, st: s.stateId, tick: s.tick, sb: s.danger.setBackCount }; };
+  P.idle = (n) => { for (let i = 0; i < n; i++) eng.stepBlockoutLive({ forward: 0, right: 0, turn: 0, run: false, yawDelta: 0, pitchDelta: 0 }, 1); return P.w(); };
+  P.walk = (tx, tz, n, tol, bladeWait) => {
+    const s = eng.walkSim.state, w = s.walker; const x0 = w.x, z0 = w.z;
+    for (let i = 0; i < n; i++) {
+      const dx = tx - w.x, dz = tz - w.z; if (Math.hypot(dx, dz) <= tol) return { done: true, ...P.w() };
+      const m = s.mechanisms;
+      if (bladeWait && !m.escapeActive && w.z <= -55.0 && w.z >= -64.0) {
+        const blocked = [-57.0, -58.667, -60.333, -62.0].some((bz, idx) => { if (m.bladeFallen[idx]) return false; const a = w.z - bz; return a > 0.15 && a < 0.75 && Math.abs(m.bladeAnglesRad[idx]) < 0.55; });
+        if (blocked) { P.idle(1); continue; }
+      }
+      const yaw = Math.atan2(-dx, -dz);
+      eng.stepBlockoutLive({ forward: 1, right: 0, turn: 0, run: true, yawDelta: yaw - w.yaw, pitchDelta: 0 }, 1);
+    }
+    return { done: false, moved: r3(Math.hypot(w.x - x0, w.z - z0)), ...P.w() };
+  };
+  P.use = () => eng.interactBlockout();
+  P.mech = () => JSON.parse(JSON.stringify(eng.walkSim.state.mechanisms));
+  P.loads = () => window.__DTE__.deferredLoadStatus().map((s) => s.id + ':' + (s.ready ? 'ready' : s.failed ? 'failed' + (s.failedTries ?? '') : s.triggered ? 'loading' : '-')).join(' ');
+  // flagged meshes by unit: how many, how many drawn (visible with every parent), which rows are drawn
+  P.flags = () => {
+    eng.drawDesktopLive(false);
+    const rows = eng.meshInventory(); const by = {}; const drawnRows = [];
+    for (const r of rows) {
+      const u = (by[r.unit] ||= { meshes: 0, shown: 0, flagged: 0, flaggedDrawn: 0 });
+      u.meshes += r.meshCount; u.shown += r.visibleCount; u.flagged += r.standInCount; u.flaggedDrawn += r.visibleStandInCount;
+      if (r.visibleStandInCount > 0) drawnRows.push(r.unit + '|' + (r.resolvedPartId || r.rawLabel) + ' x' + r.visibleStandInCount);
+    }
+    const kr = eng.scene.getObjectByName('keyroom_unit') || null;
+    return { by, drawnRows };
+  };
+  P.hold = () => eng.blockout.getDoorHoldStats ? eng.blockout.getDoorHoldStats() : null;
+  P.krShown = () => { let g = null; eng.scene.traverse((o) => { if (!g && o.userData && o.userData.unit === 'keyroom' && o.isGroup) g = o; }); if (!g) return 'no key room group'; let shown = true; for (let p = g; p; p = p.parent) if (!p.visible) shown = false; return (g.name || 'group') + ' shown=' + shown; };
+});
+const ev = (fn, ...args) => page.evaluate(fn, ...args);
+async function settle(maxLoops = 120) {
+  await ev(() => { window.__ENG__.clock.release(); });
+  try {
+    for (let i = 0; i < maxLoops; i++) {
+      const s = await ev(() => window.__DTE__.deferredLoadStatus().filter((s) => s.triggered && !s.ready && s.id !== 'bridge_keyroom').map((s) => s.id).join(','));
+      if (!s) return true; if (i % 15 === 0) log('  loading', s); await page.waitForTimeout(2000);
+    }
+    return false;
+  } finally { await ev(() => { window.__ENG__.clock.takeOver(); }); }
+}
+async function walkTo(tx, tz, o = {}) {
+  const tol = o.tol ?? 0.35;
+  for (let c = 0; c < (o.chunks ?? 60); c++) {
+    const r = await ev(([tx, tz, tol, bw]) => window.__P.walk(tx, tz, 60, tol, bw), [tx, tz, tol, !!o.bladeWait]);
+    if (r.done) return r;
+    if (r.moved < 0.05 && !o.noSettle) { await settle(o.settleLoops ?? 120); await ev(() => window.__ENG__.drawDesktopLive(false)); }
+  }
+  const w = await ev(() => window.__P.w());
+  if (!o.quiet) log(`  STALL walkTo(${tx}, ${tz}) at`, JSON.stringify(w));
+  return { done: false, ...w };
+}
+const use = async (want) => { const r = await ev(() => window.__P.use()); log(`  E -> ${r.action}${want && r.action !== want ? '  (wanted ' + want + ')' : ''}`); return r; };
+const idleUntil = async (pred, max, label) => { for (let i = 0; i < max; i += 30) { if (await ev(pred)) return true; await ev(() => window.__P.idle(30)); } log('  idleUntil timed out:', label); return false; };
+const askedLine = () => { const v = [...asked.entries()]; const r = [...refusedN.values()]; return `files asked ${v.length}, askings ${v.reduce((a, [, n]) => a + n, 0)}, refused ${r.reduce((a, n) => a + n, 0)}, most-asked ${v.sort((a, b) => b[1] - a[1]).slice(0, 2).map(([u, n]) => u.split('/').pop() + ' x' + n).join(', ')}`; };
+const krFlags = async () => { const f = await ev(() => window.__P.flags()); const k = f.by.keyroom || {}; const bk = f.by.bridge_keyroom || {}; const br = f.by.bridge || {}; return `key room meshes ${k.meshes} shown ${k.shown} flagged ${k.flagged} flagged-drawn ${k.flaggedDrawn}; bridge_keyroom flagged-drawn ${bk.flaggedDrawn ?? 0}; bridge flagged-drawn ${br.flaggedDrawn ?? 0}; drawn rows of key room/bridge_keyroom: ${f.drawnRows.filter((r) => /^(keyroom|bridge_keyroom)\|/.test(r)).join('; ') || 'none'}`; };
+
+await ev(() => { window.__ENG__.clock.takeOver(); });
+log('start', what, JSON.stringify(await ev(() => window.__P.w())));
+await walkTo(22.3992, 54.3937 + 0.6);
+for (let i = 0; i < 3; i++) await use('pickup');
+await walkTo(23.6, 52.95, { tol: 0.3, chunks: 8, noSettle: true, quiet: true }); for (let i = 0; i < 4; i++) { const r = await use(); if (r.action === 'light_torch') break; }
+log('camp', JSON.stringify(await ev(() => { const inv = window.__ENG__.walkSim.state.tools.inventory; const o = {}; for (const k of Object.keys(inv)) o[k] = inv[k].location + (inv[k].lit ? '*' : ''); return o; })));
+for (const [x, z] of [[12, 38], [4.589, 28.553], [0, 22], [0, 10], [0, 2.2]]) await walkTo(x, z);
+await use('door_open');
+await idleUntil(() => window.__ENG__.walkSim.state.mechanisms.tombDoorOpenProgress >= 0.86, 900, 'tomb door');
+await settle();
+await walkTo(0, -2);
+await walkTo(-0.9, -6.6, { tol: 0.25 });
+for (let i = 0; i < 8; i++) { const r = await use(); if (r.action === 'press_dart_stone_prybar' || r.action === 'none') break; }
+await walkTo(-1.3, -9.5); await walkTo(0, -13); await walkTo(0, -28); await walkTo(-1.5, -29.6);
+await use('light_pillars_oil');
+for (const [sx, sz] of [[0.7, -32.3], [-0.6, -38.0], [0.7, -38.4], [0.7, -45.0]]) { await walkTo(sx, sz, { tol: 0.3, chunks: 20 }); await use(); await ev(() => window.__P.idle(20)); }
+log('mirrors', JSON.stringify(await ev(() => { const m = window.__P.mech(); return { aligned: m.mirrorsAligned, beam: m.sunBeamHitsSeal }; })));
+await walkTo(0, -47.5); await walkTo(0, -51.5);
+await idleUntil(() => window.__ENG__.walkSim.state.mechanisms.pillarsFarDoorOpenProgress >= 0.86, 900, 'far door');
+log('at the far door', JSON.stringify(await ev(() => window.__P.w())), 'door open', await ev(() => window.__ENG__.walkSim.state.mechanisms.pillarsFarDoorOpenProgress));
+log('LOADS', await ev(() => window.__P.loads()));
+// the page's own loop runs for 40 s (the walker stands), so the askings at 1, 2, 4, 8, 16 s can happen
+await ev(() => { window.__ENG__.clock.release(); }); await page.waitForTimeout(40000); await ev(() => { window.__ENG__.clock.takeOver(); });
+log('AFTER 40 s', await ev(() => window.__P.loads()));
+log('ASKED', askedLine());
+log('FLAGS', await krFlags());
+log('KEY ROOM GROUP', await ev(() => window.__P.krShown()));
+// the walker presses on toward the Key Room: W and Shift held for 600 ticks
+const push = await walkTo(0, -54.9, { chunks: 10, noSettle: true, quiet: true });
+log('PUSH past door 3:', push.done ? 'PAST' : 'HELD', 'z', push.z, 'hold stats', JSON.stringify((await ev(() => window.__P.hold()) || []).filter((s) => s.holdTicks > 0)));
+log('FLAGS after push', await krFlags());
+if (push.done) { log('NOT HELD at door 3: no measurement'); await b.browser?.close?.(); process.exit(1); }
+// --- show step timing. Page-side wrappers only (no source change); no picture is taken or opened. ---
+log('LOADS at the lift', await ev(() => window.__P.loads()));
+const setup = await ev(() => {
+  const eng = window.__ENG__, q = eng.engineWarmup, r = eng.renderer, bl = eng.blockout;
+  const X = (window.__X = { t0: performance.now(), steps: [], enq: [], prep: [], draws: [], sims: [], comp: [], raf: 0, marks: {} });
+  const now = () => performance.now() - X.t0;
+  const nm = (o) => (o ? (o.name || (o.userData && (o.userData.unit || o.userData.areaId)) || o.type) + (o.userData && o.userData.areaId ? '@' + o.userData.areaId : '') : 'room-slot');
+  let cur = null; let depth = 0; let inJit = false;
+  const newDraw = () => ({ t: now(), d: 0, mainMs: 0, mainN: 0, jitRenderMs: 0, jitMs: 0, compMs: 0, texMs: 0, texN: 0, compN: 0, stepMs: 0 });
+  // main renders and warm-up renders
+  const oRender = r.render; r.render = function (s, c) { const t = performance.now(); depth++; try { return oRender.call(r, s, c); } finally { depth--; if (depth === 0 && cur) { const d = performance.now() - t; if (inJit) cur.jitRenderMs += d; else { cur.mainMs += d; cur.mainN++; } } } };
+  const oCA = r.compileAsync; r.compileAsync = function (o, c, s) { const t = performance.now(); const rec = { t: now(), sync: 0, done: null }; X.comp.push(rec); const p = oCA.call(r, o, c, s); rec.sync = performance.now() - t; if (cur) { cur.compN++; } if (p && p.then) p.then(() => { rec.done = now(); }, () => { rec.done = now(); }); return p; };
+  const oIT = r.initTexture; r.initTexture = function (tex) { const t = performance.now(); try { return oIT.call(r, tex); } finally { if (cur) { cur.texMs += performance.now() - t; cur.texN++; } } };
+  // the queue
+  let owner = null;
+  const oDisp = q.dispatchCompileAsync; q.dispatchCompileAsync = function (...a) { owner = nm(a[1]); const t = performance.now(); try { return oDisp.apply(q, a); } finally { if (cur) cur.compMs += performance.now() - t; } };
+  const oJit = q.runPhaseBJit; q.runPhaseBJit = function (...a) { const t = performance.now(); inJit = true; try { return oJit.apply(q, a); } finally { inJit = false; if (cur) cur.jitMs += performance.now() - t; } };
+  const oStep = q.stepFrame; q.stepFrame = function (ctx) { const t = performance.now(); const res = oStep.call(q, ctx); const d = performance.now() - t; if (cur) cur.stepMs += d; X.steps.push({ t: t - X.t0, d, tok: ctx.frameToken, main: !!ctx.warmupTarget, ph: res.phase, n: res.compiledThisFrame + res.jitThisFrame, pend: res.pendingDeferredJobs, own: res.phase === 'compile' || res.phase === 'jit' || res.phase === 'waiting' ? owner : null }); return res; };
+  const oEnq = q.enqueueDeferredObject; q.enqueueDeferredObject = function (root, opts) { const p = oEnq.call(q, root, opts); const job = q.deferredJobs.find((j) => j.root === root); const rec = { t: now(), name: nm(root), meshes: job ? job.meshes.length : 0, passes: job ? job.passes.length : 0, pri: job ? job.priority : null, at: job ? q.deferredJobs.indexOf(job) : -1, queue: q.deferredJobs.map((j) => nm(j.root) + ':' + (j.meshes.length - j.cursor) + '/' + j.meshes.length + 'p' + j.passIndex).join(' '), done: null }; X.enq.push(rec); p.then(() => { rec.done = now(); }); return p; };
+  const oPrep = bl.prepareAndShowGroupTree; bl.prepareAndShowGroupTree = function (obj, pad) { const rec = { t: now(), name: nm(obj), done: null }; X.prep.push(rec); const p = oPrep.call(bl, obj, pad); p.then(() => { rec.done = now(); }); return p; };
+  // frames
+  const oDraw = eng.drawDesktopLive; eng.drawDesktopLive = function (read) { cur = newDraw(); const t = performance.now(); try { return oDraw.call(eng, read); } finally { cur.d = performance.now() - t; X.draws.push(cur); cur = null; } };
+  const oSim = eng.stepBlockoutLive; eng.stepBlockoutLive = function (inp, ticks) { const t = performance.now(); try { return oSim.call(eng, inp, ticks); } finally { X.sims.push({ t: t - X.t0, d: performance.now() - t, ticks }); } };
+  const tick = () => { X.raf++; if (!X.stop) requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+  const k = bl.keyroomUnit, br = bl.bridgeUnit;
+  if (k && k.blenderReady) k.blenderReady.then(() => (X.marks.keyroomUnit = now()));
+  if (br && br.blenderReady) br.blenderReady.then(() => (X.marks.bridgeUnit = now()));
+  const g = bl.deferredGroups && bl.deferredGroups.get('bridge_keyroom');
+  if (g && g.promise) g.promise.then(() => (X.marks.sectionReady = now()));
+  let meshesKr = 0, meshesBr = 0; if (k && k.group) k.group.traverse((o) => { if (o.isMesh) meshesKr++; }); if (br && br.group) br.group.traverse((o) => { if (o.isMesh) meshesBr++; });
+  return { queueAtLift: q.deferredJobs.map((j) => nm(j.root) + ':' + (j.meshes.length - j.cursor) + '/' + j.meshes.length + 'p' + j.passIndex).join(' ') || 'empty', stats: eng.warmupQueueStats(), gl: eng.gl, size: eng.format, jitters: eng.jitters ? eng.jitters.length : null, hasGroup: !!(g && g.promise), meshesKr, meshesBr, programs: r.info.programs ? r.info.programs.length : null, textures: r.info.memory.textures, tier: eng.tier };
+});
+log('SETUP', JSON.stringify(setup));
+refusing = false; const t0 = Date.now();
+log('HELD (not refused) requests let go:', heldRoutes.length);
+await ev(() => { window.__X.t0 = performance.now(); window.__ENG__.clock.release(); });
+for (const r of heldRoutes) r.continue().catch(() => {});
+let ok = false;
+for (let i = 0; i < 1200; i++) { ok = await ev(() => window.__X.marks.sectionReady !== undefined); if (ok) break; await page.waitForTimeout(250); }
+for (let i = 0; i < 720; i++) { const n = await ev(() => { const X = window.__X; return X.steps.filter((s) => s.ph === 'idle' && s.t > X.marks.sectionReady).length; }); if (n >= 30) break; await page.waitForTimeout(250); }
+const X = await ev(() => { const X = window.__X; X.stop = true; window.__ENG__.clock.takeOver(); const r = window.__ENG__.renderer; return { ...X, programsEnd: r.info.programs ? r.info.programs.length : null, texturesEnd: r.info.memory.textures, stats: window.__ENG__.warmupQueueStats() }; });
+const f1 = (v) => (v == null ? '-' : (Math.round(v) / 1000).toFixed(2));
+const assets = reqs.filter((e) => e.F && e.F >= t0 && /\/assets/.test(e.u)); const mineFin = assets.filter((e) => PAT.test(e.u)).map((e) => e.F - t0);
+const R = X.marks.sectionReady;
+log('READY', ok, 's from letting go: section ready', f1(R), '| last held file in (node clock)', f1(Math.max(0, ...mineFin)), '| key room unit settled', f1(X.marks.keyroomUnit), 'bridge unit settled', f1(X.marks.bridgeUnit));
+for (const p of X.prep) log('PREPARE', p.name, 'called', f1(p.t), 'done', f1(p.done));
+for (const e of X.enq) log('ENQUEUE', e.name, 'at', f1(e.t), 'unique-material meshes', e.meshes, 'passes', e.passes, 'priority', e.pri, 'place in queue', e.at, 'done', f1(e.done), '| queue:', e.queue);
+const tA = Math.min(...X.prep.map((p) => p.t), R); // prepare called
+const win = (a, bnd) => a.filter((x) => x.t >= bnd[0] && x.t <= bnd[1]);
+const sum = (a, k) => a.reduce((s, x) => s + (x[k] || 0), 0);
+const part = (label, bnd) => {
+  const d = win(X.draws, bnd), s = win(X.steps, bnd), sims = win(X.sims, bnd); const wall = bnd[1] - bnd[0];
+  const byPh = {}; for (const x of s) { const k = x.ph + (x.own ? '|' + x.own : ''); (byPh[k] ||= { n: 0, ms: 0, meshes: 0 }); byPh[k].n++; byPh[k].ms += x.d; byPh[k].meshes += x.n; }
+  const drawMs = sum(d, 'd'), mainMs = sum(d, 'mainMs'), jitMs = sum(d, 'jitMs'), compMs = sum(d, 'compMs'), simMs = sum(sims, 'd');
+  log(`PART ${label}: wall ${f1(wall)} s | frames drawn ${d.length} (mean gap ${d.length ? Math.round(wall / d.length) : '-'} ms) | in drawDesktopLive ${f1(drawMs)} s = main renders ${f1(mainMs)} (${sum(d, 'mainN')} calls) + warm-up compile dispatch ${f1(compMs)} (${sum(d, 'compN')} compileAsync) + warm-up draw step ${f1(jitMs)} (of it renders ${f1(sum(d, 'jitRenderMs'))}, texture uploads ${f1(sum(d, 'texMs'))} x${sum(d, 'texN')}) + other ${f1(drawMs - mainMs - jitMs - compMs)} | sim steps ${f1(simMs)} s (${sims.length}) | outside both (waiting on the drawing to finish, page idle) ${f1(wall - drawMs - simMs)} s`);
+  for (const [k, v] of Object.entries(byPh).sort((a, b) => b[1].n - a[1].n)) log(`    queue steps ${k}: ${v.n} frames, meshes ${v.meshes}, ${f1(v.ms)} s inside the step`);
+};
+part('A let-go to prepare called (download, parse, unit build)', [0, tA]);
+part('B prepare called to section ready (the show step)', [tA, R]);
+part('C after section ready (walker still standing at Door 3)', [R, X.draws.length ? X.draws[X.draws.length - 1].t : R]);
+{ // gap from one drawn frame to the next, by what the queue did in that frame
+  const st = X.steps.filter((s) => s.ph !== 'skipped'); let i = 0; const g = {};
+  for (let k = 0; k < X.draws.length - 1; k++) { const d = X.draws[k]; while (i < st.length && st[i].t < d.t) i++; const s = st[i] && st[i].t <= d.t + d.d + 1 ? st[i] : null; const key = (d.t <= R ? 'before ready' : 'after ready') + ' | ' + (s ? s.ph : 'no step'); (g[key] ||= []).push(X.draws[k + 1].t - d.t); }
+  for (const [k, v] of Object.entries(g)) { v.sort((a, b) => a - b); log(`GAP ${k}: frames ${v.length}, ms to the next drawn frame: mean ${Math.round(v.reduce((a, b) => a + b, 0) / v.length)}, middle ${Math.round(v[v.length >> 1])}, least ${Math.round(v[0])}, most ${Math.round(v[v.length - 1])}`); }
+}
+log('FLAGGED DRAWN, all units, at Door 3 after ready:', (await ev(() => window.__P.flags())).drawnRows.join('; ') || 'none');
+const cw = X.comp.filter((c) => c.t >= tA && c.t <= R && c.done != null).map((c) => c.done - c.t).sort((a, b) => a - b);
+log('COMPILE compileAsync calls in B', cw.length, 'time until each said done ms: least', Math.round(cw[0] ?? 0), 'middle', Math.round(cw[cw.length >> 1] ?? 0), 'most', Math.round(cw[cw.length - 1] ?? 0), '| sync part total s', f1(sum(X.comp.filter((c) => c.t >= tA && c.t <= R), 'sync')));
+log('TOTALS programs', setup.programs, '->', X.programsEnd, 'textures', setup.textures, '->', X.texturesEnd, '| rAF ticks', X.raf, 'draws', X.draws.length, '| queue stats end', JSON.stringify(X.stats));
+log('FRAMES (t s, draw ms, main ms, warm-up ms, phase, owner, meshes, jobs waiting):');
+{ const stepsByT = X.steps.filter((s) => s.ph !== 'skipped'); let i = 0; for (const d of X.draws) { while (i < stepsByT.length && stepsByT[i].t < d.t) i++; const s = stepsByT[i] && stepsByT[i].t <= d.t + d.d + 1 ? stepsByT[i] : null; log('   ', f1(d.t), Math.round(d.d), Math.round(d.mainMs), Math.round(d.jitMs + d.compMs), s ? s.ph : '-', s && s.own ? s.own : '-', s ? s.n : '-', s ? s.pend : '-'); } }
+await b.browser?.close?.(); await b.close?.();
+process.exit(0);
