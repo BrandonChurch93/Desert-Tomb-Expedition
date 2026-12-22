@@ -62,6 +62,7 @@ export interface BurialBuiltGeometry {
   readonly dustMotesMesh: THREE.InstancedMesh;
   readonly dustMoteSeeds: DustMoteSeed[];
   readonly ceilingSmokeMesh: THREE.Mesh;
+  readonly sandVentTrickleMesh: THREE.Mesh;
   readonly disposables: Array<{ dispose(): void }>;
 }
 
@@ -639,6 +640,7 @@ export function buildBurialGeometry(
   }
 
   // 8. Fine sand vent trickles along upper cornice vents
+  let sandVentTrickleMesh: THREE.Mesh;
   {
     const trickleParts: GeometryPart[] = [];
     const ventZs = [-106.1, -107.85, -109.6, -111.35];
@@ -650,11 +652,11 @@ export function buildBurialGeometry(
         });
       }
     }
-    const sandVentTrickleMesh = registerMesh(
+    sandVentTrickleMesh = registerMesh(
       mergeGeometryParts(trickleParts),
       materials.sandVentTrickle,
       'burial_sand_vents_trickle',
-      { kind: 'effect' },
+      { kind: 'effect', partId: 'burial.sand-vents-trickle' },
     );
     sandVentTrickleMesh.renderOrder = 4;
   }
@@ -1425,6 +1427,7 @@ export function buildBurialGeometry(
     dustMotesMesh,
     dustMoteSeeds,
     ceilingSmokeMesh,
+    sandVentTrickleMesh,
     disposables,
   };
 }
