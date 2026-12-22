@@ -75,6 +75,7 @@ import { buildFrontUnit, type FrontUnitResult } from '../world/front';
 import type { RampUnitResult } from '../world/ramp';
 import type { LoadedCorridors } from '../world/corridors/corridorsLoader';
 import { PILLARS_FAR_DOOR, pillarsBeamLegs, pillarsMirrorAlignedYaw } from '../world/pillars/spec';
+import { loadDoorHoldDustMade, type DoorHoldDustMade } from '../world/pillars/doorHoldDust';
 import { bridgeFiresLitFlags } from '../world/bridge/spec';
 import type { PillarsUnitResult } from '../world/pillars';
 import type { TreasuryUnitResult } from '../world/treasury';
@@ -387,6 +388,9 @@ export class BlockoutSceneCore {
   private doorHoldCueBaseScale: [number, number] | null = null;
   private doorHoldDustPoints: THREE.Points | null = null;
   private doorHoldDustSeeds: Float32Array | null = null;
+  /** The cue's dust as a made card and baked map (part pillars.door-hold-dust); null until its two files have loaded. */
+  private doorHoldDustMade: DoorHoldDustMade | null = null;
+  private doorHoldDustAsked = false;
   private pillarsFarDoorWaiting = false;
   private prefetchChainStarted = false;
   /**
@@ -1339,6 +1343,22 @@ export class BlockoutSceneCore {
     }
   }
 
+  /**
+   * The door-hold cue's made dust: the card model and its map under `shared/door_hold/`, two small files. They
+   * belong to the load group `ramp_corridors` (Ruling 538ow): that group's loader asks for them here, once, as
+   * its first step, and does not wait for them. The first door holds while this very group loads, so the dust
+   * must not stand behind the group's own files; until it has come, the points made in code stand.
+   */
+  private askDoorHoldDustOnce(): void {
+    if (this.doorHoldDustAsked || this.disposed) return;
+    this.doorHoldDustAsked = true;
+    loadDoorHoldDustMade((made) => {
+      this.doorHoldDustMade = made;
+      this.root.add(made.mesh);
+      this.disposables.push(...made.disposables);
+    }, () => this.disposed);
+  }
+
   private triggerGroupById(id: string, z: number | null): Promise<void> {
     switch (id) {
       case 'camp_extras':
@@ -1346,6 +1366,7 @@ export class BlockoutSceneCore {
       case 'ramp_corridors':
         return this.triggerDeferredGroup('ramp_corridors', z, async () => {
           if (!this.deferInterior) return;
+          this.askDoorHoldDustOnce();
           await runStagedRampCorridors({
             isDisposed: () => this.disposed,
             loadRampModule: () => this.loadAreaModule('ramp').then(() => undefined),
@@ -1674,6 +1695,7 @@ export class BlockoutSceneCore {
     if (!showCue || !hold) {
       if (this.doorHoldCueSprite) this.doorHoldCueSprite.visible = false;
       if (this.doorHoldDustPoints) this.doorHoldDustPoints.visible = false;
+      this.doorHoldDustMade?.hide();
       return;
     }
 
@@ -1791,7 +1813,9 @@ export class BlockoutSceneCore {
           : gateZ - 0.38 + z0;
     }
     attr.needsUpdate = true;
-    pts.visible = true;
+    // Drawn with the made card once it has loaded; until then the points made in code stand (a flagged stand-in).
+    this.doorHoldDustMade?.show(arr);
+    pts.visible = !this.doorHoldDustMade;
   }
 
   /**

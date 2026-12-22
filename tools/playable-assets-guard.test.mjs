@@ -85,6 +85,9 @@ const MODEL_LOAD_GROUP_RULES = [
   { group: 'first_load', match: (rel) => /^(camp\/(camp_|tomb_front_hero)|exterior\/|front\/|tools\/(torch|prybar)\/|props\/brush\.glb)/.test(rel) },
   { group: 'camp_extras', match: (rel) => /^(hands\/|props\/urn_terracotta\.glb)/.test(rel) },
   { group: 'ramp_corridors', match: (rel) => /^(ramp\/|corridors\/|camp\/entry_ramp_hero\.glb)/.test(rel) },
+  // Ruling 538ow: the door-hold cue's dust card, asked for by the `ramp_corridors` loader as its first step
+  // (`askDoorHoldDustOnce` in `src/scenes/blockoutCore.ts`). This row matches `shared/door_hold/` and nothing else.
+  { group: 'ramp_corridors', match: (rel) => /^shared\/door_hold\//.test(rel) },
   { group: 'pillars_treasury', match: (rel) => /^(pillars_treasury\/|treasury\/|tools\/disc\/|props\/(canopic_jar|offering_bowl|scarab_relic)\.glb)/.test(rel) },
   { group: 'bridge_keyroom', match: (rel) => /^(bridge_keyroom\/|keyroom\/|mechanisms\/)/.test(rel) },
   { group: 'gallery_hall', match: (rel) => /^gallery\/(air|architecture|bay1|liner)\//.test(rel) },
