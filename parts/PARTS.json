@@ -2345,6 +2345,31 @@
           },
           "sourceBranch": "candidate/door-hold-dust-made-538mi",
           "sourceCommit": "bf0e24e4e545a31c0c3d2750cc17026a69f7c28b"
+        },
+        {
+          "unit": "pillars",
+          "id": "pillars.walker-step-dust",
+          "name": "Dust lifting from the floor where the walker steps (Hall of Pillars pilot)",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 1 card (door_hold_dust_card: 4 verts, 2 tris, 1 UV set, side 0.055 m), drawn up to 24 times by the instanced mesh pillars_walker_step_dust (1 draw call while walking, hidden when idle); area: 4 (Hall of Pillars pilot, Ruling 538ql); reuses shared made door-hold dust card and baked falloff map; 0 drawn while refused in live play (538pa)",
+          "files": [
+            {
+              "path": "public/assets/shared/door_hold/door_hold_dust_card.glb",
+              "sha256": "bc626ca5bbf6b89d1b58487889c661fca74fb82a0952761c8c77fc594939a0a2",
+              "bytes": 1148
+            },
+            {
+              "path": "public/assets/shared/door_hold/door_hold_dust.png",
+              "sha256": "cea1f062946030399176463f49fa94ccffb2d123ee45e9ab83775338803c8c03",
+              "bytes": 2311
+            }
+          ],
+          "script": "pipeline/ramp/build_dust_motes.py",
+          "mapScripts": {
+            "public/assets/shared/door_hold/door_hold_dust.png": "pipeline/ramp/build_dust_motes.py"
+          },
+          "sourceBranch": "candidate/pillars-538ql-step-dust"
         }
       ]
     },

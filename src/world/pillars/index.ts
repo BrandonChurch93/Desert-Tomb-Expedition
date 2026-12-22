@@ -32,6 +32,7 @@ import {
 } from '../pillarsTreasury/blenderAssets';
 import { loadHallTroughFlamesAsset } from './troughFlamesLoader';
 import { HALL_MIRROR_BEAMS_PART_ID, loadHallMirrorBeamsAsset } from './mirrorBeamsLoader';
+import { createWalkerStepDustTracker, loadWalkerStepDustMade } from './stepDust';
 import { quietReAsk } from './quietReAsk';
 import {
   loadSharedBridgeKeyroomStoneMaps,
@@ -108,6 +109,8 @@ export interface PillarsUnitResult {
   readonly setEscapeNight: (isNight: boolean) => void;
   /** One flag per small scorpion of PILLARS_SMALL_SCORPIONS: true once it has run from the light. */
   readonly setSmallScorpionsScattered: (flags: readonly boolean[]) => void;
+  /** Hall of Pillars stepping-dust pilot (Ruling 538ql): receives walker floor position each tick. */
+  readonly setWalkerPosition: (x: number, y: number, z: number) => void;
   /** The drawn small scorpions, or null until their files are read (and in Node, where nothing is read). */
   readonly getSmallScorpions: () => RoomSmallScorpionsHandle | null;
   /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
@@ -330,9 +333,11 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   // Small scorpions on the hall floor (walk state table, area 4): the scatter times are kept from the first frame,
   // the mesh comes when its files are read.
   const smallScorpionClock = new ScatterClock(PILLARS_SMALL_SCORPIONS.length);
+  const stepDust = createWalkerStepDustTracker(seed);
   let smallScorpions: RoomSmallScorpionsHandle | null = null;
 
   const update = (t: number): void => {
+    stepDust.update(t);
     lastTime = t;
     applyLightingAndEffects(t);
     smallScorpionClock.tick(t);
@@ -1245,6 +1250,19 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     loadHallSurfaceMaps(blenderIo),
     loadHallTroughFlames(blenderIo),
     loadHallMirrorBeams(blenderIo),
+    new Promise<void>((resolve) => {
+      if (!blenderIo) { resolve(); return; }
+      loadWalkerStepDustMade((made) => {
+        if (disposed) { made.geometry.dispose(); made.map.dispose(); return; }
+        const attached = stepDust.attachMadeCard(made);
+        group.add(attached.mesh);
+        extraDisposables.push(() => {
+          group.remove(attached.mesh);
+          for (const d of attached.disposables) d.dispose();
+        });
+      }, () => disposed);
+      resolve();
+    }),
     attachRoomSmallScorpions(
       group,
       { unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID, specs: PILLARS_SMALL_SCORPIONS },
@@ -1299,6 +1317,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     setMirrorAngle,
     setEscapeNight,
     setSmallScorpionsScattered: (flags) => smallScorpionClock.set(flags),
+    setWalkerPosition: (x, y, z) => stepDust.setWalkerPosition(x, y, z),
     getSmallScorpions: () => smallScorpions,
     blenderReady,
     getBlenderAsset: () => blenderAsset,
