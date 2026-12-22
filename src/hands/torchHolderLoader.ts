@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { syncStandInFlags } from '../parts/register';
+import { loadSection, sectionLoadRetry } from '../core/sectionLoadRetry';
 import type { TorchHolderAsset, TorchHolderVariant } from './models';
 
 export const TORCH_HOLDER_PART_ID = 'ramp.iron-wall-holders-for-the-walker-s-own-torch';
@@ -92,17 +93,32 @@ export async function upgradeTorchHoldersInBrowser(
   if (typeof window === 'undefined' || holders.length === 0) return null;
   if (options?.isDisposed?.()) return null;
 
+  if (sectionLoadRetry() !== null) {
+    for (const holder of holders) {
+      holder.root.traverse((node) => {
+        const mesh = node as THREE.Mesh;
+        if (mesh.isMesh && !mesh.userData?.glbTorchHolder) {
+          mesh.visible = false;
+        }
+      });
+    }
+  }
+
   const gltfLoader = new GLTFLoader();
   const texLoader = new THREE.TextureLoader();
 
-  const [standingGeo, wallGeo, stakeGeo, albedoMap, normalMap, ormMap] = await Promise.all([
-    loadGlbGeometry(gltfLoader, TORCH_HOLDER_GLB_URLS.standing),
-    loadGlbGeometry(gltfLoader, TORCH_HOLDER_GLB_URLS.wall),
-    loadGlbGeometry(gltfLoader, TORCH_HOLDER_GLB_URLS.stake),
-    loadTexture(texLoader, TORCH_HOLDER_MAP_URLS.albedo, true),
-    loadTexture(texLoader, TORCH_HOLDER_MAP_URLS.normal, false),
-    loadTexture(texLoader, TORCH_HOLDER_MAP_URLS.orm, false),
-  ]);
+  const [standingGeo, wallGeo, stakeGeo, albedoMap, normalMap, ormMap] = await loadSection(
+    'hands.torch_holders',
+    () =>
+      Promise.all([
+        loadGlbGeometry(gltfLoader, TORCH_HOLDER_GLB_URLS.standing),
+        loadGlbGeometry(gltfLoader, TORCH_HOLDER_GLB_URLS.wall),
+        loadGlbGeometry(gltfLoader, TORCH_HOLDER_GLB_URLS.stake),
+        loadTexture(texLoader, TORCH_HOLDER_MAP_URLS.albedo, true),
+        loadTexture(texLoader, TORCH_HOLDER_MAP_URLS.normal, false),
+        loadTexture(texLoader, TORCH_HOLDER_MAP_URLS.orm, false),
+      ]),
+  );
 
   if (options?.isDisposed?.()) {
     standingGeo.dispose();

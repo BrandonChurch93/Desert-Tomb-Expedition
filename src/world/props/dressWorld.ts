@@ -13,6 +13,7 @@
  */
 
 import * as THREE from 'three';
+import { loadSection, sectionLoadRetry } from '../../core/sectionLoadRetry';
 import { isPartStandIn, resolveObjectPartId, syncStandInFlags } from '../../parts/register';
 import { TREASURY_PEDESTAL } from '../treasury/spec';
 import { BURIAL_DAIS } from '../burial/spec';
@@ -120,6 +121,8 @@ export interface DressWorldPropsOptions {
   readonly baseUrl?: string;
   readonly placements?: readonly WorldPropPlacement[];
   readonly isDisposed?: () => boolean;
+  /** Optional prop loader override for deterministic unit tests; defaults to `loadTombProp`. */
+  readonly loadProp?: (id: TombPropId) => Promise<LoadedTombProp>;
 }
 
 export interface DressedWorldProps {
@@ -141,18 +144,32 @@ export async function dressWorldWithPropsInBrowser(
   }
   const placements = options.placements ?? WORLD_PROP_PLACEMENTS;
   const uniqueIds = Array.from(new Set(placements.map((p) => p.propId)));
+  const loadProp = options.loadProp ?? loadTombProp;
+  const retryActive = sectionLoadRetry() !== null;
 
   const loadedMap = new Map<WorldDressingPropId, LoadedTombProp>();
-  await Promise.all(
-    uniqueIds.map(async (propId) => {
-      try {
-        const asset = await loadTombProp(propId);
-        loadedMap.set(propId, asset);
-      } catch (err) {
-        console.warn(`[props.dressWorld] failed to load ${propId}:`, err);
-      }
-    }),
-  );
+  try {
+    await Promise.all(
+      uniqueIds.map(async (propId) => {
+        if (retryActive) {
+          // Live play (Ruling 538pa): retry refused prop downloads via loadSection without end so the
+          // section's door stays shut and nothing partial or code-made is drawn while a file is refused.
+          const asset = await loadSection(`props:${propId}`, () => loadProp(propId));
+          loadedMap.set(propId, asset);
+          return;
+        }
+        try {
+          const asset = await loadSection(`props:${propId}`, () => loadProp(propId));
+          loadedMap.set(propId, asset);
+        } catch (err) {
+          console.warn(`[props.dressWorld] failed to load ${propId}:`, err);
+        }
+      }),
+    );
+  } catch (err) {
+    for (const asset of loadedMap.values()) asset.dispose();
+    throw err;
+  }
 
   if (options.isDisposed?.()) {
     for (const asset of loadedMap.values()) asset.dispose();

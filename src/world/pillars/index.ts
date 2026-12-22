@@ -590,6 +590,19 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   const loadHallStonework = async (io: BlenderAssetIo | null): Promise<void> => {
     if (!io || typeof document === 'undefined') return;
     const base = '/assets/pillars_treasury';
+    // Ruling 538op: made here, before any file is asked for, so that this material's id is always lower than
+    // the id of the pillars' material (which is made when that asset's files arrive). three.js draws opaque
+    // meshes in the order of their materials' ids; the stonework and the pillars lie within millimetres of each
+    // other in places, so the order of arrival of the files reached pixels. Now the stonework is always first.
+    const mat = new THREE.MeshStandardMaterial({
+      name: 'hall_stonework_baked_pbr',
+      bumpScale: 0.085,
+      color: 0xd8dce0,
+      roughness: 0.86,
+      metalness: 0.03,
+      vertexColors: true,
+    });
+    let matUsed = false;
     try {
       const [sceneObj, albedo, rough, bump] = await Promise.all([
         io.loadGlb(`${base}/hall_stonework.glb`),
@@ -604,6 +617,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
           const m = o as THREE.Mesh;
           if (m.isMesh) m.geometry?.dispose();
         });
+        mat.dispose();
         return;
       }
       albedo.colorSpace = THREE.SRGBColorSpace;
@@ -620,17 +634,10 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       materials.carvedSandstone.bumpMap = bump;
       materials.carvedSandstone.bumpScale = 0.045;
       materials.carvedSandstone.needsUpdate = true;
-      const mat = new THREE.MeshStandardMaterial({
-        name: 'hall_stonework_baked_pbr',
-        map: albedo,
-        roughnessMap: rough,
-        bumpMap: bump,
-        bumpScale: 0.085,
-        color: 0xd8dce0,
-        roughness: 0.86,
-        metalness: 0.03,
-        vertexColors: true,
-      });
+      mat.map = albedo;
+      mat.roughnessMap = rough;
+      mat.bumpMap = bump;
+      matUsed = true;
       // The 192 skylight-disc vertices (y > 5.55) carry baked HDR daylight vertex colors
       // (up to [16.2, 14.8, 12.4]). In escape night (uNightBlend = 1), attenuate those
       // vertices to a dim, cool, moonlit aperture while leaving daytime and y <= 5.55 untouched.
@@ -697,6 +704,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         mat.dispose();
       };
     } catch {
+      if (!matUsed) mat.dispose();
       // Under custom mock-IO unit tests that only serve hall_pillars, leave stonework absent cleanly.
     }
   };
