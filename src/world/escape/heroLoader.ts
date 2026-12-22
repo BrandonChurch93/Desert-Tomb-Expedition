@@ -11,7 +11,20 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadSection, sectionLoadRetry } from '../../core/sectionLoadRetry';
 import { ESCAPE_AREA_ID, ESCAPE_UNIT } from './spec';
+
+/** Section id used for live-play download retries (Ruling 538pa). */
+export const ESCAPE_SECTION = 'escape';
+
+/**
+ * In live play (`sectionLoadRetry()` set), retries a refused escape made-file download without end
+ * so `escapeReady` stays open and no code-made stand-in is drawn. Elsewhere (capture, film, tests),
+ * keeps the existing single-try fallback (Ruling 538pa).
+ */
+function loadEscapePart<T>(load: () => Promise<T>, onCaptureFail: (err: unknown) => T): Promise<T> {
+  return sectionLoadRetry() ? loadSection(ESCAPE_SECTION, load) : load().catch(onCaptureFail);
+}
 import { setEscapeSandGrowth } from './sandGrowth';
 import { shapeGalleryDrifts, finishGalleryDrifts } from './galleryDrifts';
 import { shapeDoorwayMasonry, finishDoorwayMasonry } from './doorwayMasonry';
@@ -722,10 +735,13 @@ export async function upgradeEscapeUnitInBrowser(
 
   const results = await Promise.all(
     ESCAPE_HERO_SPECS.map((spec) =>
-      loadEscapeHeroAsset(spec, baseUrl, gltfLoader, texLoader, options.stagedQueue).catch((err) => {
-        console.warn(`[escape.heroLoader] failed to load ${spec.id}:`, err);
-        return null;
-      }),
+      loadEscapePart(
+        () => loadEscapeHeroAsset(spec, baseUrl, gltfLoader, texLoader, options.stagedQueue),
+        (err) => {
+          console.warn(`[escape.heroLoader] failed to load ${spec.id}:`, err);
+          return null;
+        },
+      ),
     ),
   );
   const loaded = results.filter((a): a is LoadedEscapeHeroAsset => a !== null);
@@ -742,30 +758,38 @@ export async function upgradeEscapeUnitInBrowser(
   // quality3 trial 137: upgrade escape_fallen_king from the plain stone toppling_column stub to
   // the real Blender-sculpted King 2 (ram-horned king with jewelled scale robe, P12 / SR3 12 Escape Inside B),
   // laid face-up across the aisle with crown on screen-left (local -X) and feet on screen-right (local +X).
-  if (targets.fallenKingMesh) {
-    const fallenKing = await loadFallenKingHeroAsset(gltfLoader, texLoader).catch((err) => {
-      console.warn('[escape.heroLoader] failed to load King 2 for escape_fallen_king:', err);
-      return null;
-    });
+  const fallenKingMesh = targets.fallenKingMesh;
+  if (fallenKingMesh) {
+    const fallenKing = await loadEscapePart(
+      () => loadFallenKingHeroAsset(gltfLoader, texLoader),
+      (err) => {
+        console.warn('[escape.heroLoader] failed to load King 2 for escape_fallen_king:', err);
+        return null;
+      },
+    );
     if (fallenKing) {
       if (options.isDisposed?.()) {
         fallenKing.dispose();
       } else {
-        targets.fallenKingMesh.geometry = fallenKing.geometry;
-        targets.fallenKingMesh.material = fallenKing.material;
-        targets.fallenKingMesh.castShadow = false;
-        targets.fallenKingMesh.renderOrder = 1;
-        await attachFallenKingWaistBreak(
-          targets.fallenKingMesh,
-          baseUrl,
-          gltfLoader,
-          texLoader,
-          fallenKing.disposeCallbacks,
-          options.isDisposed,
-          options.stagedQueue,
-        ).catch((err) => {
-          console.warn('[escape.heroLoader] failed to load fallen_king_waist_break GLB:', err);
-        });
+        fallenKingMesh.geometry = fallenKing.geometry;
+        fallenKingMesh.material = fallenKing.material;
+        fallenKingMesh.castShadow = false;
+        fallenKingMesh.renderOrder = 1;
+        await loadEscapePart(
+          () =>
+            attachFallenKingWaistBreak(
+              fallenKingMesh,
+              baseUrl,
+              gltfLoader,
+              texLoader,
+              fallenKing.disposeCallbacks,
+              options.isDisposed,
+              options.stagedQueue,
+            ),
+          (err) => {
+            console.warn('[escape.heroLoader] failed to load fallen_king_waist_break GLB:', err);
+          },
+        );
         if (fallenKing.lowGeometry) {
           targets.fallenKingMesh.updateWorldMatrix(true, false);
           const worldCenter = new THREE.Vector3();
@@ -878,10 +902,13 @@ async function loadFallenKingHeroAsset(
     acquireSharedKing2Assets(kingsBase, gltfLoader, texLoader),
     useLightKing
       ? Promise.resolve(null)
-      : gltfLoader.loadAsync(`${kingsBase}/king2/king2_rough.glb`).catch((err) => {
-          console.warn('[escape.heroLoader] rough LOD load failed for escape_fallen_king:', err);
-          return null;
-        }),
+      : loadEscapePart(
+          () => gltfLoader.loadAsync(`${kingsBase}/king2/king2_rough.glb`),
+          (err) => {
+            console.warn('[escape.heroLoader] rough LOD load failed for escape_fallen_king:', err);
+            return null;
+          },
+        ),
   ]);
   const { gltf, albedo, orm } = sharedKing2;
 
