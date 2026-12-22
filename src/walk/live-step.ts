@@ -1,7 +1,7 @@
 // The live tick of the walk (kit/05-ARCHITECTURE.md, The state): one code path for the desktop's keys and mouse
 // and for what a headset session tracks. The engine calls these; a node test can call them with no page.
 // No wall clock and no chance: the state changes from the inputs alone.
-import { areaIdAtPosition, BRIDGE_SHAFT, escapeCeilingChunkColliders, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, keyRoomSide, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, syncEscapeFallenColumnColliders, syncScorpionCollider, type BoxCollider } from '../scenes/colliders';
+import { areaIdAtPosition, BRIDGE_SHAFT, escapeCeilingChunkColliders, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, keyRoomSide, LAYOUT_AREAS, overBridgeShaft, resolveHorizontalCollision, syncBridgeBladeColliders, syncEscapeFallenColumnColliders, syncScorpionCollider, type BoxCollider } from '../scenes/colliders';
 import { GALLERY_TORCHES, type GalleryTorchSpec } from '../world/gallery/spec';
 import { PILLARS_MIRRORS } from '../world/pillars/spec';
 import { KEYROOM_TORCHES } from '../world/keyroom/spec';
@@ -218,6 +218,23 @@ export const TREASURY_CHEST_DESKTOP_REACH_M = 2.2;
 /** Maximum 3D reach from a tracked hand to the hero chest rim/jewel centre (0.25 m half-depth + 0.35 m HAND_REACH_M). */
 export const TREASURY_CHEST_HAND_REACH_M = 0.6;
 
+/**
+ * A blade of the bridge that swings into a walker who stands in its path reaches him as it reaches one who walks
+ * into it (kit/02-SUBJECT.md line 292: "A blade, or a fall from the bridge"; config/showcase.json, walk.note: the
+ * body's shape "is what a dart, a blade, a creature's strike or a falling piece touches"). `moveTo` asks only on a
+ * tick with a stride, so a walker who stood still in a blade's line was passed through. Not in the escape, where no
+ * blade strikes.
+ */
+function bladeReachesStandingWalker(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers): void {
+  const w = sim.state.walker;
+  const m = sim.state.mechanisms;
+  if (m.escapeActive || !overBridgeShaft(w.x, w.z)) return;
+  syncBridgeBladeColliders(colliders, m.bladeAnglesRad, m.bladeFallen);
+  if (!hitBridgeBlade(w.x, w.y, w.z, n.bodyWidthM * 0.5, n.eyeHeightM, colliders)) return;
+  sim.triggerSetBack('sb_bridge_blade');
+  sim.state.areaId = areaIdAtPosition(w.x, w.z);
+}
+
 function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
   [x, z] = keepOnCampSand(x, z); // the dig camp's drawn sand ends: he stops short of its three open sides
   const w = sim.state.walker;
@@ -412,6 +429,8 @@ export function stepLiveTicks(
       const dx = (-sinY * f + cosY * r) * speed * dt;
       const dz = (-cosY * f - sinY * r) * speed * dt;
       moveTo(sim, colliders, n, s.walker.x + dx, s.walker.z + dz);
+    } else if (!steering && s.danger.setBackCount === setbacks) {
+      bladeReachesStandingWalker(sim, colliders, n);
     }
     // A return to a checkpoint is not a stride, even if it carries the player toward daylight.
     if (s.danger.setBackCount !== setbacks) sim.stepOneTick();
