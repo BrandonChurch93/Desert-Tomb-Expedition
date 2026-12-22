@@ -84,8 +84,26 @@ const BENT_CANYON_BANKS = new Set([
 const FALLEN_GALLERY_KING = 'Fallen king across the aisle (King 2 in P12), broken open at the waist';
 // Low 0.2 m trickle mound in the middle of the Gallery aisle: walk-over floor, not a wall.
 const GALLERY_WALK_OVER_SAND_CONE = 'Sand cone under the ceiling crack';
-// Two 0.35 m cans on the sand at Dig Camp, by the crate stack: walk-over floor, not an obstacle (Ruling 538mk).
-const CAMP_WALK_OVER_CANS = 'Metal cans (2)';
+// Camp props whose box is turned the way the model is drawn: the cans (Ruling 538my) and, by name, the six other
+// turned props of the camp (Ruling 538nc). The oil lamp has no turn. One name more per prop.
+// The two cans were walk-over floor from Ruling 538mk to Ruling 538ne; by 538ne item 3 their box, turned as they are
+// drawn, stops the walker again (an obstacle, as their kind makes them).
+const CAMP_PROPS_TURNED_AS_DRAWN = new Set([
+  'Metal cans (2)',
+  'Open crate lined with straw (holds the torch, the pry bar and the sun disc)',
+  'Folding trestle map table',
+  'Canvas ridge tent',
+  'Closed crates, stack of 3 right of the tent',
+  'Closed crate left of the tent',
+  'Closed crate at the right edge',
+]);
+// Ruling 538ne item 1: these two crates are drawn 0.241 m and 0.381 m from the layout's row (src/world/camp/spec.ts
+// CAMP_CLOSED_CRATES draws them here); the box the walker meets stands where the crate is drawn. [x, z]; the
+// layout's own row is not changed.
+const CAMP_CRATES_DRAWN_MIDDLE: Readonly<Record<string, readonly [number, number]>> = {
+  'Closed crate left of the tent': [19.12, 54.12],
+  'Closed crate at the right edge': [25.18, 52.32],
+};
 
 /** Build colliders for all areas (1 through 9, including 4a) directly from world/layout.json. */
 export function buildLayoutColliders(): BoxCollider[] {
@@ -95,20 +113,21 @@ export function buildLayoutColliders(): BoxCollider[] {
       const escapeOnly = Boolean(s.only_in && s.only_in.length > 0);
       const walkOverSandCone =
         area.id === '7' && s.kind === 'prop' && s.name === GALLERY_WALK_OVER_SAND_CONE;
-      const walkOverCans = area.id === '1' && s.kind === 'prop' && s.name === CAMP_WALK_OVER_CANS;
+      const drawnMiddle = area.id === '1' && s.kind === 'prop' ? CAMP_CRATES_DRAWN_MIDDLE[s.name] : undefined;
       out.push({
         id: `${area.id}:${idx}:${s.name}`,
         areaId: area.id,
         unit: area.unit,
         name: s.name,
         kind: s.kind,
-        category: walkOverSandCone || walkOverCans ? 'floor' : classifySolid(s.kind),
+        category: walkOverSandCone ? 'floor' : classifySolid(s.kind),
         shape: s.shape === 'cylinder' ? 'cylinder' : 'box',
-        centre: [s.centre[0], s.centre[1], s.centre[2]],
+        centre: drawnMiddle ? [drawnMiddle[0], s.centre[1], drawnMiddle[1]] : [s.centre[0], s.centre[1], s.centre[2]],
         size: [s.size[0], s.size[1], s.size[2]],
         turnYRad: (s.turn_y_deg ?? 0) * DEG2RAD,
         ...((area.unit === 'camp' && s.kind === 'rock' && BENT_CANYON_BANKS.has(s.name)) ||
-          (area.unit === 'escape' && s.kind === 'statue' && s.name === FALLEN_GALLERY_KING)
+          (area.unit === 'escape' && s.kind === 'statue' && s.name === FALLEN_GALLERY_KING) ||
+          (area.id === '1' && s.kind === 'prop' && CAMP_PROPS_TURNED_AS_DRAWN.has(s.name))
           ? { drawnYaw: true } : {}),
         tiltXRad: (s.tilt_x_deg ?? 0) * DEG2RAD,
         tiltZRad: (s.tilt_z_deg ?? 0) * DEG2RAD,
