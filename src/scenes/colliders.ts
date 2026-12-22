@@ -85,6 +85,8 @@ const BENT_CANYON_BANKS = new Set([
 const FALLEN_GALLERY_KING = 'Fallen king across the aisle (King 2 in P12), broken open at the waist';
 // Low 0.2 m trickle mound in the middle of the Gallery aisle: walk-over floor, not a wall.
 const GALLERY_WALK_OVER_SAND_CONE = 'Sand cone under the ceiling crack';
+// Two 0.35 m cans on the sand at Dig Camp, by the crate stack: walk-over floor, not an obstacle (Ruling 538mk).
+const CAMP_WALK_OVER_CANS = 'Metal cans (2)';
 
 /** Build colliders for all areas (1 through 9, including 4a) directly from world/layout.json. */
 export function buildLayoutColliders(): BoxCollider[] {
@@ -94,13 +96,14 @@ export function buildLayoutColliders(): BoxCollider[] {
       const escapeOnly = Boolean(s.only_in && s.only_in.length > 0);
       const walkOverSandCone =
         area.id === '7' && s.kind === 'prop' && s.name === GALLERY_WALK_OVER_SAND_CONE;
+      const walkOverCans = area.id === '1' && s.kind === 'prop' && s.name === CAMP_WALK_OVER_CANS;
       out.push({
         id: `${area.id}:${idx}:${s.name}`,
         areaId: area.id,
         unit: area.unit,
         name: s.name,
         kind: s.kind,
-        category: walkOverSandCone ? 'floor' : classifySolid(s.kind),
+        category: walkOverSandCone || walkOverCans ? 'floor' : classifySolid(s.kind),
         shape: s.shape === 'cylinder' ? 'cylinder' : 'box',
         centre: [s.centre[0], s.centre[1], s.centre[2]],
         size: [s.size[0], s.size[1], s.size[2]],
