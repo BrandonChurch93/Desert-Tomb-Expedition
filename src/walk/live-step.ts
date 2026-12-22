@@ -121,7 +121,14 @@ export interface LiveNumbers {
   walkSpeedMps: number;
   runSpeedMps: number;
   smoothDegreesPerSecond: number;
+  /** config walk.reach.doorSealM: how near the walker stands to the shut door seal of the tomb front to have reached it. */
+  doorSealReachM: number;
+  /** config walk.reach.ironHolderDesktopM: how near he stands to an iron torch holder for the desktop keys to answer. */
+  ironHolderDesktopReachM: number;
 }
+
+/** The two reaches that `config/showcase.json` holds under walk.reach (Ruling 538mi item 2). */
+export type LiveReach = Pick<LiveNumbers, 'doorSealReachM' | 'ironHolderDesktopReachM'>;
 
 /** Where the Hall of Pillars oil troughs are lit from, on the floor plan [x, z]. */
 export const PILLARS_TROUGH_POINT: readonly [number, number] = [-1.9, -29.6];
@@ -144,6 +151,8 @@ export function liveNumbers(config: any): LiveNumbers {
     walkSpeedMps: config.walk.walkSpeedMps,
     runSpeedMps: config.walk.runSpeedMps,
     smoothDegreesPerSecond: config.walk.turn.smoothDegreesPerSecond,
+    doorSealReachM: config.walk.reach.doorSealM,
+    ironHolderDesktopReachM: config.walk.reach.ironHolderDesktopM,
   };
 }
 
@@ -370,15 +379,21 @@ function rampWalkerHasFlame(state: FullWalkState): boolean {
 }
 
 /**
- * Desktop keys: how near the walker stands to an iron torch holder, on the floor plan, for the let-go press to stand
- * the torch in it. It has no key in `config/showcase.json`: the builder's number, as the chest's 1.8 m is.
+ * The two reaches as built, for a caller that hands `liveInteractionPrompts` no numbers (the tests that ask it for
+ * other prompts). The page always hands over the config's own (src/core/engine.ts), and so do the live step, the
+ * press and the let-go, through `liveNumbers(config)`. src/walk/live-reach-keys.test.ts holds these two equal to
+ * walk.reach in `config/showcase.json`, so they cannot drift apart unseen.
  */
-export const IRON_HOLDER_DESKTOP_REACH_M = 1.8;
+export const LIVE_REACH_AS_BUILT: LiveReach = { doorSealReachM: 3.0, ironHolderDesktopReachM: 1.8 };
 
-/** The iron holder nearest the walker within the desktop reach, or undefined. */
-function ironHolderInDesktopReach(x: number, z: number): (typeof IRON_TORCH_HOLDERS)[number] | undefined {
+/**
+ * The iron holder nearest the walker within the desktop reach, or undefined. Desktop keys: `reachM` is how near the
+ * walker stands to a holder, on the floor plan, for the let-go press to stand the torch in it
+ * (`config/showcase.json`, walk.reach.ironHolderDesktopM).
+ */
+function ironHolderInDesktopReach(x: number, z: number, reachM: number): (typeof IRON_TORCH_HOLDERS)[number] | undefined {
   let best: (typeof IRON_TORCH_HOLDERS)[number] | undefined;
-  let bestD = IRON_HOLDER_DESKTOP_REACH_M;
+  let bestD = reachM;
   for (const h of IRON_TORCH_HOLDERS) {
     const d = Math.hypot(h.position[0] - x, h.position[2] - z);
     if (d < bestD) { bestD = d; best = h; }
@@ -386,9 +401,11 @@ function ironHolderInDesktopReach(x: number, z: number): (typeof IRON_TORCH_HOLD
   return best;
 }
 
-/** The door seal of the tomb front on the floor plan (x, z), and how near the walker stands to have reached it. */
+/**
+ * The door seal of the tomb front on the floor plan (x, z). How near the walker stands to have reached it is
+ * `config/showcase.json`, walk.reach.doorSealM.
+ */
 const DOOR_SEAL_AT: readonly [number, number] = [0, 1.1];
-const DOOR_SEAL_REACH_M = 3.0;
 
 /**
  * The way-forward words at the shut door seal (src/walk/STATE-TABLE.md, Pick-up messages): shown when the walker
@@ -406,7 +423,7 @@ function syncDoorSealWords(sim: WalkSimulation, n: LiveNumbers, fromX: number, f
   const m = s.mechanisms;
   const w = s.walker;
   if (m.doorSunDiscTurned || m.escapeActive) return;
-  const inReach = (x: number, z: number) => Math.hypot(DOOR_SEAL_AT[0] - x, DOOR_SEAL_AT[1] - z) < DOOR_SEAL_REACH_M;
+  const inReach = (x: number, z: number) => Math.hypot(DOOR_SEAL_AT[0] - x, DOOR_SEAL_AT[1] - z) < n.doorSealReachM;
   if (inReach(w.x, w.z)) {
     evaluateDoorSealGate(s.tools, m.doorSealBrushed, [w.x, w.y, w.z], n.eyeHeightM, isBrightArea(s.areaId));
   } else if (inReach(fromX, fromZ)) {
@@ -480,7 +497,7 @@ export function interactLive(
       // door seal the press is the seal's, so the torch in the stake beside it stays put until the door is open.
       const atShutSeal =
         !s.mechanisms.doorSunDiscTurned &&
-        Math.hypot(DOOR_SEAL_AT[0] - pos[0], DOOR_SEAL_AT[1] - pos[2]) < DOOR_SEAL_REACH_M;
+        Math.hypot(DOOR_SEAL_AT[0] - pos[0], DOOR_SEAL_AT[1] - pos[2]) < n.doorSealReachM;
       const standing =
         !by &&
         id === 'torch' &&
@@ -566,7 +583,7 @@ export function interactLive(
   // 3. Door seal check at tomb front (Area 2)
   //    Once the disc is turned it is locked in the slab (SP15) and the seal takes no further press.
   const doorDist = Math.hypot(DOOR_SEAL_AT[0] - pos[0], DOOR_SEAL_AT[1] - pos[2]);
-  if (doorDist < DOOR_SEAL_REACH_M && !s.mechanisms.doorSunDiscTurned) {
+  if (doorDist < n.doorSealReachM && !s.mechanisms.doorSunDiscTurned) {
     if (!s.mechanisms.doorSealBrushed) {
       const bLoc = s.tools.inventory.brush.location;
       if (bLoc === 'main_hand' || bLoc === 'other_hand' || bLoc === 'rides_at') {
@@ -824,8 +841,16 @@ export function interactLive(
   return { action: 'none', detail: 'Nothing within reach' };
 }
 
-/** World-space prompts for live actions, in the style of the camp pickups. The desktop names its key; a session names no control. */
-export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number, inSession = false): WorldMessagePlacement[] {
+/**
+ * World-space prompts for live actions, in the style of the camp pickups. The desktop names its key; a session names no control.
+ * `reach` is the config's walk.reach, as `liveNumbers(config)` gives it; the page always hands it over.
+ */
+export function liveInteractionPrompts(
+  state: FullWalkState,
+  eyeHeightM: number,
+  inSession = false,
+  reach: LiveReach = LIVE_REACH_AS_BUILT,
+): WorldMessagePlacement[] {
   const out: WorldMessagePlacement[] = [];
   const w = state.walker;
   const m = state.mechanisms;
@@ -879,12 +904,12 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
   if (!inSession) {
     const torch = state.tools.inventory.torch;
     if (torch.location === 'main_hand' || torch.location === 'other_hand') {
-      const h = ironHolderInDesktopReach(w.x, w.z);
+      const h = ironHolderInDesktopReach(w.x, w.z, reach.ironHolderDesktopReachM);
       if (h) add('torch', 'Q: Stand torch in holder', h.position[0], h.position[1], h.position[2]);
     } else if (torch.location === 'door_seal_holder' || (torch.location === 'rides_at' && state.tools.torchHolderId !== null)) {
       const tp = state.tools.positions.torch;
       const atShutSeal =
-        !m.doorSunDiscTurned && Math.hypot(DOOR_SEAL_AT[0] - w.x, DOOR_SEAL_AT[1] - w.z) < DOOR_SEAL_REACH_M;
+        !m.doorSunDiscTurned && Math.hypot(DOOR_SEAL_AT[0] - w.x, DOOR_SEAL_AT[1] - w.z) < reach.doorSealReachM;
       if (!(torch.location === 'door_seal_holder' && atShutSeal) && Math.hypot(tp[0] - w.x, tp[2] - w.z) < 3.2) {
         add('torch', 'E: Take torch', tp[0], tp[1], tp[2]);
       }
@@ -1022,7 +1047,7 @@ export function dropHeldLive(
   // Desktop keys: with the torch in a hand and an iron holder in reach, the let-go press stands the torch in it.
   const deskHolder =
     !by && (inv.torch.location === 'main_hand' || inv.torch.location === 'other_hand')
-      ? ironHolderInDesktopReach(s.walker.x, s.walker.z)
+      ? ironHolderInDesktopReach(s.walker.x, s.walker.z, n.ironHolderDesktopReachM)
       : undefined;
   const held = by
     ? ALL_TOOL_IDS.find((id) => inv[id].location === (by.hand === 'main' ? 'main_hand' : 'other_hand'))

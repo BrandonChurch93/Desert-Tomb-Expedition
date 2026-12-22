@@ -91,6 +91,7 @@ import {
   interactLive,
   liveInteractionPrompts,
   liveNumbers,
+  type LiveReach,
   sessionPickupPrompts,
   stepLiveTicks,
   type LiveHand,
@@ -427,6 +428,8 @@ export class Engine {
   private readonly torchLightLocalPos = new THREE.Vector3(0, 0.305, 0);
   private readonly desktopEncounter = new DesktopEncounter();
   private readonly sessionEncounter = new SessionEncounter();
+  /** The two reaches of config walk.reach, read once with the rest of the live numbers; the prompts ask with them. */
+  private readonly liveReach: LiveReach;
   private mountedToolsInHands = false;
   private clayMaterials: ClayMaterials | null = null;
   private clayDrawActive = false;
@@ -459,6 +462,7 @@ export class Engine {
 
   constructor(config: any, opts: { seed: number; preset: string; mode: string; tier: TierName; scene?: SceneKind }) {
     this.config = config;
+    this.liveReach = liveNumbers(config);
     this.seed = opts.seed;
     this.preset = opts.preset;
     this.mode = opts.mode;
@@ -714,7 +718,7 @@ export class Engine {
       : [
           ...s.tools.activeMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession)),
           ...s.tools.doorSealMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession)),
-          ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
+          ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.liveReach) : []),
           ...(this.mode === 'live' ? sessionPickupPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
         ];
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,

@@ -194,6 +194,6 @@ describe('live E actions across the whole expedition', () => {
 
     // Engine passes this.inSession to liveInteractionPrompts in syncBlockoutVisuals
     const engineSrc = readFileSync(new URL('../core/engine.ts', import.meta.url), 'utf8');
-    expect(engineSrc).toContain('liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession)');
+    expect(engineSrc).toContain('liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.liveReach)');
   });
 });
