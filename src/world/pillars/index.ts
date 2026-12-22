@@ -153,6 +153,10 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       group.add(m);
     }
   }
+  const farDoorSurroundFallback = group.getObjectByName('pillars_far_door_surround');
+  if (farDoorSurroundFallback) {
+    farDoorSurroundFallback.userData.partId = 'pillars.far-door-of-the-hall-two-stone-leaves-in-a-frame';
+  }
 
   // Light 0: Roof hole opening light (`openings` on way in, `night` moonlight in escape)
   const roofLight = new THREE.PointLight(
@@ -800,7 +804,10 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         surrMesh.receiveShadow = true;
         tagBaked(surrMesh, 'pillars_far_door_surround_baked');
         const oldSurr = group.getObjectByName('pillars_far_door_surround');
-        if (oldSurr) oldSurr.visible = false;
+        if (oldSurr) {
+          oldSurr.visible = false;
+          oldSurr.parent?.remove(oldSurr);
+        }
         group.add(surrMesh);
         added.push({ parent: group, child: surrMesh });
       }
