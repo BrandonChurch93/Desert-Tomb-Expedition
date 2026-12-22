@@ -706,11 +706,11 @@ function stripInteriorDoorwayFrame(geometry: THREE.BufferGeometry): void {
         targets.fallenKingMesh.geometry = laidGeo;
         targets.fallenKingMesh.material = loaded.material;
         tagHero(targets.fallenKingMesh);
-      }
-      const hollow = targets.group.getObjectByName('escape_fallen_king_hollow');
-      if (hollow) {
-        hollow.visible = false;
-        hollow.removeFromParent();
+        const hollow = targets.group.getObjectByName('escape_fallen_king_hollow');
+        if (hollow) {
+          hollow.visible = false;
+          hollow.removeFromParent();
+        }
       }
       break;
     }
