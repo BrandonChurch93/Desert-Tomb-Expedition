@@ -4,16 +4,19 @@
 import { areaIdAtPosition, BRIDGE_SHAFT, escapeCeilingChunkColliders, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, keyRoomSide, LAYOUT_AREAS, overBridgeShaft, resolveHorizontalCollision, syncBridgeBladeColliders, syncEscapeFallenColumnColliders, syncScorpionCollider, type BoxCollider } from '../scenes/colliders';
 import { GALLERY_TORCHES, type GalleryTorchSpec } from '../world/gallery/spec';
 import { PILLARS_MIRRORS, PILLARS_OIL_TROUGHS } from '../world/pillars/spec';
+import { distanceToPillarsOilTrough, PILLARS_TROUGH_TOUCH_M } from '../world/pillars/oilTroughTouchUse';
 import { KEYROOM_GEAR_RECESS, KEYROOM_TORCHES } from '../world/keyroom/spec';
 import { BRIDGE_SOLIDS } from '../world/bridge/spec';
 import { BURIAL_FIRE_TROUGHS, BURIAL_SARCOPHAGUS } from '../world/burial/spec';
+import { distanceToBurialOilTrough, BURIAL_OIL_TOUCH_M } from '../world/burial/oilTouchLight';
+import { burialMaskHandReach } from '../world/burial/maskGrabReach';
 import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import { keepOnCampSand } from '../world/camp/campSandEdge';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
 import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
 import { CAMP_CRATE_BAR_TOUCH_M, CAMP_LAMP_KEY_REACH_M, CAMP_LAMP_TOUCH_M, campLampPressLights } from '../world/camp/campTouchUse';
-import { showBlockedPressWords, tidyPressWords } from './press-words';
+import { showBlockedPressWords, showWrongToolWords, tidyPressWords } from './press-words';
 import {
   RAMP_AREA_ID,
   RAMP_BRAZIER,
@@ -56,6 +59,12 @@ function hasCarriedLitTorch(state: FullWalkState): boolean {
   if (!torch.lit) return false;
   if (torch.location === 'main_hand' || torch.location === 'other_hand') return true;
   return torch.location === 'rides_at' && state.tools.torchHolderId === null;
+}
+
+/** Ruling 538rj item 5 (494rl): only a lit torch held in a hand may light oil troughs or basins. */
+function hasHeldLitTorch(state: FullWalkState): boolean {
+  const torch = state.tools.inventory.torch;
+  return torch.lit && (torch.location === 'main_hand' || torch.location === 'other_hand');
 }
 
 export function findNearestUnlitGalleryTorch(
@@ -171,6 +180,8 @@ export interface LiveHand {
   at: Vec3;
   /** True: the press is a use alone and picks nothing up (a controller's trigger). */
   useOnly?: boolean;
+  /** Session input kind when called from a headset frame ('hand' | 'controller'). */
+  handKind?: 'hand' | 'controller';
 }
 
 /**
@@ -237,7 +248,38 @@ function bladeReachesStandingWalker(sim: WalkSimulation, colliders: readonly Box
   sim.state.areaId = areaIdAtPosition(w.x, w.z);
 }
 
+/**
+ * Maximum horizontal distance per collision substep (Ruling 538rh / 494ra).
+ * Every closed or held door slab is at least 0.20 m thick; stepping at most 0.08 m per substep ensures no
+ * room-scale head shift or stride can tunnel through any closed or held door or thin wall.
+ */
+const MAX_COLLISION_SUBSTEP_M = 0.08;
+
 function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
+  const w = sim.state.walker;
+  const totalDx = x - w.x;
+  const totalDz = z - w.z;
+  const totalDist = Math.hypot(totalDx, totalDz);
+  const maxStep = Math.min(MAX_COLLISION_SUBSTEP_M, Math.max(0.02, n.bodyWidthM * 0.2));
+  if (totalDist <= maxStep) {
+    moveToSingleStep(sim, colliders, n, x, z);
+    return;
+  }
+  const substeps = Math.ceil(totalDist / maxStep);
+  const stepX = totalDx / substeps;
+  const stepZ = totalDz / substeps;
+  const startSetBacks = sim.state.danger.setBackCount;
+  for (let i = 0; i < substeps; i++) {
+    const prevX = w.x;
+    const prevZ = w.z;
+    moveToSingleStep(sim, colliders, n, prevX + stepX, prevZ + stepZ);
+    if (sim.state.danger.setBackCount !== startSetBacks) return;
+    // If blocked cleanly on both axes, further substeps along the same vector cannot pass the barrier.
+    if (Math.hypot(w.x - prevX, w.z - prevZ) < 1e-6) return;
+  }
+}
+
+function moveToSingleStep(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
   [x, z] = keepOnCampSand(x, z); // the dig camp's drawn sand ends: he stops short of its three open sides
   const w = sim.state.walker;
   const m = sim.state.mechanisms;
@@ -422,9 +464,10 @@ export function stepLiveTicks(
     if (input.turn !== 0) s.walker.yaw -= input.turn * turnRate * dt;
     const steering = input.forward !== 0 || input.right !== 0;
     if (steering && s.danger.setBackCount === setbacks) {
-      const len = Math.hypot(input.forward, input.right) || 1;
-      const f = input.forward / len;
-      const r = input.right / len;
+      const len = Math.hypot(input.forward, input.right);
+      const scale = len > 1 ? 1 / len : 1;
+      const f = input.forward * scale;
+      const r = input.right * scale;
       const speed = input.run ? n.runSpeedMps : n.walkSpeedMps;
       const sinY = Math.sin(s.walker.yaw);
       const cosY = Math.cos(s.walker.yaw);
@@ -599,6 +642,37 @@ function pressLive(
     if (lit) return lit;
   }
 
+  // 0b. Unlit oil lighting with a hand-held lit torch (Ruling 538rh / 494qy, 538ri 2f, 538rj item 5 / 494rl):
+  //     Only a lit torch held in a hand may light oil; when held in reach of an unlit oil trough or basin,
+  //     an empty-hand pinch lights the oil instead of pulling a belt tool.
+  if (by && hasHeldLitTorch(s)) {
+    const m = s.mechanisms;
+    const dist2d = (tx: number, tz: number) => Math.hypot(tx - pos[0], tz - pos[2]);
+    if (
+      !m.pillarsOilLit &&
+      (withinPillarsTroughReach(pos[0], pos[2]) || distanceToPillarsOilTrough(by.at) <= PILLARS_TROUGH_TOUCH_M)
+    ) {
+      sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
+      return { action: 'light_pillars_oil', detail: 'Lit Hall of Pillars oil troughs' };
+    }
+    if (s.areaId === '5' && !m.bridgeOilBasinLit && dist2d(-1.75, -55.2) < 3.5) {
+      sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
+      return { action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' };
+    }
+    const atBurialEntrance = s.areaId === '8' || (s.areaId === '7' && Math.abs(pos[0]) <= 1.25 && pos[2] <= -102.5);
+    if (
+      atBurialEntrance &&
+      !m.burialOilLit &&
+      (dist2d(-0.25, -105.375) < 3.2 || distanceToBurialOilTrough(by.at) <= BURIAL_OIL_TOUCH_M)
+    ) {
+      if (!s.visitedStates.includes('burial_entry')) {
+        sim.recordTargetState('burial_entry');
+      }
+      sim.performAction({ kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' });
+      return { action: 'light_burial_oil', detail: 'Lit burial chamber oil channel' };
+    }
+  }
+
   // 1. Nearest pickable tool: within 3.2 m of the walker, or within a hand's reach of the hand
   if (!by || !by.useOnly) {
     let bestId: ToolId | null = null;
@@ -629,6 +703,16 @@ function pressLive(
       const tp = riding && t.location === 'rides_at' && !(id === 'torch' && s.tools.torchHolderId)
         ? ridingToolWorldPosition(s.walker, id, rawTp)
         : rawTp;
+      // Ruling 538rj 4b (494rl): golden mask inside the open sarcophagus uses Burial's pure
+      // burialMaskHandReach (1.10 m) and beats waist belt pickups when reaching toward the sarcophagus.
+      if (by && id === 'mask') {
+        const maskReach = burialMaskHandReach(by.at, tp, s.mechanisms.sarcophagusLidOpenProgress, t.location);
+        if (maskReach.inReach) {
+          bestId = 'mask';
+          bestDist = 0;
+          continue;
+        }
+      }
       const d = by
         ? Math.hypot(tp[0] - by.at[0], tp[1] - by.at[1], tp[2] - by.at[2])
         : Math.hypot(tp[0] - pos[0], tp[2] - pos[2]);
@@ -828,7 +912,11 @@ function pressLive(
 
   // 5a. Hall of Pillars oil troughs: by distance from the trough point alone (Ruling 538mm), so they light from
   // the entrance stand point just outside the doorway (Area 3) as well as from inside the hall.
-  if (!m.pillarsOilLit && s.tools.inventory.torch.lit && withinPillarsTroughReach(pos[0], pos[2])) {
+  if (
+    !m.pillarsOilLit &&
+    hasHeldLitTorch(s) &&
+    (withinPillarsTroughReach(pos[0], pos[2]) || (by != null && distanceToPillarsOilTrough(by.at) <= PILLARS_TROUGH_TOUCH_M))
+  ) {
     sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
     return { action: 'light_pillars_oil', detail: 'Lit Hall of Pillars oil troughs' };
   }
@@ -861,7 +949,7 @@ function pressLive(
   }
 
   if (s.areaId === '5') {
-    if (!m.bridgeOilBasinLit && s.tools.inventory.torch.lit && dist2d(-1.75, -55.2) < 3.5) {
+    if (!m.bridgeOilBasinLit && hasHeldLitTorch(s) && dist2d(-1.75, -55.2) < 3.5) {
       sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
       return { action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' };
     }
@@ -919,7 +1007,12 @@ function pressLive(
 
   // 9. Area 8 (Burial Chamber): oil channel (also reachable from the doorway entrance in Area 7), sarcophagus unlock, lid slide, mask lift
   const atBurialEntrance = s.areaId === '8' || (s.areaId === '7' && Math.abs(pos[0]) <= 1.25 && pos[2] <= -102.5);
-  if (atBurialEntrance && !m.burialOilLit && hasCarriedLitTorch(s) && dist2d(-0.25, -105.375) < 3.2) {
+  if (
+    atBurialEntrance &&
+    !m.burialOilLit &&
+    hasHeldLitTorch(s) &&
+    (dist2d(-0.25, -105.375) < 3.2 || (by != null && distanceToBurialOilTrough(by.at) <= BURIAL_OIL_TOUCH_M))
+  ) {
     if (!s.visitedStates.includes('burial_entry')) {
       sim.recordTargetState('burial_entry');
     }
@@ -1550,33 +1643,13 @@ export function heldToolTouchUses(
         }
       }
     }
-    // 3. Area 4 (Hall of Pillars): oil troughs (also reachable from the doorway entrance)
-    if (!m.pillarsOilLit && (s.areaId === '4' || withinPillarsTroughReach(pos[0], pos[2]))) {
-      const hitTrough = PILLARS_OIL_TROUGHS.some(
-        (t) => distToBox3d(t.centre, t.size, torchAt) <= CAMP_LAMP_TOUCH_M,
-      );
-      if (hitTrough) {
-        sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
-        uses.push({ hand: torchHand, at: torchAt, action: 'light_pillars_oil', detail: 'Lit Hall of Pillars oil troughs' });
-      }
-    }
+    // 3 & 7a. Area 4 (Hall of Pillars) and Area 8 (Burial Chamber) oil troughs are handled in stepSessionFrame
+    // by the pure world helpers tryTouchLightPillarsOil (494qx) and tryTouchLightBurialOil (494rd).
     // 5. Area 5 (Blade Bridge): oil basin
     if (s.areaId === '5' && !m.bridgeOilBasinLit) {
       if (distToBox3d(BRIDGE_SOLIDS.oilBasin.centre, BRIDGE_SOLIDS.oilBasin.size, torchAt) <= CAMP_LAMP_TOUCH_M) {
         sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
         uses.push({ hand: torchHand, at: torchAt, action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' });
-      }
-    }
-    // 7a. Area 8 (Burial Chamber): oil channel (also reachable from Area 7 doorway entrance)
-    const atBurialEntrance = s.areaId === '8' || (s.areaId === '7' && Math.abs(pos[0]) <= 1.25 && pos[2] <= -102.5);
-    if (atBurialEntrance && !m.burialOilLit) {
-      const troughs = [BURIAL_FIRE_TROUGHS.leftShort, BURIAL_FIRE_TROUGHS.rightShort, BURIAL_FIRE_TROUGHS.backChannel];
-      if (troughs.some((t) => distToBox3d(t.centre, t.size, torchAt) <= CAMP_LAMP_TOUCH_M)) {
-        if (!s.visitedStates.includes('burial_entry')) {
-          sim.recordTargetState('burial_entry');
-        }
-        sim.performAction({ kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' });
-        uses.push({ hand: torchHand, at: torchAt, action: 'light_burial_oil', detail: 'Lit burial chamber oil channel' });
       }
     }
   }
@@ -1647,4 +1720,159 @@ export function heldToolTouchUses(
   }
 
   return uses;
+}
+
+/**
+ * Ruling 538rh / 494rb: game-wide wrong-tool words when a hand holding the wrong tool touches a tool-gated target,
+ * in the pattern "Pick up the key." / "Pick up the pry bar.".
+ */
+export function wrongToolTouchUses(
+  sim: WalkSimulation,
+  n: LiveNumbers,
+  handAt: (hand: HandSlot) => Vec3 | null,
+): void {
+  const s = sim.state;
+  const m = s.mechanisms;
+  const inv = s.tools.inventory;
+  const pos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
+  const heldIn = (slot: HandSlot): ToolId | null => {
+    const loc = slot === 'main' ? 'main_hand' : 'other_hand';
+    return ALL_TOOL_IDS.find((id) => inv[id].location === loc) ?? null;
+  };
+  const inAnyHand = (id: ToolId): boolean =>
+    inv[id].location === 'main_hand' || inv[id].location === 'other_hand';
+
+  for (const slot of ['main', 'other'] as const) {
+    const held = heldIn(slot);
+    if (!held) continue;
+    const at = handAt(slot);
+    if (!at) continue;
+
+    // Area 2 (Tomb Front) door seal: needs brush before brushed, then sun disc before fitted
+    if (!m.doorSunDiscTurned && Math.hypot(DOOR_SEAL_AT[0] - pos[0], DOOR_SEAL_AT[1] - pos[2]) < n.doorSealReachM) {
+      if (dist3d(at, DOOR_SEAL_SOCKET_POS) <= DOOR_SEAL_TOUCH_M) {
+        if (!m.doorSealBrushed && held !== 'brush' && !inAnyHand('brush')) {
+          showWrongToolWords(s, n.eyeHeightM, 'brush', { at });
+          return;
+        }
+        if (m.doorSealBrushed && !m.doorSunDiscFitted && held !== 'disc' && !inAnyHand('disc')) {
+          showWrongToolWords(s, n.eyeHeightM, 'disc', { at });
+          return;
+        }
+      }
+    }
+
+    // Area 3 (Entry Ramp): brazier & wall torches need lit torch; dart stone needs pry bar
+    if (s.areaId === RAMP_AREA_ID && !m.escapeActive) {
+      if (
+        !m.dartStonePressed &&
+        held !== 'prybar' &&
+        !inAnyHand('prybar') &&
+        distToBox3d(RAMP_TRAP_STONE.centre, RAMP_TRAP_STONE.size, at) <= CAMP_CRATE_BAR_TOUCH_M
+      ) {
+        showWrongToolWords(s, n.eyeHeightM, 'prybar', { at });
+        return;
+      }
+      const needTorch =
+        (!m.rampBrazierLit && dist3d(at, RAMP_BRAZIER.firePoint) <= CAMP_LAMP_TOUCH_M) ||
+        RAMP_WALL_TORCHES.some((t, i) => !m.rampWallTorchesLit[i] && dist3d(at, t.firePoint) <= KEYROOM_WALL_TORCH_TOUCH_M);
+      if (needTorch && !(held === 'torch' && inv.torch.lit) && !(inAnyHand('torch') && inv.torch.lit)) {
+        showWrongToolWords(s, n.eyeHeightM, 'torch', { at });
+        return;
+      }
+    }
+
+    // Area 4 (Hall of Pillars): oil troughs need lit torch
+    if (!m.pillarsOilLit && (s.areaId === '4' || withinPillarsTroughReach(pos[0], pos[2]))) {
+      if (
+        PILLARS_OIL_TROUGHS.some((t) => distToBox3d(t.centre, t.size, at) <= CAMP_LAMP_TOUCH_M) &&
+        !(held === 'torch' && inv.torch.lit) &&
+        !(inAnyHand('torch') && inv.torch.lit)
+      ) {
+        showWrongToolWords(s, n.eyeHeightM, 'torch', { at });
+        return;
+      }
+    }
+
+    // Area 4a (Treasury): hero chest needs pry bar; relief wall needs brush
+    const insideChestRoom = pos.every((v, axis) => v >= chestRoom.min[axis] && v <= chestRoom.max[axis]);
+    if (insideChestRoom) {
+      if (
+        !m.treasuryChestOpened &&
+        held !== 'prybar' &&
+        !inAnyHand('prybar') &&
+        distToBox3d(heroChest.centre, heroChest.size, at) <= CAMP_CRATE_BAR_TOUCH_M
+      ) {
+        showWrongToolWords(s, n.eyeHeightM, 'prybar', { at });
+        return;
+      }
+      const wallX = Math.max(6.25, Math.min(10.95, at[0]));
+      if (
+        !m.treasuryWallBrushed &&
+        held !== 'brush' &&
+        !inAnyHand('brush') &&
+        dist3d(at, [wallX, -2.2, -42.195]) <= TREASURY_CHEST_HAND_REACH_M
+      ) {
+        showWrongToolWords(s, n.eyeHeightM, 'brush', { at });
+        return;
+      }
+    }
+
+    // Area 5 (Blade Bridge): oil basin needs lit torch
+    if (
+      s.areaId === '5' &&
+      !m.bridgeOilBasinLit &&
+      distToBox3d(BRIDGE_SOLIDS.oilBasin.centre, BRIDGE_SOLIDS.oilBasin.size, at) <= CAMP_LAMP_TOUCH_M &&
+      !(held === 'torch' && inv.torch.lit) &&
+      !(inAnyHand('torch') && inv.torch.lit)
+    ) {
+      showWrongToolWords(s, n.eyeHeightM, 'torch', { at });
+      return;
+    }
+
+    // Area 6 (Key Room): gears need pry bar; wall torches need lit torch
+    if (s.areaId === '6') {
+      if (m.keyRoomTrapActive && !m.keyRoomGearsJammed && held !== 'prybar' && !inAnyHand('prybar')) {
+        const nearLarge = dist3d(at, KEYROOM_GEAR_RECESS.largeGearCenter) <= KEYROOM_GEAR_RECESS.largeGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M;
+        const nearSmall = dist3d(at, KEYROOM_GEAR_RECESS.smallGearCenter) <= KEYROOM_GEAR_RECESS.smallGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M;
+        if (nearLarge || nearSmall) {
+          showWrongToolWords(s, n.eyeHeightM, 'prybar', { at });
+          return;
+        }
+      }
+      if (
+        KEYROOM_TORCHES.some((t, i) => !m.keyRoomWallTorchesLit[i] && dist3d(at, t.flamePos) <= KEYROOM_WALL_TORCH_TOUCH_M) &&
+        !(held === 'torch' && inv.torch.lit) &&
+        !(inAnyHand('torch') && inv.torch.lit)
+      ) {
+        showWrongToolWords(s, n.eyeHeightM, 'torch', { at });
+        return;
+      }
+    }
+
+    // Area 8 (Burial Chamber): oil channel needs lit torch; sarcophagus lock needs key
+    const atBurialEntrance = s.areaId === '8' || (s.areaId === '7' && Math.abs(pos[0]) <= 1.25 && pos[2] <= -102.5);
+    if (atBurialEntrance && !m.burialOilLit) {
+      const troughs = [BURIAL_FIRE_TROUGHS.leftShort, BURIAL_FIRE_TROUGHS.rightShort, BURIAL_FIRE_TROUGHS.backChannel];
+      if (
+        troughs.some((t) => distToBox3d(t.centre, t.size, at) <= CAMP_LAMP_TOUCH_M) &&
+        !(held === 'torch' && inv.torch.lit) &&
+        !(inAnyHand('torch') && inv.torch.lit)
+      ) {
+        showWrongToolWords(s, n.eyeHeightM, 'torch', { at });
+        return;
+      }
+    }
+    if (
+      s.areaId === '8' &&
+      m.burialOilLit &&
+      !m.sarcophagusUnlocked &&
+      held !== 'key' &&
+      !inAnyHand('key') &&
+      dist3d(at, BURIAL_SARCOPHAGUS.lockCentre) <= SARCOPHAGUS_LOCK_TOUCH_M
+    ) {
+      showWrongToolWords(s, n.eyeHeightM, 'key', { at });
+      return;
+    }
+  }
 }

@@ -2,11 +2,14 @@
 // The head, both hands, a squeeze or a pinch closes a hand, the other hand's stick walks, the main hand's
 // stick turns as walk.turn has it. Nothing here reads a page, a clock or chance: a list of samples in, a state out.
 import type { BoxCollider } from '../scenes/colliders';
-import type { Vec3 } from '../hands/tools';
+import { holsterTool, type Vec3 } from '../hands/tools';
 import type { HandSlot } from './state-table';
 import type { WalkSimulation } from './simulation';
-import { dropHeldLive, heldToolTouchUses, interactLive, stepLiveTicks, tryTouchLightGalleryTorch, tryTouchLightKeyRoomTorch, type LiveInteractOptions, type LiveMoveInput, type LiveNumbers } from './live-step';
+import { dropHeldLive, heldToolTouchUses, interactLive, stepLiveTicks, tryTouchLightGalleryTorch, tryTouchLightKeyRoomTorch, wrongToolTouchUses, type LiveInteractOptions, type LiveMoveInput, type LiveNumbers } from './live-step';
 import { campTouchUses } from '../world/camp/campTouchUse';
+import { footstepCueForState } from '../audio/soundEvents';
+import { tryTouchLightPillarsOil } from '../world/pillars/oilTroughTouchUse';
+import { tryTouchLightBurialOil } from '../world/burial/oilTouchLight';
 
 export type Quat = readonly [number, number, number, number];
 
@@ -42,10 +45,12 @@ export const SNAP_FIRE_AT = 0.5;
 export const SNAP_REARM_BELOW = 0.3;
 export const HAND_CLOSES_AT = 0.5;
 export const HAND_OPENS_BELOW = 0.3;
-/** Tracked-hands arm-swing locomotion thresholds (Ruling 538ps): quiet floor, single-tick jump guard, and run threshold (m/s). */
+/** Tracked-hands arm-swing locomotion thresholds (Ruling 538ps / 538ql / 538qw): quiet floor, single-tick jump guard, run threshold, hold time, and opposing-travel dead band. */
 export const HAND_SWING_MIN_MPS = 0.3;
 export const HAND_SWING_MAX_MPS = 4.0;
 export const HAND_SWING_RUN_MPS = 1.5;
+export const HAND_SWING_HOLD_S = 0.12;
+export const HAND_SWING_DEAD_BAND_M = 0.03;
 /** Tracked-hands thumb-to-middle turn thresholds (Ruling 538qd). */
 export const HAND_TURN_CLOSES_AT = 0.7;
 export const HAND_TURN_OPENS_BELOW = 0.3;
@@ -75,11 +80,20 @@ export function sessionNumbers(config: any): SessionNumbers {
   };
 }
 
-/** Tracked-hands arm-swing state carried across frames (Ruling 538ps / 538pz). */
+/** Tracked-hands arm-swing state carried across frames (Ruling 538ps / 538pz / 538qw / 538rh / 538ri). */
 export interface HandWalkState {
   prevOffset: { left: Vec3 | null; right: Vec3 | null };
+  prevHeadLocal?: { left: Vec3 | null; right: Vec3 | null };
   swingHoldTicks: number;
   swingSpeed: number;
+  swingTravelM: number;
+  /** Direction of the active arm-swing stride: forward (+1/-1/0) and right (+1/-1/0). */
+  dirForward: number;
+  dirRight: number;
+  /** Sign of the previous opposing forward swing (+1 / -1 / 0) for detecting step reversals. */
+  lastSwingSign: number;
+  /** True on the frame a new arm-swing step starts or reverses, consumed by stepSessionFrame for cue feedback. */
+  stepFired: boolean;
 }
 
 /** Tracked-hands thumb-to-middle turn state carried across frames (Ruling 538qd). */
@@ -102,6 +116,8 @@ export interface SessionRigState {
   turnArmed: boolean;
   closed: { main: boolean; other: boolean };
   using: { main: boolean; other: boolean };
+  /** Ruling 538ri 2c / 538rj 4a (494rl): tracks a tracked-hand gear-jam pinch so opening the hand returns the pry bar to the belt. */
+  jamPinchHolster?: { main: boolean; other: boolean };
   handWalk: HandWalkState;
   handTurn: HandTurnState;
 }
@@ -110,10 +126,16 @@ export function newSessionRigState(): SessionRigState {
   return {
     started: false, rigYaw: 0, headX: 0, headZ: 0, turnArmed: true,
     closed: { main: false, other: false }, using: { main: false, other: false },
+    jamPinchHolster: { main: false, other: false },
     handWalk: {
       prevOffset: { left: null, right: null },
       swingHoldTicks: 0,
       swingSpeed: 0,
+      swingTravelM: 0,
+      dirForward: 1,
+      dirRight: 0,
+      lastSwingSign: 0,
+      stepFired: false,
     },
     handTurn: {
       held: { left: false, right: false },
@@ -199,32 +221,44 @@ export function mapSessionSample(
   st.headX = hx;
   st.headZ = hz;
 
-  // Tracked hands have no thumbstick (Ruling 538ps / 538pz): swinging both arms forward/back in opposition
-  // walks in the gaze direction; a brisk opposing swing runs. Single-hand motions (pry-bar strikes, crate
-  // levering, torch dips, mirror turns, lid slides, mask lifts) never trigger walking.
+  // Tracked hands have no thumbstick (Ruling 538ps / 538pz / 538qw / 538rh):
+  // - Swinging both arms forward/back in opposition walks (or briskly runs) in the gaze direction.
+  // - Sweeping both arms backward together steps backward; sweeping both laterally together steps left/right.
+  // - Single-hand motions and two-hand forward reaches (lid push, seal turn) never trigger walking.
   let handForward = 0;
+  let handRight = 0;
   let handRun = false;
   const hw = st.handWalk;
+  hw.stepFired = false;
   const dt = ticks / n.tickHz;
   const fx = -Math.sin(head.yaw);
   const fz = -Math.cos(head.yaw);
+  const latX = Math.cos(head.yaw);
+  const latZ = -Math.sin(head.yaw);
   const hy = sample.head.position[1];
   const vel: { left: number; right: number } = { left: 0, right: 0 };
+  const latVel: { left: number; right: number } = { left: 0, right: 0 };
   const hadPrev: { left: boolean; right: boolean } = { left: false, right: false };
   const ht = st.handTurn;
+  if (!hw.prevHeadLocal) hw.prevHeadLocal = { left: null, right: null };
   for (const side of ['left', 'right'] as const) {
     const h = sample[side];
     if (!h || h.kind !== 'hand') {
       hw.prevOffset[side] = null;
+      hw.prevHeadLocal[side] = null;
       ht.recentSpeed[side] = 0;
       continue;
     }
     const rx = h.position[0] - hx;
     const ry = h.position[1] - hy;
     const rz = h.position[2] - hz;
+    const localRight = rx * latX + rz * latZ;
+    const localFwd = rx * fx + rz * fz;
     const prev = hw.prevOffset[side];
+    const prevLocal = hw.prevHeadLocal[side];
     hw.prevOffset[side] = [rx, ry, rz];
-    if (prev && dt > 0) {
+    hw.prevHeadLocal[side] = [localRight, ry, localFwd];
+    if (prev && prevLocal && dt > 0) {
       hadPrev[side] = true;
       const dx = rx - prev[0];
       const dy = ry - prev[1];
@@ -232,8 +266,26 @@ export function mapSessionSample(
       const stepSpeed = Math.hypot(dx, dy, dz) / dt;
       ht.recentSpeed[side] = Math.max(stepSpeed, ht.recentSpeed[side] * Math.pow(0.88, ticks));
       if (stepSpeed <= HAND_SWING_MAX_MPS) {
-        const fwdVel = (dx * fx + dz * fz) / dt;
-        if (Math.abs(fwdVel) >= HAND_SWING_MIN_MPS) vel[side] = fwdVel;
+        const floorFwdVel = (dx * fx + dz * fz) / dt;
+        const headFwdVel = (localFwd - prevLocal[2]) / dt;
+        const floorRightVel = (dx * latX + dz * latZ) / dt;
+        const headRightVel = (localRight - prevLocal[0]) / dt;
+        // Ruling 538ri 2a (494ri) + 538rh (494ra): require motion in BOTH floor space (blocks head-alone turns)
+        // and the head's turned frame (blocks body turns where hands ride round with the torso).
+        const fwdVel =
+          Math.abs(floorFwdVel) >= HAND_SWING_MIN_MPS &&
+          Math.abs(headFwdVel) >= HAND_SWING_MIN_MPS &&
+          floorFwdVel * headFwdVel > 0
+            ? Math.sign(headFwdVel) * Math.min(Math.abs(floorFwdVel), Math.abs(headFwdVel))
+            : 0;
+        const rightVel =
+          Math.abs(floorRightVel) >= HAND_SWING_MIN_MPS &&
+          Math.abs(headRightVel) >= HAND_SWING_MIN_MPS &&
+          floorRightVel * headRightVel > 0
+            ? Math.sign(headRightVel) * Math.min(Math.abs(floorRightVel), Math.abs(headRightVel))
+            : 0;
+        if (fwdVel !== 0 && Math.abs(fwdVel) >= Math.abs(rightVel)) vel[side] = fwdVel;
+        if (rightVel !== 0 && Math.abs(rightVel) > Math.abs(fwdVel)) latVel[side] = rightVel;
       }
     } else {
       ht.recentSpeed[side] = 0;
@@ -241,27 +293,62 @@ export function mapSessionSample(
   }
   const hasTrackedHand = sample.left?.kind === 'hand' || sample.right?.kind === 'hand';
   if (hasTrackedHand && other?.kind !== 'controller') {
+    const wasHeld = hw.swingHoldTicks > 0;
     const oppositeSwing = vel.left !== 0 && vel.right !== 0 && vel.left * vel.right < 0;
-    const instantSpeed = oppositeSwing ? (Math.abs(vel.left) + Math.abs(vel.right)) * 0.5 : 0;
-    if (oppositeSwing) {
-      hw.swingHoldTicks = Math.round(0.35 * n.tickHz);
-    }
-    if (instantSpeed > 0) {
+    const backSweep = !oppositeSwing && vel.left < 0 && vel.right < 0;
+    const sideSweep = !oppositeSwing && !backSweep && latVel.left !== 0 && latVel.right !== 0 && latVel.left * latVel.right > 0;
+    const activeSwing = oppositeSwing || backSweep || sideSweep;
+    const instantSpeed = oppositeSwing || backSweep
+      ? (Math.abs(vel.left) + Math.abs(vel.right)) * 0.5
+      : sideSweep
+        ? (Math.abs(latVel.left) + Math.abs(latVel.right)) * 0.5
+        : 0;
+    if (activeSwing) {
+      const nextDirF = oppositeSwing ? 1 : backSweep ? -1 : 0;
+      const nextDirR = sideSweep ? (latVel.left > 0 ? 1 : -1) : 0;
+      if (nextDirF !== hw.dirForward || nextDirR !== hw.dirRight) {
+        hw.swingTravelM = 0;
+        hw.dirForward = nextDirF;
+        hw.dirRight = nextDirR;
+        hw.lastSwingSign = 0;
+      }
+      hw.swingTravelM += instantSpeed * dt;
+      if (hw.swingTravelM >= HAND_SWING_DEAD_BAND_M) {
+        hw.swingHoldTicks = Math.max(1, Math.round(HAND_SWING_HOLD_S * n.tickHz));
+        const sign = oppositeSwing ? (vel.left > 0 ? 1 : -1) : backSweep ? -2 : nextDirR * 3;
+        if (!wasHeld || (oppositeSwing && hw.lastSwingSign !== 0 && sign !== hw.lastSwingSign)) {
+          hw.stepFired = true;
+        }
+        hw.lastSwingSign = sign;
+      }
       hw.swingSpeed = hw.swingSpeed === 0 ? instantSpeed : hw.swingSpeed * 0.65 + instantSpeed * 0.35;
     } else if (hw.swingHoldTicks > 0) {
-      hw.swingSpeed *= Math.pow(0.975, ticks);
+      hw.swingSpeed *= Math.pow(0.72, ticks);
       if (hw.swingSpeed < 0.05) hw.swingSpeed = 0;
     } else {
       hw.swingSpeed = 0;
+      hw.swingTravelM = 0;
+      hw.lastSwingSign = 0;
     }
     if (hw.swingHoldTicks > 0) {
-      handForward = Math.min(1, Math.max(0, (hw.swingSpeed - 0.2) / 0.8));
-      handRun = hw.swingSpeed >= HAND_SWING_RUN_MPS;
+      const forwardWalk = hw.dirForward > 0 && hw.dirRight === 0;
+      handRun = forwardWalk && hw.swingSpeed >= HAND_SWING_RUN_MPS;
+      const mag = handRun
+        ? 0.5 + 0.5 * Math.min(1, Math.max(0, (hw.swingSpeed - HAND_SWING_RUN_MPS) / 0.8))
+        : Math.min(1, Math.max(0, (hw.swingSpeed - 0.2) / 1.0));
+      handForward = hw.dirForward * mag;
+      handRight = hw.dirRight * mag;
       hw.swingHoldTicks = Math.max(0, hw.swingHoldTicks - ticks);
+      if (hw.swingHoldTicks === 0) {
+        hw.swingTravelM = 0;
+        hw.lastSwingSign = 0;
+      }
     }
   } else {
     hw.swingHoldTicks = 0;
     hw.swingSpeed = 0;
+    hw.swingTravelM = 0;
+    hw.lastSwingSign = 0;
   }
 
   // Tracked-hands seated turning by thumb-to-middle pinch (Ruling 538qd):
@@ -369,7 +456,7 @@ export function mapSessionSample(
   const stickForward = other ? -stickAxis(other.stick[1]) : 0;
   const input: LiveMoveInput = {
     forward: other?.kind === 'controller' ? stickForward : handForward,
-    right: other ? stickAxis(other.stick[0]) : 0,
+    right: other?.kind === 'controller' ? stickAxis(other.stick[0]) : handRight,
     turn: 0,
     run: other?.kind === 'controller' ? other.stickPressed : handRun,
     yawDelta: st.rigYaw + head.yaw - walker.yaw,
@@ -435,6 +522,8 @@ export function sessionToWorld(
 export interface SessionFrameResult {
   ticks: number;
   actions: Array<{ hand: HandSlot; kind: 'grab' | 'release' | 'use'; at: Vec3; action: string; detail: string }>;
+  /** Existing sound/cues.json footstep cue fired on an arm-swing step this frame, or null (Ruling 538rh / 494ra). */
+  stepCue?: string | null;
 }
 
 /**
@@ -456,9 +545,11 @@ export function stepSessionFrame(
   interactOpts?: LiveInteractOptions,
 ): SessionFrameResult {
   const whole = Math.max(0, Math.floor(ticks));
-  const out: SessionFrameResult = { ticks: whole, actions: [] };
+  const out: SessionFrameResult = { ticks: whole, actions: [], stepCue: null };
   if (whole === 0) return out;
   const w = sim.state.walker;
+  const beforeX = w.x;
+  const beforeZ = w.z;
   const { input, events } = mapSessionSample(st, sample, w, n, whole);
   if (beforeLastTick && whole > 1) {
     // The same ticks in two calls: the head's turn and step are given once, in the first.
@@ -467,6 +558,10 @@ export function stepSessionFrame(
     stepLiveTicks(sim, colliders, live, { forward: input.forward, right: input.right, turn: input.turn, run: input.run }, 1);
   } else {
     stepLiveTicks(sim, colliders, live, input, whole);
+  }
+  if (st.handWalk.stepFired && Math.hypot(w.x - beforeX, w.z - beforeZ) > 1e-4) {
+    w.handSwingSteps = (w.handSwingSteps ?? 0) + 1;
+    out.stepCue = footstepCueForState(sim.state);
   }
   // Area 6 (Key Room): the hand that holds the lit torch touches a wall torch and it catches, with no press.
   {
@@ -494,6 +589,20 @@ export function stepSessionFrame(
       }
     }
   }
+  // Area 4 (Hall of Pillars, Ruling 538rh / 494qx & 494qy) and Area 8 (Burial Chamber, 494rd & 494qy):
+  // the hand holding the lit torch touches an oil trough and lights it with no press, before any pinch/belt pickup.
+  {
+    const loc = sim.state.tools.inventory.torch.location;
+    const heldSlot: HandSlot | null = loc === 'main_hand' ? 'main' : loc === 'other_hand' ? 'other' : null;
+    const handSample = heldSlot === 'main' ? sample[MAIN_SIDE] : heldSlot === 'other' ? sample[OTHER_SIDE] : null;
+    if (heldSlot && handSample && sim.state.tools.inventory.torch.lit) {
+      const at = sessionToWorld(st, sample, w, handSample.position);
+      const litPillars = tryTouchLightPillarsOil(sim, at);
+      if (litPillars) out.actions.push({ hand: heldSlot, kind: 'use', at, action: litPillars.action, detail: litPillars.detail });
+      const litBurial = tryTouchLightBurialOil(sim, at);
+      if (litBurial) out.actions.push({ hand: heldSlot, kind: 'use', at, action: litBurial.action, detail: litBurial.detail });
+    }
+  }
   // Area 1 (camp): the hand that holds the unlit torch at the lamp's flame lights it, the hand that holds the pry bar at a shut crate levers its lid, with no press.
   const handWorldAt = (slot: HandSlot) => {
     const h = sample[slot === 'main' ? MAIN_SIDE : OTHER_SIDE];
@@ -506,11 +615,31 @@ export function stepSessionFrame(
   for (const u of heldToolTouchUses(sim, live, handWorldAt)) {
     out.actions.push({ hand: u.hand, kind: 'use', at: u.at, action: u.action, detail: u.detail });
   }
+  // Game-wide wrong-tool words (Ruling 538rh / 494rb): touching a target with the wrong held tool shows "Pick up the ...".
+  wrongToolTouchUses(sim, live, handWorldAt);
   for (const e of events) {
     const at = sessionToWorld(st, sample, w, e.local);
-    const r = e.kind === 'release'
-      ? dropHeldLive(sim, colliders, live, { hand: e.hand, at })
-      : interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use' }, interactOpts);
+    const handKind = sample[e.hand === 'main' ? MAIN_SIDE : OTHER_SIDE]?.kind;
+    let r: { action: string; detail: string };
+    if (e.kind === 'release') {
+      const prybarLoc = sim.state.tools.inventory.prybar.location;
+      const holdingPrybar = prybarLoc === (e.hand === 'main' ? 'main_hand' : 'other_hand');
+      const returnJamPrybar = Boolean(st.jamPinchHolster?.[e.hand]);
+      if (st.jamPinchHolster) st.jamPinchHolster[e.hand] = false;
+      if (handKind === 'hand' && returnJamPrybar && holdingPrybar) {
+        // Ruling 538ri 2c / 538rj 4a (494rl): opening the hand after a gear-jam pinch returns the pry bar to the belt.
+        holsterTool(sim.state.tools, 'prybar');
+        r = { action: 'holster', detail: 'Returned prybar to belt after jamming gears' };
+      } else {
+        r = dropHeldLive(sim, colliders, live, { hand: e.hand, at, handKind });
+      }
+    } else {
+      r = interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use', handKind }, interactOpts);
+      if (handKind === 'hand' && e.kind === 'grab' && r.action === 'jam_gears') {
+        if (!st.jamPinchHolster) st.jamPinchHolster = { main: false, other: false };
+        st.jamPinchHolster[e.hand] = true;
+      }
+    }
     out.actions.push({ hand: e.hand, kind: e.kind, at, action: r.action, detail: r.detail });
   }
   return out;
