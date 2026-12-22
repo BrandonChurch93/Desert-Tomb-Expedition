@@ -9,7 +9,6 @@
 
 import * as THREE from 'three';
 import { isPartStandIn } from '../../../parts/register';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { resolveHostedAssetUrl } from '../../../core/assetUrl';
 import { createSouthDoorwayScissor } from './doorwayScissor';
 import { createShellLinerFromModel, GALLERY_SHELL_LINER } from './shellLiner';
@@ -48,6 +47,7 @@ import { buildPlinthRubbleMesh } from './rubble';
 import { readStandingViewport, restoreStandingViewport } from '../standingViewport';
 import { noteLateStepUpViewer } from '../kings/lateStepUp';
 import { arrivalFade, readOnTheSide } from '../sideReads';
+import { MadeModelLoader, oneTryIsLoud, readMadeFile } from '../oneTry';
 import { createSumProgramAhead } from './sumProgramAhead';
 
 export const ARCH_BASE_URL = '/assets/gallery/architecture';
@@ -716,6 +716,18 @@ function loadTexture(
 }
 
 async function fetchJson<T>(url: string): Promise<T | null> {
+  // Ruling 538ql: in one try a list that is refused or cannot be read fails the hall's load, with its name.
+  if (oneTryIsLoud()) {
+    return readMadeFile(
+      url,
+      (async (): Promise<T> => {
+        const res = await fetch(resolveHostedAssetUrl(url));
+        if (!res.ok) throw new Error(`the answer was ${res.status}`);
+        return (await res.json()) as T;
+      })(),
+    );
+  }
+  // live play, and the quiet path: the read as it was
   const res = await fetch(resolveHostedAssetUrl(url));
   if (!res.ok) return null;
   return (await res.json()) as T;
@@ -864,7 +876,8 @@ export async function loadGalleryArchitecture(
   } = {},
 ): Promise<LoadedGalleryArchitecture> {
   const baseUrl = options.baseUrl ?? ARCH_BASE_URL;
-  const gltfLoader = new GLTFLoader();
+  // Ruling 538ql: a model that cannot be read in one try fails this load with its name
+  const gltfLoader = new MadeModelLoader();
   const texLoader = new THREE.TextureLoader();
 
   const placement = await fetchJson<ArchPlacementFile>(`${baseUrl}/placement.json`);

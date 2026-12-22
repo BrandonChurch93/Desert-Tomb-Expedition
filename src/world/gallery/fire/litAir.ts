@@ -9,6 +9,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { GALLERY_AREA_ID, GALLERY_BOUNDS, GALLERY_TORCHES, GALLERY_UNIT } from '../spec';
 import { type TorchFireState } from './flicker';
 import { arrivalFade, readOnTheSide } from '../sideReads';
+import { loudInOneTry, oneTryIsLoud } from '../oneTry';
 
 const LIT_AIR_MOTES_URL = '/assets/gallery/air/lit_air_mote_cards.glb';
 
@@ -1063,7 +1064,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   const emberFade = arrivalFade();
   const moteLoader = new GLTFLoader();
   const moteRead = readOnTheSide(() => moteLoader.loadAsync(LIT_AIR_MOTES_URL), LIT_AIR_MOTES_URL);
-  void moteRead.arrived
+  const motesHung = moteRead.arrived
     .then((gltf) => {
       if (disposed) return;
       const geo = readGalleryLitAirMoteCards(gltf.scene);
@@ -1072,9 +1073,14 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       moteFade.arrive(moteRead.cameLate());
       if (moteFade.fading()) flickerUniform.fill(0);
     })
-    .catch(() => {
+    .catch((err) => {
       // Headless unit tests without an HTTP server ignore the async GLB fetch.
+      // Ruling 538ql: in one try in a page the motes are not quietly left out; the hall's load is told.
+      loudInOneTry(err, LIT_AIR_MOTES_URL);
     });
+  // Ruling 538ql: only where one try is loud does the hall wait on the motes, to hear of their failure.
+  const motesHeard: Promise<void> = oneTryIsLoud() ? motesHung : Promise.resolve();
+  motesHung.catch(() => undefined);
 
   // --- 3. Low rolling flagstone dust (horizontal sheets + 6 staggered floor-hugging billowing banks) ---
   const torchPositions = GALLERY_TORCHES.map(
@@ -1160,6 +1166,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       })
       .catch((err) => {
         console.error(`gallery lit air: ${ROLLING_FLOOR_DUST_GLB} did not load`, err);
+        loudInOneTry(err, ROLLING_FLOOR_DUST_GLB);
       });
     rollingDustReady = sheetRead.waitedOnUntilRefused(sheetsHung);
   }
@@ -1288,6 +1295,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
       })
       .catch((err) => {
         console.error(`gallery lit air: ${SHAPED_HAZE_VEIL_GLB} did not load`, err);
+        loudInOneTry(err, SHAPED_HAZE_VEIL_GLB);
       });
     shapedVeilReady = veilRead.waitedOnUntilRefused(veilsHung);
   }
@@ -1370,10 +1378,12 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
           if (emberFade.fading()) emberMat.uniforms.uFireGain.value = 0;
         } catch (err) {
           console.error(`gallery lit air: ${GALLERY_NEAR_FIELD_EMBER_CARDS.glb} is not the made ember cards`, err);
+          loudInOneTry(err, GALLERY_NEAR_FIELD_EMBER_CARDS.glb);
         }
       },
-      () => {
+      (err: unknown) => {
         console.error(`gallery lit air: ${GALLERY_NEAR_FIELD_EMBER_CARDS.glb} did not load`);
+        loudInOneTry(err, GALLERY_NEAR_FIELD_EMBER_CARDS.glb);
       },
     );
     emberGlbReady = emberRead.waitedOnUntilRefused(embersHung);
@@ -1384,6 +1394,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
     rollingDustReady,
     shapedVeilReady,
     emberGlbReady,
+    motesHeard,
   ]).then(() => undefined);
   // The failure is for whoever waits on the air (the hall's load, a still). It may come before anyone does: it is
   // kept for them here, not let loose in the page.

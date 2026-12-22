@@ -5,7 +5,6 @@
 // per-gold-hero capture for King 1).
 
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn } from '../../../parts/register';
 import { resolveHostedAssetUrl } from '../../../core/assetUrl';
 import {
@@ -30,6 +29,7 @@ import {
 } from '../kings/lod';
 import { torchFlicker } from '../architecture/loader';
 import { readStandingViewport, restoreStandingViewport } from '../standingViewport';
+import { MadeModelLoader, loudInOneTry, readMadeFile } from '../oneTry';
 
 const sumStandingViewport = new THREE.Vector4();
 import { createBay1TorchFlame, type Bay1FlameRig } from './flame';
@@ -131,14 +131,18 @@ export async function loadGalleryBay1(
 ): Promise<LoadedGalleryBay1> {
   const seed = options.seed ?? 1;
   const baseUrl = options.baseUrl ?? BAY1_BASE_URL;
-  const gltfLoader = new GLTFLoader();
+  // Ruling 538ql: a model or list that cannot be read in one try fails this load with its name (../oneTry)
+  const gltfLoader = new MadeModelLoader();
   const texLoader = new THREE.TextureLoader();
 
-  const king1MetaRes = await fetch(resolveHostedAssetUrl(`${baseUrl}/fires_left2_king1.json`));
+  const king1MetaUrl = `${baseUrl}/fires_left2_king1.json`;
+  const king1MetaRes = await readMadeFile(king1MetaUrl, fetch(resolveHostedAssetUrl(king1MetaUrl)));
   if (!king1MetaRes.ok) {
-    throw new Error(`Failed to load King 1 lightmap metadata: ${king1MetaRes.status}`);
+    const refused = new Error(`Failed to load King 1 lightmap metadata: ${king1MetaRes.status}`);
+    loudInOneTry(refused, king1MetaUrl);
+    throw refused;
   }
-  const king1LightmapMeta = (await king1MetaRes.json()) as LightmapMeta;
+  const king1LightmapMeta = (await readMadeFile(king1MetaUrl, king1MetaRes.json())) as LightmapMeta;
 
   // Load Phase 0 RGBM power 4 lightmap: linear color space, unassociated alpha, top row first (flipY = false for glTF UV1)
   const king1LmTex = await loadFireTexture(texLoader, `${baseUrl}/fires_left2_king1.webp`, {
@@ -165,11 +169,14 @@ export async function loadGalleryBay1(
     // over for another set or for the single sheet: the bay's load fails as it does for any made file (in live
     // play asked again without end, Ruling 538pa; one loud failure elsewhere). The other set and the single
     // sheet are reached only where a list that was read names no sheets for this model.
-    const sheetsRes = await fetch(resolveHostedAssetUrl(`${sheetsBase}/sheets.json`));
+    const sheetsUrl = `${sheetsBase}/sheets.json`;
+    const sheetsRes = await readMadeFile(sheetsUrl, fetch(resolveHostedAssetUrl(sheetsUrl)));
     if (!sheetsRes.ok) {
-      throw new Error(`[gallery.bay1] sheets of light not read (${sheetsRes.status}): ${sheetsBase}/sheets.json`);
+      const refused = new Error(`[gallery.bay1] sheets of light not read (${sheetsRes.status}): ${sheetsBase}/sheets.json`);
+      loudInOneTry(refused, sheetsUrl);
+      throw refused;
     }
-    const sheetsDoc = (await sheetsRes.json()) as {
+    const sheetsDoc = (await readMadeFile(sheetsUrl, sheetsRes.json())) as {
       model?: string;
       lightColor?: [number, number, number];
       sheets: Array<{ file: string; torchIndex: number; range: number }>;

@@ -7,6 +7,7 @@ import {
   openMadeFileAsking,
   sectionLoadRetry,
 } from '../../core/sectionLoadRetry';
+import { loudInOneTry, readMadeFile } from './oneTry';
 
 /**
  * Ruling 538pg: a read no section waits on.
@@ -40,7 +41,8 @@ export function askUntilReadable<T>(file: string, read: () => Promise<T>): Promi
   // the mark of this moment; a later try starts its download under the same mark
   const mark = notWaitedOnNow();
   const first = read();
-  if (!rule) return first;
+  // Ruling 538ql: one try, and the file cannot be read: the failure names the file
+  if (!rule) return readMadeFile(file, first);
   return first.catch(async (firstErr: unknown): Promise<T> => {
     let err = firstErr;
     let failedTries = 0;
@@ -71,14 +73,15 @@ export interface SideRead<T> {
   readonly arrived: Promise<T>;
   /**
    * What a section may wait on: over once the file has come, has failed, or (in live play) has been refused once.
-   * It never rejects.
+   * It never rejects, but for a made file that cannot be read in one try (Ruling 538ql).
    */
   readonly noLongerWaitedOn: Promise<void>;
   /** True once a try was refused in live play: the file comes late, perhaps with the player inside. */
   readonly cameLate: () => boolean;
   /**
    * What a section may wait on where the file is put to use by `used` (a promise that follows `arrived`): over
-   * once `used` is over, or (in live play) the file has been refused once. It never rejects.
+   * once `used` is over, or (in live play) the file has been refused once. It never rejects, but
+   * for a made file that cannot be read in one try (Ruling 538ql).
    */
   readonly waitedOnUntilRefused: (used: Promise<unknown>) => Promise<void>;
 }
@@ -104,13 +107,17 @@ export function readOnTheSide<T>(ask: () => Promise<T>, file?: string): SideRead
     Promise.race([
       used.then(
         () => undefined,
-        () => undefined,
+        // Ruling 538ql: in one try an unreadable made file is not passed over; whoever waits here is told
+        (err: unknown) => loudInOneTry(err),
       ),
       firstRefusal,
     ]);
+  const noLongerWaitedOn = waitedOnUntilRefused(arrived);
+  // (kept for whoever waits on it; a reader that does not is not failed by it)
+  noLongerWaitedOn.catch(() => undefined);
   return {
     arrived,
-    noLongerWaitedOn: waitedOnUntilRefused(arrived),
+    noLongerWaitedOn,
     cameLate: () => late,
     waitedOnUntilRefused,
   };

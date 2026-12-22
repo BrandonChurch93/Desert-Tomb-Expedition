@@ -55,6 +55,7 @@ import {
   registerKingLod,
 } from './lod';
 import { askUntilReadable, readOnTheSide } from '../sideReads';
+import { MadeModelLoader, loudInOneTry, readMadeFile } from '../oneTry';
 import { putOnWhenFartherThan } from './lateStepUp';
 import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3GravelChips, king3RubbleBlocks } from './spec';
 import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z } from '../spec';
@@ -981,9 +982,10 @@ async function loadSingleKing(
               loadFireTexture(texLoader, `${baseUrl}/${sheet.file}`, {
                 priority: fireSheetUploadPriority(sheet.file, sheet.torchIndex),
               }),
-              fetch(resolveHostedAssetUrl(`${baseUrl}/${sheet.metaFile}`)),
+              // Ruling 538ql: a list of fire that cannot be read in one try fails the king's load, with its name
+              readMadeFile(`${baseUrl}/${sheet.metaFile}`, fetch(resolveHostedAssetUrl(`${baseUrl}/${sheet.metaFile}`))),
             ]);
-            const meta = (await metaResp.json()) as {
+            const meta = (await readMadeFile(`${baseUrl}/${sheet.metaFile}`, metaResp.json())) as {
               range?: number;
               lightColor?: readonly [number, number, number];
               lightColour?: readonly [number, number, number];
@@ -1024,9 +1026,10 @@ async function loadSingleKing(
               loadFireTexture(texLoader, `${baseUrl}/${sheet.file}`, {
                 priority: fireSheetUploadPriority(sheet.file, sheet.torchIndex),
               }),
-              fetch(resolveHostedAssetUrl(`${baseUrl}/${sheet.metaFile}`)),
+              // Ruling 538ql: a list of fire that cannot be read in one try fails the king's load, with its name
+              readMadeFile(`${baseUrl}/${sheet.metaFile}`, fetch(resolveHostedAssetUrl(`${baseUrl}/${sheet.metaFile}`))),
             ]);
-            const meta = (await metaResp.json()) as {
+            const meta = (await readMadeFile(`${baseUrl}/${sheet.metaFile}`, metaResp.json())) as {
               range?: number;
               lightColor?: readonly [number, number, number];
               lightColour?: readonly [number, number, number];
@@ -1681,7 +1684,8 @@ export async function loadGalleryKings(
 ): Promise<LoadedGalleryKings> {
   const baseUrl = options.baseUrl ?? KINGS_BASE_URL;
   const section = options.section ?? GALLERY_KINGS_NEAR_SECTION;
-  const gltfLoader = new GLTFLoader();
+  // Ruling 538ql: a model that cannot be read in one try fails its load with its name (../oneTry)
+  const gltfLoader = new MadeModelLoader();
   const texLoader = new THREE.TextureLoader();
 
   const group = new THREE.Group();
@@ -1710,6 +1714,7 @@ export async function loadGalleryKings(
         loadSingleKing(spec, baseUrl, gltfLoader, texLoader, options.envCapture),
       ).catch((err) => {
         console.warn(`[gallery.kings] failed to load ${spec.id}:`, err);
+        loudInOneTry(err);
         return null;
       });
       loaded.push(item);
@@ -1723,6 +1728,7 @@ export async function loadGalleryKings(
         loadSection(section, () => loadSingleKing(spec, baseUrl, gltfLoader, texLoader, options.envCapture)).catch(
           (err) => {
             console.warn(`[gallery.kings] failed to load ${spec.id}:`, err);
+            loudInOneTry(err);
             return null;
           },
         ),
@@ -1767,6 +1773,7 @@ export async function loadGalleryKings(
     byId.has('king3')
       ? loadSection(section, () => gltfLoader.loadAsync(`${baseUrl}/king3/king3_rubble.glb`)).catch((err) => {
           console.warn('[gallery.kings] failed to load king3_rubble.glb:', err);
+          loudInOneTry(err, `${baseUrl}/king3/king3_rubble.glb`);
           return null;
         })
       : Promise.resolve(null),
@@ -1871,7 +1878,8 @@ export async function loadFarKingsLightOnly(
 ): Promise<LoadedFarKingsLight> {
   const baseUrl = options.baseUrl ?? KINGS_BASE_URL;
   const section = options.section ?? GALLERY_KINGS_FAR_SECTION;
-  const gltfLoader = new GLTFLoader();
+  // Ruling 538ql: a model that cannot be read in one try fails its load with its name (../oneTry)
+  const gltfLoader = new MadeModelLoader();
   const texLoader = new THREE.TextureLoader();
   const envCapture = options.envCapture;
 
@@ -1901,6 +1909,7 @@ export async function loadFarKingsLightOnly(
         return geom ? { spec, gltf, geom } : null;
       } catch (err) {
         console.warn(`[gallery.kings] light-only load failed for ${spec.id}:`, err);
+        loudInOneTry(err, `${baseUrl}/${lightRel}`);
         return null;
       }
     }),
@@ -2321,6 +2330,7 @@ export async function loadFarKingsLightOnly(
                   askUntilReadable(`${baseUrl}/${spec.glb}`, () => gltfLoader.loadAsync(`${baseUrl}/${spec.glb}`)).catch(
                     (err) => {
                       console.warn(`[gallery.kings] full GLB upgrade failed for ${spec.id}:`, err);
+                      loudInOneTry(err, `${baseUrl}/${spec.glb}`);
                       return null;
                     },
                   ),
@@ -2386,6 +2396,7 @@ export async function loadFarKingsLightOnly(
             });
           } catch (err) {
             console.warn(`[gallery.kings] upgrade failed for ${spec.id}:`, err);
+            loudInOneTry(err);
           }
         }),
       ));
@@ -2440,6 +2451,7 @@ export async function loadFarKingsLightOnly(
         primaryById.has('king3')
           ? loadSection(section, () => gltfLoader.loadAsync(`${baseUrl}/king3/king3_rubble.glb`)).catch((err) => {
               console.warn('[gallery.kings] failed to load king3_rubble.glb:', err);
+              loudInOneTry(err, `${baseUrl}/king3/king3_rubble.glb`);
               return null;
             })
           : Promise.resolve(null),

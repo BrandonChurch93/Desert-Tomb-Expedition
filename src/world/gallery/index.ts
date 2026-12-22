@@ -33,6 +33,7 @@ export { GALLERY_BUILT_ASSETS } from './assetManifest';
 import { archPageTier, loadGalleryArchitecture, type LoadedGalleryArchitecture } from './architecture/loader';
 import { setKingLodTier, updateKingLods } from './kings/lod';
 import { putOnLateStepUps, putOnLateStepUpsFromLastDraw } from './kings/lateStepUp';
+import { loudInOneTry } from './oneTry';
 import {
   hideLoadedKingsStaging,
   loadFarKingsLightOnly,
@@ -353,6 +354,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
             })
             .catch((err) => {
               console.warn('[gallery.architecture] load failed:', err);
+              // Ruling 538ql: in one try the code-made hall does not stand in for the made one; the load fails
+              loudInOneTry(err, 'the made hall (public/assets/gallery/architecture)');
               if (!disposed) addArchStandIn();
               return null;
             })
@@ -392,6 +395,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
             })
             .catch((err) => {
               console.warn('[gallery.bay1] load failed:', err);
+              loudInOneTry(err, 'the first bay (public/assets/gallery/bay1)');
               return null;
             })
         : Promise.resolve(null);
@@ -437,6 +441,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
           })
           .catch((err) => {
             console.warn('[gallery.kings] load failed:', err);
+            loudInOneTry(err, 'the kings (public/assets/gallery/kings)');
             return null;
           })
       : Promise.resolve(null);
@@ -471,7 +476,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   const loadNearKings = async (): Promise<void> => {
     if (!nearKingsPromise) {
       nearKingsPromise = startKingsSubset(['king7', 'king2'], false, () => {
-        if (!disposed) void loadFarKingsLight();
+        // (a failure of theirs is for whoever waits on them below, not let loose in the page)
+        if (!disposed) void loadFarKingsLight().catch(() => undefined);
       });
     }
     await nearKingsPromise;
@@ -519,6 +525,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               })
               .catch((err) => {
                 console.warn('[gallery.kings] far light load failed:', err);
+                loudInOneTry(err, 'the far kings (public/assets/gallery/kings)');
                 return null;
               })
           : Promise.resolve(null);

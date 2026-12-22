@@ -15,6 +15,7 @@ import {
 import { GALLERY_BOUNDS, GALLERY_UNIT } from './spec';
 import { loadSection } from '../../core/sectionLoadRetry';
 import { GALLERY_HALL_SECTION } from './sections';
+import { loudInOneTry, readMadeFile } from './oneTry';
 
 export interface GallerySmallScorpionSpec {
   readonly id: string;
@@ -156,7 +157,10 @@ export async function attachGallerySmallScorpions(
     // Ruling 538pa: in live play a refused file is asked for again without end, and the hall waits for it; where no
     // rule is set (capture, the film, tests) it is one try and the hall goes without them, as before.
     [proto, albedo, normal, orm] = await Promise.all([
-      loadSection(GALLERY_HALL_SECTION, () => activeIo.loadGlb(TREASURY_SMALL_SCORPION_GLB)),
+      // Ruling 538ql: in one try in a page the model, refused or unreadable, fails the hall's load with its name
+      loadSection(GALLERY_HALL_SECTION, () =>
+        readMadeFile(TREASURY_SMALL_SCORPION_GLB, activeIo.loadGlb(TREASURY_SMALL_SCORPION_GLB)),
+      ),
       loadSection(GALLERY_HALL_SECTION, () => activeIo.loadTexture(TREASURY_SMALL_SCORPION_ALBEDO)),
       loadSection(GALLERY_HALL_SECTION, () => activeIo.loadTexture(TREASURY_SMALL_SCORPION_NORMAL)),
       loadSection(GALLERY_HALL_SECTION, () => activeIo.loadTexture(TREASURY_SMALL_SCORPION_ORM)),
@@ -166,6 +170,7 @@ export async function attachGallerySmallScorpions(
     albedo?.dispose();
     normal?.dispose();
     orm?.dispose();
+    loudInOneTry(err);
     return null;
   }
 
