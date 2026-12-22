@@ -135,7 +135,7 @@ describe('Tomb Front — refused download hold (Ruling 538pa)', () => {
         r?.();
       }
       await vi.waitFor(() => expect(waits.length).toBe(9));
-      expect(waits).toEqual([1000, 2000, 4000, 8000, 16000, 30000, 30000, 30000, 30000]);
+      expect(waits).toEqual([1000, 2000, 4000, 8000, 10000, 10000, 10000, 10000, 10000]);
       expect(settled).toBe('open');
       expect(countDrawnFallbacks(unit.group)).toEqual([]);
       expect([...sections]).toEqual([FRONT_SECTION]);

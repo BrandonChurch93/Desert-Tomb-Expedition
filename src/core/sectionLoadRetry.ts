@@ -9,10 +9,13 @@
  * set the rule without pulling a room's loader into the first download.
  */
 
-/** Wait before the next try after `failedTries` failed tries: 1 s, 2 s, 4 s, 8 s, 16 s, then 30 s each time. */
+/** Rulings 538pf and 538pz: in live play the gap between two askings never exceeds this, for a file or a section. */
+export const ASK_AGAIN_MAX_GAP_MS = 10_000;
+
+/** Wait before the next try after `failedTries` failed tries: 1 s, 2 s, 4 s, 8 s, then 10 s each time. */
 export function sectionRetryWaitMs(failedTries: number): number {
   const n = Math.max(1, Math.floor(failedTries));
-  return Math.min(30_000, 1000 * 2 ** Math.min(n - 1, 5));
+  return Math.min(ASK_AGAIN_MAX_GAP_MS, 1000 * 2 ** Math.min(n - 1, 5));
 }
 
 export interface SectionLoadRetry {
@@ -78,9 +81,6 @@ export function loadSection<T>(section: string, load: () => Promise<T>): Promise
 //
 // Where no rule is set (capture, the film, tests) every download is one try, as before.
 // ---------------------------------------------------------------------------------------------------------------
-
-/** Ruling 538pf: in live play the gap between two asks for a refused made file never exceeds this. */
-export const ASK_AGAIN_MAX_GAP_MS = 10_000;
 
 /**
  * Wait before a refused made file is asked again, after `failedTries` refused tries: 1 s, 2 s, then 4 s each

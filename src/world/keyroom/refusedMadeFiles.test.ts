@@ -118,7 +118,7 @@ describe('readMadeFile — one made file of the Key Room under the section rule'
     }
     await expect(p).resolves.toBe('the made file');
     expect(rule.waits).toEqual([1, 2, 3, 4, 5, 6, 7].map(sectionRetryWaitMs));
-    expect(rule.waits).toEqual([1000, 2000, 4000, 8000, 16000, 30000, 30000]);
+    expect(rule.waits).toEqual([1000, 2000, 4000, 8000, 10000, 10000, 10000]);
     expect([...rule.sections]).toEqual([BK_SECTION]);
   });
 

@@ -79,7 +79,7 @@ describe('Ruling 538ml item 2 — refused bridge.glb / keyroom.glb, the shared d
       r?.();
     }
     await vi.waitFor(() => expect(waits.length).toBe(9));
-    expect(waits).toEqual([1000, 2000, 4000, 8000, 16000, 30000, 30000, 30000, 30000]);
+    expect(waits).toEqual([1000, 2000, 4000, 8000, 10000, 10000, 10000, 10000, 10000]);
     expect(settled).toBe('open');
     // Each try asked for the manifest again, then for the models.
     expect(asked.filter((u) => u.endsWith('/manifest.json')).length).toBe(9);

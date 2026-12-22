@@ -108,7 +108,7 @@ describe('Entry Ramp — a refused download of the made ramp (Ruling 538ml item 
         r?.();
       }
       await vi.waitFor(() => expect(waits.length).toBe(9));
-      expect(waits).toEqual([1000, 2000, 4000, 8000, 16000, 30000, 30000, 30000, 30000]);
+      expect(waits).toEqual([1000, 2000, 4000, 8000, 10000, 10000, 10000, 10000, 10000]);
       expect(settled).toBe('open');
       // The first try asked while the unit was built, the eight after it later: nine askings for the manifest.
       expect(fetchStub.manifestAskings() + again.manifestAskings()).toBe(9);

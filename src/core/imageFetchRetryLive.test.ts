@@ -88,7 +88,7 @@ describe('Ruling 538pa — a refused picture is asked again without end in live 
     }
     await turns();
 
-    // Tries 3 to 6 were each followed by a wait; try 7 is refused too and waits 16 s.
+    // Tries 3 to 6 were each followed by a wait; try 7 is refused too and waits 4 s, the file's ceiling.
     expect(waits).toEqual([1000, 2000, 4000, 4000, 4000]);
     expect(told).toEqual([
       [URL_, 3, 1000],

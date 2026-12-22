@@ -179,7 +179,7 @@ describe('Ruling 538ml items 2 and 3 — refused bridge.glb / keyroom.glb in liv
 
       // Eight refused tries so far; the waits lengthened and it has not given up.
       await waitFor(() => waits.length === 9);
-      expect(waits).toEqual([1000, 2000, 4000, 8000, 16000, 30000, 30000, 30000, 30000]);
+      expect(waits).toEqual([1000, 2000, 4000, 8000, 10000, 10000, 10000, 10000, 10000]);
       expect(tries).toBe(9);
 
       // The download goes through on the next try: the section is ready, the cue goes and the door lets the player by.
@@ -249,7 +249,7 @@ describe('Ruling 538ml items 2 and 3 — refused bridge.glb / keyroom.glb in liv
         release = null;
         r?.();
       }
-      expect(waits).toEqual([1000, 2000, 4000, 8000, 16000, 30000]);
+      expect(waits).toEqual([1000, 2000, 4000, 8000, 10000, 10000]);
       await waitFor(() => status().ready === true);
       expect(status().failed).toBe(false);
       expect(calls).toBe(7);
