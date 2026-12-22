@@ -8,6 +8,7 @@
 import { lightWalkerTorch, type ToolSystemState, type Vec3 } from '../../hands/tools';
 import type { HandSlot } from '../../walk/state-table';
 import { CAMP_CRATE_LIDS, distanceToCrateBox, type CampCrateFields } from './campCrates';
+import { syncCampLampTouchWords, type CampHandKind } from './campLampTouchWords';
 import { CAMP_OIL_LAMP } from './spec';
 
 /**
@@ -59,10 +60,13 @@ const SLOT_OF: Record<string, HandSlot | undefined> = { main_hand: 'main', other
 /**
  * What the two hands, as they are now, light or lever by touch alone. `handAt` gives a hand's place in the world,
  * or null when it is not tracked. Changes the state it is given; at most one use for each tool in a call.
+ * `handKind`, where the session gives it, says what a hand is this frame (a controller or a tracked hand; null when
+ * it is not tracked): with it the lamp's words for tracked hands are kept (campLampTouchWords.ts, Ruling 538pd).
  */
 export function campTouchUses(
-  state: { readonly tools: ToolSystemState; readonly mechanisms: CampCrateFields },
+  state: { readonly tools: ToolSystemState; readonly mechanisms: CampCrateFields; readonly walker?: { readonly x: number; readonly z: number } },
   handAt: (hand: HandSlot) => Vec3 | null,
+  handKind?: (hand: HandSlot) => CampHandKind | null,
 ): CampTouchUse[] {
   const uses: CampTouchUse[] = [];
   const inv = state.tools.inventory;
@@ -75,6 +79,11 @@ export function campTouchUses(
       lightWalkerTorch(state.tools);
       uses.push({ hand: torchHand, at, action: 'light_torch', detail: 'Lit torch at camp oil lamp' });
     }
+  }
+  // After the touch: a torch lit in this call has no words in it.
+  if (handKind && state.walker) {
+    const handsAre = torchHand ? handKind(torchHand) ?? handKind(torchHand === 'main' ? 'other' : 'main') : null;
+    syncCampLampTouchWords({ tools: state.tools, walker: state.walker }, handsAre);
   }
 
   const barHand = SLOT_OF[inv.prybar.location];
