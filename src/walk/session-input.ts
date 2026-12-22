@@ -5,7 +5,7 @@ import type { BoxCollider } from '../scenes/colliders';
 import type { Vec3 } from '../hands/tools';
 import type { HandSlot } from './state-table';
 import type { WalkSimulation } from './simulation';
-import { dropHeldLive, interactLive, stepLiveTicks, tryTouchLightGalleryTorch, tryTouchLightKeyRoomTorch, type LiveInteractOptions, type LiveMoveInput, type LiveNumbers } from './live-step';
+import { dropHeldLive, heldToolTouchUses, interactLive, stepLiveTicks, tryTouchLightGalleryTorch, tryTouchLightKeyRoomTorch, type LiveInteractOptions, type LiveMoveInput, type LiveNumbers } from './live-step';
 import { campTouchUses } from '../world/camp/campTouchUse';
 
 export type Quat = readonly [number, number, number, number];
@@ -495,7 +495,15 @@ export function stepSessionFrame(
     }
   }
   // Area 1 (camp): the hand that holds the unlit torch at the lamp's flame lights it, the hand that holds the pry bar at a shut crate levers its lid, with no press.
-  for (const u of campTouchUses(sim.state, (slot) => { const h = sample[slot === 'main' ? MAIN_SIDE : OTHER_SIDE]; return h ? sessionToWorld(st, sample, w, h.position) : null; }, (slot) => sample[slot === 'main' ? MAIN_SIDE : OTHER_SIDE]?.kind ?? null)) {
+  const handWorldAt = (slot: HandSlot) => {
+    const h = sample[slot === 'main' ? MAIN_SIDE : OTHER_SIDE];
+    return h ? sessionToWorld(st, sample, w, h.position) : null;
+  };
+  for (const u of campTouchUses(sim.state, handWorldAt, (slot) => sample[slot === 'main' ? MAIN_SIDE : OTHER_SIDE]?.kind ?? null)) {
+    out.actions.push({ hand: u.hand, kind: 'use', at: u.at, action: u.action, detail: u.detail });
+  }
+  // Areas 2–8 (Ruling 538rb): a held tool touching its valid target counts as a use without a new pinch-close.
+  for (const u of heldToolTouchUses(sim, live, handWorldAt)) {
     out.actions.push({ hand: u.hand, kind: 'use', at: u.at, action: u.action, detail: u.detail });
   }
   for (const e of events) {
