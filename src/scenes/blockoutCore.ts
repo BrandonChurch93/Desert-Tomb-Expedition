@@ -491,6 +491,10 @@ export class BlockoutSceneCore {
     return this.deferInterior && !this.disposed && !noMadeFileRefused();
   }
 
+  /** Ruling 538qd item 2 (see `showGalleryOnceWhole`). */
+  private galleryHallPrepared = false;
+  private farKingsFullFilesOn = false;
+
   private async untilNoMadeFileRefused(): Promise<void> {
     while (this.holdsForRefusedMadeFile()) await whenNoMadeFileRefused();
   }
@@ -1204,6 +1208,22 @@ export class BlockoutSceneCore {
     await this.prepareDeferredObject(obj);
   }
 
+  /**
+   * Ruling 538qd item 2: the gallery is shown once its hall is prepared AND the far kings' full files are on.
+   * Until then the far kings stand in their light form, which the register flags (no made picture on them yet),
+   * and Door 4 is shut anyway (it waits for `gallery_kings_far` among others), so the walker sees no difference.
+   * Whichever of the two comes last shows the group; the other leaves it hidden. The hall is prepared once, by
+   * `gallery_hall`; nothing is prepared a second time here.
+   */
+  private async showGalleryOnceWhole(): Promise<void> {
+    if (!this.galleryHallPrepared || !this.farKingsFullFilesOn) return;
+    const group = this.galleryUnit?.group;
+    if (!group || this.disposed) return;
+    // Ruling 538pa: the section stays hidden while a made file is refused.
+    if (this.holdsForRefusedMadeFile()) await this.untilNoMadeFileRefused();
+    if (!this.disposed) group.visible = true;
+  }
+
   private async prepareAndShowGroupTree(obj: THREE.Object3D | undefined | null, padAreaId?: string): Promise<void> {
     if (!obj || this.disposed) return;
     if (this.prepareDeferredObject) {
@@ -1522,7 +1542,9 @@ export class BlockoutSceneCore {
           if (this.disposed) return;
           if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
           await this.galleryUnit?.loadHallAndBay1();
-          await this.prepareAndShowGroupTree(this.galleryUnit?.group);
+          await this.prepareGroupTree(this.galleryUnit?.group);
+          this.galleryHallPrepared = true;
+          await this.showGalleryOnceWhole();
         });
       case 'gallery_kings_near':
         return this.triggerDeferredGroup('gallery_kings_near', z, async () => {
@@ -1537,6 +1559,8 @@ export class BlockoutSceneCore {
           if (this.disposed) return;
           if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
           await this.galleryUnit?.loadFarKings();
+          this.farKingsFullFilesOn = true;
+          await this.showGalleryOnceWhole();
         });
       case 'gallery_scorpion':
         return this.triggerDeferredGroup('gallery_scorpion', z, async () => {
@@ -1625,9 +1649,10 @@ export class BlockoutSceneCore {
    * - Stage 2 (Doors 2-4): 2 workers drain `pillars_treasury`, `bridge_keyroom`, `gallery_hall`,
    *   `gallery_kings_near` in order; `gallery_scorpion` starts in the same step as `gallery_hall` and
    *   `gallery_kings_near` because Door 4 waits for it too (Ruling 538pb item 1).
-   * - Stage 3a (Door 5): `burial` follows, ahead of `gallery_kings_far`, so Door 5 opens without
-   *   waiting behind the 14.8 MB far-kings pack.
-   * - Stage 3b (Post-Door-5): 2 workers pull `escape` (gated at `lift_mask`) and `gallery_kings_far`.
+   * - Door 4, on its own (Ruling 538qd item 2): `gallery_kings_far` is asked for once `gallery_kings_near` has
+   *   come; no later stage waits for it and none holds it back.
+   * - Stage 3a (Door 5): `burial` follows.
+   * - Stage 3b (Post-Door-5): `escape` (gated at `lift_mask`).
    */
   startPrefetchChain(): void {
     if (!this.deferInterior || this.prefetchChainStarted || this.disposed) return;
@@ -1669,17 +1694,20 @@ export class BlockoutSceneCore {
       if (this.disposed) return;
       const galleryHallP = this.triggerGroupById('gallery_hall', null);
       const galleryNearP = this.triggerGroupById('gallery_kings_near', null);
+      // Ruling 538qd item 2: the far kings are asked for on their own, once the near kings have come, and nothing
+      // below waits for them or holds them back. A refused or late scorpion, burial chamber or escape can no
+      // longer keep them from being asked (they stand before Door 4, which waits for them).
+      void galleryNearP.then(() => (this.disposed ? undefined : this.triggerGroupById('gallery_kings_far', null)));
       // Ruling 538pb item 1 (538py): Door 4 waits for the scorpion too, so its download starts in the same
       // step as the hall's and the near kings', never after them.
       const galleryScorpionP = this.triggerGroupById('gallery_scorpion', null);
       await Promise.all([bridgeP, galleryHallP, galleryNearP, galleryScorpionP]);
       if (this.disposed) return;
-      // Stage 3a (Door 5): pull burial right after the gallery's Door 4 groups, ahead of gallery_kings_far.
+      // Stage 3a (Door 5): pull burial right after the gallery's Door 4 groups.
       await this.triggerGroupById('burial', null);
       if (this.disposed) return;
-      // Stage 3b (Post-Door-5): pull escape solo before gallery_kings_far so the small escape
-      // textures/meshes (sand_flood_*.webp, fallen_king_waist_break.glb + albedo) finish before
-      // the 14.8 MB far-kings pack starts and never queue behind it at 10 Mbps (Ruling 498f).
+      // Stage 3b (Post-Door-5): pull escape after the burial chamber (Ruling 498f). The far kings are already
+      // asked for above (Ruling 538qd item 2); the last call below only makes sure of it.
       await this.triggerGroupById('escape', null);
       if (this.disposed) return;
       await this.triggerGroupById('gallery_kings_far', null);
@@ -1733,7 +1761,12 @@ export class BlockoutSceneCore {
     if (z <= -18.0 && this.earlierGroupsReady('gallery_kings_near')) {
       void this.triggerGroupById('gallery_kings_near', z);
     }
-    // Area 5/6 Bridge & Key Room (z <= -50) -> fetch Burial once Door 4's groups are ready (ahead of far kings)
+    // Ruling 538qd item 2: the far kings are asked for on their own once the near kings are ready (they stand
+    // before Door 4); the burial chamber and the escape neither wait for them nor hold them back.
+    if (z <= -18.0 && this.earlierGroupsReady('gallery_scorpion')) {
+      void this.triggerGroupById('gallery_kings_far', z);
+    }
+    // Area 5/6 Bridge & Key Room (z <= -50) -> fetch Burial once Door 4's groups are ready
     if (z <= -50.0 && this.earlierGroupsReady('burial')) {
       void this.triggerGroupById('burial', z);
     }
