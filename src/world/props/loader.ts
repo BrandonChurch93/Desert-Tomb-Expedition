@@ -105,6 +105,11 @@ function getPropMaterial(id: TombPropId): Promise<CachedPropMaterial> {
         envMapIntensity: 0.85,
       });
       return { material, textures: [albedo, normal, orm] };
+    }).catch((err) => {
+      if (materialCache.get(id) === pending) {
+        materialCache.delete(id);
+      }
+      throw err;
     });
     materialCache.set(id, pending);
   }
