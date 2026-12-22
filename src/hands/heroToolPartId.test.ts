@@ -104,4 +104,19 @@ describe('loadHeroTool() partId and stand-in metadata', () => {
       torch.dispose();
     }
   });
+
+  it('builds torch_flame_core, torch_flame_outer, and torch_smoke_plume as normalized BufferGeometry (no CylinderGeometry primitive)', () => {
+    const torch = buildPitchTorch({ seed: 42 });
+    try {
+      for (const name of ['torch_flame_outer', 'torch_flame_core', 'torch_smoke_plume'] as const) {
+        const mesh = torch.root.getObjectByName(name) as THREE.Mesh | undefined;
+        expect(mesh, `${name} should exist`).toBeInstanceOf(THREE.Mesh);
+        expect(mesh!.geometry.type, `${name} geometry.type`).toBe('BufferGeometry');
+        expect(mesh!.geometry.getAttribute('position')?.count ?? 0).toBeGreaterThan(0);
+        expect(mesh!.geometry.getAttribute('uv')?.count ?? 0).toBeGreaterThan(0);
+      }
+    } finally {
+      torch.dispose();
+    }
+  });
 });

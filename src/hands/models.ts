@@ -548,7 +548,9 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   flameGroup.add(outerFlameMesh);
 
   // Tall slender incandescent yellow-white heart nested inside the primary licking spine
-  const coreFlameGeo = createFlameEnvelope(0.022, 0.205, -0.036, 0.005, 0.4, 0.85, 22, 22, 0.66);
+  const coreFlameGeoRaw = createFlameEnvelope(0.022, 0.205, -0.036, 0.005, 0.4, 0.85, 22, 22, 0.66);
+  const coreFlameGeo = mergeGeometries([coreFlameGeoRaw]);
+  coreFlameGeoRaw.dispose();
 
   const coreFlameShaderMat = new THREE.ShaderMaterial({
     name: 'torch_flame_core_shader',
