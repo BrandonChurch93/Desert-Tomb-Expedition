@@ -90,6 +90,7 @@ import {
 import {
   dropHeldLive,
   formatSessionPickupMessage,
+  handTurnPrompt,
   interactLive,
   liveInteractionPrompts,
   liveNumbers,
@@ -446,6 +447,8 @@ export class Engine {
   private sessionRig: THREE.Group | null = null;
   private sessionState: SessionRigState | null = null;
   private sessionInputKind: 'controller' | 'hand' = 'controller';
+  private handTurnPromptShown = false;
+  private handTurnPromptRemainingTicks = 0;
   private sessionCount = { frames: 0, steppedFrames: 0, ticks: 0 };
   private sessionQueue = 0;
   private sessionPerFrame = 1;
@@ -732,6 +735,7 @@ export class Engine {
           ...s.tools.doorSealMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)),
           ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.liveReach) : []),
           ...(this.mode === 'live' ? sessionPickupPrompts(s, this.config.walk.eyeHeightM, this.inSession).map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)) : []),
+          ...(this.mode === 'live' && this.inSession && this.sessionInputKind === 'hand' && this.handTurnPromptRemainingTicks > 0 ? [handTurnPrompt(s, this.config.walk.eyeHeightM)] : []),
           ...(this.mode === 'live' ? liveRestartPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
         ];
     // Ruling 538nr: in live play (desktop keys and headset hands) the scene's time is the walk tick, and the
@@ -987,6 +991,7 @@ export class Engine {
     this.sessionRig = rig;
     this.sessionState = newSessionRigState();
     this.sessionInputKind = 'controller';
+    this.handTurnPromptRemainingTicks = 0;
     this.sessionEncounter.reset();
     this.sessionCount = { frames: 0, steppedFrames: 0, ticks: 0 };
     this.sessionQueue = 0;
@@ -1025,6 +1030,7 @@ export class Engine {
     this.renderer.toneMapping = THREE.NoToneMapping;
     this.sessionState = null;
     this.sessionInputKind = 'controller';
+    this.handTurnPromptRemainingTicks = 0;
     this.sessionQueue = 0;
     this.sessionPrev = null;
     this.sessionCur = null;
@@ -1047,8 +1053,13 @@ export class Engine {
     if (!this.walkSim || !this.blockout || !this.sessionState) return none;
     if (sample.left?.kind === 'hand' || sample.right?.kind === 'hand') {
       this.sessionInputKind = 'hand';
+      if (!this.handTurnPromptShown) {
+        this.handTurnPromptShown = true;
+        this.handTurnPromptRemainingTicks = Math.round(4 * this.config.clock.tickHz);
+      }
     } else if (sample.left?.kind === 'controller' || sample.right?.kind === 'controller') {
       this.sessionInputKind = 'controller';
+      this.handTurnPromptRemainingTicks = 0;
     }
     this.sessionCount.frames++;
     let ticks: number;
@@ -1085,6 +1096,13 @@ export class Engine {
         onEscapeBlocked: () => this.blockout?.ensureEscapeLoading(this.walkSim?.state.walker.z ?? null),
       },
     );
+    if (this.handTurnPromptRemainingTicks > 0) {
+      if (this.sessionState.handTurn.didTurn) {
+        this.handTurnPromptRemainingTicks = 0;
+      } else {
+        this.handTurnPromptRemainingTicks = Math.max(0, this.handTurnPromptRemainingTicks - r.ticks);
+      }
+    }
     if (this.mode === 'live' && r.ticks > 0) {
       const dtMs = (r.ticks / this.config.clock.tickHz) * 1000;
       const clampedZ = this.blockout.clampWalkerZForDoorHolds(prevZ, this.walkSim.state.walker.z, dtMs);

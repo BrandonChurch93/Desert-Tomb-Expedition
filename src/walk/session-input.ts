@@ -17,8 +17,10 @@ export interface SessionHandSample {
   quaternion: Quat;
   /** A controller's squeeze, 0 to 1. */
   squeeze: number;
-  /** A controller's trigger or a tracked hand's pinch, 0 to 1. */
+  /** A controller's trigger or a tracked hand's index pinch, 0 to 1. */
   pinch: number;
+  /** A tracked hand's thumb-to-middle pinch, 0 to 1 (Ruling 538qd). */
+  middlePinch?: number;
   stick: readonly [number, number];
   stickPressed: boolean;
 }
@@ -44,6 +46,17 @@ export const HAND_OPENS_BELOW = 0.3;
 export const HAND_SWING_MIN_MPS = 0.3;
 export const HAND_SWING_MAX_MPS = 4.0;
 export const HAND_SWING_RUN_MPS = 1.5;
+/** Tracked-hands thumb-to-middle turn thresholds (Ruling 538qd). */
+export const HAND_TURN_CLOSES_AT = 0.7;
+export const HAND_TURN_OPENS_BELOW = 0.3;
+export const HAND_TURN_MAX_SPEED_MPS = 0.35;
+export const HAND_TURN_MIN_FWD_M = 0.15;
+export const HAND_TURN_MAX_FWD_M = 0.75;
+export const HAND_TURN_VIEW_TAN = 1.15;
+export const HAND_TURN_MIN_DY_M = -0.65;
+export const HAND_TURN_MAX_DY_M = 0.2;
+export const HAND_TURN_PALM_FACE_MAX_DOT = 0.5;
+export const HAND_TURN_REPEAT_S = 0.4;
 
 export interface SessionNumbers {
   tickHz: number;
@@ -53,10 +66,11 @@ export interface SessionNumbers {
 }
 
 export function sessionNumbers(config: any): SessionNumbers {
+  const snapDeg = Number(config?.walk?.turn?.snapDegrees);
   return {
     tickHz: config.clock.tickHz,
     turn: config.walk.turn.headset === 'smooth' ? 'smooth' : 'snap',
-    snapDegrees: config.walk.turn.snapDegrees,
+    snapDegrees: Number.isFinite(snapDeg) && snapDeg > 0 ? snapDeg : 30,
     smoothDegreesPerSecond: config.walk.turn.smoothDegreesPerSecond,
   };
 }
@@ -66,6 +80,15 @@ export interface HandWalkState {
   prevOffset: { left: Vec3 | null; right: Vec3 | null };
   swingHoldTicks: number;
   swingSpeed: number;
+}
+
+/** Tracked-hands thumb-to-middle turn state carried across frames (Ruling 538qd). */
+export interface HandTurnState {
+  held: { left: boolean; right: boolean };
+  blockedByIndex: { left: boolean; right: boolean };
+  repeatTicks: { left: number; right: number };
+  recentSpeed: { left: number; right: number };
+  didTurn: boolean;
 }
 
 /** What the session carries from one stepped frame to the next. It is no part of the walker's state. */
@@ -80,6 +103,7 @@ export interface SessionRigState {
   closed: { main: boolean; other: boolean };
   using: { main: boolean; other: boolean };
   handWalk: HandWalkState;
+  handTurn: HandTurnState;
 }
 
 export function newSessionRigState(): SessionRigState {
@@ -90,6 +114,13 @@ export function newSessionRigState(): SessionRigState {
       prevOffset: { left: null, right: null },
       swingHoldTicks: 0,
       swingSpeed: 0,
+    },
+    handTurn: {
+      held: { left: false, right: false },
+      blockedByIndex: { left: false, right: false },
+      repeatTicks: { left: 0, right: 0 },
+      recentSpeed: { left: 0, right: 0 },
+      didTurn: false,
     },
   };
 }
@@ -179,10 +210,13 @@ export function mapSessionSample(
   const fz = -Math.cos(head.yaw);
   const hy = sample.head.position[1];
   const vel: { left: number; right: number } = { left: 0, right: 0 };
+  const hadPrev: { left: boolean; right: boolean } = { left: false, right: false };
+  const ht = st.handTurn;
   for (const side of ['left', 'right'] as const) {
     const h = sample[side];
     if (!h || h.kind !== 'hand') {
       hw.prevOffset[side] = null;
+      ht.recentSpeed[side] = 0;
       continue;
     }
     const rx = h.position[0] - hx;
@@ -191,14 +225,18 @@ export function mapSessionSample(
     const prev = hw.prevOffset[side];
     hw.prevOffset[side] = [rx, ry, rz];
     if (prev && dt > 0) {
+      hadPrev[side] = true;
       const dx = rx - prev[0];
       const dy = ry - prev[1];
       const dz = rz - prev[2];
       const stepSpeed = Math.hypot(dx, dy, dz) / dt;
+      ht.recentSpeed[side] = Math.max(stepSpeed, ht.recentSpeed[side] * Math.pow(0.88, ticks));
       if (stepSpeed <= HAND_SWING_MAX_MPS) {
         const fwdVel = (dx * fx + dz * fz) / dt;
         if (Math.abs(fwdVel) >= HAND_SWING_MIN_MPS) vel[side] = fwdVel;
       }
+    } else {
+      ht.recentSpeed[side] = 0;
     }
   }
   const hasTrackedHand = sample.left?.kind === 'hand' || sample.right?.kind === 'hand';
@@ -224,6 +262,107 @@ export function mapSessionSample(
   } else {
     hw.swingHoldTicks = 0;
     hw.swingSpeed = 0;
+  }
+
+  // Tracked-hands seated turning by thumb-to-middle pinch (Ruling 538qd):
+  // Left hand turns left, right hand turns right; armed only when raised in view, moving slowly,
+  // palm not facing the wearer's face (system-gesture exclusion), and index pinch wins whenever both could read.
+  if (hasTrackedHand && main?.kind !== 'controller') {
+    const rightX = Math.cos(head.yaw);
+    const rightZ = -Math.sin(head.yaw);
+    const repeatInterval = Math.max(1, Math.round(HAND_TURN_REPEAT_S * n.tickHz));
+    const active: { left: boolean; right: boolean } = { left: false, right: false };
+    for (const side of ['left', 'right'] as const) {
+      const h = sample[side];
+      const slot: HandSlot = side === MAIN_SIDE ? 'main' : 'other';
+      const mp = h && h.kind === 'hand' ? h.middlePinch ?? 0 : 0;
+      if (!h || h.kind !== 'hand' || mp < HAND_TURN_OPENS_BELOW) {
+        ht.held[side] = false;
+        ht.blockedByIndex[side] = false;
+        ht.repeatTicks[side] = 0;
+        continue;
+      }
+      // Index pinch (take/use) wins whenever it newly closes alongside a middle pinch (e.g. tripod).
+      // A hand already holding an item (st.closed[slot] already true from a prior tick) can still turn.
+      const indexClosingNow = !st.closed[slot] && h.pinch >= HAND_CLOSES_AT;
+      if (indexClosingNow) {
+        ht.blockedByIndex[side] = true;
+        ht.held[side] = false;
+        ht.repeatTicks[side] = 0;
+        continue;
+      }
+      if (ht.blockedByIndex[side]) continue;
+      if (mp < HAND_TURN_CLOSES_AT && !ht.held[side]) continue;
+
+      // View cone + height + low speed + arm-swing-idle + palm-away-from-face checks.
+      const dx = h.position[0] - hx;
+      const dy = h.position[1] - hy;
+      const dz = h.position[2] - hz;
+      const fwd = dx * fx + dz * fz;
+      const lat = dx * rightX + dz * rightZ;
+      const inView =
+        fwd >= HAND_TURN_MIN_FWD_M &&
+        fwd <= HAND_TURN_MAX_FWD_M &&
+        Math.abs(lat) <= fwd * HAND_TURN_VIEW_TAN &&
+        dy >= HAND_TURN_MIN_DY_M &&
+        dy <= HAND_TURN_MAX_DY_M;
+      const movingSlowly = hadPrev[side] && ht.recentSpeed[side] <= HAND_TURN_MAX_SPEED_MPS && hw.swingHoldTicks === 0;
+      // Palm normal is local (0, -1, 0) rotated by wrist quaternion; reject palm facing head (system gesture).
+      const [qx, qy, qz, qw] = h.quaternion;
+      const pnx = -(2 * (qx * qy - qw * qz));
+      const pny = -(1 - 2 * (qx * qx + qz * qz));
+      const pnz = -(2 * (qy * qz + qw * qx));
+      const headDist = Math.hypot(dx, dy, dz);
+      const palmToFaceDot = headDist > 1e-4 ? (pnx * -dx + pny * -dy + pnz * -dz) / headDist : 1;
+      const clearOfSystemGesture = palmToFaceDot < HAND_TURN_PALM_FACE_MAX_DOT;
+
+      if (inView && movingSlowly && clearOfSystemGesture) {
+        active[side] = true;
+      } else {
+        ht.held[side] = false;
+        ht.repeatTicks[side] = 0;
+      }
+    }
+
+    // Both hands pinching at once is ambiguous -> no turn.
+    if (active.left && active.right) {
+      ht.held.left = false;
+      ht.held.right = false;
+      ht.repeatTicks.left = 0;
+      ht.repeatTicks.right = 0;
+    } else {
+      for (const side of ['left', 'right'] as const) {
+        if (!active[side]) continue;
+        const dir = side === 'left' ? 1 : -1;
+        const snapDeg = n.snapDegrees > 0 ? n.snapDegrees : 30;
+        if (n.turn === 'snap') {
+          if (!ht.held[side]) {
+            st.rigYaw += dir * ((snapDeg * Math.PI) / 180);
+            ht.held[side] = true;
+            ht.repeatTicks[side] = repeatInterval;
+            ht.didTurn = true;
+          } else {
+            ht.repeatTicks[side] -= ticks;
+            while (ht.repeatTicks[side] <= 0) {
+              st.rigYaw += dir * ((snapDeg * Math.PI) / 180);
+              ht.repeatTicks[side] += repeatInterval;
+              ht.didTurn = true;
+            }
+          }
+        } else {
+          st.rigYaw += dir * ((n.smoothDegreesPerSecond * Math.PI) / 180) * (ticks / n.tickHz);
+          ht.held[side] = true;
+          ht.didTurn = true;
+        }
+      }
+    }
+  } else {
+    ht.held.left = false;
+    ht.held.right = false;
+    ht.blockedByIndex.left = false;
+    ht.blockedByIndex.right = false;
+    ht.repeatTicks.left = 0;
+    ht.repeatTicks.right = 0;
   }
 
   // The other hand's stick walks: forward is the stick pushed away, which WebXR gives as -y.

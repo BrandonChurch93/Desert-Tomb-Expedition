@@ -407,6 +407,7 @@ describe('a session’s inputs as the inputs of the tick', () => {
         const st = newSessionRigState();
         const startX = sim.state.walker.x;
         const startZ = sim.state.walker.z;
+        const startYaw = sim.state.walker.yaw;
         const steadyPos: [number, number, number] =
           g.activeSide === 'right' ? [-0.22, 1.15, -0.42] : [0.22, 1.15, -0.42];
         const otherPinch = otherHoldingTool ? 1 : 0;
@@ -428,7 +429,220 @@ describe('a session’s inputs as the inputs of the tick', () => {
           movedM,
           `${g.name} (other hand ${otherHoldingTool ? 'holding tool steady' : 'empty'}) moved ${movedM.toFixed(4)} m`,
         ).toBe(0);
+        expect(
+          sim.state.walker.yaw - startYaw,
+          `${g.name} (other hand ${otherHoldingTool ? 'holding tool steady' : 'empty'}) turned ${(((sim.state.walker.yaw - startYaw) * 180) / Math.PI).toFixed(2)} deg`,
+        ).toBe(0);
       }
+    }
+  });
+
+  it('tracked hands: thumb-to-middle pinch turns a full 360 deg left and right, repeats while held, and defaults to 30 deg when snapDegrees is unset (Ruling 538qd)', () => {
+    const raisedL: [number, number, number] = [-0.22, 1.25, -0.40];
+    const raisedR: [number, number, number] = [0.22, 1.25, -0.40];
+
+    // Full circle left with configured snapDegrees (45 deg -> 8 snaps = 360 deg)
+    {
+      const sim = freshWalk();
+      const st = newSessionRigState();
+      const yaw0 = sim.state.walker.yaw;
+      // Prime 2 ticks steady open hand so velocity is 0
+      for (let i = 0; i < 2; i++) {
+        stepSessionFrame(sim, colliders, live, numbers, st, sample({
+          left: hand({ kind: 'hand', position: raisedL, middlePinch: 0 }),
+          right: hand({ kind: 'hand', position: raisedR, middlePinch: 0 }),
+        }), 1);
+      }
+      // Hold left middlePinch for 1 + 7 * 24 = 169 ticks -> 8 snaps * 45 deg = +360 deg
+      for (let i = 0; i < 169; i++) {
+        stepSessionFrame(sim, colliders, live, numbers, st, sample({
+          left: hand({ kind: 'hand', position: raisedL, middlePinch: 1 }),
+          right: hand({ kind: 'hand', position: raisedR, middlePinch: 0 }),
+        }), 1);
+      }
+      const degL = ((sim.state.walker.yaw - yaw0) * 180) / Math.PI;
+      expect(degL).toBeCloseTo(360, 4);
+    }
+
+    // Full circle right with configured snapDegrees (45 deg -> 8 snaps = -360 deg)
+    {
+      const sim = freshWalk();
+      const st = newSessionRigState();
+      const yaw0 = sim.state.walker.yaw;
+      for (let i = 0; i < 2; i++) {
+        stepSessionFrame(sim, colliders, live, numbers, st, sample({
+          left: hand({ kind: 'hand', position: raisedL, middlePinch: 0 }),
+          right: hand({ kind: 'hand', position: raisedR, middlePinch: 0 }),
+        }), 1);
+      }
+      for (let i = 0; i < 169; i++) {
+        stepSessionFrame(sim, colliders, live, numbers, st, sample({
+          left: hand({ kind: 'hand', position: raisedL, middlePinch: 0 }),
+          right: hand({ kind: 'hand', position: raisedR, middlePinch: 1 }),
+        }), 1);
+      }
+      const degR = ((sim.state.walker.yaw - yaw0) * 180) / Math.PI;
+      expect(degR).toBeCloseTo(-360, 4);
+    }
+
+    // Fallback to 30 deg when snapDegrees is unset (0 / undefined) -> 12 snaps = 360 deg
+    {
+      const sim = freshWalk();
+      const st = newSessionRigState();
+      const fallbackNums = { ...numbers, snapDegrees: 0 };
+      const yaw0 = sim.state.walker.yaw;
+      for (let i = 0; i < 2; i++) {
+        stepSessionFrame(sim, colliders, live, fallbackNums, st, sample({
+          left: hand({ kind: 'hand', position: raisedL, middlePinch: 0 }),
+          right: null,
+        }), 1);
+      }
+      // 1 + 11 * 24 = 265 ticks -> 12 snaps * 30 deg = 360 deg
+      for (let i = 0; i < 265; i++) {
+        stepSessionFrame(sim, colliders, live, fallbackNums, st, sample({
+          left: hand({ kind: 'hand', position: raisedL, middlePinch: 1 }),
+          right: null,
+        }), 1);
+      }
+      expect(((sim.state.walker.yaw - yaw0) * 180) / Math.PI).toBeCloseTo(360, 4);
+    }
+
+    // Smooth turn mode follows smoothDegreesPerSecond
+    {
+      const sim = freshWalk();
+      const st = newSessionRigState();
+      const smoothNums = { ...numbers, turn: 'smooth' as const, smoothDegreesPerSecond: 90 };
+      const yaw0 = sim.state.walker.yaw;
+      for (let i = 0; i < 2; i++) {
+        stepSessionFrame(sim, colliders, live, smoothNums, st, sample({
+          left: null,
+          right: hand({ kind: 'hand', position: raisedR, middlePinch: 0 }),
+        }), 1);
+      }
+      for (let i = 0; i < 60; i++) {
+        stepSessionFrame(sim, colliders, live, smoothNums, st, sample({
+          left: null,
+          right: hand({ kind: 'hand', position: raisedR, middlePinch: 1 }),
+        }), 1);
+      }
+      expect(((sim.state.walker.yaw - yaw0) * 180) / Math.PI).toBeCloseTo(-90, 4);
+    }
+
+    // Both hands pinching middle simultaneously cancels out
+    {
+      const sim = freshWalk();
+      const st = newSessionRigState();
+      const yaw0 = sim.state.walker.yaw;
+      for (let i = 0; i < 30; i++) {
+        stepSessionFrame(sim, colliders, live, numbers, st, sample({
+          left: hand({ kind: 'hand', position: raisedL, middlePinch: 1 }),
+          right: hand({ kind: 'hand', position: raisedR, middlePinch: 1 }),
+        }), 1);
+      }
+      expect(sim.state.walker.yaw).toBe(yaw0);
+    }
+  });
+
+  it('tracked hands: view, speed, palm-to-face, index-wins, and already-holding rules hold (Ruling 538qd)', () => {
+    const raisedR: [number, number, number] = [0.22, 1.25, -0.40];
+
+    // Out-of-view positions (at waist/low, behind head, too close, too far, too wide) do not fire
+    const badPositions: Array<[number, number, number]> = [
+      [0.22, 0.80, -0.40], // dy = -0.80 < -0.65 (at waist)
+      [0.22, 1.25, 0.25],  // behind head
+      [0.05, 1.50, -0.08], // too close (< 0.15 m)
+      [0.22, 1.25, -0.90], // too far (> 0.75 m)
+      [0.65, 1.25, -0.30], // too wide laterally
+    ];
+    for (const pos of badPositions) {
+      const sim = freshWalk();
+      const st = newSessionRigState();
+      const yaw0 = sim.state.walker.yaw;
+      for (let i = 0; i < 10; i++) {
+        stepSessionFrame(sim, colliders, live, numbers, st, sample({
+          right: hand({ kind: 'hand', position: pos, middlePinch: 1 }),
+        }), 1);
+      }
+      expect(sim.state.walker.yaw).toBe(yaw0);
+    }
+
+    // Fast-moving hand (> 0.35 m/s) does not fire
+    {
+      const sim = freshWalk();
+      const st = newSessionRigState();
+      const yaw0 = sim.state.walker.yaw;
+      for (let i = 0; i < 20; i++) {
+        const z = -0.40 + 0.12 * Math.sin(i * 0.5); // peak ~3.6 m/s
+        stepSessionFrame(sim, colliders, live, numbers, st, sample({
+          right: hand({ kind: 'hand', position: [0.22, 1.25, z], middlePinch: 1 }),
+        }), 1);
+      }
+      expect(sim.state.walker.yaw).toBe(yaw0);
+    }
+
+    // Palm-toward-face system gesture (local (0,-1,0) rotated +90 deg around X points +Z toward head) is blocked
+    {
+      const sim = freshWalk();
+      const st = newSessionRigState();
+      const yaw0 = sim.state.walker.yaw;
+      // Rotate -90 deg around X: (0, -1, 0) -> (0, 0, +1), pointing directly back toward head at (0, 1.6, 0)
+      const qPalmToFace: [number, number, number, number] = [-Math.SQRT1_2, 0, 0, Math.SQRT1_2];
+      for (let i = 0; i < 15; i++) {
+        stepSessionFrame(sim, colliders, live, numbers, st, sample({
+          right: hand({ kind: 'hand', position: [0.05, 1.55, -0.40], quaternion: qPalmToFace, middlePinch: 1 }),
+        }), 1);
+      }
+      expect(sim.state.walker.yaw).toBe(yaw0);
+    }
+
+    // Simultaneous index + middle pinch (tripod): index pinch wins and turn is blocked
+    {
+      const sim = freshWalk();
+      const st = newSessionRigState();
+      const yaw0 = sim.state.walker.yaw;
+      for (let i = 0; i < 3; i++) {
+        stepSessionFrame(sim, colliders, live, numbers, st, sample({
+          right: hand({ kind: 'hand', position: raisedR, pinch: 0, middlePinch: 0 }),
+        }), 1);
+      }
+      for (let i = 0; i < 20; i++) {
+        stepSessionFrame(sim, colliders, live, numbers, st, sample({
+          right: hand({ kind: 'hand', position: raisedR, pinch: 1, middlePinch: 1 }),
+        }), 1);
+      }
+      expect(sim.state.walker.yaw).toBe(yaw0);
+    }
+
+    // Hand already holding an object (index pinch active beforehand) CAN still turn via middle pinch
+    {
+      const sim = freshWalk();
+      const st = newSessionRigState();
+      const yaw0 = sim.state.walker.yaw;
+      for (let i = 0; i < 5; i++) {
+        stepSessionFrame(sim, colliders, live, numbers, st, sample({
+          right: hand({ kind: 'hand', position: raisedR, pinch: 1, middlePinch: 0 }),
+        }), 1);
+      }
+      stepSessionFrame(sim, colliders, live, numbers, st, sample({
+        right: hand({ kind: 'hand', position: raisedR, pinch: 1, middlePinch: 1 }),
+      }), 1);
+      expect(((sim.state.walker.yaw - yaw0) * 180) / Math.PI).toBeCloseTo(-45, 4);
+    }
+
+    // Arm-swing walk fires 0 turns even if middlePinch momentarily touches
+    {
+      const sim = freshWalk();
+      const st = newSessionRigState();
+      const yaw0 = sim.state.walker.yaw;
+      for (let i = 0; i < 60; i++) {
+        const ph = (i / 60) * 2 * Math.PI * 1.4;
+        const swing = 0.22 * Math.sin(ph);
+        stepSessionFrame(sim, colliders, live, numbers, st, sample({
+          left: hand({ kind: 'hand', position: [-0.25, 1.05, -0.35 + swing], middlePinch: 1 }),
+          right: hand({ kind: 'hand', position: [0.25, 1.05, -0.35 - swing], middlePinch: 1 }),
+        }), 1);
+      }
+      expect(sim.state.walker.yaw).toBe(yaw0);
     }
   });
 });

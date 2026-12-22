@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import showcaseConfig from '../../config/showcase.json';
 import { MESSAGE_VISUAL_STYLE, type WorldMessagePlacement } from '../hands/tools';
 import {
+  HAND_TURN_PROMPT_TEXT,
   TREASURY_CHEST_INTERACT_POS,
   formatSessionPickupMessage,
+  handTurnPrompt,
   interactLive,
   liveNumbers,
   sessionPickupPrompts,
@@ -128,5 +130,19 @@ describe('headset pickup prompts name squeeze (useOnly blocks controller trigger
     expect(jewel.text).toBe('Pinch to take the gold scorpion jewel.');
     const key = formatSessionPickupMessage(fakeMsg('key', 'take', 'Squeeze to take the tomb key.'), true, 'hand');
     expect(key.text).toBe('Pinch to take the tomb key.');
+  });
+
+  it('builds the one-time tracked-hand turn prompt and wires it in Engine (Ruling 538qd)', () => {
+    const sim = new WalkSimulation();
+    expect(HAND_TURN_PROMPT_TEXT).toBe('Pinch thumb to middle finger to turn.');
+    const prompt = handTurnPrompt(sim.state, nums.eyeHeightM);
+    expect(prompt.text).toBe('Pinch thumb to middle finger to turn.');
+    expect(prompt.atReadingDistance).toBe(true);
+
+    const engineSrc = readFileSync('src/core/engine.ts', 'utf8');
+    expect(engineSrc).toContain('handTurnPromptShown');
+    expect(engineSrc).toContain('handTurnPromptRemainingTicks');
+    expect(engineSrc).toContain('handTurnPrompt(s, this.config.walk.eyeHeightM)');
+    expect(engineSrc).toContain('this.sessionState.handTurn.didTurn');
   });
 });
