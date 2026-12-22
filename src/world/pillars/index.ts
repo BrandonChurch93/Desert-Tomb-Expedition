@@ -31,6 +31,7 @@ import {
   type LoadedBlenderAsset,
 } from '../pillarsTreasury/blenderAssets';
 import { loadHallTroughFlamesAsset } from './troughFlamesLoader';
+import { HALL_MIRROR_BEAMS_PART_ID, loadHallMirrorBeamsAsset } from './mirrorBeamsLoader';
 import {
   loadSharedBridgeKeyroomStoneMaps,
   type BkSharedStoneMaps,
@@ -208,6 +209,8 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   const BEAM_LEGS = PILLARS_MIRROR_BEAM.heads.length;
   // the beam mesh is its four legs one after another, each with the same count of corners (geometry.ts)
   const beamCornersPerLeg = built.mirrorBeamMesh.geometry.getAttribute('position').count / BEAM_LEGS;
+  // The beam's own part row from the start: made in code it is counted there as a stand-in (./mirrorBeamsLoader.ts).
+  built.mirrorBeamMesh.userData.partId = HALL_MIRROR_BEAMS_PART_ID;
   const beamLegsDrawn = (): number => (isEscapeNight ? 0 : (beamLegs ?? (isBeamActive ? BEAM_LEGS : 0)));
   let isEscapeNight = options.escapeNight ?? false;
   const stoneworkNightUniform = { value: isEscapeNight ? 1.0 : 0.0 };
@@ -1198,6 +1201,14 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     if (loaded) extraDisposables.push(loaded.dispose);
   };
 
+  // The beams between the mirrors as a made mesh and a baked map (part pillars.mirror-beams, Ruling 538mi).
+  // A failed read leaves the legs made in code, still flagged as a stand-in.
+  const loadHallMirrorBeams = async (io: BlenderAssetIo | null): Promise<void> => {
+    if (!io) return;
+    const loaded = await loadHallMirrorBeamsAsset(built.mirrorBeamMesh, materials.mirrorBeam, io, () => disposed);
+    if (loaded) extraDisposables.push(loaded.dispose);
+  };
+
   const blenderReady = Promise.all([
     attachBlenderAsset(group, HALL_PILLARS_ASSET, blenderIo).then((asset) => {
       if (asset && disposed) {
@@ -1216,6 +1227,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     loadHallSunShaft(blenderIo),
     loadHallSurfaceMaps(blenderIo),
     loadHallTroughFlames(blenderIo),
+    loadHallMirrorBeams(blenderIo),
     attachRoomSmallScorpions(
       group,
       { unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID, specs: PILLARS_SMALL_SCORPIONS },

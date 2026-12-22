@@ -46,4 +46,8 @@ export const PILLARS_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/pillars_treasury/hall_sun_shaft_alpha.png',
     '/assets/pillars_treasury/hall_sun_dust_atlas.png',
   ],
+  'pillars.mirror-beams': [
+    '/assets/pillars_treasury/hall_mirror_beams.glb',
+    '/assets/pillars_treasury/hall_mirror_beam_profile.png',
+  ],
 } as const;

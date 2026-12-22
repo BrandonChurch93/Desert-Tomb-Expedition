@@ -242,6 +242,8 @@ const SHAFT_FRAGMENT = /* glsl */ `
   uniform float uEndFlare;
   uniform sampler2D uAlphaMap;
   uniform float uHasAlphaMap;
+  uniform sampler2D uProfileMap;
+  uniform float uHasProfileMap;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   varying vec3 vWorld;
@@ -271,6 +273,11 @@ const SHAFT_FRAGMENT = /* glsl */ `
     if (ndv < 0.02) discard;
     // Single-pass dual-profile silhouette: soft feathered outer halo + bright inner sunlit core
     bool isMirrorBeam = (uEndFlare > 0.001);
+    // A mirror beam's three profiles along its leg (red: the dip in mid span, green: the end feather, blue: where
+    // the glow at a mirror sits) are read from the baked map once it has loaded (hall_mirror_beam_profile.png,
+    // pipeline/pillars/build_hall_mirror_beams.mjs); until then, and if it is refused, they are worked out here.
+    bool bakedProfile = isMirrorBeam && uHasProfileMap > 0.5;
+    vec3 beamProfile = bakedProfile ? texture2D(uProfileMap, vec2(0.5, vUv.y)).rgb : vec3(0.0);
     float nearTight = isMirrorBeam ? smoothstep(3.5, 20.0, vCamDistSq) : 1.0;
     float sunFwd = isMirrorBeam ? 1.0 : smoothstep(-1.5, 1.5, cameraPosition.z - vWorld.z);
     float rim = 0.0;
@@ -282,8 +289,12 @@ const SHAFT_FRAGMENT = /* glsl */ `
       tightCore = pow(ndv, uRimPower * mix(2.15, 1.70, nearTight)) * 0.96;
       rim = (outerHalo + tightCore) * smoothstep(0.0, 0.72, ndv);
       // Natural mid-span dissipation: brightest near mirror reflections, airier across the open aisle
-      float endBias = abs(vUv.y * 2.0 - 1.0);
-      spanDip = mix(0.60, 1.0, endBias * endBias);
+      if (bakedProfile) {
+        spanDip = beamProfile.r;
+      } else {
+        float endBias = abs(vUv.y * 2.0 - 1.0);
+        spanDip = mix(0.60, 1.0, endBias * endBias);
+      }
     } else {
       // Softer, wider-feathered side edges in both forward and reverse views so the descending sunbeam dissolves into dusty air
       float effRimPower = mix(uRimPower * 1.44, uRimPower, sunFwd);
@@ -295,12 +306,16 @@ const SHAFT_FRAGMENT = /* glsl */ `
     // Soft warm golden scatter bloom at the beam endpoints where horizontal rays strike each mirror face
     float flare = 0.0;
     if (isMirrorBeam) {
-      float e0 = max(0.0, 1.0 - vUv.y * 3.6);
-      float e1 = max(0.0, 1.0 - (1.0 - vUv.y) * 3.6);
-      float endZone = e0 * e0 * e0 + e1 * e1 * e1;
-      float endCap = smoothstep(0.0, 0.11, vUv.y) * smoothstep(1.0, 0.89, vUv.y);
+      float flareZone = beamProfile.b;
+      if (!bakedProfile) {
+        float e0 = max(0.0, 1.0 - vUv.y * 3.6);
+        float e1 = max(0.0, 1.0 - (1.0 - vUv.y) * 3.6);
+        float endZone = e0 * e0 * e0 + e1 * e1 * e1;
+        float endCap = smoothstep(0.0, 0.11, vUv.y) * smoothstep(1.0, 0.89, vUv.y);
+        flareZone = endZone * endCap;
+      }
       float flareRim = pow(ndv, 2.25) * smoothstep(0.0, 0.52, ndv);
-      flare = endZone * endCap * flareRim * uEndFlare * mix(0.26, 1.0, nearTight);
+      flare = flareZone * flareRim * uEndFlare * mix(0.26, 1.0, nearTight);
     }
     if ((rim + flare) * uOpacity < 0.0015) discard;
     // Delicate reverse-view attenuation: keep descending sunbeam airy and soften mirror beams in both walk directions
@@ -324,8 +339,9 @@ const SHAFT_FRAGMENT = /* glsl */ `
       }
     }
     // End feather along cylinder UV (vUv.y = 0 at origin -> 1 at target)
-    float endSoft = smoothstep(0.0, max(0.001, uEndFeather), vUv.y)
-      * smoothstep(1.0, 1.0 - max(0.001, uEndFeather * 1.4), vUv.y);
+    float endSoft = bakedProfile
+      ? beamProfile.g
+      : smoothstep(0.0, max(0.001, uEndFeather), vUv.y) * smoothstep(1.0, 1.0 - max(0.001, uEndFeather * 1.4), vUv.y);
     float baseAlpha = rim * spanDip * dust * vStreaks * vAlongFactor * endSoft * uOpacity * backAtten;
     vec3 shaftTexTint = vec3(1.0);
     if (uHasAlphaMap > 0.5) {
@@ -396,6 +412,8 @@ export function createShaftMaterial(o: ShaftOptions): THREE.ShaderMaterial {
       uEndFlare: { value: o.endFlare ?? 0.0 },
       uAlphaMap: { value: null },
       uHasAlphaMap: { value: 0.0 },
+      uProfileMap: { value: null },
+      uHasProfileMap: { value: 0.0 },
     },
     transparent: true,
     depthWrite: false,
