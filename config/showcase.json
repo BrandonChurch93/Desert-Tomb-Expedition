@@ -672,6 +672,11 @@
     "walkSpeedMps": 1.3,
     "runSpeedMps": 2.6,
     "stepLengthM": 0.7,
+    "reach": {
+      "doorSealM": 3.0,
+      "ironHolderDesktopM": 1.8,
+      "note": "How near the walker stands, in metres on the floor plan, for two things to answer him. doorSealM: to the shut door seal of the tomb front, for its way-forward words to show and for a press to be the seal's. ironHolderDesktopM: to an iron torch holder, for the desktop's let-go key to stand the torch in it. The builder's numbers, as built; Ruling 538mi item 2 (Dec 21, 2026) moved them here from src/walk/live-step.ts. The place of each holder is not set here."
+    },
     "turn": {
       "desktop": "the mouse turns the view freely",
       "headset": "snap",
