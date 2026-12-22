@@ -418,6 +418,10 @@ export class Engine {
   gl: { renderer: string; maxTextureSize: number } = { renderer: '', maxTextureSize: 0 };
   readingTestView: ReadingTestView | null = null;
   activePhase3View: Phase3ViewName | null = null;
+  /** Ruling 538nr: the walk tick the units were last stepped for in live play (syncBlockoutVisuals). */
+  private liveSteppedTick = -1;
+  /** True while a film frame syncs the scene: the film keeps its own time whatever the page's mode. */
+  private filmFrameSync = false;
   private readingTestMessages: WorldMessagePlacement[] = [];
   private readingTestCamera: { pos: Vec3; yaw: number; pitch: number } | null = null;
   private customCamera: { pos: [number, number, number]; lookAt: [number, number, number]; vfovDeg?: number } | null = null;
@@ -717,6 +721,16 @@ export class Engine {
           ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
           ...(this.mode === 'live' ? sessionPickupPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
         ];
+    // Ruling 538nr: in live play (desktop keys and headset hands) the scene's time is the walk tick, and the
+    // units' updates run once for each new tick, as the film frame runs them: the same ticks give the same pixels.
+    // No wall clock is read. The film frame and the still test views keep their own time.
+    const liveTime = this.mode === 'live' && !this.filmFrameSync && !this.readingTestView && !this.activePhase3View;
+    const tickS = 1 / (this.config.clock.tickHz || 60);
+    this.blockout.setLiveSceneTick(liveTime ? s.tick : null, tickS);
+    if (liveTime && this.liveSteppedTick !== s.tick) {
+      this.liveSteppedTick = s.tick;
+      this.blockout.step(s.tick, tickS);
+    }
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
       !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
     if ((mechanisms ?? s.mechanisms).escapeActive) {
@@ -2806,9 +2820,14 @@ export class Engine {
       inv.prybar.location = 'rides_at';
       inv.disc.location = 'door_slab_embedded';
       inv.key.location = 'sarcophagus';
-      this.syncBlockoutVisuals();
-      this.blockout.step(snap.tick, 1 / this.config.clock.tickHz);
-      this.syncBlockoutVisuals();
+      this.filmFrameSync = true;
+      try {
+        this.syncBlockoutVisuals();
+        this.blockout.step(snap.tick, 1 / this.config.clock.tickHz);
+        this.syncBlockoutVisuals();
+      } finally {
+        this.filmFrameSync = false;
+      }
       const r = this.drawBlockoutFrame(true);
       return { ...r, index, tick };
     }

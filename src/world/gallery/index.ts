@@ -70,7 +70,13 @@ export interface GalleryBuildResult {
   readonly lights: THREE.PointLight[];
   readonly scorpionMesh: THREE.Mesh;
   readonly stats: GalleryStats;
-  readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number) => void;
+  /**
+   * The hall's torches, lit or not, at scene time `timeS`. `madeLightTimeS` is the time for the made light (the
+   * light worked out onto the walls, the kings and the room's capture); left out, it is `timeS`, as in the film.
+   * Live play hands a held time (Ruling 538nr): there the flames, sparks, lit air, the torches' live lights and
+   * the small scorpions follow `timeS`, and the made light is not worked out again on every tick.
+   */
+  readonly setLitTorches: (litFlags: readonly boolean[], timeS?: number, madeLightTimeS?: number) => void;
   readonly setSmallScorpionsScattered: (scattered: boolean, atTime?: number) => void;
   readonly setLookSampleLighting: () => void;
   readonly setTier: (tier: string) => void;
@@ -244,6 +250,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   let disposed = false;
   let lastLit: readonly boolean[] = options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT;
   let lastTimeS = 0;
+  /** The time the made light was last given (see setLitTorches): the scene time, or live play's held time. */
+  let lastMadeLightS = 0;
   let lastBay1Lit = lastLit[0] ?? true;
   const prepareGroup = options.onPrepareGroup;
 
@@ -314,7 +322,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               });
               lightCountPads.track(fills);
               loaded.setTier(lastTier);
-              loaded.setLitTorches(lastLit, lastTimeS);
+              loaded.setLitTorches(lastLit, lastMadeLightS);
               // Ruling 538hy: the soot arc over each wall torch (fire/torchFire.ts) is the Hall's picture too; its
               // map comes when it comes, so it is asked for each frame until it has.
               if (fireAndAir) {
@@ -356,8 +364,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               }
               builtBay1 = loaded;
               hideBay1CodeStaging(meshes, torches.lights);
-              loaded.setTorchLit(lastBay1Lit, Math.round(lastTimeS * 60));
-              loaded.setLitTorches(lastLit, lastTimeS);
+              loaded.setTorchLit(lastBay1Lit, Math.round(lastMadeLightS * 60));
+              loaded.setLitTorches(lastLit, lastMadeLightS);
               // Unified gallery fire system owns Torch Left 2's visual flame + live light
               loaded.flame.group.visible = false;
               loaded.flame.light.visible = false;
@@ -404,7 +412,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               meshes,
               loaded.kings.map((k) => k.spec),
             );
-            loaded.setLitTorches(lastLit, lastTimeS);
+            loaded.setLitTorches(lastLit, lastMadeLightS);
             if (prepareGroup) loaded.group.visible = false;
             group.add(loaded.group);
             envCapture?.markDirty();
@@ -479,7 +487,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
                   meshes,
                   loaded.kings.map((k) => k.spec),
                 );
-                loaded.setLitTorches(lastLit, lastTimeS);
+                loaded.setLitTorches(lastLit, lastMadeLightS);
                 if (prepareGroup) loaded.group.visible = false;
                 group.add(loaded.group);
                 envCapture?.markDirty();
@@ -506,7 +514,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
         if (lightLoaded && !disposed) {
           await lightLoaded.upgradeWithFullAssets();
           if (!disposed) {
-            lightLoaded.setLitTorches(lastLit, lastTimeS);
+            lightLoaded.setLitTorches(lastLit, lastMadeLightS);
             envCapture?.markDirty();
             if (prepareGroup) {
               await prepareGroup(lightLoaded.group);
@@ -545,17 +553,21 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     });
   }
 
-  const setLitTorches = (litFlags: readonly boolean[], timeS = 0): void => {
+  const setLitTorches = (litFlags: readonly boolean[], timeS = 0, madeLightTimeS = timeS): void => {
     lastLit = litFlags;
     lastTimeS = timeS;
-    const tick = Math.round(timeS * 60);
-    builtArch?.setLitTorches(litFlags, timeS);
-    for (const bk of builtKingsList) bk.setLitTorches(litFlags, timeS);
+    lastMadeLightS = madeLightTimeS;
+    // Ruling 538nr: the fire itself (flames, sparks, lit air, the torches' live lights) and the small scorpions
+    // are drawn for the scene time; the made light on the walls and the kings and the room's capture are given
+    // their own time, which live play holds still, so they are made once for a set of lit torches.
+    const tick = Math.round(madeLightTimeS * 60);
+    builtArch?.setLitTorches(litFlags, madeLightTimeS);
+    for (const bk of builtKingsList) bk.setLitTorches(litFlags, madeLightTimeS);
     torches.setLitTorches(litFlags, timeS);
     envCapture?.setLitFires(torchPositions, litFlags, tick, seed);
     lastBay1Lit = litFlags[0] ?? false;
     if (builtBay1) {
-      builtBay1.setLitTorches(litFlags, timeS);
+      builtBay1.setLitTorches(litFlags, madeLightTimeS);
       builtBay1.flame.group.visible = false;
       builtBay1.flame.light.visible = false;
       builtBay1.flame.light.intensity = 0;
