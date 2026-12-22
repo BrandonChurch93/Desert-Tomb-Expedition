@@ -74,7 +74,7 @@ import { buildCampUnit, type CampUnitResult } from '../world/camp';
 import { buildFrontUnit, type FrontUnitResult } from '../world/front';
 import type { RampUnitResult } from '../world/ramp';
 import type { LoadedCorridors } from '../world/corridors/corridorsLoader';
-import { PILLARS_FAR_DOOR } from '../world/pillars/spec';
+import { PILLARS_FAR_DOOR, pillarsBeamLegs, pillarsMirrorAlignedYaw } from '../world/pillars/spec';
 import { bridgeFiresLitFlags } from '../world/bridge/spec';
 import type { PillarsUnitResult } from '../world/pillars';
 import type { TreasuryUnitResult } from '../world/treasury';
@@ -2810,10 +2810,11 @@ export class BlockoutSceneCore {
       this.pillarsUnit.setTroughsLit(m.pillarsOilLit);
       this.pillarsUnit.setTroughFireProgress(m.pillarsOilFireProgress);
       this.pillarsUnit.setBeamActive(m.sunBeamHitsSeal);
+      this.pillarsUnit.setBeamLegs(pillarsBeamLegs(m.mirrorsAligned));
       this.pillarsUnit.setFarDoorOpen(door3Ready ? m.pillarsFarDoorOpenProgress : 0);
       (this.pillarsUnit as PillarsFarDoorWaitingApi).setFarDoorWaitingForNextSection?.(farDoorWaiting);
       for (let i = 0; i < 4; i++) {
-        this.pillarsUnit.setMirrorAngle(i, m.mirrorsAligned[i] ? Math.PI * 0.25 : 0);
+        this.pillarsUnit.setMirrorAngle(i, m.mirrorsAligned[i] ? pillarsMirrorAlignedYaw(i) : 0);
       }
       this.pillarsUnit.setEscapeNight(m.escapeActive);
       this.pillarsUnit.setSmallScorpionsScattered(pillarsSmallScorpionsScattered(m));
