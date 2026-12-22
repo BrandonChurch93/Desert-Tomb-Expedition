@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { hashInts, hashString, toUnit } from '../../core/random';
 import { realNowMs } from '../../core/realtime';
 import { KEYROOM_TIER_CONFIG, type KeyroomTier } from './spec';
+import { readMadeFile } from './madeFiles';
 
 export interface PbrTextureSet {
   readonly map: THREE.Texture;
@@ -1193,9 +1194,11 @@ export function createKeyroomTextureAtlas(
     repeatX: number,
     repeatY: number,
   ): Promise<THREE.Texture | null> =>
-    loader
-      .loadAsync(url)
+    // Read under the section rule (./madeFiles.ts): in live play a refused map is asked again without end and
+    // `ready` stays open; with no rule set it is one try and the map made in code stays on (the fallback).
+    readMadeFile(() => loader.loadAsync(url), { wanted: () => !disposed })
       .then((tex) => {
+        if (!tex) return null;
         if (disposed) {
           tex.dispose();
           return null;

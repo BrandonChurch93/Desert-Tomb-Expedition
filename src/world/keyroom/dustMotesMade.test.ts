@@ -132,7 +132,7 @@ describe('src/world/keyroom/dustMotesMade (the made dust-mote card, Ruling 538mj
 
   it('is loaded with the room and listed in the part row and the room manifest', () => {
     const index = readFileSync(resolve(ROOT, 'src/world/keyroom/index.ts'), 'utf8');
-    expect(index).toContain('loadKeyroomDustMoteMade().catch(');
+    expect(index).toContain('readMadeFile(() => loadKeyroomDustMoteMade(), madeRead).catch(');
     expect(index).toContain('adoptKeyroomDustMoteMade(built.dustMotesMesh, dustMoteMade);');
 
     expect(KEYROOM_BUILT_ASSETS[KEYROOM_DUST_MOTES_PART_ID]).toEqual([

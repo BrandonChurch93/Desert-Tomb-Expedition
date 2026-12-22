@@ -79,6 +79,7 @@ import {
   type OwnedSharedFallingSandMaps,
 } from '../shared/fallingSandMaps';
 import { attachKeyroomSmallScorpions, type KeyroomSmallScorpionsHandle } from './smallScorpionsMount';
+import { readMadeFile } from './madeFiles';
 
 const FLICKER_STREAM = hashString('keyroom.torches.flicker');
 
@@ -1195,56 +1196,60 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               });
             }
             // The made dust-mote card and its baked map (keyroom.dust-motes); if they fail, the card made in code stands.
-            const dustMoteLoad = loadKeyroomDustMoteMade().catch((err) => {
+            // Every made file of the room is read under the section rule (./madeFiles.ts): in live play a refused
+            // one is asked again without end, this promise stays open, the room stays hidden and its door holds
+            // (Ruling 538ou item 2). With no rule set it is one try and the `.catch` keeps the fallback.
+            const madeRead = { wanted: () => !disposed };
+            const dustMoteLoad = readMadeFile(() => loadKeyroomDustMoteMade(), madeRead).catch((err) => {
               console.warn('[keyroom.dustMotes] load failed, keeping fallback:', err);
               return null;
             });
             const [ceilingCavityAsset, sandCurtainsAsset, sandMaps, pedestalAsset, exitHazeAsset, slabMonolithAsset, recessGreaseAsset, recessSillAsset, rightSandMoundAsset, torchSootAsset, remainingAssets, rubbleSandAsset] = await Promise.all([
-              loadKeyroomCeilingCavityAsset().catch((err) => {
+              readMadeFile(() => loadKeyroomCeilingCavityAsset(), madeRead).catch((err) => {
                 console.warn('[keyroom.ceilingCavity] load failed, keeping fallback:', err);
                 return null;
               }),
-              loadKeyroomSandCurtainsAsset().catch((err) => {
+              readMadeFile(() => loadKeyroomSandCurtainsAsset(), madeRead).catch((err) => {
                 console.warn('[keyroom.sandCurtains] load failed, keeping fallback:', err);
                 return null;
               }),
-              acquireSharedFallingSandMaps().catch((err) => {
+              readMadeFile(() => acquireSharedFallingSandMaps(), { ...madeRead, nullIsRefused: true }).catch((err) => {
                 console.warn('[keyroom.sandCurtains] shared falling-sand maps load failed:', err);
                 return null;
               }),
-              loadKeyroomPedestalAsset().catch((err) => {
+              readMadeFile(() => loadKeyroomPedestalAsset(), madeRead).catch((err) => {
                 console.warn('[keyroom.pedestal] load failed, keeping fallback:', err);
                 return null;
               }),
-              loadKeyroomExitHazeAsset().catch((err) => {
+              readMadeFile(() => loadKeyroomExitHazeAsset(), madeRead).catch((err) => {
                 console.warn('[keyroom.exitHaze] load failed, keeping fallback:', err);
                 return null;
               }),
-              loadKeyroomSlabMonolithAsset().catch((err) => {
+              readMadeFile(() => loadKeyroomSlabMonolithAsset(), madeRead).catch((err) => {
                 console.warn('[keyroom.slabMonolith] load failed, keeping fallback:', err);
                 return null;
               }),
-              loadKeyroomRecessGreaseAsset().catch((err) => {
+              readMadeFile(() => loadKeyroomRecessGreaseAsset(), madeRead).catch((err) => {
                 console.warn('[keyroom.recessGrease] load failed, keeping fallback:', err);
                 return null;
               }),
-              loadKeyroomRecessSillAsset().catch((err) => {
+              readMadeFile(() => loadKeyroomRecessSillAsset(), madeRead).catch((err) => {
                 console.warn('[keyroom.recessSill] load failed, keeping fallback:', err);
                 return null;
               }),
-              loadKeyroomRightSandMoundAsset().catch((err) => {
+              readMadeFile(() => loadKeyroomRightSandMoundAsset(), madeRead).catch((err) => {
                 console.warn('[keyroom.rightSandMound] load failed, keeping fallback:', err);
                 return null;
               }),
-              loadKeyroomTorchSootAsset().catch((err) => {
+              readMadeFile(() => loadKeyroomTorchSootAsset(), madeRead).catch((err) => {
                 console.warn('[keyroom.torchSoot] load failed, keeping fallback:', err);
                 return null;
               }),
-              loadKeyroomRemainingAssets().catch((err) => {
+              readMadeFile(() => loadKeyroomRemainingAssets(), madeRead).catch((err) => {
                 console.warn('[keyroom.remaining] load failed, keeping fallback:', err);
                 return null;
               }),
-              loadKeyroomRubbleSandAsset().catch((err) => {
+              readMadeFile(() => loadKeyroomRubbleSandAsset(), madeRead).catch((err) => {
                 console.warn('[keyroom.rubbleSand] load failed, keeping fallback:', err);
                 return null;
               }),
@@ -1531,7 +1536,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     creatureScatterStartTime = next;
     smallScorpions?.update(lastTime, creatureScatterStartTime);
   };
-  const smallScorpionsReady: Promise<boolean> = attachKeyroomSmallScorpions(group, undefined, () => !disposed)
+  // In live play a refused scorpion model is asked again without end too, so the room is not entered without them.
+  const smallScorpionsReady: Promise<boolean> = readMadeFile(
+    () => attachKeyroomSmallScorpions(group, undefined, () => !disposed),
+    { wanted: () => !disposed, nullIsRefused: true },
+  )
     .then((handle) => {
       smallScorpions = handle;
       handle?.update(lastTime, creatureScatterStartTime);

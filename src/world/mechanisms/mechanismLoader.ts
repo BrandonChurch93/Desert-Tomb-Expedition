@@ -11,6 +11,8 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { BRIDGE_SOLIDS } from '../bridge/spec';
 import { KEYROOM_DOORS, KEYROOM_GEAR_RECESS } from '../keyroom/spec';
 import { createExitSlab } from '../keyroom/exitSlab';
+import { KEYROOM_SECTION } from '../keyroom/madeFiles';
+import { loadSection } from '../../core/sectionLoadRetry';
 import { createPillarsDoorLeaf } from '../pillars/farDoorSlab';
 import { PILLARS_BRAZIERS, PILLARS_FAR_DOOR } from '../pillars/spec';
 import { loadSharedTombKeyGlb } from '../../hands/heroLoader';
@@ -471,7 +473,10 @@ export async function loadAndAttachHeroMechanisms(
     ids.map(async (id) => {
       const url = `${baseUrl}${MECHANISM_ASSETS[id].filename}`;
       try {
-        const scene = await loadGlb(url, id);
+        // Read under the section rule (Ruling 538pa): the mechanisms are downloaded with Blade Bridge and Key Room.
+        // In live play a refused model is asked again without end, this load stays open, both rooms stay hidden and
+        // the door before them holds, so no primitive is drawn in the model's place. Elsewhere it is one try.
+        const scene = await loadSection(KEYROOM_SECTION, () => loadGlb(url, id));
         return { id, scene, ok: true as const };
       } catch (err) {
         console.warn(`[mechanisms] Failed to load ${url}; keeping primitive stand-in.`, err);

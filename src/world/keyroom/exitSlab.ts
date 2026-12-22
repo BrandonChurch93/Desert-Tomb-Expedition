@@ -4,6 +4,7 @@ import {
   loadKeyroomExitSlabAsset,
   type LoadedKeyroomExitSlabAsset,
 } from './exitSlabLoader';
+import { readMadeFile } from './madeFiles';
 
 // Exit panel art: deeply shadowed ancient carved sandstone monolith (matches S07).
 const FAR_DOOR = {
@@ -524,7 +525,9 @@ export function createExitSlab(width: number, height: number, depth: number) {
 
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     mesh.visible = false;
-    ready = loadKeyroomExitSlabAsset()
+    // Read under the section rule (./madeFiles.ts): in live play a refused slab model or map is asked again
+    // without end and the slab stays hidden; with no rule set it is one try and the `.catch` below falls back.
+    ready = readMadeFile(() => loadKeyroomExitSlabAsset(), { wanted: () => !disposed })
       .then((asset) => {
         if (disposed) {
           asset?.dispose();
