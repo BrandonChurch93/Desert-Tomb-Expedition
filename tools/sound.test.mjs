@@ -390,4 +390,52 @@ describe('sound.mjs CLI helpers', () => {
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it('Ruling 538ob: counts a Dec 21 ledger from 0 of 3,000 and refuses any call that would pass 3,000 without touching audio/LEDGER.csv', async () => {
+    const { checkLedgerSpendGuard, parseArgs } = await import('./sound.mjs');
+    const dir = mkdtempSync(join(tmpdir(), 'sound-dec21-ledger-'));
+    try {
+      const dec21Ledger = join(dir, 'ledger_dec21.csv');
+
+      // CLI flag --ledger parses cleanly
+      const parsed = parseArgs(['--dry-run', '--ledger', 'out/work/ruling_538nx/ledger_dec21.csv']);
+      expect(parsed.ledgerPath).toBe('out/work/ruling_538nx/ledger_dec21.csv');
+
+      // Fresh Dec 21 ledger reads 0 of 3,000 at start (independent of Dec 2-3 audio/LEDGER.csv)
+      const atStart = checkLedgerSpendGuard({ ledgerPath: dec21Ledger, plannedCredits: 0, cap: 3000 });
+      expect(atStart.ok).toBe(true);
+      expect(atStart.spent).toBe(0);
+      expect(atStart.remaining).toBe(3000);
+
+      // Refuses a call that would pass 3,000 from 0
+      const overFromZero = checkLedgerSpendGuard({ ledgerPath: dec21Ledger, plannedCredits: 3001, cap: 3000 });
+      expect(overFromZero.ok).toBe(false);
+      expect(overFromZero.error).toContain('Refusing call');
+
+      // After 2,950 spent in the Dec 21 ledger, 50 is allowed and 51 is refused
+      appendLedgerRow(dec21Ledger, {
+        time_mt: '2026-12-21T22:00:00Z',
+        cue_id: 'TEST',
+        file_num: '1',
+        model: 'eleven_text_to_sound_v2',
+        seconds: 1,
+        loop: 'false',
+        planned_credits: 2950,
+        charged_credits: 2950,
+        running_total: 2950,
+        note: 'ruling_538ob_guard_test',
+      });
+      const atCap = checkLedgerSpendGuard({ ledgerPath: dec21Ledger, plannedCredits: 50, cap: 3000 });
+      expect(atCap.ok).toBe(true);
+      expect(atCap.spent).toBe(2950);
+      expect(atCap.remaining).toBe(0);
+
+      const overCap = checkLedgerSpendGuard({ ledgerPath: dec21Ledger, plannedCredits: 51, cap: 3000 });
+      expect(overCap.ok).toBe(false);
+      expect(overCap.error).toContain('Refusing call');
+      expect(overCap.spent).toBe(2950);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

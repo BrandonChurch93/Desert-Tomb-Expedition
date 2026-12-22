@@ -8,9 +8,9 @@ function makeSim() {
   return new WalkSimulation(showcaseConfig.seed);
 }
 
-describe('Ruling 538nx: existing Dec 2–3 sound packs & event routing (0 credits)', () => {
-  it('audio/packs.json holds all 70 existing Dec 2–3 cues in multi-sound packs under 6,000,000 B', () => {
-    expect(SOUND_PACK_INDEX.cueCount).toBe(70);
+describe('Ruling 538nx: live-game sound packs & event routing (118 cues)', () => {
+  it('audio/packs.json holds all 118 live-game cues in multi-sound packs under 6,000,000 B', () => {
+    expect(SOUND_PACK_INDEX.cueCount).toBe(118);
     expect(SOUND_PACK_INDEX.totalBytes).toBeLessThan(6_000_000);
     expect(Object.keys(SOUND_PACK_INDEX.packs).length).toBeGreaterThanOrEqual(2);
     for (const pack of Object.values(SOUND_PACK_INDEX.packs)) {
@@ -20,9 +20,9 @@ describe('Ruling 538nx: existing Dec 2–3 sound packs & event routing (0 credit
     }
     expect(hasPackCue('U01')).toBe(false);
     expect(hasPackCue('U02')).toBe(false);
-    expect(hasPackCue('A07')).toBe(true);
-    expect(hasPackCue('C07')).toBe(true);
-    expect(hasPackCue('P09')).toBe(true);
+    for (const id of ['A01', 'A05', 'A07', 'A10', 'A15', 'A16', 'A17', 'A22', 'C02', 'C07', 'C08', 'E01', 'E08', 'E11', 'F05', 'F09', 'M08', 'M14', 'M16', 'M17', 'M30', 'M31', 'P09', 'P19', 'P24', 'U05']) {
+      expect(hasPackCue(id)).toBe(true);
+    }
   });
 
   it('plays footsteps once per stepLengthM on each surface and stays silent when idle', () => {
@@ -47,22 +47,26 @@ describe('Ruling 538nx: existing Dec 2–3 sound packs & event routing (0 credit
     const repeat = router.step(sim.snapshot(), sim.snapshot());
     expect(repeat.plays.filter((p) => p.reason === 'footstep')).toHaveLength(0);
 
-    // Verify surface routing across areas
+    // Verify surface routing across areas (including F05 sand-on-stone and F09 running on stone)
     sim.state.areaId = '1'; sim.state.walker.x = 12; sim.state.walker.z = 45;
     expect(footstepCueForState(sim.state)).toBe('F01');
     sim.state.areaId = '2';
     expect(footstepCueForState(sim.state)).toBe('F02');
+    sim.state.areaId = '3';
+    expect(footstepCueForState(sim.state)).toBe('F05');
     sim.state.areaId = '4';
     expect(footstepCueForState(sim.state)).toBe('F04');
     sim.state.areaId = '5';
     expect(footstepCueForState(sim.state)).toBe('F06');
     sim.state.areaId = '8';
     expect(footstepCueForState(sim.state)).toBe('F07');
+    sim.state.areaId = '4'; sim.state.mechanisms.escapeActive = true;
+    expect(footstepCueForState(sim.state)).toBe('F09');
     sim.state.areaId = '3'; sim.state.mechanisms.escapeActive = true;
     expect(footstepCueForState(sim.state)).toBe('F10');
   });
 
-  it('plays each tool, pick-up, fire, and mechanism event exactly once at the right transition', () => {
+  it('plays each tool, pick-up, fire, creature, mechanism, and escape event exactly once at the right transition', () => {
     const router = new SoundEventRouter({ seed: showcaseConfig.seed });
     const sim = makeSim();
     let prev = sim.snapshot();
@@ -79,57 +83,75 @@ describe('Ruling 538nx: existing Dec 2–3 sound packs & event routing (0 credit
       expect(after.plays.map((p) => p.cue)).not.toContain(expectedCue);
     };
 
+    expectOnce(() => { sim.state.tools.inventory.prybar.location = 'main_hand'; }, 'H14');
+    expectOnce(() => { sim.state.tools.inventory.torch.location = 'other_hand'; }, 'H23');
     expectOnce(() => { sim.state.tools.inventory.torch.lit = true; }, 'H15');
     expectOnce(() => { sim.state.tools.inventory.torch.location = 'door_seal_holder'; }, 'H19');
+    expectOnce(() => { sim.state.tools.inventory.torch.location = 'main_hand'; }, 'H20');
     expectOnce(() => { sim.state.tools.inventory.disc.location = 'rides_at'; }, 'P04');
-    expectOnce(() => { sim.state.mechanisms.campMapLocation = 'main_hand'; }, 'P01');
+    expectOnce(() => { sim.state.mechanisms.campMapLocation = 'main_hand'; }, 'P02');
+    expectOnce(() => { sim.state.mechanisms.campClosedCratesOpened = 1; }, 'H06');
     expectOnce(() => { sim.state.mechanisms.doorSunDiscFitted = true; }, 'M01');
+    expectOnce(() => { sim.state.mechanisms.doorSunDiscTurned = true; }, 'M02');
     expectOnce(() => { sim.state.mechanisms.tombDoorOpenProgress = 0.2; }, 'M04');
     expectOnce(() => { sim.state.mechanisms.tombDoorOpenProgress = 1.0; }, 'M06');
     expectOnce(() => { sim.state.mechanisms.rampBrazierLit = true; }, 'H18');
     expectOnce(() => { sim.state.mechanisms.rampWallTorchesLit[0] = true; }, 'H17');
+    expectOnce(() => { sim.state.mechanisms.dartStonePressed = true; }, 'M08');
     expectOnce(() => { sim.state.mechanisms.dartsFired = true; }, 'M09');
     expectOnce(() => { sim.state.mechanisms.pillarsOilLit = true; }, 'M28');
-    expectOnce(() => { sim.state.mechanisms.treasuryChestOpened = true; }, 'H08');
-    expectOnce(() => { sim.state.mechanisms.treasuryJewelTaken = true; }, 'P17');
+    expectOnce(() => { sim.state.mechanisms.mirrorsAligned[0] = true; }, 'M11');
+    expectOnce(() => { sim.state.mechanisms.pillarsFarDoorOpenProgress = 0.1; }, 'M14');
+    expectOnce(() => { sim.state.mechanisms.treasurySmallCreaturesScattered = true; }, 'C02');
+    expectOnce(() => { sim.state.mechanisms.treasuryChestOpened = true; }, 'H11');
+    expectOnce(() => { sim.state.mechanisms.treasuryJewelTaken = true; }, 'P19');
     expectOnce(() => { sim.state.mechanisms.treasuryWallBrushed = true; }, 'H26');
     expectOnce(() => { sim.state.mechanisms.bridgeChainPulled = true; }, 'M15');
+    expectOnce(() => { sim.state.mechanisms.bridgeSwingProgress = 0.2; }, 'M16');
+    expectOnce(() => { sim.state.mechanisms.bridgeSwingProgress = 1.0; }, 'M17');
+    expectOnce(() => { sim.state.mechanisms.keyTaken = true; }, 'P24');
+    expectOnce(() => { sim.state.mechanisms.keyRoomTrapActive = true; }, 'M23');
     expectOnce(() => { sim.state.mechanisms.keyRoomDoorsDropped = true; }, 'M22');
+    expectOnce(() => { sim.state.mechanisms.keyRoomDoorsLockedOpen = true; }, 'M26');
     expectOnce(() => { sim.state.mechanisms.keyRoomGearsJammed = true; }, 'H07');
+    expectOnce(() => { sim.state.mechanisms.keyRoomGearsJammed = false; }, 'M35');
     expectOnce(() => { sim.state.mechanisms.scorpionEmerged = true; }, 'C09');
-    expectOnce(() => { sim.state.mechanisms.scorpionTailRaised = true; }, 'C07');
+    expectOnce(() => { sim.state.mechanisms.scorpionTailRaised = true; }, 'C08');
     expectOnce(() => { sim.state.mechanisms.scorpionHitsTaken = 1; }, 'H05');
     expectOnce(() => { sim.state.mechanisms.scorpionDefeated = true; }, 'C12');
+    expectOnce(() => { sim.state.mechanisms.sarcophagusUnlocked = true; }, 'M31');
     expectOnce(() => { sim.state.mechanisms.sarcophagusLidOpenProgress = 0.1; }, 'M32');
+    expectOnce(() => { sim.state.mechanisms.sarcophagusLidOpenProgress = 1.0; }, 'M36');
     expectOnce(() => { sim.state.mechanisms.maskLifted = true; }, 'P25');
-    expectOnce(() => { sim.state.mechanisms.escapeActive = true; }, 'E02');
+    expectOnce(() => { sim.state.mechanisms.escapeActive = true; }, 'E01');
     expectOnce(() => { sim.state.mechanisms.escapeKingsToppled = 1; }, 'E05');
-    expectOnce(() => { sim.state.mechanisms.escapePillarsFallen = 1; }, 'E10');
+    expectOnce(() => { sim.state.mechanisms.escapePillarsFallen = 1; }, 'E11');
+    expectOnce(() => { sim.state.mechanisms.bladeFallen[0] = true; }, 'E08');
     expectOnce(() => { sim.state.mechanisms.escapeTombFrontCollapseProgress = 0.2; }, 'E13');
   });
 
-  it('plays set-back cues (U03/U04) and return cue (U06) once, and never plays U01/U02 for messages', () => {
+  it('plays set-back cues (U03/U05) and return cue (U06) once, and never plays U01/U02 for messages', () => {
     const router = new SoundEventRouter({ seed: showcaseConfig.seed });
     const sim = makeSim();
     let prev = sim.snapshot();
     router.step(null, prev);
 
-    // Dart set-back -> U03
+    // Chasm fall set-back -> U05
     sim.state.danger.setBackCount = 1;
     sim.state.danger.flashRemainingSeconds = 0.5;
     sim.state.danger.lastSetBack = {
-      id: 'dart',
-      cause: 'a dart',
-      unit: 'ramp',
-      cue: 'U03',
+      id: 'bridge_fall',
+      cause: 'a fall',
+      unit: 'bridge',
+      cue: 'U05',
       returnCue: 'U06',
-      fromStateId: 'ramp_descent',
-      returnStateId: 'ramp_entry',
-      setBackPosition: [0, 0, -1],
+      fromStateId: 'bridge_crossing',
+      returnStateId: 'bridge_entry',
+      setBackPosition: [0, -3.5, -52],
       tick: 10,
     };
     const r1 = router.step(prev, sim.snapshot());
-    expect(r1.plays.map((p) => p.cue)).toEqual(['U03']);
+    expect(r1.plays.map((p) => p.cue)).toEqual(['U05']);
 
     // Return when flash ends -> U06 once
     prev = sim.snapshot();
@@ -154,24 +176,41 @@ describe('Ruling 538nx: existing Dec 2–3 sound packs & event routing (0 credit
   it('activates area beds and moving mechanism loops only while active', () => {
     const router = new SoundEventRouter({ seed: showcaseConfig.seed });
     const sim = makeSim();
+    sim.state.areaId = '1';
+    const r0 = router.step(null, sim.snapshot());
+    expect(r0.loops.map((l) => l.cue)).toContain('A01');
+    expect(r0.loops.map((l) => l.cue)).toContain('A05');
+
+    let prev = sim.snapshot();
     sim.state.areaId = '2';
     sim.state.tools.inventory.torch.lit = true;
     sim.state.tools.inventory.torch.location = 'main_hand';
     sim.state.mechanisms.tombDoorOpenProgress = 0.5;
-    const r1 = router.step(null, sim.snapshot());
+    const r1 = router.step(prev, sim.snapshot());
     const cues1 = r1.loops.map((l) => l.cue);
     expect(cues1).toContain('A04');
     expect(cues1).toContain('A07');
     expect(cues1).toContain('M05');
+    expect(cues1).not.toContain('A01');
 
-    // When door finishes opening and walker leaves front, A04 and M05 stop
-    const prev = sim.snapshot();
-    sim.state.areaId = '4';
+    // Key room active trap -> A16 + A17 + M24
+    prev = sim.snapshot();
+    sim.state.areaId = '6';
     sim.state.mechanisms.tombDoorOpenProgress = 1.0;
+    sim.state.mechanisms.keyRoomTrapActive = true;
+    sim.state.mechanisms.keyRoomCeilingDropM = 0.4;
     const r2 = router.step(prev, sim.snapshot());
     const cues2 = r2.loops.map((l) => l.cue);
+    expect(cues2).toContain('A16');
+    expect(cues2).toContain('A17');
+    expect(cues2).toContain('M24');
     expect(cues2).not.toContain('A04');
-    expect(cues2).not.toContain('M05');
-    expect(cues2).toContain('A07');
+
+    // Escape night desert back at camp -> A22
+    prev = sim.snapshot();
+    sim.state.areaId = '1';
+    sim.state.mechanisms.escapeActive = true;
+    const r3 = router.step(prev, sim.snapshot());
+    expect(r3.loops.map((l) => l.cue)).toContain('A22');
   });
 });
