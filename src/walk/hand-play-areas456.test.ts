@@ -384,6 +384,146 @@ describe('hand-driven play: Key Room (area 6)', () => {
   });
 });
 
+describe('hand-driven play: the key message (walk state table line 239, config messages.neededLater)', () => {
+  const said = (config.messages.neededLater as Array<{ thing: string; dropped: string }>).find((i) => i.thing === 'key')!.dropped;
+  const { dropSeconds, dropFarM, returnSeconds, readDistanceM } = config.messages as Record<string, number>;
+  type Words = { thing: string; kind: string; text: string; atReadingDistance: boolean; opacity?: number; worldPosition: number[] };
+  const keyWords = (h: Hand): Words[] => (h.s.tools.activeMessages as unknown as Words[]).filter((w) => w.thing === 'key');
+  const main = (h: Hand, dx: number, dy: number, dz: number): LiveHand => ({ hand: 'main', at: [h.w.x + dx, h.w.y + dy, h.w.z + dz] });
+  /** The hand at the place where things ride on the walker (0.9 m above the floor under him). */
+  const atRide = (h: Hand): LiveHand => main(h, 0, 0.9, 0);
+  /**
+   * The walker with the key in the main hand, by presses and hands only: key taken, gears jammed, slabs up. A hand at
+   * the riding place takes what rides there in a set order (pry bar, brush, key), so the pry bar and the brush are
+   * laid on the floor first.
+   */
+  const keyInHand = (): Hand => {
+    const h = new Hand('bridge_far_ledge');
+    h.walkTo(0, -66.4); h.walkTo(-0.5, -67.2);
+    expect(h.press()).toBe('take_key');
+    h.walkTo(-1.9, -68.8);
+    expect(h.press()).toBe('jam_gears');
+    h.wait(3.1);
+    // clear of the pedestal (centre [-0.6, -68], 0.8 across)
+    expect(h.walkTo(0.2, -69.2).reached).toBe(true);
+    expect(h.tools()).toMatchObject({ torch: 'other_hand(lit)', prybar: 'main_hand', brush: 'rides_at', key: 'rides_at' });
+    expect(h.drop(main(h, 0.6, 0.4, 0.3))).toBe('drop: Dropped prybar');
+    expect(h.press(atRide(h))).toBe('pickup');
+    expect(h.tools().brush).toBe('main_hand');
+    expect(h.drop(main(h, -0.6, 0.4, -0.3))).toBe('drop: Dropped brush');
+    expect(h.press(atRide(h))).toBe('pickup');
+    expect(h.tools().key).toBe('main_hand');
+    return h;
+  };
+
+  it('the numbers and the words are the config\'s: 3 s, 4 m, 8 s, 1.5 m, "Pick up the key."', () => {
+    expect([said, dropSeconds, dropFarM, returnSeconds, readDistanceM]).toEqual(['Pick up the key.', 3, 4, 8, 1.5]);
+  });
+  it('no words while the key rides or is held; let go on the floor, the words stand above it from 3 s on', () => {
+    const h = keyInHand();
+    expect(keyWords(h)).toEqual([]);
+    expect(h.drop(main(h, 0.5, 0.4, -0.2))).toBe('drop: Dropped key');
+    expect(h.tools().key).toBe('ground');
+    const keyAt = [...h.s.tools.positions.key];
+    let ticks = 0;
+    while (keyWords(h).length === 0 && ticks < 10 * HZ) { h.step({}); ticks++; }
+    expect(ticks / HZ).toBeGreaterThanOrEqual(dropSeconds);
+    expect(ticks / HZ).toBeLessThanOrEqual(dropSeconds + 2 / HZ);
+    const words = keyWords(h);
+    expect(words.length).toBe(1);
+    expect([words[0].kind, words[0].text, words[0].atReadingDistance]).toEqual(['dropped_above', said, false]);
+    // above the key, on its own spot
+    expect(Math.hypot(words[0].worldPosition[0] - keyAt[0], words[0].worldPosition[2] - keyAt[2])).toBeLessThan(0.05);
+    expect(words[0].worldPosition[1] - keyAt[1]).toBeGreaterThan(0.3);
+    // they stay while the walker stands by
+    h.wait(10);
+    expect(keyWords(h).map((w) => w.kind)).toEqual(['dropped_above']);
+    expect(h.tools().key).toBe('ground');
+  });
+  it('past 4 m the words come once at reading distance, stand, fade and are gone; back within 4 m they stand above the key; a hand takes the key and they go', () => {
+    const h = keyInHand();
+    h.drop(main(h, 0.5, 0.4, -0.2));
+    const keyAt = [...h.s.tools.positions.key];
+    h.wait(dropSeconds + 0.1);
+    expect(keyWords(h).map((w) => w.kind)).toEqual(['dropped_above']);
+    // on through the far doorway, one tick at a time
+    let farFrom = -1, farTo = -1, firstFarDist = 0, eyeToWords = 0; const opacities: number[] = [];
+    for (let t = 0; t < 14 * HZ; t++) {
+      h.face(0, -85); h.step({ forward: t < 5.5 * HZ ? 1 : 0 });
+      const words = keyWords(h);
+      const dist = Math.hypot(h.w.x - keyAt[0], h.w.y - keyAt[1], h.w.z - keyAt[2]);
+      if (words.length && words[0].kind === 'dropped_far_once') {
+        if (farFrom < 0) {
+          farFrom = t; firstFarDist = dist;
+          expect(words[0].text).toBe(said);
+          expect(words[0].atReadingDistance).toBe(true);
+          const p = words[0].worldPosition;
+          eyeToWords = Math.hypot(p[0] - h.w.x, p[1] - (h.w.y + n.eyeHeightM), p[2] - h.w.z);
+        }
+        opacities.push(words[0].opacity ?? 1);
+        expect(farTo).toBe(-1); // once only
+      } else if (farFrom >= 0 && farTo < 0) {
+        farTo = t;
+      }
+      if (dist <= dropFarM) expect(words.map((w) => w.kind)).toEqual(['dropped_above']);
+      if (farTo >= 0) expect(words).toEqual([]);
+    }
+    expect(firstFarDist).toBeGreaterThan(dropFarM);
+    expect(firstFarDist).toBeLessThan(dropFarM + 0.05);
+    expect(eyeToWords).toBeGreaterThan(readDistanceM - 0.2);
+    expect(eyeToWords).toBeLessThan(readDistanceM + 0.2);
+    expect((farTo - farFrom) / HZ).toBeGreaterThan(2.9);
+    expect((farTo - farFrom) / HZ).toBeLessThan(3.1);
+    expect(opacities[0]).toBe(1);
+    expect(opacities[opacities.length - 1]).toBeLessThan(0.1);
+    expect(h.s.areaId).toBe('7');
+    // back to the key
+    expect(h.walkTo(0, -69.6).reached).toBe(true);
+    expect(keyWords(h).map((w) => [w.kind, w.text])).toEqual([['dropped_above', said]]);
+    expect(h.press({ hand: 'main', at: [keyAt[0], keyAt[1], keyAt[2]] })).toBe('pickup');
+    expect(h.tools().key).toBe('main_hand');
+    expect(keyWords(h)).toEqual([]);
+    expect(h.drop(atRide(h))).toBe('holster: key rides on the walker');
+    expect(h.tools().key).toBe('rides_at');
+    h.wait(5);
+    expect(keyWords(h)).toEqual([]);
+  });
+  it('desktop keys: the press takes the key back from the floor within 3.2 m, and the words go', () => {
+    const h = keyInHand();
+    h.drop(main(h, 0.5, 0.4, -0.2));
+    h.wait(dropSeconds + 0.1);
+    expect(keyWords(h).length).toBe(1);
+    // the pry bar and the brush lie nearer the walker's back; the press takes the nearest thing first. Since the
+    // join 494kq a press with the lit torch within 2.0 m of an unlit key room wall torch lights that torch first
+    // (the Key Room's rule, `keyRoomWallTorchInReach`): there are two, so at most two such presses come before.
+    const taken: string[] = [];
+    for (let k = 0; k < 5 && h.tools().key === 'ground'; k++) {
+      const a = h.press();
+      taken.push(a);
+      if (a === 'pickup' && h.tools().key === 'ground') h.drop(main(h, 0, 0.9, 0));
+    }
+    expect(taken.every((a) => a === 'pickup' || a === 'light_keyroom_torch')).toBe(true);
+    expect(taken.filter((a) => a === 'light_keyroom_torch').length).toBeLessThanOrEqual(2);
+    expect(taken[taken.length - 1]).toBe('pickup');
+    expect(h.tools().key).not.toBe('ground');
+    expect(keyWords(h)).toEqual([]);
+  });
+  it('the key let go into the wall is out of reach: no words, and it rides in the satchel again after 8 s', () => {
+    const h = keyInHand();
+    expect(h.walkTo(0.95, -68.2).reached).toBe(true);
+    const r = h.drop(main(h, 0.7, 1.0, 0));
+    expect(r).toContain('drop_unreachable');
+    expect(h.tools().key).toBe('unreachable');
+    let ticks = 0;
+    while (h.tools().key === 'unreachable' && ticks < 20 * HZ) { h.step({}); ticks++; expect(keyWords(h)).toEqual([]); }
+    expect(ticks / HZ).toBeGreaterThanOrEqual(returnSeconds);
+    expect(ticks / HZ).toBeLessThanOrEqual(returnSeconds + 2 / HZ);
+    expect(h.tools().key).toBe('rides_at');
+    h.wait(5);
+    expect(keyWords(h)).toEqual([]);
+  });
+});
+
 describe('hand-driven play: the escape through the Key Room, the Blade Bridge and the Hall of Pillars', () => {
   const mk = () => new Hand('escape_keyroom_start');
   it('running or walking straight out is never caught: blades fall ahead, the span goes behind, three columns are counted', () => {
