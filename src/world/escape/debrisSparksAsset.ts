@@ -4,6 +4,7 @@
 
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { loadSection, sectionLoadRetry } from '../../core/sectionLoadRetry';
 
 export const ESCAPE_DEBRIS_SPARKS_ASSET_URLS = {
   glb: '/assets/escape/debris_spark.glb',
@@ -71,21 +72,26 @@ export async function loadEscapeDebrisSparksAsset(): Promise<OwnedEscapeDebrisSp
   if (typeof window === 'undefined' || typeof Image === 'undefined') {
     return null;
   }
-  const [geometry, map] = await Promise.all([
-    loadGlbGeometry(ESCAPE_DEBRIS_SPARKS_ASSET_URLS.glb),
-    loadSparkMap(ESCAPE_DEBRIS_SPARKS_ASSET_URLS.albedo),
-  ]);
-  if (!geometry || !map) {
-    geometry?.dispose();
-    map?.dispose();
-    return null;
-  }
-  return {
-    geometry,
-    map,
-    dispose: () => {
-      geometry.dispose();
-      map.dispose();
-    },
+  const loadOnce = async (): Promise<OwnedEscapeDebrisSparksAsset> => {
+    const [geometry, map] = await Promise.all([
+      loadGlbGeometry(ESCAPE_DEBRIS_SPARKS_ASSET_URLS.glb),
+      loadSparkMap(ESCAPE_DEBRIS_SPARKS_ASSET_URLS.albedo),
+    ]);
+    if (!geometry || !map) {
+      geometry?.dispose();
+      map?.dispose();
+      throw new Error('failed to load escape debris sparks asset');
+    }
+    return {
+      geometry,
+      map,
+      dispose: () => {
+        geometry.dispose();
+        map.dispose();
+      },
+    };
   };
+  return sectionLoadRetry()
+    ? loadSection('escape', loadOnce)
+    : loadOnce().catch(() => null);
 }
