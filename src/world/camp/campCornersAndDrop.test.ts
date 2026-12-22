@@ -22,6 +22,9 @@
 // them boxes in the same candidate" and "by code the narrowest walking gap between tent, map table and crates before
 // and after, in metres". The cans' one box (the layout has one row for the two) stops the walker again, turned as
 // drawn; the tests of the walk over them are replaced by tests of the stop and of the way round.
+// Ruling 538oe (lead, Dec 21, about 11:05 PM), option (b): the two crates' rows in world/layout.json are corrected
+// to the drawn place (with the one world.layout.sha256 line), so the override in colliders.ts is gone and each box is
+// its row again. The old rows are kept here, as figures, for the "before" of the tables.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import config from '../../../config/showcase.json';
@@ -657,40 +660,47 @@ describe('Ruling 538my: the cans\' collider entry is turned as the cans are draw
   });
 });
 
-describe('Ruling 538ne item 1: the two closed crates\' boxes stand where the crates are drawn', () => {
+/** The two crates' rows in world/layout.json before Ruling 538oe's correction, and how far each was from the drawn crate. */
+const CRATE_ROWS_BEFORE_538OE: readonly (readonly [string, number, readonly [number, number, number], number])[] = [
+  ['Closed crate left of the tent', 1, [19.042, -0.975, 53.892], 0.241],
+  ['Closed crate at the right edge', 2, [24.804, -0.975, 52.38], 0.381],
+];
+
+describe('Rulings 538ne item 1 and 538oe: the two closed crates\' boxes stand where the crates are drawn, and the layout\'s rows say so', () => {
   const now = buildLayoutColliders() as BoxCollider[];
   const rows = (layout as any).areas.find((a: any) => a.id === '1').solids as { name: string; centre: number[]; size: number[]; turn_y_deg?: number }[];
-  const moved: [string, number, number][] = [['Closed crate left of the tent', 1, 0.241], ['Closed crate at the right edge', 2, 0.381]];
 
-  it('each box\'s middle is the drawn crate\'s (src/world/camp/spec.ts), its height, size and turn the layout\'s; the layout\'s row is not changed and differs by 0.241 m and 0.381 m', () => {
-    for (const [name, at, apart] of moved) {
+  it('each box is its layout row (middle, size, turn); the row\'s middle is the drawn crate\'s (src/world/camp/spec.ts), 0.241 m and 0.381 m from the old row, the height unchanged', () => {
+    for (const [name, at, old, apart] of CRATE_ROWS_BEFORE_538OE) {
       const c = now.find((x) => x.name === name)!, row = rows.find((x) => x.name === name)!, spec = CAMP_CLOSED_CRATES[at];
       expect(spec.name).toBe(name);
-      expect([c.centre[0], c.centre[2]]).toEqual([spec.centre[0], spec.centre[2]]);
-      expect(c.centre[1]).toBe(row.centre[1]);
+      expect([row.centre[0], row.centre[2]], `${name}: the layout's row is the drawn place`).toEqual([spec.centre[0], spec.centre[2]]);
+      expect(row.centre[1]).toBe(old[1]);
+      expect(c.centre, `${name}: the box is its row`).toEqual([row.centre[0], row.centre[1], row.centre[2]]);
       expect(c.size).toEqual(row.size);
+      expect(row.size).toEqual([0.8, 0.45, 0.5]);
       expect(c.turnYRad).toBeCloseTo(((row.turn_y_deg ?? 0) * Math.PI) / 180, 12);
-      const d = Math.hypot(c.centre[0] - row.centre[0], c.centre[2] - row.centre[2]);
-      say(`538ne, ${name}: the layout's row [${row.centre.join(', ')}], the box the walker meets [${c.centre.join(', ')}], ${f3(d)} m apart (a layout correction for later; not made here)`);
+      const d = Math.hypot(row.centre[0] - old[0], row.centre[2] - old[2]);
+      say(`538oe, ${name}: the layout's row [${row.centre.join(', ')}] (before [${old.join(', ')}], ${f3(d)} m off), the box the walker meets [${c.centre.join(', ')}]`);
       expect(d).toBeCloseTo(apart, 3);
     }
-    expect(rows.find((x) => x.name === 'Closed crate left of the tent')!.centre).toEqual([19.042, -0.975, 53.892]);
-    expect(rows.find((x) => x.name === 'Closed crate at the right edge')!.centre).toEqual([24.804, -0.975, 52.38]);
-    // No other prop of the camp is moved: every other camp prop's box has its layout row's middle. The check is the
-    // camp's eight props only. Solids of other kinds and of other areas are not this candidate's: Ruling 538nw moves
-    // some of them by name (SEAM_CLOSURE_OVERRIDES in src/scenes/colliders.ts, the camp's left cliff among them).
-    let others = 0;
+    expect(rows.find((x) => x.name === 'Closed crate left of the tent')!.centre).toEqual([19.12, -0.975, 54.12]);
+    expect(rows.find((x) => x.name === 'Closed crate at the right edge')!.centre).toEqual([25.18, -0.975, 52.32]);
+    // No prop of the camp is moved in code: each of the camp's eight props' boxes has its layout row's middle. The
+    // check is the camp's props only. Solids of other kinds and of other areas are not this candidate's: Ruling 538nw
+    // moves some of them by name (SEAM_CLOSURE_OVERRIDES in src/scenes/colliders.ts, the camp's left cliff among them).
+    let props = 0;
     const camp = (layout as any).areas.find((a: any) => a.id === '1');
     camp.solids.forEach((row: any, i: number) => {
-      if (row.kind !== 'prop' || moved.some(([n]) => n === row.name)) return;
+      if (row.kind !== 'prop') return;
       const c = now.find((x) => x.id === `1:${i}:${row.name}`)!;
-      others++;
+      props++;
       expect(c.centre, c.id).toEqual([row.centre[0], row.centre[1], row.centre[2]]);
     });
-    expect(others).toBe(6);
+    expect(props).toBe(8);
   });
 
-  it('the drawn crates against the boxes: the model\'s own vertices within each box (turned as drawn, 0.02 m of trim), where it stands now and at the layout\'s row', () => {
+  it('the drawn crates against the boxes: the model\'s own vertices within each box (turned as drawn, 0.02 m of trim), where it stands now and at the layout\'s old row', () => {
     const points = cansTriangles('camp_closed_crates.glb').flat();
     const boxes = now.filter((c) => /^Closed crate/.test(c.name));
     expect(boxes.length).toBe(3);
@@ -698,10 +708,10 @@ describe('Ruling 538ne item 1: the two closed crates\' boxes stand where the cra
     for (const c of boxes) {
       // The vertices of this crate: those nearer to its box (where it stands now) than to the other two.
       const mine = points.filter((p) => boxes.every((o) => o === c || awayFrom(o, p[0], p[2]) > awayFrom(c, p[0], p[2])));
-      const row = rows.find((x) => x.name === c.name)!;
-      const atRow = { ...c, centre: [row.centre[0], row.centre[1], row.centre[2]] } as BoxCollider;
+      const row = CRATE_ROWS_BEFORE_538OE.find(([n]) => n === c.name)?.[2] ?? rows.find((x) => x.name === c.name)!.centre;
+      const atRow = { ...c, centre: [row[0], row[1], row[2]] } as BoxCollider;
       const a = mine.filter((p) => within(c, p)).length, b = mine.filter((p) => within(atRow, p)).length;
-      say(`538ne, ${c.name}: ${mine.length} triangle corners of the drawn crate; within the box where it stands now ${a} (${((100 * a) / mine.length).toFixed(1)}%); within the same box at the layout's row ${b} (${((100 * b) / mine.length).toFixed(1)}%)`);
+      say(`538ne, ${c.name}: ${mine.length} triangle corners of the drawn crate; within the box where it stands now ${a} (${((100 * a) / mine.length).toFixed(1)}%); within the same box at the layout's row before Ruling 538oe ${b} (${((100 * b) / mine.length).toFixed(1)}%)`);
       expect(mine.length).toBeGreaterThan(500);
       expect(a / mine.length).toBeGreaterThan(0.9);
     }
@@ -713,8 +723,8 @@ describe('Ruling 538ne item 4: the walking gaps between the camp\'s props, by co
     const now = (buildLayoutColliders() as BoxCollider[]).filter((c) => c.areaId === '1' && c.kind === 'prop' && c.drawnYaw);
     expect(now.length).toBe(7);
     const rows = (layout as any).areas.find((a: any) => a.id === '1').solids as { name: string; centre: number[] }[];
-    // Before (the tree this candidate stands on, b1eb21d3): every box at its layout row, turned the old way; the cans walk-over.
-    const before = now.map((c) => { const row = rows.find((x) => x.name === c.name)!; return { ...c, drawnYaw: false, centre: [row.centre[0], row.centre[1], row.centre[2]] } as BoxCollider; });
+    // Before (the tree Ruling 538ne's candidate stood on, b1eb21d3): every box at its layout row of then, turned the old way; the cans walk-over.
+    const before = now.map((c) => { const row = CRATE_ROWS_BEFORE_538OE.find(([n]) => n === c.name)?.[2] ?? rows.find((x) => x.name === c.name)!.centre; return { ...c, drawnYaw: false, centre: [row[0], row[1], row[2]] } as BoxCollider; });
     const short = (n: string): string => n.replace(/ \(holds.*$/, '').replace(/, stack of 3 right of the tent/, ' (stack of 3)');
     const body = 2 * RADIUS;
     const list: { pair: string; was: number; is: number; cans: boolean }[] = [];

@@ -133,13 +133,6 @@ const CAMP_PROPS_TURNED_AS_DRAWN = new Set([
   'Closed crate left of the tent',
   'Closed crate at the right edge',
 ]);
-// Ruling 538ne item 1: these two crates are drawn 0.241 m and 0.381 m from the layout's row (src/world/camp/spec.ts
-// CAMP_CLOSED_CRATES draws them here); the box the walker meets stands where the crate is drawn. [x, z]; the
-// layout's own row is not changed.
-const CAMP_CRATES_DRAWN_MIDDLE: Readonly<Record<string, readonly [number, number]>> = {
-  'Closed crate left of the tent': [19.12, 54.12],
-  'Closed crate at the right edge': [25.18, 52.32],
-};
 
 const CEILING_CHUNK_AREA_ID: Record<EscapeRoomId, string> = {
   burial: '8',
@@ -162,12 +155,9 @@ export function buildLayoutColliders(): BoxCollider[] {
       const escapeOnly = Boolean(s.only_in && s.only_in.length > 0);
       const walkOverFloor = Boolean(WALK_OVER_FLOOR_BY_AREA.get(area.id)?.has(s.name));
       const seamOverride = SEAM_CLOSURE_OVERRIDES.get(`${area.id}:${s.name}`);
-      const drawnMiddle = area.id === '1' && s.kind === 'prop' ? CAMP_CRATES_DRAWN_MIDDLE[s.name] : undefined;
       const centre: Vec3 = seamOverride
         ? [seamOverride.centre[0], seamOverride.centre[1], seamOverride.centre[2]]
-        : drawnMiddle
-          ? [drawnMiddle[0], s.centre[1], drawnMiddle[1]]
-          : [s.centre[0], s.centre[1], s.centre[2]];
+        : [s.centre[0], s.centre[1], s.centre[2]];
       const size: Vec3 = seamOverride
         ? [seamOverride.size[0], seamOverride.size[1], seamOverride.size[2]]
         : [s.size[0], s.size[1], s.size[2]];
