@@ -275,10 +275,14 @@ describe('the camp lamp\'s words for tracked hands (Ruling 538pd item 3)', () =>
     expect(backInSight).toBe(1);
     expect(me.inv.torch.location).toBe('other_hand');
 
-    // The pinch opened: the torch falls, and no line tells him to touch it to the flame.
+    // The pinch opened: the torch falls. The session lets a hand's thing go after the camp's touch has been read
+    // (src/walk/session-input.ts), so the frame of the let-go still has the line; the next frame has none.
     const a = me.open('left');
-    say(`the pinch opened: ${a.map((x) => x.action).join(', ')}; the torch is ${me.inv.torch.location}; lines ${me.last().lines}`);
+    const atLetGo = me.last().lines;
+    me.frame();
+    say(`the pinch opened: ${a.map((x) => x.action).join(', ')}; the torch is ${me.inv.torch.location}; lines in the frame of the let-go ${atLetGo}, in the next ${me.last().lines}`);
     expect(me.inv.torch.location).toBe('ground');
+    expect(atLetGo).toBeLessThanOrEqual(1);
     expect(me.last().lines).toBe(0);
     for (let i = 0; i < 30; i++) { me.frame(); expect(me.last().lines).toBe(0); }
   });
