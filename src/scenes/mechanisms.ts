@@ -15,6 +15,8 @@ export interface MechanismState {
   campMapPosition: Vec3;
   campMapYaw: number;
   campClosedCratesOpened: number;
+  /** The five closed camp crates one by one (`CAMP_CRATE_LIDS` order): true once its lid is levered open. */
+  campCrateLidsOpen: boolean[];
 
   // Area 2: Tomb front & door seal
   doorSealBrushed: boolean;
@@ -42,6 +44,8 @@ export interface MechanismState {
   /** 4 bronze mirrors (SP7), each true when turned to align sun beam. */
   mirrorsAligned: [boolean, boolean, boolean, boolean];
   sunBeamHitsSeal: boolean;
+  /** Small scorpions on the hall floor (PILLARS_SMALL_SCORPIONS): true once each has run from the light. */
+  pillarsSmallScorpionsScattered: boolean[];
   /** 0 = closed, 1 = both leaves slid apart 1.4 m each. */
   pillarsFarDoorOpenProgress: number;
 
@@ -53,6 +57,8 @@ export interface MechanismState {
 
   // Area 5: Blade bridge
   bridgeOilBasinLit: boolean;
+  /** 0 = fire at the basin, 1 = fire has run the left-wall gutter and the far floor channel to both far bowls. */
+  bridgeGutterFireProgress: number;
   bridgeFarBowlsLit: boolean;
   bridgeChainPulled: boolean;
   /** 0 = swung away, 1 = swung into place across shaft. */
@@ -61,9 +67,17 @@ export interface MechanismState {
   bladeAnglesRad: [number, number, number, number];
   /** True when each blade has fallen into the shaft during the escape. */
   bladeFallen: [boolean, boolean, boolean, boolean];
+  /** Small scorpions on the two ledges (BRIDGE_SMALL_SCORPIONS): true once each has run from the light. */
+  bridgeSmallScorpionsScattered: boolean[];
 
   // Area 6: Key room
   keyRoomWallTorchesLit: [boolean, boolean];
+  /**
+   * Area 6 small scorpions (src/world/keyroom/smallScorpions.ts): whether the walker's lit torch has come into the
+   * room, and the second of the walk it did (-1 before). Once scattered they stay in their cracks.
+   */
+  keyRoomSmallCreaturesScattered: boolean;
+  keyRoomSmallCreaturesScatteredAtS: number;
   keyTaken: boolean;
   keyRoomTrapActive: boolean;
   keyRoomDoorsDropped: boolean;
@@ -77,6 +91,7 @@ export interface MechanismState {
   // Area 7: Gallery of kings & giant scorpion
   /** 16 wall torches (8 left, 8 right), each lit by touch (SP18). */
   galleryTorchesLit: boolean[];
+  gallerySmallScorpionsScattered: boolean;
   scorpionEmerged: boolean;
   scorpionDefeated: boolean;
   scorpionHitsTaken: number;
@@ -386,6 +401,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
     campMapPosition: [CAMP_MAP_REST[0], CAMP_MAP_REST[1], CAMP_MAP_REST[2]],
     campMapYaw: 0,
     campClosedCratesOpened: 0,
+    campCrateLidsOpen: [false, false, false, false, false],
 
     doorSealBrushed: false,
     doorSunDiscFitted: false,
@@ -403,6 +419,8 @@ export function createInitialMechanismState(seed: number): MechanismState {
     pillarsOilLit: false,
     pillarsOilFireProgress: 0,
     mirrorsAligned: [false, false, false, false],
+    pillarsSmallScorpionsScattered: [false, false, false, false],
+    bridgeSmallScorpionsScattered: [false, false, false],
     sunBeamHitsSeal: false,
     pillarsFarDoorOpenProgress: 0,
 
@@ -412,6 +430,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
     treasurySmallCreaturesScattered: false,
 
     bridgeOilBasinLit: false,
+    bridgeGutterFireProgress: 0,
     bridgeFarBowlsLit: false,
     bridgeChainPulled: false,
     bridgeSwingProgress: 0,
@@ -424,6 +443,8 @@ export function createInitialMechanismState(seed: number): MechanismState {
     bladeFallen: [false, false, false, false],
 
     keyRoomWallTorchesLit: [false, false],
+    keyRoomSmallCreaturesScattered: false,
+    keyRoomSmallCreaturesScatteredAtS: -1,
     keyTaken: false,
     keyRoomTrapActive: false,
     keyRoomDoorsDropped: false,
@@ -433,6 +454,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
     keyRoomDoorDropProgress: 0,
 
     galleryTorchesLit: new Array(16).fill(false),
+    gallerySmallScorpionsScattered: false,
     scorpionEmerged: false,
     scorpionDefeated: false,
     scorpionHitsTaken: 0,
@@ -476,8 +498,11 @@ export function cloneMechanismState(m: MechanismState): MechanismState {
   return {
     ...m,
     campMapPosition: [...m.campMapPosition],
+    campCrateLidsOpen: [...m.campCrateLidsOpen],
     rampWallTorchesLit: [...m.rampWallTorchesLit],
     mirrorsAligned: [...m.mirrorsAligned],
+    pillarsSmallScorpionsScattered: [...m.pillarsSmallScorpionsScattered],
+    bridgeSmallScorpionsScattered: [...m.bridgeSmallScorpionsScattered],
     bladeAnglesRad: [...m.bladeAnglesRad],
     bladeFallen: [...m.bladeFallen],
     keyRoomWallTorchesLit: [...m.keyRoomWallTorchesLit],
@@ -497,6 +522,9 @@ export function bladeTipX(angleRad: number, chainLengthM = 4.2): number {
 export function areAllMirrorsAligned(m: MechanismState): boolean {
   return m.mirrorsAligned.every(Boolean);
 }
+
+/** Seconds the fire takes from the bridge room's oil basin to its two far bowls (world/layout.json: 4 s, CHOSEN). */
+export const BRIDGE_GUTTER_FIRE_SECONDS = 4.0;
 
 /** Update continuous deterministic mechanism animations on every fixed tick. */
 export function stepMechanisms(
@@ -520,6 +548,14 @@ export function stepMechanisms(
   // Area 4: Far door leaves slide apart once sun beam hits seal
   if (m.sunBeamHitsSeal && m.pillarsFarDoorOpenProgress < 1) {
     m.pillarsFarDoorOpenProgress = Math.min(1, m.pillarsFarDoorOpenProgress + dtSeconds / 3.0);
+  }
+
+  // Area 5: Fire runs from the lit basin along the gutter to the two far bowls in 4 s (world/layout.json, CHOSEN)
+  if (m.bridgeFarBowlsLit) {
+    m.bridgeGutterFireProgress = 1;
+  } else if (m.bridgeOilBasinLit) {
+    m.bridgeGutterFireProgress = Math.min(1, m.bridgeGutterFireProgress + dtSeconds / BRIDGE_GUTTER_FIRE_SECONDS);
+    if (m.bridgeGutterFireProgress >= 1) m.bridgeFarBowlsLit = true;
   }
 
   // Area 5: Bridge swings into place in 6 s once chain is pulled

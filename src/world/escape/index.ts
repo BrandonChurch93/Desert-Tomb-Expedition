@@ -149,6 +149,7 @@ export interface EscapeUnitResult {
   readonly setTombFrontCollapseProgress?: (p: number | null) => void;
   readonly setKingsToppled?: (count: number | null) => void;
   readonly setRoomSandLevels?: (levels: EscapeRoomSandLevelsM | null) => void;
+  readonly setPillarsFallen?: (count: number | null) => void;
   readonly setEyePosition: (pos: readonly [number, number, number] | null) => void;
   readonly getEscapeProgress: () => number;
   readonly setActive: (active: boolean) => void;
@@ -264,6 +265,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   let tombFrontCollapseProgress: number | null = null;
   let kingsToppled: number | null = null;
   let roomSandLevels: EscapeRoomSandLevelsM | null = null;
+  let pillarsFallen: number | null = null;
   let active = options.initialActive ?? true;
   let lastTime = 0;
   let eyePos: readonly [number, number, number] | null = null;
@@ -529,6 +531,10 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       const hollow = group.getObjectByName('escape_fallen_king_hollow');
       if (hollow) hollow.visible = fallenKingVisible;
     }
+    for (let i = 0; i < geom.fallenPillarMeshes.length; i++) {
+      geom.fallenPillarMeshes[i].visible =
+        showDeepInterior && pillarsFallen !== null && pillarsFallen >= i + 1;
+    }
     for (const occludedOutside of [
       'escape_hero_broken_pillar_drums',
       'escape_hero_doorway_frame',
@@ -545,6 +551,11 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       eyePos === null ? 1 : Math.max(0, Math.min(1, (eyePos[2] - -2.0) / 2.5));
     const outdoorMoonFactor = outdoorMoonRaw * outdoorMoonRaw * (3 - 2 * outdoorMoonRaw);
 
+    // Restore any PointLight intensities suppressed on the prior frame before
+    // nightAtmosphere.apply() snapshots baseline intensities (e.g. camp_oil_lamp_light),
+    // so night transition never captures 0 and never leaves the camp lamp dark after night
+    // ends (Ruling 538mr).
+    pointLightBudget.restore();
     nightAtmosphere.apply(
       group,
       atmosphereNightBlend,
@@ -719,6 +730,11 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     applyState(lastTime);
   };
 
+  const setPillarsFallen = (count: number | null): void => {
+    pillarsFallen = count === null ? null : Math.max(0, Math.floor(count));
+    applyState(lastTime);
+  };
+
   const setEyePosition = (pos: readonly [number, number, number] | null): void => {
     eyePos = pos;
     applyState(lastTime);
@@ -782,6 +798,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         sandConesMesh: geom.sandConesMesh,
         fallingKingMesh: geom.fallingKingMesh,
         fallenKingMesh: geom.fallenKingMesh,
+        fallenPillarMeshes: geom.fallenPillarMeshes,
       },
       {
         isDisposed: () => disposed,
@@ -970,7 +987,12 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     }
     if (inPassWarmup) return;
     inPassWarmup = createEscapeInPassWarmupDriver(group, {
-      batchSize: 24,
+      // Strictly past gallery_scorpion_fight (z = -96.0) so zero shader compiles fire during
+      // the fight; 1 unique-material mesh per frame across the quiet post-fight Gallery-to-Burial
+      // walk (z in [-109.5, -97.5]) finishes before burial_lid_open with no perceptible stall.
+      minZ: -109.5,
+      maxZ: -97.5,
+      batchSize: 1,
       returnAxisAreaIds: ['8', '7', '6', '5', '4', '3'],
       jitOffscreen: true,
       lidOpenMaxZ: -110.0,
@@ -995,9 +1017,9 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     stagedMapQueue?.dispose();
     inPassWarmup?.dispose();
     inPassWarmup = null;
+    pointLightBudget.dispose();
     nightAtmosphere.dispose();
     galleryCollapseFx.dispose();
-    pointLightBudget.dispose();
     collapseAssets?.dispose();
     collapseAssets = null;
     debrisSparksAsset?.dispose();
@@ -1036,6 +1058,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     setTombFrontCollapseProgress,
     setKingsToppled,
     setRoomSandLevels,
+    setPillarsFallen,
     setEyePosition,
     getEscapeProgress: () => progress,
     setActive,

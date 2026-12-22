@@ -208,6 +208,7 @@ function collectUniqueMaterialMeshesForAreas(
   const buckets: THREE.Object3D[][] = areaIds.map(() => []);
 
   const visit = (obj: THREE.Object3D, inheritedAreaId: string | undefined): void => {
+    if (!obj.visible) return;
     if (obj.userData?.colliderHelper === true) return;
     if (obj.name === 'escape_shader_warmup_driver') return;
     const ownArea = typeof obj.userData?.areaId === 'string' ? obj.userData.areaId : undefined;
@@ -336,6 +337,18 @@ function jitWarmupBatchOffscreen(
   warmupCam.projectionMatrixInverse.copy(camera.projectionMatrixInverse);
   warmupCam.layers.mask = WARMUP_LAYER_BIT;
 
+  // Collect active lights BEFORE temporarily un-hiding batch ancestors (e.g. escapeRoot),
+  // otherwise hidden escape PointLights enter WARMUP_LAYER_BIT, inflate NUM_POINT_LIGHTS,
+  // and force every warmed material to compile a second, unused shader variant.
+  const savedLights: Array<{ light: THREE.Light; mask: number }> = [];
+  const camMask = camera.layers.mask;
+  scene.traverseVisible((o) => {
+    if ((o as THREE.Light).isLight && (o.layers.mask & camMask) !== 0) {
+      savedLights.push({ light: o as THREE.Light, mask: o.layers.mask });
+      o.layers.mask |= WARMUP_LAYER_BIT;
+    }
+  });
+
   const savedObjs: Array<{ obj: THREE.Object3D; mask: number; frustumCulled: boolean }> = [];
   const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
   const seenVis = new Set<THREE.Object3D>();
@@ -353,15 +366,6 @@ function jitWarmupBatchOffscreen(
       cur = cur.parent;
     }
   }
-
-  const savedLights: Array<{ light: THREE.Light; mask: number }> = [];
-  const camMask = camera.layers.mask;
-  scene.traverseVisible((o) => {
-    if ((o as THREE.Light).isLight && (o.layers.mask & camMask) !== 0) {
-      savedLights.push({ light: o as THREE.Light, mask: o.layers.mask });
-      o.layers.mask |= WARMUP_LAYER_BIT;
-    }
-  });
 
   const prevTarget = renderer.getRenderTarget();
   const prevShadow = renderer.shadowMap ? renderer.shadowMap.autoUpdate : true;

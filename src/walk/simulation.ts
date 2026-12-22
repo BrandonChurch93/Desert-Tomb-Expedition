@@ -37,6 +37,7 @@ import {
 import {
   CEILING_SPIKE_REST_HEIGHT_M,
   ESCAPE_BRIDGE_STALL_FALL_S,
+  ESCAPE_CEILING_CHUNKS,
   createInitialMechanismState,
   cloneMechanismState,
   findFallingPieceWalkerHits,
@@ -48,7 +49,9 @@ import {
   type MechanismState,
   escapeRoomAtZ,
 } from '../scenes/mechanisms';
+import { carriedTorchLight, stepSmallScorpions } from '../world/smallLife/scatter';
 import { areaIdAtPosition, floorHeightAt, KEY_ROOM_SLABS, keyRoomSide, keyRoomSlabStopsWalker } from '../scenes/colliders';
+import { ESCAPE_DOORWAY_HEAP } from '../world/escape/spec';
 
 // Scripted steps still own their position and heading. Live controls report a displacement
 // that the collider has already applied; it must not move the walker or turn their head again.
@@ -209,6 +212,31 @@ export function resolveScorpionStrike(s: FullWalkState): 'blocked' | 'inactive' 
   return m.scorpionDefeated ? 'defeated' : 'hit';
 }
 
+/** The fallen tomb front is solid from this much of its fall on (the same number the heap's collider is switched on by). */
+export const TOMB_FRONT_HEAP_SOLID_FROM = 0.85;
+
+/**
+ * Whole-walk row G6: does a thing on the ground at (x, z) lie where a walker out in the court cannot get to it,
+ * now that the tomb front has fallen? Either under the heap of boulders where the door was (its box on the floor
+ * plan, world/layout.json area 9) or in the tomb behind it. A thing beside the heap, out in the court, can be had.
+ */
+export function thingIsBehindFallenFront(
+  escapeActive: boolean,
+  collapseProgress: number,
+  x: number,
+  z: number,
+  walkerZ: number,
+): boolean {
+  if (!escapeActive || collapseProgress < TOMB_FRONT_HEAP_SOLID_FROM) return false;
+  const [cx, , cz] = ESCAPE_DOORWAY_HEAP.centre;
+  const [sx, , sz] = ESCAPE_DOORWAY_HEAP.size;
+  const heapMinZ = cz - sz / 2;
+  const heapMaxZ = cz + sz / 2;
+  if (walkerZ <= heapMaxZ) return false; // the front never shuts the walker in; were he inside, the thing is with him
+  if (z < heapMinZ) return true; // in the tomb, behind the heap
+  return z <= heapMaxZ && Math.abs(x - cx) <= sx / 2; // under the heap itself
+}
+
 export class WalkSimulation {
   state: FullWalkState;
   private readonly tickHz: number;
@@ -332,7 +360,15 @@ export class WalkSimulation {
       // Under the rising sand of the escape, whatever the depth (line 345).
       if (m.escapeActive) {
         const room = escapeRoomAtZ(z);
-        if (room !== 'outside' && y < floorHeightAt(x, z) + m.escapeSandLevelM[room]) markToolUnreachable(s.tools, id);
+        if (room !== 'outside' && y < floorHeightAt(x, z) + m.escapeSandLevelM[room]) {
+          markToolUnreachable(s.tools, id);
+          continue;
+        }
+      }
+      // Inside after the tomb front falls: under the heap of boulders where the door was, or in the tomb behind it,
+      // with the walker out in the court (whole-walk row G6).
+      if (thingIsBehindFallenFront(m.escapeActive, m.escapeTombFrontCollapseProgress, x, z, s.walker.z)) {
+        markToolUnreachable(s.tools, id);
       }
     }
   }
@@ -384,6 +420,15 @@ export class WalkSimulation {
       m.treasurySmallCreaturesScattered = true;
     }
 
+    // Area 6 (Key Room): its small scorpions scatter when the walker carries a lit torch into the room.
+    if (!m.keyRoomSmallCreaturesScattered && keyRoomSide(s.walker.z) === 1) {
+      const torch = s.tools.inventory.torch;
+      if (torch.lit && (torch.location === 'main_hand' || torch.location === 'other_hand')) {
+        m.keyRoomSmallCreaturesScattered = true;
+        m.keyRoomSmallCreaturesScatteredAtS = s.elapsedSeconds;
+      }
+    }
+
     // Area 3 (Entry Ramp): after a foot fired the darts, the trap is ready again once its wait has run
     // (state table, sb_ramp_dart). The stone comes up, and the darts are gone from the far wall.
     if (m.rampTrapRearmAtS !== null && s.elapsedSeconds >= m.rampTrapRearmAtS) {
@@ -402,6 +447,17 @@ export class WalkSimulation {
       }
     }
 
+    // Areas 4 and 5 (Hall of Pillars, Blade Bridge): small scorpions run from the walker's burning torch.
+    stepSmallScorpions(m, carriedTorchLight(s.tools.inventory.torch, s.areaId, s.walker.x, s.walker.z));
+
+    // Area 7 (Gallery of Kings): small scorpions scatter away from the aisle when torchlight reaches the hall.
+    if (
+      s.areaId === '7' &&
+      !m.gallerySmallScorpionsScattered &&
+      (s.tools.inventory.torch.lit || m.galleryTorchesLit.some(Boolean))
+    ) {
+      m.gallerySmallScorpionsScattered = true;
+    }
     // Route nodes describe the logical escape (area 9). Actual live room tracking,
     // including on retreat, stays with the collision-resolved walker in rooms 7/8.
     if (moveStep?.resolved && s.walker.movingTowardExit && m.escapeActive &&
@@ -444,6 +500,20 @@ export class WalkSimulation {
           pieceId,
           walkerPos: [s.walker.x, s.walker.y, s.walker.z],
         });
+      }
+      if (pieceHits.some((id) => id.startsWith('column_'))) {
+        this.triggerSetBack('sb_escape_pillars');
+        return true;
+      }
+      const hitChunkId = pieceHits.find((id) => id.startsWith('chunk_'));
+      if (hitChunkId) {
+        const chunkSpec = ESCAPE_CEILING_CHUNKS.find((c) => c.id === hitChunkId);
+        const sbRoom =
+          m.escapeFurthestRoom !== 'outside'
+            ? m.escapeFurthestRoom
+            : (chunkSpec?.room ?? 'ramp');
+        this.triggerSetBack(ESCAPE_ROOM_SETBACK_ID[sbRoom]);
+        return true;
       }
     }
 
@@ -735,8 +805,8 @@ export class WalkSimulation {
         break;
       }
       case 'light_bridge_oil':
+        // The far bowls light when the gutter fire reaches them (stepMechanisms, 4 s).
         m.bridgeOilBasinLit = true;
-        m.bridgeFarBowlsLit = true;
         break;
       case 'pull_bridge_chain':
         m.bridgeChainPulled = true;

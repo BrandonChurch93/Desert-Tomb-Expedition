@@ -78,6 +78,7 @@ import {
   acquireSharedFallingSandMaps,
   type OwnedSharedFallingSandMaps,
 } from '../shared/fallingSandMaps';
+import { attachKeyroomSmallScorpions, type KeyroomSmallScorpionsHandle } from './smallScorpionsMount';
 
 const FLICKER_STREAM = hashString('keyroom.torches.flicker');
 
@@ -119,6 +120,12 @@ export interface KeyroomUnitResult {
   /** 0 is open, 1 is shut; both slab centres follow the walk's continuous travel. */
   readonly setDoorDrop: (entryProgress: number, exitProgress: number) => void;
   readonly setKeyTaken: (taken: boolean) => void;
+  /**
+   * The small scorpions: false, they sit; true, they run to their cracks from `atTime` of the walk's time (from the
+   * time of the last `update` when none is given). The name and shape are the treasury unit's. Nothing is drawn
+   * until the built model is on (none with no page).
+   */
+  readonly setCreaturesScattered: (scattered: boolean, atTime?: number) => void;
   /**
    * Settles once the Blender-made parts (public/assets/bridge_keyroom) and procedural textures are on:
    * true if Blender parts were put on, false if the unit stays as built in code.
@@ -200,6 +207,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   const torchLit: boolean[] = KEYROOM_TORCHES.map(() => areTorchesLit);
   let currentCeilingY: number = KEYROOM_SPIKED_CEILING.restUndersideY;
   let lastTime = 0;
+  // The small scorpions (smallScorpionsMount.ts): null until the built model is on; the second they began to run.
+  let smallScorpions: KeyroomSmallScorpionsHandle | null = null;
+  let creatureScatterStartTime: number | null = null;
   let blender: BkApplied | null = null;
   let loadedCeilingCavity: LoadedKeyroomCeilingCavityAsset | null = null;
   const initialCavityMesh = group.getObjectByName('keyroom_ceiling_cavity');
@@ -548,6 +558,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const update = (t: number): void => {
     lastTime = t;
+    smallScorpions?.update(t, creatureScatterStartTime);
     weatherHeroCounterweightIfMounted();
     polishHeroTombKeyIfMounted();
     applyTorchState(t);
@@ -1506,6 +1517,24 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           })
       : Promise.resolve(false);
 
+  // The small scorpions: the treasury's built model, put on when it has been read.
+  const setCreaturesScattered = (scattered: boolean, atTime?: number): void => {
+    const next = scattered ? (atTime !== undefined ? atTime : (creatureScatterStartTime ?? lastTime)) : null;
+    if (next === creatureScatterStartTime) return;
+    creatureScatterStartTime = next;
+    smallScorpions?.update(lastTime, creatureScatterStartTime);
+  };
+  const smallScorpionsReady: Promise<boolean> = attachKeyroomSmallScorpions(group, undefined, () => !disposed)
+    .then((handle) => {
+      smallScorpions = handle;
+      handle?.update(lastTime, creatureScatterStartTime);
+      return handle !== null;
+    })
+    .catch((err) => {
+      console.warn('[keyroom] Small scorpions not put on; none is drawn:', err);
+      return false;
+    });
+
   const dispose = (): void => {
     disposed = true;
     loadedCeilingCavity?.dispose();
@@ -1535,6 +1564,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     loadedDustMote?.geometry.dispose();
     loadedDustMote?.map.dispose();
     loadedDustMote = null;
+    smallScorpions?.dispose();
+    smallScorpions = null;
     blender?.undo();
     blender = null;
     for (const m of clonedShellMaterials) m.dispose();
@@ -1545,7 +1576,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   };
 
   return {
-    blenderReady,
+    blenderReady: Promise.all([blenderReady, smallScorpionsReady]).then(([ok]) => ok),
     texturesReady: atlas.ready,
     getTextureMaxTickMs: atlas.getMaxTickMs,
     group,
@@ -1561,6 +1592,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     setDoorsShut,
     setDoorDrop,
     setKeyTaken,
+    setCreaturesScattered,
   };
 }
 

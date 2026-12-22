@@ -37,8 +37,10 @@ import {
   keyRoomSlabCentreY,
   syncBridgeBladeColliders,
   syncScorpionCollider,
+  syncEscapeFallenColumnColliders,
 } from './colliders';
 import type { EscapeRoomId, MechanismState } from './mechanisms';
+import { bridgeSmallScorpionsScattered, pillarsSmallScorpionsScattered } from '../world/smallLife/scatter';
 import type { FullWalkState } from '../walk/simulation';
 import {
   ALL_TOOL_IDS,
@@ -72,7 +74,8 @@ import { buildCampUnit, type CampUnitResult } from '../world/camp';
 import { buildFrontUnit, type FrontUnitResult } from '../world/front';
 import type { RampUnitResult } from '../world/ramp';
 import type { LoadedCorridors } from '../world/corridors/corridorsLoader';
-import { PILLARS_FAR_DOOR } from '../world/pillars/spec';
+import { PILLARS_FAR_DOOR, pillarsBeamLegs, pillarsMirrorAlignedYaw } from '../world/pillars/spec';
+import { bridgeFiresLitFlags } from '../world/bridge/spec';
 import type { PillarsUnitResult } from '../world/pillars';
 import type { TreasuryUnitResult } from '../world/treasury';
 import type { MechanismLoadResult } from '../world/mechanisms/mechanismLoader';
@@ -2763,6 +2766,7 @@ export class BlockoutSceneCore {
   syncFromMechanisms(m: MechanismState, messages: readonly WorldMessagePlacement[] = [], articulatedDesktop = false): void {
     // Area 1 (camp): the loose map lies where the walk has it, or goes with the hand that holds it
     this.campUnit?.setMap(m.campMapLocation, m.campMapPosition, m.campMapYaw);
+    this.campUnit?.setCrateLids(m.campCrateLidsOpen);
 
     // Area 2 (front): tomb door slab (and parented sealSocket) grinds 3.2 m down into floor
     // In deferred live mode, keep the physical slab shut until ramp_corridors is ready (no empty doorway).
@@ -2804,13 +2808,16 @@ export class BlockoutSceneCore {
     this.pillarsFarDoorWaiting = farDoorWaiting;
     if (this.pillarsUnit) {
       this.pillarsUnit.setTroughsLit(m.pillarsOilLit);
+      this.pillarsUnit.setTroughFireProgress(m.pillarsOilFireProgress);
       this.pillarsUnit.setBeamActive(m.sunBeamHitsSeal);
+      this.pillarsUnit.setBeamLegs(pillarsBeamLegs(m.mirrorsAligned));
       this.pillarsUnit.setFarDoorOpen(door3Ready ? m.pillarsFarDoorOpenProgress : 0);
       (this.pillarsUnit as PillarsFarDoorWaitingApi).setFarDoorWaitingForNextSection?.(farDoorWaiting);
       for (let i = 0; i < 4; i++) {
-        this.pillarsUnit.setMirrorAngle(i, m.mirrorsAligned[i] ? Math.PI * 0.25 : 0);
+        this.pillarsUnit.setMirrorAngle(i, m.mirrorsAligned[i] ? pillarsMirrorAlignedYaw(i) : 0);
       }
       this.pillarsUnit.setEscapeNight(m.escapeActive);
+      this.pillarsUnit.setSmallScorpionsScattered(pillarsSmallScorpionsScattered(m));
     }
     if (!farDoorWaiting && this.activeDoorHold?.spec.id === 'door3_bridge_keyroom' && this.activeDoorHold.spec.gateZ > -53.0) {
       this.activeDoorHold = null;
@@ -2836,12 +2843,11 @@ export class BlockoutSceneCore {
       for (let i = 0; i < this.bridgeUnit.blades.length; i++) {
         this.bridgeUnit.blades[i].setDropped(m.bladeFallen[i] ? 1 : 0);
       }
-      const basinLit = m.bridgeOilBasinLit;
-      const farLit = m.bridgeFarBowlsLit;
       this.bridgeUnit.setFiresLit(
-        [basinLit, basinLit || farLit, farLit, farLit, basinLit, basinLit, farLit, farLit],
+        bridgeFiresLitFlags(m.bridgeOilBasinLit, m.bridgeGutterFireProgress, m.bridgeFarBowlsLit),
         this.simTimeS,
       );
+      this.bridgeUnit.setSmallScorpionsScattered(bridgeSmallScorpionsScattered(m));
     }
 
     // Area 6 (keyroom): spiked ceiling descent, slab doors, key pickup, and wall torches
@@ -2876,11 +2882,17 @@ export class BlockoutSceneCore {
       );
       this.keyroomUnit.setKeyTaken(m.keyTaken);
       this.keyroomUnit.setTorchesLit(m.keyRoomWallTorchesLit);
+      // Optional call: a test double of the Key Room unit may carry no small creatures (door4-kings-far-hold).
+      this.keyroomUnit.setCreaturesScattered?.(
+        m.keyRoomSmallCreaturesScattered,
+        m.keyRoomSmallCreaturesScatteredAtS >= 0 ? m.keyRoomSmallCreaturesScatteredAtS : undefined,
+      );
     }
     this.mechanismsSync();
 
-    // Area 7 (gallery + scorpion): wall torches and articulated scorpion position & defeated tilt
+    // Area 7 (gallery + scorpion): wall torches, light-scattered small scorpions, and articulated scorpion
     if (this.galleryUnit) {
+      this.galleryUnit.setSmallScorpionsScattered(m.gallerySmallScorpionsScattered, this.simTimeS);
       this.galleryUnit.setLitTorches(m.galleryTorchesLit, this.simTimeS);
     }
     if (this.refs.scorpionMesh && !articulatedDesktop) {
@@ -2985,11 +2997,13 @@ export class BlockoutSceneCore {
         this.escapeUnit.setEscapeProgress(escapeProgress);
         this.escapeUnit.setTombFrontCollapseProgress?.(m.escapeTombFrontCollapseProgress);
         this.escapeUnit.setKingsToppled?.(m.escapeKingsToppled);
+        this.escapeUnit.setPillarsFallen?.(m.escapePillarsFallen);
       } else {
         this.escapeUnit.setRoomSandLevels?.(null);
         this.escapeUnit.setEscapeProgress(0);
         this.escapeUnit.setTombFrontCollapseProgress?.(null);
         this.escapeUnit.setKingsToppled?.(null);
+        this.escapeUnit.setPillarsFallen?.(null);
       }
     }
 
@@ -3040,6 +3054,7 @@ export class BlockoutSceneCore {
       m.escapeActive,
       m.scorpionPosition,
     );
+    syncEscapeFallenColumnColliders(this.colliders, m.escapeActive, m.escapePillarsFallen);
 
     this.lastMessages = messages;
     this.syncWorldMessages(messages);
@@ -3159,3 +3174,4 @@ export class BlockoutSceneCore {
     this.disposables = [];
   }
 }
+

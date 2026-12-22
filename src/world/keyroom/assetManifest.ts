@@ -96,4 +96,11 @@ export const KEYROOM_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/keyroom/keyroom_dust_mote_card.glb',
     '/assets/keyroom/keyroom_dust_mote.png',
   ],
+  // The treasury's built small scorpion, used again for the key room's three (src/world/keyroom/smallScorpionsMount.ts).
+  'treasury.small-scorpions': [
+    '/assets/treasury/small_scorpion.glb',
+    '/assets/treasury/small_scorpion_albedo.png',
+    '/assets/treasury/small_scorpion_normal.png',
+    '/assets/treasury/small_scorpion_orm.png',
+  ],
 } as const;

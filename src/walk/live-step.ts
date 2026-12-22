@@ -1,13 +1,15 @@
 // The live tick of the walk (kit/05-ARCHITECTURE.md, The state): one code path for the desktop's keys and mouse
 // and for what a headset session tracks. The engine calls these; a node test can call them with no page.
 // No wall clock and no chance: the state changes from the inputs alone.
-import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, keyRoomSide, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, syncScorpionCollider, type BoxCollider } from '../scenes/colliders';
+import { areaIdAtPosition, BRIDGE_SHAFT, escapeCeilingChunkColliders, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, keyRoomSide, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, syncEscapeFallenColumnColliders, syncScorpionCollider, type BoxCollider } from '../scenes/colliders';
 import { GALLERY_TORCHES, type GalleryTorchSpec } from '../world/gallery/spec';
 import { PILLARS_MIRRORS } from '../world/pillars/spec';
 import { KEYROOM_TORCHES } from '../world/keyroom/spec';
 import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
+import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
+import { showBlockedPressWords, tidyPressWords } from './press-words';
 import {
   RAMP_AREA_ID,
   RAMP_BRAZIER,
@@ -164,6 +166,33 @@ export const HAND_REACH_M = 0.35;
 const RIDE_HEIGHT_M = 0.9;
 /** Reach, on the floor plan, from the walker to a hall-of-pillars mirror on its stand (centres from world/layout.json area 4). */
 export const PILLARS_MIRROR_REACH_M = 2.2;
+/**
+ * Hip-slot offsets in walker-local space (`right` along +X when yaw = 0, `forward` along -Z when yaw = 0).
+ * Keeping belt/pack tools at waist centre preserves centre-waist grab order while placing the tomb key
+ * at the left-hip canvas satchel so a headset hand reaching to the left hip pulls the key directly
+ * without being blocked behind pry bar, sun disc, or brush.
+ */
+export const RIDING_SLOT_OFFSETS: Readonly<Partial<Record<ToolId, { right: number; forward: number }>>> = {
+  key: { right: -0.16, forward: 0.08 },
+};
+
+export function ridingToolWorldPosition(
+  walker: { x: number; y: number; z: number; yaw: number },
+  id: ToolId,
+  fallback: Vec3,
+): Vec3 {
+  const off = RIDING_SLOT_OFFSETS[id];
+  if (off) {
+    const cosY = Math.cos(walker.yaw);
+    const sinY = Math.sin(walker.yaw);
+    return [
+      walker.x + cosY * off.right - sinY * off.forward,
+      walker.y + RIDE_HEIGHT_M,
+      walker.z - sinY * off.right - cosY * off.forward,
+    ];
+  }
+  return fallback;
+}
 const heroChest = TREASURY_CHESTS.find((chest) => chest.isHeroOpenable)!;
 const chestRoom = LAYOUT_AREAS.find((area) => area.id === TREASURY_AREA_ID)!.bounds;
 /** Aim at the rim of the same chest the renderer builds, in world space. */
@@ -180,12 +209,15 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
   const m = sim.state.mechanisms;
   syncBridgeBladeColliders(colliders, m.bladeAnglesRad, m.bladeFallen);
   syncScorpionCollider(colliders, m.scorpionEmerged, m.scorpionDefeated, m.escapeActive, m.scorpionPosition);
+  syncEscapeFallenColumnColliders(colliders, m.escapeActive, m.escapePillarsFallen);
   if (!m.escapeActive && hitBridgeBlade(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, colliders)) {
     sim.triggerSetBack('sb_bridge_blade');
     sim.state.areaId = areaIdAtPosition(w.x, w.z);
     return;
   }
-  const res = resolveHorizontalCollision(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, colliders);
+  const activeChunks = escapeCeilingChunkColliders(m.escapeActive, w.z);
+  const effectiveColliders = activeChunks.length > 0 ? [...colliders, ...activeChunks] : colliders;
+  const res = resolveHorizontalCollision(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, effectiveColliders);
   // The shaft under the blade bridge (world/layout.json, area 5, "Shaft"): a walker who steps off a ledge's edge or
   // off the bridge's side has fallen, and is set back to the start of the bridge (kit/02-SUBJECT.md line 292:
   // "A blade, or a fall from the bridge | The near ledge, at the start of the bridge: [0, -3.5, -55.0]").
@@ -309,6 +341,7 @@ export function stepLiveTicks(
     moveTo(sim, colliders, n, frameX + input.headShift[0], frameZ + input.headShift[1]);
   }
   for (let i = 0; i < steps; i++) {
+    tidyPressWords(s); // words of a blocked press go when the walker has the thing or has left the place
     const x0 = i === 0 ? frameX : s.walker.x, z0 = i === 0 ? frameZ : s.walker.z;
     const setbacks = i === 0 ? frameSetbacks : s.danger.setBackCount;
     if (input.turn !== 0) s.walker.yaw -= input.turn * turnRate * dt;
@@ -445,6 +478,17 @@ export function interactLive(
   by?: LiveHand,
   opts?: LiveInteractOptions,
 ): { action: string; detail: string } {
+  // A blocked press shows the kit's words for the missing thing (src/walk/press-words.ts), keys and hands alike.
+  return showBlockedPressWords(sim.state, n.eyeHeightM, pressLive(sim, n, by, opts), by);
+}
+
+/** The press itself, as `interactLive` answers it. */
+function pressLive(
+  sim: WalkSimulation,
+  n: LiveNumbers,
+  by?: LiveHand,
+  opts?: LiveInteractOptions,
+): { action: string; detail: string } {
   const s = sim.state;
   const pos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
   const isBright = isBrightArea(s.areaId);
@@ -490,7 +534,10 @@ export function interactLive(
       // The key is taken from inside the key room only (kit/02-SUBJECT.md line 307: taking it drops both slabs shut).
       // From the far ledge it is within 3.2 m of the set-back point: taken there, the slabs shut the walker out.
       if (id === 'key' && t.location === 'pedestal' && keyRoomSide(pos[2]) !== 1) continue;
-      const tp = s.tools.positions[id];
+      const rawTp = s.tools.positions[id];
+      const tp = riding && t.location === 'rides_at' && !(id === 'torch' && s.tools.torchHolderId)
+        ? ridingToolWorldPosition(s.walker, id, rawTp)
+        : rawTp;
       const d = by
         ? Math.hypot(tp[0] - by.at[0], tp[1] - by.at[1], tp[2] - by.at[2])
         : Math.hypot(tp[0] - pos[0], tp[2] - pos[2]);
@@ -503,6 +550,7 @@ export function interactLive(
       Math.hypot(24.36 - pos[0], 52.154 - pos[2]) < 3.0;
     // Crate tools hidden until their crate's model settles (Ruling 505m) still stand in the map's way.
     const mapRivalM = Math.min(bestId ? bestDist : Number.POSITIVE_INFINITY,
+      campCrateContestDistance(s.mechanisms, s.tools.inventory, s.walker, by), // a shut crate the pry bar could open now
       opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools() ? campHiddenCrateToolM(s.tools, s.walker, by) : Number.POSITIVE_INFINITY);
     if (!torchWaitsAtLamp && campMapWinsPress(s.mechanisms, s.walker, mapRivalM, by) &&
         takeCampMap(s.tools, s.mechanisms, s.walker, n.eyeHeightM, by)) {
@@ -562,6 +610,10 @@ export function interactLive(
     lightWalkerTorch(s.tools);
     return { action: 'light_torch', detail: 'Lit torch at camp oil lamp' };
   }
+
+  // 2b. A shut camp crate in reach: levered open with the pry bar, or answered as blocked without it
+  const cratePress = pressCampCrate(s.mechanisms, s.tools.inventory, s.walker, by);
+  if (cratePress) return cratePress;
 
   // 3. Door seal check at tomb front (Area 2)
   //    Once the disc is turned it is locked in the slab (SP15) and the seal takes no further press.
@@ -1045,8 +1097,21 @@ export function dropHeldLive(
     placeTorchInHolder(s.tools, deskHolder.id);
     result = { action: 'place_in_holder', detail: `Set torch in ${deskHolder.id}` };
   } else if (!by) {
-    const dropX = s.walker.x - Math.sin(s.walker.yaw) * 0.75;
-    const dropZ = s.walker.z - Math.cos(s.walker.yaw) * 0.75;
+    // 0.75 m ahead, or 0.1 m short of the first solid on the way there (a shut door, a wall, a crate): the thing
+    // never lands inside a solid or behind one. The walker's own collision test, point by point from his feet
+    // outward, with a body 1 mm wide: such a point touches a solid only when it is in it.
+    // A walker set down in a solid himself (no live step puts him there) gets the plain 0.75 m, as before.
+    let ahead = 0.75;
+    for (let i = 0; i <= 75; i++) {
+      const px = s.walker.x - Math.sin(s.walker.yaw) * i * 0.01;
+      const pz = s.walker.z - Math.cos(s.walker.yaw) * i * 0.01;
+      if (resolveHorizontalCollision(px, s.walker.y, pz, 0.001, n.eyeHeightM, colliders).collidedWith.length > 0) {
+        if (i > 0) ahead = Math.max(0, (i - 1) * 0.01 - 0.1);
+        break;
+      }
+    }
+    const dropX = s.walker.x - Math.sin(s.walker.yaw) * ahead;
+    const dropZ = s.walker.z - Math.cos(s.walker.yaw) * ahead;
     if (overShaft(dropX, dropZ)) {
       markToolUnreachable(s.tools, held, [dropX, BRIDGE_SHAFT.floorY + 0.08, dropZ]);
       result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (down the shaft under the blade bridge)` };
@@ -1059,7 +1124,10 @@ export function dropHeldLive(
     const holder = held === 'torch'
       ? IRON_TORCH_HOLDERS.find((h) => Math.hypot(h.position[0] - at[0], h.position[1] - at[1], h.position[2] - at[2]) < HAND_REACH_M)
       : undefined;
-    const atRide = Math.hypot(s.walker.x - at[0], s.walker.y + RIDE_HEIGHT_M - at[1], s.walker.z - at[2]) < HAND_REACH_M;
+    const rideSlot = ridingToolWorldPosition(s.walker, held, [s.walker.x, s.walker.y + RIDE_HEIGHT_M, s.walker.z]);
+    const atRide =
+      Math.hypot(s.walker.x - at[0], s.walker.y + RIDE_HEIGHT_M - at[1], s.walker.z - at[2]) < HAND_REACH_M ||
+      Math.hypot(rideSlot[0] - at[0], rideSlot[1] - at[1], rideSlot[2] - at[2]) < HAND_REACH_M;
     const bodyRadius = n.bodyWidthM * 0.5;
     // Is the hand inside a solid at the hand's own height (a wall, a slab, a shut crate)? The walker's own
     // collision test, in a band no taller than the hand: a point inside a solid is pushed further than the body's radius.
@@ -1083,4 +1151,52 @@ export function dropHeldLive(
   }
   stepToolSystem(s.tools, 0, walkerPos, n.eyeHeightM, isBrightArea(s.areaId));
   return result;
+}
+
+/**
+ * Desktop key (`K`) action for the tomb key in the satchel:
+ * - If the key is riding in the satchel (`rides_at`), takes it into hand; when already beside the locked
+ *   sarcophagus in Burial Chamber (Area 8), also unlocks the sarcophagus in one press.
+ * - If the key is already held in either hand, unlocks the sarcophagus when beside it in Area 8,
+ *   otherwise returns the key to the satchel (`rides_at`).
+ */
+export function toggleSatchelKeyLive(
+  sim: WalkSimulation,
+  n: LiveNumbers,
+): { action: string; detail: string } {
+  const s = sim.state;
+  const pos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
+  const isBright = isBrightArea(s.areaId);
+  const key = s.tools.inventory.key;
+  const dist2d = (tx: number, tz: number): number => Math.hypot(tx - pos[0], tz - pos[2]);
+  const nearLockedSarcophagus =
+    s.areaId === '8' &&
+    !s.mechanisms.sarcophagusUnlocked &&
+    (dist2d(0, -109.6) < 3.8 || dist2d(-1.312, -110.5) < 3.5);
+
+  if (key.location === 'rides_at') {
+    pickUpTool(s.tools, 'key');
+    s.tools.doorSealMessages = [];
+    if (nearLockedSarcophagus) {
+      sim.performAction({ kind: 'action', action: 'unlock_sarcophagus', targetStateId: 'burial_unlocked' });
+      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+      return { action: 'unlock_sarcophagus', detail: 'Took tomb key from satchel and unlocked sarcophagus' };
+    }
+    stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+    return { action: 'take_key_from_satchel', detail: 'Took tomb key from satchel' };
+  }
+
+  if (key.location === 'main_hand' || key.location === 'other_hand') {
+    if (nearLockedSarcophagus) {
+      sim.performAction({ kind: 'action', action: 'unlock_sarcophagus', targetStateId: 'burial_unlocked' });
+      s.tools.doorSealMessages = [];
+      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+      return { action: 'unlock_sarcophagus', detail: 'Unlocked sarcophagus with tomb key' };
+    }
+    holsterTool(s.tools, 'key');
+    stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+    return { action: 'holster_key', detail: 'Returned tomb key to satchel' };
+  }
+
+  return { action: 'none', detail: 'Tomb key is not in satchel' };
 }

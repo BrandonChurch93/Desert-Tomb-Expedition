@@ -6,6 +6,14 @@ import { readFileSync } from 'node:fs';
 import { WalkSimulation, buildFullRouteScript } from './simulation';
 import { dropHeldLive, interactLive, liveInteractionPrompts, liveNumbers, stepLiveTicks, type LiveHand } from './live-step';
 import { buildLayoutColliders, KEY_ROOM_SLABS, keyRoomSlabCentreY, type BoxCollider } from '../scenes/colliders';
+import * as THREE from 'three';
+import { buildPillarsUnit } from '../world/pillars';
+import {
+  PILLARS_FAR_DOOR, PILLARS_MIRRORS, PILLARS_MIRROR_BEAM, PILLARS_SMALL_SCORPIONS, pillarsBeamLegs, pillarsMirrorAlignedYaw,
+} from '../world/pillars/spec';
+import { BRIDGE_SMALL_SCORPIONS, bridgeFiresLitFlags } from '../world/bridge/spec';
+import { BRIDGE_GUTTER_FIRE_SECONDS } from '../scenes/mechanisms';
+import { SMALL_SCORPION_LIGHT_REACH_M } from '../world/smallLife/scatter';
 
 const config = JSON.parse(readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'));
 const n = liveNumbers(config);
@@ -181,7 +189,128 @@ describe('hand-driven play: Hall of Pillars (area 4)', () => {
   });
 });
 
+describe('hand-driven play: the mirror turn and the beam as drawn by the hall (walk state table line 141)', () => {
+  type Unit = ReturnType<typeof buildPillarsUnit>;
+  /** The same lines as src/scenes/blockoutCore.ts (area 4: beam, far door, mirrors), with the bridge room ready. */
+  const draw = (u: Unit, h: Hand, t: number): void => {
+    const m = h.m;
+    u.setTroughsLit(m.pillarsOilLit); u.setTroughFireProgress(m.pillarsOilFireProgress);
+    u.setBeamActive(m.sunBeamHitsSeal); u.setBeamLegs(pillarsBeamLegs(m.mirrorsAligned));
+    u.setFarDoorOpen(m.pillarsFarDoorOpenProgress);
+    for (let i = 0; i < 4; i++) u.setMirrorAngle(i, m.mirrorsAligned[i] ? pillarsMirrorAlignedYaw(i) : 0);
+    u.setEscapeNight(m.escapeActive);
+    u.update(t);
+  };
+  const beamMesh = (u: Unit) => u.group.getObjectByName('pillars_mirror_beams') as THREE.Mesh;
+  /** Legs of the beam the mesh draws now: 0 when hidden, else its draw range over the corners of one leg. */
+  const legsInMesh = (u: Unit): number => {
+    const b = beamMesh(u);
+    return b.visible ? b.geometry.drawRange.count / (b.geometry.getAttribute('position').count / 4) : 0;
+  };
+  /** Which way the drawn plate of mirror `i` faces (degrees about the stand), read from the mesh's own instance. */
+  const plateYawDeg = (u: Unit, i: number): number => {
+    const faces = u.group.getObjectByName('pillars_mirror_faces') as THREE.InstancedMesh;
+    const mat = new THREE.Matrix4(); faces.getMatrixAt(i, mat);
+    const z = new THREE.Vector3().setFromMatrixColumn(mat, 2);
+    return (Math.atan2(z.x, z.z) * 180) / Math.PI;
+  };
+  const sealGlow = (u: Unit): number =>
+    ((u.group.getObjectByName('pillars_sun_seal_left') as THREE.Mesh).material as THREE.MeshStandardMaterial).emissiveIntensity;
+  const litHall = (): Hand => { const h = new Hand('pillars_entry'); h.walkTo(-1.6, -29.6); h.press(); return h; };
+  const turn = (h: Hand, i: number): string => { const [, x, z] = MIRROR_STANDS[i]!; h.walkTo(x, z); return h.press(); };
+  const build = (): Unit => buildPillarsUnit({ seed: 7, tier: 'rough', troughsLit: false, beamActive: false, blenderAssets: false });
+  const ALIGNED_DEG = [-153.9, 65.0, -132.1, -82.5];
+
+  it('a turned mirror faces half way between the light coming in and the light going out (yaw)', () => {
+    const pts: number[][] = [[0.0, 5.45, -40.0], ...PILLARS_MIRROR_BEAM.heads.map((p) => [...p]), [...PILLARS_MIRROR_BEAM.sealHit]];
+    const tiltDeg: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      const yaw = pillarsMirrorAlignedYaw(i);
+      expect((yaw * 180) / Math.PI).toBeCloseTo(ALIGNED_DEG[i]!, 1);
+      const din = new THREE.Vector3(...pts[i + 1]!).sub(new THREE.Vector3(...pts[i]!)).normalize();
+      const dout = new THREE.Vector3(...pts[i + 2]!).sub(new THREE.Vector3(...pts[i + 1]!)).normalize();
+      const need = dout.clone().sub(din).normalize();
+      const plate = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+      // level with the floor the plate is true; what is left is the up-and-down tilt, which a stand does not draw
+      expect(Math.atan2(need.x, need.z)).toBeCloseTo(yaw, 6);
+      tiltDeg.push(+((plate.angleTo(need) * 180) / Math.PI).toFixed(1));
+      // the beam's point on the mirror is on its stand's own line
+      expect(Math.hypot(pts[i + 1]![0]! - PILLARS_MIRRORS[i]!.centre[0], pts[i + 1]![2]! - PILLARS_MIRRORS[i]!.centre[2])).toBeLessThan(0.001);
+    }
+    expect(tiltDeg).toEqual([21.9, 0.1, 0.1, 15.3]);
+    expect(Math.hypot(PILLARS_MIRROR_BEAM.sealHit[0] - PILLARS_FAR_DOOR.sealCentre[0], PILLARS_MIRROR_BEAM.sealHit[1] - PILLARS_FAR_DOOR.sealCentre[1])).toBeLessThan(0.001);
+  });
+  it('legs of the beam: leg k is lit when mirrors 0 to k are all turned', () => {
+    expect(pillarsBeamLegs([false, false, false, false])).toBe(0);
+    expect(pillarsBeamLegs([true, false, false, false])).toBe(1);
+    expect(pillarsBeamLegs([false, true, true, true])).toBe(0);
+    expect(pillarsBeamLegs([true, true, false, true])).toBe(2);
+    expect(pillarsBeamLegs([true, true, true, true])).toBe(4);
+  });
+  it('turned in the order of the light, each press turns its own drawn mirror and the beam jumps one mirror on', () => {
+    const h = litHall(); const u = build();
+    try {
+      draw(u, h, 0);
+      expect(legsInMesh(u)).toBe(0);
+      for (let i = 0; i < 4; i++) expect(plateYawDeg(u, i)).toBeCloseTo(0, 3);
+      for (let i = 0; i < 4; i++) {
+        expect(turn(h, i)).toBe(i === 3 ? 'align_four_mirrors' : 'align_mirror');
+        draw(u, h, 1 + i);
+        for (let k = 0; k < 4; k++) expect(plateYawDeg(u, k)).toBeCloseTo(k <= i ? ALIGNED_DEG[k]! : 0, 1);
+        expect(legsInMesh(u)).toBe(i + 1);
+        expect(u.getBeamLegsDrawn()).toBe(i + 1);
+        expect(sealGlow(u) > 0).toBe(i === 3); // the seal glows only with the beam on it
+      }
+    } finally { u.dispose(); }
+  });
+  it('turned out of order, the beam waits at the first mirror not yet turned', () => {
+    const h = litHall(); const u = build();
+    try {
+      const seen: number[] = [];
+      for (const i of [3, 1, 0, 2]) {
+        expect(turn(h, i)).toBe(i === 2 ? 'align_four_mirrors' : 'align_mirror');
+        draw(u, h, 1);
+        expect(plateYawDeg(u, i)).toBeCloseTo(ALIGNED_DEG[i]!, 1);
+        seen.push(legsInMesh(u));
+      }
+      expect(seen).toEqual([0, 0, 2, 4]);
+      expect(sealGlow(u)).toBeGreaterThan(0);
+    } finally { u.dispose(); }
+  });
+  it('the drawn door leaves slide 1.4 m each in 3 s from the fourth turn, and the seal\'s glow goes as they part', () => {
+    const h = litHall(); const u = build();
+    try {
+      for (let i = 0; i < 4; i++) turn(h, i);
+      const left = u.group.getObjectByName('pillars_far_door_left_pivot')!;
+      const right = u.group.getObjectByName('pillars_far_door_right_pivot')!;
+      const x0 = [PILLARS_FAR_DOOR.leafLeftCentre[0], PILLARS_FAR_DOOR.leafRightCentre[0]];
+      draw(u, h, 0);
+      // the press is itself one tick: the leaves have moved 1.4 m / 180
+      expect(x0[0]! - left.position.x).toBeCloseTo(1.4 / 180, 4); expect(right.position.x - x0[1]!).toBeCloseTo(1.4 / 180, 4);
+      const glow0 = sealGlow(u); expect(glow0).toBeGreaterThan(1);
+      h.wait(1.5); draw(u, h, 1.5);
+      expect(x0[0]! - left.position.x).toBeCloseTo(0.7, 1); expect(right.position.x - x0[1]!).toBeCloseTo(0.7, 1);
+      expect(sealGlow(u)).toBe(0);
+      h.wait(1.55); draw(u, h, 3.05);
+      expect(h.m.pillarsFarDoorOpenProgress).toBe(1);
+      expect(x0[0]! - left.position.x).toBeCloseTo(PILLARS_FAR_DOOR.slideDistanceM, 5);
+      expect(right.position.x - x0[1]!).toBeCloseTo(1.4, 5);
+      expect(legsInMesh(u)).toBe(4); // the beam still runs through the open door's place
+    } finally { u.dispose(); }
+  });
+  it('in the escape night no leg of the beam is drawn; old callers that only switch the beam get all four or none', () => {
+    const u = build();
+    try {
+      u.setBeamActive(true); u.update(0); expect(legsInMesh(u)).toBe(4);
+      u.setBeamActive(false); u.update(0); expect(legsInMesh(u)).toBe(0);
+      u.setBeamLegs(3); u.update(0); expect(legsInMesh(u)).toBe(3);
+      u.setEscapeNight(true); u.update(0); expect(legsInMesh(u)).toBe(0); expect(u.getBeamLegsDrawn()).toBe(0);
+    } finally { u.dispose(); }
+  });
+});
+
 describe('hand-driven play: Blade Bridge (area 5)', () => {
+  const runSeconds = BRIDGE_GUTTER_FIRE_SECONDS;
   const mk = () => { const h = new Hand('pillars_mirrors_aligned'); h.wait(3.1); h.walkTo(0, -55); return h; };
   const ready = () => { const c = mk(); c.walkTo(-1.75, -55.2); c.press(); c.walkTo(1.6, -55.2); c.press(); c.wait(6.1); c.walkTo(0, -55.9); return c; };
   it('walks through the open far door to the near ledge', () => {
@@ -198,16 +327,85 @@ describe('hand-driven play: Blade Bridge (area 5)', () => {
     expect(f.tools().prybar).toBe('main_hand');
     expect(f.s.danger.flashRemainingSeconds).toBeGreaterThan(0.4);
   });
-  it('lights the basin and the far bowls, pulls the chain, and the bridge is level 6 s later', () => {
+  it('lights the basin, pulls the chain while the fire still runs, and the bridge is level 6 s later', () => {
     const h = mk();
     h.walkTo(-1.75, -55.2);
     expect(h.press()).toBe('light_bridge_oil');
-    expect([h.m.bridgeOilBasinLit, h.m.bridgeFarBowlsLit, h.s.stateId]).toEqual([true, true, 'bridge_lit']);
+    expect([h.m.bridgeOilBasinLit, h.m.bridgeFarBowlsLit, h.s.stateId]).toEqual([true, false, 'bridge_lit']);
     h.walkTo(1.6, -55.2);
     expect(h.press()).toBe('pull_bridge_chain');
     expect(h.s.stateId).toBe('bridge_extended');
     h.wait(3); expect(h.m.bridgeSwingProgress).toBeLessThan(1);
     h.wait(3.1); expect(h.m.bridgeSwingProgress).toBe(1);
+  });
+  it('the gutter fire: 4 s from the basin to the two far bowls, as world/layout.json has it', () => {
+    // the layout's own number, read from the walker's stop at the basin
+    const layout = readFileSync(new URL('../../world/layout.json', import.meta.url), 'utf8');
+    const said = /fire runs along the left wall to the two bowls (\d+(?:\.\d+)?) s/.exec(layout);
+    expect(said).not.toBeNull();
+    const runS = Number(said![1]);
+    expect(runS).toBe(4);
+    expect(BRIDGE_GUTTER_FIRE_SECONDS).toBe(runS);
+
+    const h = mk();
+    // unlit: no fire runs, however long the wait
+    h.wait(6);
+    expect([h.m.bridgeOilBasinLit, h.m.bridgeGutterFireProgress, h.m.bridgeFarBowlsLit]).toEqual([false, 0, false]);
+    h.walkTo(-1.75, -55.2);
+    const tick0 = h.s.tick;
+    expect(h.press()).toBe('light_bridge_oil');
+    // the press is itself one tick of the game
+    let ticks = h.s.tick - tick0;
+    expect(ticks).toBe(1);
+    expect([h.m.bridgeOilBasinLit, h.m.bridgeFarBowlsLit]).toEqual([true, false]);
+    expect(h.m.bridgeGutterFireProgress).toBeCloseTo(1 / (runS * HZ), 9);
+    // one tick at a time: when the gutter's flame takes, when the bowls take, and that the fire only runs forward
+    let gutterFlameAt = -1, last = 0;
+    const far = BRIDGE_SMALL_SCORPIONS.length - 1;
+    while (!h.m.bridgeFarBowlsLit && ticks < 10 * HZ) {
+      h.step({}); ticks++;
+      expect(h.m.bridgeGutterFireProgress).toBeGreaterThanOrEqual(last);
+      last = h.m.bridgeGutterFireProgress;
+      const drawn = bridgeFiresLitFlags(h.m.bridgeOilBasinLit, h.m.bridgeGutterFireProgress, h.m.bridgeFarBowlsLit);
+      expect(drawn[0]).toBe(true);
+      expect([drawn[2], drawn[3]]).toEqual([h.m.bridgeFarBowlsLit, h.m.bridgeFarBowlsLit]);
+      if (gutterFlameAt < 0 && drawn[1]) gutterFlameAt = ticks;
+      // the scorpion on the far ledge stays out until the bowls take
+      expect(h.m.bridgeSmallScorpionsScattered[far]).toBe(h.m.bridgeFarBowlsLit);
+    }
+    expect(Math.abs(ticks / HZ - runS)).toBeLessThanOrEqual(1 / HZ + 1e-9);
+    expect(h.m.bridgeGutterFireProgress).toBe(1);
+    expect(gutterFlameAt / HZ).toBeGreaterThan(1.9);
+    expect(gutterFlameAt / HZ).toBeLessThan(2.2);
+    expect(bridgeFiresLitFlags(true, 1, true)).toEqual([true, true, true, true]);
+    // they stay lit
+    h.wait(5);
+    expect([h.m.bridgeOilBasinLit, h.m.bridgeGutterFireProgress, h.m.bridgeFarBowlsLit]).toEqual([true, 1, true]);
+  });
+  it('the gutter fire keeps running through a fall and a pull of the chain; a view staged with the bowls lit shows the whole run', () => {
+    const h = mk();
+    h.walkTo(-1.75, -55.2);
+    expect(h.press()).toBe('light_bridge_oil');
+    const t0 = h.s.tick;
+    h.walkTo(1.6, -55.2);
+    expect(h.press()).toBe('pull_bridge_chain');
+    // off the ledge with the bridge still swinging: a fall
+    const r = h.walkTo(1.6, -57.5);
+    expect(r.setBack).toBe('sb_bridge_fall');
+    expect(h.m.bridgeOilBasinLit).toBe(true);
+    const sinceS = (h.s.tick - t0) / HZ;
+    expect(sinceS).toBeLessThan(runSeconds);
+    expect(h.m.bridgeFarBowlsLit).toBe(false);
+    expect(h.m.bridgeGutterFireProgress).toBeCloseTo(sinceS / runSeconds, 2);
+    h.wait(runSeconds - sinceS + 0.05);
+    expect([h.m.bridgeGutterFireProgress, h.m.bridgeFarBowlsLit]).toEqual([1, true]);
+
+    // staged: bowls set lit by hand (as the still views do), one tick
+    const v = mk();
+    v.m.bridgeOilBasinLit = true; v.m.bridgeFarBowlsLit = true;
+    expect(bridgeFiresLitFlags(true, v.m.bridgeGutterFireProgress, true)).toEqual([true, true, true, true]);
+    v.step({});
+    expect(v.m.bridgeGutterFireProgress).toBe(1);
   });
   it('pulls the chain in the dark from the right end of the ledge', () => {
     const d = mk(); d.walkTo(2.2, -55.2);
@@ -313,6 +511,146 @@ describe('hand-driven play: Key Room (area 6)', () => {
   });
 });
 
+describe('hand-driven play: the key message (walk state table line 239, config messages.neededLater)', () => {
+  const said = (config.messages.neededLater as Array<{ thing: string; dropped: string }>).find((i) => i.thing === 'key')!.dropped;
+  const { dropSeconds, dropFarM, returnSeconds, readDistanceM } = config.messages as Record<string, number>;
+  type Words = { thing: string; kind: string; text: string; atReadingDistance: boolean; opacity?: number; worldPosition: number[] };
+  const keyWords = (h: Hand): Words[] => (h.s.tools.activeMessages as unknown as Words[]).filter((w) => w.thing === 'key');
+  const main = (h: Hand, dx: number, dy: number, dz: number): LiveHand => ({ hand: 'main', at: [h.w.x + dx, h.w.y + dy, h.w.z + dz] });
+  /** The hand at the place where things ride on the walker (0.9 m above the floor under him). */
+  const atRide = (h: Hand): LiveHand => main(h, 0, 0.9, 0);
+  /**
+   * The walker with the key in the main hand, by presses and hands only: key taken, gears jammed, slabs up. A hand at
+   * the riding place takes what rides there in a set order (pry bar, brush, key), so the pry bar and the brush are
+   * laid on the floor first.
+   */
+  const keyInHand = (): Hand => {
+    const h = new Hand('bridge_far_ledge');
+    h.walkTo(0, -66.4); h.walkTo(-0.5, -67.2);
+    expect(h.press()).toBe('take_key');
+    h.walkTo(-1.9, -68.8);
+    expect(h.press()).toBe('jam_gears');
+    h.wait(3.1);
+    // clear of the pedestal (centre [-0.6, -68], 0.8 across)
+    expect(h.walkTo(0.2, -69.2).reached).toBe(true);
+    expect(h.tools()).toMatchObject({ torch: 'other_hand(lit)', prybar: 'main_hand', brush: 'rides_at', key: 'rides_at' });
+    expect(h.drop(main(h, 0.6, 0.4, 0.3))).toBe('drop: Dropped prybar');
+    expect(h.press(atRide(h))).toBe('pickup');
+    expect(h.tools().brush).toBe('main_hand');
+    expect(h.drop(main(h, -0.6, 0.4, -0.3))).toBe('drop: Dropped brush');
+    expect(h.press(atRide(h))).toBe('pickup');
+    expect(h.tools().key).toBe('main_hand');
+    return h;
+  };
+
+  it('the numbers and the words are the config\'s: 3 s, 4 m, 8 s, 1.5 m, "Pick up the key."', () => {
+    expect([said, dropSeconds, dropFarM, returnSeconds, readDistanceM]).toEqual(['Pick up the key.', 3, 4, 8, 1.5]);
+  });
+  it('no words while the key rides or is held; let go on the floor, the words stand above it from 3 s on', () => {
+    const h = keyInHand();
+    expect(keyWords(h)).toEqual([]);
+    expect(h.drop(main(h, 0.5, 0.4, -0.2))).toBe('drop: Dropped key');
+    expect(h.tools().key).toBe('ground');
+    const keyAt = [...h.s.tools.positions.key];
+    let ticks = 0;
+    while (keyWords(h).length === 0 && ticks < 10 * HZ) { h.step({}); ticks++; }
+    expect(ticks / HZ).toBeGreaterThanOrEqual(dropSeconds);
+    expect(ticks / HZ).toBeLessThanOrEqual(dropSeconds + 2 / HZ);
+    const words = keyWords(h);
+    expect(words.length).toBe(1);
+    expect([words[0].kind, words[0].text, words[0].atReadingDistance]).toEqual(['dropped_above', said, false]);
+    // above the key, on its own spot
+    expect(Math.hypot(words[0].worldPosition[0] - keyAt[0], words[0].worldPosition[2] - keyAt[2])).toBeLessThan(0.05);
+    expect(words[0].worldPosition[1] - keyAt[1]).toBeGreaterThan(0.3);
+    // they stay while the walker stands by
+    h.wait(10);
+    expect(keyWords(h).map((w) => w.kind)).toEqual(['dropped_above']);
+    expect(h.tools().key).toBe('ground');
+  });
+  it('past 4 m the words come once at reading distance, stand, fade and are gone; back within 4 m they stand above the key; a hand takes the key and they go', () => {
+    const h = keyInHand();
+    h.drop(main(h, 0.5, 0.4, -0.2));
+    const keyAt = [...h.s.tools.positions.key];
+    h.wait(dropSeconds + 0.1);
+    expect(keyWords(h).map((w) => w.kind)).toEqual(['dropped_above']);
+    // on through the far doorway, one tick at a time
+    let farFrom = -1, farTo = -1, firstFarDist = 0, eyeToWords = 0; const opacities: number[] = [];
+    for (let t = 0; t < 14 * HZ; t++) {
+      h.face(0, -85); h.step({ forward: t < 5.5 * HZ ? 1 : 0 });
+      const words = keyWords(h);
+      const dist = Math.hypot(h.w.x - keyAt[0], h.w.y - keyAt[1], h.w.z - keyAt[2]);
+      if (words.length && words[0].kind === 'dropped_far_once') {
+        if (farFrom < 0) {
+          farFrom = t; firstFarDist = dist;
+          expect(words[0].text).toBe(said);
+          expect(words[0].atReadingDistance).toBe(true);
+          const p = words[0].worldPosition;
+          eyeToWords = Math.hypot(p[0] - h.w.x, p[1] - (h.w.y + n.eyeHeightM), p[2] - h.w.z);
+        }
+        opacities.push(words[0].opacity ?? 1);
+        expect(farTo).toBe(-1); // once only
+      } else if (farFrom >= 0 && farTo < 0) {
+        farTo = t;
+      }
+      if (dist <= dropFarM) expect(words.map((w) => w.kind)).toEqual(['dropped_above']);
+      if (farTo >= 0) expect(words).toEqual([]);
+    }
+    expect(firstFarDist).toBeGreaterThan(dropFarM);
+    expect(firstFarDist).toBeLessThan(dropFarM + 0.05);
+    expect(eyeToWords).toBeGreaterThan(readDistanceM - 0.2);
+    expect(eyeToWords).toBeLessThan(readDistanceM + 0.2);
+    expect((farTo - farFrom) / HZ).toBeGreaterThan(2.9);
+    expect((farTo - farFrom) / HZ).toBeLessThan(3.1);
+    expect(opacities[0]).toBe(1);
+    expect(opacities[opacities.length - 1]).toBeLessThan(0.1);
+    expect(h.s.areaId).toBe('7');
+    // back to the key
+    expect(h.walkTo(0, -69.6).reached).toBe(true);
+    expect(keyWords(h).map((w) => [w.kind, w.text])).toEqual([['dropped_above', said]]);
+    expect(h.press({ hand: 'main', at: [keyAt[0], keyAt[1], keyAt[2]] })).toBe('pickup');
+    expect(h.tools().key).toBe('main_hand');
+    expect(keyWords(h)).toEqual([]);
+    expect(h.drop(atRide(h))).toBe('holster: key rides on the walker');
+    expect(h.tools().key).toBe('rides_at');
+    h.wait(5);
+    expect(keyWords(h)).toEqual([]);
+  });
+  it('desktop keys: the press takes the key back from the floor within 3.2 m, and the words go', () => {
+    const h = keyInHand();
+    h.drop(main(h, 0.5, 0.4, -0.2));
+    h.wait(dropSeconds + 0.1);
+    expect(keyWords(h).length).toBe(1);
+    // the pry bar and the brush lie nearer the walker's back; the press takes the nearest thing first. Since the
+    // join 494kq a press with the lit torch within 2.0 m of an unlit key room wall torch lights that torch first
+    // (the Key Room's rule, `keyRoomWallTorchInReach`): there are two, so at most two such presses come before.
+    const taken: string[] = [];
+    for (let k = 0; k < 5 && h.tools().key === 'ground'; k++) {
+      const a = h.press();
+      taken.push(a);
+      if (a === 'pickup' && h.tools().key === 'ground') h.drop(main(h, 0, 0.9, 0));
+    }
+    expect(taken.every((a) => a === 'pickup' || a === 'light_keyroom_torch')).toBe(true);
+    expect(taken.filter((a) => a === 'light_keyroom_torch').length).toBeLessThanOrEqual(2);
+    expect(taken[taken.length - 1]).toBe('pickup');
+    expect(h.tools().key).not.toBe('ground');
+    expect(keyWords(h)).toEqual([]);
+  });
+  it('the key let go into the wall is out of reach: no words, and it rides in the satchel again after 8 s', () => {
+    const h = keyInHand();
+    expect(h.walkTo(0.95, -68.2).reached).toBe(true);
+    const r = h.drop(main(h, 0.7, 1.0, 0));
+    expect(r).toContain('drop_unreachable');
+    expect(h.tools().key).toBe('unreachable');
+    let ticks = 0;
+    while (h.tools().key === 'unreachable' && ticks < 20 * HZ) { h.step({}); ticks++; expect(keyWords(h)).toEqual([]); }
+    expect(ticks / HZ).toBeGreaterThanOrEqual(returnSeconds);
+    expect(ticks / HZ).toBeLessThanOrEqual(returnSeconds + 2 / HZ);
+    expect(h.tools().key).toBe('rides_at');
+    h.wait(5);
+    expect(keyWords(h)).toEqual([]);
+  });
+});
+
 describe('hand-driven play: the escape through the Key Room, the Blade Bridge and the Hall of Pillars', () => {
   const mk = () => new Hand('escape_keyroom_start');
   it('running or walking straight out is never caught: blades fall ahead, the span goes behind, three columns are counted', () => {
@@ -368,6 +706,102 @@ describe('hand-driven play: the escape through the Key Room, the Blade Bridge an
     expect([p.m.escapePillarsFallen, p.m.escapeBridgeSegmentsBroken, p.tools().mask]).toEqual([0, 5, 'main_hand']);
     const b = mk(); b.walkTo(0, -65, true); b.walkTo(0, -52, true);
     expect(b.walkTo(0, -57, true).setBack).toBe('sb_escape_pillars');
+  });
+});
+
+describe('hand-driven play: small scorpions of the hall and the bridge room (walk state table: scatter away from walker\'s light)', () => {
+  const bits = (flags: readonly boolean[]) => flags.map((f) => (f ? 1 : 0)).join('');
+  const nearest = (h: Hand, specs: ReadonlyArray<{ homePos: readonly number[] }>, i: number) =>
+    Math.hypot(h.w.x - specs[i].homePos[0], h.w.z - specs[i].homePos[2]);
+
+  it('hall, troughs unlit: each one stays out until the walker\'s lit torch is within reach of it, then runs; none comes back', () => {
+    const h = new Hand('pillars_entry');
+    expect(h.tools().torch).toBe('other_hand(lit)');
+    expect(bits(h.m.pillarsSmallScorpionsScattered)).toBe('0000');
+    const seen: string[] = ['0000'];
+    const ranAt: number[] = [];
+    // down the middle of the aisle, one tick at a time
+    for (let t = 0; t < 40 * HZ && h.w.z > -52; t++) {
+      h.face(0, -52.5); h.step({ forward: 1 });
+      const now = bits(h.m.pillarsSmallScorpionsScattered);
+      if (now !== seen[seen.length - 1]) {
+        seen.push(now);
+        const i = [...now].findIndex((c, k) => c === '1' && seen[seen.length - 2][k] === '0');
+        ranAt[i] = nearest(h, PILLARS_SMALL_SCORPIONS, i);
+      }
+    }
+    expect(seen).toEqual(['0000', '1000', '1100', '1110', '1111']);
+    for (const d of ranAt) {
+      expect(d).toBeLessThanOrEqual(SMALL_SCORPION_LIGHT_REACH_M);
+      expect(d).toBeGreaterThan(SMALL_SCORPION_LIGHT_REACH_M - 0.05); // one tick's walk is 0.022 m
+    }
+    expect(h.m.pillarsOilLit).toBe(false);
+    // back to the entry: they stay in the dark
+    h.walkTo(0, -29);
+    expect(bits(h.m.pillarsSmallScorpionsScattered)).toBe('1111');
+    expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('000');
+  });
+  it('hall, troughs lit from the entry: the fire sends them off one after another as it runs round the hall', () => {
+    const h = new Hand('pillars_entry');
+    h.walkTo(-1.6, -29.6);
+    expect(bits(h.m.pillarsSmallScorpionsScattered)).toBe('0000'); // the nearest is 3.8 m off
+    expect(h.press()).toBe('light_pillars_oil');
+    const seen: string[] = []; const atS: number[] = [];
+    for (let t = 0; t <= 6.2 * HZ; t++) {
+      h.wait(1 / HZ);
+      const now = bits(h.m.pillarsSmallScorpionsScattered);
+      if (now !== seen[seen.length - 1]) { seen.push(now); atS.push(t / HZ); }
+    }
+    // down the left trough (scorpions 1 and 3), across the far end, back up the right trough (4, then 2)
+    expect(seen).toEqual(['0000', '1000', '1010', '1011', '1111']);
+    expect(atS[1]).toBeGreaterThan(0.3);
+    expect(atS[2]).toBeLessThan(2.6);    // the left trough burns whole by 2.6 s
+    expect(atS[3]).toBeGreaterThan(3.1); // the right trough starts after 3.1 s
+    expect(atS[4]).toBeLessThan(6);
+  });
+  it('bridge room: the two on the near ledge run as the walker\'s torch comes through the door; the one on the far ledge runs when the bowls take fire', () => {
+    const h = new Hand('pillars_mirrors_aligned'); h.wait(3.1);
+    h.walkTo(0, -52.5);
+    expect(h.s.areaId).toBe('4');
+    expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('000');
+    h.walkTo(0, -55);
+    expect(h.s.areaId).toBe('5');
+    expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('110');
+    expect(nearest(h, BRIDGE_SMALL_SCORPIONS, 2)).toBeGreaterThan(SMALL_SCORPION_LIGHT_REACH_M);
+    h.walkTo(-1.75, -54.9);
+    expect(h.press()).toBe('light_bridge_oil');
+    h.wait(4.1);
+    expect(h.m.bridgeFarBowlsLit).toBe(true);
+    expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('111');
+  });
+  it('bridge room, basin left unlit: the one on the far ledge runs only when the walker\'s torch reaches it; a fall or a blade brings none back', () => {
+    const h = new Hand('pillars_mirrors_aligned'); h.wait(3.1); h.walkTo(0, -55);
+    h.walkTo(2.2, -55.1);
+    expect(h.press()).toBe('pull_bridge_chain');
+    h.wait(6.2);
+    expect(h.m.bridgeOilBasinLit).toBe(false);
+    expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('110');
+    // a step off the ledge beside the bridge: a fall, back on the near ledge
+    const sb0 = h.s.danger.setBackCount;
+    h.walkTo(1.9, -57.5);
+    expect(h.s.danger.setBackCount).toBe(sb0 + 1);
+    expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('110');
+    // across, as many tries as the blades ask for
+    let across = false;
+    for (let k = 0; k < 12 && !across; k++) {
+      h.walkTo(0, -55.5); h.wait(0.37 * k);
+      let far = false;
+      for (let t = 0; t < 12 * HZ; t++) {
+        const before = h.s.danger.setBackCount;
+        h.face(0, -64.2); h.step({ forward: 1 });
+        if (h.s.danger.setBackCount !== before) break;
+        if (!far && h.w.z < -58 && h.w.z > -60) expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('110');
+        if (h.w.z < -63.8) { across = true; break; }
+        far = h.w.z < -60;
+      }
+    }
+    expect(across).toBe(true);
+    expect(bits(h.m.bridgeSmallScorpionsScattered)).toBe('111');
   });
 });
 
