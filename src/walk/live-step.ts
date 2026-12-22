@@ -6,7 +6,7 @@ import { GALLERY_TORCHES, type GalleryTorchSpec } from '../world/gallery/spec';
 import { PILLARS_MIRRORS } from '../world/pillars/spec';
 import { KEYROOM_TORCHES } from '../world/keyroom/spec';
 import { isScorpionStrikingWalker } from './desktopEncounter';
-import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
+import { TREASURY_AMPHORAE, TREASURY_AREA_ID, TREASURY_CHESTS, TREASURY_GOLD_HEAP } from '../world/treasury/spec';
 import { keepOnCampSand } from '../world/camp/campSandEdge';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
 import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
@@ -217,6 +217,125 @@ export const TREASURY_CHEST_INTERACT_POS: Vec3 = [
 export const TREASURY_CHEST_DESKTOP_REACH_M = 2.2;
 /** Maximum 3D reach from a tracked hand to the hero chest rim/jewel centre (0.25 m half-depth + 0.35 m HAND_REACH_M). */
 export const TREASURY_CHEST_HAND_REACH_M = 0.6;
+/** Interactive coins spot at the south-west edge of TREASURY_GOLD_HEAP (world/layout.json Area 4a). */
+export const TREASURY_COINS_INTERACT_POS: Vec3 = [
+  TREASURY_GOLD_HEAP.centre[0] - 0.382,
+  TREASURY_GOLD_HEAP.centre[1] + 0.1,
+  TREASURY_GOLD_HEAP.centre[2] + TREASURY_GOLD_HEAP.size[2] * 0.5 - 0.1,
+];
+/** Interactive clay pot spot beside the south-wall clay jars cluster (world row is silent on loose pots; placed beside the clay jars). */
+export const TREASURY_POT_INTERACT_POS: Vec3 = [8.45, -3.2, -37.85];
+/** Reach for Area 4a interactive jars, pot, and coins (Ruling 538rf 494qu). */
+export const TREASURY_PROP_HAND_REACH_M = 0.7;
+export const TREASURY_PROP_DESKTOP_REACH_M = 0.8;
+
+interface TreasuryPropRuntime {
+  brokenJarIds: Set<string>;
+  potState: 'intact' | 'held' | 'broken';
+}
+
+const treasuryPropStateMap = new WeakMap<FullWalkState, TreasuryPropRuntime>();
+
+function treasuryPropRuntime(s: FullWalkState): TreasuryPropRuntime {
+  let st = treasuryPropStateMap.get(s);
+  if (!st) {
+    st = { brokenJarIds: new Set<string>(), potState: 'intact' };
+    treasuryPropStateMap.set(s, st);
+  }
+  return st;
+}
+
+/**
+ * Additive Area 4a interactive props handler (Ruling 538rf 494qu): big storage jars (TREASURY_AMPHORAE),
+ * clay pot at TREASURY_GOLD_HEAP edge, and coins at TREASURY_GOLD_HEAP. Works on controllers, tracked hands,
+ * and desktop; emits the WalkEvents Sound wired for pack_core cues P07/P09/P10/P12/P17.
+ */
+function interactTreasuryProps(
+  s: FullWalkState,
+  pos: Vec3,
+  by?: LiveHand,
+): { action: string; detail: string } | null {
+  const rt = treasuryPropRuntime(s);
+  const reach = by ? TREASURY_PROP_HAND_REACH_M : TREASURY_PROP_DESKTOP_REACH_M;
+  const distTo = (tx: number, ty: number, tz: number) =>
+    by
+      ? Math.hypot(tx - by.at[0], ty - by.at[1], tz - by.at[2])
+      : Math.hypot(tx - pos[0], tz - pos[2]);
+
+  // 1. Three big clay storage jars (TREASURY_AMPHORAE from world/layout.json)
+  let bestJar: (typeof TREASURY_AMPHORAE)[number] | null = null;
+  let bestJarD = Infinity;
+  for (const jar of TREASURY_AMPHORAE) {
+    if (rt.brokenJarIds.has(jar.id)) continue;
+    const d = distTo(jar.centre[0], jar.centre[1] + 0.1, jar.centre[2]);
+    if (d <= reach && d < bestJarD) {
+      bestJar = jar;
+      bestJarD = d;
+    }
+  }
+  if (bestJar) {
+    rt.brokenJarIds.add(bestJar.id);
+    s.events.push({ tick: s.tick, type: 'mechanism', cue: 'P12', detail: 'treasury_jar_break' });
+    return { action: 'break_treasury_jar', detail: `Broke treasury jar: ${bestJar.id}` };
+  }
+
+  // 2. Clay pot at TREASURY_GOLD_HEAP edge (pickup -> smash, or pry bar break)
+  if (rt.potState !== 'broken') {
+    const potD = distTo(TREASURY_POT_INTERACT_POS[0], TREASURY_POT_INTERACT_POS[1], TREASURY_POT_INTERACT_POS[2]);
+    if (potD <= reach) {
+      const hasPrybar = isToolWithWalker(s.tools.inventory.prybar, false);
+      if (rt.potState === 'intact' && hasPrybar && by?.useOnly) {
+        rt.potState = 'broken';
+        s.events.push({ tick: s.tick, type: 'mechanism', cue: 'P10', detail: 'treasury_pot_prybar_break' });
+        return { action: 'break_treasury_pot_prybar', detail: 'Broke treasury clay pot with pry bar' };
+      }
+      if (rt.potState === 'intact') {
+        rt.potState = 'held';
+        s.events.push({ tick: s.tick, type: 'tool', cue: 'P07', detail: 'treasury_pot_pickup' });
+        return { action: 'pickup_treasury_pot', detail: 'Picked up treasury clay pot' };
+      }
+      rt.potState = 'broken';
+      s.events.push({ tick: s.tick, type: 'mechanism', cue: 'P09', detail: 'treasury_pot_smash' });
+      return { action: 'smash_treasury_pot', detail: 'Smashed treasury clay pot on stone' };
+    }
+  }
+
+  // 3. Coins at TREASURY_GOLD_HEAP (repeatable)
+  const coinsD = distTo(TREASURY_COINS_INTERACT_POS[0], TREASURY_COINS_INTERACT_POS[1], TREASURY_COINS_INTERACT_POS[2]);
+  if (coinsD <= reach) {
+    s.events.push({ tick: s.tick, type: 'tool', cue: 'P17', detail: 'treasury_coins_drop' });
+    return { action: 'drop_treasury_coins', detail: 'Poured treasury coins' };
+  }
+
+  return null;
+}
+
+/** Additive Area 4a prompts for interactive jars, clay pot, and coins (Ruling 538rf 494qu). */
+function treasuryPropPrompts(
+  state: FullWalkState,
+  add: (thing: ToolId, text: string, x: number, y: number, z: number, maxDist?: number) => void,
+): void {
+  const rt = treasuryPropRuntime(state);
+  const w = state.walker;
+  let nearestJar: (typeof TREASURY_AMPHORAE)[number] | null = null;
+  let nearestJarD = Infinity;
+  for (const jar of TREASURY_AMPHORAE) {
+    if (rt.brokenJarIds.has(jar.id)) continue;
+    const d = Math.hypot(jar.centre[0] - w.x, jar.centre[2] - w.z);
+    if (d <= TREASURY_PROP_DESKTOP_REACH_M && d < nearestJarD) {
+      nearestJar = jar;
+      nearestJarD = d;
+    }
+  }
+  if (nearestJar) {
+    add('prybar', 'E: Break clay jar', nearestJar.centre[0], -2.6, nearestJar.centre[2], TREASURY_PROP_DESKTOP_REACH_M);
+  }
+  if (rt.potState !== 'broken') {
+    const label = rt.potState === 'held' ? 'E: Smash clay pot' : 'E: Pick up clay pot';
+    add('prybar', label, TREASURY_POT_INTERACT_POS[0], -2.7, TREASURY_POT_INTERACT_POS[2], TREASURY_PROP_DESKTOP_REACH_M);
+  }
+  add('disc', 'E: Pour coins', TREASURY_COINS_INTERACT_POS[0], -2.7, TREASURY_COINS_INTERACT_POS[2], TREASURY_PROP_DESKTOP_REACH_M);
+}
 
 /**
  * A blade of the bridge that swings into a walker who stands in its path reaches him as it reaches one who walks
@@ -785,6 +904,12 @@ function pressLive(
     }
   }
 
+  // 4b2. Area 4a (Treasury) interactive big storage jars, clay pot, and coins (Ruling 538rf 494qu).
+  if (insideChestRoom) {
+    const propHit = interactTreasuryProps(s, pos, by);
+    if (propHit) return propHit;
+  }
+
   const m = s.mechanisms;
   const dist2d = (tx: number, tz: number) => Math.hypot(tx - pos[0], tz - pos[2]);
 
@@ -1068,6 +1193,7 @@ export function liveInteractionPrompts(
       const wallX = Math.max(6.25, Math.min(10.95, w.x));
       add('brush', 'E: Brush carved wall', wallX, -2.2, -42.195);
     }
+    treasuryPropPrompts(state, add);
   } else if (state.areaId === '5') {
     if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil basin', -1.75, -2.5, -55.2);
     if (!m.bridgeChainPulled) add('prybar', 'E: Pull bridge chain', 1.8, -2.0, -55.4);
