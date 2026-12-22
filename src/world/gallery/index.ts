@@ -32,6 +32,7 @@ import { ARCH_STAGING_MESH_NAMES, hideBay1Architecture } from './architecture/hi
 export { GALLERY_BUILT_ASSETS } from './assetManifest';
 import { archPageTier, loadGalleryArchitecture, type LoadedGalleryArchitecture } from './architecture/loader';
 import { setKingLodTier, updateKingLods } from './kings/lod';
+import { putOnLateStepUps } from './kings/lateStepUp';
 import {
   hideLoadedKingsStaging,
   loadFarKingsLightOnly,
@@ -489,6 +490,11 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
                 envCapture: envCapture ?? undefined,
                 kingIds: ['king6', 'king3', 'king8', 'king4', 'king5'],
                 section: GALLERY_KINGS_FAR_SECTION,
+                // Ruling 538pg item 1: a far king was given full files that came late; his sum is drawn again.
+                onLateStepUp: () => {
+                  sumAllKingsOnce = true;
+                  envCapture?.markDirty();
+                },
               }),
             )
               .then(async (loaded) => {
@@ -638,6 +644,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     markEnvDirty: () => envCapture?.markDirty(),
     prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
       updateKingLods(camera);
+      // Ruling 538pg item 1: full files that came late go onto a far king while the viewer is far from him.
+      putOnLateStepUps(camera);
       // Rulings 538ht and 538hy: one picture of the Gallery is uploaded ahead of its first use, before the picture.
       builtArch?.uploadPictureAhead(renderer);
       envCapture?.update(renderer, scene, camera);

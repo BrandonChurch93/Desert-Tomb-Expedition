@@ -54,6 +54,8 @@ import {
   prepareLightKingGeometry,
   registerKingLod,
 } from './lod';
+import { readOnTheSide } from '../sideReads';
+import { putOnWhenFartherThan } from './lateStepUp';
 import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3GravelChips, king3RubbleBlocks } from './spec';
 import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z } from '../spec';
 import { torchFlicker } from '../architecture/loader';
@@ -513,7 +515,18 @@ export interface LoadGalleryKingsOptions {
    * no rule is set (capture, the film, tests) it is one try and the king is left out, as before.
    */
   readonly section?: string;
+  /**
+   * Ruling 538pg item 1: told each time a far king is given full files that came late (refused before), so the
+   * Gallery can redraw what is summed from them.
+   */
+  readonly onLateStepUp?: (kingId: string) => void;
 }
+
+/**
+ * Where a king names no switch distances of his own: the viewer's least distance from him at which full files
+ * that came late are put on him (the distance at which the kings switch to their lighter model, lodSwitchM[1]).
+ */
+export const LATE_STEP_UP_MIN_DISTANCE_M = 11.5;
 
 /**
  * Hides the code-staging stand-in blocks for the loaded king slots via chained world-space
@@ -989,10 +1002,10 @@ async function loadSingleKing(
   const useLightKing = isKingsLightTierActive();
   const glbRel = useLightKing ? spec.glb.replace(/\.glb$/i, '_light.glb') : spec.glb;
   const roughGlbPromise = !useLightKing && spec.roughGlb
-    ? gltfLoader.loadAsync(`${baseUrl}/${spec.roughGlb}`).catch((err) => {
-        console.warn(`[gallery.kings] rough LOD load failed for ${spec.id}:`, err);
-        return null;
-      })
+    ? // Ruling 538pg item 2: the lighter model is a made file like the full one. Refused, it is not passed over
+      // and the full model is not drawn in its stead at every distance: the king's load fails as it does for
+      // any made file (in live play asked again without end, Ruling 538pa; one loud failure elsewhere).
+      gltfLoader.loadAsync(`${baseUrl}/${spec.roughGlb}`)
     : Promise.resolve(null);
 
   const [gltf, albedo, normalMap, orm, resolvedFireLayers, roughGltf] = usesSharedKing2
@@ -2293,7 +2306,11 @@ export async function loadFarKingsLightOnly(
         }
       >();
 
-      await Promise.all(
+      // Ruling 538pg item 1: the step up to the full files is a read the section does not wait on. In live play a
+      // refused file is asked again without end at the download; from its first refusal the lighter made models
+      // stay drawn, the section counts as ready and no door is held, and the full files are put on when they
+      // have come (below). Capture, the film and tests keep one try and what they did before.
+      const stepUp = readOnTheSide(() => Promise.all(
         specs.map(async (spec) => {
           if (!primaryById.has(spec.id)) return;
           try {
@@ -2363,13 +2380,37 @@ export async function loadFarKingsLightOnly(
             console.warn(`[gallery.kings] upgrade failed for ${spec.id}:`, err);
           }
         }),
-      );
+      ));
 
+      await stepUp.noLongerWaitedOn;
       if (disposed) return;
 
-      for (const h of handles) {
-        const assets = loadedBySource.get(h.sourceId);
-        if (assets) h.attachUpgradedAssets(assets);
+      if (!stepUp.cameLate()) {
+        for (const h of handles) {
+          const assets = loadedBySource.get(h.sourceId);
+          if (assets) h.attachUpgradedAssets(assets);
+        }
+      } else {
+        // Refused at least once: the files come whenever they are served. Each king is then given his own only
+        // while the viewer is beyond his switch distance, where the lighter model is the one drawn anyway; the
+        // usual switch brings the full model in as the viewer walks up. Nothing made in code at any point.
+        void stepUp.arrived.then(() => {
+          if (disposed) return;
+          for (const h of handles) {
+            const assets = loadedBySource.get(h.sourceId);
+            if (!assets) continue;
+            const drop = putOnWhenFartherThan(
+              h.spec.captureCenter,
+              h.spec.lodSwitchM?.[1] ?? LATE_STEP_UP_MIN_DISTANCE_M,
+              () => {
+                if (disposed) return;
+                h.attachUpgradedAssets(assets);
+                options.onLateStepUp?.(h.spec.id);
+              },
+            );
+            sharedDisposables.push({ dispose: drop });
+          }
+        });
       }
 
       const [rubbleStoneMap, rubbleGltf, footAoMap] = await Promise.all([
