@@ -226,7 +226,7 @@ function walkCampToBurialDoorway(d: ReturnType<typeof desktop>): void {
     // A blade reaches a walker who stands in its line too, so the keys stand only before a blade's reach
     // (0.04 m half the blade and the body's half width) and go in as the blade swings clear and outward.
     const bladeIdx = [-57.4, -58.9, -60.4, -61.9].findIndex((bz) => d.w.z > bz - (0.04 + RADIUS) - 0.02);
-    const bladeTipX = bladeIdx < 0 ? 0 : Math.abs(Math.sin(m.bladeAnglesRad[bladeIdx]) * 4.2);
+    const bladeTipX = bladeIdx < 0 ? 0 : Math.abs(Math.sin(m.bladeAnglesRad[bladeIdx]) * 7.45); // the blades' chains (Ruling 538qd; was 4.2)
     const before = bladeIdx < 0 ? Infinity : d.w.z - [-57.4, -58.9, -60.4, -61.9][bladeIdx];
     const atThreshold = before > 0.04 + RADIUS + 0.02 && before <= 0.45;
     const unsafe = atThreshold && !(bladeTipX > 0.75 + RADIUS + 0.2 && bladeTipX > bladeTipXBefore);

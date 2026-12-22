@@ -139,8 +139,8 @@ export const BLADE_Z_POSITIONS: readonly [number, number, number, number] = [-57
 export const BLADE_PHASES_RAD: readonly [number, number, number, number] = [0.0, 1.45, 2.95, 4.4];
 /** Angular frequency of blade pendulums (rad/s) — ~4.5 s full period. */
 export const BLADE_OMEGA_RAD_S = 1.4;
-/** Maximum pendulum swing angle (rad). */
-export const BLADE_MAX_ANGLE_RAD = 0.85;
+/** Maximum pendulum swing angle (rad): 1.75 m to each side on chains 7.45 m long, as the blades are drawn (Ruling 538qd). */
+export const BLADE_MAX_ANGLE_RAD = Math.asin(1.75 / 7.45);
 
 /** Planning rate for key room spiked ceiling: 0.75 m travel to standing eye height in 20 s. */
 export const CEILING_DROP_SPEED_MPS = 0.75 / 20.0;
