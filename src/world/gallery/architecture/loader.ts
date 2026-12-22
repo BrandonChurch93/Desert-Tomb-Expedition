@@ -46,6 +46,7 @@ import {
 } from '../lighting';
 import { buildPlinthRubbleMesh } from './rubble';
 import { readStandingViewport, restoreStandingViewport } from '../standingViewport';
+import { noteLateStepUpViewer } from '../kings/lateStepUp';
 import { arrivalFade, readOnTheSide } from '../sideReads';
 import { createSumProgramAhead } from './sumProgramAhead';
 
@@ -1463,6 +1464,9 @@ export async function loadGalleryArchitecture(
     mesh.onBeforeRender = (renderer, scene, camera) => {
       doorwayScissor.update(renderer as THREE.WebGLRenderer, scene as THREE.Scene, camera);
       if (!(envCapture.isCapturing() || scene.userData?.skipEnvCapture === true)) {
+        // Ruling 538pg item 1: where the viewer is at this draw of the view, for full files of a far king that
+        // came late (kings/lateStepUp.ts). The headset's draw hands the Gallery no camera anywhere else.
+        noteLateStepUpViewer(camera);
         syncUnlitFloor(scene as THREE.Scene);
         picturesAhead.step(renderer as THREE.WebGLRenderer);
         sumLayers(renderer as THREE.WebGLRenderer);
