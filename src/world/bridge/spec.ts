@@ -1,6 +1,8 @@
 // Phase 4 specification for Area 5 (The blade bridge / Chasm & Pendulum Bridge).
 // All coordinates, bounds, and dimensions come from world/layout.json (Area 5) and config/look.json.
 
+import { BLADE_OMEGA_RAD_S, BLADE_PHASES_RAD } from '../../scenes/mechanisms';
+
 export type BridgeTier = 'rough' | 'preview' | 'film';
 
 export interface BridgeTierConfig {
@@ -170,6 +172,9 @@ export const BRIDGE_PLANKS: readonly BridgePlankSpec[] = Array.from(
   },
 );
 
+// Ruling 538pm item 4: each drawn blade swings at the speed and phase of the blade that sets the walker back
+// (`stepMechanisms`, `bladeAnglesRad`), so the blade a player sees crosses the bridge's middle on the tick the acting
+// blade does. The drawn swing stays the layout's: 1.75 m to each side on chains 7.45 m long.
 const BLADE_CHAIN_LENGTH = 7.45;
 const BLADE_MAX_SWING = 1.75;
 const BLADE_MAX_ANGLE_RAD = Math.asin(BLADE_MAX_SWING / BLADE_CHAIN_LENGTH); // ~0.2371 rad (~13.59 deg)
@@ -187,8 +192,8 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     thickness: 0.08,
     maxLateralSwing: BLADE_MAX_SWING,
     maxAngleRad: BLADE_MAX_ANGLE_RAD,
-    angularFreqRadPerSec: 1.35,
-    phaseOffsetRad: -Math.PI * 0.5, // starts near left extreme as in P06
+    angularFreqRadPerSec: BLADE_OMEGA_RAD_S,
+    phaseOffsetRad: BLADE_PHASES_RAD[0],
   },
   {
     id: 'bridge_pendulum_1',
@@ -202,8 +207,8 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     thickness: 0.08,
     maxLateralSwing: BLADE_MAX_SWING,
     maxAngleRad: BLADE_MAX_ANGLE_RAD,
-    angularFreqRadPerSec: 1.48,
-    phaseOffsetRad: Math.PI * 0.5, // starts near right extreme as in P06
+    angularFreqRadPerSec: BLADE_OMEGA_RAD_S,
+    phaseOffsetRad: BLADE_PHASES_RAD[1],
   },
   {
     id: 'bridge_pendulum_2',
@@ -217,8 +222,8 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     thickness: 0.08,
     maxLateralSwing: BLADE_MAX_SWING,
     maxAngleRad: BLADE_MAX_ANGLE_RAD,
-    angularFreqRadPerSec: 1.62,
-    phaseOffsetRad: 0.18, // mid-swing fast sweep as in P06
+    angularFreqRadPerSec: BLADE_OMEGA_RAD_S,
+    phaseOffsetRad: BLADE_PHASES_RAD[2],
   },
   {
     id: 'bridge_pendulum_3',
@@ -232,8 +237,8 @@ export const BRIDGE_BLADES: readonly PendulumBladeSpec[] = [
     thickness: 0.08,
     maxLateralSwing: BLADE_MAX_SWING,
     maxAngleRad: BLADE_MAX_ANGLE_RAD,
-    angularFreqRadPerSec: 1.28,
-    phaseOffsetRad: Math.PI - 0.22, // opposing mid-swing sweep
+    angularFreqRadPerSec: BLADE_OMEGA_RAD_S,
+    phaseOffsetRad: BLADE_PHASES_RAD[3],
   },
 ] as const;
 
