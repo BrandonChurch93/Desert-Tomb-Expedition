@@ -12,7 +12,6 @@ import { describe, expect, it } from 'vitest';
 import config from '../../../config/showcase.json';
 import {
   buildLayoutColliders,
-  hitBridgeBlade,
   KEY_ROOM_SLABS,
   keyRoomSlabCentreY,
   resolveHorizontalCollision,
@@ -221,11 +220,17 @@ function walkCampToBurialDoorway(d: ReturnType<typeof desktop>): void {
   while (m.bridgeSwingProgress < 0.99) d.frame();
   go(false, [0.0, -55.6]);
   let bridgeAttempts = 0;
+  let bladeTipXBefore = 0;
   while (d.w.z > -64.2 && bridgeAttempts < 4000) {
     syncBridgeBladeColliders(d.colliders, m.bladeAnglesRad, m.bladeFallen);
-    const unsafe =
-      hitBridgeBlade(0, d.w.y, d.w.z - 0.35, RADIUS + 0.2, EYE, d.colliders) ||
-      hitBridgeBlade(0, d.w.y, d.w.z - 0.85, RADIUS + 0.2, EYE, d.colliders);
+    // A blade reaches a walker who stands in its line too, so the keys stand only before a blade's reach
+    // (0.04 m half the blade and the body's half width) and go in as the blade swings clear and outward.
+    const bladeIdx = [-57.4, -58.9, -60.4, -61.9].findIndex((bz) => d.w.z > bz - (0.04 + RADIUS) - 0.02);
+    const bladeTipX = bladeIdx < 0 ? 0 : Math.abs(Math.sin(m.bladeAnglesRad[bladeIdx]) * 4.2);
+    const before = bladeIdx < 0 ? Infinity : d.w.z - [-57.4, -58.9, -60.4, -61.9][bladeIdx];
+    const atThreshold = before > 0.04 + RADIUS + 0.02 && before <= 0.45;
+    const unsafe = atThreshold && !(bladeTipX > 0.75 + RADIUS + 0.2 && bladeTipX > bladeTipXBefore);
+    bladeTipXBefore = bladeTipX;
     if (unsafe) {
       d.frame();
     } else {
