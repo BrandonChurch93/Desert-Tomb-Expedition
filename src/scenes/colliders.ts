@@ -87,6 +87,41 @@ const FALLEN_GALLERY_KING = 'Fallen king across the aisle (King 2 in P12), broke
 const GALLERY_WALK_OVER_SAND_CONE = 'Sand cone under the ceiling crack';
 // Two 0.35 m cans on the sand at Dig Camp, by the crate stack: walk-over floor, not an obstacle (Ruling 538mk).
 const CAMP_WALK_OVER_CANS = 'Metal cans (2)';
+// Ruling 538nw: low ankle-height walk-over props/rocks (494ly two-cans model) that otherwise form narrow pinch traps.
+const WALK_OVER_FLOOR_BY_AREA: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ['1', new Set([CAMP_WALK_OVER_CANS])],
+  [
+    '2',
+    new Set([
+      'Loose rock 4 at the canyon mouth',
+      'Loose rock 5 at the canyon mouth',
+      'Loose rock 7 at the canyon mouth',
+      'Loose rock 8 at the canyon mouth',
+    ]),
+  ],
+  ['4a', new Set(['Gold vessels in a heap on drifted sand (about 12)'])],
+  ['5', new Set(['Small oil basin on the near ledge'])],
+  ['7', new Set([GALLERY_WALK_OVER_SAND_CONE])],
+  ['9', new Set(['Sand cone on the gallery floor, 1'])],
+]);
+
+// Ruling 538nw: collider-only seam closures for narrow (0.05..0.175 m) wall/prop pinch pockets.
+// Only the invisible collision box is extended flush into the adjacent solid; no visible mesh moves.
+const SEAM_CLOSURE_OVERRIDES: ReadonlyMap<string, { readonly centre: Vec3; readonly size: Vec3 }> = new Map([
+  // Area 1 Rank #14: close 0.103 m canyon-bend seam between left straight cliff and left bent cliff.
+  ['1:Cliff, left of the straight canyon', { centre: [-16.25, 13.8, 16.15], size: [30, 30, 12.3] }],
+  // Area 3 Rank #9: close 0.150 m pocket between right ramp wall and tripod brazier.
+  ['3:Brazier on a tripod', { centre: [1.935, -0.136, -5.324], size: [0.67, 1.05, 0.5] }],
+  // Area 4 Rank #3: close 0.083 m pocket between left oil trough and left bronze mirror stand.
+  ['4:Bronze mirror on a stand, left', { centre: [-1.917, -2.7, -37.996], size: [0.7, 1.6, 0.3] }],
+  // Area 4a Ranks #13 & #17: close 0.105 m chest-to-chest seam and 0.094 m chest-to-jar seam.
+  ['4a:Chest, lower right of the stack', { centre: [9.458, -3.275, -39.243], size: [0.61, 0.45, 0.92] }],
+  // Area 4a Rank #15: close 0.050 m back-wall seam behind back chest.
+  ['4a:Chest at the back, by the black', { centre: [11.335, -3.275, -39.662], size: [0.57, 0.45, 0.9] }],
+  // Area 5 Ranks #4 & #5: close symmetric 0.175 m pockets between far-door gilded pillars and doorway surrounds.
+  ['5:Gilded surround of the far doorway, left', { centre: [-0.9, -2.2, -64.96], size: [0.6, 2.6, 0.08] }],
+  ['5:Gilded surround of the far doorway, right', { centre: [0.9, -2.2, -64.96], size: [0.6, 2.6, 0.08] }],
+]);
 
 const CEILING_CHUNK_AREA_ID: Record<EscapeRoomId, string> = {
   burial: '8',
@@ -107,19 +142,24 @@ export function buildLayoutColliders(): BoxCollider[] {
   for (const area of LAYOUT_AREAS) {
     area.solids.forEach((s, idx) => {
       const escapeOnly = Boolean(s.only_in && s.only_in.length > 0);
-      const walkOverSandCone =
-        area.id === '7' && s.kind === 'prop' && s.name === GALLERY_WALK_OVER_SAND_CONE;
-      const walkOverCans = area.id === '1' && s.kind === 'prop' && s.name === CAMP_WALK_OVER_CANS;
+      const walkOverFloor = Boolean(WALK_OVER_FLOOR_BY_AREA.get(area.id)?.has(s.name));
+      const seamOverride = SEAM_CLOSURE_OVERRIDES.get(`${area.id}:${s.name}`);
+      const centre: Vec3 = seamOverride
+        ? [seamOverride.centre[0], seamOverride.centre[1], seamOverride.centre[2]]
+        : [s.centre[0], s.centre[1], s.centre[2]];
+      const size: Vec3 = seamOverride
+        ? [seamOverride.size[0], seamOverride.size[1], seamOverride.size[2]]
+        : [s.size[0], s.size[1], s.size[2]];
       out.push({
         id: `${area.id}:${idx}:${s.name}`,
         areaId: area.id,
         unit: area.unit,
         name: s.name,
         kind: s.kind,
-        category: walkOverSandCone || walkOverCans ? 'floor' : classifySolid(s.kind),
+        category: walkOverFloor ? 'floor' : classifySolid(s.kind),
         shape: s.shape === 'cylinder' ? 'cylinder' : 'box',
-        centre: [s.centre[0], s.centre[1], s.centre[2]],
-        size: [s.size[0], s.size[1], s.size[2]],
+        centre,
+        size,
         turnYRad: (s.turn_y_deg ?? 0) * DEG2RAD,
         ...((area.unit === 'camp' && s.kind === 'rock' && BENT_CANYON_BANKS.has(s.name)) ||
           (area.unit === 'escape' && s.kind === 'statue' && s.name === FALLEN_GALLERY_KING)
