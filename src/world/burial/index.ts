@@ -51,6 +51,8 @@ import {
   collectUniqueTexturesFromRoots,
   createBurialEscapeTextureController,
 } from './escapeTextureRelease';
+import type { BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
+import { attachBurialScarabs, type BurialScarabsHandle } from './scarabsMount';
 
 const FLICKER_STREAM = hashString('burial.fires.flicker');
 
@@ -59,6 +61,8 @@ export interface BurialBuildOptions {
   readonly tier?: BurialTier;
   /** Whether the oil channel and short fire troughs start lit (defaults to true; set false for SP5 dark-start gameplay). */
   readonly firesLit?: boolean;
+  /** Optional asset loader override for Burial scarabs (defaults to browser GLB/texture loader; null in Node). */
+  readonly blenderAssetIo?: BlenderAssetIo | null;
 }
 
 export interface BurialBudgetStats {
@@ -83,6 +87,8 @@ export interface BurialUnitResult {
   readonly mummyReady: Promise<LoadedBurialMummyProps | null>;
   readonly setMaskTaken: (taken: boolean) => void;
   readonly setFiresLit: (lit: boolean) => void;
+  /** Triggers or resets the Point 17 Burial scarab scatter when light reaches Area 8. */
+  readonly setCreaturesScattered?: (scattered: boolean, scatterStartTime?: number) => void;
   readonly setFireViewer: (
     eye?: readonly [number, number, number] | null,
     camera?: BurialFireCullCamera | null,
@@ -103,6 +109,8 @@ export interface BurialUnitResult {
   readonly getBudgetStats: () => BurialBudgetStats;
   /** Resolves once the hall and sarcophagus built in Blender have replaced their staging (browser only; null in Node). */
   readonly chamberReady: Promise<LoadedBurialChamber | null>;
+  /** Resolves once the instanced Point 17 Burial scarabs have mounted (browser or injected io; null in Node). */
+  readonly scarabsReady?: Promise<BurialScarabsHandle | null>;
 }
 
 /**
@@ -428,11 +436,29 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     }
   };
 
+  let scarabs: BurialScarabsHandle | null = null;
+  let creaturesScattered = false;
+  let creatureScatterStartTime: number | null = null;
+
+  const setCreaturesScattered = (scattered: boolean, scatterStartTime?: number): void => {
+    if (!scattered) {
+      creaturesScattered = false;
+      creatureScatterStartTime = null;
+    } else if (!creaturesScattered) {
+      creaturesScattered = true;
+      creatureScatterStartTime = scatterStartTime ?? lastTime;
+    } else if (scatterStartTime !== undefined && creatureScatterStartTime === null) {
+      creatureScatterStartTime = scatterStartTime;
+    }
+    scarabs?.update(lastTime, creatureScatterStartTime);
+  };
+
   const update = (t: number): void => {
     lastTime = t;
     escapeTexCtrl.allowOneUploadThisFrame();
     refineDaisCanopicJars();
     applyFireState(t);
+    scarabs?.update(t, creatureScatterStartTime);
 
     if (isFiresLit) {
       for (let i = 0; i < built.dustMoteSeeds.length; i++) {
@@ -873,6 +899,25 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
           })
       : Promise.resolve(null);
 
+  const scarabsReady: Promise<BurialScarabsHandle | null> =
+    options.blenderAssetIo !== undefined || typeof window !== 'undefined'
+      ? attachBurialScarabs(group, options.blenderAssetIo, () => !disposed)
+          .then((loaded) => {
+            if (!loaded) return null;
+            if (disposed) {
+              loaded.dispose();
+              return null;
+            }
+            scarabs = loaded;
+            scarabs.update(lastTime, creatureScatterStartTime);
+            return loaded;
+          })
+          .catch((err) => {
+            console.warn('[burial.scarabs] load failed:', err);
+            return null;
+          })
+      : Promise.resolve(null);
+
   const dispose = (): void => {
     disposed = true;
     escapeTexCtrl.clear();
@@ -898,6 +943,8 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     loadedSandVents = null;
     loadedMummy?.dispose();
     loadedMummy = null;
+    scarabs?.dispose();
+    scarabs = null;
     for (const d of built.disposables) d.dispose();
     materials.dispose();
     atlas.dispose();
@@ -914,6 +961,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     setLidSlide,
     setMaskTaken,
     setFiresLit,
+    setCreaturesScattered,
     setFireViewer,
     syncEscapeTextures,
     pumpEscapeTextureUpload,
@@ -921,6 +969,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     dispose,
     getBudgetStats: () => ({ ...budgetStats }),
     chamberReady,
+    scarabsReady,
   };
 }
 

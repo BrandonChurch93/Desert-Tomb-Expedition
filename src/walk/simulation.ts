@@ -458,6 +458,21 @@ export class WalkSimulation {
     ) {
       m.gallerySmallScorpionsScattered = true;
     }
+
+    // Area 8 (Burial Chamber): Point 17 scarabs scatter when torchlight or oil firelight reaches the chamber.
+    if (!m.burialSmallCreaturesScattered) {
+      const torch = s.tools.inventory.torch;
+      const torchHeld = torch.location === 'main_hand' || torch.location === 'other_hand';
+      const torchNearBurial =
+        torch.lit &&
+        ((s.areaId === '8' && torchHeld) ||
+          (s.areaId === '7' && torchHeld && Math.abs(s.walker.x) <= 1.25 && s.walker.z <= -103.5) ||
+          s.tools.positions.torch[2] <= -104.5);
+      if (m.burialOilLit || torchNearBurial) {
+        m.burialSmallCreaturesScattered = true;
+        m.burialSmallCreaturesScatteredAtS = s.elapsedSeconds;
+      }
+    }
     // Route nodes describe the logical escape (area 9). Actual live room tracking,
     // including on retreat, stays with the collision-resolved walker in rooms 7/8.
     if (moveStep?.resolved && s.walker.movingTowardExit && m.escapeActive &&

@@ -3042,6 +3042,10 @@ export class BlockoutSceneCore {
       this.burialUnit.setLidSlide(m.sarcophagusLidOpenProgress);
       this.burialUnit.setMaskTaken(m.maskLifted);
       this.burialUnit.setFiresLit(m.burialOilLit);
+      this.burialUnit.setCreaturesScattered?.(
+        m.burialSmallCreaturesScattered,
+        m.burialSmallCreaturesScatteredAtS >= 0 ? m.burialSmallCreaturesScatteredAtS : undefined,
+      );
     }
 
     // Area 9 (escape): active flag and overall collapse/flood progression
