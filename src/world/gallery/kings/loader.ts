@@ -54,7 +54,7 @@ import {
   prepareLightKingGeometry,
   registerKingLod,
 } from './lod';
-import { readOnTheSide } from '../sideReads';
+import { askUntilReadable, readOnTheSide } from '../sideReads';
 import { putOnWhenFartherThan } from './lateStepUp';
 import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3GravelChips, king3RubbleBlocks } from './spec';
 import { GALLERY_KING_X, GALLERY_KING_Y, GALLERY_KING_Z } from '../spec';
@@ -2317,26 +2317,34 @@ export async function loadFarKingsLightOnly(
             const [fullGltf, albedo, normal, orm, resolvedFireLayers] = await Promise.all([
               useLightTier
                 ? Promise.resolve(null)
-                : gltfLoader.loadAsync(`${baseUrl}/${spec.glb}`).catch((err) => {
-                    console.warn(`[gallery.kings] full GLB upgrade failed for ${spec.id}:`, err);
-                    return null;
-                  }),
+                : // Ruling 538qg: a full model that came but cannot be read is asked again in live play
+                  askUntilReadable(`${baseUrl}/${spec.glb}`, () => gltfLoader.loadAsync(`${baseUrl}/${spec.glb}`)).catch(
+                    (err) => {
+                      console.warn(`[gallery.kings] full GLB upgrade failed for ${spec.id}:`, err);
+                      return null;
+                    },
+                  ),
               loadTexture(texLoader, `${baseUrl}/${spec.albedo}`, THREE.SRGBColorSpace),
               loadTexture(texLoader, `${baseUrl}/${spec.normal}`, THREE.NoColorSpace),
               loadTexture(texLoader, `${baseUrl}/${spec.orm}`, THREE.NoColorSpace),
               Promise.all(
                 spec.fireSheets.map(async (sheet) => {
-                  const [tex, metaResp] = await Promise.all([
+                  const metaUrl = resolveHostedAssetUrl(`${baseUrl}/${sheet.metaFile}`);
+                  const [tex, meta] = await Promise.all([
                     loadFireTexture(texLoader, `${baseUrl}/${sheet.file}`, {
                       priority: fireSheetUploadPriority(sheet.file, sheet.torchIndex),
                     }),
-                    fetch(resolveHostedAssetUrl(`${baseUrl}/${sheet.metaFile}`)),
+                    // Ruling 538qg: a list of fire that came but cannot be read is asked again in live play
+                    askUntilReadable(
+                      metaUrl,
+                      async () =>
+                        (await (await fetch(metaUrl)).json()) as {
+                          range?: number;
+                          lightColor?: readonly [number, number, number];
+                          lightColour?: readonly [number, number, number];
+                        },
+                    ),
                   ]);
-                  const meta = (await metaResp.json()) as {
-                    range?: number;
-                    lightColor?: readonly [number, number, number];
-                    lightColour?: readonly [number, number, number];
-                  };
                   return {
                     torchIndex: sheet.torchIndex,
                     tex,

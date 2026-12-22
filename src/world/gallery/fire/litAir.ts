@@ -1062,7 +1062,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   const veilFade = arrivalFade();
   const emberFade = arrivalFade();
   const moteLoader = new GLTFLoader();
-  const moteRead = readOnTheSide(() => moteLoader.loadAsync(LIT_AIR_MOTES_URL));
+  const moteRead = readOnTheSide(() => moteLoader.loadAsync(LIT_AIR_MOTES_URL), LIT_AIR_MOTES_URL);
   void moteRead.arrived
     .then((gltf) => {
       if (disposed) return;
@@ -1127,7 +1127,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   }
 
   if (typeof window !== 'undefined' && typeof Image !== 'undefined') {
-    const sheetRead = readOnTheSide(() => new GLTFLoader().loadAsync(ROLLING_FLOOR_DUST_GLB));
+    const sheetRead = readOnTheSide(() => new GLTFLoader().loadAsync(ROLLING_FLOOR_DUST_GLB), ROLLING_FLOOR_DUST_GLB);
     const sheetsHung = sheetRead.arrived
       .then((gltf) => {
         if (disposed) {
@@ -1254,7 +1254,7 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   }
 
   if (typeof window !== 'undefined' && typeof Image !== 'undefined') {
-    const veilRead = readOnTheSide(() => new GLTFLoader().loadAsync(SHAPED_HAZE_VEIL_GLB));
+    const veilRead = readOnTheSide(() => new GLTFLoader().loadAsync(SHAPED_HAZE_VEIL_GLB), SHAPED_HAZE_VEIL_GLB);
     const veilsHung = veilRead.arrived
       .then((gltf) => {
         if (disposed) {
@@ -1354,7 +1354,10 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
 
   let emberGlbReady: Promise<void> = Promise.resolve();
   if (typeof window !== 'undefined' && typeof Image !== 'undefined') {
-    const emberRead = readOnTheSide(() => new GLTFLoader().loadAsync(GALLERY_NEAR_FIELD_EMBER_CARDS.glb));
+    const emberRead = readOnTheSide(
+      () => new GLTFLoader().loadAsync(GALLERY_NEAR_FIELD_EMBER_CARDS.glb),
+      GALLERY_NEAR_FIELD_EMBER_CARDS.glb,
+    );
     const embersHung = emberRead.arrived.then(
       (gltf) => {
         if (disposed) return;
