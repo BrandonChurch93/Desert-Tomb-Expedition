@@ -1,0 +1,23 @@
+capture mode ready; loads: 
+VIEW camp.test 54.1 s {"drivers":{"escape_shader_warmup_driver":"not in the scene","escape_staged_map_upload_driver":"not in the scene"},"driverRows":[],"worldRowsDrawnFlagged":[],"escapeUnitBuilt":true,"totalPixels":230400,"flaggedPixelsAllUnits":0,"driverPixels":0,"worldPixels":[]}
+VIEW front.test 25.8 s {"drivers":{"escape_shader_warmup_driver":"not in the scene","escape_staged_map_upload_driver":"not in the scene"},"driverRows":[],"worldRowsDrawnFlagged":[],"escapeUnitBuilt":true,"totalPixels":230400,"flaggedPixelsAllUnits":0,"driverPixels":0,"worldPixels":[]}
+VIEW ramp.test 29.3 s {"drivers":{"escape_shader_warmup_driver":"not in the scene","escape_staged_map_upload_driver":"not in the scene"},"driverRows":[],"worldRowsDrawnFlagged":[],"escapeUnitBuilt":true,"totalPixels":230400,"flaggedPixelsAllUnits":0,"driverPixels":0,"worldPixels":[]}
+VIEW ramp.s03 8.0 s {"drivers":{"escape_shader_warmup_driver":"not in the scene","escape_staged_map_upload_driver":"not in the scene"},"driverRows":[],"worldRowsDrawnFlagged":[],"escapeUnitBuilt":true,"totalPixels":230400,"flaggedPixelsAllUnits":0,"driverPixels":0,"worldPixels":[]}
+VIEW gallery.look 53.4 s {"drivers":{"escape_shader_warmup_driver":"not in the scene","escape_staged_map_upload_driver":"not in the scene"},"driverRows":[],"worldRowsDrawnFlagged":[],"escapeUnitBuilt":true,"totalPixels":230400,"flaggedPixelsAllUnits":0,"driverPixels":0,"worldPixels":[]}
+VIEW gallery.test 10.2 s {"drivers":{"escape_shader_warmup_driver":"not in the scene","escape_staged_map_upload_driver":"not in the scene"},"driverRows":[],"worldRowsDrawnFlagged":[],"escapeUnitBuilt":true,"totalPixels":230400,"flaggedPixelsAllUnits":0,"driverPixels":0,"worldPixels":[]}
+VIEW hands.test 15.7 s {"drivers":{"escape_shader_warmup_driver":"not in the scene","escape_staged_map_upload_driver":"not in the scene"},"driverRows":[],"worldRowsDrawnFlagged":[],"escapeUnitBuilt":true,"totalPixels":230400,"flaggedPixelsAllUnits":0,"driverPixels":0,"worldPixels":[]}
+VIEW scorpion.test 25.0 s {"drivers":{"escape_shader_warmup_driver":"not in the scene","escape_staged_map_upload_driver":"not in the scene"},"driverRows":[],"worldRowsDrawnFlagged":[],"escapeUnitBuilt":true,"totalPixels":230400,"flaggedPixelsAllUnits":0,"driverPixels":0,"worldPixels":[]}
+VIEW pillars.test 14.8 s {"drivers":{"escape_shader_warmup_driver":"not in the scene","escape_staged_map_upload_driver":"not in the scene"},"driverRows":[],"worldRowsDrawnFlagged":[],"escapeUnitBuilt":true,"totalPixels":230400,"flaggedPixelsAllUnits":0,"driverPixels":0,"worldPixels":[]}
+VIEW treasury.test 6.4 s {"drivers":{"escape_shader_warmup_driver":"not in the scene","escape_staged_map_upload_driver":"not in the scene"},"driverRows":[],"worldRowsDrawnFlagged":[],"escapeUnitBuilt":true,"totalPixels":230400,"flaggedPixelsAllUnits":0,"driverPixels":0,"worldPixels":[]}
+VIEW bridge.test 14.4 s {"drivers":{"escape_shader_warmup_driver":"not in the scene","escape_staged_map_upload_driver":"not in the scene"},"driverRows":[],"worldRowsDrawnFlagged":[],"escapeUnitBuilt":true,"totalPixels":230400,"flaggedPixelsAllUnits":0,"driverPixels":0,"worldPixels":[]}
+VIEW keyroom.test 5.3 s {"drivers":{"escape_shader_warmup_driver":"not in the scene","escape_staged_map_upload_driver":"not in the scene"},"driverRows":[],"worldRowsDrawnFlagged":[],"escapeUnitBuilt":true,"totalPixels":230400,"flaggedPixelsAllUnits":0,"driverPixels":0,"worldPixels":[]}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Target page, context or browser has been closed
+    at /home/user/workspace/dte/out/work/keyroom_r48/views.mjs:21:24 {
+  log: []
+}
+
+Node.js v20.20.2

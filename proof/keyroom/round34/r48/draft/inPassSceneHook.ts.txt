@@ -1,0 +1,108 @@
+// Escape's two in-pass workers (the shader warm-up and the staged map upload) are run from the scene's own
+// before-render hook (Ruling 538py item 2). Each worker keeps its zero-area mesh only as the holder of its
+// `onBeforeRender` work function: the mesh is never added to a scene, so nothing of a worker is in the drawn
+// scene in any walk state, working, waiting or done, and the mesh inventory has no row for it.
+//
+// The hook is chained once, on top of whatever hook the scene carries (the engine's room culling runs first),
+// the way Camp chains its own (src/world/camp/index.ts). A worker is called under the same conditions three.js
+// would have called a mesh under the host root: the host and every parent are shown, and the camera sees the
+// worker's layer. The workers themselves still turn away cube-camera and tiny warm-up passes.
+import * as THREE from 'three';
+
+export interface EscapeInPassWorker {
+  /** Holder of the work: its `onBeforeRender` is called once per render of the scene. Never added to a scene here. */
+  readonly driver: THREE.Mesh;
+  /** True once the worker has nothing left to do; a done worker is not called. */
+  readonly isDone: () => boolean;
+}
+
+export interface EscapeInPassSceneHookHandle {
+  readonly addWorker: (worker: EscapeInPassWorker) => void;
+  /** Chains the hook on the `THREE.Scene` above `hostRoot`. False while `hostRoot` is not under a scene. */
+  readonly attach: (hostRoot: THREE.Object3D) => boolean;
+  readonly isAttached: () => boolean;
+  /** True while some worker still has work. */
+  readonly hasWork: () => boolean;
+  readonly dispose: () => void;
+}
+
+type RenderHook = THREE.Object3D['onBeforeRender'];
+
+export function createEscapeInPassSceneHook(): EscapeInPassSceneHookHandle {
+  const workers: EscapeInPassWorker[] = [];
+  let host: THREE.Object3D | null = null;
+  let hookedScene: THREE.Object3D | null = null;
+  let previousHook: RenderHook | null = null;
+  let ownHook: RenderHook | null = null;
+  let disposed = false;
+
+  const hostIsShown = (): boolean => {
+    for (let p: THREE.Object3D | null = host; p; p = p.parent) {
+      if (!p.visible) return false;
+    }
+    return true;
+  };
+
+  const runWorkers = (
+    renderer: THREE.WebGLRenderer,
+    scene: THREE.Scene,
+    camera: THREE.Camera,
+  ): void => {
+    if (disposed || workers.length === 0 || !hostIsShown()) return;
+    for (let i = 0; i < workers.length; i++) {
+      const worker = workers[i]!;
+      if (worker.isDone()) continue;
+      const driver = worker.driver;
+      if (!driver.layers.test(camera.layers)) continue;
+      driver.onBeforeRender(
+        renderer,
+        scene,
+        camera,
+        driver.geometry,
+        driver.material as THREE.Material,
+        null as unknown as THREE.Group,
+      );
+    }
+  };
+
+  const attach = (hostRoot: THREE.Object3D): boolean => {
+    if (disposed) return false;
+    host = hostRoot;
+    if (hookedScene) return true;
+    let top: THREE.Object3D = hostRoot;
+    while (top.parent) top = top.parent;
+    if (!(top instanceof THREE.Scene)) return false;
+    const scene = top;
+    const previous = scene.onBeforeRender;
+    const own: RenderHook = (renderer, sc, camera, geometry, material, group) => {
+      previous.call(scene, renderer, sc, camera, geometry, material, group);
+      runWorkers(renderer, sc, camera);
+    };
+    hookedScene = scene;
+    previousHook = previous;
+    ownHook = own;
+    scene.onBeforeRender = own;
+    return true;
+  };
+
+  const dispose = (): void => {
+    if (disposed) return;
+    disposed = true;
+    // On top: the earlier hook goes back. Wrapped by a later hook: this one stays as a plain pass-through.
+    if (hookedScene && ownHook && previousHook && hookedScene.onBeforeRender === ownHook) {
+      hookedScene.onBeforeRender = previousHook;
+    }
+    workers.length = 0;
+    host = null;
+  };
+
+  return {
+    addWorker: (worker) => {
+      if (!disposed && !workers.includes(worker)) workers.push(worker);
+    },
+    attach,
+    isAttached: () => hookedScene !== null,
+    hasWork: () => !disposed && workers.some((w) => !w.isDone()),
+    dispose,
+  };
+}

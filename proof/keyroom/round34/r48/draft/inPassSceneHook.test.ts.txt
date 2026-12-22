@@ -1,0 +1,158 @@
+import * as THREE from 'three';
+import { describe, expect, it, vi } from 'vitest';
+import { createEscapeInPassSceneHook } from './inPassSceneHook';
+import {
+  createEscapeStagedMapUploadDriver,
+  createEscapeStagedMapUploadQueue,
+} from './stagedMapUpload';
+
+function makeTex(w: number, h: number, name: string): THREE.DataTexture {
+  const tex = new THREE.DataTexture(new Uint8Array(w * h * 4), w, h, THREE.RGBAFormat);
+  tex.name = name;
+  return tex;
+}
+
+function fakeRenderer(frame: { n: number }, initTexture = vi.fn()): THREE.WebGLRenderer {
+  return {
+    info: { render: { get frame() { return frame.n; } } },
+    initTexture,
+    getRenderTarget: () => ({ width: 640, height: 360 }),
+  } as unknown as THREE.WebGLRenderer;
+}
+
+const callSceneHook = (scene: THREE.Scene, renderer: THREE.WebGLRenderer, camera: THREE.Camera): void => {
+  (scene.onBeforeRender as unknown as (r: unknown, s: unknown, c: unknown, t: unknown) => void)(renderer, scene, camera, null);
+};
+
+describe('Escape in-pass scene hook (Ruling 538py item 2)', () => {
+  it('pumps the staged map queue from the scene hook, 1 map per 4 frames, with no mesh added to the scene', () => {
+    const scene = new THREE.Scene();
+    const hostRoot = new THREE.Group();
+    scene.add(hostRoot);
+    const order: string[] = [];
+    scene.onBeforeRender = () => { order.push('earlier'); };
+
+    const queue = createEscapeStagedMapUploadQueue(4);
+    const applied: string[] = [];
+    const big = makeTex(8, 8, 'big');
+    const small = makeTex(4, 4, 'small');
+    queue.enqueue({ id: 'small', texture: small, apply: () => applied.push('small') });
+    queue.enqueue({ id: 'big', texture: big, apply: () => applied.push('big') });
+    const staged = createEscapeStagedMapUploadDriver(queue);
+    const work = vi.spyOn(staged.driver, 'onBeforeRender');
+
+    const hook = createEscapeInPassSceneHook();
+    hook.addWorker({ driver: staged.driver, isDone: () => queue.isEmpty() });
+    expect(hook.attach(hostRoot)).toBe(true);
+    expect(hook.isAttached()).toBe(true);
+    expect(hook.hasWork()).toBe(true);
+
+    let meshes = 0;
+    scene.traverse((o) => { if ((o as THREE.Mesh).isMesh) meshes += 1; });
+    expect(meshes).toBe(0);
+    expect(staged.driver.parent).toBeNull();
+
+    const frame = { n: 1 };
+    const initTexture = vi.fn();
+    const renderer = fakeRenderer(frame, initTexture);
+    const camera = new THREE.PerspectiveCamera();
+    const uploadedAt: number[] = [];
+    for (; frame.n <= 12; frame.n += 1) {
+      const before = queue.getUploadedCount();
+      callSceneHook(scene, renderer, camera);
+      if (queue.getUploadedCount() > before) uploadedAt.push(frame.n);
+    }
+    expect(applied).toEqual(['big', 'small']);
+    expect(uploadedAt.length).toBe(2);
+    expect(uploadedAt[1]! - uploadedAt[0]!).toBe(4);
+    expect(queue.isEmpty()).toBe(true);
+    expect(hook.hasWork()).toBe(false);
+    // the hook that was on the scene first still runs on every render
+    expect(order.length).toBe(12);
+
+    // a worker whose work is done is not called again
+    const callsWhenDone = work.mock.calls.length;
+    for (; frame.n <= 20; frame.n += 1) callSceneHook(scene, renderer, camera);
+    expect(work.mock.calls.length).toBe(callsWhenDone);
+    expect(initTexture).toHaveBeenCalledTimes(2);
+
+    hook.dispose();
+    staged.dispose();
+    queue.dispose();
+    big.dispose();
+    small.dispose();
+  });
+
+  it('does no work while the host is hidden or the camera does not see the worker layer', () => {
+    const scene = new THREE.Scene();
+    const hostRoot = new THREE.Group();
+    scene.add(hostRoot);
+    const queue = createEscapeStagedMapUploadQueue(1);
+    const tex = makeTex(4, 4, 'one');
+    queue.enqueue({ id: 'one', texture: tex, apply: () => {} });
+    const staged = createEscapeStagedMapUploadDriver(queue);
+    const hook = createEscapeInPassSceneHook();
+    hook.addWorker({ driver: staged.driver, isDone: () => queue.isEmpty() });
+    hook.attach(hostRoot);
+
+    const frame = { n: 1 };
+    const renderer = fakeRenderer(frame);
+    const camera = new THREE.PerspectiveCamera();
+
+    hostRoot.visible = false;
+    callSceneHook(scene, renderer, camera);
+    expect(queue.isEmpty()).toBe(false);
+    hostRoot.visible = true;
+
+    const otherLayerCamera = new THREE.PerspectiveCamera();
+    otherLayerCamera.layers.set(30);
+    frame.n += 1;
+    callSceneHook(scene, renderer, otherLayerCamera);
+    expect(queue.isEmpty()).toBe(false);
+
+    frame.n += 1;
+    callSceneHook(scene, renderer, camera);
+    expect(queue.isEmpty()).toBe(true);
+
+    hook.dispose();
+    staged.dispose();
+    queue.dispose();
+    tex.dispose();
+  });
+
+  it('waits for a scene, chains once, and on dispose puts the earlier hook back or passes through', () => {
+    const hostRoot = new THREE.Group();
+    const hook = createEscapeInPassSceneHook();
+    expect(hook.attach(hostRoot)).toBe(false);
+    expect(hook.isAttached()).toBe(false);
+
+    const scene = new THREE.Scene();
+    const earlier = vi.fn();
+    scene.onBeforeRender = earlier;
+    scene.add(hostRoot);
+    expect(hook.attach(hostRoot)).toBe(true);
+    const own = scene.onBeforeRender;
+    expect(own).not.toBe(earlier);
+    expect(hook.attach(hostRoot)).toBe(true);
+    expect(scene.onBeforeRender).toBe(own);
+
+    hook.dispose();
+    expect(scene.onBeforeRender).toBe(earlier);
+
+    // wrapped by a later hook: the chain is left whole and still reaches the earlier hook
+    const scene2 = new THREE.Scene();
+    const host2 = new THREE.Group();
+    scene2.add(host2);
+    const earlier2 = vi.fn();
+    scene2.onBeforeRender = earlier2;
+    const hook2 = createEscapeInPassSceneHook();
+    hook2.attach(host2);
+    const mine = scene2.onBeforeRender;
+    const later = vi.fn((...args: unknown[]) => (mine as unknown as (...a: unknown[]) => void).apply(scene2, args));
+    scene2.onBeforeRender = later as unknown as THREE.Scene['onBeforeRender'];
+    hook2.dispose();
+    expect(scene2.onBeforeRender).toBe(later);
+    callSceneHook(scene2, fakeRenderer({ n: 1 }), new THREE.PerspectiveCamera());
+    expect(earlier2).toHaveBeenCalledTimes(1);
+  });
+});
