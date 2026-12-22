@@ -390,6 +390,7 @@ export class BlockoutSceneCore {
   private doorHoldDustSeeds: Float32Array | null = null;
   /** The cue's dust as a made card and baked map (part pillars.door-hold-dust); null until its two files have loaded. */
   private doorHoldDustMade: DoorHoldDustMade | null = null;
+  private doorHoldDustAsked = false;
   private pillarsFarDoorWaiting = false;
   private prefetchChainStarted = false;
   /**
@@ -1342,6 +1343,22 @@ export class BlockoutSceneCore {
     }
   }
 
+  /**
+   * The door-hold cue's made dust: the card model and its map under `shared/door_hold/`, two small files. They
+   * belong to the load group `ramp_corridors` (Ruling 538ow): that group's loader asks for them here, once, as
+   * its first step, and does not wait for them. The first door holds while this very group loads, so the dust
+   * must not stand behind the group's own files; until it has come, the points made in code stand.
+   */
+  private askDoorHoldDustOnce(): void {
+    if (this.doorHoldDustAsked || this.disposed) return;
+    this.doorHoldDustAsked = true;
+    loadDoorHoldDustMade((made) => {
+      this.doorHoldDustMade = made;
+      this.root.add(made.mesh);
+      this.disposables.push(...made.disposables);
+    }, () => this.disposed);
+  }
+
   private triggerGroupById(id: string, z: number | null): Promise<void> {
     switch (id) {
       case 'camp_extras':
@@ -1349,6 +1366,7 @@ export class BlockoutSceneCore {
       case 'ramp_corridors':
         return this.triggerDeferredGroup('ramp_corridors', z, async () => {
           if (!this.deferInterior) return;
+          this.askDoorHoldDustOnce();
           await runStagedRampCorridors({
             isDisposed: () => this.disposed,
             loadRampModule: () => this.loadAreaModule('ramp').then(() => undefined),
@@ -1530,12 +1548,6 @@ export class BlockoutSceneCore {
     if (!this.deferInterior || this.prefetchChainStarted || this.disposed) return;
     if (typeof window === 'undefined') return;
     this.prefetchChainStarted = true;
-    // The door-hold cue's made dust (two small files), asked for before any door can hold.
-    loadDoorHoldDustMade((made) => {
-      this.doorHoldDustMade = made;
-      this.root.add(made.mesh);
-      this.disposables.push(...made.disposables);
-    }, () => this.disposed);
     void (async () => {
       if (this.disposed) return;
       const delay = (ms: number): Promise<void> =>
