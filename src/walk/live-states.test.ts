@@ -78,6 +78,28 @@ function takeToolsAndLight(k: Walk): void {
   expect(press(k)).toBe('light_torch');
 }
 
+/**
+ * Down the entry ramp past the raised stone of the dart trap, on its left, where the state table sends the walker
+ * (`ramp_past_trap` at x -0.9; the stone lies from x -0.25 to 1.15, z -8.247 to -7.347: src/world/ramp/spec.ts).
+ * The two points are those of src/walk/live-ramp.test.ts. A foot on the stone sets the walker back to the top.
+ */
+function pastTheStone(k: Walk): void {
+  walkTo(k, -0.9, -6.5, { run: false, tolM: 0.12 });
+  walkTo(k, -0.9, -9.2, { run: false, tolM: 0.12 });
+}
+
+/**
+ * The four mirrors of the hall of pillars, each by its own press at its own stand (Ruling 538ma; the stands are those
+ * of src/world/escape/escapeOrdinaryPlay.test.ts). The fourth press is the one that opens the far door.
+ */
+function turnMirrors(k: Walk): void {
+  const stands: ReadonlyArray<readonly [number, number]> = [[1.4, -32.04], [-1.27, -37.7], [1.4, -38.08], [1.4, -44.69]];
+  stands.forEach(([x, z], i) => {
+    walkTo(k, x, z);
+    expect(press(k)).toBe(i === 3 ? 'align_four_mirrors' : 'align_mirror');
+  });
+}
+
 describe('the table and the follower fit', () => {
   it('every step of the table that is not a set-back has its condition, and no condition is for a step the table lacks', () => {
     const acts = liveStateActsOfTable();
@@ -183,11 +205,12 @@ describe('a set-back on the way in, by hand', () => {
     expect(press(k)).toBe('door_open');
     for (let i = 0; i < 700 && m.tombDoorOpenProgress < 0.86; i++) wait(k, 1);
     walkTo(k, 0.0, -2.0);
+    pastTheStone(k);
     walkTo(k, 0.0, -28.0);
     walkTo(k, -1.5, -29.6);
     expect(press(k)).toBe('light_pillars_oil');
+    turnMirrors(k);
     walkTo(k, 0.0, -51.5);
-    expect(press(k)).toBe('align_four_mirrors');
     for (let i = 0; i < 500 && m.pillarsFarDoorOpenProgress < 0.86; i++) wait(k, 1);
     walkTo(k, 0.0, -55.2, { tolM: 0.1 });
     expect(s.stateId).toBe('bridge_near_ledge');
@@ -205,6 +228,68 @@ describe('a set-back on the way in, by hand', () => {
     say(`fall with no bridge: ${tail.join(' > ')}; set back to (${f3(s.walker.x)}, ${f3(s.walker.z)})`);
     expect(tail).toEqual(['pillars_mirrors_aligned', 'bridge_near_ledge']);
     expect(s.visitedStates).not.toContain('bridge_crossing');
+  });
+});
+
+describe('the dart trap of the entry ramp, by hand', () => {
+  it('a foot on the raised stone: on the tick of the set-back the id is ramp_top, the set-back’s own; the brazier still burns, so the next tick is ramp_brazier_lit; then round the stone', () => {
+    const k = freshWalk();
+    const s = k.sim.state;
+    const m = s.mechanisms;
+    takeToolsAndLight(k);
+    for (const [x, z] of [[12.0, 38.0], [4.589, 28.553], [0, 22.0], [0, 10.0], [0, 2.2]] as const) walkTo(k, x, z);
+    expect(press(k)).toBe('door_open');
+    for (let i = 0; i < 700 && m.tombDoorOpenProgress < 0.86; i++) wait(k, 1);
+    walkTo(k, 0.0, -2.0);
+    expect(s.stateId).toBe('ramp_top');
+    walkTo(k, 1.0, -4.961, { run: false, tolM: 0.12 });
+    expect(press(k)).toBe('light_ramp_brazier');
+    expect(s.stateId).toBe('ramp_brazier_lit');
+    walkTo(k, 0.45, -6.7, { run: false, tolM: 0.12 }); // past the id's own line (z -6.549), short of the stone (z -7.347)
+    expect(s.stateId).toBe('ramp_dart_trap');
+    expect(s.danger.setBackCount).toBe(0);
+    // straight on, onto the stone: one live tick at a time until the darts fire
+    for (let i = 0; i < 300 && s.danger.setBackCount === 0; i++) {
+      syncLiveColliders(k.sim, k.colliders);
+      stepLiveTicks(k.sim, k.colliders, live, { forward: 1, right: 0, turn: 0, run: false, yawDelta: -s.walker.yaw }, 1);
+    }
+    expect(s.danger.setBackCount).toBe(1);
+    expect(s.danger.lastSetBack?.id).toBe('sb_ramp_dart');
+    expect([s.walker.x, s.walker.z]).toEqual([0, 0]);
+    expect(s.stateId).toBe('ramp_top'); // the set-back's own id: the follower does not write on this tick
+    expect(m.rampBrazierLit).toBe(true);
+    wait(k, 1);
+    expect(s.stateId).toBe('ramp_brazier_lit'); // the fire stays lit over a set-back (state table, sb_ramp_dart)
+    wait(k, 60);
+    expect(s.stateId).toBe('ramp_brazier_lit');
+    const afterSetBack = s.visitedStates.length;
+    pastTheStone(k);
+    expect(s.danger.setBackCount).toBe(1);
+    const tail = s.visitedStates.slice(s.visitedStates.indexOf('ramp_top'));
+    say(`dart set-back: ${tail.join(' > ')}`);
+    expect(tail).toEqual(['ramp_top', 'ramp_brazier_lit', 'ramp_dart_trap', 'ramp_top', 'ramp_brazier_lit', 'ramp_dart_trap', 'ramp_past_trap']);
+    expect(s.visitedStates.length).toBe(afterSetBack + 2);
+  });
+
+  it('the stone pressed with the pry bar from beside it: the trap is spent and the walker goes straight over it, no set-back', () => {
+    const k = freshWalk();
+    const s = k.sim.state;
+    const m = s.mechanisms;
+    takeToolsAndLight(k);
+    for (const [x, z] of [[12.0, 38.0], [4.589, 28.553], [0, 22.0], [0, 10.0], [0, 2.2]] as const) walkTo(k, x, z);
+    expect(press(k)).toBe('door_open');
+    for (let i = 0; i < 700 && m.tombDoorOpenProgress < 0.86; i++) wait(k, 1);
+    walkTo(k, 0.0, -2.0);
+    walkTo(k, 0.45, -6.7, { run: false, tolM: 0.12 });
+    expect(s.stateId).toBe('ramp_dart_trap');
+    // the stone and the brazier are both in reach here; a press does the nearer thing, and that is the stone
+    const presses = [press(k), press(k)];
+    expect(presses).toEqual(['press_dart_stone_prybar', 'light_ramp_brazier']);
+    expect(m.dartStonePressed).toBe(true);
+    walkTo(k, 0.45, -9.2, { run: false, tolM: 0.12 });
+    expect(s.danger.setBackCount).toBe(0);
+    expect(s.stateId).toBe('ramp_past_trap');
+    say(`stone pressed with the bar (${presses.join(', ')}): ${s.visitedStates.slice(s.visitedStates.indexOf('ramp_top')).join(' > ')}`);
   });
 });
 
@@ -234,12 +319,15 @@ describe('the whole walk by hand, from the start to the canyon mouth at night', 
     walkTo(k, 0.0, -2.0);
     expect(s.stateId).toBe('ramp_top');
     seeArea();
+    pastTheStone(k);
+    expect(s.stateId).toBe('ramp_past_trap');
+    expect(s.danger.setBackCount).toBe(0);
     walkTo(k, 0.0, -28.0);
     seeArea();
     walkTo(k, -1.5, -29.6);
     expect(press(k)).toBe('light_pillars_oil');
+    turnMirrors(k);
     walkTo(k, 0.0, -51.5);
-    expect(press(k)).toBe('align_four_mirrors');
     for (let i = 0; i < 500 && m.pillarsFarDoorOpenProgress < 0.86; i++) wait(k, 1);
     expect(s.stateId).toBe('pillars_mirrors_aligned');
 

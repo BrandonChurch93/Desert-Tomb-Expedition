@@ -366,7 +366,9 @@ export function stepLiveTicks(
       m.escapeActive,
       m.scorpionPosition,
     );
-    followLiveStates(sim); // the state id follows the walker through the state table (whole-walk row G2)
+    // The state id follows the walker through the state table (whole-walk row G2). Not on the tick of a set-back:
+    // that tick's id is the set-back's own return state (`triggerSetBack`), and the follower goes on from the next.
+    if (s.danger.setBackCount === setbacks) followLiveStates(sim);
   }
   return steps;
 }
