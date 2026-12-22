@@ -668,6 +668,67 @@ describe("Ruling 538qb item 2 — the made dust map of the lit air (lit_air_dust
   }, 120000);
 });
 
+describe('Ruling 538qb item 1 — sixteen of sixteen sheets of light shine, counted in ticks', () => {
+  const isSheet = (path: string): boolean => /\/architecture\/lightmaps\/pack_\d\.webp$/.test(path);
+  const allLit = Array.from({ length: 16 }, () => true);
+  const shining = (hall: { lightLayerScales: () => readonly number[] }): number =>
+    hall.lightLayerScales().filter((scale) => scale > 0).length;
+  // live play: the made light's time is held at 0; the scene's own time runs, one tick is 1/60 s
+  const HELD = 0;
+
+  it('live play, served at the first try: 16 of 16 at full strength at the first step', async () => {
+    asInAPage(() => false);
+    livePlay();
+    const hall = await loadGalleryArchitecture({ lit: [] });
+    expect(hall.layers.length).toBe(16);
+    hall.setLitTorches(allLit, HELD, 30);
+    expect(shining(hall)).toBe(16);
+    expect([...hall.lightLayerScales()]).toEqual(hall.layers.map((l) => l.range * torchFlicker(l.torchIndex, HELD)));
+    hall.dispose();
+  }, 120000);
+
+  it('one try, served at the first try: 16 of 16 at full strength at the first step', async () => {
+    asInAPage(() => false);
+    const hall = await loadGalleryArchitecture({ lit: [] });
+    hall.setLitTorches(allLit, 20);
+    expect(shining(hall)).toBe(16);
+    expect([...hall.lightLayerScales()]).toEqual(hall.layers.map((l) => l.range * torchFlicker(l.torchIndex, 20)));
+    hall.dispose();
+  }, 120000);
+
+  it('live play, refused then served: 16 of 16 shine 1 tick after they came, at full strength 30 ticks after', async () => {
+    const page = asInAPage(() => false, isSheet);
+    const live = livePlay();
+    const hall = await loadGalleryArchitecture({ lit: [] });
+    hall.setLitTorches(allLit, HELD, 30);
+    expect(shining(hall)).toBe(0);
+    page.serveAll();
+    await live.nextAsking();
+    await settle(60);
+    expect(refusedMadeFiles()).toEqual([]);
+    const full = hall.layers.map((l) => l.range * torchFlicker(l.torchIndex, HELD));
+    let allShineAt = -1;
+    let allFullAt = -1;
+    for (let k = 0; k <= 40; k++) {
+      hall.setLitTorches(allLit, HELD, 30 + k / 60);
+      const scales = hall.lightLayerScales();
+      if (allShineAt < 0 && shining(hall) === 16) allShineAt = k;
+      if (allFullAt < 0 && scales.every((scale, i) => scale === full[i])) allFullAt = k;
+    }
+    expect(allShineAt).toBe(1);
+    expect(allFullAt).toBe(Math.round(LATE_ARRIVAL_FADE_S * 60));
+    hall.dispose();
+  }, 120000);
+
+  it('one try, refused: the sheets are not asked again, 0 of 16 shine, and nothing stands in for them', async () => {
+    asInAPage(() => false, isSheet);
+    const hall = await loadGalleryArchitecture({ lit: [] });
+    for (let k = 0; k <= 40; k++) hall.setLitTorches(allLit, 20 + k / 60);
+    expect(shining(hall)).toBe(0);
+    hall.dispose();
+  }, 120000);
+});
+
 /** A renderer that draws nothing and answers anything: enough for a part's own work before a draw. */
 function drawsNothing(): THREE.WebGLRenderer {
   const answer = (): unknown => any;
