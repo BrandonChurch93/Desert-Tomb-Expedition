@@ -318,4 +318,43 @@ describe('494rb (c): wrong-tool words game-wide in the pattern "Pick up the key.
     );
     expect(sim.state.tools.doorSealMessages.map((m) => m.text)).toContain('Pick up the brush.');
   });
+
+  it('Ruling 538ri 2c: opening the tracked hand after a gear-jam pinch returns the pry bar to the belt instead of dropping it', () => {
+    const sim = new WalkSimulation(42);
+    const colliders = buildLayoutColliders();
+    const live = liveNumbers(showcaseConfig);
+    const sn = sessionNumbers(showcaseConfig);
+    sim.state.walker.x = KEYROOM_GEAR_RECESS.largeGearCenter[0] + 0.45;
+    sim.state.walker.y = -3.5;
+    sim.state.walker.z = KEYROOM_GEAR_RECESS.largeGearCenter[2];
+    sim.state.walker.yaw = 0;
+    sim.state.areaId = '6';
+    sim.state.mechanisms.keyRoomTrapActive = true;
+    sim.state.mechanisms.keyRoomGearsJammed = false;
+    sim.state.tools.inventory.prybar.location = 'rides_at';
+    sim.state.tools.inventory.torch.location = 'other_hand';
+    sim.state.tools.inventory.torch.lit = true;
+
+    const st = newSessionRigState();
+    st.closed.other = true;
+    const head: [number, number, number] = [0, 1.65, 0];
+    // 1. Pinch right hand near gears (away from waist belt) -> jams gears (sim puts prybar in main_hand)
+    const pinchAt: [number, number, number] = [0.25, 1.35, -0.35];
+    const r1 = stepSessionFrame(
+      sim, colliders, live, sn, st,
+      makeSample(head, makeHand([-0.40, 1.30, -0.30], 1), makeHand(pinchAt, 1)),
+      1,
+    );
+    expect(sim.state.mechanisms.keyRoomGearsJammed).toBe(true);
+    expect(r1.actions.some((a) => a.action === 'jam_gears')).toBe(true);
+
+    // 2. Open right hand after the jam pinch (still at gears, away from waist belt) -> pry bar returns to belt!
+    const r2 = stepSessionFrame(
+      sim, colliders, live, sn, st,
+      makeSample(head, makeHand([-0.40, 1.30, -0.30], 1), makeHand(pinchAt, 0)),
+      1,
+    );
+    expect(sim.state.tools.inventory.prybar.location).toBe('rides_at');
+    expect(r2.actions.some((a) => a.action === 'drop')).toBe(false);
+  });
 });

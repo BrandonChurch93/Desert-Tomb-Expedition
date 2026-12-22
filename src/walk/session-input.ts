@@ -2,7 +2,7 @@
 // The head, both hands, a squeeze or a pinch closes a hand, the other hand's stick walks, the main hand's
 // stick turns as walk.turn has it. Nothing here reads a page, a clock or chance: a list of samples in, a state out.
 import type { BoxCollider } from '../scenes/colliders';
-import type { Vec3 } from '../hands/tools';
+import { holsterTool, type Vec3 } from '../hands/tools';
 import type { HandSlot } from './state-table';
 import type { WalkSimulation } from './simulation';
 import { dropHeldLive, heldToolTouchUses, interactLive, stepLiveTicks, tryTouchLightGalleryTorch, tryTouchLightKeyRoomTorch, wrongToolTouchUses, type LiveInteractOptions, type LiveMoveInput, type LiveNumbers } from './live-step';
@@ -102,6 +102,8 @@ export interface SessionRigState {
   turnArmed: boolean;
   closed: { main: boolean; other: boolean };
   using: { main: boolean; other: boolean };
+  /** Ruling 538ri 2c: tracks a tracked-hand gear-jam pinch so opening the hand returns the pry bar to the belt. */
+  jamPinchHolster?: { main: boolean; other: boolean };
   handWalk: HandWalkState;
   handTurn: HandTurnState;
 }
@@ -110,6 +112,7 @@ export function newSessionRigState(): SessionRigState {
   return {
     started: false, rigYaw: 0, headX: 0, headZ: 0, turnArmed: true,
     closed: { main: false, other: false }, using: { main: false, other: false },
+    jamPinchHolster: { main: false, other: false },
     handWalk: {
       prevOffset: { left: null, right: null },
       swingHoldTicks: 0,
@@ -515,14 +518,26 @@ export function stepSessionFrame(
     if (e.kind === 'release') {
       const maskLoc = sim.state.tools.inventory.mask.location;
       const holdingMask = maskLoc === (e.hand === 'main' ? 'main_hand' : 'other_hand');
+      const prybarLoc = sim.state.tools.inventory.prybar.location;
+      const holdingPrybar = prybarLoc === (e.hand === 'main' ? 'main_hand' : 'other_hand');
+      const returnJamPrybar = Boolean(st.jamPinchHolster?.[e.hand]);
+      if (st.jamPinchHolster) st.jamPinchHolster[e.hand] = false;
       if (handKind === 'hand' && holdingMask) {
         // Ruling 538rh / 494rb: the mask stays held when a tracked hand opens.
         r = { action: 'keep_held', detail: 'Mask stays held in open hand' };
+      } else if (handKind === 'hand' && returnJamPrybar && holdingPrybar) {
+        // Ruling 538ri 2c / 494rb: opening the hand after a gear-jam pinch returns the pry bar to the belt.
+        holsterTool(sim.state.tools, 'prybar');
+        r = { action: 'holster', detail: 'Returned prybar to belt after jamming gears' };
       } else {
         r = dropHeldLive(sim, colliders, live, { hand: e.hand, at, handKind });
       }
     } else {
       r = interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use', handKind }, interactOpts);
+      if (handKind === 'hand' && e.kind === 'grab' && r.action === 'jam_gears') {
+        if (!st.jamPinchHolster) st.jamPinchHolster = { main: false, other: false };
+        st.jamPinchHolster[e.hand] = true;
+      }
     }
     out.actions.push({ hand: e.hand, kind: e.kind, at, action: r.action, detail: r.detail });
   }
