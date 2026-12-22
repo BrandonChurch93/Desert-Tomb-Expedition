@@ -1,0 +1,56 @@
+start shared {"x":25.556,"z":55.011,"area":"1","st":"camp_arrival","tick":151,"sb":0}
+  E -> pickup
+  E -> pickup
+  E -> pickup
+  E -> light_torch
+camp {"torch":"other_hand*","prybar":"rides_at","disc":"main_hand","brush":"rides_at","key":"pedestal","mask":"sarcophagus"}
+  loading camp_extras,ramp_corridors
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  E -> door_open
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  E -> press_dart_stone_prybar
+  E -> light_pillars_oil
+  E -> align_mirror
+  E -> align_mirror
+  E -> align_mirror
+  E -> align_four_mirrors
+mirrors {"aligned":[true,true,true,true],"beam":true}
+at the far door {"x":0.006,"z":-51.183,"area":"4","st":"pillars_mirrors_aligned","tick":31972,"sb":0} door open 0.9555555555555532
+LOADS camp_extras:loading ramp_corridors:ready pillars_treasury:ready bridge_keyroom:failed20 gallery_hall:ready gallery_kings_near:ready gallery_scorpion:- burial:- escape:- gallery_kings_far:-
+AFTER 40 s camp_extras:loading ramp_corridors:ready pillars_treasury:ready bridge_keyroom:failed21 gallery_hall:ready gallery_kings_near:ready gallery_scorpion:- burial:- escape:- gallery_kings_far:-
+ASKED files asked 6, askings 352, refused 352, most-asked grains_rgba.png x129, plume_rgba.png x129
+FLAGS key room meshes 46 shown 0 flagged 29 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+KEY ROOM GROUP area_6_keyroom shown=false
+PUSH past door 3: HELD z -52.8 hold stats [{"id":"door1_tomb_entrance","label":"Tomb Entrance","gateZ":12,"requiredGroups":["ramp_corridors"],"holdMs":1050.21,"holdTicks":63},{"id":"door3_bridge_keyroom","label":"Bridge & Key Room","gateZ":-56,"requiredGroups":["bridge_keyroom"],"holdMs":50459.71,"holdTicks":2982}]
+FLAGS after push key room meshes 46 shown 0 flagged 29 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+MARKS set: keyroom unit bridge unit
+TIMING ms from the lift: ready at 0 | refused files first asked again: count 0 earliest Infinity latest -Infinity | gap between the last refused ask and the next ask, per file: least Infinity most -Infinity
+TIMING asset requests before ready: 0 (of the refused folder 0 ) last asset asked at 0 last asset finished at 0 | all requests 0 failed 0 unfinished 0
+TIMING unit loads settled, ms from the lift: key room 85 bridge 3
+REFUSAL LIFTED: section ready false after 430.8 s; camp_extras:loading ramp_corridors:ready pillars_treasury:ready bridge_keyroom:loading gallery_hall:ready gallery_kings_near:ready gallery_scorpion:- burial:- escape:- gallery_kings_far:-
+ASKED files asked 6, askings 360, refused 356, most-asked grains_rgba.png x132, plume_rgba.png x132
+FLAGS key room meshes 46 shown 0 flagged 11 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+KEY ROOM GROUP area_6_keyroom shown=false
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras
+  loading camp_extras

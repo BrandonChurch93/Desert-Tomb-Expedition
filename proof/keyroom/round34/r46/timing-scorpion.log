@@ -1,0 +1,43 @@
+start scorpion {"x":25.556,"z":55.011,"area":"1","st":"camp_arrival","tick":51,"sb":0}
+  E -> pickup
+  E -> pickup
+  E -> pickup
+  E -> light_torch
+camp {"torch":"other_hand*","prybar":"rides_at","disc":"main_hand","brush":"rides_at","key":"pedestal","mask":"sarcophagus"}
+  loading ramp_corridors
+  E -> door_open
+  E -> press_dart_stone_prybar
+  E -> light_pillars_oil
+  E -> align_mirror
+  E -> align_mirror
+  E -> align_mirror
+  E -> align_four_mirrors
+mirrors {"aligned":[true,true,true,true],"beam":true}
+at the far door {"x":0.006,"z":-51.183,"area":"4","st":"pillars_mirrors_aligned","tick":3593,"sb":0} door open 0.9555555555555532
+LOADS camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:failed2 gallery_hall:loading gallery_kings_near:loading gallery_scorpion:- burial:- escape:- gallery_kings_far:-
+AFTER 40 s camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:failed6 gallery_hall:loading gallery_kings_near:ready gallery_scorpion:- burial:- escape:- gallery_kings_far:-
+ASKED files asked 4, askings 84, refused 84, most-asked small_scorpion_normal.png x26, small_scorpion_albedo.png x25
+FLAGS key room meshes 45 shown 0 flagged 9 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+KEY ROOM GROUP area_6_keyroom shown=false
+PUSH past door 3: HELD z -52.8 hold stats [{"id":"door1_tomb_entrance","label":"Tomb Entrance","gateZ":12,"requiredGroups":["ramp_corridors"],"holdMs":1050.21,"holdTicks":63},{"id":"door3_bridge_keyroom","label":"Bridge & Key Room","gateZ":-56,"requiredGroups":["bridge_keyroom"],"holdMs":16852.63,"holdTicks":795}]
+FLAGS after push key room meshes 45 shown 0 flagged 9 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+MARKS set: keyroom unit bridge unit
+TIMING ms from the lift: ready at 60333 | refused files first asked again: count 4 earliest 21133 latest 21134 | gap between the last refused ask and the next ask, per file: least 30016 most 30522
+TIMING asset requests before ready: 4 (of the refused folder 4 ) last asset asked at 21134 last asset finished at 21178 | all requests 4 failed 0 unfinished 0
+TIMING unit loads settled, ms from the lift: key room 21178 bridge 10
+    req 21133 21170 37 ok treasury/small_scorpion.glb
+    req 21133 21174 41 ok treasury/small_scorpion_albedo.png
+    req 21133 21176 43 ok treasury/small_scorpion_normal.png
+    req 21134 21178 44 ok treasury/small_scorpion_orm.png
+REFUSAL LIFTED: section ready true after 60.3 s; camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:loading gallery_kings_near:ready gallery_scorpion:- burial:- escape:- gallery_kings_far:-
+ASKED files asked 4, askings 88, refused 84, most-asked small_scorpion_normal.png x27, small_scorpion_albedo.png x26
+FLAGS key room meshes 46 shown 26 flagged 9 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+KEY ROOM GROUP area_6_keyroom shown=true
+PUSH past door 3 after the files came: PAST z -54.183
+  E -> light_bridge_oil
+  E -> pull_bridge_chain
+  E -> take_key
+  E -> jam_gears
+IN THE KEY ROOM {"x":-1.343,"z":-68.456,"area":"6","st":"keyroom_unlocked","tick":5981,"sb":0} doors locked open true
+FLAGS in the room key room meshes 46 shown 23 flagged 9 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+END {"x":-1.343,"z":-68.456,"area":"6","st":"keyroom_unlocked","tick":5981,"sb":0}

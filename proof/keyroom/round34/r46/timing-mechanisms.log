@@ -1,0 +1,46 @@
+start mechanisms {"x":25.556,"z":55.011,"area":"1","st":"camp_arrival","tick":48,"sb":0}
+  E -> pickup
+  E -> pickup
+  E -> pickup
+  E -> light_torch
+camp {"torch":"other_hand*","prybar":"rides_at","disc":"main_hand","brush":"rides_at","key":"pedestal","mask":"sarcophagus"}
+  loading ramp_corridors
+  loading pillars_treasury
+  E -> door_open
+  E -> press_dart_stone_prybar
+  E -> light_pillars_oil
+  E -> align_mirror
+  E -> align_mirror
+  E -> align_mirror
+  E -> align_four_mirrors
+mirrors {"aligned":[true,true,true,true],"beam":true}
+at the far door {"x":0.006,"z":-51.183,"area":"4","st":"pillars_mirrors_aligned","tick":3605,"sb":0} door open 0.9555555555555532
+LOADS camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:failed3 gallery_hall:loading gallery_kings_near:loading gallery_scorpion:- burial:- escape:- gallery_kings_far:-
+AFTER 40 s camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:failed6 gallery_hall:loading gallery_kings_near:ready gallery_scorpion:- burial:- escape:- gallery_kings_far:-
+ASKED files asked 4, askings 24, refused 24, most-asked gilded_tomb_door.glb x6, keyroom_gears.glb x6
+FLAGS key room meshes 44 shown 0 flagged 10 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+KEY ROOM GROUP area_6_keyroom shown=false
+PUSH past door 3: HELD z -52.8 hold stats [{"id":"door1_tomb_entrance","label":"Tomb Entrance","gateZ":12,"requiredGroups":["ramp_corridors"],"holdMs":1050.21,"holdTicks":63},{"id":"door3_bridge_keyroom","label":"Bridge & Key Room","gateZ":-56,"requiredGroups":["bridge_keyroom"],"holdMs":14985.83,"holdTicks":752}]
+FLAGS after push key room meshes 44 shown 0 flagged 10 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+TIMING ms from the lift: ready at 69379 | refused files first asked again: count 4 earliest 17185 latest 17238 | gap between the last refused ask and the next ask, per file: least 30008 most 30015
+TIMING asset requests before ready: 8 (of the refused folder 4 ) last asset asked at 17767 last asset finished at 17779 | all requests 8 failed 0 unfinished 0
+    req 17185 17319 134 ok mechanisms/gilded_tomb_door.glb
+    req 17186 17410 224 ok mechanisms/keyroom_gears.glb
+    req 17186 17374 188 ok mechanisms/tomb_key.glb
+    req 17238 17410 172 ok mechanisms/standing_brazier.glb
+    req 17754 17779 25 ok keyroom/exit_slab.glb
+    req 17761 17775 14 ok keyroom/exit_slab_albedo.webp
+    req 17764 17774 10 ok keyroom/exit_slab_normal.webp
+    req 17767 17777 10 ok keyroom/exit_slab_roughness.webp
+REFUSAL LIFTED: section ready true after 69.4 s; camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:loading gallery_kings_near:ready gallery_scorpion:- burial:- escape:- gallery_kings_far:-
+ASKED files asked 4, askings 28, refused 24, most-asked gilded_tomb_door.glb x7, keyroom_gears.glb x7
+FLAGS key room meshes 46 shown 26 flagged 9 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+KEY ROOM GROUP area_6_keyroom shown=true
+PUSH past door 3 after the files came: PAST z -54.183
+  E -> light_bridge_oil
+  E -> pull_bridge_chain
+  E -> take_key
+  E -> jam_gears
+IN THE KEY ROOM {"x":-1.343,"z":-68.456,"area":"6","st":"keyroom_unlocked","tick":5847,"sb":0} doors locked open true
+FLAGS in the room key room meshes 46 shown 23 flagged 9 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+END {"x":-1.343,"z":-68.456,"area":"6","st":"keyroom_unlocked","tick":5847,"sb":0}

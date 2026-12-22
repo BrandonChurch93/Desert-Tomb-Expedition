@@ -1,0 +1,30 @@
+// First load with the shared falling-sand maps refused, then lifted. No walking, no clock take-over, no pictures.
+// Usage: node shared-first-load.mjs <url> [refuseSeconds]
+import { launch } from '../../../tools/lib/browser.mjs';
+const url = process.argv[2] || 'http://127.0.0.1:5199/'; const holdS = Number(process.argv[3] || 40);
+const log = (...a) => console.log(...a);
+const PAT = /\/assets\/shared\/falling_sand\//;
+let refusing = true, tLift = 0; const t00 = Date.now(); const reqs = []; let refused = 0;
+const b = await launch({ width: 640, height: 360 }); const page = b.page;
+page.on('request', (r) => { const u = new URL(r.url()).pathname; if (/\/assets/.test(u)) reqs.push({ u, a: Date.now(), r }); });
+const fin = (r, how) => { const e = reqs.find((x) => x.r === r); if (e) { e.f = Date.now(); e.how = how; } };
+page.on('requestfinished', (r) => fin(r, 'ok')); page.on('requestfailed', (r) => fin(r, 'failed'));
+await page.route('**/*', (route) => { const u = new URL(route.request().url()).pathname; if (PAT.test(u) && refusing) { refused++; return route.abort(); } return route.continue(); });
+await page.goto(url);
+await page.waitForFunction(() => window.__DTE__ && window.__ENG__ && window.__ENG__.blockout, undefined, { timeout: 120000 });
+const ev = (fn, ...a) => page.evaluate(fn, ...a);
+const loads = () => ev(() => window.__DTE__.deferredLoadStatus().map((s) => s.id + ':' + (s.ready ? 'ready' : s.failed ? 'failed' + (s.failedTries ?? '') : s.triggered ? 'loading' : '-')).join(' '));
+log('MARKS', await ev(() => { const b = window.__ENG__.blockout; const T = (window.__T = {}); const m = (n, p) => { if (p && p.then) p.then(() => (T[n] = Date.now()), () => (T[n + '_failed'] = Date.now())); else T[n] = 'none'; };
+  m('front', b.frontUnit && b.frontUnit.assetsReady); m('camp', b.campUnit && b.campUnit.assetsReady); m('tools', b.heroToolsReady); m('horizon', b.exteriorHorizonReady); return Object.keys(T).join(',') || 'set'; }));
+await page.waitForTimeout(holdS * 1000);
+log('REFUSED for', ((Date.now() - t00) / 1000).toFixed(1), 's; refused askings', refused, '|', await loads());
+log('first load over?', await ev(() => { const d = window.__DTE__; return JSON.stringify({ state: typeof d.state === 'function' ? (d.state().firstLoadDone ?? d.state().loading ?? 'n/a') : 'n/a', overlay: !!document.querySelector('#loading, .loading, [data-loading]') && getComputedStyle(document.querySelector('#loading, .loading, [data-loading]')).display }); }));
+refusing = false; tLift = Date.now();
+let tReady = 0;
+for (let i = 0; i < 720; i++) { if (await ev(() => window.__DTE__.deferredLoadStatus().some((s) => s.id === 'camp_extras' && s.ready))) { tReady = Date.now() - tLift; break; } await page.waitForTimeout(250); }
+const T = await ev(() => window.__T); const rel = (v) => (typeof v === 'number' ? v - tLift : v);
+log('LIFTED: camp_extras ready', tReady > 0, 'at ms', tReady, '|', await loads());
+log('settled, ms from the lift:', JSON.stringify(Object.fromEntries(Object.entries(T).map(([k, v]) => [k, rel(v)]))));
+const after = reqs.filter((e) => e.a >= tLift);
+log('asset requests after the lift:', after.length); for (const e of after.slice(0, 40)) log('   req', e.a - tLift, e.f ? e.f - tLift : '-', e.how ?? '-', e.u);
+await b.browser?.close?.(); await b.close?.(); process.exit(0);

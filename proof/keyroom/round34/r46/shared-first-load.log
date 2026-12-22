@@ -1,0 +1,8 @@
+MARKS set
+REFUSED for 47.6 s; refused askings 36 | camp_extras:loading ramp_corridors:- pillars_treasury:- bridge_keyroom:- gallery_hall:- gallery_kings_near:- gallery_scorpion:- burial:- escape:- gallery_kings_far:-
+first load over? {"state":"n/a","overlay":"flex"}
+LIFTED: camp_extras ready true at ms 32458 | camp_extras:ready ramp_corridors:- pillars_treasury:- bridge_keyroom:- gallery_hall:- gallery_kings_near:- gallery_scorpion:- burial:- escape:- gallery_kings_far:-
+settled, ms from the lift: {"camp":-39890,"horizon":-39521,"tools":-38983,"front":24374}
+asset requests after the lift: 2
+   req 24337 24362 ok /assets/shared/falling_sand/grains_rgba.png
+   req 24344 24363 ok /assets/shared/falling_sand/plume_rgba.png
