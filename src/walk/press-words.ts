@@ -167,6 +167,62 @@ export function showBlockedPressWords<T extends PressAnswer>(
   return answer;
 }
 
+const WRONG_TOOL_TEXT: Readonly<Record<ToolId, string>> = {
+  key: 'Pick up the key.',
+  prybar: 'Pick up the pry bar.',
+  torch: 'Pick up the torch.',
+  brush: 'Pick up the brush.',
+  disc: 'Pick up the sun disc.',
+  mask: 'Pick up the gold mask.',
+};
+
+/**
+ * Wrong-tool line for a target touched with the wrong held tool (Ruling 538rh / 494rb):
+ * game-wide in the pattern "Pick up the key." / "Pick up the pry bar.".
+ */
+export function wrongToolLine(thing: ToolId): { kind: 'dropped_far_once'; text: string } {
+  return { kind: 'dropped_far_once', text: WRONG_TOOL_TEXT[thing] };
+}
+
+/**
+ * Places wrong-tool words at reading distance in front of the walker (clear of layout walls),
+ * even when the required tool is riding on the belt/satchel rather than held in a hand.
+ */
+export function showWrongToolWords(
+  state: PressWordsState,
+  eyeHeightM: number,
+  thing: ToolId,
+  by?: { at: Vec3 },
+): WorldMessagePlacement {
+  const w = state.walker;
+  let dx = -Math.sin(w.yaw), dz = -Math.cos(w.yaw);
+  if (by) {
+    const hx = by.at[0] - w.x, hz = by.at[2] - w.z;
+    const len = Math.hypot(hx, hz);
+    if (len > 0.05) { dx = hx / len; dz = hz / len; }
+  }
+  const d = clearReadDistanceM(w.x, w.y + eyeHeightM + 0.08, w.z, dx, dz);
+  const area = areaIdAtPosition(w.x, w.z);
+  const line = wrongToolLine(thing);
+  const tp = state.tools.positions[thing];
+  const msg: WorldMessagePlacement = {
+    thing,
+    kind: line.kind,
+    text: line.text,
+    worldPosition: [w.x + dx * d, w.y + eyeHeightM + 0.08, w.z + dz * d],
+    atReadingDistance: true,
+    strongShadow: area === '1' || area === '2',
+    style: MESSAGE_VISUAL_STYLE,
+    walkerDistanceM: Math.hypot(tp[0] - w.x, tp[1] - w.y, tp[2] - w.z),
+    opacity: 1,
+  };
+  state.tools.doorSealMessages = [
+    ...state.tools.doorSealMessages.filter((m) => !PRESS_WORD_KINDS.has(m.kind)),
+    msg,
+  ];
+  return msg;
+}
+
 /**
  * Once a live tick: a press word goes when the walker has its thing, or has gone more than `PRESS_WORDS_LEAVE_M`
  * from the words. Words within the tomb door's reach (`doorSealReachM`, the config's `walk.reach.doorSealM`, plus
@@ -184,7 +240,14 @@ export function tidyPressWords(state: PressWordsState, doorSealReachM: number): 
     if (!PRESS_WORD_KINDS.has(msg.kind)) return true;
     const [x, , z] = msg.worldPosition;
     if (Math.hypot(x - DOOR_SEAL_AT[0], z - DOOR_SEAL_AT[1]) <= doorZone) return true;
-    if (isToolWithWalker(state.tools.inventory[msg.thing], false)) return false;
+    const tool = state.tools.inventory[msg.thing];
+    // Wrong-tool prompts ("Pick up the key." / "Pick up the pry bar.") clear when the tool is in a hand, not merely riding.
+    const isWrongToolPrompt = msg.text === WRONG_TOOL_TEXT[msg.thing];
+    if (isWrongToolPrompt) {
+      if (tool.location === 'main_hand' || tool.location === 'other_hand') return false;
+    } else if (isToolWithWalker(tool, false)) {
+      return false;
+    }
     return Math.hypot(x - w.x, z - w.z) <= PRESS_WORDS_LEAVE_M;
   });
   if (kept.length !== list.length) state.tools.doorSealMessages = kept;

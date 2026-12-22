@@ -5,7 +5,7 @@ import type { BoxCollider } from '../scenes/colliders';
 import type { Vec3 } from '../hands/tools';
 import type { HandSlot } from './state-table';
 import type { WalkSimulation } from './simulation';
-import { dropHeldLive, heldToolTouchUses, interactLive, stepLiveTicks, tryTouchLightGalleryTorch, tryTouchLightKeyRoomTorch, type LiveInteractOptions, type LiveMoveInput, type LiveNumbers } from './live-step';
+import { dropHeldLive, heldToolTouchUses, interactLive, stepLiveTicks, tryTouchLightGalleryTorch, tryTouchLightKeyRoomTorch, wrongToolTouchUses, type LiveInteractOptions, type LiveMoveInput, type LiveNumbers } from './live-step';
 import { campTouchUses } from '../world/camp/campTouchUse';
 
 export type Quat = readonly [number, number, number, number];
@@ -506,11 +506,24 @@ export function stepSessionFrame(
   for (const u of heldToolTouchUses(sim, live, handWorldAt)) {
     out.actions.push({ hand: u.hand, kind: 'use', at: u.at, action: u.action, detail: u.detail });
   }
+  // Game-wide wrong-tool words (Ruling 538rh / 494rb): touching a target with the wrong held tool shows "Pick up the ...".
+  wrongToolTouchUses(sim, live, handWorldAt);
   for (const e of events) {
     const at = sessionToWorld(st, sample, w, e.local);
-    const r = e.kind === 'release'
-      ? dropHeldLive(sim, colliders, live, { hand: e.hand, at })
-      : interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use' }, interactOpts);
+    const handKind = sample[e.hand === 'main' ? MAIN_SIDE : OTHER_SIDE]?.kind;
+    let r: { action: string; detail: string };
+    if (e.kind === 'release') {
+      const maskLoc = sim.state.tools.inventory.mask.location;
+      const holdingMask = maskLoc === (e.hand === 'main' ? 'main_hand' : 'other_hand');
+      if (handKind === 'hand' && holdingMask) {
+        // Ruling 538rh / 494rb: the mask stays held when a tracked hand opens.
+        r = { action: 'keep_held', detail: 'Mask stays held in open hand' };
+      } else {
+        r = dropHeldLive(sim, colliders, live, { hand: e.hand, at, handKind });
+      }
+    } else {
+      r = interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use', handKind }, interactOpts);
+    }
     out.actions.push({ hand: e.hand, kind: e.kind, at, action: r.action, detail: r.detail });
   }
   return out;
