@@ -16,7 +16,8 @@ import {
   type LiveNumbers,
 } from './live-step';
 import { buildLayoutColliders, type BoxCollider } from '../scenes/colliders';
-import { IRON_TORCH_HOLDERS } from '../hands/tools';
+import { IRON_TORCH_HOLDERS, MESSAGE_VISUAL_STYLE } from '../hands/tools';
+import { tidyPressWords } from './press-words';
 import { PAGE_CONFIG_KEYS, pickConfig } from '../core/config-pick.mjs';
 import { validateConfig } from '../core/config-rules.mjs';
 
@@ -131,6 +132,50 @@ describe('the two reaches are keys of config/showcase.json (Ruling 538mi item 2)
     expect(code).not.toContain('DOOR_SEAL_REACH_M');
     expect(code).not.toContain('IRON_HOLDER_DESKTOP_REACH_M');
     expect(code.match(/doorSealReachM: 3\.0/g)).toHaveLength(1); // the one line of LIVE_REACH_AS_BUILT
+  });
+
+  it('there is no second copy of the door seal reach in the press words, and the live step hands the config\'s over (Ruling 538og item 4)', () => {
+    const words = readFileSync(new URL('./press-words.ts', import.meta.url), 'utf8');
+    expect(words).not.toContain('DOOR_SEAL_REACH_M');
+    const code = readFileSync(new URL('./live-step.ts', import.meta.url), 'utf8');
+    expect(code).toContain('tidyPressWords(s, n.doorSealReachM)');
+    expect(code).not.toContain('tidyPressWords(s)');
+  });
+
+  it('the press words\' door zone follows the key: a word 5.5 m from the seal is the seal\'s own only when the reach covers it', () => {
+    // a word of a blocked press 5.5 m out from the seal on the floor plan; the walker is 20 m further off, without the thing
+    const make = () => {
+      const sim = new WalkSimulation(showcaseConfig.seed, NUMS.tickHz);
+      const s = sim.state;
+      s.tools.doorSealMessages = [{
+        thing: 'prybar', kind: 'leftBehind', text: 'k7', worldPosition: [0, 0, 1.1 + 5.5],
+        atReadingDistance: true, strongShadow: false, style: MESSAGE_VISUAL_STYLE,
+      }];
+      s.walker.x = 0; s.walker.z = 1.1 + 25.5;
+      return s;
+    };
+    const read = MESSAGE_VISUAL_STYLE.readDistanceM;
+    expect(NUMS.doorSealReachM + read).toBeLessThan(5.5); // as built the word is outside the door's zone
+    const asBuilt = make();
+    tidyPressWords(asBuilt, NUMS.doorSealReachM);
+    expect(asBuilt.tools.doorSealMessages).toHaveLength(0);
+    const wideConfig = JSON.parse(JSON.stringify(showcaseConfig));
+    wideConfig.walk.reach.doorSealM = 5.5 - read + 0.25;
+    const wide = liveNumbers(wideConfig);
+    const kept = make();
+    tidyPressWords(kept, wide.doorSealReachM);
+    expect(kept.tools.doorSealMessages).toHaveLength(1);
+    // and through the live step itself: one tick with each set of numbers
+    const colliders = buildLayoutColliders();
+    const stepped = (n: LiveNumbers) => {
+      const sim = new WalkSimulation(showcaseConfig.seed, NUMS.tickHz);
+      const s = sim.state;
+      s.tools.doorSealMessages = make().tools.doorSealMessages;
+      stepLiveTicks(sim, colliders, n, { forward: 0, right: 0, turn: 0, run: false }, 1);
+      return s.tools.doorSealMessages.filter((m) => m.text === 'k7').length;
+    };
+    expect(stepped(NUMS)).toBe(0);
+    expect(stepped(wide)).toBe(1);
   });
 });
 
