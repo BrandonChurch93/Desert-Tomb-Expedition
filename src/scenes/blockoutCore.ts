@@ -285,7 +285,9 @@ export const DOOR_HOLD_SPECS: readonly DoorHoldSpec[] = [
     id: 'door4_gallery_south',
     label: 'Gallery South Door',
     gateZ: -69.6,
-    requiredGroups: ['gallery_hall', 'gallery_kings_near', 'gallery_kings_far'],
+    // Ruling 538pb item 1 (538py): the scorpion is seen from this door, so the door waits for it too. It stays
+    // on door 5 as well, and it stays a deferred group.
+    requiredGroups: ['gallery_hall', 'gallery_kings_near', 'gallery_kings_far', 'gallery_scorpion'],
   },
   {
     id: 'door5_burial_seal',
@@ -570,7 +572,7 @@ export class BlockoutSceneCore {
         ['bridge_keyroom', -16.0],
         ['gallery_hall', -20.0],
         ['gallery_kings_near', -28.0],
-        ['gallery_scorpion', -42.0],
+        ['gallery_scorpion', -20.0],
         ['burial', -62.0],
         ['escape', -95.0],
         ['gallery_kings_far', -36.0],
@@ -1621,9 +1623,10 @@ export class BlockoutSceneCore {
    * Starts a 2-worker walk-order prefetch queue immediately after first frame (idempotent):
    * - Stage 1 (Door 1): `ramp_corridors` solo so Door 1 gets 100% of the pipe.
    * - Stage 2 (Doors 2-4): 2 workers drain `pillars_treasury`, `bridge_keyroom`, `gallery_hall`,
-   *   `gallery_kings_near` in order.
-   * - Stage 3a (Door 5): 2 workers pull `gallery_scorpion` and `burial` ahead of `gallery_kings_far`
-   *   so Door 5 opens without waiting behind the 14.8 MB far-kings pack.
+   *   `gallery_kings_near` in order; `gallery_scorpion` starts in the same step as `gallery_hall` and
+   *   `gallery_kings_near` because Door 4 waits for it too (Ruling 538pb item 1).
+   * - Stage 3a (Door 5): `burial` follows, ahead of `gallery_kings_far`, so Door 5 opens without
+   *   waiting behind the 14.8 MB far-kings pack.
    * - Stage 3b (Post-Door-5): 2 workers pull `escape` (gated at `lift_mask`) and `gallery_kings_far`.
    */
   startPrefetchChain(): void {
@@ -1666,20 +1669,13 @@ export class BlockoutSceneCore {
       if (this.disposed) return;
       const galleryHallP = this.triggerGroupById('gallery_hall', null);
       const galleryNearP = this.triggerGroupById('gallery_kings_near', null);
-      await Promise.all([bridgeP, galleryHallP, galleryNearP]);
+      // Ruling 538pb item 1 (538py): Door 4 waits for the scorpion too, so its download starts in the same
+      // step as the hall's and the near kings', never after them.
+      const galleryScorpionP = this.triggerGroupById('gallery_scorpion', null);
+      await Promise.all([bridgeP, galleryHallP, galleryNearP, galleryScorpionP]);
       if (this.disposed) return;
-      const drainN = async (concurrency: number, queue: readonly string[]): Promise<void> => {
-        let cursor = 0;
-        const worker = async (): Promise<void> => {
-          while (!this.disposed && cursor < queue.length) {
-            const nextId = queue[cursor++];
-            await this.triggerGroupById(nextId, null);
-          }
-        };
-        await Promise.all(Array.from({ length: concurrency }, () => worker()));
-      };
-      // Stage 3a (Door 5): pull scorpion and burial right after gallery_kings_near, ahead of gallery_kings_far.
-      await drainN(2, ['gallery_scorpion', 'burial']);
+      // Stage 3a (Door 5): pull burial right after the gallery's Door 4 groups, ahead of gallery_kings_far.
+      await this.triggerGroupById('burial', null);
       if (this.disposed) return;
       // Stage 3b (Post-Door-5): pull escape solo before gallery_kings_far so the small escape
       // textures/meshes (sand_flood_*.webp, fallen_king_waist_break.glb + albedo) finish before
@@ -1729,13 +1725,15 @@ export class BlockoutSceneCore {
     if (z <= -18.0 && this.earlierGroupsReady('gallery_hall')) {
       void this.triggerGroupById('gallery_hall', z);
     }
+    // Ruling 538pb item 1 (538py): Door 4 waits for the scorpion too, so it is asked for in the same step as
+    // the hall (once Door 3 is ready), no later than the hall and the kings.
+    if (z <= -18.0 && this.earlierGroupsReady('gallery_hall')) {
+      void this.triggerGroupById('gallery_scorpion', z);
+    }
     if (z <= -18.0 && this.earlierGroupsReady('gallery_kings_near')) {
       void this.triggerGroupById('gallery_kings_near', z);
     }
-    // Area 5/6 Bridge & Key Room (z <= -50) -> fetch scorpion & Burial once Door 4 is ready (ahead of far kings)
-    if (z <= -50.0 && this.earlierGroupsReady('gallery_scorpion')) {
-      void this.triggerGroupById('gallery_scorpion', z);
-    }
+    // Area 5/6 Bridge & Key Room (z <= -50) -> fetch Burial once Door 4's groups are ready (ahead of far kings)
     if (z <= -50.0 && this.earlierGroupsReady('burial')) {
       void this.triggerGroupById('burial', z);
     }
@@ -3026,7 +3024,8 @@ export class BlockoutSceneCore {
       const door4Ready =
         this.isGroupReady('gallery_hall') &&
         this.isGroupReady('gallery_kings_near') &&
-        this.isGroupReady('gallery_kings_far');
+        this.isGroupReady('gallery_kings_far') &&
+        this.isGroupReady('gallery_scorpion');
       const door4Dt = Math.max(0, Math.min(0.1, this.simTimeS - this.door4ExitHoldTimeS));
       this.door4ExitHoldTimeS = this.simTimeS;
       if (!door4Ready) {
