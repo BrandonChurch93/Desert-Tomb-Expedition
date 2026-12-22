@@ -1300,6 +1300,15 @@ export async function upgradeBlockoutToolsInBrowser(
   if (typeof window === 'undefined' || typeof fetch !== 'function') {
     return [];
   }
+  if (sectionLoadRetry() !== null) {
+    const requestedIds = options.toolIds ?? HERO_TOOL_SPECS.map((s) => s.id);
+    for (const id of requestedIds) {
+      if (id === 'torch' || id === 'prybar' || id === 'disc' || id === 'jewel') continue;
+      const targetRoot = toolMeshes.get(id);
+      const spec = HERO_TOOL_SPECS.find((s) => s.id === id);
+      if (targetRoot && spec) hideToolStandInsForLiveRetry(targetRoot, spec);
+    }
+  }
   const [loaded] = await Promise.all([
     loadHeroTools(options),
     waitForSharedFlameMaps(),

@@ -221,4 +221,111 @@ describe('a session’s inputs as the inputs of the tick', () => {
     expect(sim.state.tools.positions.prybar[0]).toBeCloseTo(w.x - Math.sin(w.yaw) * 0.75, 9);
     expect(sim.state.tools.positions.prybar[2]).toBeCloseTo(w.z - Math.cos(w.yaw) * 0.75, 9);
   });
+
+  it('tracked hands walk by arm-swing (even while pinching both hands), run on a brisk swing, and ignore one-way reaches or 1-tick jumps (Ruling 538ps)', () => {
+    // 1. Opposing arm-swing walks smoothly in gaze direction even with both hands pinched (holding tools)
+    const walkSim = freshWalk();
+    const walkSt = newSessionRigState();
+    const startX = walkSim.state.walker.x;
+    const startZ = walkSim.state.walker.z;
+    for (let i = 0; i < 120; i++) {
+      const phase = (i / 60) * 2 * Math.PI * 1.1; // 1.1 Hz gentle walk swing (~1.1 m/s peak)
+      const swing = 0.16 * Math.sin(phase);
+      stepSessionFrame(
+        walkSim,
+        colliders,
+        live,
+        numbers,
+        walkSt,
+        sample({
+          left: hand({ kind: 'hand', position: [-0.22, 1.1, -0.35 + swing], pinch: 1 }),
+          right: hand({ kind: 'hand', position: [0.22, 1.1, -0.35 - swing], pinch: 1 }),
+        }),
+        1,
+      );
+    }
+    const walkDist = Math.hypot(walkSim.state.walker.x - startX, walkSim.state.walker.z - startZ);
+    expect(walkDist).toBeGreaterThan(2.0);
+    expect(walkSim.state.walker.running).toBe(false);
+
+    // 2. Brisk arm-swing triggers running (needed to outrun escape sand while carrying the golden mask)
+    const runSim = freshWalk();
+    const runSt = newSessionRigState();
+    let sawRunning = false;
+    for (let i = 0; i < 120; i++) {
+      const phase = (i / 60) * 2 * Math.PI * 1.7; // 1.7 Hz brisk swing (~2.35 m/s peak)
+      const swing = 0.22 * Math.sin(phase);
+      stepSessionFrame(
+        runSim,
+        colliders,
+        live,
+        numbers,
+        runSt,
+        sample({
+          left: hand({ kind: 'hand', position: [-0.22, 1.1, -0.35 + swing], pinch: 1 }),
+          right: hand({ kind: 'hand', position: [0.22, 1.1, -0.35 - swing], pinch: 1 }),
+        }),
+        1,
+      );
+      if (runSim.state.walker.running) sawRunning = true;
+    }
+    const runDist = Math.hypot(runSim.state.walker.x - startX, runSim.state.walker.z - startZ);
+    expect(sawRunning).toBe(true);
+    expect(runDist).toBeGreaterThan(walkDist * 1.3);
+
+    // 3. Single-hand pump walks while the other hand holds a torch steady
+    const oneHandSim = freshWalk();
+    const oneHandSt = newSessionRigState();
+    for (let i = 0; i < 120; i++) {
+      const phase = (i / 60) * 2 * Math.PI * 1.2;
+      const swing = 0.16 * Math.sin(phase);
+      stepSessionFrame(
+        oneHandSim,
+        colliders,
+        live,
+        numbers,
+        oneHandSt,
+        sample({
+          left: hand({ kind: 'hand', position: [-0.22, 1.2, -0.45], pinch: 1 }), // steady lit torch
+          right: hand({ kind: 'hand', position: [0.22, 1.1, -0.35 + swing], pinch: 0 }),
+        }),
+        1,
+      );
+    }
+    const oneHandDist = Math.hypot(oneHandSim.state.walker.x - startX, oneHandSim.state.walker.z - startZ);
+    expect(oneHandDist).toBeGreaterThan(1.5);
+
+    // 4. One-way reach (e.g. reaching out to touch the lamp) and 1-tick hand teleport cause 0 movement
+    const reachSim = freshWalk();
+    const reachSt = newSessionRigState();
+    for (let i = 0; i < 30; i++) {
+      const z = -0.25 - (0.35 * i) / 30; // smooth one-way forward reach of left hand
+      stepSessionFrame(
+        reachSim,
+        colliders,
+        live,
+        numbers,
+        reachSt,
+        sample({
+          left: hand({ kind: 'hand', position: [-0.2, 1.1, z], pinch: 0 }),
+          right: hand({ kind: 'hand', position: [0.2, 1.1, -0.3], pinch: 0 }),
+        }),
+        1,
+      );
+    }
+    // 1-tick jump (like w.hand(side, point) in emulator-hands.mjs)
+    stepSessionFrame(
+      reachSim,
+      colliders,
+      live,
+      numbers,
+      reachSt,
+      sample({
+        left: hand({ kind: 'hand', position: [-0.2, 0.8, -0.95], pinch: 0 }),
+        right: hand({ kind: 'hand', position: [0.2, 1.1, -0.3], pinch: 0 }),
+      }),
+      1,
+    );
+    expect(Math.hypot(reachSim.state.walker.x - startX, reachSim.state.walker.z - startZ)).toBe(0);
+  });
 });

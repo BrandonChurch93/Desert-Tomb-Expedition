@@ -3,7 +3,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { setSectionLoadRetry, type SectionLoadRetry } from '../core/sectionLoadRetry';
 import { ensureHeroToolUpgradedInBrowser, upgradeBlockoutToolsInBrowser } from './heroLoader';
-import { buildExplorerHand, buildGoldMask, buildTorchHolderMesh, buildPitchTorch, buildPryBar, buildSunDisc } from './models';
+import { buildBronzeKey, buildExplorerHand, buildGoldMask, buildTorchHolderMesh, buildPitchTorch, buildPryBar, buildSunDisc } from './models';
 import { upgradeTorchHoldersInBrowser } from './torchHolderLoader';
 import type { ToolId } from '../walk/state-table';
 
@@ -144,15 +144,17 @@ describe('Hands refused-download hold & retry (Ruling 538pa)', () => {
     const torch = buildPitchTorch({ seed: 1 });
     const prybar = buildPryBar({ seed: 1 });
     const disc = buildSunDisc({ seed: 1 });
+    const key = buildBronzeKey({ seed: 1 });
     const lightBefore = torch.light.visible;
     const map = new Map<ToolId, THREE.Object3D>([
       ['torch', torch.root],
       ['prybar', prybar.root],
       ['disc', disc.root],
+      ['key', key.root],
     ]);
 
     let settled = false;
-    const p = upgradeBlockoutToolsInBrowser(map, { toolIds: ['torch', 'prybar', 'disc'] }).then(
+    const p = upgradeBlockoutToolsInBrowser(map, { toolIds: ['torch', 'prybar', 'disc', 'key'] }).then(
       () => {
         settled = true;
       },
@@ -167,7 +169,10 @@ describe('Hands refused-download hold & retry (Ruling 538pa)', () => {
     expect(glbUrls.filter((u) => u.includes('torch.glb')).length).toBeGreaterThanOrEqual(4);
     expect(glbUrls.filter((u) => u.includes('prybar.glb')).length).toBeGreaterThanOrEqual(4);
     expect(glbUrls.filter((u) => u.includes('disc.glb')).length).toBeGreaterThanOrEqual(4);
-    expect(ctrl.waits.slice(0, 3)).toEqual([1000, 1000, 1000]);
+    expect(glbUrls.filter((u) => u.includes('tomb_key.glb')).length).toBeGreaterThanOrEqual(4);
+    expect(countDrawn(key.root).flaggedDrawn).toBe(0);
+    expect(Math.max(...ctrl.waits)).toBeLessThanOrEqual(10_000);
+    expect(ctrl.waits.slice(0, 4)).toEqual([1000, 1000, 1000, 1000]);
     expect(ctrl.waits).toContain(2000);
     expect(ctrl.waits).toContain(4000);
     expect(torch.light.visible).toBe(lightBefore);
@@ -184,6 +189,7 @@ describe('Hands refused-download hold & retry (Ruling 538pa)', () => {
     torch.dispose();
     prybar.dispose();
     disc.dispose();
+    key.dispose();
     mask.dispose();
   });
 
