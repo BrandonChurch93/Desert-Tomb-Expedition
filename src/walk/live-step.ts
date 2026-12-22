@@ -511,6 +511,52 @@ function ironHolderInDesktopReach(x: number, z: number, reachM: number): (typeof
  * `config/showcase.json`, walk.reach.doorSealM.
  */
 const DOOR_SEAL_AT: readonly [number, number] = [0, 1.1];
+/** World rest centre of the Area 2 tomb door bronze sun-disc seal socket (src/world/front/geometry.ts). */
+export const DOOR_SEAL_SOCKET_POS: readonly [number, number, number] = [0, 0.9, 0.32];
+/** 3D touch radius from a hand holding the sun disc (or brush) to the Area 2 tomb door seal socket. */
+export const DOOR_SEAL_TOUCH_RADIUS_M = 0.45;
+
+/**
+ * Ruling 538qz Gap 1: in XR, touching the Area 2 tomb door seal socket with a hand holding the
+ * sun disc (or brush) acts directly without releasing pinch.
+ */
+export function tryTouchDoorSeal(
+  sim: WalkSimulation,
+  n: LiveNumbers,
+  handSlot: HandSlot,
+  handWorldPos: Vec3,
+  touchRadiusM = DOOR_SEAL_TOUCH_RADIUS_M,
+): { action: string; detail: string } | null {
+  const s = sim.state;
+  if (s.mechanisms.doorSunDiscTurned) return null;
+  const pos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
+  if (Math.hypot(DOOR_SEAL_AT[0] - pos[0], DOOR_SEAL_AT[1] - pos[2]) >= n.doorSealReachM) return null;
+  const d = Math.hypot(
+    handWorldPos[0] - DOOR_SEAL_SOCKET_POS[0],
+    handWorldPos[1] - DOOR_SEAL_SOCKET_POS[1],
+    handWorldPos[2] - DOOR_SEAL_SOCKET_POS[2],
+  );
+  if (d > touchRadiusM) return null;
+  const heldLoc = handSlot === 'main' ? 'main_hand' : 'other_hand';
+  if (!s.mechanisms.doorSealBrushed && s.tools.inventory.brush.location === heldLoc) {
+    s.mechanisms.doorSealBrushed = true;
+    return { action: 'brush_door_seal', detail: 'Brushed sand off tomb door seal' };
+  }
+  if (s.tools.inventory.disc.location !== heldLoc) return null;
+  if (!s.mechanisms.doorSealBrushed) {
+    const bLoc = s.tools.inventory.brush.location;
+    if (bLoc === 'main_hand' || bLoc === 'other_hand' || bLoc === 'rides_at') {
+      s.mechanisms.doorSealBrushed = true;
+    }
+  }
+  const check = evaluateDoorSealGate(s.tools, s.mechanisms.doorSealBrushed, pos, n.eyeHeightM, false);
+  s.lastDoorSealCheck = check;
+  if (!check.allowed) return null;
+  s.mechanisms.doorSunDiscFitted = true;
+  s.mechanisms.doorSunDiscTurned = true;
+  embedSunDiscInDoorSlab(s.tools);
+  return { action: 'door_open', detail: 'Sun disc turned in door seal' };
+}
 
 /**
  * The way-forward words at the shut door seal (src/walk/STATE-TABLE.md, Pick-up messages): shown when the walker

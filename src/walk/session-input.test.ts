@@ -645,4 +645,42 @@ describe('a session’s inputs as the inputs of the tick', () => {
       expect(sim.state.walker.yaw).toBe(yaw0);
     }
   });
+
+  it('Ruling 538qz Gap 1: tracked hand holding the sun disc opens the Area 2 door seal by touching the socket without releasing pinch', () => {
+    const sim = freshWalk();
+    const st = newSessionRigState();
+    // Place walker in Area 2 right before the shut tomb door with torch (lit, in other_hand), prybar (riding), brush (riding), and disc (held in main_hand)
+    sim.state.walker.x = 0;
+    sim.state.walker.y = 0;
+    sim.state.walker.z = 1.05;
+    sim.state.walker.yaw = 0; // faces -Z toward the door slab at z = 0.32
+    sim.state.areaId = '2';
+    const inv = sim.state.tools.inventory;
+    inv.torch.location = 'other_hand';
+    inv.torch.lit = true;
+    inv.prybar.location = 'rides_at';
+    inv.brush.location = 'rides_at';
+    inv.disc.location = 'main_hand';
+    // Hands arrived at the door already pinched holding the torch and sun disc (no new pinch-close event)
+    st.closed.main = true;
+    st.closed.other = true;
+
+    // Frame 1: tracked hands already pinched (holding torch + disc), far from socket -> door stays shut
+    const farRes = stepSessionFrame(sim, colliders, live, numbers, st, sample({
+      left: hand({ kind: 'hand', position: [-0.25, 1.0, -0.20], pinch: 1 }),
+      right: hand({ kind: 'hand', position: [0.25, 1.0, -0.20], pinch: 1 }),
+    }), 1);
+    expect(sim.state.mechanisms.doorSunDiscTurned).toBe(false);
+    expect(farRes.actions.some((a) => a.action === 'door_open')).toBe(false);
+
+    // Frame 2: right hand (still pinched, holding sun disc) reaches forward to the socket at world [0, 0.9, 0.32]
+    // Walker is at [0, 0, 1.05] facing -Z, so local [0, 0.9, -0.73] maps to world [0, 0.9, 0.32]
+    const touchRes = stepSessionFrame(sim, colliders, live, numbers, st, sample({
+      left: hand({ kind: 'hand', position: [-0.25, 1.0, -0.20], pinch: 1 }),
+      right: hand({ kind: 'hand', position: [0, 0.9, -0.73], pinch: 1 }),
+    }), 1);
+    expect(sim.state.mechanisms.doorSunDiscTurned).toBe(true);
+    expect(sim.state.mechanisms.doorSunDiscFitted).toBe(true);
+    expect(touchRes.actions.some((a) => a.action === 'door_open' && a.hand === 'main')).toBe(true);
+  });
 });

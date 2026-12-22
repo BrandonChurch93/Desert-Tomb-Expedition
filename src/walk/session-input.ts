@@ -5,7 +5,7 @@ import type { BoxCollider } from '../scenes/colliders';
 import type { Vec3 } from '../hands/tools';
 import type { HandSlot } from './state-table';
 import type { WalkSimulation } from './simulation';
-import { dropHeldLive, interactLive, stepLiveTicks, tryTouchLightGalleryTorch, tryTouchLightKeyRoomTorch, type LiveInteractOptions, type LiveMoveInput, type LiveNumbers } from './live-step';
+import { dropHeldLive, interactLive, stepLiveTicks, tryTouchDoorSeal, tryTouchLightGalleryTorch, tryTouchLightKeyRoomTorch, type LiveInteractOptions, type LiveMoveInput, type LiveNumbers } from './live-step';
 import { campTouchUses } from '../world/camp/campTouchUse';
 
 export type Quat = readonly [number, number, number, number];
@@ -497,6 +497,16 @@ export function stepSessionFrame(
   // Area 1 (camp): the hand that holds the unlit torch at the lamp's flame lights it, the hand that holds the pry bar at a shut crate levers its lid, with no press.
   for (const u of campTouchUses(sim.state, (slot) => { const h = sample[slot === 'main' ? MAIN_SIDE : OTHER_SIDE]; return h ? sessionToWorld(st, sample, w, h.position) : null; }, (slot) => sample[slot === 'main' ? MAIN_SIDE : OTHER_SIDE]?.kind ?? null)) {
     out.actions.push({ hand: u.hand, kind: 'use', at: u.at, action: u.action, detail: u.detail });
+  }
+  // Area 2 (Tomb Front): touching the door seal socket with a hand holding the sun disc (or brush) acts directly without releasing pinch (Ruling 538qz).
+  if (!sim.state.mechanisms.doorSunDiscTurned) {
+    for (const slot of ['main', 'other'] as const) {
+      const handSample = slot === 'main' ? sample[MAIN_SIDE] : sample[OTHER_SIDE];
+      if (!handSample) continue;
+      const at = sessionToWorld(st, sample, w, handSample.position);
+      const res = tryTouchDoorSeal(sim, live, slot, at);
+      if (res) out.actions.push({ hand: slot, kind: 'use', at, action: res.action, detail: res.detail });
+    }
   }
   for (const e of events) {
     const at = sessionToWorld(st, sample, w, e.local);
