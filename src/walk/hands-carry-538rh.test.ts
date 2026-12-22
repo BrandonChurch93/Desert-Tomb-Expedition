@@ -1,6 +1,6 @@
-// Ruling 538rh — 494rb: carrying with tracked hands.
-// (a) The mask stays held when the hand opens.
-// (b) The torch gets a riding place at the waist when let go (world/ names no other on-body place).
+// Ruling 538rh / 538rm (Ruling B) — 494rb + 494rm: carrying with tracked hands.
+// (a) Items whose ridesAt names no place on the walker (torch :815, mask :860) go to 'ground' when a tracked hand opens.
+// (b) Items whose ridesAt names a place on the walker (prybar :824, disc :833, brush :842, key :851) holster to 'rides_at'.
 // (c) Wrong-tool words game-wide, in the pattern "Pick up the key." / "Pick up the pry bar.".
 import { describe, it, expect } from 'vitest';
 import showcaseConfig from '../../config/showcase.json';
@@ -10,7 +10,6 @@ import {
   TREASURY_CHEST_INTERACT_POS,
   dropHeldLive,
   liveNumbers,
-  ridingToolWorldPosition,
 } from './live-step';
 import {
   newSessionRigState,
@@ -48,18 +47,18 @@ function makeSample(
   };
 }
 
-describe('494rb (a): the mask stays held when a tracked hand opens', () => {
-  it('keeps the gold burial mask in main_hand when the tracked hand opens after pinching', () => {
+describe('494rb / 538rm (Ruling B): mask (ridesAt none, :860) goes to ground when a tracked hand opens', () => {
+  it('drops the gold burial mask to the ground when a tracked hand opens over open floor', () => {
     const sim = new WalkSimulation(42);
     const colliders = buildLayoutColliders();
     const live = liveNumbers(showcaseConfig);
     const sn = sessionNumbers(showcaseConfig);
     const st = newSessionRigState();
 
-    sim.state.walker.x = 0;
-    sim.state.walker.y = -3.0;
-    sim.state.walker.z = -110.5;
-    sim.state.areaId = '8';
+    sim.state.walker.x = 20;
+    sim.state.walker.y = 0;
+    sim.state.walker.z = 58;
+    sim.state.areaId = '1';
     pickUpTool(sim.state.tools, 'mask', 'main');
     expect(sim.state.tools.inventory.mask.location).toBe('main_hand');
 
@@ -77,8 +76,8 @@ describe('494rb (a): the mask stays held when a tracked hand opens', () => {
       1,
     );
 
-    expect(sim.state.tools.inventory.mask.location).toBe('main_hand');
-    expect(out.actions.some((a) => a.action === 'drop')).toBe(false);
+    expect(sim.state.tools.inventory.mask.location).toBe('ground');
+    expect(out.actions.some((a) => a.action === 'drop')).toBe(true);
   });
 
   it('still allows desktop Q drop (no headset hand) to drop the mask on the ground', () => {
@@ -95,8 +94,8 @@ describe('494rb (a): the mask stays held when a tracked hand opens', () => {
   });
 });
 
-describe('494rb (b): the torch rides at the waist when let go with tracked hands', () => {
-  it('stows the lit torch at the waist (rides_at, torchHolderId = null) when a tracked hand opens away from any iron holder, and lets the hand grab it back', () => {
+describe('494rb / 538rm (Ruling B): torch (:815) goes to ground away from holders; belt/satchel items (:824,:833,:842,:851) holster', () => {
+  it('drops the lit torch to the ground when a tracked hand opens away from any iron holder, and lets the hand pick it back up', () => {
     const sim = new WalkSimulation(42);
     const colliders = buildLayoutColliders();
     const live = liveNumbers(showcaseConfig);
@@ -119,31 +118,58 @@ describe('494rb (b): the torch rides at the waist when let go with tracked hands
       makeSample(head, makeHand([-0.25, 1.1, -0.30], 1), makeHand([0.25, 1.0, -0.25], 0)),
       1,
     );
-    // Frame 2: left (other) tracked hand opens away from body/holder -> torch rides at waist
+    // Frame 2: left (other) tracked hand opens away from any holder -> torch goes to ground
     stepSessionFrame(
       sim, colliders, live, sn, st,
       makeSample(head, makeHand([-0.45, 1.1, -0.45], 0), makeHand([0.25, 1.0, -0.25], 0)),
       1,
     );
 
-    expect(sim.state.tools.inventory.torch.location).toBe('rides_at');
+    expect(sim.state.tools.inventory.torch.location).toBe('ground');
     expect(sim.state.tools.torchHolderId).toBeNull();
     expect(sim.state.tools.inventory.torch.lit).toBe(true);
 
-    // Re-grab torch from its waist riding slot with the left tracked hand
-    const waistWorld = ridingToolWorldPosition(sim.state.walker, 'torch', [20, 0.9, 58]);
-    const localSlot: [number, number, number] = [
-      waistWorld[0] - sim.state.walker.x,
-      waistWorld[1] - sim.state.walker.y,
-      waistWorld[2] - sim.state.walker.z,
+    // Pick torch back up from where it rests on the ground with the left tracked hand
+    const tp = sim.state.tools.positions.torch;
+    const localGround: [number, number, number] = [
+      tp[0] - sim.state.walker.x,
+      tp[1] - sim.state.walker.y,
+      tp[2] - sim.state.walker.z,
     ];
     stepSessionFrame(
       sim, colliders, live, sn, st,
-      makeSample(head, makeHand(localSlot, 1), makeHand([0.25, 1.0, -0.25], 0)),
+      makeSample(head, makeHand(localGround, 1), makeHand([0.25, 1.0, -0.25], 0)),
       1,
     );
     expect(sim.state.tools.inventory.torch.location).toBe('other_hand');
     expect(sim.state.tools.inventory.torch.lit).toBe(true);
+  });
+
+  it('holsters prybar, disc, brush, and key to rides_at when let go at the waist/hip with tracked hands', () => {
+    const colliders = buildLayoutColliders();
+    const live = liveNumbers(showcaseConfig);
+    const sn = sessionNumbers(showcaseConfig);
+    for (const id of ['prybar', 'disc', 'brush', 'key'] as const) {
+      const sim = new WalkSimulation(42);
+      const st = newSessionRigState();
+      sim.state.walker.x = 20;
+      sim.state.walker.y = 0;
+      sim.state.walker.z = 58;
+      sim.state.areaId = '1';
+      pickUpTool(sim.state.tools, id, 'main');
+      const head: [number, number, number] = [0, 1.6, 0];
+      stepSessionFrame(
+        sim, colliders, live, sn, st,
+        makeSample(head, makeHand([-0.25, 1.0, -0.25], 0), makeHand([0.05, 1.0, -0.05], 1)),
+        1,
+      );
+      stepSessionFrame(
+        sim, colliders, live, sn, st,
+        makeSample(head, makeHand([-0.25, 1.0, -0.25], 0), makeHand([0.05, 1.0, -0.05], 0)),
+        1,
+      );
+      expect(sim.state.tools.inventory[id].location).toBe('rides_at');
+    }
   });
 });
 

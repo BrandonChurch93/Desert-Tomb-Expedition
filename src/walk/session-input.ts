@@ -622,16 +622,11 @@ export function stepSessionFrame(
     const handKind = sample[e.hand === 'main' ? MAIN_SIDE : OTHER_SIDE]?.kind;
     let r: { action: string; detail: string };
     if (e.kind === 'release') {
-      const maskLoc = sim.state.tools.inventory.mask.location;
-      const holdingMask = maskLoc === (e.hand === 'main' ? 'main_hand' : 'other_hand');
       const prybarLoc = sim.state.tools.inventory.prybar.location;
       const holdingPrybar = prybarLoc === (e.hand === 'main' ? 'main_hand' : 'other_hand');
       const returnJamPrybar = Boolean(st.jamPinchHolster?.[e.hand]);
       if (st.jamPinchHolster) st.jamPinchHolster[e.hand] = false;
-      if (handKind === 'hand' && holdingMask) {
-        // Ruling 538rh / 494rb: the mask stays held when a tracked hand opens.
-        r = { action: 'keep_held', detail: 'Mask stays held in open hand' };
-      } else if (handKind === 'hand' && returnJamPrybar && holdingPrybar) {
+      if (handKind === 'hand' && returnJamPrybar && holdingPrybar) {
         // Ruling 538ri 2c / 538rj 4a (494rl): opening the hand after a gear-jam pinch returns the pry bar to the belt.
         holsterTool(sim.state.tools, 'prybar');
         r = { action: 'holster', detail: 'Returned prybar to belt after jamming gears' };

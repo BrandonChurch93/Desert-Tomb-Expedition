@@ -201,8 +201,6 @@ export const PILLARS_MIRROR_REACH_M = 2.2;
  */
 export const RIDING_SLOT_OFFSETS: Readonly<Partial<Record<ToolId, { right: number; forward: number }>>> = {
   key: { right: -0.16, forward: 0.08 },
-  // Ruling 538rh / 494rb: waist riding place for the torch when let go with tracked hands (world/ names no other on-body place).
-  torch: { right: -0.20, forward: 0.04 },
 };
 
 export function ridingToolWorldPosition(
@@ -1440,17 +1438,6 @@ export function dropHeldLive(
     if (holder) {
       placeTorchInHolder(s.tools, holder.id);
       result = { action: 'place_in_holder', detail: `Set torch in ${holder.id}` };
-    } else if (held === 'torch' && by.handKind === 'hand') {
-      // Ruling 538rh / 494rb: when let go with tracked hands away from an iron holder, the torch rides at the waist.
-      const torch = inv.torch;
-      torch.location = 'rides_at';
-      s.tools.torchHolderId = null;
-      torch.everPickedUp = true;
-      torch.droppedElapsedS = 0;
-      torch.unreachableElapsedS = 0;
-      torch.farReminderShown = false;
-      torch.distanceM = 0;
-      result = { action: 'holster', detail: 'torch rides at the waist' };
     } else if (atRide && holsterTool(s.tools, held)) {
       result = { action: 'holster', detail: `${held} rides on the walker` };
     } else if (overShaft(at[0], at[2])) {
