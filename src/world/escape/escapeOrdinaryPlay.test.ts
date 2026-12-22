@@ -124,10 +124,12 @@ function walkUnseededToMaskLift(): { sim: WalkSimulation; colliders: BoxCollider
   expect(sim.state.tools.inventory.prybar.everPickedUp).toBe(true);
   expect(sim.state.tools.inventory.disc.everPickedUp).toBe(true);
 
-  // Already within 3.0 m of map-table oil lamp (24.36, 52.154) from the crate side
-  walkTo(sim, colliders, 23.0, 53.4, { run: true });
+  // Beside the table, within the key's 1.6 m of the map-table oil lamp (24.36, 52.154) (Ruling 538oc item 2),
+  // then back clear of the table
+  walkTo(sim, colliders, 24.303, 53.293, { run: true });
   expect(interactLive(sim, nums).action).toBe('light_torch');
   expect(sim.state.tools.inventory.torch.lit).toBe(true);
+  walkTo(sim, colliders, 23.0, 53.4, { run: true });
 
   // 2. Walk from Dig Camp through canyon mouth & slot to Area 2 (Tomb Front)
   walkTo(sim, colliders, 12.0, 38.0, { run: true });

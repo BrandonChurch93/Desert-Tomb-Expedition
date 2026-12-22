@@ -9,6 +9,7 @@ import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
 import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
+import { CAMP_LAMP_HAND_PRESS_REACH_M, CAMP_LAMP_KEY_REACH_M } from '../world/camp/campTouchUse';
 import { showBlockedPressWords, tidyPressWords } from './press-words';
 import {
   RAMP_AREA_ID,
@@ -609,7 +610,7 @@ function pressLive(
     // An unlit torch in hand at the lamp is lit first: that press is needed, the map is not.
     const torchWaitsAtLamp = !by && !s.tools.inventory.torch.lit &&
       (s.tools.inventory.torch.location === 'main_hand' || s.tools.inventory.torch.location === 'other_hand') &&
-      Math.hypot(24.36 - pos[0], 52.154 - pos[2]) < 3.0;
+      Math.hypot(24.36 - pos[0], 52.154 - pos[2]) < CAMP_LAMP_KEY_REACH_M;
     // Crate tools hidden until their crate's model settles (Ruling 505m) still stand in the map's way.
     const mapRivalM = Math.min(bestId ? bestDist : Number.POSITIVE_INFINITY,
       campCrateContestDistance(s.mechanisms, s.tools.inventory, s.walker, by), // a shut crate the pry bar could open now
@@ -668,7 +669,7 @@ function pressLive(
   // 2. Light torch at camp map-table oil lamp
   const lampDist = Math.hypot(24.36 - pos[0], 52.154 - pos[2]);
   const torchLoc = s.tools.inventory.torch.location;
-  if (lampDist < 3.0 && !s.tools.inventory.torch.lit && (torchLoc === 'main_hand' || torchLoc === 'other_hand')) {
+  if (lampDist < (by ? CAMP_LAMP_HAND_PRESS_REACH_M : CAMP_LAMP_KEY_REACH_M) && !s.tools.inventory.torch.lit && (torchLoc === 'main_hand' || torchLoc === 'other_hand')) {
     lightWalkerTorch(s.tools);
     return { action: 'light_torch', detail: 'Lit torch at camp oil lamp' };
   }
