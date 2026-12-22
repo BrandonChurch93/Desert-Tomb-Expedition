@@ -1,0 +1,63 @@
+start {"x":25.556,"z":55.011,"area":"1","st":"camp_arrival","tick":47,"sb":0}
+  E -> pickup
+  E -> pickup
+  E -> pickup
+  E -> light_torch
+camp {"torch":"other_hand*","prybar":"rides_at","disc":"main_hand","brush":"rides_at","key":"pedestal","mask":"sarcophagus"}
+  loading ramp_corridors
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading bridge_keyroom,gallery_hall,gallery_kings_near
+  loading gallery_hall
+  loading gallery_hall
+  loading gallery_hall
+  loading burial
+  E -> door_open
+beside the stone {"x":-0.86,"z":-6.382,"area":"3","st":"ramp_top","tick":4258,"sb":0}
+  E -> press_dart_stone_prybar
+stone {"pressed":true,"brazier":false,"torches":[false,false,false]}
+past the stone {"x":-0.108,"z":-12.671,"area":"3","st":"ramp_past_trap","tick":4409,"sb":0}
+hall of pillars {"x":-1.302,"z":-29.344,"area":"4","st":"pillars_entry","tick":4804,"sb":0}
+  E -> light_pillars_oil
+  E -> align_mirror
+  mirror stand 0.7 -32.3 at 0.545 -32.071 reach 1.48 -> align_mirror Turned mirror 1 of 4
+  E -> align_mirror
+  mirror stand -0.6 -38 at -0.548 -37.73 reach 1.35 -> align_mirror Turned mirror 2 of 4
+  E -> align_mirror
+  mirror stand 0.7 -38.4 at 0.445 -38.263 reach 1.56 -> align_mirror Turned mirror 3 of 4
+  E -> align_four_mirrors
+  mirror stand 0.7 -45 at 0.689 -44.715 reach 1.34 -> align_four_mirrors Turned the last mirror: the sun beam opens the far door
+mirrors {"aligned":[true,true,true,true],"beam":true}
+  E -> light_bridge_oil
+  E -> pull_bridge_chain
+past the bridge {"x":0.011,"z":-64.172,"area":"5","st":"bridge_far_ledge","tick":6237,"sb":0}
+  E -> take_key
+  E -> jam_gears
+  strike swing_prybar Swing the pry bar
+  strike swing_prybar Swing the pry bar
+  strike swing_prybar Swing the pry bar
+  strike swing_prybar Swing the pry bar
+  strike swing_prybar Swing the pry bar
+  strike swing_prybar Swing the pry bar
+  strike swing_prybar Swing the pry bar
+  strike swing_prybar Swing the pry bar
+  strike swing_prybar Swing the pry bar
+  strike swing_prybar Swing the pry bar
+scorpion [true,true] {"x":-0.022,"z":-95.041,"area":"7","st":"gallery_scorpion_defeated","tick":7762,"sb":0}
+  E -> light_burial_oil
+  E -> unlock_sarcophagus
+  E -> push_sarcophagus_lid
+  way out loading camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:ready escape:ready gallery_kings_far:ready
+  way out loading camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:ready escape:ready gallery_kings_far:ready
+  E -> lift_mask
+mask {"torch":"other_hand*","prybar":"rides_at","disc":"door_slab_embedded","brush":"rides_at","key":"rides_at","mask":"main_hand"} {"x":-1.221,"z":-109.935,"area":"9","st":"escape_burial_start","tick":9030,"sb":0}
+END {"x":4.418,"z":28.727,"area":"1","st":"escape_canyon_mouth","tick":12347,"sb":0} {"torch":"other_hand*","prybar":"rides_at","disc":"door_slab_embedded","brush":"rides_at","key":"rides_at","mask":"main_hand"}
+end mechanisms (some): {"escapeActive":true,"tombFront":1,"kings":2,"pillars":3,"bridgeBroken":5,"keyRoomDoorsLockedOpen":true}
+end words (messageMetrics): []
+words the world shows at the end: {"walker":[4.418,0.45,28.727],"words":[{"key":"mask|take|R: Start again|1","shown":true,"at":[5.48,0.1,30.422],"opacity":1}]}
+before R {"x":4.418,"z":28.727,"area":"1","st":"escape_canyon_mouth","tick":12357,"sb":0}  after Q (not restart) {"st":"escape_canyon_mouth","inv":{"torch":"other_hand*","prybar":"rides_at","disc":"door_slab_embedded","brush":"rides_at","key":"rides_at","mask":"ground"}}
+words the world shows after R: []
+after REAL R press {"x":25.556,"z":55.011,"area":"1","st":"camp_arrival","tick":0,"sb":0} {"torch":"camp_crate","prybar":"camp_crate","disc":"camp_crate","brush":"rides_at","key":"pedestal","mask":"sarcophagus"}
+R again at the start (must not restart: tick runs on) {"x":25.556,"z":55.011,"area":"1","st":"camp_arrival","tick":0,"sb":0}
+played snapshot at {"x":25.556,"z":55.011,"area":"1","st":"camp_arrival","tick":9000,"sb":0} objects 1272
+ERRORS 
+exit 0
