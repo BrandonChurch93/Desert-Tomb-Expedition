@@ -11,7 +11,7 @@ import {
 import { installImageFetchRetry, uninstallImageFetchRetry } from '../../core/imageFetchRetry';
 import { loadGalleryArchitecture, torchFlicker } from './architecture/loader';
 import { loadGalleryBay1 } from './bay1/loader';
-import { createGalleryLitAir } from './fire/litAir';
+import { GALLERY_LIT_AIR_MAP, createGalleryLitAir, galleryLitAirMapTiles } from './fire/litAir';
 import { loadFarKingsLightOnly, loadGalleryKings } from './kings/loader';
 import { GALLERY_LIGHTING_CONFIG, createGalleryEnvCapture } from './lighting';
 import {
@@ -63,9 +63,12 @@ function asInAPage(
 ): {
   askings: (ending: string) => number;
   serveAll: () => void;
+  /** From here on a picture decodes to this size (8 by 8 until then). */
+  picturesDecodeAs: (width: number, height: number) => void;
 } {
   const asked: string[] = [];
   let refusing = true;
+  let size = { width: 8, height: 8 };
   vi.stubGlobal('window', { location: { search: '' } });
   vi.stubGlobal('Image', class {});
   vi.stubGlobal('ProgressEvent', class {});
@@ -83,7 +86,7 @@ function asInAPage(
     _onProgress?: (event: ProgressEvent) => void,
     onError?: (err: unknown) => void,
   ) {
-    const picture = { width: 8, height: 8 } as unknown as HTMLImageElement;
+    const picture = { ...size } as unknown as HTMLImageElement;
     const path = new URL(this.manager.resolveURL((this.path ?? '') + url), host).pathname;
     asked.push(path);
     if (refusing && refusePicture(path)) queueMicrotask(() => onError?.(new Error(`refused: ${path}`)));
@@ -111,6 +114,9 @@ function asInAPage(
     askings: (ending) => asked.filter((p) => p.endsWith(ending)).length,
     serveAll: () => {
       refusing = false;
+    },
+    picturesDecodeAs: (width, height) => {
+      size = { width, height };
     },
   };
 }
@@ -606,6 +612,59 @@ describe("Ruling 538pg item 1 — in the headset, where the session draws the sc
     expect(putOn).toBe(1);
     hall.dispose();
     capture.dispose();
+  }, 120000);
+});
+
+describe("Ruling 538qb item 2 — the made dust map of the lit air (lit_air_dust.png)", () => {
+  const isDustMap = (path: string): boolean => path.endsWith('/air/maps/lit_air_dust.png');
+  /** The size the dust map was made at (the page of these tests decodes a picture to 8 by 8 until told). */
+  const MADE = [GALLERY_LIT_AIR_MAP.width, galleryLitAirMapTiles().height] as const;
+
+  it('capture, the film and tests: one try; refused, the air fails loudly, naming the file, and is not drawn', async () => {
+    asInAPage(() => false, isDustMap);
+    const air = createGalleryLitAir(7);
+    expect(await failure(air.mapsReady)).toContain('/assets/gallery/air/maps/lit_air_dust.png');
+    expect(air.group.visible).toBe(false);
+    air.dispose();
+  }, 120000);
+
+  it("capture, the film and tests: one try; refused, the hall's load fails naming the file, as for the two models of the air", async () => {
+    asInAPage(() => false, isDustMap);
+    const unit = buildGalleryLookSample({ seed: 1, deferSubgroups: true, onPrepareGroup: async () => {} });
+    expect(await failure(unit.loadHallAndBay1(), 20000)).toContain('/assets/gallery/air/maps/lit_air_dust.png');
+    expect(unit.group.getObjectByName('gallery_lit_air_and_dust')!.visible).toBe(false);
+    unit.dispose();
+  }, 240000);
+
+  it('live play: refused, the map is asked again without end, the air waits for it and is not drawn meanwhile', async () => {
+    const page = asInAPage(() => false, isDustMap);
+    const live = livePlay();
+    const air = createGalleryLitAir(7);
+    expect(await outcome(air.mapsReady, 200)).toBe('still waiting');
+    expect(air.group.visible).toBe(false);
+    const asked = page.askings('/air/maps/lit_air_dust.png');
+    await live.nextAsking();
+    await settle(60);
+    expect(page.askings('/air/maps/lit_air_dust.png')).toBeGreaterThan(asked);
+    expect(await outcome(air.mapsReady, 200)).toBe('still waiting');
+    expect(air.group.visible).toBe(false);
+    // served, as it was made: the wait is over and the air is drawn
+    page.picturesDecodeAs(MADE[0], MADE[1]);
+    page.serveAll();
+    await live.nextAsking();
+    await settle(60);
+    expect(await outcome(air.mapsReady, 200)).toBe('over');
+    expect(air.group.visible).toBe(true);
+    air.dispose();
+  }, 120000);
+
+  it('the air is not drawn before its map has come, and is drawn from the moment it has', async () => {
+    asInAPage(() => false).picturesDecodeAs(MADE[0], MADE[1]);
+    const air = createGalleryLitAir(7);
+    expect(air.group.visible).toBe(false);
+    expect(await outcome(air.mapsReady, 200)).toBe('over');
+    expect(air.group.visible).toBe(true);
+    air.dispose();
   }, 120000);
 });
 
