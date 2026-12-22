@@ -1,4 +1,4 @@
-Report 85, King 1. Tue Dec 22 2026, 9:14 AM MT. Ruling 538qd items 2b to 2d.
+Report 85, King 1. Tue Dec 22 2026, 9:10 AM MT. Ruling 538qd items 2b to 2d.
 
 Candidate `candidate/bridge-blade-swing-538qd` @ `d07e5e22b14b0b6be6bd3cbdf08d8217ec4824d5`: on 494pq (`4f057ad2`), 70th head `7071a925` merged in.
 
