@@ -46,8 +46,14 @@ export interface CampMapHand {
   readonly at: Vec3;
 }
 
-/** The desktop's reach to a lying thing, in plan: the same 3.2 m `interactLive` gives a lying tool. */
-export const CAMP_MAP_DESKTOP_REACH_M = 3.2;
+/**
+ * The desktop's reach to the sheet, in plan (Rulings 538nv, 538oc): 1.6 m, the distance the desktop lays it back from. It was
+ * the 3.2 m `interactLive` gives a lying tool, and the first press at the camp's entry, 2.92 m from the table, took
+ * the map (and so read it) before a step was taken.
+ */
+export const CAMP_MAP_DESKTOP_REACH_M = 1.6;
+/** The desktop's reach to a lying tool, in plan: the 3.2 m `interactLive` gives one. */
+const TOOL_DESKTOP_REACH_M = 3.2;
 /** A tracked hand's reach to the sheet: the same 0.35 m `HAND_REACH_M` gives a tool, from the sheet's nearest point. */
 export const CAMP_MAP_HAND_REACH_M = 0.35;
 /** The desktop lays the map back on the table from this near, in plan, when it faces the table. */
@@ -145,7 +151,7 @@ export function campMapWinsPress(
  * reach (Infinity for none), to be weighed against the map like any other tool.
  */
 export function campHiddenCrateToolM(tools: ToolSystemState, walker: CampMapWalker, by?: CampMapHand): number {
-  const reach = by ? CAMP_MAP_HAND_REACH_M : CAMP_MAP_DESKTOP_REACH_M;
+  const reach = by ? CAMP_MAP_HAND_REACH_M : TOOL_DESKTOP_REACH_M;
   let best = Number.POSITIVE_INFINITY;
   for (const id of ALL_TOOL_IDS) {
     if (tools.inventory[id].location !== 'camp_crate') continue;
