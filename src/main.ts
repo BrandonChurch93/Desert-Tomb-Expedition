@@ -20,7 +20,14 @@ const MODES = ['live', 'autopilot', 'capture', 'probe'] as const;
 const SCENES = ['blockout', 'heavy-test'] as const;
 const note = document.getElementById('note') as HTMLElement;
 const loadingView = document.getElementById('loading');
-const clearLoading = () => { if (loadingView && loadingView.parentNode) loadingView.remove(); };
+// While the loading screen is up nothing of the game may be played or entered (Rulings 538qw, 538qz): the walk is
+// not stepped, the keys and the mouse do nothing, and the Enter VR button is disabled until `clearLoading`.
+const loadingIsUp = () => Boolean(loadingView && loadingView.parentNode);
+const clearLoading = () => {
+  if (loadingView && loadingView.parentNode) loadingView.remove();
+  const enter = document.getElementById('xr-enter') as HTMLButtonElement | null;
+  if (enter) enter.disabled = false;
+};
 const say = (text: string) => { if (note) { note.textContent = text; note.style.display = text ? 'block' : 'none'; } };
 
 // The line that says why there is no Enter VR button. It goes when the player starts to play, as the note does.
@@ -73,6 +80,8 @@ async function attachWebXRButton(engine: Engine): Promise<void> {
   const btn = document.createElement('button');
   btn.id = 'xr-enter';
   btn.textContent = 'Enter VR';
+  // Disabled for pointer and keyboard alike until the loading screen goes (Ruling 538qz); `clearLoading` enables it.
+  btn.disabled = loadingIsUp();
   Object.assign(btn.style, {
     position: 'fixed',
     right: '14px',
@@ -87,6 +96,7 @@ async function attachWebXRButton(engine: Engine): Promise<void> {
   });
   let activeSession: any = null;
   btn.addEventListener('click', async () => {
+    if (loadingIsUp()) return;
     if (activeSession) {
       await activeSession.end();
       return;
@@ -278,6 +288,8 @@ async function start() {
   const held = new Set<string>();
   let yawDelta = 0;
   let pitchDelta = 0;
+  // Shut in live play until the first load is over and the loading screen has gone (Rulings 538ba, 538pa, 538qz).
+  let campGateOpen = !(mode === 'live' && engine.blockout);
 
   if (mode === 'live') {
     void attachWebXRButton(engine);
@@ -285,21 +297,23 @@ async function start() {
     const startNote = 'Desert Tomb Expedition · WASD / Arrows to walk · Mouse drag to look\nShift runs · E or click picks up / uses · K satchel key · Q drops held tool';
     if (noteUp) say(startNote);
     bindDesktopControls(engine.renderer.domElement, window, held, {
-      dismissNote: () => { if (noteUp) { noteUp = false; say(''); } dismissWhyNoEnterVr(); },
+      dismissNote: () => { if (!campGateOpen) return; if (noteUp) { noteUp = false; say(''); } dismissWhyNoEnterVr(); },
       use: () => {
+        if (!campGateOpen) return;
         engine.blockout?.startPostFirstFrameAssets(engine.walkSim?.state.walker.z ?? null);
         engine.interactBlockout();
       },
-      drop: () => { engine.dropHeldBlockout(); },
-      satchelKey: () => { engine.toggleSatchelKeyBlockout(); },
+      drop: () => { if (campGateOpen) engine.dropHeldBlockout(); },
+      satchelKey: () => { if (campGateOpen) engine.toggleSatchelKeyBlockout(); },
       restart: () => {
-        if (!engine.restartAtEnd()) return;
+        if (!campGateOpen || !engine.restartAtEnd()) return;
         // The page's own start lines come back with the game, as a fresh load has them.
         if (!stats) { noteUp = true; say(startNote); }
         whyDismissed = false;
         if (whyText) showWhyNoEnterVr(whyText);
       },
       look: (dx, dy) => {
+        if (!campGateOpen) return;
         yawDelta -= dx * 0.0025;
         pitchDelta -= dy * 0.0025;
       },
@@ -307,7 +321,6 @@ async function start() {
   }
 
   let drawn = 0, shownAt = 0;
-  let campGateOpen = !(mode === 'live' && engine.blockout);
   const gl2 = engine.renderer.getContext() as WebGL2RenderingContext;
   const hasFence = typeof gl2.fenceSync === 'function' && typeof gl2.getSyncParameter === 'function';
   let liveSync: WebGLSync | null = null;
@@ -343,23 +356,8 @@ async function start() {
     const ticks = engine.clock.followRealTime(now);
     if (engine.clock.stepped) return;
 
-    if (mode === 'live') {
-      const f = (held.has('KeyW') || held.has('ArrowUp') ? 1 : 0) - (held.has('KeyS') || held.has('ArrowDown') ? 1 : 0);
-      const r = (held.has('KeyD') ? 1 : 0) - (held.has('KeyA') ? 1 : 0);
-      const t = (held.has('ArrowRight') ? 1 : 0) - (held.has('ArrowLeft') ? 1 : 0);
-      const run = held.has('ShiftLeft') || held.has('ShiftRight');
-      if (f !== 0 || r !== 0 || t !== 0 || yawDelta !== 0 || pitchDelta !== 0) {
-        engine.blockout?.startPostFirstFrameAssets(engine.walkSim?.state.walker.z ?? null);
-      }
-      if (ticks > 0 || yawDelta !== 0 || pitchDelta !== 0) {
-        engine.stepBlockoutLive({ forward: f, right: r, turn: t, run, yawDelta, pitchDelta }, ticks);
-        yawDelta = 0;
-        pitchDelta = 0;
-      }
-    } else if (ticks > 0) {
-      engine.stepBlockoutAutopilot(ticks);
-    }
-
+    // The loading screen is up: the walk is not stepped (Ruling 538qz). The ticks of this frame are dropped, not
+    // owed, so the game starts at its first tick when the screen goes; held keys count from then on.
     if (!campGateOpen) {
       if (drawn === 0) {
         drawDesktopLivePaced();
@@ -382,6 +380,23 @@ async function start() {
         });
       }
       return;
+    }
+
+    if (mode === 'live') {
+      const f = (held.has('KeyW') || held.has('ArrowUp') ? 1 : 0) - (held.has('KeyS') || held.has('ArrowDown') ? 1 : 0);
+      const r = (held.has('KeyD') ? 1 : 0) - (held.has('KeyA') ? 1 : 0);
+      const t = (held.has('ArrowRight') ? 1 : 0) - (held.has('ArrowLeft') ? 1 : 0);
+      const run = held.has('ShiftLeft') || held.has('ShiftRight');
+      if (f !== 0 || r !== 0 || t !== 0 || yawDelta !== 0 || pitchDelta !== 0) {
+        engine.blockout?.startPostFirstFrameAssets(engine.walkSim?.state.walker.z ?? null);
+      }
+      if (ticks > 0 || yawDelta !== 0 || pitchDelta !== 0) {
+        engine.stepBlockoutLive({ forward: f, right: r, turn: t, run, yawDelta, pitchDelta }, ticks);
+        yawDelta = 0;
+        pitchDelta = 0;
+      }
+    } else if (ticks > 0) {
+      engine.stepBlockoutAutopilot(ticks);
     }
 
     if (mode === 'live') {
