@@ -325,23 +325,22 @@ export function areaIdAtPosition(x: number, z: number): string {
 }
 
 /**
- * Resolve horizontal circle vs active wall/obstacle OBB colliders in the walker's vertical band.
- * Keeps the walker's round body (radius = walk.bodyWidthM / 2) outside solid walls and obstacles.
+ * One pass over the solids in the list's order: the body's round is pushed out of each it is in, one at a time.
+ * `least`: a reach into a solid no deeper than this is let be (0 on a first pass: every reach is pushed out).
  */
-export function resolveHorizontalCollision(
+function pushOutOnce(
   x: number,
-  y: number,
   z: number,
+  yMin: number,
+  yMax: number,
   bodyRadius: number,
-  bodyHeight: number,
   colliders: readonly BoxCollider[],
-): { x: number; z: number; collidedWith: string[] } {
+  least: number,
+  hit: (c: BoxCollider) => void,
+): { x: number; z: number; pushed: number } {
   let rx = x;
   let rz = z;
-  const collidedWith: string[] = [];
-  const yMin = y + 0.15;
-  const yMax = y + bodyHeight;
-
+  let pushed = 0;
   for (const c of colliders) {
     if (!c.active) continue;
     if (c.category !== 'wall' && c.category !== 'obstacle') continue;
@@ -368,7 +367,8 @@ export function resolveHorizontalCollision(
     const distSq = ex * ex + ez * ez;
 
     if (distSq < bodyRadius * bodyRadius) {
-      collidedWith.push(c.name);
+      if (least > 0 && distSq > 1e-8 && bodyRadius - Math.sqrt(distSq) <= least) continue;
+      hit(c);
       let pushX = 0;
       let pushZ = 0;
       if (distSq > 1e-8) {
@@ -391,8 +391,64 @@ export function resolveHorizontalCollision(
       const wSin = Math.sin(turn);
       rx += pushX * wCos - pushZ * wSin;
       rz += pushX * wSin + pushZ * wCos;
+      pushed = Math.max(pushed, Math.hypot(pushX, pushZ));
     }
   }
+  return { x: rx, z: rz, pushed };
+}
 
-  return { x: rx, z: rz, collidedWith };
+/**
+ * After a walker's first pass a reach into a solid no deeper than this is let be (a thousandth of a millimetre): a
+ * push leaves him at his half width from a solid give or take the last bit of the sum, and that bit is not pushed again.
+ */
+const WALKER_SETTLED_M = 1e-6;
+/** His body counts as in a solid when it reaches further than this into it (0.1 mm). */
+const WALKER_IN_SOLID_M = 1e-4;
+/** The most passes a walker's step takes. A neck whose two sides face each other never settles, however many. */
+const WALKER_PASSES = 16;
+
+/**
+ * Resolve horizontal circle vs active wall/obstacle OBB colliders in the walker's vertical band.
+ * Keeps the walker's round body (radius = walk.bodyWidthM / 2) outside solid walls and obstacles.
+ *
+ * Without `from` it is one pass over the solids in their order, as it always was: a place is pushed out of each solid
+ * it is in, one at a time, and what the last push did to an earlier solid is not looked at again.
+ *
+ * With `from` (Ruling 538ng: "the walker must neither enter nor stick in a gap narrower than itself") it is a
+ * walker's step from a place to (x, z). The pass is taken again while it still pushes, so that a push out of one solid
+ * into another is itself pushed out. Where the first pass leaves the body in no solid the place is that pass's own, to
+ * the last bit. If the passes do not settle (a gap narrower than the body, whose two sides push him to and fro), he
+ * stays at `from`, where his body was in no solid. If his body was already in a solid at `from` (he was put there, or a
+ * solid moved onto him), he is not held: he gets the passes' place, so that he can always walk out.
+ */
+export function resolveHorizontalCollision(
+  x: number,
+  y: number,
+  z: number,
+  bodyRadius: number,
+  bodyHeight: number,
+  colliders: readonly BoxCollider[],
+  from?: { x: number; z: number },
+): { x: number; z: number; collidedWith: string[] } {
+  const collidedWith: string[] = [];
+  const yMin = y + 0.15;
+  const yMax = y + bodyHeight;
+  const seen = new Set<BoxCollider>();
+  const hit = (c: BoxCollider): void => {
+    if (seen.has(c)) return;
+    seen.add(c);
+    collidedWith.push(c.name);
+  };
+  let at = pushOutOnce(x, z, yMin, yMax, bodyRadius, colliders, 0, hit);
+  if (!from || at.pushed === 0) return { x: at.x, z: at.z, collidedWith };
+
+  for (let pass = 1; pass < WALKER_PASSES && at.pushed > 0; pass++) {
+    at = pushOutOnce(at.x, at.z, yMin, yMax, bodyRadius, colliders, WALKER_SETTLED_M, hit);
+  }
+  if (at.pushed === 0) return { x: at.x, z: at.z, collidedWith };
+  // Not settled. Is his body in a solid where the passes left him, and was it in none where he stood?
+  const inSolid = (px: number, pz: number): boolean =>
+    pushOutOnce(px, pz, yMin, yMax, bodyRadius - WALKER_IN_SOLID_M, colliders, 0, () => {}).pushed > 0;
+  if (inSolid(at.x, at.z) && !inSolid(from.x, from.z)) return { x: from.x, z: from.z, collidedWith };
+  return { x: at.x, z: at.z, collidedWith };
 }
