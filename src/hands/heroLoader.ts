@@ -17,6 +17,7 @@ import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee }
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { waitForSharedFlameMaps } from './flameMaps';
 import { handsShaderWarmupSlicer } from './shaderWarmupSlice';
+import { loadSection, sectionLoadRetry } from '../core/sectionLoadRetry';
 import type { ToolId } from '../walk/state-table';
 
 // Shared single-parse cache for /assets/mechanisms/tomb_key.glb (Lead Ruling 538hk).
@@ -1169,12 +1170,17 @@ export async function loadHeroTools(
     ? HERO_TOOL_SPECS.filter((spec) => options.toolIds!.includes(spec.id))
     : HERO_TOOL_SPECS;
 
+  const retryActive = sectionLoadRetry() !== null;
   const results = await Promise.all(
     specs.map((spec) =>
-      loadHeroTool(spec, baseUrl, gltfLoader, texLoader).catch((err) => {
-        console.warn(`[hands.heroLoader] failed to load ${spec.id}:`, err);
-        return null;
-      }),
+      retryActive
+        ? loadSection(`hands.tool.${spec.id}`, () =>
+            loadHeroTool(spec, baseUrl, gltfLoader, texLoader),
+          )
+        : loadHeroTool(spec, baseUrl, gltfLoader, texLoader).catch((err) => {
+            console.warn(`[hands.heroLoader] failed to load ${spec.id}:`, err);
+            return null;
+          }),
     ),
   );
   return results.filter((t): t is LoadedHeroTool => t !== null);
@@ -1196,6 +1202,10 @@ export function applyHeroGeometrySwaps(
         const prev = obj.geometry;
         obj.geometry = builtGeom;
         prev?.dispose();
+        if (obj.userData?.__heroRetryHidden) {
+          delete obj.userData.__heroRetryHidden;
+          obj.visible = true;
+        }
         obj.userData = {
           ...obj.userData,
           builtBy: 'glb',
@@ -1251,9 +1261,31 @@ export function ensureHeroToolUpgradedInBrowser(
   if (typeof window === 'undefined' || typeof fetch !== 'function') return;
   if (toolRoot.userData.heroToolUpgraded || toolRoot.userData.heroToolUpgradeStarted) return;
   toolRoot.userData.heroToolUpgradeStarted = true;
+  if (sectionLoadRetry() !== null) {
+    const spec = HERO_TOOL_SPECS.find((s) => s.id === toolId);
+    if (spec) hideToolStandInsForLiveRetry(toolRoot, spec);
+  }
   void upgradeBlockoutToolsInBrowser(new Map([[toolId, toolRoot]]), {
     toolIds: [toolId],
     isDisposed,
+  }).catch(() => {});
+}
+
+function hideToolStandInsForLiveRetry(toolRoot: THREE.Object3D, spec: HeroToolSpec): void {
+  const standInNames = new Set(spec.standInMeshNames);
+  toolRoot.traverse((obj) => {
+    if ((obj as THREE.Light).isLight) return;
+    if ((obj as THREE.Mesh).isMesh || (obj as THREE.Sprite).isSprite || (obj as THREE.Points).isPoints) {
+      if (
+        standInNames.has(obj.name) ||
+        obj.userData?.isStandIn === true ||
+        obj.userData?.standin === true
+      ) {
+        delete obj.userData.__crateGateHidden;
+        obj.userData.__heroRetryHidden = true;
+        obj.visible = false;
+      }
+    }
   });
 }
 

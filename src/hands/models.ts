@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { hashInts, hashString, smoothNoise } from '../core/random';
+import { loadSection, sectionLoadRetry } from '../core/sectionLoadRetry';
 import type { ToolId } from '../walk/state-table';
 import {
   countGeometryTriangles,
@@ -1946,25 +1947,33 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
   const startMpfbLoad = (): Promise<void> => {
     if (mpfbReady) return mpfbReady;
     if (typeof window === 'undefined') return Promise.resolve();
-    mpfbReady = loadMpfbHandModel(side, desiredDetail)
-      .then((mpfb) => {
-        if (disposed) {
-          mpfb.dispose();
-          return;
-        }
-        loadedMpfb = mpfb;
-        mpfb.applyPose(currentPose);
-        forearm.add(mpfb.group);
-        for (const m of standInMeshes) {
-          m.parent?.remove(m);
-          m.geometry.dispose();
-        }
-        standInMeshes.length = 0;
-        void mpfb.setDetail(desiredDetail);
-      })
-      .catch((err) => {
-        console.warn(`[hands] failed to load MPFB hand_${side}.glb; keeping procedural fallback:`, err);
-      });
+    const retryActive = sectionLoadRetry() !== null;
+    if (retryActive) {
+      for (const m of standInMeshes) m.visible = false;
+    }
+    const loaderPromise = retryActive
+      ? loadSection(`hands.mpfb.${side}`, () => loadMpfbHandModel(side, desiredDetail))
+      : loadMpfbHandModel(side, desiredDetail);
+    const applied = loaderPromise.then((mpfb) => {
+      if (disposed) {
+        mpfb.dispose();
+        return;
+      }
+      loadedMpfb = mpfb;
+      mpfb.applyPose(currentPose);
+      forearm.add(mpfb.group);
+      for (const m of standInMeshes) {
+        m.parent?.remove(m);
+        m.geometry.dispose();
+      }
+      standInMeshes.length = 0;
+      void mpfb.setDetail(desiredDetail);
+    });
+    mpfbReady = retryActive
+      ? applied
+      : applied.catch((err) => {
+          console.warn(`[hands] failed to load MPFB hand_${side}.glb; keeping procedural fallback:`, err);
+        });
     return mpfbReady;
   };
   const setDetail = async (detail: HandMapDetail): Promise<void> => {
