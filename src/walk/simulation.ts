@@ -14,6 +14,7 @@ import {
   type WalkSetBack,
   type WalkStateNode,
 } from './state-table';
+import { RAMP_AREA_ID, RAMP_SMALL_CREATURE_LIGHT } from '../world/ramp/spec';
 import {
   createToolSystemState,
   cloneToolSystemState,
@@ -382,6 +383,15 @@ export class WalkSimulation {
     // Area 4a (Treasury): small scorpions and scarabs scatter when the walker brings torchlight into the room.
     if (s.areaId === '4a' && !m.treasurySmallCreaturesScattered && s.tools.inventory.torch.lit) {
       m.treasurySmallCreaturesScattered = true;
+    }
+
+    // Area 3 (Entry Ramp): its own small scorpions run when a lit torch's light reaches them, wherever the torch is.
+    if (s.areaId === RAMP_AREA_ID && !m.rampSmallCreaturesScattered && s.tools.inventory.torch.lit) {
+      const torchAt = s.tools.positions.torch;
+      const [lx, lz] = RAMP_SMALL_CREATURE_LIGHT.centre;
+      if (Math.hypot(torchAt[0] - lx, torchAt[2] - lz) <= RAMP_SMALL_CREATURE_LIGHT.reachM) {
+        m.rampSmallCreaturesScattered = true;
+      }
     }
 
     // Areas 4 and 5 (Hall of Pillars, Blade Bridge): small scorpions run from the walker's burning torch.

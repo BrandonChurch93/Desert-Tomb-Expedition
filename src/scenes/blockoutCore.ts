@@ -289,6 +289,8 @@ export const DOOR_HOLD_SPECS: readonly DoorHoldSpec[] = [
 
 /** World Z where the active Hall of Pillars far-door leaf collider holds the player while bridge_keyroom loads (Ruling 538eu). */
 const PILLARS_FAR_DOOR_HOLD_Z = -52.8;
+/** A start time far behind any walk: the ramp's small scorpions are shown already hidden (see the ramp sync). */
+const RAMP_CREATURES_LONG_GONE_S = -1e6;
 /**
  * How far back from the far door the hold cue shows while the door waits (Ruling 538ml item 3). The last mirror
  * stands at z = -51.5 and answers from 3.5 m, so a player who lines it up from z = -48.0 has a beam on the seal
@@ -2782,6 +2784,12 @@ export class BlockoutSceneCore {
         this.simTimeS,
       );
       this.rampUnit.setTrapPressed(m.dartStonePressed ? 1 : 0);
+      // Small scorpions: gone into the wall foot once the walker's light has reached them. A view set up with the
+      // wall torch over them already burning (no walk behind it) shows them long gone, not caught mid-run.
+      this.rampUnit.setCreaturesScattered(
+        m.rampSmallCreaturesScattered || m.rampWallTorchesLit[0],
+        m.rampSmallCreaturesScattered ? undefined : RAMP_CREATURES_LONG_GONE_S,
+      );
       this.rampUnit.setDaylightStrength(m.escapeActive ? 0.0 : (m.tombDoorOpenProgress > 0.05 ? 1.0 : 0.2));
     }
 

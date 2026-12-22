@@ -28,6 +28,8 @@ export interface MechanismState {
   rampWallTorchesLit: [boolean, boolean, boolean];
   dartStonePressed: boolean;
   dartsFired: boolean;
+  /** The ramp's own small scorpions have run from the walker's light (hand play and the scripted walk alike). */
+  rampSmallCreaturesScattered: boolean;
 
   // Area 4: Hall of pillars
   pillarsOilLit: boolean;
@@ -395,6 +397,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
     rampWallTorchesLit: [false, false, false],
     dartStonePressed: false,
     dartsFired: false,
+    rampSmallCreaturesScattered: false,
 
     pillarsOilLit: false,
     pillarsOilFireProgress: 0,
