@@ -841,6 +841,10 @@ Authored in-repo via pure-Python generator (`pipeline/camp/bake_dust_motes.py`, 
 - `public/assets/hands/belt_loop_orm.webp` (13,080 B, 512x512) — AO/Roughness/Metallic map (zero emissive).
 - Wired via on-demand loader `src/hands/holsterLoader.ts` (`loadBeltLoopAsset`) and `src/hands/assetManifest.ts` (`HANDS_BUILT_ASSETS['hands.belt-with-a-loop-for-the-pry-bar']`). Marked `built` in `parts/PARTS.json` (Ruling 512d; zero edits to `src/scenes/blockout.ts`, `+0 B` first download).
 
+### Entry Ramp Made Sunlit Patches (`ramp.sun-highlights`, Ruling 538mi item 5)
+
+- `public/assets/ramp/ramp_sun_highlights.glb` (2,208 B, 1 node `ramp_sun_highlights`, 5 patches, 20 verts, 10 tris, normals, 1 UV set, colour and strength for each point as `COLOR_0`, SHA-256 `df4bb57b28a47ab1ff0c7542a4a4483e2e11168894ec46191f2d1f75746931b9`) and `public/assets/ramp/ramp_sun_highlight.png` (1,469 B, 64×64 RGBA PNG, sRGB colour 255,244,210 with the soft round falloff in alpha, SHA-256 `62187f34274d2e167ae2ddb85df4b14e192d647afb07318705e43584c22bf8b6`) — the five patches of daylight on the ramp (the glow in the ceiling coffer under the roof breach, the bounce on the right-hand cornice, the pool and its bright core on the floor round the trap stone, the spill in from the tomb door) and the one map they share, written by `pipeline/ramp/build_sun_highlights.py` (zero `bpy`, 2 runs byte-identical on the build machine) with the shape and the numbers `createRampDayShafts()` in `src/world/ramp/loader.ts` drew in code until this ruling. Loaded with the ramp behind the tomb door by `src/world/ramp/sunHighlightsMade.ts`; the loader keeps the additive material, the fade with distance and the daylight strength. `src/world/ramp/sunHighlightsMade.test.ts` holds the file's points, colours and every texel of the map equal to the code's numbers.
+
 ### Entry Ramp Wall Torches in Holders (`ramp.wall-torches-in-holders`, Ruling 513d C6)
 
 Authored in-repo by deterministic bake script `pipeline/ramp/bake_ramp_wall_torch.py`, loaded by `src/world/ramp/wallTorchLoader.ts` into `src/world/ramp/index.ts`, and registered `built` in `parts/PARTS.json`:
