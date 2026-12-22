@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { isPartStandIn } from '../../parts/register';
+import { sectionLoadRetry } from '../../core/sectionLoadRetry';
 import type { BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
 import { attachTreasuryDoorwaySconce } from './doorwaySconceAsset';
 
@@ -157,6 +158,17 @@ export async function attachTreasuryBronzeArtifacts(
     kind: 'prop',
   };
 
+  // Replace the three code-built doorway/sconce stand-in meshes with sculpted GLB + PBR maps.
+  const doorwaySconce = await attachTreasuryDoorwaySconce(group, io);
+  if (doorwaySconce === null && sectionLoadRetry() !== null) {
+    foundMesh.geometry.dispose();
+    material.dispose();
+    albedo.dispose();
+    normal.dispose();
+    orm.dispose();
+    return null;
+  }
+
   // Remove code-built stand-in duplicate rather than hiding it (Rule 56)
   const dup = group.getObjectByName('treasury_bronze_artifacts');
   if (dup && dup !== foundMesh) {
@@ -174,9 +186,6 @@ export async function attachTreasuryBronzeArtifacts(
   if (sconceLight && sconceLight.position.y < -1.63) {
     sconceLight.position.y = -1.63;
   }
-
-  // Replace the three code-built doorway/sconce stand-in meshes with sculpted GLB + PBR maps.
-  const doorwaySconce = await attachTreasuryDoorwaySconce(group, io);
 
   const triangles = countTriangles(foundMesh);
   let disposed = false;

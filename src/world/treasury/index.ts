@@ -4,7 +4,14 @@
 import * as THREE from 'three';
 import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
+import { loadSection, sectionLoadRetry } from '../../core/sectionLoadRetry';
 import { buildTreasuryGeometry, countGeometryTriangles, makeTransform } from './geometry';
+
+/**
+ * The name of the Treasury's section in the scene's deferred loading (`src/scenes/blockoutCore.ts`, the group Door 2
+ * waits on).
+ */
+export const TREASURY_SECTION = 'pillars_treasury';
 import { createTreasuryMaterials } from './materials';
 import {
   computeSmallCreaturePose,
@@ -1025,7 +1032,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     })();
     return shellReady;
   };
-  void setShellTier(options.shellTier ?? tier);
+  const initialShellTier = options.shellTier ?? tier;
 
   let figure: LoadedTreasuryFallenFigure | null = null;
   let figureDetail: 'rough' | 'film' | undefined;
@@ -1065,153 +1072,240 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
       }
       if (keepCurrent && figure !== null) {
         detail = figureDetail;
+      } else {
+        detail = undefined;
       }
       return false;
     });
     return figureReady;
   };
-  if (options.figureTier !== false) void setFigureTier(options.figureTier ?? tier);
+  const initialFigureTier = options.figureTier ?? tier;
 
   const standInsActive = options.figureTier !== false && blenderIo !== null;
   let clayJars: LoadedTreasuryClayJars | null = null;
-  const clayJarsReady: Promise<boolean> = !standInsActive
-    ? Promise.resolve(false)
-    : attachTreasuryClayJars(group, blenderIo, tier, () => !disposed).then((loaded) => {
-        if (disposed) { loaded?.dispose(); return false; }
-        clayJars = loaded;
-        return loaded !== null;
-      });
-
   let spokedWheel: LoadedTreasurySpokedWheel | null = null;
-  const spokedWheelReady: Promise<boolean> = !standInsActive
-    ? Promise.resolve(false)
-    : attachTreasurySpokedWheel(group, blenderIo, tier, () => !disposed).then((loaded) => {
-        if (disposed) { loaded?.dispose(); return false; }
-        spokedWheel = loaded;
-        return loaded !== null;
-      });
-
   let banglesBeads: TreasuryBanglesHandle | null = null;
-  const banglesBeadsReady: Promise<boolean> = !standInsActive
-    ? Promise.resolve(false)
-    : attachTreasuryBanglesBeads(group, atlas, blenderIo, () => !disposed).then((loaded) => {
-        if (disposed) { loaded?.dispose(); return false; }
-        banglesBeads = loaded;
-        return loaded !== null;
-      });
-
-  const smallScorpionsReady: Promise<boolean> = !standInsActive
-    ? Promise.resolve(false)
-    : attachTreasurySmallScorpions(group, atlas, blenderIo, () => !disposed).then((loaded) => {
-        if (disposed) { loaded?.dispose(); return false; }
-        smallScorpions = loaded;
-        smallScorpions?.update(lastTime, creatureScatterStartTime);
-        return loaded !== null;
-      });
-
   let coins: TreasuryCoinsHandle | null = null;
-  const coinsReady: Promise<boolean> = !standInsActive
-    ? Promise.resolve(false)
-    : attachTreasuryCoins(group, atlas, blenderIo, () => !disposed).then((loaded) => {
-        if (disposed) { loaded?.dispose(); return false; }
-        coins = loaded;
-        return loaded !== null;
-      });
-
-  const scarabsReady: Promise<boolean> = !standInsActive
-    ? Promise.resolve(false)
-    : attachTreasuryScarabs(group, atlas, blenderIo, () => !disposed).then((loaded) => {
-        if (disposed) { loaded?.dispose(); return false; }
-        scarabs = loaded;
-        scarabs?.update(lastTime, creatureScatterStartTime);
-        return loaded !== null;
-      });
-
   let heroChest: LoadedTreasuryHeroChest | null = null;
-  const heroChestReady: Promise<boolean> = !standInsActive
-    ? Promise.resolve(false)
-    : attachTreasuryHeroChest(group, blenderIo).then((loaded) => {
-        if (disposed) { loaded?.dispose(); return false; }
-        if (loaded) applyTreasuryDepthLighting(loaded.material, true);
-        heroChest = loaded;
-        return loaded !== null;
-      });
-
   let bronzeArtifacts: LoadedTreasuryBronzeArtifacts | null = null;
-  const bronzeArtifactsReady: Promise<boolean> = !standInsActive
-    ? Promise.resolve(false)
-    : attachTreasuryBronzeArtifacts(group, blenderIo).then((loaded) => {
-        if (disposed) { loaded?.dispose(); return false; }
-        bronzeArtifacts = loaded;
-        return loaded !== null;
-      });
-
-  const scorpionJewelReady: Promise<boolean> = !standInsActive
-    ? Promise.resolve(false)
-    : attachTreasuryScorpionJewel(group, blenderIo).then((loaded) => {
-        if (disposed) { loaded?.dispose(); return false; }
-        if (loaded) applyTreasuryDepthLighting(loaded.material, true);
-        scorpionJewel = loaded;
-        syncChestInteriorVisibility();
-        return loaded !== null;
-      });
-
   let rockCeiling: LoadedTreasuryRockCeiling | null = null;
-  const rockCeilingReady: Promise<boolean> = !standInsActive
-    ? Promise.resolve(false)
-    : attachTreasuryRockCeiling(group, blenderIo, tier, () => !disposed, () => shellReady).then((loaded) => {
-        if (disposed) { loaded?.dispose(); return false; }
-        rockCeiling = loaded;
-        return loaded !== null;
-      });
-
   let cobwebs: LoadedTreasuryCobwebs | null = null;
-  const cobwebsReady: Promise<boolean> = !standInsActive
-    ? Promise.resolve(false)
-    : attachTreasuryCobwebs(group, blenderIo, () => !disposed).then((loaded) => {
-        if (disposed) { loaded?.dispose(); return false; }
-        cobwebs = loaded;
-        return loaded !== null;
-      });
-
-  const wallDustVeilReady: Promise<boolean> = !standInsActive
-    ? Promise.resolve(false)
-    : attachTreasuryWallDustVeil(group, built.wallDustVeilMesh, tier, blenderIo, () => !disposed).then((loaded) => {
-        if (disposed) { loaded?.dispose(); return false; }
-        wallDustVeil = loaded;
-        wallDustVeil?.setVisible(texturesLoaded && !isWallBrushed);
-        return loaded !== null;
-      });
-
   let amphoraDustDrifts: TreasuryAmphoraDustDriftsHandle | null = null;
   const amphoraDustDriftsFallback =
     (group.getObjectByName(TREASURY_AMPHORA_DUST_DRIFTS_MESH_NAME) as THREE.Mesh | undefined) ?? null;
-  const amphoraDustDriftsReady: Promise<boolean> = !standInsActive
-    ? Promise.resolve(false)
-    : attachTreasuryAmphoraDustDrifts(group, amphoraDustDriftsFallback, tier, blenderIo, () => !disposed).then((loaded) => {
-        if (disposed) { loaded?.dispose(); return false; }
-        amphoraDustDrifts = loaded;
-        amphoraDustDrifts?.setVisible(texturesLoaded);
-        return loaded !== null;
-      });
-
   let dustMotes: TreasuryDustMotesHandle | null = null;
-  const dustMotesReady: Promise<boolean> = !standInsActive
-    ? Promise.resolve(false)
-    : attachTreasuryDustMoteCard(built.dustMotesMesh, blenderIo, () => !disposed).then((loaded) => {
-        if (disposed) { loaded?.dispose(); return false; }
-        dustMotes = loaded;
-        return loaded !== null;
-      });
-
   let sconceFlames: TreasurySconceFlamesHandle | null = null;
-  const sconceFlamesReady: Promise<boolean> = !standInsActive
+
+  // Ruling 538pa: in live play (`sectionLoadRetry()` active), route all made-file reads for the
+  // Treasury through `loadSection(TREASURY_SECTION, ...)`. While any made file is refused, this
+  // promise stays open and retries with lengthening waits without end, keeping `pillars_treasury`
+  // not ready, the Treasury group hidden (0 code-made stand-ins drawn), and Door 2 shut.
+  // Elsewhere (capture, film, tests where no rule is set), it runs once and keeps the fallback.
+  const loadAllMadeAssets = async (): Promise<boolean> => {
+    if (disposed || !blenderIo) return false;
+    const liveRetry = sectionLoadRetry() !== null;
+    const tasks: Promise<unknown>[] = [];
+
+    const shellAttempt: Promise<boolean> = blenderAsset
+      ? Promise.resolve(true)
+      : setShellTier(initialShellTier);
+    tasks.push(shellAttempt);
+
+    if (initialFigureTier !== false && !figure) {
+      tasks.push(setFigureTier(initialFigureTier));
+    }
+
+    if (standInsActive) {
+      if (!clayJars) {
+        tasks.push(
+          attachTreasuryClayJars(group, blenderIo, tier, () => !disposed).then((loaded) => {
+            if (disposed) { loaded?.dispose(); return false; }
+            clayJars = loaded;
+            return loaded !== null;
+          }),
+        );
+      }
+      if (!spokedWheel) {
+        tasks.push(
+          attachTreasurySpokedWheel(group, blenderIo, tier, () => !disposed).then((loaded) => {
+            if (disposed) { loaded?.dispose(); return false; }
+            spokedWheel = loaded;
+            return loaded !== null;
+          }),
+        );
+      }
+      if (!banglesBeads) {
+        tasks.push(
+          attachTreasuryBanglesBeads(group, atlas, blenderIo, () => !disposed).then((loaded) => {
+            if (disposed) { loaded?.dispose(); return false; }
+            banglesBeads = loaded;
+            return loaded !== null;
+          }),
+        );
+      }
+      if (!smallScorpions) {
+        tasks.push(
+          attachTreasurySmallScorpions(group, atlas, blenderIo, () => !disposed).then((loaded) => {
+            if (disposed) { loaded?.dispose(); return false; }
+            smallScorpions = loaded;
+            smallScorpions?.update(lastTime, creatureScatterStartTime);
+            return loaded !== null;
+          }),
+        );
+      }
+      if (!coins) {
+        tasks.push(
+          attachTreasuryCoins(group, atlas, blenderIo, () => !disposed).then((loaded) => {
+            if (disposed) { loaded?.dispose(); return false; }
+            coins = loaded;
+            return loaded !== null;
+          }),
+        );
+      }
+      if (!scarabs) {
+        tasks.push(
+          attachTreasuryScarabs(group, atlas, blenderIo, () => !disposed).then((loaded) => {
+            if (disposed) { loaded?.dispose(); return false; }
+            scarabs = loaded;
+            scarabs?.update(lastTime, creatureScatterStartTime);
+            return loaded !== null;
+          }),
+        );
+      }
+      if (!heroChest) {
+        tasks.push(
+          attachTreasuryHeroChest(group, blenderIo).then((loaded) => {
+            if (disposed) { loaded?.dispose(); return false; }
+            if (loaded) applyTreasuryDepthLighting(loaded.material, true);
+            heroChest = loaded;
+            return loaded !== null;
+          }),
+        );
+      }
+      if (!bronzeArtifacts) {
+        tasks.push(
+          attachTreasuryBronzeArtifacts(group, blenderIo).then((loaded) => {
+            if (disposed) { loaded?.dispose(); return false; }
+            bronzeArtifacts = loaded;
+            return loaded !== null;
+          }),
+        );
+      }
+      if (!scorpionJewel) {
+        tasks.push(
+          attachTreasuryScorpionJewel(group, blenderIo).then((loaded) => {
+            if (disposed) { loaded?.dispose(); return false; }
+            if (loaded) applyTreasuryDepthLighting(loaded.material, true);
+            scorpionJewel = loaded;
+            syncChestInteriorVisibility();
+            return loaded !== null;
+          }),
+        );
+      }
+      if (!rockCeiling) {
+        tasks.push(
+          (async () => {
+            if (liveRetry) {
+              const shellOk = await shellAttempt;
+              if (!shellOk || disposed) return false;
+            }
+            const loaded = await attachTreasuryRockCeiling(
+              group,
+              blenderIo,
+              tier,
+              () => !disposed,
+              () => shellAttempt,
+            );
+            if (disposed) { loaded?.dispose(); return false; }
+            rockCeiling = loaded;
+            return loaded !== null;
+          })(),
+        );
+      }
+      if (!cobwebs) {
+        tasks.push(
+          attachTreasuryCobwebs(group, blenderIo, () => !disposed).then((loaded) => {
+            if (disposed) { loaded?.dispose(); return false; }
+            cobwebs = loaded;
+            return loaded !== null;
+          }),
+        );
+      }
+      if (!wallDustVeil) {
+        tasks.push(
+          attachTreasuryWallDustVeil(group, built.wallDustVeilMesh, tier, blenderIo, () => !disposed).then((loaded) => {
+            if (disposed) { loaded?.dispose(); return false; }
+            wallDustVeil = loaded;
+            wallDustVeil?.setVisible(texturesLoaded && !isWallBrushed);
+            return loaded !== null;
+          }),
+        );
+      }
+      if (!amphoraDustDrifts) {
+        tasks.push(
+          attachTreasuryAmphoraDustDrifts(group, amphoraDustDriftsFallback, tier, blenderIo, () => !disposed).then((loaded) => {
+            if (disposed) { loaded?.dispose(); return false; }
+            amphoraDustDrifts = loaded;
+            amphoraDustDrifts?.setVisible(texturesLoaded);
+            return loaded !== null;
+          }),
+        );
+      }
+      if (!dustMotes) {
+        tasks.push(
+          attachTreasuryDustMoteCard(built.dustMotesMesh, blenderIo, () => !disposed).then((loaded) => {
+            if (disposed) { loaded?.dispose(); return false; }
+            dustMotes = loaded;
+            return loaded !== null;
+          }),
+        );
+      }
+      if (!sconceFlames) {
+        tasks.push(
+          attachTreasurySconceFlames(built.flameCoreMesh, built.flameOuterMesh, blenderIo, () => !disposed).then((loaded) => {
+            if (disposed) { loaded?.dispose(); return false; }
+            sconceFlames = loaded;
+            return loaded !== null;
+          }),
+        );
+      }
+    }
+
+    await Promise.all(tasks);
+    if (disposed) return false;
+
+    if (liveRetry) {
+      const missing: string[] = [];
+      if (!blenderAsset) missing.push('shell');
+      if (initialFigureTier !== false && !figure) missing.push('fallen_figure');
+      if (standInsActive) {
+        if (!clayJars) missing.push('clay_jars');
+        if (!spokedWheel) missing.push('spoked_wheel');
+        if (!banglesBeads) missing.push('bangles_beads');
+        if (!smallScorpions) missing.push('small_scorpions');
+        if (!coins) missing.push('coins');
+        if (!scarabs) missing.push('scarabs');
+        if (!heroChest) missing.push('hero_chest');
+        if (!bronzeArtifacts) missing.push('bronze_artifacts');
+        if (!scorpionJewel) missing.push('scorpion_jewel');
+        if (!rockCeiling) missing.push('rock_ceiling');
+        if (!cobwebs) missing.push('cobwebs');
+        if (!wallDustVeil) missing.push('wall_dust_veil');
+        if (!amphoraDustDrifts) missing.push('amphora_dust_drifts');
+        if (!dustMotes) missing.push('dust_motes');
+        if (!sconceFlames) missing.push('sconce_flames');
+      }
+      if (missing.length > 0) {
+        throw new Error(`[treasury] made asset download failed: ${missing.join(', ')}`);
+      }
+    }
+
+    return blenderAsset !== null;
+  };
+
+  const allAssetsReady: Promise<boolean> = !blenderIo
     ? Promise.resolve(false)
-    : attachTreasurySconceFlames(built.flameCoreMesh, built.flameOuterMesh, blenderIo, () => !disposed).then((loaded) => {
-        if (disposed) { loaded?.dispose(); return false; }
-        sconceFlames = loaded;
-        return loaded !== null;
-      });
+    : loadSection(TREASURY_SECTION, loadAllMadeAssets).catch(() => false);
 
   // Ruling 504x: while deferred procedural textures are still filling across ~8 ms slices,
   // keep all procedural Treasury meshes hidden so nothing in the Treasury can ever appear
@@ -1280,26 +1374,10 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     setWallBrushed,
     setCreaturesScattered,
     get blenderReady() {
-      return Promise.all([
-        texturesReady,
-        shellReady,
-        figureReady,
-        clayJarsReady,
-        spokedWheelReady,
-        banglesBeadsReady,
-        smallScorpionsReady,
-        coinsReady,
-        scarabsReady,
-        heroChestReady,
-        bronzeArtifactsReady,
-        scorpionJewelReady,
-        rockCeilingReady,
-        cobwebsReady,
-        wallDustVeilReady,
-        amphoraDustDriftsReady,
-        dustMotesReady,
-        sconceFlamesReady,
-      ]).then(([, shell]) => shell);
+      return Promise.all([texturesReady, allAssetsReady]).then(async ([, allOk]) => {
+        const [shell] = await Promise.all([shellReady, figureReady]);
+        return allOk && shell;
+      });
     },
     texturesReady,
     getTextureMaxTickMs: atlas.getMaxTickMs,

@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import { type BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
 import { isPartStandIn } from '../../parts/register';
+import { sectionLoadRetry } from '../../core/sectionLoadRetry';
 import type { TreasuryTier } from './spec';
 import type { TreasuryTextureAtlas } from './textures';
 
@@ -346,7 +347,7 @@ export async function attachTreasuryFallenFigure(
   });
 
   const contactShadow = await loadFallenFigureContactShadow(io);
-  if (!stillWanted()) {
+  if (!stillWanted() || (contactShadow === null && sectionLoadRetry() !== null)) {
     contactShadow?.dispose();
     for (const g of geometries) g.dispose();
     for (const t of loadedTextures) t.dispose();
