@@ -51,6 +51,8 @@ export interface MechanismState {
 
   // Area 5: Blade bridge
   bridgeOilBasinLit: boolean;
+  /** 0 = fire at the basin, 1 = fire has run the left-wall gutter and the far floor channel to both far bowls. */
+  bridgeGutterFireProgress: number;
   bridgeFarBowlsLit: boolean;
   bridgeChainPulled: boolean;
   /** 0 = swung away, 1 = swung into place across shaft. */
@@ -413,6 +415,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
     treasurySmallCreaturesScattered: false,
 
     bridgeOilBasinLit: false,
+    bridgeGutterFireProgress: 0,
     bridgeFarBowlsLit: false,
     bridgeChainPulled: false,
     bridgeSwingProgress: 0,
@@ -502,6 +505,9 @@ export function areAllMirrorsAligned(m: MechanismState): boolean {
   return m.mirrorsAligned.every(Boolean);
 }
 
+/** Seconds the fire takes from the bridge room's oil basin to its two far bowls (world/layout.json: 4 s, CHOSEN). */
+export const BRIDGE_GUTTER_FIRE_SECONDS = 4.0;
+
 /** Update continuous deterministic mechanism animations on every fixed tick. */
 export function stepMechanisms(
   m: MechanismState,
@@ -524,6 +530,14 @@ export function stepMechanisms(
   // Area 4: Far door leaves slide apart once sun beam hits seal
   if (m.sunBeamHitsSeal && m.pillarsFarDoorOpenProgress < 1) {
     m.pillarsFarDoorOpenProgress = Math.min(1, m.pillarsFarDoorOpenProgress + dtSeconds / 3.0);
+  }
+
+  // Area 5: Fire runs from the lit basin along the gutter to the two far bowls in 4 s (world/layout.json, CHOSEN)
+  if (m.bridgeFarBowlsLit) {
+    m.bridgeGutterFireProgress = 1;
+  } else if (m.bridgeOilBasinLit) {
+    m.bridgeGutterFireProgress = Math.min(1, m.bridgeGutterFireProgress + dtSeconds / BRIDGE_GUTTER_FIRE_SECONDS);
+    if (m.bridgeGutterFireProgress >= 1) m.bridgeFarBowlsLit = true;
   }
 
   // Area 5: Bridge swings into place in 6 s once chain is pulled

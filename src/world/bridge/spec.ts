@@ -302,6 +302,25 @@ export const BRIDGE_FIT_CAMERA = {
   vfovDeg: 47.0,
 } as const;
 
+/**
+ * How far along the fire's 4 s run (0 at the basin, 1 at the far bowls) the gutter's one drawn flame stands:
+ * basin z -55.2, flame z -59.75, far bowls z -64.2.
+ */
+export const BRIDGE_GUTTER_FLAME_AT = (59.75 - 55.2) / (64.2 - 55.2);
+
+/**
+ * The lit flags the bridge unit draws, one per fire of BRIDGE_FIRES, from the game state: the basin at once, the
+ * gutter's flame when the running fire reaches it, the two far bowls when it arrives.
+ */
+export function bridgeFiresLitFlags(
+  basinLit: boolean,
+  gutterFireProgress: number,
+  farBowlsLit: boolean,
+): boolean[] {
+  const gutter = farBowlsLit || (basinLit && gutterFireProgress >= BRIDGE_GUTTER_FLAME_AT);
+  return [basinLit, gutter, farBowlsLit, farBowlsLit];
+}
+
 export const BRIDGE_S06_FIRES_LIT: readonly boolean[] = [
   true, // near oil basin
   true, // left wall oil gutter

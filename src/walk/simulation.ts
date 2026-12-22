@@ -739,8 +739,8 @@ export class WalkSimulation {
         break;
       }
       case 'light_bridge_oil':
+        // The far bowls light when the gutter fire reaches them (stepMechanisms, 4 s).
         m.bridgeOilBasinLit = true;
-        m.bridgeFarBowlsLit = true;
         break;
       case 'pull_bridge_chain':
         m.bridgeChainPulled = true;
