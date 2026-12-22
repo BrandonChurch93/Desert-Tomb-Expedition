@@ -52,7 +52,19 @@ function walkTo(sim: WalkSimulation, x: number, z: number, stopM: number, maxTic
 
 /** The crates' model as the loader gives it: a group at the origin holding the file's scene, and its meshes. */
 async function loadCratesModel(): Promise<{ group: THREE.Group; meshes: THREE.Mesh[]; dispose: () => void }> {
-  const file = readFileSync(resolve(__dirname, '../../../public/assets/camp/camp_closed_crates.glb'));
+  return loadMadeModel('camp_closed_crates.glb', 'camp.closed-camp-crates');
+}
+
+/** The open crate's model as the loader gives it: one made material with a picture on all its meshes. */
+async function loadOpenCrateModel(): Promise<{ group: THREE.Group; meshes: THREE.Mesh[]; dispose: () => void }> {
+  const model = await loadMadeModel('camp_open_crate.glb', 'camp.open-crate-lined-with-straw');
+  const made = new THREE.MeshStandardMaterial({ name: 'camp_open_crate_baked', map: new THREE.Texture() });
+  for (const m of model.meshes) m.material = made;
+  return model;
+}
+
+async function loadMadeModel(name: string, partId: string): Promise<{ group: THREE.Group; meshes: THREE.Mesh[]; dispose: () => void }> {
+  const file = readFileSync(resolve(__dirname, `../../../public/assets/camp/${name}`));
   const data = file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer;
   const gltf = await new GLTFLoader().parseAsync(data, '');
   const group = new THREE.Group();
@@ -61,7 +73,7 @@ async function loadCratesModel(): Promise<{ group: THREE.Group; meshes: THREE.Me
   gltf.scene.traverse((o) => {
     if (o instanceof THREE.Mesh) {
       o.material = new THREE.MeshStandardMaterial();
-      o.userData = { unit: 'camp', areaId: '1', partId: 'camp.closed-camp-crates', isStandIn: false, standin: false };
+      o.userData = { unit: 'camp', areaId: '1', partId, isStandIn: false, standin: false };
       meshes.push(o);
     }
   });
@@ -94,15 +106,22 @@ const CAMP_LOADERS = [
 ] as const;
 
 describe('camp crates: the lids are the model\'s own top slats', () => {
-  it('camp_closed_crates.glb: three lids found, nothing lost, each tips back on its far edge over straw', async () => {
+  it('camp_closed_crates.glb: three lids found, nothing lost, each tips back on its far edge over the open crate\'s made straw', async () => {
     const model = await loadCratesModel();
     expect(model.meshes.length).toBe(1);
     const mesh = model.meshes[0];
     const whole = triangles(mesh.geometry);
     const before = new THREE.Box3().setFromPoints(worldCorners(mesh));
-    const straw = new THREE.MeshStandardMaterial({ vertexColors: true });
-    const mounted = mountCrateLids(mesh, CAMP_CRATE_LID_REGIONS, CAMP_CRATE_LID_REGIONS.map((r) => r.id), CAMP_CRATE_SEEN_FROM, straw);
+    // the straw comes from the open crate's made model (Ruling 538rj): its mesh, its material, its picture coordinates
+    const openModel = await loadOpenCrateModel();
+    expect(openModel.meshes.length).toBe(1);
+    const openMesh = openModel.meshes[0];
+    const madeUv = openMesh.geometry.getAttribute('uv');
+    const madePairs = new Set<string>();
+    for (let i = 0; i < madeUv.count; i++) madePairs.add(`${madeUv.getX(i).toFixed(5)},${madeUv.getY(i).toFixed(5)}`);
+    const mounted = mountCrateLids(mesh, CAMP_CRATE_LID_REGIONS, CAMP_CRATE_LID_REGIONS.map((r) => r.id), CAMP_CRATE_SEEN_FROM, openMesh);
     expect(mounted.parts.length).toBe(3);
+    const strawSaid: string[] = [];
     let lidTris = 0;
     mounted.parts.forEach((part, k) => {
       const region = CAMP_CRATE_LID_REGIONS[k];
@@ -120,7 +139,20 @@ describe('camp crates: the lids are the model\'s own top slats', () => {
       }
       expect(lidMesh.material).toBe(mesh.material);
       expect(p.inside.material).toBe(mesh.material);
-      expect(p.straw.material).toBe(straw);
+      // the straw is drawn in the open crate's own made material, which has a picture; nothing of its own is coloured by code
+      expect(p.straw, `straw for ${crate.id}`).not.toBeNull();
+      const strawMesh = p.straw!;
+      expect(strawMesh.material).toBe(openMesh.material);
+      expect((strawMesh.material as THREE.MeshStandardMaterial).map).toBeTruthy();
+      expect(strawMesh.geometry.getAttribute('color')).toBeUndefined();
+      expect(triangles(strawMesh.geometry)).toBe(208);
+      const strawUv = strawMesh.geometry.getAttribute('uv');
+      expect(strawUv.count).toBe(strawMesh.geometry.getAttribute('position').count);
+      expect(strawMesh.geometry.getAttribute('uv1')).toBe(strawUv);
+      for (let i = 0; i < strawUv.count; i++) {
+        expect(madePairs.has(`${strawUv.getX(i).toFixed(5)},${strawUv.getY(i).toFixed(5)}`), `straw point ${i} keeps a picture coordinate of the model`).toBe(true);
+      }
+      expect(strawMesh.userData.partId).toBe('camp.closed-camp-crates');
 
       // shut: the lid lies just under the crate's top, about the crate's size; nothing inside shows
       mounted.set([false, false, false]);
@@ -128,7 +160,7 @@ describe('camp crates: the lids are the model\'s own top slats', () => {
       expect(shut.max.y).toBeCloseTo(region.topY - 0.010, 3);
       expect(shut.min.y).toBeCloseTo(region.topY - 0.026, 3);
       expect(p.inside.visible).toBe(false);
-      expect(p.straw.visible).toBe(false);
+      expect(strawMesh.visible).toBe(false);
       expect(p.lid.quaternion.angleTo(new THREE.Quaternion())).toBe(0);
       for (const c of worldCorners(lidMesh)) expect(distanceToCrateBox(crate, [c.x, c.y, c.z])).toBeLessThan(0.11);
 
@@ -144,7 +176,7 @@ describe('camp crates: the lids are the model\'s own top slats', () => {
       mounted.set(open);
       expect(p.lid.quaternion.angleTo(new THREE.Quaternion())).toBeCloseTo(OPEN_RAD, 5);
       expect(p.inside.visible).toBe(true);
-      expect(p.straw.visible).toBe(true);
+      expect(strawMesh.visible).toBe(true);
       const up = new THREE.Box3().setFromPoints(worldCorners(lidMesh));
       const rise = up.max.y - p.lid.position.y;
       expect(rise).toBeGreaterThan(0.42);
@@ -172,17 +204,18 @@ describe('camp crates: the lids are the model\'s own top slats', () => {
         expect(stored.dot(n)).toBeGreaterThan(0.9);
       }
       // straw: inside the inner box, above its floor, under the rim; every face looks up
-      const strawCorners = worldCorners(p.straw);
+      const strawCorners = worldCorners(strawMesh);
       const strawBox = new THREE.Box3().setFromPoints(strawCorners);
       expect(strawBox.min.y).toBeGreaterThan(box.min.y + 0.03);
-      expect(strawBox.max.y).toBeLessThan(box.min.y + 0.09);
+      expect(strawBox.max.y).toBeLessThan(box.min.y + 0.10);
+      strawSaid.push(`${crate.id}: ${triangles(strawMesh.geometry)} faces, ${f3(strawBox.min.y - box.min.y)} to ${f3(strawBox.max.y - box.min.y)} m above the floor, ${f3(strawBox.max.x - strawBox.min.x)} x ${f3(strawBox.max.z - strawBox.min.z)} m on the level in a box of ${f3(box.max.x - box.min.x)} x ${f3(box.max.z - box.min.z)} m`);
       for (const c of strawCorners) expect(box.clone().expandByScalar(1e-4).containsPoint(c)).toBe(true);
       for (let t = 0; t < strawCorners.length; t += 3) {
         n.crossVectors(strawCorners[t + 1].clone().sub(strawCorners[t]), strawCorners[t + 2].clone().sub(strawCorners[t]));
         expect(n.y).toBeGreaterThan(0);
       }
       const size = shut.getSize(new THREE.Vector3());
-      say(`${crate.id}: lid 38 triangles, top y ${f3(shut.max.y)}, hinge (${f3(p.lid.position.x)}, ${f3(p.lid.position.y)}, ${f3(p.lid.position.z)}) ${f3(hingeFar)} m from where the camp is walked through (lid's middle ${f3(middleFar)} m); open it rises ${f3(rise)} m; inside y ${f3(box.min.y)} to ${f3(box.max.y)}; straw ${triangles(p.straw.geometry)} triangles, y ${f3(strawBox.min.y)} to ${f3(strawBox.max.y)}; lid's box in plan ${f3(size.x)} x ${f3(size.z)} m`);
+      say(`${crate.id}: lid 38 triangles, top y ${f3(shut.max.y)}, hinge (${f3(p.lid.position.x)}, ${f3(p.lid.position.y)}, ${f3(p.lid.position.z)}) ${f3(hingeFar)} m from where the camp is walked through (lid's middle ${f3(middleFar)} m); open it rises ${f3(rise)} m; inside y ${f3(box.min.y)} to ${f3(box.max.y)}; straw ${triangles(strawMesh.geometry)} triangles, y ${f3(strawBox.min.y)} to ${f3(strawBox.max.y)}; lid's box in plan ${f3(size.x)} x ${f3(size.z)} m`);
     });
     // nothing lost and nothing moved: what is left and the lids together are the whole model, in the same box
     expect(triangles(mesh.geometry) + lidTris).toBe(whole);
@@ -192,8 +225,30 @@ describe('camp crates: the lids are the model\'s own top slats', () => {
     expect(after.min.distanceTo(before.min)).toBeLessThan(1e-5);
     expect(after.max.distanceTo(before.max)).toBeLessThan(1e-5);
     say(`camp_closed_crates.glb: ${whole} triangles = ${triangles(mesh.geometry)} left + ${lidTris} in three lids; position numbers kept as ${mesh.geometry.getAttribute('position').array.constructor.name}`);
+    for (const l of strawSaid) say(`made straw | ${l}`);
     mounted.dispose();
     expect(triangles(mesh.geometry)).toBe(whole);
+  });
+
+  it('without the open crate\'s model no straw is drawn: the lids still open, nothing made by code lies in the crates', async () => {
+    const model = await loadCratesModel();
+    const mesh = model.meshes[0];
+    for (const from of [null, new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.3), new THREE.MeshStandardMaterial())]) {
+      const mounted = mountCrateLids(mesh, CAMP_CRATE_LID_REGIONS, CAMP_CRATE_LID_REGIONS.map((r) => r.id), CAMP_CRATE_SEEN_FROM, from);
+      expect(mounted.meshes.length).toBe(6); // three lids and three insides
+      for (const part of mounted.parts) {
+        expect(part).not.toBeNull();
+        expect(part!.straw).toBeNull();
+      }
+      expect(() => mounted.set([true, true, true])).not.toThrow();
+      for (const part of mounted.parts) {
+        expect(part!.inside.visible).toBe(true);
+        expect(part!.lid.quaternion.angleTo(new THREE.Quaternion())).toBeCloseTo(OPEN_RAD, 5);
+      }
+      for (const r of CAMP_CRATE_LID_REGIONS) expect(model.group.getObjectByName(`camp_closed_crate_straw_${r.id}`)).toBeUndefined();
+      mounted.dispose();
+    }
+    say('no made straw to cut from (no model, or a mesh with no all-upward piece of 24 faces): 0 straw meshes, lids open as told');
   });
 
   it('the camp unit shows each crate shut or with its lid up, as told; before the model loads nothing breaks', async () => {
@@ -202,11 +257,12 @@ describe('camp crates: the lids are the model\'s own top slats', () => {
     bare.dispose();
 
     const model = await loadCratesModel();
+    const openModel = await loadOpenCrateModel();
     const stub = (name: string) => ({ group: Object.assign(new THREE.Group(), { name }), meshes: [] as THREE.Mesh[], mesh: null, dispose: () => {} });
     vi.stubGlobal('window', { location: { search: '' } });
     const spies = CAMP_LOADERS.map((fn) =>
       vi.spyOn(campLoader, fn).mockImplementation(() =>
-        Promise.resolve(fn === 'loadCampClosedCrates' ? model : stub(`${fn}_stub`)) as never,
+        Promise.resolve(fn === 'loadCampClosedCrates' ? model : fn === 'loadCampOpenCrate' ? openModel : stub(`${fn}_stub`)) as never,
       ),
     );
     try {
@@ -239,6 +295,12 @@ describe('camp crates: the lids are the model\'s own top slats', () => {
       }
       // the new meshes are among the asset's own, so they follow its night look and shadows
       expect(model.meshes.length).toBe(1 + 9);
+      // each straw is the open crate's made straw in the open crate's made material
+      for (const id of ['stack_top', 'left_of_tent', 'right_edge']) {
+        const s = strawOf(id) as THREE.Mesh;
+        expect(s.material).toBe(openModel.meshes[0].material);
+        expect(s.geometry.getAttribute('uv')).toBeDefined();
+      }
       say(`camp unit with the real crates model: lids ${['stack_top', 'left_of_tent', 'right_edge'].map((id) => lidOf(id)!.name).join(', ')}; shut, open and shut again as told`);
       unit.dispose();
     } finally {

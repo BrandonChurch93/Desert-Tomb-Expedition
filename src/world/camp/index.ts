@@ -32,7 +32,6 @@ import { CAMP_CRATE_LIDS, CAMP_CRATE_LID_REGIONS, CAMP_CRATE_SEEN_FROM } from '.
 import { mountCrateLids, type MountedCrateLids } from './crateLids';
 import {
   CAMP_ASSETS_BASE_URL,
-  attachCampNightMoonlightGrade,
   loadCampCanvasTent,
   loadCampClosedCrates,
   loadCampDesertPebbles,
@@ -633,7 +632,6 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   // The closed crates' lids: shut, or tipped back once levered open with the pry bar.
   let crateLidsOpen: boolean[] = CAMP_CRATE_LIDS.map(() => false);
   let mountedCrateLids: MountedCrateLids | null = null;
-  let crateStrawMaterial: THREE.MeshStandardMaterial | null = null;
   const applyCrateLids = (): void => {
     mountedCrateLids?.set(CAMP_CRATE_LID_REGIONS.map((r) => crateLidsOpen[r.index]));
   };
@@ -792,19 +790,14 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
               group.add(closedCrates.group);
               const crateMesh = closedCrates.meshes[0];
               if (crateMesh) {
-                crateStrawMaterial = new THREE.MeshStandardMaterial({
-                  name: 'camp_closed_crate_straw',
-                  vertexColors: true,
-                  roughness: 1,
-                  metalness: 0,
-                });
-                attachCampNightMoonlightGrade(crateStrawMaterial, 'prop');
+                // The straw in an opened crate is the open crate's made straw, in its made material (Ruling 538rj):
+                // without that model no straw is drawn.
                 mountedCrateLids = mountCrateLids(
                   crateMesh,
                   CAMP_CRATE_LID_REGIONS,
                   CAMP_CRATE_LID_REGIONS.map((r) => r.id),
                   CAMP_CRATE_SEEN_FROM,
-                  crateStrawMaterial,
+                  openCrate?.meshes[0] ?? null,
                 );
                 // With the asset's own meshes, so they follow its night look and its shadows.
                 (closedCrates.meshes as THREE.Mesh[]).push(...mountedCrateLids.meshes);
@@ -909,7 +902,6 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     loadedTentBarrel?.dispose();
     loadedCanvasTent?.dispose();
     mountedCrateLids?.dispose();
-    crateStrawMaterial?.dispose();
     loadedClosedCrates?.dispose();
     loadedMapTable?.dispose();
     loadedOpenCrate?.dispose();
