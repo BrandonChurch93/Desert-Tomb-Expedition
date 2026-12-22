@@ -13,10 +13,14 @@
 // sand of `campDuneFeet.ts`: the camp, the path to the canyon gap and the sand between. At the foot of a dune he
 // stops and slides along it. Behind the line of the cliff face nothing here touches him: the canyon and the tomb
 // have their own walls. No collider is added and the layout is read, not written.
-import { LAYOUT_AREAS } from '../../scenes/colliders';
+import layout from '../../../world/layout.json';
 import { CAMP_DUNE_FEET_ROWS, CAMP_DUNE_GRID_CELLS_ALONG, CAMP_DUNE_GRID_CELLS_OUT } from './campDuneFeet';
 
-const sand = LAYOUT_AREAS.find((area) => area.id === '1')!.solids.find((solid) => /^Open sand\b/.test(solid.name));
+// The layout is read here and not through src/scenes/colliders.ts: colliders.ts reads the line of the cliff face
+// from this file (one source for it, Ruling 538qd item 3d), so this file must not read colliders.ts back.
+interface SandSlab { name: string; centre: readonly number[]; size: readonly number[]; turn_y_deg?: number }
+const sand = (layout as unknown as { areas: { id: string; solids: SandSlab[] }[] }).areas
+  .find((area) => area.id === '1')!.solids.find((solid) => /^Open sand\b/.test(solid.name));
 if (!sand) throw new Error('world/layout.json: area 1 has no "Open sand" floor');
 
 const TURN_RAD = ((sand.turn_y_deg ?? 0) * Math.PI) / 180;
@@ -34,6 +38,15 @@ export function campSandLocal(x: number, z: number): [number, number] {
   const dx = x - sand!.centre[0];
   const dz = z - sand!.centre[2];
   return [dx * COS - dz * SIN, dx * SIN + dz * COS];
+}
+
+/**
+ * The camp's side of the line of its cliff face; a place on the line itself, where the canyon gap is, is the camp's.
+ * The one source of that line (Ruling 538qd item 3d): the keeping of the walker below, the area id in
+ * src/scenes/colliders.ts and "back in the camp" in src/walk/live-states.ts all read it from this file.
+ */
+export function onCampSideOfCliffFace(x: number, z: number): boolean {
+  return campSandLocal(x, z)[1] >= -CAMP_SAND_HALF_OUT_M;
 }
 
 /** The slab's own frame back to the floor plan. */

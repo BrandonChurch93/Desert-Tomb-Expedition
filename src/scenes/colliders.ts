@@ -4,6 +4,7 @@
 import layout from '../../world/layout.json';
 import type { Vec3 } from '../walk/state-table';
 import { ESCAPE_CEILING_CHUNKS, ESCAPE_FALLEN_COLUMNS, type EscapeRoomId } from './mechanisms';
+import { onCampSideOfCliffFace } from '../world/camp/campSandEdge';
 
 export interface LayoutSolid {
   name: string;
@@ -483,20 +484,10 @@ export function keyRoomSide(z: number): number {
   return 2;
 }
 
-/**
- * The dig camp's side of its cliff face (Ruling 538ox item 3). world/layout.json turns the camp, so the face (the
- * near side of Area 1's "Open sand" slab, with the canyon gap in it) does not run along one z: east of the gap the
- * camp's own sand lies below the z of the gap. The same line as src/world/camp/campSandEdge.ts keeps the walker by.
- */
-const CAMP_SAND_SLAB = LAYOUT_AREAS.find((a) => a.id === '1')?.solids.find((s) => /^Open sand\b/.test(s.name));
-const CAMP_FACE_TURN_RAD = ((CAMP_SAND_SLAB?.turn_y_deg ?? 0) * Math.PI) / 180;
-const CAMP_FACE_SIN = Math.sin(CAMP_FACE_TURN_RAD);
-const CAMP_FACE_COS = Math.cos(CAMP_FACE_TURN_RAD);
-function onCampSideOfCliffFace(x: number, z: number): boolean {
-  if (!CAMP_SAND_SLAB) return false;
-  const out = (x - CAMP_SAND_SLAB.centre[0]) * CAMP_FACE_SIN + (z - CAMP_SAND_SLAB.centre[2]) * CAMP_FACE_COS;
-  return out >= -CAMP_SAND_SLAB.size[2] / 2;
-}
+// The dig camp's side of its cliff face (Ruling 538ox item 3). world/layout.json turns the camp, so the face (the
+// near side of Area 1's "Open sand" slab, with the canyon gap in it) does not run along one z: east of the gap the
+// camp's own sand lies below the z of the gap. The line has one source, `onCampSideOfCliffFace` in
+// src/world/camp/campSandEdge.ts, which keeps the walker by the same line (Ruling 538qd item 3d): no copy here.
 
 /** Determine which area (1..8, 4a) contains world point (x, z) on the way in. */
 export function areaIdAtPosition(x: number, z: number): string {

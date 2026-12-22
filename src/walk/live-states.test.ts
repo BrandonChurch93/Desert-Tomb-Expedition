@@ -133,13 +133,16 @@ describe('the camp and the canyon mouth, by hand', () => {
     expect(s.stateId).toBe('front_canyon_entry');
     expect(s.visitedStates).toEqual(['camp_arrival', 'front_canyon_entry']);
     expect(s.areaId).toBe('2');
-    // to and fro over the line: no new id until he is LIVE_STATE_CAMP_RETURN_M inside the camp
+    // to and fro over the line of the cliff face: no new id until he is LIVE_STATE_CAMP_RETURN_M in front of it
     walkTo(k, 5.2, 29.4, { tolM: 0.15, run: false });
     expect(areaIdAtPosition(s.walker.x, s.walker.z)).toBe('1');
     expect(s.stateId).toBe('front_canyon_entry');
     walkTo(k, 4.589, 28.3, { tolM: 0.15, run: false });
     expect(s.visitedStates).toEqual(['camp_arrival', 'front_canyon_entry']);
     walkTo(k, 8.0, 32.5, { tolM: 0.2 });
+    // The rule is the line of the cliff face, not a z (Ruling 538pv item 2; the line is in
+    // src/world/camp/campSandEdge.ts). The z below is true of this one place and stays as it was written;
+    // src/world/camp/campBackInCampByFaceLine.test.ts holds the rule over the whole camp.
     expect(s.walker.z).toBeGreaterThan(28.553 + LIVE_STATE_CAMP_RETURN_M);
     expect(s.stateId).toBe('camp_arrival');
     expect(s.visitedStates).toEqual(['camp_arrival', 'front_canyon_entry', 'camp_arrival']);
