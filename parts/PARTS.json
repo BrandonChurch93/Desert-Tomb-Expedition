@@ -6117,6 +6117,38 @@
         },
         {
           "unit": "burial",
+          "id": "burial.dust-motes",
+          "name": "Burial chamber drifting dust motes",
+          "state": "built",
+          "method": "mesh",
+          "notes": "count: 84; area: 8; replaces createSoftMoteGeometry(1.0) + softMotes.ts fragment shader (burial_dust_motes) in src/world/burial/geometry.ts at runtime",
+          "files": [
+            {
+              "path": "public/assets/burial/chamber/burial_dust_motes.glb",
+              "sha256": "4452eb840f7c96c6c375498d875dfa7b08bed8c406f401deb18f804e354495ca",
+              "bytes": 1208,
+              "script": "pipeline/burial/build_dust_motes.py"
+            },
+            {
+              "path": "public/assets/burial/chamber/burial_dust_motes.webp",
+              "sha256": "65385272a9749d3e68af336a8fd32c9553511a89070ac4323cf752d3b25e2131",
+              "bytes": 984,
+              "script": "pipeline/burial/build_dust_motes.py"
+            }
+          ],
+          "script": "pipeline/burial/build_dust_motes.py",
+          "standInSha256": {
+            "src/world/burial/geometry.ts": "097961e9e27b56c0678f7901ce49b765095d88b8f1071467a59025ff10f79914"
+          },
+          "mapScripts": {
+            "public/assets/burial/chamber/burial_dust_motes.webp": "pipeline/burial/build_dust_motes.py"
+          },
+          "note": "Built by pipeline/burial/build_dust_motes.py (4.8 x 4.8 unit mote quad GLB + 64x64 lossless linear RGBA Gaussian mote sprite WebP; 2-run SHA-256 identical), loaded deferred in src/world/burial/index.ts via dustMotesAsset.ts; replaces softMotes.ts fragment shader on burial_dust_motes at runtime (+0 B first download).",
+          "sourceBranch": "agent/burial-dust-motes-built-494kn",
+          "sourceCommit": "a4a7468461233ff210d13f1162a93fc9491e80e2"
+        },
+        {
+          "unit": "burial",
           "id": "burial.mask-gorget",
           "name": "Burial mask hammered-gold neck gorget",
           "state": "built",
