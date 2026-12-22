@@ -30,6 +30,7 @@ import {
   type BlenderAssetIo,
   type LoadedBlenderAsset,
 } from '../pillarsTreasury/blenderAssets';
+import { loadHallTroughFlamesAsset } from './troughFlamesLoader';
 import {
   loadSharedBridgeKeyroomStoneMaps,
   type BkSharedStoneMaps,
@@ -1184,6 +1185,19 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     }
   };
 
+  // The trough flames, the Blade Bridge way (Ruling 538mj item 3): the baked flame picture takes the place of the
+  // two code-drawn plume materials. A failed read leaves the code-drawn flames, still flagged as stand-ins.
+  const loadHallTroughFlames = async (io: BlenderAssetIo | null): Promise<void> => {
+    if (!io) return;
+    const loaded = await loadHallTroughFlamesAsset(
+      built.flameCoreMesh,
+      built.flameOuterMesh,
+      (url) => io.loadTexture(url),
+      () => disposed,
+    );
+    if (loaded) extraDisposables.push(loaded.dispose);
+  };
+
   const blenderReady = Promise.all([
     attachBlenderAsset(group, HALL_PILLARS_ASSET, blenderIo).then((asset) => {
       if (asset && disposed) {
@@ -1201,6 +1215,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     loadHallOilBeds(blenderIo),
     loadHallSunShaft(blenderIo),
     loadHallSurfaceMaps(blenderIo),
+    loadHallTroughFlames(blenderIo),
     attachRoomSmallScorpions(
       group,
       { unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID, specs: PILLARS_SMALL_SCORPIONS },
