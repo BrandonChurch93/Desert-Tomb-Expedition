@@ -116,7 +116,7 @@ export interface SessionRigState {
   turnArmed: boolean;
   closed: { main: boolean; other: boolean };
   using: { main: boolean; other: boolean };
-  /** Ruling 538ri 2c: tracks a tracked-hand gear-jam pinch so opening the hand returns the pry bar to the belt. */
+  /** Ruling 538ri 2c / 538rj 4a (494rl): tracks a tracked-hand gear-jam pinch so opening the hand returns the pry bar to the belt. */
   jamPinchHolster?: { main: boolean; other: boolean };
   handWalk: HandWalkState;
   handTurn: HandTurnState;
@@ -632,7 +632,7 @@ export function stepSessionFrame(
         // Ruling 538rh / 494rb: the mask stays held when a tracked hand opens.
         r = { action: 'keep_held', detail: 'Mask stays held in open hand' };
       } else if (handKind === 'hand' && returnJamPrybar && holdingPrybar) {
-        // Ruling 538ri 2c / 494rb: opening the hand after a gear-jam pinch returns the pry bar to the belt.
+        // Ruling 538ri 2c / 538rj 4a (494rl): opening the hand after a gear-jam pinch returns the pry bar to the belt.
         holsterTool(sim.state.tools, 'prybar');
         r = { action: 'holster', detail: 'Returned prybar to belt after jamming gears' };
       } else {
