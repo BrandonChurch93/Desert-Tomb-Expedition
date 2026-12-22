@@ -125,12 +125,14 @@ export class SoundEventRouter {
       const pi = prev.tools.inventory;
       const ni = next.tools.inventory;
 
-      // 1. Footsteps every walk.stepLengthM of real horizontal movement (ignore teleports/set-backs)
+      // 1. Footsteps every walk.stepLengthM of real horizontal movement (ignore teleports/set-backs),
+      // plus immediate surface-matched feedback on every tracked-hands arm-swing step (Ruling 538rh / 494ra).
       const movedM = Math.hypot(next.walker.x - prev.walker.x, next.walker.z - prev.walker.z);
+      const handStepFired = (next.walker.handSwingSteps ?? 0) > (prev.walker.handSwingSteps ?? 0);
       if (movedM > 1e-4 && movedM < 2.5 && next.danger.setBackCount === prev.danger.setBackCount) {
         this.stepAccumM += movedM;
-        if (this.stepAccumM >= STEP_LENGTH_M) {
-          this.stepAccumM %= STEP_LENGTH_M;
+        if (this.stepAccumM >= STEP_LENGTH_M || handStepFired) {
+          this.stepAccumM = handStepFired ? 0 : this.stepAccumM % STEP_LENGTH_M;
           this.push(plays, footstepCueForState(next), wPos, true, 'footstep');
         }
       }
