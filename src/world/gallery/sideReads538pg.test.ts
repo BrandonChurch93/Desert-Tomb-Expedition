@@ -23,6 +23,7 @@ import {
 } from './kings/lateStepUp';
 import { buildGalleryLookSample } from './index';
 import { LATE_ARRIVAL_FADE_S, arrivalFade, readOnTheSide } from './sideReads';
+import { quietOneTryFallbacks } from './oneTry';
 
 /**
  * Ruling 538pg, the follow-up to Ruling 538pa (./refusedDownload.test.ts).
@@ -43,6 +44,7 @@ const settle = async (n = 12): Promise<void> => {
 };
 
 afterEach(() => {
+  quietOneTryFallbacks(false);
   uninstallImageFetchRetry();
   setSectionLoadRetry(null);
   forgetRefusedMadeFiles();
@@ -301,6 +303,8 @@ describe('Ruling 538pg item 1 — a far king steps up to his full files', () => 
   }, 120000);
 
   it('capture, the film and tests: one try, and the maps go on at once as before', async () => {
+    // Ruling 538ql item 2: one try is loud by default; this test is of the quiet path and asks for it by name
+    quietOneTryFallbacks(true);
     const page = asInAPage(isFullKingModel);
     const far = await loadFarKingsLightOnly({ kingIds: FAR_KINGS, lit: [] });
     expect(await outcome(far.upgradeWithFullAssets(), 200)).toBe('over');
@@ -313,6 +317,8 @@ describe('Ruling 538pg item 1 — a far king steps up to his full files', () => 
 
 describe('Ruling 538pg item 2 — one made file is not passed over for another inside a load', () => {
   it('a king whose lighter model is refused is not loaded with his full model at every distance (one try: loud)', async () => {
+    // Ruling 538ql item 2: one try is loud by default; this test is of the quiet path and asks for it by name
+    quietOneTryFallbacks(true);
     asInAPage((path) => path.endsWith('/king7/king7_rough.glb'));
     const kings = await loadGalleryKings({ kingIds: ['king7'], lit: [] });
     expect(kings.kings.length).toBe(0);

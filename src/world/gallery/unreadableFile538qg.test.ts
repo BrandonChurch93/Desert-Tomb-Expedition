@@ -14,6 +14,7 @@ import { loadFarKingsLightOnly } from './kings/loader';
 import { lateStepUpsWaiting, putOnLateStepUps } from './kings/lateStepUp';
 import { buildGalleryLookSample } from './index';
 import { readOnTheSide } from './sideReads';
+import { quietOneTryFallbacks } from './oneTry';
 
 /**
  * Ruling 538qg (an unreadable model file counts as a stand-in), on the reads of Ruling 538pg that no section waits
@@ -32,6 +33,7 @@ const settle = async (n = 12): Promise<void> => {
 };
 
 afterEach(() => {
+  quietOneTryFallbacks(false);
   uninstallImageFetchRetry();
   setSectionLoadRetry(null);
   forgetRefusedMadeFiles();
@@ -252,6 +254,8 @@ describe('Ruling 538qg — the four models of the lit air', () => {
   }, 120000);
 
   it('capture, the film and tests: one try each, as before', async () => {
+    // Ruling 538ql item 2: one try is loud by default; this test is of the quiet path and asks for it by name
+    quietOneTryFallbacks(true);
     const page = asInAPage(isAirModel);
     const air = createGalleryLitAir(7);
     expect(await outcome(air.mapsReady, 200)).toBe('over');
@@ -335,6 +339,8 @@ describe('Ruling 538qg — a far king steps up to his full files', () => {
   }
 
   it('capture, the film and tests: one try, as before', async () => {
+    // Ruling 538ql item 2: one try is loud by default; this test is of the quiet path and asks for it by name
+    quietOneTryFallbacks(true);
     const page = asInAPage(isFullKingModel);
     const far = await loadFarKingsLightOnly({ kingIds: FAR_KINGS, lit: [] });
     expect(await outcome(far.upgradeWithFullAssets(), 400)).toBe('over');

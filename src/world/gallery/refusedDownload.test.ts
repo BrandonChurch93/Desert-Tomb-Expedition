@@ -6,6 +6,7 @@ import { BlockoutSceneCore, DOOR_HOLD_SPECS } from '../../scenes/blockoutCore';
 import { WalkSimulation } from '../../walk/simulation';
 import { liveNumbers, stepLiveTicks } from '../../walk/live-step';
 import { buildGalleryLookSample } from './index';
+import { quietOneTryFallbacks } from './oneTry';
 
 /**
  * Ruling 538pa: in live play, while a made file of the Gallery is refused, nothing made in code is drawn in its
@@ -26,6 +27,7 @@ const BAY1_FILE = 'gallery/bay1/fires_left2_king1.json';
 const HALL_IN_CODE = 'gallery_floor_sandstone';
 
 afterEach(() => {
+  quietOneTryFallbacks(false);
   setSectionLoadRetry(null);
   THREE.DefaultLoadingManager.setURLModifier(undefined);
   vi.unstubAllGlobals();
@@ -78,6 +80,8 @@ interface Failure {
 
 describe('Gallery of Kings: a refused download of a made file (Ruling 538pa)', () => {
   it('with no rule set (capture, the film, tests) it is one try and the hall in code stands, as before', async () => {
+    // Ruling 538ql item 2: one try is loud by default; this test is of the quiet path and asks for it by name
+    quietOneTryFallbacks(true);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const page = asInAPageWithEveryDownloadRefused();
     const unit = buildGalleryLookSample({ seed: 1, deferSubgroups: true, onPrepareGroup: async () => {} });
