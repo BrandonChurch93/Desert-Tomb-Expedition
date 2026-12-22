@@ -189,6 +189,24 @@ function markBuilt(root: THREE.Object3D, partId: string, extra?: Record<string, 
   });
 }
 
+/**
+ * In live play (sectionLoadRetry set), hide code-made stand-in meshes until the made GLB
+ * replaces/swaps them, never touching any THREE.Light (Rulings 538pa / 538rl 7 / 538ro B).
+ */
+function hideStandInMeshesForLivePlay(root: THREE.Object3D): void {
+  if (sectionLoadRetry() === null) return;
+  root.traverse((obj) => {
+    if ((obj as THREE.Light).isLight) return;
+    if ((obj as THREE.Mesh).isMesh || (obj as THREE.Sprite).isSprite || (obj as THREE.Points).isPoints) {
+      if (obj.userData?.isStandIn === true || obj.userData?.standin === true) {
+        delete obj.userData.__crateGateHidden;
+        obj.userData.__heroRetryHidden = true;
+        obj.visible = false;
+      }
+    }
+  });
+}
+
 function disposeRootGeometries(root: THREE.Object3D): void {
   root.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
@@ -752,6 +770,7 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
   root.add(light);
 
   markBuilt(root, 'T-A_torch', { toolId: 'torch' });
+  hideStandInMeshesForLivePlay(root);
   light.userData.lightGroup = 'torch';
   outerFlameMesh.castShadow = false;
   coreFlameMesh.castShadow = false;
@@ -763,10 +782,10 @@ export function buildPitchTorch(options?: HandsBuildOptions): TorchAsset {
     flameGroup.visible = lit;
     if (!lit) flameGroup.scale.setScalar(0.001);
     else if (flameGroup.scale.y < 0.01) flameGroup.scale.set(1, 1, 1);
-    outerFlameMesh.visible = lit;
-    coreFlameMesh.visible = lit;
-    smokePlumeMesh.visible = lit;
-    sparksMesh.visible = lit;
+    outerFlameMesh.visible = lit && !outerFlameMesh.userData.__heroRetryHidden;
+    coreFlameMesh.visible = lit && !coreFlameMesh.userData.__heroRetryHidden;
+    smokePlumeMesh.visible = lit && !smokePlumeMesh.userData.__heroRetryHidden;
+    sparksMesh.visible = lit && !sparksMesh.userData.__heroRetryHidden;
     if (!lit) {
       light.intensity = 0;
       materials.emberGlow.emissiveIntensity = 0;
@@ -905,6 +924,7 @@ export function buildPryBar(options?: HandsBuildOptions & { includeBeltLoop?: bo
   root.add(gripAnchor);
 
   markBuilt(root, 'T-B_prybar', { toolId: 'prybar' });
+  hideStandInMeshesForLivePlay(root);
 
   return {
     root,
@@ -1041,6 +1061,7 @@ export function buildSunDisc(options?: HandsBuildOptions): SunDiscAsset {
   );
 
   markBuilt(root, 'T-C_sundisc', { toolId: 'disc' });
+  hideStandInMeshesForLivePlay(root);
 
   return {
     root,
@@ -1669,6 +1690,7 @@ export function buildTorchHolderMesh(options?: TorchHolderOptions): TorchHolderA
   root.add(socketAnchor);
 
   markBuilt(root, `torch_holder_${variant}`, { holderVariant: variant });
+  hideStandInMeshesForLivePlay(root);
 
   if (variant === 'wall') {
     const baseUpdateMatrixWorld = THREE.Group.prototype.updateMatrixWorld;
