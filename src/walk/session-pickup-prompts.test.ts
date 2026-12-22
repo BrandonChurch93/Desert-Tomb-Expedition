@@ -1,0 +1,117 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import showcaseConfig from '../../config/showcase.json';
+import { MESSAGE_VISUAL_STYLE, type WorldMessagePlacement } from '../hands/tools';
+import {
+  TREASURY_CHEST_INTERACT_POS,
+  formatSessionPickupMessage,
+  interactLive,
+  liveNumbers,
+  sessionPickupPrompts,
+} from './live-step';
+import { WalkSimulation } from './simulation';
+import { WALK_STATE_TABLE } from './state-table';
+
+const nums = liveNumbers(showcaseConfig);
+
+function fakeMsg(
+  thing: WorldMessagePlacement['thing'],
+  kind: WorldMessagePlacement['kind'],
+  text: string,
+): WorldMessagePlacement {
+  return {
+    thing,
+    kind,
+    text,
+    worldPosition: [0, 1.5, 0],
+    atReadingDistance: false,
+    strongShadow: false,
+    style: MESSAGE_VISUAL_STYLE,
+  };
+}
+
+describe('headset pickup prompts name squeeze (useOnly blocks controller trigger)', () => {
+  it('rewrites every state-table take and dropped pickup prompt to name squeeze in a headset session', () => {
+    const toolEntries = [
+      ...WALK_STATE_TABLE.globalMessages.items,
+      ...WALK_STATE_TABLE.globalMessages.neededLater,
+    ];
+    expect(toolEntries.length).toBe(6);
+
+    for (const meta of toolEntries) {
+      const thing = meta.thing;
+      if (meta.take) {
+        const desktop = formatSessionPickupMessage(fakeMsg(thing, 'take', meta.take), false);
+        expect(desktop.text).toBe(meta.take);
+
+        const headset = formatSessionPickupMessage(fakeMsg(thing, 'take', meta.take), true);
+        expect(headset.text).toMatch(/^Squeeze to take /);
+      }
+      if (meta.dropped) {
+        const desktop = formatSessionPickupMessage(fakeMsg(thing, 'dropped_above', meta.dropped), false);
+        expect(desktop.text).toBe(meta.dropped);
+
+        const headset = formatSessionPickupMessage(fakeMsg(thing, 'dropped_above', meta.dropped), true);
+        expect(headset.text).toMatch(/^Squeeze to pick up /);
+      }
+      if (meta.leftBehind) {
+        const reminder = formatSessionPickupMessage(fakeMsg(thing, 'leftBehind', meta.leftBehind), true);
+        expect(reminder.text).toBe(meta.leftBehind);
+      }
+    }
+  });
+
+  it('shows a squeeze prompt for the Area 4a gold scorpion jewel and verifies trigger cannot take it', () => {
+    const sim = new WalkSimulation();
+    const s = sim.state;
+    s.areaId = '4a';
+    s.walker.x = 9.0;
+    s.walker.y = -3.5;
+    s.walker.z = -40.162;
+    s.mechanisms.treasuryChestOpened = true;
+    s.mechanisms.treasuryJewelTaken = false;
+
+    expect(sessionPickupPrompts(s, nums.eyeHeightM, false)).toEqual([]);
+    const prompts = sessionPickupPrompts(s, nums.eyeHeightM, true);
+    expect(prompts.map((p) => p.text)).toEqual(['Squeeze to take the gold scorpion jewel.']);
+
+    const at: [number, number, number] = [...TREASURY_CHEST_INTERACT_POS];
+    const trig = interactLive(sim, nums, { hand: 'main', at, useOnly: true });
+    expect(trig.action).not.toBe('take_treasury_jewel');
+    expect(s.mechanisms.treasuryJewelTaken).toBe(false);
+
+    const sq = interactLive(sim, nums, { hand: 'main', at });
+    expect(sq.action).toBe('take_treasury_jewel');
+    expect(s.mechanisms.treasuryJewelTaken).toBe(true);
+    expect(sessionPickupPrompts(s, nums.eyeHeightM, true)).toEqual([]);
+  });
+
+  it('shows a squeeze prompt for the Area 6 tomb key on the pedestal and verifies trigger cannot take it', () => {
+    const sim = new WalkSimulation();
+    const s = sim.state;
+    const kp: [number, number, number] = [...s.tools.positions.key];
+    s.areaId = '6';
+    s.walker.x = kp[0];
+    s.walker.y = -3.5;
+    s.walker.z = kp[2] + 0.5;
+
+    expect(sessionPickupPrompts(s, nums.eyeHeightM, false)).toEqual([]);
+    const prompts = sessionPickupPrompts(s, nums.eyeHeightM, true);
+    expect(prompts.map((p) => p.text)).toEqual(['Squeeze to take the tomb key.']);
+
+    const trig = interactLive(sim, nums, { hand: 'main', at: kp, useOnly: true });
+    expect(trig.action).not.toBe('take_key');
+    expect(s.tools.inventory.key.location).toBe('pedestal');
+
+    const sq = interactLive(sim, nums, { hand: 'main', at: kp });
+    expect(sq.action).toBe('take_key');
+    expect(s.tools.inventory.key.location).not.toBe('pedestal');
+    expect(sessionPickupPrompts(s, nums.eyeHeightM, true)).toEqual([]);
+  });
+
+  it('wires formatSessionPickupMessage and sessionPickupPrompts in Engine.syncBlockoutVisuals', () => {
+    const engineSrc = readFileSync('src/core/engine.ts', 'utf8');
+    expect(engineSrc).toContain('formatSessionPickupMessage(msg, this.inSession)');
+    expect(engineSrc).toContain('sessionPickupPrompts(s, this.config.walk.eyeHeightM, this.inSession)');
+  });
+});

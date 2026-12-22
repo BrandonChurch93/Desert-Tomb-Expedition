@@ -13,10 +13,15 @@ import {
   PILLARS_DEFAULT_SEED,
   PILLARS_FAR_DOOR,
   PILLARS_LIGHTING,
+  PILLARS_MIRROR_BEAM,
+  pillarsFireRaceAlong,
+  pillarsFireRaceBurn,
   PILLARS_OPENINGS,
   PILLARS_UNIT,
   type PillarsTier,
+  PILLARS_SMALL_SCORPIONS,
 } from './spec';
+import { attachRoomSmallScorpions, ScatterClock, type RoomSmallScorpionsHandle } from '../smallLife/roomScorpions';
 import { createPillarsTextureAtlas } from './textures';
 import {
   attachBlenderAsset,
@@ -78,12 +83,30 @@ export interface PillarsUnitResult {
   readonly dispose: () => void;
   readonly getBudgetStats: () => PillarsBudgetStats;
   readonly setTroughsLit: (lit: boolean) => void;
+  /**
+   * How far the trough fire has raced round the hall, 0 to 1 (`pillarsOilFireProgress`); 1 when never set.
+   * Each flame, sconce and trough light comes on as the fire reaches it (PILLARS_FIRE_RACE in spec.ts).
+   */
+  readonly setTroughFireProgress: (progress: number) => void;
+  /** What is drawn of the race now: how high each flame stands (0 to 1, in flame-seed order) and each trough light. */
+  readonly getTroughFireDrawn: () => { readonly flames: readonly number[]; readonly lights: readonly number[] };
   readonly setBeamActive: (active: boolean) => void;
+  /**
+   * How many legs of the mirror beam are drawn, 0 to 4, counted from the big near-right mirror (pillarsBeamLegs in
+   * spec.ts). Never set: all four with `setBeamActive(true)`, none without, as before.
+   */
+  readonly setBeamLegs: (legs: number) => void;
+  /** The legs of the mirror beam drawn now (0 in the escape night). */
+  readonly getBeamLegsDrawn: () => number;
   readonly setFarDoorOpen: (progress: number) => void;
   readonly isFarDoorWaitingForNextSection: () => boolean;
   readonly setFarDoorWaitingForNextSection: (waiting: boolean) => void;
   readonly setMirrorAngle: (index: number, yawRad: number) => void;
   readonly setEscapeNight: (isNight: boolean) => void;
+  /** One flag per small scorpion of PILLARS_SMALL_SCORPIONS: true once it has run from the light. */
+  readonly setSmallScorpionsScattered: (flags: readonly boolean[]) => void;
+  /** The drawn small scorpions, or null until their files are read (and in Node, where nothing is read). */
+  readonly getSmallScorpions: () => RoomSmallScorpionsHandle | null;
   /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
   readonly blenderReady: Promise<boolean>;
   readonly getBlenderAsset: () => LoadedBlenderAsset | null;
@@ -172,7 +195,19 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   const lights: THREE.PointLight[] = [roofLight, ...troughLights];
 
   let isTroughsLit = options.troughsLit ?? true;
+  let troughFireProgress = 1;
+  const flameAlong = built.flameSeeds.map((f) => pillarsFireRaceAlong(f.x, f.z));
+  const lightAlong = PILLARS_LIGHTING.troughFireLights.map((spec) => pillarsFireRaceAlong(spec.pos[0], spec.pos[2]));
+  const flameBurn = (i: number): number =>
+    isTroughsLit ? pillarsFireRaceBurn(troughFireProgress, flameAlong[i]!) : 0;
+  const lightBurn = (i: number): number =>
+    isTroughsLit ? pillarsFireRaceBurn(troughFireProgress, lightAlong[i]!) : 0;
   let isBeamActive = options.beamActive ?? true;
+  let beamLegs: number | null = null;
+  const BEAM_LEGS = PILLARS_MIRROR_BEAM.heads.length;
+  // the beam mesh is its four legs one after another, each with the same count of corners (geometry.ts)
+  const beamCornersPerLeg = built.mirrorBeamMesh.geometry.getAttribute('position').count / BEAM_LEGS;
+  const beamLegsDrawn = (): number => (isEscapeNight ? 0 : (beamLegs ?? (isBeamActive ? BEAM_LEGS : 0)));
   let isEscapeNight = options.escapeNight ?? false;
   const stoneworkNightUniform = { value: isEscapeNight ? 1.0 : 0.0 };
   let lastTime = 0;
@@ -214,7 +249,9 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
 
     // Reflected mirror beam, sunlit mirror plates & gold sun seal highlight (only active when daylight is present and beamActive)
     const showBeam = isBeamActive && !isEscapeNight;
-    built.mirrorBeamMesh.visible = showBeam;
+    const legsDrawn = beamLegsDrawn();
+    built.mirrorBeamMesh.visible = legsDrawn > 0;
+    built.mirrorBeamMesh.geometry.setDrawRange(0, legsDrawn * beamCornersPerLeg);
     materials.polishedMirrorBronze.emissive.setHex(showBeam ? 0xfff2cc : isEscapeNight ? 0x6a7890 : 0xd8a85c);
     materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 2.15 : isEscapeNight ? 0.06 : 0.34;
     materials.farDoorSurround.emissiveIntensity = showBeam ? 0.86 : 0.0;
@@ -224,19 +261,23 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     built.flameCoreMesh.visible = isTroughsLit;
     built.flameOuterMesh.visible = isTroughsLit;
     materials.patinatedBronze.emissiveIntensity = isTroughsLit ? 0.02 : 0.0;
-    materials.darkOilBed.emissiveIntensity = isTroughsLit ? 0.58 : 0.0;
+    materials.darkOilBed.emissiveIntensity = isTroughsLit ? 0.58 * Math.min(1, Math.max(0, troughFireProgress)) : 0.0;
 
     for (let i = 0; i < troughLights.length; i++) {
       const light = troughLights[i];
+      // This line is as it was before the race was drawn: the race never shows or hides a light, so the count of
+      // lights the page draws with (Ruling 500g b, src/scenes/constant-point-lights.test.ts) changes only when the
+      // troughs are lit, as before. A light the fire has not reached yet has no strength.
       light.visible = isTroughsLit;
-      if (!isTroughsLit) {
+      const burn = lightBurn(i);
+      if (burn <= 0) {
         light.intensity = 0;
         continue;
       }
       const n1 = smoothNoise(seed, FLICKER_STREAM, i * 2, t * PILLARS_LIGHTING.primaryFlickerHz);
       const n2 = smoothNoise(seed, FLICKER_STREAM, i * 2 + 1, t * PILLARS_LIGHTING.secondaryFlickerHz);
       const flicker = 1.0 + (n1 * 0.68 + n2 * 0.32) * PILLARS_LIGHTING.flickerAmplitude;
-      light.intensity = PILLARS_LIGHTING.troughBaseIntensity * Math.max(0.65, flicker);
+      light.intensity = PILLARS_LIGHTING.troughBaseIntensity * Math.max(0.65, flicker) * burn;
     }
 
     materials.flameCore.uniforms.uTime.value = t;
@@ -250,8 +291,10 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         const wave = Math.sin(t * 9.5 + f.phase) * 0.5 + Math.cos(t * 15.2 + f.phase * 1.7) * 0.5;
         const swayX = Math.sin(t * 6.8 + f.phase) * 0.022;
         const swayZ = Math.cos(t * 5.9 + f.phase * 1.3) * 0.022;
-        const sy = f.scaleY * (0.86 + wave * 0.24);
-        const sx = f.scaleX * (0.94 + wave * 0.08);
+        // The race: a flame the fire has not reached is drawn at no size; it stands up as the fire comes to it
+        const burn = flameBurn(i);
+        const sy = f.scaleY * (0.86 + wave * 0.24) * burn;
+        const sx = f.scaleX * (0.94 + wave * 0.08) * burn;
 
         tmpMatrix.copy(makeTransform(f.x + swayX * 0.5, f.y, f.z + swayZ * 0.5, 0, f.phase, 0, sx, sy, sx));
         built.flameCoreMesh.setMatrixAt(i, tmpMatrix);
@@ -279,9 +322,16 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     }
   };
 
+  // Small scorpions on the hall floor (walk state table, area 4): the scatter times are kept from the first frame,
+  // the mesh comes when its files are read.
+  const smallScorpionClock = new ScatterClock(PILLARS_SMALL_SCORPIONS.length);
+  let smallScorpions: RoomSmallScorpionsHandle | null = null;
+
   const update = (t: number): void => {
     lastTime = t;
     applyLightingAndEffects(t);
+    smallScorpionClock.tick(t);
+    smallScorpions?.update(t);
   };
 
   // Initialize deterministic t = 0 state
@@ -308,8 +358,27 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     applyLightingAndEffects(lastTime);
   };
 
+  const setTroughFireProgress = (progress: number): void => {
+    const next = Math.min(1, Math.max(0, progress));
+    if (next === troughFireProgress) return;
+    troughFireProgress = next;
+    applyLightingAndEffects(lastTime);
+  };
+
+  const getTroughFireDrawn = (): { readonly flames: readonly number[]; readonly lights: readonly number[] } => ({
+    flames: built.flameSeeds.map((_, i) => flameBurn(i)),
+    lights: troughLights.map((_, i) => lightBurn(i)),
+  });
+
   const setBeamActive = (active: boolean): void => {
     isBeamActive = active;
+    applyLightingAndEffects(lastTime);
+  };
+
+  const setBeamLegs = (legs: number): void => {
+    const next = Math.max(0, Math.min(BEAM_LEGS, Math.floor(legs)));
+    if (next === beamLegs) return;
+    beamLegs = next;
     applyLightingAndEffects(lastTime);
   };
 
@@ -1132,10 +1201,22 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     loadHallOilBeds(blenderIo),
     loadHallSunShaft(blenderIo),
     loadHallSurfaceMaps(blenderIo),
+    attachRoomSmallScorpions(
+      group,
+      { unit: PILLARS_UNIT, areaId: PILLARS_AREA_ID, specs: PILLARS_SMALL_SCORPIONS },
+      blenderIo,
+      () => !disposed,
+      smallScorpionClock,
+    ).then((handle) => {
+      smallScorpions = handle;
+      return handle !== null;
+    }),
   ]).then(([pillarsOk]) => pillarsOk);
 
   const dispose = (): void => {
     disposed = true;
+    smallScorpions?.dispose();
+    smallScorpions = null;
     for (const fn of extraDisposables) fn();
     extraDisposables.length = 0;
     stoneworkDispose?.();
@@ -1161,7 +1242,11 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     dispose,
     getBudgetStats: () => ({ ...budgetStats }),
     setTroughsLit,
+    setTroughFireProgress,
+    getTroughFireDrawn,
     setBeamActive,
+    setBeamLegs,
+    getBeamLegsDrawn: beamLegsDrawn,
     setFarDoorOpen,
     isFarDoorWaitingForNextSection: () => farDoorWaitingForNextSection,
     setFarDoorWaitingForNextSection: (waiting: boolean) => {
@@ -1169,6 +1254,8 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     },
     setMirrorAngle,
     setEscapeNight,
+    setSmallScorpionsScattered: (flags) => smallScorpionClock.set(flags),
+    getSmallScorpions: () => smallScorpions,
     blenderReady,
     getBlenderAsset: () => blenderAsset,
   };

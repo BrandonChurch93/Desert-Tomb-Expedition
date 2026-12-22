@@ -76,6 +76,7 @@ import {
   acquireSharedFallingSandMaps,
   type OwnedSharedFallingSandMaps,
 } from '../shared/fallingSandMaps';
+import { attachKeyroomSmallScorpions, type KeyroomSmallScorpionsHandle } from './smallScorpionsMount';
 
 const FLICKER_STREAM = hashString('keyroom.torches.flicker');
 
@@ -111,11 +112,18 @@ export interface KeyroomUnitResult {
   readonly update: (t: number) => void;
   readonly dispose: () => void;
   readonly getBudgetStats: () => KeyroomBudgetStats;
-  readonly setTorchesLit: (lit: boolean) => void;
+  /** Both wall torches at once, or each on its own in the order of `KEYROOM_TORCHES` (far wall, right wall). */
+  readonly setTorchesLit: (lit: boolean | readonly boolean[]) => void;
   readonly setDoorsShut: (entryShut: boolean, exitShut: boolean) => void;
   /** 0 is open, 1 is shut; both slab centres follow the walk's continuous travel. */
   readonly setDoorDrop: (entryProgress: number, exitProgress: number) => void;
   readonly setKeyTaken: (taken: boolean) => void;
+  /**
+   * The small scorpions: false, they sit; true, they run to their cracks from `atTime` of the walk's time (from the
+   * time of the last `update` when none is given). The name and shape are the treasury unit's. Nothing is drawn
+   * until the built model is on (none with no page).
+   */
+  readonly setCreaturesScattered: (scattered: boolean, atTime?: number) => void;
   /**
    * Settles once the Blender-made parts (public/assets/bridge_keyroom) and procedural textures are on:
    * true if Blender parts were put on, false if the unit stays as built in code.
@@ -191,9 +199,15 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   }
 
   const exitHazeMesh = built.meshes.find((m) => m.name === 'keyroom_exit_haze') ?? null;
+  // True when any wall torch burns: the dust in their light, the lit sand and the doorway haze show.
   let areTorchesLit = options.torchesLit ?? true;
+  // Each wall torch on its own, in the order of `KEYROOM_TORCHES`: the walker lights them one at a time.
+  const torchLit: boolean[] = KEYROOM_TORCHES.map(() => areTorchesLit);
   let currentCeilingY: number = KEYROOM_SPIKED_CEILING.restUndersideY;
   let lastTime = 0;
+  // The small scorpions (smallScorpionsMount.ts): null until the built model is on; the second they began to run.
+  let smallScorpions: KeyroomSmallScorpionsHandle | null = null;
+  let creatureScatterStartTime: number | null = null;
   let blender: BkApplied | null = null;
   let loadedCeilingCavity: LoadedKeyroomCeilingCavityAsset | null = null;
   const initialCavityMesh = group.getObjectByName('keyroom_ceiling_cavity');
@@ -502,10 +516,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       // Keep PointLights visible at intensity 0 while unlit so NUM_POINT_LIGHTS stays constant
       // across the torch-lighting transition (avoids mid-walk shader recompilation at f0348).
       light.visible = true;
-      coreMesh.visible = areTorchesLit;
-      outerMesh.visible = areTorchesLit;
+      coreMesh.visible = torchLit[i];
+      outerMesh.visible = torchLit[i];
 
-      if (!areTorchesLit) {
+      if (!torchLit[i]) {
         light.intensity = 0;
         continue;
       }
@@ -542,6 +556,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const update = (t: number): void => {
     lastTime = t;
+    smallScorpions?.update(t, creatureScatterStartTime);
     weatherHeroCounterweightIfMounted();
     polishHeroTombKeyIfMounted();
     applyTorchState(t);
@@ -599,7 +614,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     tier,
   };
 
-  const setTorchesLit = (lit: boolean): void => {
+  const setTorchesLit = (state: boolean | readonly boolean[]): void => {
+    for (let i = 0; i < torchLit.length; i++) torchLit[i] = typeof state === 'boolean' ? state : Boolean(state[i]);
+    const lit = torchLit.some(Boolean);
     areTorchesLit = lit;
     materials.sandCurtain.emissiveIntensity = lit ? (loadedSharedSandMaps ? 0.26 : 0.62) : 0.0;
     materials.exitHaze.opacity = lit ? 0.26 : 0.0;
@@ -1485,6 +1502,24 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           })
       : Promise.resolve(false);
 
+  // The small scorpions: the treasury's built model, put on when it has been read.
+  const setCreaturesScattered = (scattered: boolean, atTime?: number): void => {
+    const next = scattered ? (atTime !== undefined ? atTime : (creatureScatterStartTime ?? lastTime)) : null;
+    if (next === creatureScatterStartTime) return;
+    creatureScatterStartTime = next;
+    smallScorpions?.update(lastTime, creatureScatterStartTime);
+  };
+  const smallScorpionsReady: Promise<boolean> = attachKeyroomSmallScorpions(group, undefined, () => !disposed)
+    .then((handle) => {
+      smallScorpions = handle;
+      handle?.update(lastTime, creatureScatterStartTime);
+      return handle !== null;
+    })
+    .catch((err) => {
+      console.warn('[keyroom] Small scorpions not put on; none is drawn:', err);
+      return false;
+    });
+
   const dispose = (): void => {
     disposed = true;
     loadedCeilingCavity?.dispose();
@@ -1511,6 +1546,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     loadedRemaining = null;
     loadedRubbleSand?.dispose();
     loadedRubbleSand = null;
+    smallScorpions?.dispose();
+    smallScorpions = null;
     blender?.undo();
     blender = null;
     for (const m of clonedShellMaterials) m.dispose();
@@ -1521,7 +1558,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   };
 
   return {
-    blenderReady,
+    blenderReady: Promise.all([blenderReady, smallScorpionsReady]).then(([ok]) => ok),
     texturesReady: atlas.ready,
     getTextureMaxTickMs: atlas.getMaxTickMs,
     group,
@@ -1537,6 +1574,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     setDoorsShut,
     setDoorDrop,
     setKeyTaken,
+    setCreaturesScattered,
   };
 }
 

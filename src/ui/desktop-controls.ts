@@ -5,6 +5,7 @@ type DesktopActions = {
   dismissNote(): void;
   use(): void;
   drop(): void;
+  satchelKey?(): void;
   /** The restart at the end (R): acts only at the walk's end state. */
   restart?(): void;
   look(dx: number, dy: number): void;
@@ -39,6 +40,7 @@ export function bindDesktopControls(
     held.add(e.code);
     if (e.code === 'KeyE' && !e.repeat) actions.use();
     if (e.code === 'KeyQ' && !e.repeat) actions.drop();
+    if (e.code === 'KeyK' && !e.repeat) actions.satchelKey?.();
     if (e.code === RESTART_KEY_CODE && !e.repeat) actions.restart?.();
   });
   events.addEventListener('keyup', (e) => { held.delete(e.code); });

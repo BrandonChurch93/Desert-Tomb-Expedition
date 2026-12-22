@@ -80,6 +80,7 @@ export function frameInterface(engine: Engine) {
     ensureDeferredForZ: (z: number) => { engine.blockout?.ensureUnitsForZ(z); },
     waitForDeferredLoads: () => engine.blockout?.waitForTriggeredDeferredLoads() ?? Promise.resolve(),
     drop: () => engine.dropHeldBlockout(),
+    satchelKey: () => engine.toggleSatchelKeyBlockout(),
     events: () => ({ built: false, events: [], note: 'no sound events yet: Phase 0 has no sound and a take holds none' }),
     film: () => ({ built: false, frames: 0, fps: engine.config.film.fps, shots: [], note: 'the film runner is not built yet (Phase 6); there are no shots' }),
     filmState: (frame: number) => ({ built: false, frame, state: null, note: 'the film runner is not built yet (Phase 6); no state for any frame of the film' }),

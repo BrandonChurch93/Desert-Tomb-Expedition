@@ -85,7 +85,18 @@ import {
   type Vec3,
   type WorldMessagePlacement,
 } from '../hands/tools';
-import { dropHeldLive, interactLive, liveInteractionPrompts, liveNumbers, stepLiveTicks, type LiveHand, type LiveMoveInput } from '../walk/live-step';
+import {
+  dropHeldLive,
+  formatSessionPickupMessage,
+  interactLive,
+  liveInteractionPrompts,
+  liveNumbers,
+  sessionPickupPrompts,
+  stepLiveTicks,
+  toggleSatchelKeyLive,
+  type LiveHand,
+  type LiveMoveInput,
+} from '../walk/live-step';
 import { atWalkEnd, liveRestartPrompts, sessionAsksRestart } from '../walk/live-restart';
 import {
   newSessionRigState,
@@ -703,9 +714,10 @@ export class Engine {
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : [
-          ...s.tools.activeMessages,
-          ...s.tools.doorSealMessages,
+          ...s.tools.activeMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession)),
+          ...s.tools.doorSealMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession)),
           ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
+          ...(this.mode === 'live' ? sessionPickupPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
           ...(this.mode === 'live' ? liveRestartPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
         ];
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
@@ -873,6 +885,15 @@ export class Engine {
   dropHeldBlockout(by?: LiveHand): { action: string; detail: string } {
     if (!this.walkSim) return { action: 'none', detail: 'no blockout walk active' };
     const r = dropHeldLive(this.walkSim, this.blockout ? this.blockout.colliders : [], liveNumbers(this.config), by);
+    if (this.walkSim.state.tools.inventory.prybar.location !== 'main_hand') this.desktopEncounter.cancelSwing();
+    if (r.action !== 'none') this.syncBlockoutVisuals();
+    return r;
+  }
+
+  /** Interactive K toggle for taking/holstering/using the tomb key riding in the satchel on desktop keys. */
+  toggleSatchelKeyBlockout(): { action: string; detail: string } {
+    if (!this.walkSim) return { action: 'none', detail: 'no blockout walk active' };
+    const r = toggleSatchelKeyLive(this.walkSim, liveNumbers(this.config));
     if (this.walkSim.state.tools.inventory.prybar.location !== 'main_hand') this.desktopEncounter.cancelSwing();
     if (r.action !== 'none') this.syncBlockoutVisuals();
     return r;
@@ -2237,6 +2258,7 @@ export class Engine {
       s.mechanisms.rampBrazierLit = true;
       s.mechanisms.rampWallTorchesLit = [true, true, true];
       s.mechanisms.pillarsOilLit = true;
+      s.mechanisms.pillarsOilFireProgress = 1;
     } else {
       s.mechanisms.galleryTorchesLit = s.mechanisms.galleryTorchesLit.map(() => true);
       s.mechanisms.burialOilLit = true;
