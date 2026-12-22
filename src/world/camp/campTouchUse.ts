@@ -24,11 +24,28 @@ export const CAMP_CRATE_BAR_TOUCH_M = 0.46;
  * From the walker to the lamp's flame, on the ground, for the desktop key's press to light the unlit torch he holds:
  * beside the table, the same 1.6 m from which the key takes the map and lays it back (campMap.ts). It was 3.0 m,
  * which lit the torch from the camp's entry side on the way to the tool crate (Ruling 538oc item 2).
- * A hand's press in a headset session keeps the older 3.0 m, measured from the walker (not changed here).
+ * A hand's press in a headset session (a controller's trigger) has the same reach, measured the same way, from the
+ * walker and not from the hand (Ruling 538or item 1; it was 3.0 m).
  */
 export const CAMP_LAMP_KEY_REACH_M = 1.6;
-/** A hand's press (a controller's trigger) lights the torch when the walker is this near the lamp, as before. */
-export const CAMP_LAMP_HAND_PRESS_REACH_M = 3.0;
+
+/**
+ * Does a press light the unlit torch at the camp's lamp? The torch is in a hand, and the walker stands within
+ * `CAMP_LAMP_KEY_REACH_M` of the flame on the ground. In a headset the press must be of the hand that holds the
+ * torch: "an empty hand's press at the lamp lights nothing" (Ruling 538or item 1). The session gives each press
+ * its hand (src/walk/session-input.ts), so the control map is kept as built. The key has no hand: either holds.
+ */
+export function campLampPressLights(
+  tools: ToolSystemState,
+  walker: { readonly x: number; readonly z: number },
+  pressBy?: HandSlot,
+): boolean {
+  const torch = tools.inventory.torch;
+  const holds = SLOT_OF[torch.location];
+  if (torch.lit || !holds || (pressBy && pressBy !== holds)) return false;
+  const f = CAMP_OIL_LAMP.firePoint;
+  return Math.hypot(f[0] - walker.x, f[2] - walker.z) < CAMP_LAMP_KEY_REACH_M;
+}
 
 export interface CampTouchUse {
   readonly hand: HandSlot;

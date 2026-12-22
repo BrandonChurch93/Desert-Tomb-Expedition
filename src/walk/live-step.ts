@@ -9,7 +9,7 @@ import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
 import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
-import { CAMP_LAMP_HAND_PRESS_REACH_M, CAMP_LAMP_KEY_REACH_M } from '../world/camp/campTouchUse';
+import { CAMP_LAMP_KEY_REACH_M, campLampPressLights } from '../world/camp/campTouchUse';
 import { showBlockedPressWords, tidyPressWords } from './press-words';
 import {
   RAMP_AREA_ID,
@@ -667,9 +667,7 @@ function pressLive(
   }
 
   // 2. Light torch at camp map-table oil lamp
-  const lampDist = Math.hypot(24.36 - pos[0], 52.154 - pos[2]);
-  const torchLoc = s.tools.inventory.torch.location;
-  if (lampDist < (by ? CAMP_LAMP_HAND_PRESS_REACH_M : CAMP_LAMP_KEY_REACH_M) && !s.tools.inventory.torch.lit && (torchLoc === 'main_hand' || torchLoc === 'other_hand')) {
+  if (campLampPressLights(s.tools, s.walker, by?.hand)) {
     lightWalkerTorch(s.tools);
     return { action: 'light_torch', detail: 'Lit torch at camp oil lamp' };
   }
