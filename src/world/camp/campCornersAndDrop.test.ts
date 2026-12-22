@@ -676,15 +676,18 @@ describe('Ruling 538ne item 1: the two closed crates\' boxes stand where the cra
     }
     expect(rows.find((x) => x.name === 'Closed crate left of the tent')!.centre).toEqual([19.042, -0.975, 53.892]);
     expect(rows.find((x) => x.name === 'Closed crate at the right edge')!.centre).toEqual([24.804, -0.975, 52.38]);
-    // No other solid of the world is moved: every other box's middle is its layout row's.
+    // No other prop of the camp is moved: every other camp prop's box has its layout row's middle. The check is the
+    // camp's eight props only. Solids of other kinds and of other areas are not this candidate's: Ruling 538nw moves
+    // some of them by name (SEAM_CLOSURE_OVERRIDES in src/scenes/colliders.ts, the camp's left cliff among them).
     let others = 0;
-    for (const a of (layout as any).areas) a.solids.forEach((row: any, i: number) => {
-      const c = now.find((x) => x.id === `${a.id}:${i}:${row.name}`)!;
-      if (a.id === '1' && moved.some(([n]) => n === row.name)) return;
+    const camp = (layout as any).areas.find((a: any) => a.id === '1');
+    camp.solids.forEach((row: any, i: number) => {
+      if (row.kind !== 'prop' || moved.some(([n]) => n === row.name)) return;
+      const c = now.find((x) => x.id === `1:${i}:${row.name}`)!;
       others++;
       expect(c.centre, c.id).toEqual([row.centre[0], row.centre[1], row.centre[2]]);
     });
-    expect(others).toBe(now.length - 2);
+    expect(others).toBe(6);
   });
 
   it('the drawn crates against the boxes: the model\'s own vertices within each box (turned as drawn, 0.02 m of trim), where it stands now and at the layout\'s row', () => {
