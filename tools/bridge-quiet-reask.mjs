@@ -8,8 +8,10 @@
  * The far door of the Hall of Pillars is the door before the bridge; its mechanism is set open by the test, so
  * only the hold keeps it shut. The walker is put 0.6 m before it and walks at it by the stick.
  *
- *   refused: the bridge's section is not ready; no mesh of the unit "bridge" is drawn, so nothing made in code
- *            stands in; the walker does not pass the door. For WATCH_S seconds the asks are timed where they
+ *   refused: the bridge's section is set off by the hold at its door (before the door the page sets it off only
+ *            when the two sections before it are ready, and they read the same flame picture) and is not
+ *            ready; no mesh of the unit "bridge" is drawn, so nothing made in code stands in; the walker does
+ *            not pass the door. For WATCH_S seconds the asks are timed where they
  *            leave the page: every file asked for is asked again, and no gap between two asks of one file is
  *            above MAX_GAP_S seconds (538pf). The door still holds at the end.
  *   lifted:  the files are served, with no reload of the page. The section must come ready; the seconds from
@@ -101,7 +103,8 @@ const call = (n, ...aa) => e.page.evaluate(([nn, x]) => window.__DTE__[nn](...x)
 const groups = async () => Object.fromEntries((await call('deferredLoadStatus')).map((g) => [g.id, g]));
 const section = async () => (await groups())[SECTION];
 const total = () => Object.values(asks).reduce((n, v) => n + v.refused.length + v.served.length, 0);
-const firstRefused = () => Math.min(...Object.values(asks).flatMap((v) => v.refused.slice(0, 1)));
+/** The first refused ask of the file asked last; `or` if no file was asked. */
+const lastFirstRefused = (or) => { const firsts = Object.values(asks).flatMap((v) => v.refused.slice(0, 1)); return firsts.length > 0 ? Math.max(...firsts) : or; };
 const waitFor = async (what, test, seconds) => {
   const t0 = Date.now();
   stage = `waiting for ${what}`;
@@ -139,11 +142,16 @@ try {
   const mark = `reask-${Date.now()}`;
   await e.page.evaluate((m) => { window.__reaskMark = m; }, mark);
   const navigationsAtStart = gate.navigations;
-  // the loading a walk down to the bridge sets off, in its order
-  await waitFor(`${SECTION} set off and a file refused twice`, async () => {
+  // the loading a walk down to the bridge sets off, in its order. The page sets the bridge's section off before
+  // its door only when the two sections before it are ready (src/scenes/blockoutCore.ts, WALK_PREFETCH_ORDER).
+  // They read the same flame picture, so while it is refused the section is set off where the game does it:
+  // by the hold at its own door, which is checked below.
+  await waitFor('a file refused twice', async () => {
     for (const z of [40, 20, -20, -40, -52]) await call('ensureDeferredForZ', z);
-    return (await section())?.triggered === true && Object.values(asks).some((v) => v.refused.length >= 2);
+    return Object.values(asks).some((v) => v.refused.length >= 2);
   }, SET_OFF_S);
+  const before = await groups();
+  note('before the door', `${SECTION} set off ${before[SECTION]?.triggered === true}; the sections before it: ${['ramp_corridors', 'pillars_treasury'].map((id) => `${id} ready ${before[id]?.ready}, failed ${before[id]?.failed === true}`).join('; ')} | asks: ${counts()}`);
   stage = 'refused: the walker at the door';
   await e.enter();
   const w = wearer(e, config);
@@ -153,6 +161,8 @@ try {
   const held = await w.walkTo(DOOR.to, { run: true });
   await e.step(40, 4);
   const hold = (await call('doorHoldStats')).find((d) => d.id === DOOR.id);
+  const setOff = await waitFor(`${SECTION} set off by the hold at its door`, async () => { await e.step(4, 2); return (await section())?.triggered === true; }, SET_OFF_S);
+  if (setOff !== null) check('refused: the section is set off by the hold at its door', true, `${SECTION} set off ${s1(setOff * 1000)} s after the walker stood at the door | asks: ${counts()}`);
   const g0 = await groups();
   check('refused: the section is not ready', g0[SECTION]?.ready === false, `${SECTION} ready ${g0[SECTION]?.ready}, failed ${g0[SECTION]?.failed === true} | asks: ${counts()}`);
   check('refused: the door before it is shut and solid', held.walker.z > DOOR.heldBeforeZ && (hold?.holdMs ?? 0) >= 300, `walker walked at the door from z ${DOOR.from[1]} and stands at z ${held.walker.z.toFixed(2)} (leaves at ${DOOR.leavesAtZ}); hold counted ${Math.round(hold?.holdMs ?? 0)} ms`);
@@ -164,13 +174,15 @@ try {
   // the refusal goes on: the walker pushes at the door while the asks are timed
   const pushFrom = Date.now();
   await e.set({ left: { stick: [0, -1], click: false } });
-  const watchFrom = Number.isFinite(firstRefused()) ? firstRefused() : pushFrom; // no ask at all: the checks below say so
-  while (Date.now() - watchFrom < WATCH_S * 1000 || Date.now() - pushFrom < PUSH_S * 1000) await e.step(30, 4);
+  // every file is watched for WATCH_S seconds: the watch runs from the first refused ask of the file asked last
+  // (the motes' files are first asked when the hold sets the section off); gaps are read over all asks
+  while (Date.now() - lastFirstRefused(pushFrom) < WATCH_S * 1000 || Date.now() - pushFrom < PUSH_S * 1000) await e.step(30, 4);
+  const watchFrom = lastFirstRefused(pushFrom); // no ask at all: the checks below say so
   await e.set({ left: { stick: [0, 0], click: false } });
   const lift = Date.now();
   const tm = timing(lift);
   const asked = tm.filter((f) => f.n > 0);
-  const timingShown = `watched ${s1(lift - watchFrom)} s from the first refused ask | ${tm.map((f) => (f.n === 0 ? `${f.name}: not asked` : `${f.name}: ${f.n} asks, longest gap ${f.gapS.toFixed(1)} s, last ${f.sinceS.toFixed(1)} s before the lift`)).join('; ')}`;
+  const timingShown = `watched ${s1(lift - watchFrom)} s from the first refused ask of the file asked last | ${tm.map((f) => (f.n === 0 ? `${f.name}: not asked` : `${f.name}: ${f.n} asks, longest gap ${f.gapS.toFixed(1)} s, last ${f.sinceS.toFixed(1)} s before the lift`)).join('; ')}`;
   check('refused: every file asked for is asked again', asked.length > 0 && asked.every((f) => f.n >= 3), timingShown);
   check(`refused: no gap between asks above ${MAX_GAP_S} s`, asked.length > 0 && asked.every((f) => f.gapS <= MAX_GAP_S && f.sinceS <= MAX_GAP_S), timingShown);
   const at1 = (await e.report()).walker;
