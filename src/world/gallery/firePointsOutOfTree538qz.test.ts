@@ -77,6 +77,9 @@ function stage(play: boolean) {
   };
   const draws: Draw[] = [];
   const at = new THREE.Vector3();
+  // The engine sets the rooms for each draw's own camera as that draw begins (src/core/engine.ts, the scene's
+  // onBeforeRender): a test may say what a draw of the capture does to the rooms.
+  let roomsForDraw: (() => void) | null = null;
   const renderer = {
     coordinateSystem: THREE.WebGLCoordinateSystem,
     xr: { enabled: true },
@@ -86,6 +89,7 @@ function stage(play: boolean) {
     getActiveMipmapLevel: () => 0,
     setRenderTarget: () => {},
     render: (drawn: THREE.Object3D) => {
+      roomsForDraw?.();
       drawn.updateMatrixWorld(); // as three's own render does before it draws
       const shown = group.children.filter((c) => c.visible);
       draws.push({
@@ -135,7 +139,10 @@ function stage(play: boolean) {
     gallery.dispose();
     mat.dispose();
   };
-  return { gallery, group, room, root, draws, frame, light, build, met, end };
+  const eachDraw = (fn: (() => void) | null): void => {
+    roomsForDraw = fn;
+  };
+  return { gallery, group, room, root, draws, frame, light, build, met, end, eachDraw };
 }
 
 const NONE = { meshes: 0, rows: 0, firePointRows: 0, flaggedRows: 0, stamped: 0 };
@@ -221,6 +228,50 @@ describe('gallery room capture: the fire points are in no walk of the game tree 
       s.gallery.markDirty();
       await s.frame();
       const later = s.draws.slice(before);
+      expect(later.length).toBeGreaterThanOrEqual(6);
+      expect(later.every((d) => d.masks.length === 2 && d.masks.every((m) => m === 1))).toBe(true);
+    } finally {
+      s.end();
+    }
+  });
+
+  it('a room not drawn when the capture starts, and put back by the capture\'s own draw, has its fire points', async () => {
+    // A still is drawn so: the capture runs before the picture, with the rooms as the picture before left them
+    // (the Gallery may be out), and each draw of the capture sets the rooms for its own camera, inside the Gallery.
+    const s = stage(false);
+    try {
+      s.build([true, true, false]);
+      setSubtreeDrawn(s.room, false);
+      s.eachDraw(() => setSubtreeDrawn(s.room, true));
+      await s.frame();
+      expect(s.draws.length).toBeGreaterThanOrEqual(6);
+      expect(s.draws.every((d) => d.masks.length === 2 && d.masks.every((m) => m === 1))).toBe(true);
+      expect(s.group.parent).toBe(null);
+
+      // The other way round: the room is in when the capture starts and its own draw takes it out.
+      let before = s.draws.length;
+      s.eachDraw(() => setSubtreeDrawn(s.room, false));
+      s.gallery.markDirty();
+      await s.frame();
+      let later = s.draws.slice(before);
+      expect(later.length).toBeGreaterThanOrEqual(6);
+      expect(later.every((d) => d.masks.length === 2 && d.masks.every((m) => m === 0))).toBe(true);
+
+      // Nothing of that stays with the points once they are down: the room, still out, is put back by the draw.
+      before = s.draws.length;
+      s.eachDraw(() => setSubtreeDrawn(s.room, true));
+      s.gallery.markDirty();
+      await s.frame();
+      later = s.draws.slice(before);
+      expect(later.length).toBeGreaterThanOrEqual(6);
+      expect(later.every((d) => d.masks.length === 2 && d.masks.every((m) => m === 1))).toBe(true);
+
+      // And with the room in and no draw touching the rooms, they are drawn as ever.
+      before = s.draws.length;
+      s.eachDraw(null);
+      s.gallery.markDirty();
+      await s.frame();
+      later = s.draws.slice(before);
       expect(later.length).toBeGreaterThanOrEqual(6);
       expect(later.every((d) => d.masks.length === 2 && d.masks.every((m) => m === 1))).toBe(true);
     } finally {
