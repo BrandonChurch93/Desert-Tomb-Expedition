@@ -1199,7 +1199,37 @@ export function dropHeldLive(
       markToolUnreachable(s.tools, held, [at[0], at[1], at[2]]);
       result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (inside ${stand.collidedWith.join(', ') || 'a solid'})` };
     } else {
-      dropTool(s.tools, held, [at[0], floorHeightAt(at[0], at[2]) + 0.08, at[2]]);
+      // The hand may be above a low solid (a rock, a crate): the floor under the hand is then inside it. The thing
+      // comes to rest on the floor at the walker's side of that solid instead, 0.1 m short of it (the desktop
+      // let-go's 0.1 m), found point by point from his feet outward to the hand with the walker's own collision
+      // test: a body 1 mm wide in a band no taller than the resting height. Open floor under the hand: as before.
+      const restsInSolid = (x: number, z: number): boolean =>
+        resolveHorizontalCollision(x, floorHeightAt(x, z) + 0.08 - 0.15, z, 0.001, 0.15, colliders).collidedWith.length > 0;
+      let dropX = at[0];
+      let dropZ = at[2];
+      const span = Math.hypot(at[0] - s.walker.x, at[2] - s.walker.z);
+      if (span > 0 && restsInSolid(dropX, dropZ)) {
+        const ux = (at[0] - s.walker.x) / span;
+        const uz = (at[2] - s.walker.z) / span;
+        for (let i = 0; i <= Math.ceil(span / 0.01); i++) {
+          const d = Math.min(span, i * 0.01);
+          if (restsInSolid(s.walker.x + ux * d, s.walker.z + uz * d)) {
+            // A walker set down in a solid himself (no live step puts him there) gets the place under the hand, as before.
+            if (i > 0) {
+              const out = Math.max(0, (i - 1) * 0.01 - 0.1);
+              dropX = s.walker.x + ux * out;
+              dropZ = s.walker.z + uz * out;
+            }
+            break;
+          }
+        }
+      }
+      if (overShaft(dropX, dropZ)) {
+        markToolUnreachable(s.tools, held, [dropX, BRIDGE_SHAFT.floorY + 0.08, dropZ]);
+        result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (down the shaft under the blade bridge)` };
+      } else {
+        dropTool(s.tools, held, [dropX, floorHeightAt(dropX, dropZ) + 0.08, dropZ]);
+      }
     }
   }
   stepToolSystem(s.tools, 0, walkerPos, n.eyeHeightM, isBrightArea(s.areaId));
