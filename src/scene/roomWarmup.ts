@@ -679,11 +679,13 @@ export class EngineWarmupQueue {
         priority,
         resolve,
       };
-      // Insert in walk-order priority while preserving FIFO within the same priority
-      // and never preempting an already-started job at index 0.
-      const startIdx = this.deferredJobs.length > 0 && this.deferredJobs[0].passStarted ? 1 : 0;
+      // Insert in walk-order priority while preserving FIFO within the same priority.
+      // Ruling 538pn / 538pw item 3: a job nearer the walker goes ahead of a started job further down the
+      // walk. It does so at a slice boundary: the slice in flight is finished by `stepFrame` first (the pending
+      // compile is done before any new slice is begun), and the passed job keeps its pass and its place in the
+      // pass, so it takes up again where it stopped. Nothing is compiled twice and nothing is lost.
       let insertAt = this.deferredJobs.length;
-      for (let i = startIdx; i < this.deferredJobs.length; i += 1) {
+      for (let i = 0; i < this.deferredJobs.length; i += 1) {
         if (priority < this.deferredJobs[i].priority) {
           insertAt = i;
           break;
