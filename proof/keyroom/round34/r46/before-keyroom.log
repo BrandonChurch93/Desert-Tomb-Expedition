@@ -1,0 +1,38 @@
+start keyroom {"x":25.556,"z":55.011,"area":"1","st":"camp_arrival","tick":50,"sb":0}
+  E -> pickup
+  E -> pickup
+  E -> pickup
+  E -> light_torch
+camp {"torch":"other_hand*","prybar":"rides_at","disc":"main_hand","brush":"rides_at","key":"pedestal","mask":"sarcophagus"}
+  loading ramp_corridors
+  E -> door_open
+  loading gallery_hall,gallery_kings_near
+  loading gallery_hall,gallery_kings_near
+  loading gallery_hall
+  loading gallery_hall
+  loading gallery_hall
+  loading gallery_hall
+  loading gallery_hall
+  loading gallery_scorpion,burial
+  E -> press_dart_stone_prybar
+  E -> light_pillars_oil
+  E -> align_mirror
+  E -> align_mirror
+  E -> align_mirror
+  E -> align_four_mirrors
+mirrors {"aligned":[true,true,true,true],"beam":true}
+at the far door {"x":0.006,"z":-51.183,"area":"4","st":"pillars_mirrors_aligned","tick":5415,"sb":0} door open 0.9555555555555532
+LOADS camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:ready escape:ready gallery_kings_far:loading
+AFTER 40 s camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:ready escape:ready gallery_kings_far:ready
+ASKED files asked 46, askings 104, refused 104, most-asked exit_slab_albedo.webp x3, exit_slab_normal.webp x3
+FLAGS key room meshes 46 shown 26 flagged 27 flagged-drawn 14; bridge_keyroom flagged-drawn 4; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: bridge_keyroom|keyroom.plain-stone-slab-doors-of-the-key-room x2; bridge_keyroom|pillars.sandstone-block-walls x2; keyroom|keyroom.ceiling-cavity x1; keyroom|keyroom.exit-inner-reveal x1; keyroom|keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece x1; keyroom|keyroom.key-contact-shadow x1; keyroom|keyroom.left-wall-seam-masonry x1; keyroom|keyroom.pedestal x2; keyroom|keyroom.recess-chain-iron x1; keyroom|keyroom.recess-sill-stone x1; keyroom|keyroom.right-sand-mound x1; keyroom|keyroom.rubble-and-sand x1; keyroom|keyroom.slab-monolith-dress x1; keyroom|keyroom.spiked-ceiling-slab x1; keyroom|ramp.cobwebs x1
+KEY ROOM GROUP area_6_keyroom shown=true
+PUSH past door 3: PAST z -54.563 hold stats [{"id":"door1_tomb_entrance","label":"Tomb Entrance","gateZ":12,"requiredGroups":["ramp_corridors"],"holdMs":1050.21,"holdTicks":63}]
+FLAGS after push key room meshes 46 shown 26 flagged 27 flagged-drawn 14; bridge_keyroom flagged-drawn 4; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: bridge_keyroom|keyroom.plain-stone-slab-doors-of-the-key-room x2; bridge_keyroom|pillars.sandstone-block-walls x2; keyroom|keyroom.ceiling-cavity x1; keyroom|keyroom.exit-inner-reveal x1; keyroom|keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece x1; keyroom|keyroom.key-contact-shadow x1; keyroom|keyroom.left-wall-seam-masonry x1; keyroom|keyroom.pedestal x2; keyroom|keyroom.recess-chain-iron x1; keyroom|keyroom.recess-sill-stone x1; keyroom|keyroom.right-sand-mound x1; keyroom|keyroom.rubble-and-sand x1; keyroom|keyroom.slab-monolith-dress x1; keyroom|keyroom.spiked-ceiling-slab x1; keyroom|ramp.cobwebs x1
+  E -> light_bridge_oil
+  E -> pull_bridge_chain
+  E -> take_key
+  E -> jam_gears
+IN THE KEY ROOM {"x":-1.343,"z":-68.456,"area":"6","st":"keyroom_unlocked","tick":6520,"sb":0} doors locked open true
+FLAGS in the room key room meshes 46 shown 23 flagged 27 flagged-drawn 13; bridge_keyroom flagged-drawn 4; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: bridge_keyroom|keyroom.plain-stone-slab-doors-of-the-key-room x2; bridge_keyroom|pillars.sandstone-block-walls x2; keyroom|keyroom.ceiling-cavity x1; keyroom|keyroom.exit-inner-reveal x1; keyroom|keyroom.gear-pair-one-large-and-one-small-in-a-wall-rece x1; keyroom|keyroom.left-wall-seam-masonry x1; keyroom|keyroom.pedestal x2; keyroom|keyroom.recess-chain-iron x1; keyroom|keyroom.recess-sill-stone x1; keyroom|keyroom.right-sand-mound x1; keyroom|keyroom.rubble-and-sand x1; keyroom|keyroom.slab-monolith-dress x1; keyroom|keyroom.spiked-ceiling-slab x1; keyroom|ramp.cobwebs x1
+END {"x":-1.343,"z":-68.456,"area":"6","st":"keyroom_unlocked","tick":6520,"sb":0}

@@ -1,0 +1,9 @@
+TYPECHECK_OK
+ Test Files  29 passed (29)
+      Tests  148 passed (148)
+   Start at  11:06:02
+14 PASS, 0 FAIL, 0 LOOK, 0 WARN, 1 NOTE.
+built dist/ in 29.5 s (code 1b9e3ccf526c)
+dist-check: PASS
+ Test Files  2 passed (2)
+      Tests  5 passed (5)

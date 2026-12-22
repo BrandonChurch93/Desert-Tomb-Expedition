@@ -1,0 +1,39 @@
+start none {"x":25.556,"z":55.011,"area":"1","st":"camp_arrival","tick":64,"sb":0}
+  E -> pickup
+  E -> pickup
+  E -> pickup
+  E -> light_torch
+camp {"torch":"other_hand*","prybar":"rides_at","disc":"main_hand","brush":"rides_at","key":"pedestal","mask":"sarcophagus"}
+  loading ramp_corridors
+  loading pillars_treasury
+  E -> door_open
+  loading gallery_hall,gallery_kings_near
+  loading gallery_hall,gallery_kings_near
+  loading gallery_hall,gallery_kings_near
+  loading gallery_hall
+  loading gallery_hall
+  loading gallery_hall
+  loading gallery_hall
+  loading gallery_hall
+  E -> press_dart_stone_prybar
+  E -> light_pillars_oil
+  E -> align_mirror
+  E -> align_mirror
+  E -> align_mirror
+  E -> align_four_mirrors
+mirrors {"aligned":[true,true,true,true],"beam":true}
+at the far door {"x":0.006,"z":-51.183,"area":"4","st":"pillars_mirrors_aligned","tick":4973,"sb":0} door open 0.9555555555555532
+LOADS camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:loading escape:- gallery_kings_far:-
+AFTER 40 s camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:loading escape:- gallery_kings_far:-
+ASKED files asked 0, askings 0, refused 0, most-asked 
+FLAGS key room meshes 46 shown 26 flagged 9 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+KEY ROOM GROUP area_6_keyroom shown=true
+PUSH past door 3: PAST z -54.563 hold stats [{"id":"door1_tomb_entrance","label":"Tomb Entrance","gateZ":12,"requiredGroups":["ramp_corridors"],"holdMs":1050.21,"holdTicks":63}]
+FLAGS after push key room meshes 46 shown 26 flagged 9 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+  E -> light_bridge_oil
+  E -> pull_bridge_chain
+  E -> take_key
+  E -> jam_gears
+IN THE KEY ROOM {"x":-1.343,"z":-68.456,"area":"6","st":"keyroom_unlocked","tick":5981,"sb":0} doors locked open true
+FLAGS in the room key room meshes 46 shown 23 flagged 9 flagged-drawn 0; bridge_keyroom flagged-drawn 0; bridge flagged-drawn 0; drawn rows of key room/bridge_keyroom: none
+END {"x":-1.343,"z":-68.456,"area":"6","st":"keyroom_unlocked","tick":5981,"sb":0}
