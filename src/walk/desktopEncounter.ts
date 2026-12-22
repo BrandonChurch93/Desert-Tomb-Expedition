@@ -5,6 +5,39 @@ import { SCORPION_FIGHT_POS } from '../scenes/mechanisms';
 import type { ScorpionAction, ScorpionRig } from '../creatures/scorpion';
 import { resolveScorpionStrike, type FullWalkState } from './simulation';
 
+/** Horizontal reach (m) within which an active scorpion tail strike hits the walker (fight path point is 2.8 m away). */
+export const SCORPION_STRIKE_REACH_M = 2.95;
+/** Distance (m) within which a lit torch held forward in main_hand wards the scorpion into backing away. */
+export const SCORPION_TORCH_WARD_DIST_M = 3.8;
+const SCORPION_FIGHT_READY_TOL_M = 0.35;
+
+/** True when the walker is actively holding a lit torch forward within warding range of the live scorpion. */
+export function isScorpionWardedByTorch(s: FullWalkState): boolean {
+  const m = s.mechanisms;
+  if (!m.scorpionEmerged || m.scorpionDefeated || m.escapeActive || s.areaId !== '7') return false;
+  const torch = s.tools.inventory.torch;
+  if (!torch.lit || torch.location !== 'main_hand') return false;
+  const dist = Math.hypot(s.walker.x - m.scorpionPosition[0], s.walker.z - m.scorpionPosition[2]);
+  return dist <= SCORPION_TORCH_WARD_DIST_M;
+}
+
+/** True when the live scorpion's strike window connects with a walker standing inside striking reach. */
+export function isScorpionStrikingWalker(s: FullWalkState): boolean {
+  const m = s.mechanisms;
+  if (s.areaId !== '7' || !m.scorpionEmerged || m.scorpionDefeated || m.escapeActive) return false;
+  if (m.scorpionStrikeCooldownS > 0) return false;
+  if (isScorpionWardedByTorch(s)) return false;
+  const fightDist = Math.hypot(
+    m.scorpionPosition[0] - SCORPION_FIGHT_POS[0],
+    m.scorpionPosition[2] - SCORPION_FIGHT_POS[2],
+  );
+  if (fightDist > SCORPION_FIGHT_READY_TOL_M) return false;
+  const phase = s.elapsedSeconds % 3;
+  if (phase < 2.4 || phase >= 2.77) return false;
+  const walkerDist = Math.hypot(s.walker.x - m.scorpionPosition[0], s.walker.z - m.scorpionPosition[2]);
+  return walkerDist <= SCORPION_STRIKE_REACH_M;
+}
+
 /** An overlap on the first sample, an asset swap, a skipped tick or a held overlap is not a strike. */
 export class ContactOnset {
   private tick = -Infinity;
@@ -22,19 +55,19 @@ export class ContactOnset {
 
 // Keep the index of the visible geometry untouched. Test world-space bounds first, then real triangles.
 const copies = new WeakMap<BufferGeometry, {geometry: BufferGeometry; tree: MeshBVH}>();
-function forCollision(g: BufferGeometry) {
+export function forCollision(g: BufferGeometry) {
   let c = copies.get(g);
   if (!c) { const geometry = g.clone(); const tree = new MeshBVH(geometry); geometry.boundsTree = tree;
     c = {geometry, tree}; copies.set(g, c); }
   return c;
 }
-function meshes(root: Object3D, include: (m: Mesh) => boolean): Mesh[] {
+export function meshes(root: Object3D, include: (m: Mesh) => boolean): Mesh[] {
   const out: Mesh[] = [];
   for (let p: Object3D|null = root.parent; p; p = p.parent) if (!p.visible) return out;
   root.traverseVisible(o => { if (o instanceof Mesh && include(o)) out.push(o); });
   return out;
 }
-function bounds(m: Mesh, box: Box3) {
+export function bounds(m: Mesh, box: Box3) {
   if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
   return box.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld);
 }
@@ -76,8 +109,12 @@ export class DesktopEncounter {
     else if (s.tick < this.recoilUntil) this.pose(r, 'flinch');
     else if (this.action !== 'emerge' || Math.hypot(r.bodyGroup.position.x-SCORPION_FIGHT_POS[0],
       r.bodyGroup.position.z-SCORPION_FIGHT_POS[2]) < .10) {
-      const phase = s.elapsedSeconds % 3;
-      this.pose(r, m.scorpionTailRaised ? 'hiss' : phase >= 2.4 && phase < 2.77 ? 'strike' : 'rest');
+      if (isScorpionWardedByTorch(s)) {
+        this.pose(r, 'back_away');
+      } else {
+        const phase = s.elapsedSeconds % 3;
+        this.pose(r, m.scorpionTailRaised ? 'hiss' : phase >= 2.4 && phase < 2.77 ? 'strike' : 'rest');
+      }
     }
     r.advancePose(); // body, planted feet, leg joints, tail and claws, in that order
     const p = r.bodyGroup.position; m.scorpionPosition = [p.x,p.y,p.z];

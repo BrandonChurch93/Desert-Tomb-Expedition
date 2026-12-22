@@ -3,6 +3,7 @@
 import { setCarriedFlameBurning } from '../hands/nearLightKnee';
 import { withDesktopPrybar } from '../hands/desktopPrybar';
 import { DesktopEncounter } from '../walk/desktopEncounter';
+import { SessionEncounter, barTouches } from '../walk/sessionEncounter';
 import layoutData from '../../world/layout.json';
 import { World } from '@iwsdk/core';
 import * as THREE from 'three';
@@ -84,11 +85,22 @@ import {
   type Vec3,
   type WorldMessagePlacement,
 } from '../hands/tools';
-import { dropHeldLive, interactLive, liveInteractionPrompts, liveNumbers, stepLiveTicks, type LiveHand, type LiveMoveInput } from '../walk/live-step';
+import {
+  dropHeldLive,
+  formatSessionPickupMessage,
+  interactLive,
+  liveInteractionPrompts,
+  liveNumbers,
+  sessionPickupPrompts,
+  stepLiveTicks,
+  type LiveHand,
+  type LiveMoveInput,
+} from '../walk/live-step';
 import {
   newSessionRigState,
   sessionNumbers,
   sessionRigPose,
+  sessionToWorld,
   stepSessionFrame,
   type SessionFrameResult,
   type SessionRigState,
@@ -414,6 +426,7 @@ export class Engine {
   private readonly liveTorchWorldPos = new THREE.Vector3();
   private readonly torchLightLocalPos = new THREE.Vector3(0, 0.305, 0);
   private readonly desktopEncounter = new DesktopEncounter();
+  private readonly sessionEncounter = new SessionEncounter();
   private mountedToolsInHands = false;
   private clayMaterials: ClayMaterials | null = null;
   private clayDrawActive = false;
@@ -699,9 +712,10 @@ export class Engine {
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : [
-          ...s.tools.activeMessages,
-          ...s.tools.doorSealMessages,
+          ...s.tools.activeMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession)),
+          ...s.tools.doorSealMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession)),
           ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
+          ...(this.mode === 'live' ? sessionPickupPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),
         ];
     this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
       !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
@@ -848,15 +862,20 @@ export class Engine {
   /** Interactive E / click pick-up, camp lamp light, or door-seal check in blockout mode. A session gives the hand. */
   interactBlockout(by?: LiveHand): { action: string; detail: string } {
     if (!this.walkSim) return { action: 'none', detail: 'no blockout walk active' };
+    if (!by && this.desktopBar()) {
+      const swing = this.desktopEncounter.use(this.walkSim.state);
+      if (swing) {
+        this.syncBlockoutVisuals();
+        return swing;
+      }
+    }
     const ordinary = interactLive(this.walkSim, liveNumbers(this.config), by, {
       canStartEscape: () => (this.blockout ? this.blockout.isEscapeReady() : true),
       onEscapeBlocked: () => this.blockout?.ensureEscapeLoading(this.walkSim?.state.walker.z ?? null),
       canTakeCampCrateTools: () => (this.blockout ? this.blockout.isOpenCrateReady() : true),
     });
-    const r = ordinary.action === 'none' && !by && this.desktopBar()
-      ? this.desktopEncounter.use(this.walkSim.state) ?? ordinary : ordinary;
-    if (r.action !== 'none') this.syncBlockoutVisuals();
-    return r;
+    if (ordinary.action !== 'none') this.syncBlockoutVisuals();
+    return ordinary;
   }
 
   /** Interactive Q drop of currently held tool in blockout mode. A session gives the hand that lets go. */
@@ -886,6 +905,7 @@ export class Engine {
     rig.add(this.camera);
     this.sessionRig = rig;
     this.sessionState = newSessionRigState();
+    this.sessionEncounter.reset();
     this.sessionCount = { frames: 0, steppedFrames: 0, ticks: 0 };
     this.sessionQueue = 0;
     this.sessionActions = [];
@@ -983,6 +1003,27 @@ export class Engine {
         this.walkSim.state.walker.z = clampedZ;
       }
     }
+    // A session's strike: the bar in the wearer's hand, where this frame's sample has it, against the creature.
+    const barAt = this.walkSim.state.tools.inventory.prybar.location;
+    const barSide = barAt === 'main_hand' ? ('main' as const) : barAt === 'other_hand' ? ('other' as const) : null;
+    const barHand = barSide === 'main' ? sample.right : barSide === 'other' ? sample.left : null;
+    const struck = this.sessionEncounter ? this.sessionEncounter.step(this.walkSim, barHand ? barHand.position : null, r.ticks, () => {
+      const bar = this.blockout?.toolMeshes.get('prybar');
+      const rig = this.blockout?.scorpionRig;
+      if (!bar || !rig || !this.sessionState || !this.walkSim) return null;
+      // The hands stand by this frame's sample and the state's own pose, not by the last draw's blend.
+      this.placeSessionHands(sessionRigPose(this.sessionState, sample, this.walkSim.state.walker), sample);
+      return barTouches(bar, rig.root);
+    }) : null;
+    if (struck && barSide && barHand) {
+      const sm = this.walkSim.state.mechanisms;
+      r.actions.push({
+        hand: barSide, kind: 'use',
+        at: sessionToWorld(this.sessionState, sample, this.walkSim.state.walker, barHand.position),
+        action: 'strike_scorpion',
+        detail: struck === 'defeated' ? 'Defeated giant scorpion' : `Struck giant scorpion (${sm.scorpionHitsTaken}/${sm.scorpionHitsRequired})`,
+      });
+    }
     const cur = this.sessionDrawnNow(sample);
     let prev: SessionDrawn = mid ?? before ?? cur;
     // A snap turn is drawn whole in the frame it happens: no part of a snap is ever shown.
@@ -998,6 +1039,49 @@ export class Engine {
       for (const a of r.actions) this.sessionActions.push({ tick: this.walkSim.state.tick, ...a });
     }
     return r;
+  }
+
+  /** The hands' models stand where the session tracks the hands, and each carries what the state says it holds. */
+  private placeSessionHands(pose: { x: number; y: number; z: number; yaw: number }, sample: SessionSample): void {
+    if (!this.walkSim || !this.blockout) return;
+    const { handsPair, toolMeshes, toolsGroup } = this.blockout;
+    const inv = this.walkSim.state.tools.inventory;
+    handsPair.root.position.set(pose.x, pose.y, pose.z);
+    handsPair.root.rotation.set(0, pose.yaw, 0);
+    const sides = [
+      { model: handsPair.right, hand: sample.right, location: 'main_hand' },
+      { model: handsPair.left, hand: sample.left, location: 'other_hand' },
+    ] as const;
+    let anyHand = false;
+    for (const side of sides) {
+      side.model.root.visible = side.hand !== null;
+      if (side.hand) {
+        anyHand = true;
+        side.model.root.position.set(side.hand.position[0], side.hand.position[1], side.hand.position[2]);
+        side.model.root.quaternion.set(side.hand.quaternion[0], side.hand.quaternion[1], side.hand.quaternion[2], side.hand.quaternion[3]);
+      }
+      const heldId = ALL_TOOL_IDS.find((id) => inv[id].location === side.location);
+      side.model.setGrip(heldId ?? 'relaxed');
+      for (const id of ALL_TOOL_IDS) {
+        const obj = toolMeshes.get(id);
+        if (!obj) continue;
+        if (id === heldId) {
+          if (obj.parent !== side.model.toolMount) side.model.toolMount.add(obj);
+          obj.position.set(0, id === 'torch' ? -0.02 : 0, 0);
+          if (id === 'torch') obj.rotation.set(-0.2, 0, 0.08);
+          else if (id === 'prybar') obj.rotation.set(-0.24, -0.35, -0.1);
+          else obj.rotation.set(0, 0, 0);
+          obj.visible = side.hand !== null;
+        } else if (obj.parent === side.model.toolMount) {
+          toolsGroup.add(obj);
+          obj.rotation.set(0, 0, 0);
+          const p = this.walkSim.state.tools.positions[id];
+          obj.position.set(p[0], p[1], p[2]);
+        }
+      }
+    }
+    handsPair.root.visible = anyHand;
+    handsPair.root.updateMatrixWorld(true);
   }
 
   /** Draws the world for the session, both eyes: the renderer draws once for each eye of the session's view. */
@@ -1038,45 +1122,7 @@ export class Engine {
     this.sessionRig.rotation.set(0, pose.yaw, 0);
     this.sessionRig.updateMatrixWorld(true);
 
-    // The hands' models stand where the session tracks the hands, and each carries what the state says it holds.
-    const { handsPair, toolMeshes, toolsGroup } = this.blockout;
-    const inv = this.walkSim.state.tools.inventory;
-    handsPair.root.position.set(pose.x, pose.y, pose.z);
-    handsPair.root.rotation.set(0, pose.yaw, 0);
-    const sides = [
-      { model: handsPair.right, hand: sample.right, location: 'main_hand' },
-      { model: handsPair.left, hand: sample.left, location: 'other_hand' },
-    ] as const;
-    let anyHand = false;
-    for (const side of sides) {
-      side.model.root.visible = side.hand !== null;
-      if (side.hand) {
-        anyHand = true;
-        side.model.root.position.set(side.hand.position[0], side.hand.position[1], side.hand.position[2]);
-        side.model.root.quaternion.set(side.hand.quaternion[0], side.hand.quaternion[1], side.hand.quaternion[2], side.hand.quaternion[3]);
-      }
-      const heldId = ALL_TOOL_IDS.find((id) => inv[id].location === side.location);
-      side.model.setGrip(heldId ?? 'relaxed');
-      for (const id of ALL_TOOL_IDS) {
-        const obj = toolMeshes.get(id);
-        if (!obj) continue;
-        if (id === heldId) {
-          if (obj.parent !== side.model.toolMount) side.model.toolMount.add(obj);
-          obj.position.set(0, id === 'torch' ? -0.02 : 0, 0);
-          if (id === 'torch') obj.rotation.set(-0.2, 0, 0.08);
-          else if (id === 'prybar') obj.rotation.set(-0.24, -0.35, -0.1);
-          else obj.rotation.set(0, 0, 0);
-          obj.visible = side.hand !== null;
-        } else if (obj.parent === side.model.toolMount) {
-          toolsGroup.add(obj);
-          obj.rotation.set(0, 0, 0);
-          const p = this.walkSim.state.tools.positions[id];
-          obj.position.set(p[0], p[1], p[2]);
-        }
-      }
-    }
-    handsPair.root.visible = anyHand;
-    handsPair.root.updateMatrixWorld(true);
+    this.placeSessionHands(pose, sample);
 
     // The session's eye views have no parent: the session places them in the world itself, each frame. A part that
     // asks such a view where it stands (getWorldPosition, from a hook in the middle of the draw) would otherwise put it

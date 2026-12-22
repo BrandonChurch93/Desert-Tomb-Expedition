@@ -14,6 +14,7 @@ import {
   type WalkSetBack,
   type WalkStateNode,
 } from './state-table';
+import { RAMP_AREA_ID, RAMP_SMALL_CREATURE_LIGHT } from '../world/ramp/spec';
 import {
   createToolSystemState,
   cloneToolSystemState,
@@ -202,6 +203,9 @@ export function resolveScorpionStrike(s: FullWalkState): 'blocked' | 'inactive' 
   if (!m.scorpionEmerged || m.scorpionDefeated) return 'inactive';
   m.scorpionHitsTaken += 1;
   m.scorpionDefeated = m.scorpionHitsTaken >= m.scorpionHitsRequired;
+  if (!m.scorpionDefeated) {
+    m.scorpionStrikeCooldownS = Math.max(m.scorpionStrikeCooldownS, 1.1);
+  }
   return m.scorpionDefeated ? 'defeated' : 'hit';
 }
 
@@ -378,6 +382,24 @@ export class WalkSimulation {
     // Area 4a (Treasury): small scorpions and scarabs scatter when the walker brings torchlight into the room.
     if (s.areaId === '4a' && !m.treasurySmallCreaturesScattered && s.tools.inventory.torch.lit) {
       m.treasurySmallCreaturesScattered = true;
+    }
+
+    // Area 3 (Entry Ramp): after a foot fired the darts, the trap is ready again once its wait has run
+    // (state table, sb_ramp_dart). The stone comes up, and the darts are gone from the far wall.
+    if (m.rampTrapRearmAtS !== null && s.elapsedSeconds >= m.rampTrapRearmAtS) {
+      m.dartStonePressed = false;
+      m.dartsFired = false;
+      m.rampDartsFiredAtS = null;
+      m.rampTrapRearmAtS = null;
+    }
+
+    // Area 3 (Entry Ramp): its own small scorpions run when a lit torch's light reaches them, wherever the torch is.
+    if (s.areaId === RAMP_AREA_ID && !m.rampSmallCreaturesScattered && s.tools.inventory.torch.lit) {
+      const torchAt = s.tools.positions.torch;
+      const [lx, lz] = RAMP_SMALL_CREATURE_LIGHT.centre;
+      if (Math.hypot(torchAt[0] - lx, torchAt[2] - lz) <= RAMP_SMALL_CREATURE_LIGHT.reachM) {
+        m.rampSmallCreaturesScattered = true;
+      }
     }
 
     // Route nodes describe the logical escape (area 9). Actual live room tracking,
@@ -654,10 +676,13 @@ export class WalkSimulation {
       case 'press_dart_stone_prybar':
         m.dartStonePressed = true;
         m.dartsFired = true;
+        m.rampDartsFiredAtS = s.elapsedSeconds;
+        m.rampTrapRearmAtS = null;
         break;
       case 'step_on_dart_stone':
         m.dartStonePressed = true;
         m.dartsFired = true;
+        m.rampDartsFiredAtS = s.elapsedSeconds;
         this.triggerSetBack('sb_ramp_dart');
         return true;
       case 'light_ramp_torches':

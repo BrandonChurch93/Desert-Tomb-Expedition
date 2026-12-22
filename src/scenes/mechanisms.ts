@@ -3,12 +3,17 @@
 
 import { SeededRandom } from '../core/random';
 import type { Vec3 } from '../walk/state-table';
+import { CAMP_MAP_REST, type CampMapLocation } from '../world/camp/spec';
 
 export type EscapeRoomId = 'burial' | 'gallery' | 'keyroom' | 'bridge' | 'pillars' | 'ramp' | 'outside';
 
 export interface MechanismState {
   // Area 1: Camp
   campMapRead: boolean;
+  /** The loose map: where it is, the centre of its sheet, and its turn away from the pose it lies in on the table. */
+  campMapLocation: CampMapLocation;
+  campMapPosition: Vec3;
+  campMapYaw: number;
   campClosedCratesOpened: number;
 
   // Area 2: Tomb front & door seal
@@ -23,6 +28,12 @@ export interface MechanismState {
   rampWallTorchesLit: [boolean, boolean, boolean];
   dartStonePressed: boolean;
   dartsFired: boolean;
+  /** `elapsedSeconds` at which the darts last left their holes; `null` while none has (or the trap is ready again). */
+  rampDartsFiredAtS: number | null;
+  /** After a foot on the stone: `elapsedSeconds` at which the trap is ready again; `null` when no wait runs. */
+  rampTrapRearmAtS: number | null;
+  /** The ramp's own small scorpions have run from the walker's light (hand play and the scripted walk alike). */
+  rampSmallCreaturesScattered: boolean;
 
   // Area 4: Hall of pillars
   pillarsOilLit: boolean;
@@ -73,6 +84,8 @@ export interface MechanismState {
   scorpionPosition: Vec3;
   scorpionTailRaised: boolean;
   scorpionStrikeCooldownS: number;
+  /** After a strike set-back, lit pillar-7 torch stays lit and re-emergence waits until walker next passes z <= -94.85. */
+  scorpionReemergeOnPass?: boolean;
 
   // Area 8: Burial chamber
   burialOilLit: boolean;
@@ -369,6 +382,9 @@ export function createInitialMechanismState(seed: number): MechanismState {
 
   return {
     campMapRead: false,
+    campMapLocation: 'table',
+    campMapPosition: [CAMP_MAP_REST[0], CAMP_MAP_REST[1], CAMP_MAP_REST[2]],
+    campMapYaw: 0,
     campClosedCratesOpened: 0,
 
     doorSealBrushed: false,
@@ -380,6 +396,9 @@ export function createInitialMechanismState(seed: number): MechanismState {
     rampWallTorchesLit: [false, false, false],
     dartStonePressed: false,
     dartsFired: false,
+    rampDartsFiredAtS: null,
+    rampTrapRearmAtS: null,
+    rampSmallCreaturesScattered: false,
 
     pillarsOilLit: false,
     pillarsOilFireProgress: 0,
@@ -456,6 +475,7 @@ export function createInitialMechanismState(seed: number): MechanismState {
 export function cloneMechanismState(m: MechanismState): MechanismState {
   return {
     ...m,
+    campMapPosition: [...m.campMapPosition],
     rampWallTorchesLit: [...m.rampWallTorchesLit],
     mirrorsAligned: [...m.mirrorsAligned],
     bladeAnglesRad: [...m.bladeAnglesRad],
@@ -524,14 +544,17 @@ export function stepMechanisms(
     m.keyRoomDoorDropProgress = Math.max(0, m.keyRoomDoorDropProgress - dtSeconds / 3.0);
   }
 
-  // Area 7: Scorpion emergence trigger (right pillar 7 torch lit OR walker passes z <= -94.85)
+  // Area 7: Scorpion emergence trigger (right pillar 7 torch lit OR walker passes z <= -94.85;
+  // after a strike set-back, lit torches stay lit and re-emergence waits for walker to pass z <= -94.85).
   const rightPillar7Index = 13; // 0..7 left pillars 2..9, 8..15 right pillars 2..9 -> right pillar 7 is index 13
+  const passedTriggerZ = walkerPos[2] <= SCORPION_TRIGGER_Z && walkerPos[2] >= -104.5;
   if (
     !m.scorpionEmerged &&
     !m.scorpionDefeated &&
-    (m.galleryTorchesLit[rightPillar7Index] || (walkerPos[2] <= SCORPION_TRIGGER_Z && walkerPos[2] >= -104.5))
+    (passedTriggerZ || (!m.scorpionReemergeOnPass && m.galleryTorchesLit[rightPillar7Index]))
   ) {
     m.scorpionEmerged = true;
+    m.scorpionReemergeOnPass = false;
     m.scorpionPosition = [...SCORPION_FIGHT_POS];
   }
   if (m.scorpionEmerged && !m.scorpionDefeated) {
@@ -652,6 +675,7 @@ export function resetScorpionAfterSetBack(m: MechanismState): void {
   m.scorpionPosition = [...SCORPION_REST_POS];
   m.scorpionTailRaised = false;
   m.scorpionStrikeCooldownS = 0;
+  m.scorpionReemergeOnPass = true;
 }
 
 /** Reset an escape room to how it stood when the walker entered it on the way out. */
