@@ -6987,6 +6987,10 @@
               "sha256": "23f3a52fcaa4dae7ac6ccd0eb8be7031565abf62890dd4c6f012f7788fb90868"
             },
             {
+              "path": "public/assets/tools/torch/torch_flame.glb",
+              "sha256": "5e9c4f0786135f2bd8aa67ff41760fb467f847b56e58768125d598a98b148ab0"
+            },
+            {
               "path": "public/assets/tools/torch/maps/torch_albedo.png",
               "sha256": "6dca421330da4d07a1312a81b5ebca40b48486598ae9033b28c8160193987e4a"
             },
