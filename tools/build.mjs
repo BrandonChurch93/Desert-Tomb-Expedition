@@ -3,7 +3,8 @@
 // assets by class, enable film-detail runtime fallback, and record the omitted-files
 // manifest in build-record.json. Default `npm run build` stays byte-for-byte unchanged.
 import { build } from 'vite';
-import { join } from 'node:path';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { basename, join } from 'node:path';
 import { loadConfig } from './lib/config.mjs';
 import { prunePlayOnlyDist } from './lib/play-only.mjs';
 import { ROOT, baseRecord, codeHash, writeJson } from './lib/record.mjs';
@@ -11,6 +12,20 @@ import { ROOT, baseRecord, codeHash, writeJson } from './lib/record.mjs';
 const playOnly = process.argv.includes('--play-only');
 const started = process.hrtime.bigint();
 loadConfig(); // fails loudly, naming the key, before anything is built
+
+// Ruling 538ro (494rr): copy private sound packs into public/audio/ before Vite builds when present.
+const privatePacksDir = join(ROOT, 'audio', 'private', 'packs');
+const publicAudioDir = join(ROOT, 'public', 'audio');
+if (existsSync(privatePacksDir)) {
+  const packFiles = readdirSync(privatePacksDir).filter((f) => /^pack_.*\.mp3$/i.test(f));
+  if (packFiles.length > 0) {
+    mkdirSync(publicAudioDir, { recursive: true });
+    for (const file of packFiles) {
+      copyFileSync(join(privatePacksDir, file), join(publicAudioDir, file));
+    }
+  }
+}
+
 const code = codeHash();
 const prevHashEnv = process.env.DTE_BUILD_CODE_HASH;
 const prevPlayOnlyEnv = process.env.DTE_PLAY_ONLY;
@@ -47,4 +62,30 @@ if (playOnlySummary) {
   );
 } else {
   console.log(`built dist/ in ${seconds.toFixed(1)} s (code ${record.codeHash.slice(0, 12)})`);
+}
+
+// Ruling 538ro (494rr): report how many of the expected sound packs reached dist/audio/ (0 of 4 is loud, not a failure).
+const packIndexPath = join(ROOT, 'audio', 'packs.json');
+const expectedPackFiles = existsSync(packIndexPath)
+  ? Object.values(JSON.parse(readFileSync(packIndexPath, 'utf8')).packs ?? {}).map((p) => basename(p.file))
+  : [];
+const distAudioDir = join(ROOT, 'dist', 'audio');
+let reachedPacks = 0;
+let reachedBytes = 0;
+const missingPacks = [];
+for (const file of expectedPackFiles) {
+  const full = join(distAudioDir, file);
+  if (existsSync(full) && statSync(full).size > 0) {
+    reachedPacks += 1;
+    reachedBytes += statSync(full).size;
+  } else {
+    missingPacks.push(file);
+  }
+}
+if (reachedPacks === expectedPackFiles.length && expectedPackFiles.length > 0) {
+  console.log(`sound packs: ${reachedPacks} of ${expectedPackFiles.length} reached dist/audio/ (${reachedBytes} B)`);
+} else {
+  console.warn(
+    `WARNING: sound packs: ${reachedPacks} of ${expectedPackFiles.length} reached dist/audio/ (silent world when 0; missing: ${missingPacks.join(', ')})`,
+  );
 }
