@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { SeededRandom } from '../../core/random';
+import { loadSection, sectionLoadRetry } from '../../core/sectionLoadRetry';
 import {
   buildFrontGeometry,
   countGeometryTriangles,
@@ -42,6 +43,22 @@ import {
   type OwnedSharedFallingSandMaps,
 } from '../shared/fallingSandMaps';
 import { isPartStandIn } from '../../parts/register';
+
+export const FRONT_SECTION = 'front';
+
+export const FRONT_DEFERRED_FALLBACK_NAMES = [
+  'front_canyon_court_ground',
+  'front_sand_drifts',
+  'front_slot_canyon_walls',
+  'front_entry_steps',
+  'front_pylon_facade',
+  'front_star_frieze_and_solar_lintel',
+  'front_seated_guardians',
+  'front_entry_slab',
+  'front_seal_socket',
+  'front_seal_socket_ray_ring',
+  'front_loose_rocks',
+] as const;
 
 export interface FrontBuildOptions {
   readonly seed?: number;
@@ -160,59 +177,146 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
 
   // Defer Frame-0 placeholder/fallback meshes until GLBs resolve (still before the loading overlay clears)
   // so `front_canyon_rock` does not stall on the crowded Frame-1 startup shader queue before its maps arrive.
-  const deferredFallbackNames = [
-    'front_canyon_court_ground',
-    'front_sand_drifts',
-    'front_slot_canyon_walls',
-    'front_entry_steps',
-    'front_pylon_facade',
-    'front_star_frieze_and_solar_lintel',
-    'front_seated_guardians',
-    'front_entry_slab',
-    'front_seal_socket',
-    'front_seal_socket_ray_ring',
-    'front_loose_rocks',
-  ] as const;
+  const deferredFallbackNames = FRONT_DEFERRED_FALLBACK_NAMES;
+  const liveRetry = sectionLoadRetry() !== null;
   if (typeof window !== 'undefined') {
     hideMeshes(deferredFallbackNames);
+    if (liveRetry) {
+      group.visible = false;
+      for (const w of built.sandWisps) w.mesh.visible = false;
+    }
   }
+
+  type FrontAssetBundle = [
+    LoadedSlotCanyonAsset | null,
+    LoadedTombFacadeAsset | null,
+    LoadedTombDoor | null,
+    LoadedSeatedColossi | null,
+    LoadedSandDriftsAsset | null,
+    LoadedSandWispsAsset | null,
+    LoadedLooseRocksAsset | null,
+    OwnedSharedFallingSandMaps | null,
+  ];
+
+  // In live play (Ruling 538pa), route all made-file reads through loadSection(FRONT_SECTION, ...)
+  // so any refused file holds assetsReady open, draws 0 of the 11 fallback meshes, and retries without end.
+  // Partial successes are cached across retries so only refused files are re-asked (and disposed on scene teardown).
+  let partialSlotCanyon: LoadedSlotCanyonAsset | null = null;
+  let partialTombFacade: LoadedTombFacadeAsset | null = null;
+  let partialTombDoor: LoadedTombDoor | null = null;
+  let partialSeatedColossi: LoadedSeatedColossi | null = null;
+  let partialSandDrifts: LoadedSandDriftsAsset | null = null;
+  let partialSandWisps: LoadedSandWispsAsset | null = null;
+  let partialLooseRocks: LoadedLooseRocksAsset | null = null;
+  let partialSharedSandMaps: OwnedSharedFallingSandMaps | null = null;
+
+  const disposePartial = (): void => {
+    partialSlotCanyon?.dispose();
+    partialSlotCanyon = null;
+    partialTombFacade?.dispose();
+    partialTombFacade = null;
+    partialTombDoor?.dispose();
+    partialTombDoor = null;
+    partialSeatedColossi?.dispose();
+    partialSeatedColossi = null;
+    partialSandDrifts?.dispose();
+    partialSandDrifts = null;
+    partialSandWisps?.dispose();
+    partialSandWisps = null;
+    partialLooseRocks?.dispose();
+    partialLooseRocks = null;
+    partialSharedSandMaps?.dispose();
+    partialSharedSandMaps = null;
+  };
+
+  const loadAllLive = async (): Promise<FrontAssetBundle> => {
+    const [
+      slotCanyonAsset,
+      tombFacadeAsset,
+      tombDoor,
+      seatedColossi,
+      sandDriftsAsset,
+      sandWispsAsset,
+      looseRocksAsset,
+      sharedSandMaps,
+    ] = await Promise.all([
+      partialSlotCanyon ? Promise.resolve(partialSlotCanyon) : loadSlotCanyonAsset().then((v) => { partialSlotCanyon = v; return v; }),
+      partialTombFacade ? Promise.resolve(partialTombFacade) : loadTombFacadeAsset().then((v) => { partialTombFacade = v; return v; }),
+      partialTombDoor ? Promise.resolve(partialTombDoor) : loadTombDoor().then((v) => { partialTombDoor = v; return v; }),
+      partialSeatedColossi ? Promise.resolve(partialSeatedColossi) : loadSeatedColossi().then((v) => { partialSeatedColossi = v; return v; }),
+      partialSandDrifts ? Promise.resolve(partialSandDrifts) : loadSandDriftsAsset().then((v) => { partialSandDrifts = v; return v; }),
+      partialSandWisps ? Promise.resolve(partialSandWisps) : loadSandWispsAsset().then((v) => { partialSandWisps = v; return v; }),
+      partialLooseRocks ? Promise.resolve(partialLooseRocks) : loadLooseRocksAsset().then((v) => { partialLooseRocks = v; return v; }),
+      partialSharedSandMaps
+        ? Promise.resolve(partialSharedSandMaps)
+        : acquireSharedFallingSandMaps().then((v) => {
+            if (typeof document !== 'undefined' && !v) {
+              throw new Error('[front.assets] shared falling-sand maps load failed');
+            }
+            partialSharedSandMaps = v;
+            return v;
+          }),
+    ]);
+    // Ownership transfers to the mount step below; clear partial references so disposePartial() won't double-dispose.
+    partialSlotCanyon = null;
+    partialTombFacade = null;
+    partialTombDoor = null;
+    partialSeatedColossi = null;
+    partialSandDrifts = null;
+    partialSandWisps = null;
+    partialLooseRocks = null;
+    partialSharedSandMaps = null;
+    return [
+      slotCanyonAsset,
+      tombFacadeAsset,
+      tombDoor,
+      seatedColossi,
+      sandDriftsAsset,
+      sandWispsAsset,
+      looseRocksAsset,
+      sharedSandMaps,
+    ];
+  };
+
+  const loadAllSingleTry = (): Promise<FrontAssetBundle> =>
+    Promise.all([
+      loadSlotCanyonAsset().catch((err) => {
+        console.warn('[front.assets] slot canyon asset load failed, keeping fallback:', err);
+        return null;
+      }),
+      loadTombFacadeAsset().catch((err) => {
+        console.warn('[front.assets] tomb facade load failed, keeping fallback:', err);
+        return null;
+      }),
+      loadTombDoor().catch((err) => {
+        console.warn('[front.assets] tomb door load failed, keeping fallback:', err);
+        return null;
+      }),
+      loadSeatedColossi().catch((err) => {
+        console.warn('[front.assets] seated colossi load failed, keeping fallback:', err);
+        return null;
+      }),
+      loadSandDriftsAsset().catch((err) => {
+        console.warn('[front.assets] sand drifts load failed, keeping fallback:', err);
+        return null;
+      }),
+      loadSandWispsAsset().catch((err) => {
+        console.warn('[front.assets] sand wisps load failed, keeping fallback:', err);
+        return null;
+      }),
+      loadLooseRocksAsset().catch((err) => {
+        console.warn('[front.assets] loose rocks load failed, keeping fallback:', err);
+        return null;
+      }),
+      acquireSharedFallingSandMaps().catch((err) => {
+        console.warn('[front.assets] shared falling-sand maps load failed, keeping fallback:', err);
+        return null;
+      }),
+    ]);
 
   const assetsReady: Promise<void> =
     typeof window !== 'undefined'
-      ? Promise.all([
-          loadSlotCanyonAsset().catch((err) => {
-            console.warn('[front.assets] slot canyon asset load failed, keeping fallback:', err);
-            return null;
-          }),
-          loadTombFacadeAsset().catch((err) => {
-            console.warn('[front.assets] tomb facade load failed, keeping fallback:', err);
-            return null;
-          }),
-          loadTombDoor().catch((err) => {
-            console.warn('[front.assets] tomb door load failed, keeping fallback:', err);
-            return null;
-          }),
-          loadSeatedColossi().catch((err) => {
-            console.warn('[front.assets] seated colossi load failed, keeping fallback:', err);
-            return null;
-          }),
-          loadSandDriftsAsset().catch((err) => {
-            console.warn('[front.assets] sand drifts load failed, keeping fallback:', err);
-            return null;
-          }),
-          loadSandWispsAsset().catch((err) => {
-            console.warn('[front.assets] sand wisps load failed, keeping fallback:', err);
-            return null;
-          }),
-          loadLooseRocksAsset().catch((err) => {
-            console.warn('[front.assets] loose rocks load failed, keeping fallback:', err);
-            return null;
-          }),
-          acquireSharedFallingSandMaps().catch((err) => {
-            console.warn('[front.assets] shared falling-sand maps load failed, keeping fallback:', err);
-            return null;
-          }),
-        ]).then(
+      ? (liveRetry ? loadSection(FRONT_SECTION, loadAllLive) : loadAllSingleTry()).then(
           async ([
             slotCanyonAsset,
             tombFacadeAsset,
@@ -235,6 +339,10 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               return;
             }
             setMeshesVisible(deferredFallbackNames, true);
+            if (liveRetry) {
+              group.visible = true;
+              for (const w of built.sandWisps) w.mesh.visible = true;
+            }
             loadedSlotCanyon = slotCanyonAsset;
             loadedTombFacade = tombFacadeAsset;
             loadedTombDoor = tombDoor;
@@ -393,7 +501,11 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               }
             }
           },
-        )
+        ).catch(() => {
+          // Only reached in live play when the scene is disposed (keepGoing() === false):
+          // dispose any partial assets and leave all 11 fallback meshes hidden.
+          disposePartial();
+        })
       : Promise.resolve();
 
   const update = (t: number): void => {
@@ -448,6 +560,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     update,
     dispose: () => {
       disposed = true;
+      disposePartial();
       for (const m of ownedMaterials) m.dispose();
       ownedMaterials.length = 0;
       for (const g of ownedGeometries) g.dispose();
