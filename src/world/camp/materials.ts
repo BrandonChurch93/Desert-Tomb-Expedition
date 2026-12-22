@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { isPlayOnlyBuild } from '../../core/playableWebp';
 import { attachSessionBlendOverlay } from '../../core/sessionBlendOverlay';
 import { getSharedFlameMaps } from '../../hands/flameMaps';
+import { readCampMadeFile } from './madeFiles';
 import type { CampTier } from './spec';
 import type { CampTextureAtlas } from './textures';
 
@@ -66,7 +67,7 @@ export function createCampMaterials(
     typeof window !== 'undefined' && typeof document !== 'undefined';
 
   const sunsetSkyReady: Promise<boolean> = canLoadBrowserTexture
-    ? new Promise<boolean>((resolve) => {
+    ? readCampMadeFile(() => new Promise<boolean>((resolve, reject) => {
         const loader = new THREE.TextureLoader();
         loader.load(
           '/assets/camp/camp_sunset_sky.webp',
@@ -90,11 +91,11 @@ export function createCampMaterials(
             resolve(true);
           },
           undefined,
-          () => {
-            resolve(false);
+          (err) => {
+            reject(err);
           },
         );
-      })
+      }), () => !disposedSky).then((ok) => ok === true, () => false)
     : Promise.resolve(false);
 
   // Baked sunset bloom (u in [0..0.48]) + feathered crepuscular shafts (u in [0.52..1.0]) texture
@@ -119,7 +120,7 @@ export function createCampMaterials(
   let disposedBeam = false;
 
   const sunbeamReady: Promise<boolean> = canLoadBrowserTexture
-    ? new Promise<boolean>((resolve) => {
+    ? readCampMadeFile(() => new Promise<boolean>((resolve, reject) => {
         const loader = new THREE.TextureLoader();
         loader.load(
           '/assets/camp/camp_sunset_sunbeam.webp',
@@ -143,11 +144,11 @@ export function createCampMaterials(
             resolve(true);
           },
           undefined,
-          () => {
-            resolve(false);
+          (err) => {
+            reject(err);
           },
         );
-      })
+      }), () => !disposedBeam).then((ok) => ok === true, () => false)
     : Promise.resolve(false);
 
   // Shared Blender-rendered flame & glow maps (page-lifetime cache; do not dispose here)
@@ -192,7 +193,7 @@ export function createCampMaterials(
       : '/assets/camp/camp_desert_haze.png';
 
   const desertHazeReady: Promise<boolean> = canLoadBrowserTexture
-    ? new Promise<boolean>((resolve) => {
+    ? readCampMadeFile(() => new Promise<boolean>((resolve, reject) => {
         const loader = new THREE.TextureLoader();
         loader.load(
           hazeUrl,
@@ -215,11 +216,11 @@ export function createCampMaterials(
             resolve(true);
           },
           undefined,
-          () => {
-            resolve(false);
+          (err) => {
+            reject(err);
           },
         );
-      })
+      }), () => !disposedHaze).then((ok) => ok === true, () => false)
     : Promise.resolve(false);
 
   // Baked sunlit golden dust-grain shimmer texture (pipeline/camp/bake_dust_motes.py -> /assets/camp/camp_dust_mote.webp)
@@ -238,7 +239,7 @@ export function createCampMaterials(
   let loadedMoteTex: THREE.Texture | null = null;
   let disposedMote = false;
   const dustMotesReady: Promise<boolean> = canLoadBrowserTexture
-    ? new Promise<boolean>((resolve) => {
+    ? readCampMadeFile(() => new Promise<boolean>((resolve, reject) => {
         const loader = new THREE.TextureLoader();
         loader.load(
           '/assets/camp/camp_dust_mote.webp',
@@ -262,11 +263,11 @@ export function createCampMaterials(
             resolve(true);
           },
           undefined,
-          () => {
-            resolve(false);
+          (err) => {
+            reject(err);
           },
         );
-      })
+      }), () => !disposedMote).then((ok) => ok === true, () => false)
     : Promise.resolve(false);
 
   const all: THREE.Material[] = [

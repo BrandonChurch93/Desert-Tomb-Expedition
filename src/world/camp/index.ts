@@ -11,6 +11,7 @@ import {
   buildOilLampFlameGeometry,
   countGeometryTriangles,
 } from './geometry';
+import { readCampMadeFile } from './madeFiles';
 import { createCampMaterials } from './materials';
 import {
   CAMP_AREA_ID,
@@ -641,66 +642,68 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     applyCrateLids();
   };
 
+  // Ruling 538pa: in live play a refused made file is asked again without end and `assetsReady` stays open.
+  const stillWanted = (): boolean => !disposed;
   const assetsReady: Promise<LoadedCampHeroUnit | null> =
     typeof window !== 'undefined'
       ? Promise.all([
-          loadCampMapStones(CAMP_ASSETS_BASE_URL, loaderTier).catch((err) => {
+          readCampMadeFile(() => loadCampMapStones(CAMP_ASSETS_BASE_URL, loaderTier), stillWanted).catch((err) => {
             console.warn('[camp.assets] map stones load failed:', err);
             return null;
           }),
-          loadCampSandDunes(CAMP_ASSETS_BASE_URL, loaderTier).catch((err) => {
+          readCampMadeFile(() => loadCampSandDunes(CAMP_ASSETS_BASE_URL, loaderTier), stillWanted).catch((err) => {
             console.warn('[camp.assets] sand dunes load failed:', err);
             return null;
           }),
-          loadCampRedRockCliffs(CAMP_ASSETS_BASE_URL, loaderTier).catch((err) => {
+          readCampMadeFile(() => loadCampRedRockCliffs(CAMP_ASSETS_BASE_URL, loaderTier), stillWanted).catch((err) => {
             console.warn('[camp.assets] red-rock cliffs load failed:', err);
             return null;
           }),
-          loadCampSunShape(CAMP_ASSETS_BASE_URL, loaderTier).catch((err) => {
+          readCampMadeFile(() => loadCampSunShape(CAMP_ASSETS_BASE_URL, loaderTier), stillWanted).catch((err) => {
             console.warn('[camp.assets] sun shape load failed:', err);
             return null;
           }),
-          loadCampRolledMaps(CAMP_ASSETS_BASE_URL, loaderTier).catch((err) => {
+          readCampMadeFile(() => loadCampRolledMaps(CAMP_ASSETS_BASE_URL, loaderTier), stillWanted).catch((err) => {
             console.warn('[camp.assets] rolled maps load failed:', err);
             return null;
           }),
-          loadCampMetalCans(CAMP_ASSETS_BASE_URL, loaderTier).catch((err) => {
+          readCampMadeFile(() => loadCampMetalCans(CAMP_ASSETS_BASE_URL, loaderTier), stillWanted).catch((err) => {
             console.warn('[camp.assets] metal cans load failed:', err);
             return null;
           }),
-          loadCampTentBarrel(CAMP_ASSETS_BASE_URL, loaderTier).catch((err) => {
+          readCampMadeFile(() => loadCampTentBarrel(CAMP_ASSETS_BASE_URL, loaderTier), stillWanted).catch((err) => {
             console.warn('[camp.assets] tent barrel load failed:', err);
             return null;
           }),
-          loadCampCanvasTent(CAMP_ASSETS_BASE_URL, loaderTier).catch((err) => {
+          readCampMadeFile(() => loadCampCanvasTent(CAMP_ASSETS_BASE_URL, loaderTier), stillWanted).catch((err) => {
             console.warn('[camp.assets] canvas tent load failed:', err);
             return null;
           }),
-          loadCampClosedCrates(CAMP_ASSETS_BASE_URL, loaderTier).catch((err) => {
+          readCampMadeFile(() => loadCampClosedCrates(CAMP_ASSETS_BASE_URL, loaderTier), stillWanted).catch((err) => {
             console.warn('[camp.assets] closed crates load failed:', err);
             return null;
           }),
-          loadCampMapTable(CAMP_ASSETS_BASE_URL, loaderTier).catch((err) => {
+          readCampMadeFile(() => loadCampMapTable(CAMP_ASSETS_BASE_URL, loaderTier), stillWanted).catch((err) => {
             console.warn('[camp.assets] map table load failed:', err);
             return null;
           }),
-          loadCampOpenCrate(CAMP_ASSETS_BASE_URL, loaderTier).catch((err) => {
+          readCampMadeFile(() => loadCampOpenCrate(CAMP_ASSETS_BASE_URL, loaderTier), stillWanted).catch((err) => {
             console.warn('[camp.assets] open crate load failed:', err);
             return null;
           }),
-          loadCampFlatMap(CAMP_ASSETS_BASE_URL, loaderTier).catch((err) => {
+          readCampMadeFile(() => loadCampFlatMap(CAMP_ASSETS_BASE_URL, loaderTier), stillWanted).catch((err) => {
             console.warn('[camp.assets] flat map load failed:', err);
             return null;
           }),
-          loadCampOilLamp(CAMP_ASSETS_BASE_URL, loaderTier).catch((err) => {
+          readCampMadeFile(() => loadCampOilLamp(CAMP_ASSETS_BASE_URL, loaderTier), stillWanted).catch((err) => {
             console.warn('[camp.assets] oil lamp load failed:', err);
             return null;
           }),
-          loadCampShovel(CAMP_ASSETS_BASE_URL, loaderTier).catch((err) => {
+          readCampMadeFile(() => loadCampShovel(CAMP_ASSETS_BASE_URL, loaderTier), stillWanted).catch((err) => {
             console.warn('[camp.assets] shovel load failed:', err);
             return null;
           }),
-          loadCampDesertPebbles(CAMP_ASSETS_BASE_URL, loaderTier).catch((err) => {
+          readCampMadeFile(() => loadCampDesertPebbles(CAMP_ASSETS_BASE_URL, loaderTier), stillWanted).catch((err) => {
             console.warn('[camp.assets] desert pebbles load failed:', err);
             return null;
           }),

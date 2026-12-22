@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import { isPlayOnlyBuild } from '../../core/playableWebp';
+import { readCampMadeFile } from './madeFiles';
 import type { CampTier } from './spec';
 
 export interface CampPbrTextureSet {
@@ -73,17 +74,28 @@ export function createCampTextureAtlas(_seed: number, tier: CampTier = 'rough'):
     };
   }
 
-  let resolveReady!: () => void;
-  const groundShadowReady = new Promise<void>((resolve) => {
-    resolveReady = resolve;
-  });
-
-  const loader = new THREE.TextureLoader();
-  const tex = loader.load(
-    url,
-    () => resolveReady(),
-    undefined,
-    () => resolveReady(),
+  // Ruling 538pa: read under the section rule. In live play a refused picture is asked again without end and
+  // `groundShadowReady` stays open; with no rule set it is one try and ready either way, as before.
+  let disposedShadow = false;
+  const tex = new THREE.Texture();
+  const groundShadowReady = readCampMadeFile(
+    () =>
+      new Promise<void>((resolve, reject) => {
+        new THREE.TextureLoader().load(
+          url,
+          (loaded) => {
+            tex.image = loaded.image;
+            tex.needsUpdate = true;
+            resolve();
+          },
+          undefined,
+          (err) => reject(err),
+        );
+      }),
+    () => !disposedShadow,
+  ).then(
+    () => undefined,
+    () => undefined,
   );
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = THREE.ClampToEdgeWrapping;
@@ -98,6 +110,7 @@ export function createCampTextureAtlas(_seed: number, tier: CampTier = 'rough'):
     groundShadowReady,
     totalBytes: approxGpuBytes,
     dispose: () => {
+      disposedShadow = true;
       tex.dispose();
     },
   };
