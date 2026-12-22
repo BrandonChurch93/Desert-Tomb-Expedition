@@ -551,6 +551,11 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       eyePos === null ? 1 : Math.max(0, Math.min(1, (eyePos[2] - -2.0) / 2.5));
     const outdoorMoonFactor = outdoorMoonRaw * outdoorMoonRaw * (3 - 2 * outdoorMoonRaw);
 
+    // Restore any PointLight intensities suppressed on the prior frame before
+    // nightAtmosphere.apply() snapshots baseline intensities (e.g. camp_oil_lamp_light),
+    // so night transition never captures 0 and never leaves the camp lamp dark after night
+    // ends (Ruling 538mr).
+    pointLightBudget.restore();
     nightAtmosphere.apply(
       group,
       atmosphereNightBlend,
@@ -1007,9 +1012,9 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     stagedMapQueue?.dispose();
     inPassWarmup?.dispose();
     inPassWarmup = null;
+    pointLightBudget.dispose();
     nightAtmosphere.dispose();
     galleryCollapseFx.dispose();
-    pointLightBudget.dispose();
     collapseAssets?.dispose();
     collapseAssets = null;
     debrisSparksAsset?.dispose();
