@@ -5461,7 +5461,7 @@
           "name": "Small scorpions",
           "state": "built",
           "method": "rigged-mesh",
-          "notes": "count: 5 in the near bays of the hall; they sit until the light comes, then scatter (config/showcase.json, creatures.small: area 4a and every area inside, each judged in the unit of its area; src/walk/STATE-TABLE.md, Area 7); areas: 7; previously unlisted (NO_ROW), row added by Ruling 538mz",
+          "notes": "count: 5 in the near bays of the hall; they sit until the light comes, then scatter (config/showcase.json, creatures.small: area 4a and every area inside, each judged in the unit of its area; src/walk/STATE-TABLE.md, Area 7); areas: 7; previously unlisted (NO_ROW), row added by Ruling 538mz; no stand-in was ever drawn for this part: standInSha256 holds src/world/gallery/index.ts as it was at join 494kc (d4721a3418de9c2eed93a629e05642ce03c01213), the last hall without them",
           "files": [
             {
               "path": "public/assets/treasury/small_scorpion.glb",
@@ -5484,7 +5484,9 @@
               "sha256": "1966e2ac8b480ef4e5a804d0adf21acd55735f25fad04f836a59fd0e847ce666"
             }
           ],
-          "standInSha256": {},
+          "standInSha256": {
+            "src/world/gallery/index.ts": "58ead14ec982dc69a61eba749ae2f0c17636740f3339842bfc12f418d5667fde"
+          },
           "note": "The Blender-built small scorpion GLB and baked albedo/normal/ORM maps of treasury.small-scorpions, drawn as one instanced mesh by src/world/gallery/smallScorpions.ts",
           "sourceBranch": "candidate/gallery-small-scorpions-scatter",
           "sourceCommit": "aaf6a714860a63fdd14d59715a5cf5e7ca8ef32b"

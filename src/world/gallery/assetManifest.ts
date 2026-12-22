@@ -218,4 +218,12 @@ export const GALLERY_BUILT_ASSETS: Readonly<Record<string, readonly string[]>> =
     '/assets/gallery/architecture/maps/cobweb_normal.png',
     '/assets/gallery/architecture/maps/cobweb_orm.png',
   ],
+  // The hall's small scorpions are the made small scorpion of the treasury (src/world/gallery/smallScorpions.ts
+  // reads these four through src/world/treasury/smallScorpionsAsset.ts).
+  'gallery.small-scorpions': [
+    '/assets/treasury/small_scorpion.glb',
+    '/assets/treasury/small_scorpion_albedo.png',
+    '/assets/treasury/small_scorpion_normal.png',
+    '/assets/treasury/small_scorpion_orm.png',
+  ],
 } as const;
