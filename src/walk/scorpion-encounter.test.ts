@@ -134,6 +134,45 @@ describe('Area 7 ordinary-play giant scorpion encounter mechanics', () => {
     rig.dispose();
   });
 
+  it('wards the scorpion with a lit torch in other_hand (Ruling 538na) and not when unlit or stowed', () => {
+    const sim = new WalkSimulation(showcaseConfig.seed);
+    const colliders = enterGalleryAndEmerge(sim);
+    const s = sim.state;
+    const rig = new ScorpionRig(showcaseConfig.seed);
+    const encounter = new DesktopEncounter();
+
+    // Real gallery play inventory: pry-bar in main_hand, lit torch in other_hand
+    s.walker.x = 0;
+    s.walker.z = -96.0;
+    s.tools.inventory.prybar.location = 'main_hand';
+    s.tools.inventory.torch.location = 'other_hand';
+    s.tools.inventory.torch.lit = true;
+
+    const beforeSetBacks = s.danger.setBackCount;
+    let sawBackAway = false;
+    let sawWarded = false;
+    stepLiveTicks(sim, colliders, nums, idleInput, 420, () => {
+      encounter.stepCreature(s, rig);
+      if (isScorpionWardedByTorch(s)) sawWarded = true;
+      if (rig.getMotionState() === 'retreating') sawBackAway = true;
+    });
+
+    expect(sawWarded).toBe(true);
+    expect(isScorpionStrikingWalker(s)).toBe(false);
+    expect(sawBackAway).toBe(true);
+    expect(s.danger.setBackCount).toBe(beforeSetBacks);
+    expect(s.mechanisms.scorpionPosition[2]).toBeLessThan(SCORPION_FIGHT_POS[2] - 0.5);
+
+    // Negative checks: unlit torch in other_hand or stowed lit torch must NOT ward
+    s.mechanisms.scorpionPosition = [...SCORPION_FIGHT_POS];
+    s.tools.inventory.torch.lit = false;
+    expect(isScorpionWardedByTorch(s)).toBe(false);
+    s.tools.inventory.torch.lit = true;
+    s.tools.inventory.torch.location = 'rides_at';
+    expect(isScorpionWardedByTorch(s)).toBe(false);
+    rig.dispose();
+  });
+
   it('interrupts an imminent strike via scorpionStrikeCooldownS when a pry-bar hit lands', () => {
     const sim = new WalkSimulation(showcaseConfig.seed);
     const colliders = enterGalleryAndEmerge(sim);

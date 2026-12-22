@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { getSharedFlameMaps } from '../../../hands/flameMaps';
+import { burialFireIgnitionThreshold } from '../spec';
 import { hash01 } from '../../gallery/fire/flicker';
 import type { LoadedBurialChamberHazeAsset } from './chamberHazeAsset';
 import type { LoadedBurialDoorwayHazeAsset } from './doorwayHazeAsset';
@@ -61,8 +62,10 @@ function createTongueGeometry(radialSegs = 6, heightSegs = 8): THREE.BufferGeome
 
 const FLAME_VERT = /* glsl */ `
   attribute float aSeed;
+  attribute float aIgnite;
   uniform float uPhase;
   uniform float uWobble;
+  uniform float uProgress;
   varying float vH;
   varying float vAngle;
   varying float vSeed;
@@ -88,6 +91,9 @@ const FLAME_VERT = /* glsl */ `
     p.x = p.x * tongue + cX * uWobble * tipBend;
     p.z = p.z * tongue + cZ * uWobble * tipBend;
     p.y *= breathe;
+    // Progressive front-to-back oil fire race (Point 14): 1.0 at uProgress = 1.0 for every tongue.
+    float ignited = smoothstep(aIgnite, min(1.0, aIgnite + 0.12), clamp(uProgress, 0.0, 1.0));
+    p *= ignited;
     vLocalPos = p;
 
     vec4 mvPos = modelViewMatrix * instanceMatrix * vec4(p, 1.0);
@@ -310,7 +316,7 @@ export interface BurialTrenchFireRig {
   readonly group: THREE.Group;
   /** Number of tongues (each drawn twice: heart and body). */
   readonly tongueCount: number;
-  setLit(lit: boolean, heat?: number): void;
+  setLit(lit: boolean, heat?: number, progress?: number): void;
   setViewer(
     eye?: readonly [number, number, number] | null,
     camera?: BurialFireCullCamera | null,
@@ -368,8 +374,13 @@ export function createBurialTrenchFire(
   const tongues = layOutBurialTrenchFire(seed);
   const geometry = createTongueGeometry();
   const seeds = new Float32Array(tongues.length);
-  tongues.forEach((t, i) => (seeds[i] = t.seed));
+  const ignites = new Float32Array(tongues.length);
+  tongues.forEach((t, i) => {
+    seeds[i] = t.seed;
+    ignites[i] = burialFireIgnitionThreshold(t.position[0], t.position[2]);
+  });
   geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds, 1));
+  geometry.setAttribute('aIgnite', new THREE.InstancedBufferAttribute(ignites, 1));
 
   // CHOSEN: two layers, after the gallery's torch fire: a rich amber-gold body and a bright incandescent white-gold heart (S10)
   const layers = [
@@ -387,6 +398,7 @@ export function createBurialTrenchFire(
       uniforms: {
         uPhase: { value: 0 },
         uWobble: { value: layer.wobble },
+        uProgress: { value: 1 },
         uColorBase: { value: new THREE.Color(layer.base) },
         uColorMid: { value: new THREE.Color(layer.mid) },
         uColorTip: { value: new THREE.Color(layer.tip) },
@@ -577,10 +589,14 @@ export function createBurialTrenchFire(
   return {
     group,
     tongueCount: tongues.length,
-    setLit(next: boolean, heat = 1): void {
+    setLit(next: boolean, heat = 1, progress?: number): void {
       lit = next;
+      const p = lit ? Math.max(0, Math.min(1, progress ?? 1)) : 0;
       syncDrawn();
-      for (const m of materials) m.uniforms.uHeat.value = lit ? heat : 0;
+      for (const m of materials) {
+        m.uniforms.uHeat.value = lit ? heat : 0;
+        m.uniforms.uProgress.value = p;
+      }
     },
     setViewer(
       eye?: readonly [number, number, number] | null,

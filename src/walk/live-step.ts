@@ -7,8 +7,10 @@ import { PILLARS_MIRRORS } from '../world/pillars/spec';
 import { KEYROOM_TORCHES } from '../world/keyroom/spec';
 import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
+import { keepOnCampSand } from '../world/camp/campSandEdge';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
 import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
+import { CAMP_LAMP_HAND_PRESS_REACH_M, CAMP_LAMP_KEY_REACH_M } from '../world/camp/campTouchUse';
 import { showBlockedPressWords, tidyPressWords } from './press-words';
 import {
   RAMP_AREA_ID,
@@ -49,7 +51,9 @@ export const GALLERY_TORCH_TOUCH_RADIUS_M = 0.85;
 
 function hasCarriedLitTorch(state: FullWalkState): boolean {
   const torch = state.tools.inventory.torch;
-  return torch.lit && (torch.location === 'main_hand' || torch.location === 'other_hand' || torch.location === 'rides_at');
+  if (!torch.lit) return false;
+  if (torch.location === 'main_hand' || torch.location === 'other_hand') return true;
+  return torch.location === 'rides_at' && state.tools.torchHolderId === null;
 }
 
 export function findNearestUnlitGalleryTorch(
@@ -215,6 +219,7 @@ export const TREASURY_CHEST_DESKTOP_REACH_M = 2.2;
 export const TREASURY_CHEST_HAND_REACH_M = 0.6;
 
 function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveNumbers, x: number, z: number): void {
+  [x, z] = keepOnCampSand(x, z); // the dig camp's drawn sand ends: he stops short of its three open sides
   const w = sim.state.walker;
   const m = sim.state.mechanisms;
   syncBridgeBladeColliders(colliders, m.bladeAnglesRad, m.bladeFallen);
@@ -432,6 +437,9 @@ export function stepLiveTicks(
         sim.recordTargetState('gallery_approaching');
       }
     }
+    if (s.areaId === '8' && !m.escapeActive && !m.burialOilLit && s.stateId !== 'burial_entry') {
+      sim.recordTargetState('burial_entry');
+    }
     if (s.danger.setBackCount === setbacks && isScorpionStrikingWalker(s)) {
       sim.performAction({ kind: 'action', action: 'take_scorpion_hit' });
       s.areaId = areaIdAtPosition(s.walker.x, s.walker.z);
@@ -609,7 +617,7 @@ function pressLive(
     // An unlit torch in hand at the lamp is lit first: that press is needed, the map is not.
     const torchWaitsAtLamp = !by && !s.tools.inventory.torch.lit &&
       (s.tools.inventory.torch.location === 'main_hand' || s.tools.inventory.torch.location === 'other_hand') &&
-      Math.hypot(24.36 - pos[0], 52.154 - pos[2]) < 3.0;
+      Math.hypot(24.36 - pos[0], 52.154 - pos[2]) < CAMP_LAMP_KEY_REACH_M;
     // Crate tools hidden until their crate's model settles (Ruling 505m) still stand in the map's way.
     const mapRivalM = Math.min(bestId ? bestDist : Number.POSITIVE_INFINITY,
       campCrateContestDistance(s.mechanisms, s.tools.inventory, s.walker, by), // a shut crate the pry bar could open now
@@ -668,7 +676,7 @@ function pressLive(
   // 2. Light torch at camp map-table oil lamp
   const lampDist = Math.hypot(24.36 - pos[0], 52.154 - pos[2]);
   const torchLoc = s.tools.inventory.torch.location;
-  if (lampDist < 3.0 && !s.tools.inventory.torch.lit && (torchLoc === 'main_hand' || torchLoc === 'other_hand')) {
+  if (lampDist < (by ? CAMP_LAMP_HAND_PRESS_REACH_M : CAMP_LAMP_KEY_REACH_M) && !s.tools.inventory.torch.lit && (torchLoc === 'main_hand' || torchLoc === 'other_hand')) {
     lightWalkerTorch(s.tools);
     return { action: 'light_torch', detail: 'Lit torch at camp oil lamp' };
   }
@@ -892,11 +900,14 @@ function pressLive(
 
   // 9. Area 8 (Burial Chamber): oil channel (also reachable from the doorway entrance in Area 7), sarcophagus unlock, lid slide, mask lift
   const atBurialEntrance = s.areaId === '8' || (s.areaId === '7' && Math.abs(pos[0]) <= 1.25 && pos[2] <= -102.5);
-  if (atBurialEntrance && !m.burialOilLit && s.tools.inventory.torch.lit && dist2d(-0.25, -105.375) < 3.2) {
+  if (atBurialEntrance && !m.burialOilLit && hasCarriedLitTorch(s) && dist2d(-0.25, -105.375) < 3.2) {
+    if (!s.visitedStates.includes('burial_entry')) {
+      sim.recordTargetState('burial_entry');
+    }
     sim.performAction({ kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' });
     return { action: 'light_burial_oil', detail: 'Lit burial chamber oil channel' };
   }
-  if (s.areaId === '8') {
+  if (s.areaId === '8' && m.burialOilLit) {
     const nearSarcophagus = dist2d(0, -109.6) < 3.8 || dist2d(-1.312, -110.5) < 3.5;
     if (nearSarcophagus) {
       if (!m.sarcophagusUnlocked) {
@@ -1053,7 +1064,7 @@ export function liveInteractionPrompts(
   } else if (state.areaId === '7') {
     if (m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive) {
       add('prybar', 'E: Strike scorpion', m.scorpionPosition[0], -2.0, m.scorpionPosition[2]);
-    } else if (!m.burialOilLit && state.tools.inventory.torch.lit && Math.abs(w.x) <= 1.25 && w.z <= -102.5) {
+    } else if (!m.burialOilLit && hasCarriedLitTorch(state) && Math.abs(w.x) <= 1.25 && w.z <= -102.5) {
       add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
     }
     if (hasCarriedLitTorch(state)) {
@@ -1061,10 +1072,15 @@ export function liveInteractionPrompts(
       if (nearest) add('torch', 'E: Light wall torch', nearest.x, nearest.firePoint[1], nearest.z);
     }
   } else if (state.areaId === '8') {
-    if (!m.burialOilLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
-    if (!m.sarcophagusUnlocked) add('key', 'E: Unlock sarcophagus', 0, -2.0, -108.5);
-    else if (m.sarcophagusLidOpenProgress === 0) add('prybar', 'E: Push sarcophagus lid', -1.312, -2.0, -110.25);
-    else if (m.sarcophagusLidOpenProgress >= 0.85 && !m.maskLifted) add('mask', 'E: Lift golden mask', -1.312, -2.0, -111.0);
+    if (!m.burialOilLit) {
+      if (hasCarriedLitTorch(state)) add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
+    } else if (!m.sarcophagusUnlocked) {
+      add('key', 'E: Unlock sarcophagus', 0, -2.0, -108.5);
+    } else if (m.sarcophagusLidOpenProgress === 0) {
+      add('prybar', 'E: Push sarcophagus lid', -1.312, -2.0, -110.25);
+    } else if (m.sarcophagusLidOpenProgress >= 0.85 && !m.maskLifted) {
+      add('mask', 'E: Lift golden mask', -1.312, -2.0, -111.0);
+    }
   }
   return out;
 }

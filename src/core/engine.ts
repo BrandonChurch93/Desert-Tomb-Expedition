@@ -2,7 +2,7 @@
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
 import { setCarriedFlameBurning } from '../hands/nearLightKnee';
 import { withDesktopPrybar } from '../hands/desktopPrybar';
-import { DesktopEncounter } from '../walk/desktopEncounter';
+import { DesktopEncounter, isScorpionWardedByTorch } from '../walk/desktopEncounter';
 import { SessionEncounter, barTouches } from '../walk/sessionEncounter';
 import { SoundEngine, type SoundEngineStatus } from '../audio/soundEngine';
 import type { FullWalkState } from '../walk/simulation';
@@ -749,8 +749,12 @@ export class Engine {
       this.liveSteppedTick = -1;
       this.blockout.setLiveSceneTick(null);
     }
-    this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
-      !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
+    this.blockout.syncFromMechanisms(
+      mechanisms ?? s.mechanisms,
+      msgs,
+      !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving,
+      !mechanisms && isScorpionWardedByTorch(s),
+    );
     if (this.soundEngine && !mechanisms) {
       const snap = this.walkSim.snapshot();
       this.soundEngine.step(this.lastSoundState, snap, this.camera);
@@ -2018,6 +2022,7 @@ export class Engine {
       false, true, false, true, false, true, false, true,
     ];
     m.burialOilLit = true;
+    m.burialOilFireProgress = 1;
     m.keyRoomWallTorchesLit = [true, true];
     m.bridgeOilBasinLit = true;
     m.bridgeFarBowlsLit = true;
@@ -2300,6 +2305,7 @@ export class Engine {
     } else {
       s.mechanisms.galleryTorchesLit = s.mechanisms.galleryTorchesLit.map(() => true);
       s.mechanisms.burialOilLit = true;
+      s.mechanisms.burialOilFireProgress = 1;
       s.mechanisms.scorpionEmerged = true;
       s.mechanisms.scorpionPosition = [...SCORPION_FIGHT_POS];
     }
@@ -2344,6 +2350,7 @@ export class Engine {
     s.mechanisms.escapeActive = false;
     s.mechanisms.scorpionDefeated = true;
     s.mechanisms.burialOilLit = true;
+    s.mechanisms.burialOilFireProgress = 1;
 
     this.setBlockoutReadingTestLighting('dark');
     this.scene.background = new THREE.Color(0x050507);

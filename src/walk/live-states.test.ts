@@ -74,8 +74,10 @@ function takeToolsAndLight(k: Walk): void {
   const crate = k.sim.state.tools.positions.torch;
   walkTo(k, crate[0], crate[2] + 0.6);
   for (let i = 0; i < 3; i++) expect(press(k)).toBe('pickup');
-  walkTo(k, 23.0, 53.4);
+  // beside the table, within the key's 1.6 m of the lamp (Ruling 538oc item 2), then back clear of the table
+  walkTo(k, 24.303, 53.293);
   expect(press(k)).toBe('light_torch');
+  walkTo(k, 23.0, 53.4);
 }
 
 /**
@@ -154,9 +156,10 @@ describe('the camp and the canyon mouth, by hand', () => {
     expect(s.stateId).toBe('camp_arrival'); // two of three
     expect(press(k)).toBe('pickup');
     expect(s.stateId).toBe('camp_tools_taken');
-    walkTo(k, 23.0, 53.4);
+    walkTo(k, 24.303, 53.293); // beside the table, within the key's 1.6 m of the lamp (Ruling 538oc item 2)
     expect(press(k)).toBe('light_torch');
     expect(s.stateId).toBe('camp_torch_lit');
+    walkTo(k, 23.0, 53.4);
     walkTo(k, 12.0, 38.0);
     walkTo(k, 4.589, 28.3, { tolM: 0.15 });
     expect(s.visitedStates).toEqual(['camp_arrival', 'camp_tools_taken', 'camp_torch_lit', 'front_canyon_entry']);
@@ -174,6 +177,7 @@ describe('the camp and the canyon mouth, by hand', () => {
     // round to the far side of the lamp, out of the desktop's reach of the two things still in the crate
     walkTo(k, 25.6, 53.6, { tolM: 0.2 });
     walkTo(k, 25.7, 50.9, { tolM: 0.3 });
+    walkTo(k, 25.0, 51.3, { tolM: 0.2 }); // up to the lamp, within the key's 1.6 m of it (Ruling 538oc item 2)
     expect(press(k)).toBe('light_torch');
     expect([inv.torch.lit, inv.prybar.everPickedUp, inv.disc.everPickedUp]).toEqual([true, false, false]);
     expect(s.stateId).toBe('camp_torch_lit');

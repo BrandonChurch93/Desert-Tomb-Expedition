@@ -1277,7 +1277,7 @@
           "unit": "burial",
           "name": "Burial chamber entry",
           "description": "Square 6.25 m x 7.5 m x 4.2 m chamber on one floor level (SP4) with gold walls, star ceiling, raised stepped floor under the 1.5 m x 2.75 m x 1.0 m black speckled granite sarcophagus, heaped treasure, two short fire troughs, and back-wall oil channel. Starts dark (SP5). Small scorpions and real-size scarabs scatter from light.",
-          "position": [0, -3.5, -104.5],
+          "position": [0, -3.5, -105.2],
           "terminal": false,
           "optional": false,
           "settledRefs": ["SP4", "SP5"],

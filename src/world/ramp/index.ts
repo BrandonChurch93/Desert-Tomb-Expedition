@@ -30,6 +30,13 @@ import { createRampFlames, type RampFlamesRig } from './flame';
 import { adoptRampDustMoteMade, loadRampDustMoteMade, type MadeMoteCard } from './dustMoteCard';
 import { loadRampSmallScorpions, type RampSmallScorpionsHandle } from './smallScorpions';
 import { loadRampDarts, type RampDartsHandle } from './darts';
+import { loadSection } from '../../core/sectionLoadRetry';
+
+/**
+ * The name of the ramp's section in the scene's deferred loading (`src/scenes/blockoutCore.ts`, the group the
+ * tomb's door waits on).
+ */
+export const RAMP_SECTION = 'ramp_corridors';
 
 export interface RampBuildOptions {
   readonly seed?: number;
@@ -70,6 +77,7 @@ export interface RampUnitResult {
   /**
    * The ramp made in Blender with its light baked (src/world/ramp/loader.ts), in work. Browser only: in Node and
    * Vitest this is `null` at once and the staging in code stands. Once loaded, the staging it replaces is hidden.
+   * In live play it stays open while the made ramp's download is refused (`RAMP_SECTION`, Ruling 538ml item 2).
    */
   readonly bakedReady: Promise<LoadedRampArchitecture | null>;
 }
@@ -405,7 +413,11 @@ function assembleRampUnit(
   const bakedReady: Promise<LoadedRampArchitecture | null> =
     typeof window !== 'undefined'
       ? Promise.all([
-          loadRampArchitecture(),
+          // In live play a refused download of the made ramp is tried again without end (Ruling 538ml item 2,
+          // `src/core/sectionLoadRetry.ts`): this promise then stays open, the section stays not ready, the tomb's
+          // door stays shut and the staging in code is never drawn in the made ramp's place. Elsewhere (capture,
+          // the film, tests) it is one try, as before.
+          loadSection(RAMP_SECTION, () => loadRampArchitecture()),
           loadRampWallTorches().catch(() => null),
           // The small scorpions share the Treasury's model; a failed read leaves the ramp standing without them.
           loadRampSmallScorpions().catch(() => null),

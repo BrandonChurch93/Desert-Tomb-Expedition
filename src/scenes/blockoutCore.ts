@@ -2817,7 +2817,12 @@ export class BlockoutSceneCore {
   }
 
   /** Sync every mechanism mesh, collider, and floating world-space message from deterministic simulation state. */
-  syncFromMechanisms(m: MechanismState, messages: readonly WorldMessagePlacement[] = [], articulatedDesktop = false): void {
+  syncFromMechanisms(
+    m: MechanismState,
+    messages: readonly WorldMessagePlacement[] = [],
+    articulatedDesktop = false,
+    scorpionWarded = false,
+  ): void {
     // Area 1 (camp): the loose map lies where the walk has it, or goes with the hand that holds it
     this.campUnit?.setMap(m.campMapLocation, m.campMapPosition, m.campMapYaw);
     this.campUnit?.setCrateLids(m.campCrateLidsOpen);
@@ -2995,6 +3000,13 @@ export class BlockoutSceneCore {
           for (let i = 0; i < 12; i++) rig.advancePose();
           rig.root.userData.syncHitsTaken = m.scorpionHitsTaken;
           rig.root.userData.syncAction = 'flinch';
+        } else if (scorpionWarded) {
+          if (rig.root.userData.syncAction !== 'back_away') {
+            rig.setAction({ action: 'back_away' });
+            rig.root.userData.syncAction = 'back_away';
+          }
+          rig.advancePose();
+          m.scorpionPosition = [rig.bodyGroup.position.x, rig.bodyGroup.position.y, rig.bodyGroup.position.z];
         } else if (m.scorpionTailRaised && rig.root.userData.syncAction !== 'hiss') {
           rig.setAction({ action: 'hiss' });
           for (let i = 0; i < 30; i++) rig.advancePose();
@@ -3029,7 +3041,14 @@ export class BlockoutSceneCore {
     if (this.burialUnit) {
       this.burialUnit.setLidSlide(m.sarcophagusLidOpenProgress);
       this.burialUnit.setMaskTaken(m.maskLifted);
-      this.burialUnit.setFiresLit(m.burialOilLit);
+      this.burialUnit.setFiresLit(
+        m.burialOilLit,
+        m.burialOilLit ? (m.burialOilFireProgress > 0 ? m.burialOilFireProgress : 1) : 0,
+      );
+      this.burialUnit.setCreaturesScattered?.(
+        m.burialSmallCreaturesScattered,
+        m.burialSmallCreaturesScatteredAtS >= 0 ? m.burialSmallCreaturesScatteredAtS : undefined,
+      );
     }
 
     // Area 9 (escape): active flag and overall collapse/flood progression
