@@ -1097,8 +1097,21 @@ export function dropHeldLive(
     placeTorchInHolder(s.tools, deskHolder.id);
     result = { action: 'place_in_holder', detail: `Set torch in ${deskHolder.id}` };
   } else if (!by) {
-    const dropX = s.walker.x - Math.sin(s.walker.yaw) * 0.75;
-    const dropZ = s.walker.z - Math.cos(s.walker.yaw) * 0.75;
+    // 0.75 m ahead, or 0.1 m short of the first solid on the way there (a shut door, a wall, a crate): the thing
+    // never lands inside a solid or behind one. The walker's own collision test, point by point from his feet
+    // outward, with a body 1 mm wide: such a point touches a solid only when it is in it.
+    // A walker set down in a solid himself (no live step puts him there) gets the plain 0.75 m, as before.
+    let ahead = 0.75;
+    for (let i = 0; i <= 75; i++) {
+      const px = s.walker.x - Math.sin(s.walker.yaw) * i * 0.01;
+      const pz = s.walker.z - Math.cos(s.walker.yaw) * i * 0.01;
+      if (resolveHorizontalCollision(px, s.walker.y, pz, 0.001, n.eyeHeightM, colliders).collidedWith.length > 0) {
+        if (i > 0) ahead = Math.max(0, (i - 1) * 0.01 - 0.1);
+        break;
+      }
+    }
+    const dropX = s.walker.x - Math.sin(s.walker.yaw) * ahead;
+    const dropZ = s.walker.z - Math.cos(s.walker.yaw) * ahead;
     if (overShaft(dropX, dropZ)) {
       markToolUnreachable(s.tools, held, [dropX, BRIDGE_SHAFT.floorY + 0.08, dropZ]);
       result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (down the shaft under the blade bridge)` };
