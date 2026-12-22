@@ -20,7 +20,7 @@ describe('the static fallen king in the escape gallery', () => {
   }
   it('changes no other indoor obstacle or animated statue and stays escape-only', () => {
     expect(all.filter(c => c.drawnYaw && c.unit !== 'camp').map(c => c.name)).toEqual([pose.name]);
-    expect(all.filter(c => c.drawnYaw && c.unit === 'camp')).toHaveLength(2);
+    expect(all.filter(c => c.drawnYaw && c.unit === 'camp')).toHaveLength(9); // the two bent banks and, by Rulings 538my and 538nc, seven camp props
     expect(king.escapeOnly).toBe(true);
     expect(king.active).toBe(false);
   });

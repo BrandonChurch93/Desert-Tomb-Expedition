@@ -1075,25 +1075,31 @@ export function sessionPickupPrompts(
  * (behind a wall or a slab, in a shut crate) it is out of reach, and anywhere else it lies on the floor under the hand.
  */
 /**
- * Ruling 538mq: the camp's two cans are walk-over (src/scenes/colliders.ts, Ruling 538mk), but a thing let go never
- * comes to rest inside them. Their volume as they are drawn: the layout's own box, turned the way the model is
- * drawn (src/world/camp/spec.ts `CAMP_METAL_CANS`, turnYDeg 35). Empty where the list has no such walk-over cans.
+ * Ruling 538mq: a thing let go never comes to rest inside the camp's two cans. Their volume as they are drawn: the
+ * layout's own box, turned the way the model is drawn (src/world/camp/spec.ts `CAMP_METAL_CANS`, turnYDeg 35).
+ * Ruling 538my: that turn is the collider entry's own now (`drawnYaw` in src/scenes/colliders.ts); it is read from
+ * there. Ruling 538ne: the entry stops the walker again (an obstacle), so it is found by its name, whatever its
+ * category. Empty where the list has no such cans.
  */
-function drawnWalkOverCans(colliders: readonly BoxCollider[]): BoxCollider[] {
-  return colliders
-    .filter((c) => c.areaId === '1' && c.kind === 'prop' && c.category === 'floor' && c.name === 'Metal cans (2)')
-    .map((c) => ({ ...c, category: 'obstacle' as const, drawnYaw: true }));
+const isCampCans = (c: BoxCollider): boolean => c.areaId === '1' && c.kind === 'prop' && c.name === 'Metal cans (2)';
+function drawnCampCans(colliders: readonly BoxCollider[]): BoxCollider[] {
+  return colliders.filter(isCampCans).map((c) => ({ ...c, category: 'obstacle' as const }));
 }
-/** How far a thing let go rests from the cans' drawn box at the least. */
-const CANS_CLEAR_M = 0.06;
+/**
+ * How far a thing let go rests from the cans' turned box at the least (Ruling 538my). The upright box round the
+ * drawn cans reaches 0.176 m beyond the turned box at its farthest corner: at 0.18 m a thing rests in neither.
+ */
+const CANS_CLEAR_M = 0.18;
+/** The ring round the cans' middle tried when a solid stands where the thing would be pushed to: clear of the turned box's far corner (0.335 m) by CANS_CLEAR_M and a little more. */
+const CANS_RING_M = 0.56;
 
 /**
  * Where a thing let go at [x, z] comes to rest on the ground: there, or, if that is within the cans' drawn box (or
  * nearer to it than CANS_CLEAR_M), the nearest ground beside them: pushed straight out of the box, or, if a solid
- * stands there (the crate stack), the nearest free point of a ring 0.45 m round the cans' middle.
+ * stands there (the crate stack), the nearest free point of a ring CANS_RING_M round the cans' middle.
  */
 function restClearOfCans(x: number, z: number, y: number, n: LiveNumbers, colliders: readonly BoxCollider[]): [number, number] {
-  const cans = drawnWalkOverCans(colliders);
+  const cans = drawnCampCans(colliders);
   if (cans.length === 0) return [x, z];
   const out = resolveHorizontalCollision(x, y, z, CANS_CLEAR_M, n.eyeHeightM, cans);
   if (out.collidedWith.length === 0) return [x, z];
@@ -1104,8 +1110,8 @@ function restClearOfCans(x: number, z: number, y: number, n: LiveNumbers, collid
   let best: [number, number] = [out.x, out.z];
   let bestD = Infinity;
   for (let k = 0; k < 72; k++) {
-    const px = cans[0].centre[0] + 0.45 * Math.sin((k * Math.PI) / 36);
-    const pz = cans[0].centre[2] + 0.45 * Math.cos((k * Math.PI) / 36);
+    const px = cans[0].centre[0] + CANS_RING_M * Math.sin((k * Math.PI) / 36);
+    const pz = cans[0].centre[2] + CANS_RING_M * Math.cos((k * Math.PI) / 36);
     const d = Math.hypot(px - x, pz - z);
     if (d < bestD && free(px, pz)) { bestD = d; best = [px, pz]; }
   }
@@ -1151,15 +1157,18 @@ export function dropHeldLive(
     // never lands inside a solid or behind one. The walker's own collision test, point by point from his feet
     // outward, with a body 1 mm wide: such a point touches a solid only when it is in it.
     // A walker set down in a solid himself (no live step puts him there) gets the plain 0.75 m, as before.
-    // Ruling 538mq: the camp's walk-over cans, as they are drawn, are a solid on the way too: the thing lands 0.1 m
-    // short of them. A walker who stands on them himself is not stopped by them; the thing then rests beside them.
+    // Ruling 538mq: the camp's cans, as they are drawn, are a solid on the way too: the thing lands 0.1 m
+    // short of them. A walker who stands on them himself (none can since Ruling 538ne) is not stopped by them;
+    // the thing then rests beside them.
+    // Ruling 538my: "them" is the cans' turned box with CANS_CLEAR_M round it, so that the thing stops on the line,
+    // short of that margin, and is not pushed on past 0.75 m from him.
     let ahead = 0.75;
-    const cans = drawnWalkOverCans(colliders);
+    const cans = drawnCampCans(colliders);
     let onCans = false;
     for (let i = 0; i <= 75; i++) {
       const px = s.walker.x - Math.sin(s.walker.yaw) * i * 0.01;
       const pz = s.walker.z - Math.cos(s.walker.yaw) * i * 0.01;
-      const inCans = cans.length > 0 && resolveHorizontalCollision(px, s.walker.y, pz, 0.001, n.eyeHeightM, cans).collidedWith.length > 0;
+      const inCans = cans.length > 0 && resolveHorizontalCollision(px, s.walker.y, pz, CANS_CLEAR_M, n.eyeHeightM, cans).collidedWith.length > 0;
       if (i === 0) onCans = inCans;
       if (resolveHorizontalCollision(px, s.walker.y, pz, 0.001, n.eyeHeightM, colliders).collidedWith.length > 0 || (inCans && !onCans)) {
         if (i > 0) ahead = Math.max(0, (i - 1) * 0.01 - 0.1);
@@ -1167,8 +1176,12 @@ export function dropHeldLive(
       }
       if (!inCans) onCans = false;
     }
-    const [dropX, dropZ] = restClearOfCans(
+    let [dropX, dropZ] = restClearOfCans(
       s.walker.x - Math.sin(s.walker.yaw) * ahead, s.walker.z - Math.cos(s.walker.yaw) * ahead, s.walker.y, n, colliders);
+    // He stands on the cans or beside them and the whole line lies over them: the nearest clear ground to him instead.
+    if (Math.hypot(dropX - s.walker.x, dropZ - s.walker.z) > 0.75 + 1e-9) {
+      [dropX, dropZ] = restClearOfCans(s.walker.x, s.walker.z, s.walker.y, n, colliders);
+    }
     if (overShaft(dropX, dropZ)) {
       markToolUnreachable(s.tools, held, [dropX, BRIDGE_SHAFT.floorY + 0.08, dropZ]);
       result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (down the shaft under the blade bridge)` };
@@ -1188,7 +1201,9 @@ export function dropHeldLive(
     const bodyRadius = n.bodyWidthM * 0.5;
     // Is the hand inside a solid at the hand's own height (a wall, a slab, a shut crate)? The walker's own
     // collision test, in a band no taller than the hand: a point inside a solid is pushed further than the body's radius.
-    const stand = resolveHorizontalCollision(at[0], at[1] - 0.15, at[2], bodyRadius, 0.15, colliders);
+    // The camp's cans are left out of this test (Ruling 538mq, kept by Ruling 538ne): a hand opened in them or
+    // over them is not out of reach; the thing rests on the ground beside them, below.
+    const stand = resolveHorizontalCollision(at[0], at[1] - 0.15, at[2], bodyRadius, 0.15, colliders.filter((c) => !isCampCans(c)));
     const pushed = Math.hypot(stand.x - at[0], stand.z - at[2]);
     if (holder) {
       placeTorchInHolder(s.tools, holder.id);
@@ -1203,7 +1218,7 @@ export function dropHeldLive(
       markToolUnreachable(s.tools, held, [at[0], at[1], at[2]]);
       result = { action: 'drop_unreachable', detail: `Dropped ${held} out of reach (inside ${stand.collidedWith.join(', ') || 'a solid'})` };
     } else {
-      // Ruling 538mq: a hand opened over the camp's walk-over cans; the thing rests on the ground beside them.
+      // Ruling 538mq: a hand opened over the camp's cans; the thing rests on the ground beside them.
       const [restX, restZ] = restClearOfCans(at[0], at[2], floorHeightAt(at[0], at[2]), n, colliders);
       dropTool(s.tools, held, [restX, floorHeightAt(restX, restZ) + 0.08, restZ]);
     }
