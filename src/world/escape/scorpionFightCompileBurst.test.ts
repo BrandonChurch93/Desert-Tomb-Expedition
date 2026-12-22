@@ -14,8 +14,9 @@ describe('gallery_scorpion_fight compile burst fix (escape_shader_warmup_driver)
     hostRoot.add(escapeUnit.group);
     escapeUnit.attachInPassWarmup(hostRoot);
 
-    const driver = hostRoot.getObjectByName('escape_shader_warmup_driver') as THREE.Mesh | undefined;
-    expect(driver).toBeDefined();
+    // Ruling 538qd: driver meshes never join the scene graph; work runs via scene.onBeforeRender.
+    expect(hostRoot.getObjectByName('escape_shader_warmup_driver')).toBeUndefined();
+    expect(hostRoot.getObjectByName('escape_staged_map_upload_driver')).toBeUndefined();
 
     const compiled: THREE.Object3D[] = [];
     let frameNum = 1;
@@ -43,12 +44,12 @@ describe('gallery_scorpion_fight compile burst fix (escape_shader_warmup_driver)
     const cam = new THREE.PerspectiveCamera();
     const invoke = () => {
       cam.updateMatrixWorld(true);
-      driver!.onBeforeRender(
+      scene.onBeforeRender(
         fakeRenderer,
         scene,
         cam,
-        driver!.geometry,
-        driver!.material as THREE.Material,
+        null as unknown as THREE.BufferGeometry,
+        null as unknown as THREE.Material,
         null as unknown as THREE.Group,
       );
     };
