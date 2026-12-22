@@ -2,7 +2,7 @@
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
 import { setCarriedFlameBurning } from '../hands/nearLightKnee';
 import { withDesktopPrybar } from '../hands/desktopPrybar';
-import { DesktopEncounter } from '../walk/desktopEncounter';
+import { DesktopEncounter, isScorpionWardedByTorch } from '../walk/desktopEncounter';
 import { SessionEncounter, barTouches } from '../walk/sessionEncounter';
 import { SoundEngine, type SoundEngineStatus } from '../audio/soundEngine';
 import type { FullWalkState } from '../walk/simulation';
@@ -749,8 +749,12 @@ export class Engine {
       this.liveSteppedTick = -1;
       this.blockout.setLiveSceneTick(null);
     }
-    this.blockout.syncFromMechanisms(mechanisms ?? s.mechanisms, msgs,
-      !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving);
+    this.blockout.syncFromMechanisms(
+      mechanisms ?? s.mechanisms,
+      msgs,
+      !mechanisms && this.ordinaryDesktop() && this.desktopEncounter.driving,
+      !mechanisms && isScorpionWardedByTorch(s),
+    );
     if (this.soundEngine && !mechanisms) {
       const snap = this.walkSim.snapshot();
       this.soundEngine.step(this.lastSoundState, snap, this.camera);
