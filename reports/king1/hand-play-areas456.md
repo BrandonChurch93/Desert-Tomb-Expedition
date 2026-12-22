@@ -109,6 +109,6 @@ What the test cannot show: anything drawn or heard. A row marked WORKS means the
 
 ## Next
 
-Candidate heads at 4:22 PM Dec 21: door hold `ea47447a` (494ma), trough reach `05fa6c23` (494mc), mirrors `15cd52e7` (494kr), small scorpions `dc559e49`, gutter run `a5570200`, key message proof `86f134df`, fire race `ebeca99a`, mirror and beam `f7b0e2a9`, bridge stand-in rows `342ba107` (494lo), trough flames `b039f5ac` (494mk), bridge dust motes `6a68aa67` (with the judge).
+Candidate heads at 5:24 PM Dec 21: door hold `ea47447a` (494ma), trough reach `05fa6c23` (494mc), mirrors `15cd52e7` (494kr), small scorpions `dc559e49` (494kx, joined at `4e18b9b9`), gutter run `a5570200`, key message proof `86f134df`, fire race `ebeca99a`, mirror and beam `f7b0e2a9`, bridge stand-in rows `342ba107` (494lo), trough flames `b039f5ac` (494mk, gated in 4:05 PM), bridge dust motes `6a68aa67` (494mn, gated in 4:22 PM), mirror beams made part `51f10534` (Ruling 538mv, with the judge).
 
-In hand: a row and a made version for `pillars_mirror_beams` (named in view with the beam on, 1 mesh; the hall's last named stand-in). Open with others: the stand-by lights (not built now, Ruling 538mi), sounds.
+With the judge: the mirror beams as a made part, row `pillars.mirror-beams` (MEASURED: flagged and drawn 0 at rough, preview and film with the beam on; legs 1, 2, 3, 4 by desktop key, headset grip and trigger and in the Quest 3 software session; with its files refused the code legs are drawn and counted, 1). Open with others: the stand-by lights (not built now, Ruling 538mi), sounds.
