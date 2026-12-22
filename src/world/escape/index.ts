@@ -146,7 +146,10 @@ export interface EscapeUnitResult {
   readonly getMapUploadPendingCount: () => number;
   readonly flushMapUploads: (renderer?: THREE.WebGLRenderer | null) => void;
   readonly setEscapeProgress: (p: number) => void;
+  readonly setTombFrontCollapseProgress?: (p: number | null) => void;
+  readonly setKingsToppled?: (count: number | null) => void;
   readonly setRoomSandLevels?: (levels: EscapeRoomSandLevelsM | null) => void;
+  readonly setPillarsFallen?: (count: number | null) => void;
   readonly setEyePosition: (pos: readonly [number, number, number] | null) => void;
   readonly getEscapeProgress: () => number;
   readonly setActive: (active: boolean) => void;
@@ -259,7 +262,10 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   // Mutable deterministic animation state
   let progress = clamp01(options.initialProgress ?? 0.5);
+  let tombFrontCollapseProgress: number | null = null;
+  let kingsToppled: number | null = null;
   let roomSandLevels: EscapeRoomSandLevelsM | null = null;
+  let pillarsFallen: number | null = null;
   let active = options.initialActive ?? true;
   let lastTime = 0;
   let eyePos: readonly [number, number, number] | null = null;
@@ -344,10 +350,13 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     const heapEyeClearance = eyePos
       ? computeDoorwayHeapEyeClearance(eyePos[0], eyePos[1], eyePos[2])
       : Infinity;
+    const tombFrontProgress =
+      tombFrontCollapseProgress !== null ? tombFrontCollapseProgress : progress;
     geom.doorwayHeapMesh.visible =
       !pastCanyonMouth &&
       !deepInteriorEscape &&
-      heapEyeClearance >= ESCAPE_DOORWAY_HEAP_MIN_CLEARANCE_M;
+      heapEyeClearance >= ESCAPE_DOORWAY_HEAP_MIN_CLEARANCE_M &&
+      (tombFrontCollapseProgress === null || tombFrontProgress > 0.001);
     geom.brokenLintelsMesh.visible = !pastCanyonMouth && !deepInteriorEscape;
     geom.ceilingChunksMesh.visible = !pastCanyonMouth;
     geom.rubbleBlocksMesh.visible = !pastCanyonMouth;
@@ -433,15 +442,24 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     materials.sandCurtain.opacity = 0.14 + 0.64 * progress;
 
     // 4. Toppling gallery king pivots smoothly from upright (0 deg) through 45 deg (p=0.5) to 76 deg (p=1)
+    // In live play (kingsToppled !== null), hold upright until m.escapeKingsToppled >= 2 so
+    // the topple and Gallery set-back reset match mechanisms.ts; standalone setEscapeProgress(p)
+    // leaves kingsToppled === null so fixed-view stills stay identical.
+    const kingTiltProgress =
+      kingsToppled === null ? progress : kingsToppled >= 2 ? Math.max(0.5, progress) : 0;
     const tiltDeg =
-      progress <= 0.5
-        ? ESCAPE_FALLING_KING.midTiltZDeg * (progress / 0.5)
+      kingTiltProgress <= 0.5
+        ? ESCAPE_FALLING_KING.midTiltZDeg * (kingTiltProgress / 0.5)
         : ESCAPE_FALLING_KING.midTiltZDeg +
-          (ESCAPE_FALLING_KING.maxTiltZDeg - ESCAPE_FALLING_KING.midTiltZDeg) * ((progress - 0.5) / 0.5);
+          (ESCAPE_FALLING_KING.maxTiltZDeg - ESCAPE_FALLING_KING.midTiltZDeg) *
+            ((kingTiltProgress - 0.5) / 0.5);
     geom.fallingKingMesh.rotation.z = -tiltDeg * DEG2RAD;
 
-    // 5. Doorway boulder heap drops/rises into full seal as escapeProgress approaches 1
-    const heapSeal = Math.min(1, Math.max(0, (progress - 0.15) / 0.85));
+    // 5. Doorway boulder heap drops/rises into full seal only as tomb front collapses behind the walker
+    const heapSeal =
+      tombFrontCollapseProgress !== null
+        ? tombFrontProgress
+        : Math.min(1, Math.max(0, (progress - 0.15) / 0.85));
     geom.doorwayHeapMesh.position.y = -(1 - heapSeal) * 1.15;
     geom.doorwayHeapMesh.scale.set(1, 0.35 + 0.65 * heapSeal, 1);
 
@@ -506,7 +524,17 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     geom.brokenLintelsMesh.visible =
       showDeepInterior && !pastCanyonMouth && !deepInteriorEscape && !outsideDoorway;
     geom.fallingKingMesh.visible = showDeepInterior;
-    geom.fallenKingMesh.visible = showDeepInterior;
+    const fallenKingVisible =
+      showDeepInterior && (kingsToppled === null || kingsToppled >= 1);
+    geom.fallenKingMesh.visible = fallenKingVisible;
+    if (geom.fallenKingMesh.userData.isStandIn !== false) {
+      const hollow = group.getObjectByName('escape_fallen_king_hollow');
+      if (hollow) hollow.visible = fallenKingVisible;
+    }
+    for (let i = 0; i < geom.fallenPillarMeshes.length; i++) {
+      geom.fallenPillarMeshes[i].visible =
+        showDeepInterior && pillarsFallen !== null && pillarsFallen >= i + 1;
+    }
     for (const occludedOutside of [
       'escape_hero_broken_pillar_drums',
       'escape_hero_doorway_frame',
@@ -523,6 +551,11 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       eyePos === null ? 1 : Math.max(0, Math.min(1, (eyePos[2] - -2.0) / 2.5));
     const outdoorMoonFactor = outdoorMoonRaw * outdoorMoonRaw * (3 - 2 * outdoorMoonRaw);
 
+    // Restore any PointLight intensities suppressed on the prior frame before
+    // nightAtmosphere.apply() snapshots baseline intensities (e.g. camp_oil_lamp_light),
+    // so night transition never captures 0 and never leaves the camp lamp dark after night
+    // ends (Ruling 538mr).
+    pointLightBudget.restore();
     nightAtmosphere.apply(
       group,
       atmosphereNightBlend,
@@ -677,11 +710,28 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   const setEscapeProgress = (p: number): void => {
     progress = clamp01(p);
+    tombFrontCollapseProgress = null;
+    kingsToppled = null;
+    applyState(lastTime);
+  };
+
+  const setTombFrontCollapseProgress = (p: number | null): void => {
+    tombFrontCollapseProgress = p === null ? null : clamp01(p);
+    applyState(lastTime);
+  };
+
+  const setKingsToppled = (count: number | null): void => {
+    kingsToppled = count === null ? null : Math.max(0, Math.floor(count));
     applyState(lastTime);
   };
 
   const setRoomSandLevels = (levels: EscapeRoomSandLevelsM | null): void => {
     roomSandLevels = levels ? { ...levels } : null;
+    applyState(lastTime);
+  };
+
+  const setPillarsFallen = (count: number | null): void => {
+    pillarsFallen = count === null ? null : Math.max(0, Math.floor(count));
     applyState(lastTime);
   };
 
@@ -748,6 +798,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         sandConesMesh: geom.sandConesMesh,
         fallingKingMesh: geom.fallingKingMesh,
         fallenKingMesh: geom.fallenKingMesh,
+        fallenPillarMeshes: geom.fallenPillarMeshes,
       },
       {
         isDisposed: () => disposed,
@@ -961,9 +1012,9 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     stagedMapQueue?.dispose();
     inPassWarmup?.dispose();
     inPassWarmup = null;
+    pointLightBudget.dispose();
     nightAtmosphere.dispose();
     galleryCollapseFx.dispose();
-    pointLightBudget.dispose();
     collapseAssets?.dispose();
     collapseAssets = null;
     debrisSparksAsset?.dispose();
@@ -999,7 +1050,10 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       stagedMapQueue?.flush(renderer);
     },
     setEscapeProgress,
+    setTombFrontCollapseProgress,
+    setKingsToppled,
     setRoomSandLevels,
+    setPillarsFallen,
     setEyePosition,
     getEscapeProgress: () => progress,
     setActive,

@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { createSoftMoteGeometry } from '../shared/softMotes';
 import type { SeededRandom } from '../../core/random';
+import { ESCAPE_FALLEN_COLUMNS } from '../../scenes/mechanisms';
 import type { EscapeMaterials } from './materials';
 import {
   ESCAPE_AREA_ID,
@@ -73,6 +74,7 @@ export interface EscapeGeometryResult {
   readonly sandCurtainsMesh: THREE.Mesh;
   readonly fallenKingMesh: THREE.Mesh;
   readonly fallingKingMesh: THREE.Mesh;
+  readonly fallenPillarMeshes: readonly THREE.Mesh[];
   readonly ceilingChunksMesh: THREE.InstancedMesh;
   readonly ceilingChunkSeeds: readonly FallingPieceSeed[];
   readonly rubbleBlocksMesh: THREE.InstancedMesh;
@@ -1431,6 +1433,64 @@ function buildDaylightRescueShafts(
   return { outerMesh, coreMesh, geometries: [outerGeo, coreGeo] };
 }
 
+/** Builds the 3 fractured fallen Hall of Pillars (Area 4) column drum stacks matching ESCAPE_FALLEN_COLUMNS. */
+function buildFallenPillarColumns(
+  material: THREE.MeshStandardMaterial,
+  rng: SeededRandom,
+  tier: EscapeTier,
+): { meshes: THREE.Mesh[]; geometries: THREE.BufferGeometry[] } {
+  const s = rng.stream('escape.fallenPillars');
+  const radialSegs = tier === 'film' ? 14 : 10;
+  const meshes: THREE.Mesh[] = [];
+  const geometries: THREE.BufferGeometry[] = [];
+
+  for (let i = 0; i < ESCAPE_FALLEN_COLUMNS.length; i++) {
+    const spec = ESCAPE_FALLEN_COLUMNS[i];
+    const [cx, cy, cz] = spec.landingPos;
+    const [hx, hz] = spec.halfExtentsXZ;
+    const totalLen = hz * 2;
+    const radius = Math.min(0.84, hx - 0.04);
+    const drumCount = totalLen > 4.5 ? 4 : 3;
+    const drumGap = 0.06;
+    const drumLen = (totalLen - drumGap * (drumCount - 1)) / drumCount;
+    const parts: GeometryPart[] = [];
+
+    for (let d = 0; d < drumCount; d++) {
+      const zOff = -totalLen * 0.5 + drumLen * 0.5 + d * (drumLen + drumGap);
+      const rTop = radius * s.range(0.95, 1.0);
+      const rBot = radius * s.range(0.96, 1.01);
+      const drumGeo = new THREE.CylinderGeometry(rTop, rBot, drumLen * 0.96, radialSegs, 1);
+      parts.push({
+        geometry: drumGeo,
+        matrix: makeTransform(
+          s.range(-0.04, 0.04),
+          s.range(-0.03, 0.02),
+          zOff,
+          Math.PI * 0.5 + s.range(-0.025, 0.025),
+          s.range(-0.035, 0.035),
+          s.range(-0.04, 0.04),
+        ),
+      });
+    }
+
+    const geometry = mergeGeometryParts(parts);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.name = `escape_fallen_pillar_${i}`;
+    mesh.position.set(cx, cy, cz);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    mesh.visible = false;
+    tagMesh(mesh, 'fallen_pillar_column', {
+      columnId: spec.id,
+      partId: 'escape.falling-ceiling-pieces',
+    });
+    meshes.push(mesh);
+    geometries.push(geometry);
+  }
+
+  return { meshes, geometries };
+}
+
 export function buildEscapeGeometry(
   materials: EscapeMaterials,
   rng: SeededRandom,
@@ -1442,6 +1502,7 @@ export function buildEscapeGeometry(
   const sandCurtains = buildSandCurtains(materials.sandCurtain);
   const fallenKing = buildFallenKing(materials.gildedKing, materials.kingHollowInterior);
   const fallingKing = buildFallingKing(materials.gildedKing);
+  const fallenPillars = buildFallenPillarColumns(materials.crackedSandstone, rng, tier);
   const ceilingChunks = buildFallingCeilingChunks(materials.starCeilingChunk, rng, tier);
   const rubbleBlocks = buildFallingRubbleBlocks(materials.crackedSandstone, rng, tier);
   const doorwayHeap = buildDoorwayBoulderHeap(materials.crackedSandstone, rng, tier);
@@ -1462,6 +1523,7 @@ export function buildEscapeGeometry(
     fallenKing.kingMesh,
     fallenKing.hollowMesh,
     fallingKing.mesh,
+    ...fallenPillars.meshes,
     ceilingChunks.mesh,
     rubbleBlocks.mesh,
     doorwayHeap.mesh,
@@ -1479,6 +1541,7 @@ export function buildEscapeGeometry(
     sandCurtains.geometry,
     ...fallenKing.geometries,
     fallingKing.geometry,
+    ...fallenPillars.geometries,
     ceilingChunks.geometry,
     rubbleBlocks.geometry,
     doorwayHeap.geometry,
@@ -1497,6 +1560,7 @@ export function buildEscapeGeometry(
     sandCurtainsMesh: sandCurtains.mesh,
     fallenKingMesh: fallenKing.kingMesh,
     fallingKingMesh: fallingKing.mesh,
+    fallenPillarMeshes: fallenPillars.meshes,
     ceilingChunksMesh: ceilingChunks.mesh,
     ceilingChunkSeeds: ceilingChunks.seeds,
     rubbleBlocksMesh: rubbleBlocks.mesh,

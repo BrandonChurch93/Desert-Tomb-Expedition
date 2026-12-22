@@ -302,6 +302,25 @@ export const BRIDGE_FIT_CAMERA = {
   vfovDeg: 47.0,
 } as const;
 
+/**
+ * How far along the fire's 4 s run (0 at the basin, 1 at the far bowls) the gutter's one drawn flame stands:
+ * basin z -55.2, flame z -59.75, far bowls z -64.2.
+ */
+export const BRIDGE_GUTTER_FLAME_AT = (59.75 - 55.2) / (64.2 - 55.2);
+
+/**
+ * The lit flags the bridge unit draws, one per fire of BRIDGE_FIRES, from the game state: the basin at once, the
+ * gutter's flame when the running fire reaches it, the two far bowls when it arrives.
+ */
+export function bridgeFiresLitFlags(
+  basinLit: boolean,
+  gutterFireProgress: number,
+  farBowlsLit: boolean,
+): boolean[] {
+  const gutter = farBowlsLit || (basinLit && gutterFireProgress >= BRIDGE_GUTTER_FLAME_AT);
+  return [basinLit, gutter, farBowlsLit, farBowlsLit];
+}
+
 export const BRIDGE_S06_FIRES_LIT: readonly boolean[] = [
   true, // near oil basin
   true, // left wall oil gutter
@@ -316,3 +335,16 @@ export const BRIDGE_LIGHTING = {
     secondaryHz: 11.7,
   },
 } as const;
+
+/**
+ * 3 small scorpions in the bridge room (walk state table, area 5: they scatter away from the walker's light).
+ * Builder's choice, logged: two on the near ledge and one on the far ledge, none on the span. Each runs away from
+ * the middle of the ledge to a dark place inside a solid of world/layout.json, where it is out of sight: the foot of
+ * the small oil basin, the foot of the right wall, the foot of the right fire bowl.
+ * The shape is Treasury's SmallCreatureSpec (src/world/treasury/spec.ts) so the same run is used.
+ */
+export const BRIDGE_SMALL_SCORPIONS = [
+  { id: 'bridge_small_scorpion_near_left', kind: 'scorpion', homePos: [-1.05, -3.48, -54.55], hidePos: [-2.3, -3.5, -55.2], headingRad: 2.4, scale: 0.95, scatterDelayS: 0.05, scatterDurationS: 0.9 },
+  { id: 'bridge_small_scorpion_near_right', kind: 'scorpion', homePos: [1.15, -3.48, -54.45], hidePos: [2.9, -3.5, -54.6], headingRad: -0.4, scale: 1.0, scatterDelayS: 0.12, scatterDurationS: 1.0 },
+  { id: 'bridge_small_scorpion_far_right', kind: 'scorpion', homePos: [0.95, -3.48, -64.0], hidePos: [1.95, -3.5, -64.25], headingRad: 1.2, scale: 0.9, scatterDelayS: 0.08, scatterDurationS: 0.8 },
+] as const;

@@ -1,10 +1,23 @@
 // The live tick of the walk (kit/05-ARCHITECTURE.md, The state): one code path for the desktop's keys and mouse
 // and for what a headset session tracks. The engine calls these; a node test can call them with no page.
 // No wall clock and no chance: the state changes from the inputs alone.
-import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, keyRoomSide, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, type BoxCollider } from '../scenes/colliders';
+import { areaIdAtPosition, BRIDGE_SHAFT, fallsIntoBridgeShaft, floorHeightAt, hitBridgeBlade, keyRoomSide, LAYOUT_AREAS, resolveHorizontalCollision, syncBridgeBladeColliders, syncEscapeFallenColumnColliders, syncScorpionCollider, type BoxCollider } from '../scenes/colliders';
 import { GALLERY_TORCHES, type GalleryTorchSpec } from '../world/gallery/spec';
+import { PILLARS_MIRRORS } from '../world/pillars/spec';
 import { KEYROOM_TORCHES } from '../world/keyroom/spec';
+import { isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AREA_ID, TREASURY_CHESTS } from '../world/treasury/spec';
+import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
+import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
+import {
+  RAMP_AREA_ID,
+  RAMP_BRAZIER,
+  RAMP_FIRE_LIGHT_REACH_M,
+  RAMP_TRAP_PRYBAR_REACH_M,
+  RAMP_TRAP_STONE,
+  RAMP_WALL_TORCHES,
+  isOnRampTrapStone,
+} from '../world/ramp/spec';
 import {
   ALL_TOOL_IDS,
   IRON_TORCH_HOLDERS,
@@ -22,7 +35,7 @@ import {
   type Vec3,
   type WorldMessagePlacement,
 } from '../hands/tools';
-import { checkTransitionTools, type HandSlot } from './state-table';
+import { checkTransitionTools, isToolWithWalker, type HandSlot } from './state-table';
 import type { FullWalkState, WalkSimulation } from './simulation';
 
 /** Horizontal reach for lighting a Gallery wall torch by desktop E/click (pillars sit at x = ±3.4). */
@@ -109,6 +122,19 @@ export interface LiveNumbers {
   smoothDegreesPerSecond: number;
 }
 
+/** Where the Hall of Pillars oil troughs are lit from, on the floor plan [x, z]. */
+export const PILLARS_TROUGH_POINT: readonly [number, number] = [-1.9, -29.6];
+/** How near the walker must stand to light them, in metres on the floor plan. */
+export const PILLARS_TROUGH_REACH_M = 3.5;
+/**
+ * Ruling 538mm: the oil troughs answer by distance alone, in whichever area the walker stands. The hall's
+ * doorway is at z = -28.0 and the trough point 1.6 m inside it, so the stand point just outside the doorway is
+ * in reach. The action and its prompt both ask this one question.
+ */
+export function withinPillarsTroughReach(x: number, z: number): boolean {
+  return Math.hypot(PILLARS_TROUGH_POINT[0] - x, PILLARS_TROUGH_POINT[1] - z) < PILLARS_TROUGH_REACH_M;
+}
+
 export function liveNumbers(config: any): LiveNumbers {
   return {
     tickHz: config.clock.tickHz,
@@ -135,6 +161,8 @@ export interface LiveHand {
 export const HAND_REACH_M = 0.35;
 /** Where the things that ride on the walker ride, above the floor under him (src/hands/tools.ts, syncCarriedPositions). */
 const RIDE_HEIGHT_M = 0.9;
+/** Reach, on the floor plan, from the walker to a hall-of-pillars mirror on its stand (centres from world/layout.json area 4). */
+export const PILLARS_MIRROR_REACH_M = 2.2;
 const heroChest = TREASURY_CHESTS.find((chest) => chest.isHeroOpenable)!;
 const chestRoom = LAYOUT_AREAS.find((area) => area.id === TREASURY_AREA_ID)!.bounds;
 /** Aim at the rim of the same chest the renderer builds, in world space. */
@@ -150,6 +178,8 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
   const w = sim.state.walker;
   const m = sim.state.mechanisms;
   syncBridgeBladeColliders(colliders, m.bladeAnglesRad, m.bladeFallen);
+  syncScorpionCollider(colliders, m.scorpionEmerged, m.scorpionDefeated, m.escapeActive, m.scorpionPosition);
+  syncEscapeFallenColumnColliders(colliders, m.escapeActive, m.escapePillarsFallen);
   if (!m.escapeActive && hitBridgeBlade(x, w.y, z, n.bodyWidthM * 0.5, n.eyeHeightM, colliders)) {
     sim.triggerSetBack('sb_bridge_blade');
     sim.state.areaId = areaIdAtPosition(w.x, w.z);
@@ -173,7 +203,19 @@ function moveTo(sim: WalkSimulation, colliders: readonly BoxCollider[], n: LiveN
   w.y = floorHeightAt(res.x, res.z);
   w.eyeY = w.y + n.eyeHeightM;
   sim.state.areaId = areaIdAtPosition(w.x, w.z);
-  if (m.escapeActive && w.z >= 28.5 && sim.state.stateId !== 'escape_canyon_mouth') {
+  // The raised stone of the entry ramp (SP11): a foot on it fires the darts and the walker is set back to the top
+  // of the ramp. Pressed first with the pry bar it is spent and safe. The trap is of the way in, not of the escape.
+  if (!m.escapeActive && !m.dartStonePressed && sim.state.areaId === RAMP_AREA_ID && isOnRampTrapStone(w.x, w.z)) {
+    sim.performAction({ kind: 'action', action: 'step_on_dart_stone' });
+    // State table, sb_ramp_dart: "Trap resets ready to trigger again." The fires stay lit and the tools stay.
+    m.dartStonePressed = false;
+    m.dartsFired = false;
+    sim.state.areaId = areaIdAtPosition(w.x, w.z);
+    return;
+  }
+  const maskLoc = sim.state.tools.inventory.mask.location;
+  const maskInHand = maskLoc === 'main_hand' || maskLoc === 'other_hand';
+  if (m.escapeActive && maskInHand && w.z >= 28.5 && sim.state.stateId !== 'escape_canyon_mouth') {
     sim.performAction({ kind: 'action', action: 'transition_state', targetStateId: 'escape_canyon_mouth' });
   }
 }
@@ -285,9 +327,45 @@ export function stepLiveTicks(
     // A return to a checkpoint is not a stride, even if it carries the player toward daylight.
     if (s.danger.setBackCount !== setbacks) sim.stepOneTick();
     else sim.stepOneTick({ resolved: true, dx: s.walker.x - x0, dz: s.walker.z - z0, running: steering && input.run });
+    // The loose map goes with the hand that holds it (kit/09 item 11: no message, not needed to finish).
+    carryCampMap(s.tools, s.mechanisms, s.walker, n.eyeHeightM, colliders, {
+      bridgeSwingProgress: s.mechanisms.bridgeSwingProgress,
+      segmentsBroken: s.mechanisms.escapeActive ? s.mechanisms.escapeBridgeSegmentsBroken : 0,
+    });
     afterEachLiveTick?.();
+    const m = s.mechanisms;
+    if (s.areaId === '7' && !m.escapeActive) {
+      if (m.scorpionDefeated) {
+        if (!s.visitedStates.includes('gallery_scorpion_defeated')) {
+          sim.recordTargetState('gallery_scorpion_defeated');
+        }
+      } else if (m.scorpionEmerged) {
+        if (s.stateId !== 'gallery_scorpion_fight') {
+          sim.recordTargetState('gallery_scorpion_fight');
+        }
+      } else if (s.walker.z <= -72.0 && s.stateId !== 'gallery_approaching') {
+        sim.recordTargetState('gallery_approaching');
+      }
+    }
+    if (s.danger.setBackCount === setbacks && isScorpionStrikingWalker(s)) {
+      sim.performAction({ kind: 'action', action: 'take_scorpion_hit' });
+      s.areaId = areaIdAtPosition(s.walker.x, s.walker.z);
+    }
+    syncScorpionCollider(
+      colliders,
+      m.scorpionEmerged,
+      m.scorpionDefeated,
+      m.escapeActive,
+      m.scorpionPosition,
+    );
   }
   return steps;
+}
+
+/** The walker's torch is lit and with him (in a hand or where it rides), not left in an iron holder. */
+function rampWalkerHasFlame(state: FullWalkState): boolean {
+  const torch = state.tools.inventory.torch;
+  return torch.lit && isToolWithWalker(torch, false) && state.tools.torchHolderId === null;
 }
 
 function isBrightArea(areaId: string): boolean {
@@ -360,6 +438,20 @@ export function interactLive(
         : Math.hypot(tp[0] - pos[0], tp[2] - pos[2]);
       if (d < bestDist) { bestDist = d; bestId = id; }
     }
+    // The loose map on the camp table (or where it was let go) is taken like a tool when it is the nearest thing.
+    // An unlit torch in hand at the lamp is lit first: that press is needed, the map is not.
+    const torchWaitsAtLamp = !by && !s.tools.inventory.torch.lit &&
+      (s.tools.inventory.torch.location === 'main_hand' || s.tools.inventory.torch.location === 'other_hand') &&
+      Math.hypot(24.36 - pos[0], 52.154 - pos[2]) < 3.0;
+    // Crate tools hidden until their crate's model settles (Ruling 505m) still stand in the map's way.
+    const mapRivalM = Math.min(bestId ? bestDist : Number.POSITIVE_INFINITY,
+      campCrateContestDistance(s.mechanisms, s.tools.inventory, s.walker, by), // a shut crate the pry bar could open now
+      opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools() ? campHiddenCrateToolM(s.tools, s.walker, by) : Number.POSITIVE_INFINITY);
+    if (!torchWaitsAtLamp && campMapWinsPress(s.mechanisms, s.walker, mapRivalM, by) &&
+        takeCampMap(s.tools, s.mechanisms, s.walker, n.eyeHeightM, by)) {
+      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+      return { action: 'pickup_map', detail: 'Picked up map' };
+    }
     if (bestId) {
       if (bestId === 'key' && s.tools.inventory.key.location === 'pedestal') {
         sim.performAction({ kind: 'action', action: 'take_key', targetStateId: 'keyroom_trap_active' });
@@ -413,6 +505,10 @@ export function interactLive(
     lightWalkerTorch(s.tools);
     return { action: 'light_torch', detail: 'Lit torch at camp oil lamp' };
   }
+
+  // 2b. A shut camp crate in reach: levered open with the pry bar, or answered as blocked without it
+  const cratePress = pressCampCrate(s.mechanisms, s.tools.inventory, s.walker, by);
+  if (cratePress) return cratePress;
 
   // 3. Door seal check at tomb front (Area 2)
   const doorDist = Math.hypot(0 - pos[0], 1.1 - pos[2]);
@@ -496,35 +592,76 @@ export function interactLive(
   const m = s.mechanisms;
   const dist2d = (tx: number, tz: number) => Math.hypot(tx - pos[0], tz - pos[2]);
 
-  // 5. Area 4 (Hall of Pillars): oil troughs, 4 mirrors & far door
-  if (s.areaId === '4') {
-    if (!m.pillarsOilLit && s.tools.inventory.torch.lit && dist2d(-1.9, -29.6) < 3.5) {
-      sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
-      return { action: 'light_pillars_oil', detail: 'Lit Hall of Pillars oil troughs' };
+  // 4c. Area 3 (Entry Ramp), hand play (Ruling 538ly). One press does the nearest thing in reach: the walker's own
+  //     lit torch lights the brazier or one wall torch (SP14: by touch), or the pry bar presses the raised stone
+  //     from beside it, which spends the trap (state table, clear_dart_trap).
+  if (s.areaId === RAMP_AREA_ID && !m.escapeActive) {
+    const hasFlame = rampWalkerHasFlame(s);
+    let best: { kind: 'brazier' | 'torch' | 'stone'; index: number; d: number } | null = null;
+    const offer = (kind: 'brazier' | 'torch' | 'stone', index: number, d: number, reach: number) => {
+      if (d <= reach && (!best || d < best.d)) best = { kind, index, d };
+    };
+    if (hasFlame && !m.rampBrazierLit) {
+      offer('brazier', 0, dist2d(RAMP_BRAZIER.centre[0], RAMP_BRAZIER.centre[2]), RAMP_FIRE_LIGHT_REACH_M);
     }
-    if (!m.sunBeamHitsSeal) {
-      const mirrorCoords: ReadonlyArray<readonly [number, number]> = [
-        [1.4, -32.037],
-        [-1.267, -37.696],
-        [1.4, -38.082],
-        [0, -51.5],
-      ];
-      const nearFarDoor = dist2d(0, -52.2) < 3.5;
-      const nearMirrorIdx = mirrorCoords.findIndex(([mx, mz]) => dist2d(mx, mz) < 3.5);
-      if (nearFarDoor || nearMirrorIdx >= 0) {
-        if (nearMirrorIdx >= 0 && nearMirrorIdx < 3 && !m.mirrorsAligned[nearMirrorIdx]) {
-          m.mirrorsAligned[nearMirrorIdx] = true;
-          if (!m.mirrorsAligned.every(Boolean)) {
-            return { action: 'align_mirror', detail: `Aligned mirror ${nearMirrorIdx + 1} of 4` };
-          }
+    if (hasFlame) {
+      RAMP_WALL_TORCHES.forEach((t, i) => {
+        if (!m.rampWallTorchesLit[i]) offer('torch', i, dist2d(t.centre[0], t.centre[2]), RAMP_FIRE_LIGHT_REACH_M);
+      });
+    }
+    if (!m.dartStonePressed && isToolWithWalker(s.tools.inventory.prybar, false) && !isOnRampTrapStone(pos[0], pos[2])) {
+      offer('stone', 0, dist2d(RAMP_TRAP_STONE.centre[0], RAMP_TRAP_STONE.centre[2]), RAMP_TRAP_PRYBAR_REACH_M);
+    }
+    const hit = best as { kind: 'brazier' | 'torch' | 'stone'; index: number; d: number } | null;
+    if (hit?.kind === 'brazier') {
+      sim.performAction({ kind: 'action', action: 'light_ramp_brazier', targetStateId: 'ramp_brazier_lit' });
+      return { action: 'light_ramp_brazier', detail: 'Lit the ramp brazier' };
+    }
+    if (hit?.kind === 'torch') {
+      m.rampWallTorchesLit[hit.index] = true;
+      const lit = m.rampWallTorchesLit.filter(Boolean).length;
+      return { action: 'light_ramp_wall_torch', detail: `Lit ramp wall torch ${hit.index + 1} (${lit} of 3 lit)` };
+    }
+    if (hit?.kind === 'stone') {
+      sim.performAction({ kind: 'action', action: 'press_dart_stone_prybar' });
+      return { action: 'press_dart_stone_prybar', detail: 'Pressed the raised stone with the pry bar — darts spent' };
+    }
+  }
+
+  // 5a. Hall of Pillars oil troughs: by distance from the trough point alone (Ruling 538mm), so they light from
+  // the entrance stand point just outside the doorway (Area 3) as well as from inside the hall.
+  if (!m.pillarsOilLit && s.tools.inventory.torch.lit && withinPillarsTroughReach(pos[0], pos[2])) {
+    sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
+    return { action: 'light_pillars_oil', detail: 'Lit Hall of Pillars oil troughs' };
+  }
+
+  // 5. Area 4 (Hall of Pillars): 4 mirrors & far door
+  if (s.areaId === '4') {
+    // Walk state table, area 4: the troughs are lit first (`pillars_lit`), then the four mirrors are turned.
+    if (m.pillarsOilLit && !m.sunBeamHitsSeal) {
+      // One press turns one mirror: the nearest one not yet turned, within reach of the walker.
+      // The beam reaches the seal (and the far door opens) only when the fourth is turned.
+      let nearest = -1;
+      let nearestD = PILLARS_MIRROR_REACH_M;
+      PILLARS_MIRRORS.forEach((mirror, i) => {
+        const d = dist2d(mirror.centre[0], mirror.centre[2]);
+        if (!m.mirrorsAligned[i] && d <= nearestD) {
+          nearest = i;
+          nearestD = d;
+        }
+      });
+      if (nearest >= 0) {
+        const turned = m.mirrorsAligned.filter(Boolean).length + 1;
+        if (turned < PILLARS_MIRRORS.length) {
+          m.mirrorsAligned[nearest] = true;
+          return { action: 'align_mirror', detail: `Turned mirror ${turned} of ${PILLARS_MIRRORS.length}` };
         }
         sim.performAction({ kind: 'action', action: 'align_four_mirrors', targetStateId: 'pillars_mirrors_aligned' });
-        return { action: 'align_four_mirrors', detail: 'Aligned mirrors — sun beam opens far door' };
+        return { action: 'align_four_mirrors', detail: 'Turned the last mirror: the sun beam opens the far door' };
       }
     }
   }
 
-  // 6. Area 5 (Blade Bridge): oil basin & pull chain
   if (s.areaId === '5') {
     if (!m.bridgeOilBasinLit && s.tools.inventory.torch.lit && dist2d(-1.75, -55.2) < 3.5) {
       sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
@@ -582,12 +719,13 @@ export function interactLive(
     }
   }
 
-  // 9. Area 8 (Burial Chamber): oil channel, sarcophagus unlock, lid slide, mask lift
+  // 9. Area 8 (Burial Chamber): oil channel (also reachable from the doorway entrance in Area 7), sarcophagus unlock, lid slide, mask lift
+  const atBurialEntrance = s.areaId === '8' || (s.areaId === '7' && Math.abs(pos[0]) <= 1.25 && pos[2] <= -102.5);
+  if (atBurialEntrance && !m.burialOilLit && s.tools.inventory.torch.lit && dist2d(-0.25, -105.375) < 3.2) {
+    sim.performAction({ kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' });
+    return { action: 'light_burial_oil', detail: 'Lit burial chamber oil channel' };
+  }
   if (s.areaId === '8') {
-    if (!m.burialOilLit && s.tools.inventory.torch.lit && dist2d(-0.25, -105.375) < 3.2) {
-      sim.performAction({ kind: 'action', action: 'light_burial_oil', targetStateId: 'burial_lit' });
-      return { action: 'light_burial_oil', detail: 'Lit burial chamber oil channel' };
-    }
     const nearSarcophagus = dist2d(0, -109.6) < 3.8 || dist2d(-1.312, -110.5) < 3.5;
     if (nearSarcophagus) {
       if (!m.sarcophagusUnlocked) {
@@ -599,6 +737,9 @@ export function interactLive(
       if (m.sarcophagusLidOpenProgress === 0) {
         sim.performAction({ kind: 'action', action: 'push_sarcophagus_lid', targetStateId: 'burial_lid_open' });
         return { action: 'push_sarcophagus_lid', detail: 'Pushed open sarcophagus lid' };
+      }
+      if (m.sarcophagusLidOpenProgress < 0.85) {
+        return { action: 'sarcophagus_lid_sliding', detail: 'Sarcophagus lid is still sliding open' };
       }
       if (m.sarcophagusLidOpenProgress >= 0.85 && !m.maskLifted) {
         if (opts?.canStartEscape && !opts.canStartEscape()) {
@@ -627,9 +768,8 @@ export function interactLive(
   return { action: 'none', detail: 'Nothing within reach' };
 }
 
-/** World-space prompts for live E actions in the same style as the camp pickups. */
+/** World-space prompts for live actions, in the style of the camp pickups. The desktop names its key; a session names no control. */
 export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number, inSession = false): WorldMessagePlacement[] {
-  if (inSession) return [];
   const out: WorldMessagePlacement[] = [];
   const w = state.walker;
   const m = state.mechanisms;
@@ -640,7 +780,7 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
       out.push({
         thing,
         kind: 'take',
-        text,
+        text: inSession ? text.replace(/^E: /, '') : text,
         worldPosition: [x, Math.max(y, w.y + eyeHeightM - 0.35), z],
         atReadingDistance: true,
         strongShadow,
@@ -651,17 +791,40 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
     }
   };
 
+  if (state.areaId === RAMP_AREA_ID && !m.escapeActive) {
+    const near = (x: number, z: number, reach: number) => Math.hypot(x - w.x, z - w.z) <= reach;
+    if (rampWalkerHasFlame(state)) {
+      const [bx, , bz] = RAMP_BRAZIER.centre;
+      if (!m.rampBrazierLit && near(bx, bz, RAMP_FIRE_LIGHT_REACH_M)) {
+        add('torch', 'E: Light brazier', bx, RAMP_BRAZIER.firePoint[1], bz);
+      }
+      RAMP_WALL_TORCHES.forEach((t, i) => {
+        if (!m.rampWallTorchesLit[i] && near(t.centre[0], t.centre[2], RAMP_FIRE_LIGHT_REACH_M)) {
+          add('torch', 'E: Light wall torch', t.centre[0], t.firePoint[1], t.centre[2]);
+        }
+      });
+    }
+    const [sx, sy, sz] = RAMP_TRAP_STONE.centre;
+    if (
+      !m.dartStonePressed &&
+      isToolWithWalker(state.tools.inventory.prybar, false) &&
+      !isOnRampTrapStone(w.x, w.z) &&
+      near(sx, sz, RAMP_TRAP_PRYBAR_REACH_M)
+    ) {
+      add('prybar', 'E: Press stone with pry bar', sx, sy, sz);
+    }
+  }
+  // The same rule as the action in interactLive (Ruling 538mm): the prompt and the E key never disagree.
+  if (!m.pillarsOilLit && state.tools.inventory.torch.lit && withinPillarsTroughReach(w.x, w.z)) {
+    add('torch', 'E: Light oil trough', PILLARS_TROUGH_POINT[0], -2.5, PILLARS_TROUGH_POINT[1]);
+  }
   if (state.areaId === '4') {
-    if (!m.pillarsOilLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil trough', -1.9, -2.5, -29.6);
-    if (!m.sunBeamHitsSeal) {
-      const coords: ReadonlyArray<readonly [number, number]> = [
-        [1.4, -32.037],
-        [-1.267, -37.696],
-        [1.4, -38.082],
-        [0, -51.5],
-      ];
-      coords.forEach(([mx, mz], i) => {
-        if (!m.mirrorsAligned[i]) add('disc', i < 3 ? 'E: Align mirror' : 'E: Align sun beam', mx, -2.0, mz);
+    if (m.pillarsOilLit && !m.sunBeamHitsSeal) {
+      PILLARS_MIRRORS.forEach((mirror, i) => {
+        const [mx, , mz] = mirror.centre;
+        if (!m.mirrorsAligned[i] && Math.hypot(mx - w.x, mz - w.z) <= PILLARS_MIRROR_REACH_M) {
+          add('disc', 'E: Turn mirror', mx, -2.0, mz);
+        }
       });
     }
   } else if (state.areaId === '4a') {
@@ -687,6 +850,8 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
   } else if (state.areaId === '7') {
     if (m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive) {
       add('prybar', 'E: Strike scorpion', m.scorpionPosition[0], -2.0, m.scorpionPosition[2]);
+    } else if (!m.burialOilLit && state.tools.inventory.torch.lit && Math.abs(w.x) <= 1.25 && w.z <= -102.5) {
+      add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
     }
     if (hasCarriedLitTorch(state)) {
       const nearest = findNearestUnlitGalleryTorch(w.x, w.z, m.galleryTorchesLit, GALLERY_TORCH_REACH_M);
@@ -697,6 +862,72 @@ export function liveInteractionPrompts(state: FullWalkState, eyeHeightM: number,
     if (!m.sarcophagusUnlocked) add('key', 'E: Unlock sarcophagus', 0, -2.0, -108.5);
     else if (m.sarcophagusLidOpenProgress === 0) add('prybar', 'E: Push sarcophagus lid', -1.312, -2.0, -110.25);
     else if (m.sarcophagusLidOpenProgress >= 0.85 && !m.maskLifted) add('mask', 'E: Lift golden mask', -1.312, -2.0, -111.0);
+  }
+  return out;
+}
+
+/**
+ * In a headset session, controller trigger (`useOnly: true`) cannot start pickups; only squeeze (`grab`) can.
+ * Rewrites pickup messages (`take`, `dropped_above`, `dropped_far_once`) to name the squeeze, while leaving
+ * desktop prompts and non-pickup reminders (`leftBehind`, escape-wait notices) unchanged.
+ */
+export function formatSessionPickupMessage(
+  msg: WorldMessagePlacement,
+  inSession: boolean,
+): WorldMessagePlacement {
+  if (!inSession) return msg;
+  if (msg.kind === 'leftBehind') return msg;
+  const text = msg.text;
+  if (/^squeeze\b/i.test(text)) return msg;
+  if (/^(Take|Pick up)\s+/i.test(text)) {
+    const body = text.charAt(0).toLowerCase() + text.slice(1);
+    return { ...msg, text: `Squeeze to ${body}` };
+  }
+  return msg;
+}
+
+/**
+ * Headset-only pickup prompts for `useOnly`-blocked world pickups that have no start message in `state-table.json`:
+ * the gold scorpion jewel in Area 4a (once the chest is pried open) and the tomb key on the Area 6 pedestal.
+ */
+export function sessionPickupPrompts(
+  state: FullWalkState,
+  eyeHeightM: number,
+  inSession: boolean,
+): WorldMessagePlacement[] {
+  if (!inSession) return [];
+  const out: WorldMessagePlacement[] = [];
+  const w = state.walker;
+  const m = state.mechanisms;
+  const strongShadow = !isBrightArea(state.areaId);
+  const add = (thing: ToolId, text: string, x: number, y: number, z: number) => {
+    const d = Math.hypot(x - w.x, z - w.z);
+    if (d <= 3.5) {
+      out.push({
+        thing,
+        kind: 'take',
+        text,
+        worldPosition: [x, Math.max(y, w.y + eyeHeightM - 0.35), z],
+        atReadingDistance: true,
+        strongShadow,
+        style: MESSAGE_VISUAL_STYLE,
+        walkerDistanceM: d,
+        opacity: 1,
+      });
+    }
+  };
+
+  if (state.areaId === TREASURY_AREA_ID && m.treasuryChestOpened && !m.treasuryJewelTaken) {
+    add(
+      'prybar',
+      'Squeeze to take the gold scorpion jewel.',
+      TREASURY_CHEST_INTERACT_POS[0],
+      TREASURY_CHEST_INTERACT_POS[1] + 0.35,
+      TREASURY_CHEST_INTERACT_POS[2],
+    );
+  } else if (state.areaId === '6' && state.tools.inventory.key.location === 'pedestal') {
+    const kp = state.tools.positions.key;
+    add('key', 'Squeeze to take the tomb key.', kp[0], kp[1] + 0.35, kp[2]);
   }
   return out;
 }
@@ -719,6 +950,11 @@ export function dropHeldLive(
     ? ALL_TOOL_IDS.find((id) => inv[id].location === (by.hand === 'main' ? 'main_hand' : 'other_hand'))
     : ALL_TOOL_IDS.find((id) => inv[id].location === 'main_hand') ??
       ALL_TOOL_IDS.find((id) => inv[id].location === 'other_hand');
+  const mapDrop = dropCampMap(s.mechanisms, s.walker, colliders, {
+    bridgeSwingProgress: s.mechanisms.bridgeSwingProgress,
+    segmentsBroken: s.mechanisms.escapeActive ? s.mechanisms.escapeBridgeSegmentsBroken : 0,
+  }, by);
+  if (mapDrop) return mapDrop;
   if (!held) return { action: 'none', detail: 'No tool held' };
 
   let result = { action: 'drop', detail: `Dropped ${held}` };
