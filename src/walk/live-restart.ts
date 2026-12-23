@@ -8,8 +8,10 @@ import { WALK_STATE_TABLE } from './state-table';
 /** The desktop key that starts the game again at the end: `KeyboardEvent.code`. */
 export const RESTART_KEY_CODE = 'KeyR';
 export const RESTART_WORDS_DESKTOP = 'R: Start again';
-/** A session names no control in its words (Ruling 538lz). */
-export const RESTART_WORDS_SESSION = 'Start again';
+/** Per-way headset end words (Ruling 538ta): controllers squeeze; tracked hands pinch the air (clear of the waist belt). */
+export const RESTART_WORDS_CONTROLLER = 'Squeeze to start again';
+export const RESTART_WORDS_HAND = 'Pinch the air to start again';
+export const RESTART_WORDS_SESSION = RESTART_WORDS_CONTROLLER;
 /** How far ahead of the walker the words stand, m: inside the one-prompt reach of the world's words. */
 export const RESTART_WORDS_AHEAD_M = 2.0;
 
@@ -33,16 +35,26 @@ export function sessionAsksRestart(
 }
 
 /** The words at the end: which press starts the game again. They stand ahead of the walker, where he looks. */
-export function liveRestartPrompts(state: FullWalkState, eyeHeightM: number, inSession = false): WorldMessagePlacement[] {
+export function liveRestartPrompts(
+  state: FullWalkState,
+  eyeHeightM: number,
+  inSession = false,
+  inputKind: 'controller' | 'hand' = 'controller',
+): WorldMessagePlacement[] {
   if (!atWalkEnd(state)) return [];
   const w = state.walker;
   // Forward is (-sin(yaw), -cos(yaw)), as the live step has it.
   const x = w.x - Math.sin(w.yaw) * RESTART_WORDS_AHEAD_M;
   const z = w.z - Math.cos(w.yaw) * RESTART_WORDS_AHEAD_M;
+  const text = !inSession
+    ? RESTART_WORDS_DESKTOP
+    : inputKind === 'hand'
+      ? RESTART_WORDS_HAND
+      : RESTART_WORDS_CONTROLLER;
   return [{
     thing: 'mask',
     kind: 'take',
-    text: inSession ? RESTART_WORDS_SESSION : RESTART_WORDS_DESKTOP,
+    text,
     worldPosition: [x, w.y + eyeHeightM - 0.35, z],
     atReadingDistance: true,
     strongShadow: true,
