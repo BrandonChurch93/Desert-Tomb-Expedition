@@ -2576,6 +2576,8 @@ export class Engine {
       activeRoomSlots: slots,
       allowMainTargetFallback,
       allowXrDoorHoldBatch: doorHeld,
+      xrDoorHoldChainPhaseB: doorHeld,
+      xrDoorHoldBatchSize: doorHeld ? 16 : undefined,
     });
     return res.phase === 'compile' || res.phase === 'jit';
   }

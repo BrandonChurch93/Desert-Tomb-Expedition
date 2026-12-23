@@ -521,6 +521,10 @@ export interface EngineWarmupStepContext {
   allowMainTargetFallback?: boolean;
   /** When true (walker held at a closed door), lift the XR batchSize=1 clamp (Ruling 538sn). */
   allowXrDoorHoldBatch?: boolean;
+  /** When true in XR during a door hold, chain Phase B directly into the next Phase A compile slice (Job 494uj). */
+  xrDoorHoldChainPhaseB?: boolean;
+  /** Optional minimum compile batch size in XR during a door hold (Job 494uj). */
+  xrDoorHoldBatchSize?: number;
 }
 
 export interface EngineWarmupStepResult {
@@ -761,12 +765,21 @@ export class EngineWarmupQueue {
       this.lastSteppedFrameToken = ctx.frameToken;
       this.runPhaseBJit(pending, ctx);
       this.totalJitSlices += 1;
-      return {
-        phase: 'jit',
-        compiledThisFrame: 0,
-        jitThisFrame: pending.slice.length,
-        pendingDeferredJobs: this.deferredJobs.length,
-      };
+      const chainInXrDoorHold =
+        ctx.renderer.xr?.isPresenting === true &&
+        ctx.allowXrDoorHoldBatch === true &&
+        ctx.xrDoorHoldChainPhaseB === true;
+      if (!chainInXrDoorHold) {
+        return {
+          phase: 'jit',
+          compiledThisFrame: 0,
+          jitThisFrame: pending.slice.length,
+          pendingDeferredJobs: this.deferredJobs.length,
+        };
+      }
+      // Job 494uj: in XR, runPhaseBJit skips runWarmupJitDraw (compileAsync already compiled
+      // the direct-framebuffer XR variant). While held at a closed door, chain directly into the
+      // next Phase A compile slice on the same frame instead of spending an extra stereo frame.
     }
 
     // Phase A (priority 1): deferred-object warm-up jobs (offscreen post-render only).
@@ -954,8 +967,10 @@ export class EngineWarmupQueue {
         }
 
         const step =
-          ctx.renderer.xr?.isPresenting === true && !ctx.allowXrDoorHoldBatch
-            ? 1
+          ctx.renderer.xr?.isPresenting === true
+            ? (ctx.allowXrDoorHoldBatch
+                ? Math.max(ctx.xrDoorHoldBatchSize ?? 1, pass.batchSize ?? 1)
+                : 1)
             : Math.max(1, pass.batchSize ?? 1);
         const end = Math.min(job.meshes.length, job.cursor + step);
         const slice = job.meshes.slice(job.cursor, end);
