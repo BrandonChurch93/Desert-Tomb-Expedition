@@ -157,7 +157,10 @@ export function mountBurialGarlands(
   });
   for (const name of BURIAL_GARLANDS_REPLACES) {
     const standIn = burialGroup.getObjectByName(name);
-    if (standIn) standIn.visible = false;
+    if (standIn) {
+      standIn.visible = false;
+      standIn.removeFromParent();
+    }
   }
   burialGroup.add(model);
   return meshes;

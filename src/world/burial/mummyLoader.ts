@@ -388,6 +388,7 @@ export function mountBurialProp(
     const standIn = burialGroup.getObjectByName(name);
     if (standIn) {
       standIn.visible = false;
+      standIn.removeFromParent();
     }
   }
   const meshes: THREE.Mesh[] = [];

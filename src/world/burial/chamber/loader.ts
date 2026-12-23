@@ -102,13 +102,18 @@ export interface BurialChamberManifest {
   }[];
 }
 
-/** Hides the staging hall and sarcophagus among the unit's meshes. Nothing is deleted. Returns the names it hid. */
+/**
+ * Hides the staging hall and sarcophagus among the unit's meshes and takes them out of the scene graph
+ * (Ruling 538ro part B item 3 / 538rp / 494si). Nothing is disposed here: every mesh stays in the unit's
+ * own list and is freed by `unit.dispose()`. Returns the names it hid.
+ */
 export function hideBurialChamberStaging(stagingMeshes: readonly THREE.Object3D[]): string[] {
   const hidden: string[] = [];
   for (const mesh of stagingMeshes) {
     if (BURIAL_CHAMBER_STAGING_MESH_NAMES.includes(mesh.name)) {
       mesh.visible = false;
       mesh.userData.hiddenBy = 'burial.chamber';
+      mesh.removeFromParent();
       hidden.push(mesh.name);
     }
   }
