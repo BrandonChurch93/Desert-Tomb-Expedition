@@ -48,6 +48,18 @@ const GONE = [
 const OUT_ON_MOUNT = ['ramp_cobwebs', 'ramp_flames_core', 'ramp_flames_outer', 'ramp_foot_wall'];
 /** The fifteen rows of Ruling 538rp. */
 const FIFTEEN = [...GONE, ...OUT_ON_MOUNT].sort();
+/** The rows the register (src/parts/register.ts) gives the four in the mesh list. */
+const FOUR_ROW_LABELS = ['ramp.cobwebs', 'ramp.painted-side-walls-of-the-ramp', 'ramp.wall-torches-in-holders'];
+/** The rows the register gave the fifteen in the mesh list. */
+const FIFTEEN_ROW_LABELS = [
+  ...FOUR_ROW_LABELS,
+  'front.sand-drifts-heaps-and-cones',
+  'ramp.braziers-and-fire-bowls',
+  'ramp.dart-holes',
+  'ramp.flat-stone-ceiling-of-the-ramp',
+  'ramp.raised-trap-stone',
+  'ramp.stone-floor-slabs',
+];
 /** The three of Ruling 538ro part B item 3 (out of the scene with the made ramp), and the dust the made card adopts. */
 const OTHER_CODE_MADE = ['ramp_clay_jars', 'ramp_daylight_shafts', 'ramp_dust_motes', 'ramp_gilded_sun_discs'];
 
@@ -135,9 +147,19 @@ describe('Entry Ramp: the fifteen fallback meshes made in code (Ruling 538rp, 49
     for (const n of FIFTEEN) expect(under, n).not.toContain(n);
     // of the unit's own code-made meshes only the dust is left in the scene (the made card adopts it)
     expect(under).toEqual(['ramp_dust_motes']);
+    // The mesh list names a row by its part where the register knows the mesh's name, else by the mesh's name.
+    // Before the made ramp is in, the four are rows of it; after, the only row left is the dust.
+    const fresh = buildRampUnit({ seed: 1, tier: 'rough' });
+    syncStandInFlags(fresh.group);
+    const before = collectMeshInventory(fresh.group).map((r) => r.rawLabel);
+    for (const part of FOUR_ROW_LABELS) expect(before, part).toContain(part);
+    fresh.dispose();
     syncStandInFlags(ramp.group);
     const rows = collectMeshInventory(ramp.group);
-    for (const row of rows) expect(FIFTEEN, row.rawLabel).not.toContain(row.rawLabel);
+    for (const row of rows) {
+      expect(FIFTEEN, row.rawLabel).not.toContain(row.rawLabel);
+      expect(FIFTEEN_ROW_LABELS, row.rawLabel).not.toContain(row.rawLabel);
+    }
     expect(rows.map((r) => r.rawLabel)).toEqual(['ramp_dust_motes']);
     // the unit still frees the four: they stay in its own list
     for (const n of OUT_ON_MOUNT) {
