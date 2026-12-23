@@ -88,9 +88,11 @@ describe('treasury fallen figure drop-in', () => {
     expect(loaded!.object.userData.isStandIn).toBe(isPartStandIn(TREASURY_FALLEN_FIGURE_PART_ID));
     expect(loaded!.object.userData.partId).toBe(TREASURY_FALLEN_FIGURE_PART_ID);
 
-    // Only treasury_toppled_statue was hidden by the fallen-figure loader
+    // Ruling 538rp: treasury_toppled_statue is detached from the group (0 hidden leftover rows)
     expect(loaded!.hidden.map((o) => o.name)).toEqual([TREASURY_FALLEN_FIGURE_REPLACES]);
-    const standIn = treasury.group.getObjectByName(TREASURY_FALLEN_FIGURE_REPLACES)!;
+    expect(treasury.group.getObjectByName(TREASURY_FALLEN_FIGURE_REPLACES)).toBeUndefined();
+    const standIn = loaded!.hidden[0];
+    expect(standIn.parent).toBeNull();
     expect(standIn.visible).toBe(false);
     expect(standIn.userData.replacedByBlenderAsset).toBe(TREASURY_FALLEN_FIGURE_ID);
 

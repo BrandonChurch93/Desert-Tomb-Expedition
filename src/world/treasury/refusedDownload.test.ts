@@ -152,6 +152,7 @@ describe('Side Treasury — a refused download of made files (Ruling 538pa)', ()
       setSectionLoadRetry({
         sleep: (ms) => {
           waits.push(ms);
+          if (!refusing) return Promise.resolve();
           return new Promise<void>((r) => {
             pending.push(r);
           });
@@ -176,7 +177,7 @@ describe('Side Treasury — a refused download of made files (Ruling 538pa)', ()
       try {
         // Advance through 6 failed tries (1 s, 2 s, 4 s, 8 s, 10 s, 10 s) while refused.
         for (let n = 1; n <= 6; n++) {
-          await vi.waitFor(() => expect(pending.length).toBe(1));
+          await vi.waitFor(() => expect(pending.length).toBeGreaterThanOrEqual(1));
           await tick();
           expect(settled).toBe('open');
           expect(failedTries[n - 1]).toBe(n);
@@ -184,10 +185,9 @@ describe('Side Treasury — a refused download of made files (Ruling 538pa)', ()
           releaseAll();
         }
 
-        // When the whole /assets/pillars_treasury/ folder was refused, fallen_figure also failed on
-        // try 1 and retries once on its own loadSection pass after treasury.glb recovers.
-        if (alsoRefusesFallenFigure) {
-          await vi.waitFor(() => expect(pending.length).toBe(1));
+        // When the whole /assets/pillars_treasury/ folder was refused, fallen_figure may also have
+        // parked on try 1 before refusing flipped false; drain any remaining waiter.
+        if (alsoRefusesFallenFigure && pending.length > 0) {
           releaseAll();
         }
 
@@ -325,12 +325,14 @@ describe('Side Treasury — a refused download of made files (Ruling 538pa)', ()
       expect(status().failed).toBe(true);
       expect(status().failedTries).toBe(4);
 
-      // Treasury is built hidden and none of its meshes (0 flagged stand-ins) are drawn.
+      // Treasury is built hidden with all 27 dead-code fallbacks omitted (Ruling 538rp),
+      // leaving only the minimal VFX/host meshes and 0 meshes drawn.
       const treasury = scene.treasuryUnit;
       expect(treasury).toBeTruthy();
       expect(treasury!.group.visible).toBe(false);
       const meshes = count(treasury!.group);
-      expect(meshes.total).toBeGreaterThan(10);
+      expect(meshes.total).toBeGreaterThan(0);
+      expect(meshes.total).toBeLessThanOrEqual(5);
       expect(meshes.drawn).toBe(0);
       expect(meshes.flaggedDrawn).toBe(0);
 

@@ -10,7 +10,7 @@
 import * as THREE from 'three';
 import { isPartStandIn } from '../../parts/register';
 import { defaultBlenderAssetIo, type BlenderAssetIo } from '../pillarsTreasury/blenderAssets';
-import type { TreasuryTier } from './spec';
+import { TREASURY_BOUNDS, type TreasuryTier } from './spec';
 
 export const TREASURY_WALL_DUST_VEIL_PART_ID = 'treasury.wall-dust-veil';
 export const TREASURY_WALL_DUST_VEIL_MESH_NAME = 'treasury_wall_dust_veil';
@@ -25,7 +25,7 @@ export interface TreasuryWallDustVeilHandle {
 
 export async function attachTreasuryWallDustVeil(
   group: THREE.Group,
-  fallbackMesh: THREE.Mesh,
+  fallbackMesh: THREE.Mesh | null,
   tier: TreasuryTier,
   io: BlenderAssetIo | null | undefined,
   isCurrent: () => boolean,
@@ -109,10 +109,19 @@ export async function attachTreasuryWallDustVeil(
 
   const container = new THREE.Group();
   container.name = 'treasury_wall_dust_veil_asset';
-  container.position.copy(fallbackMesh.position);
-  container.rotation.copy(fallbackMesh.rotation);
-  container.scale.copy(fallbackMesh.scale);
-  container.visible = fallbackMesh.visible;
+  if (fallbackMesh) {
+    container.position.copy(fallbackMesh.position);
+    container.rotation.copy(fallbackMesh.rotation);
+    container.scale.copy(fallbackMesh.scale);
+    container.visible = fallbackMesh.visible;
+  } else {
+    container.position.set(
+      (TREASURY_BOUNDS.min[0] + TREASURY_BOUNDS.max[0]) / 2,
+      (TREASURY_BOUNDS.min[1] + TREASURY_BOUNDS.max[1]) / 2,
+      -42.195,
+    );
+    container.visible = true;
+  }
   container.userData = {
     part: TREASURY_WALL_DUST_VEIL_PART_ID,
     partId: TREASURY_WALL_DUST_VEIL_PART_ID,
@@ -121,14 +130,14 @@ export async function attachTreasuryWallDustVeil(
   };
   container.add(root);
 
-  const fallbackParent = fallbackMesh.parent;
-  if (fallbackParent) {
+  const fallbackParent = fallbackMesh?.parent ?? null;
+  if (fallbackMesh && fallbackParent) {
     fallbackParent.remove(fallbackMesh);
   }
   group.add(container);
 
   const activeMesh: THREE.Mesh = veilMesh;
-  activeMesh.visible = fallbackMesh.visible;
+  activeMesh.visible = fallbackMesh ? fallbackMesh.visible : true;
 
   let disposed = false;
   return {
@@ -141,7 +150,7 @@ export async function attachTreasuryWallDustVeil(
       if (disposed) return;
       disposed = true;
       container.removeFromParent();
-      if (fallbackParent && !fallbackMesh.parent) {
+      if (fallbackMesh && fallbackParent && !fallbackMesh.parent) {
         fallbackParent.add(fallbackMesh);
       }
       for (const g of ownedGeometries) g.dispose();

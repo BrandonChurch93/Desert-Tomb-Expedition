@@ -179,8 +179,11 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   const tier: TreasuryTier = options.tier ?? 'rough';
   const rng = new SeededRandom(seed);
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
-  const omitStandIns =
-    blenderIo !== null && options.figureTier !== false
+  const livePlayNoFallbacks =
+    sectionLoadRetry() !== null && blenderIo !== null && options.figureTier !== false;
+  const omitStandIns = livePlayNoFallbacks
+    ? { allFallbacks: true }
+    : blenderIo !== null && options.figureTier !== false
       ? {
           clayJars: true,
           spokedWheel: true,
@@ -379,7 +382,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
   const setWallBrushed = (brushed: boolean): void => {
     isWallBrushed = brushed;
     const vis = texturesLoaded && !brushed;
-    built.wallDustVeilMesh.visible = vis;
+    if (built.wallDustVeilMesh) {
+      built.wallDustVeilMesh.visible = vis;
+    }
     wallDustVeil?.setVisible(vis);
   };
 
@@ -1351,7 +1356,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
         }
         applySconceState(lastTime);
         syncChestInteriorVisibility();
-        built.wallDustVeilMesh.visible = !isWallBrushed;
+        if (built.wallDustVeilMesh) {
+          built.wallDustVeilMesh.visible = !isWallBrushed;
+        }
         wallDustVeil?.setVisible(!isWallBrushed);
         amphoraDustDrifts?.setVisible(true);
       })
