@@ -306,7 +306,8 @@ function interactTreasuryProps(
     const potD = distTo(TREASURY_POT_INTERACT_POS[0], TREASURY_POT_INTERACT_POS[1], TREASURY_POT_INTERACT_POS[2]);
     if (potD <= reach) {
       const hasPrybar = isToolWithWalker(s.tools.inventory.prybar, false);
-      if (rt.potState === 'intact' && hasPrybar && by?.useOnly) {
+      const desktopPrybarInHand = !by && s.tools.inventory.prybar.location === 'main_hand';
+      if (rt.potState === 'intact' && ((hasPrybar && by?.useOnly) || desktopPrybarInHand)) {
         rt.potState = 'broken';
         s.events.push({ tick: s.tick, type: 'mechanism', cue: 'P10', detail: 'treasury_pot_prybar_break' });
         s.events.push({ tick: s.tick, type: 'mechanism', cue: 'P11', detail: 'treasury_shards_scatter' });
@@ -2010,6 +2011,18 @@ export function heldToolTouchUses(
       m.treasuryChestOpened = true;
       m.treasurySmallCreaturesScattered = true;
       uses.push({ hand: barHand, at: barAt, action: 'pry_treasury_chest', detail: 'Pried open treasury chest' });
+    }
+    // 4a. Area 4a (Treasury): intact clay pot struck with held pry bar (Job 494ut tracked-hands P10 parity)
+    const treasuryRt = treasuryPropRuntime(s);
+    if (
+      insideChestRoom &&
+      treasuryRt.potState === 'intact' &&
+      dist3d(barAt, TREASURY_POT_INTERACT_POS) <= TREASURY_PROP_HAND_REACH_M
+    ) {
+      treasuryRt.potState = 'broken';
+      s.events.push({ tick: s.tick, type: 'mechanism', cue: 'P10', detail: 'treasury_pot_prybar_break' });
+      s.events.push({ tick: s.tick, type: 'mechanism', cue: 'P11', detail: 'treasury_shards_scatter' });
+      uses.push({ hand: barHand, at: barAt, action: 'break_treasury_pot_prybar', detail: 'Broke treasury clay pot with pry bar' });
     }
     // 6. Area 6 (Key Room): ceiling trap gears
     if (s.areaId === '6' && m.keyRoomTrapActive && !m.keyRoomGearsJammed) {
