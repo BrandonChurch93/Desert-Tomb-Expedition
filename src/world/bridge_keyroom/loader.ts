@@ -78,11 +78,8 @@ export const BK_BRIDGE_HIDDEN: readonly string[] = [
   'bridge_cobwebs',
 ];
 
-/** Names of the stand-ins the Blender parts of the key room stand in for. */
+/** Names of the stand-ins the Blender parts of the key room stand in for (shell fallbacks removed in 494sh / Ruling 538rp). */
 export const BK_KEYROOM_HIDDEN: readonly string[] = [
-  'keyroom_walls_sandstone',
-  'keyroom_floor_sandstone',
-  'keyroom_fixed_ceiling',
   'keyroom_pedestal_stone',
 ];
 
