@@ -113,7 +113,7 @@ describe('key room wall torches in ordinary play', () => {
     }
   });
 
-  it('with the trap running, the press at the gears jams them first; the torch is lit after', () => {
+  it('with the trap running, the press at the gears jams them first; after pulling the pry bar free, the torch is lit', () => {
     const sim = atKeyRoom(-0.6, -67.4);
     const m = sim.state.mechanisms;
     expect(interactLive(sim, nums).action).toBe('take_key');
@@ -122,6 +122,11 @@ describe('key room wall torches in ordinary play', () => {
     expect(promptTexts(sim)).toEqual(['E: Jam gears with pry bar']);
     expect(interactLive(sim, nums).action).toBe('jam_gears');
     expect(m.keyRoomGearsJammed).toBe(true);
+    // While the pry bar stays wedged in the gears (lifting or ready to pull), the wall torch yields to the gears (Job 494tw).
+    expect(keyRoomWallTorchInReach(sim.state)).toBe(-1);
+    while (m.keyRoomDoorDropProgress > 0) sim.stepOneTick();
+    expect(promptTexts(sim)).toEqual(['E: Pull pry bar free of gears']);
+    expect(interactLive(sim, nums).action).toBe('pull_prybar_from_gears');
     expect(keyRoomWallTorchInReach(sim.state)).toBe(FAR);
     expect(promptTexts(sim)).toEqual(['E: Light wall torch']);
     expect(interactLive(sim, nums).action).toBe('light_keyroom_torch');
