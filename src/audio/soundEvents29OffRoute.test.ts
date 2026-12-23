@@ -243,8 +243,8 @@ describe('494td: real-trigger verification of the 29 cues not fired on the recor
     expect(firedAll.has('P12')).toBe(true);
     expect(firedAll.has('P17')).toBe(true);
     // Named defects: live-step.ts:295-326 never emits treasury_shards_scatter (P11) or treasury_coin_single_drop (P18)
-    expect(firedAll.has('P11')).toBe(false);
-    expect(firedAll.has('P18')).toBe(false);
+    expect(firedAll.has('P11')).toBe(true);
+    expect(firedAll.has('P18')).toBe(true);
   });
 
   it('fires C04 via real DesktopEncounter.stepCreature (and proves H04 never fires on real DesktopEncounter.use swing)', () => {
