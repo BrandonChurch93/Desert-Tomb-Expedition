@@ -1,5 +1,6 @@
 // Pure Three.js procedural geometry builders for Area 3 (The entry ramp / entry corridor).
 // Deterministic from SeededRandom, low-draw-call merged & instanced staging meshes (stand-in), zero bpy.
+// The ramp itself is the made ramp (src/world/ramp/loader.ts); only the few meshes below are still made in code.
 
 import * as THREE from 'three';
 import { createSoftMoteGeometry } from '../shared/softMotes';
@@ -8,16 +9,11 @@ import { SeededRandom } from '../../core/random';
 import type { RampMaterials } from './materials';
 import {
   getRampTierConfig,
-  RAMP_ARCH_SOLIDS,
   RAMP_AREA_ID,
   RAMP_BOUNDS,
-  RAMP_BRAZIER,
-  RAMP_DART_HOLES,
   RAMP_FOOT_WALL_SOLIDS,
   RAMP_TILT_X_RAD,
-  RAMP_TRAP_STONE,
   RAMP_UNIT,
-  RAMP_WALKER_TORCH_HOLDERS,
   RAMP_WALL_TORCHES,
   rampSurfacePoint,
   type RampTier,
@@ -39,8 +35,6 @@ export interface DustMoteSeed {
 
 export interface RampGeometryResult {
   readonly meshes: THREE.Mesh[];
-  readonly trapStoneMesh: THREE.Mesh;
-  readonly emberMesh: THREE.Mesh;
   readonly flameCores: THREE.InstancedMesh;
   readonly flameOuters: THREE.InstancedMesh;
   readonly daylightShaftMesh: THREE.Mesh;
@@ -193,150 +187,10 @@ export function buildRampGeometry(
   const meshes: THREE.Mesh[] = [];
   const disposables: Array<{ dispose(): void }> = [];
 
-  // 1. Sloping dressed-limestone floor (exact world/layout.json solid)
-  const floorSolid = RAMP_ARCH_SOLIDS.floor;
-  const floorGeom = new THREE.BoxGeometry(
-    floorSolid.size[0],
-    floorSolid.size[1],
-    floorSolid.size[2],
-  );
-  disposables.push(floorGeom);
-  const floorMesh = tagMesh(
-    new THREE.Mesh(floorGeom, materials.limestoneFloor),
-    'ramp_floor_limestone',
-    'floor',
-  );
-  floorMesh.position.set(floorSolid.centre[0], floorSolid.centre[1], floorSolid.centre[2]);
-  floorMesh.rotation.order = 'YXZ';
-  floorMesh.rotation.x = RAMP_TILT_X_RAD;
-  meshes.push(floorMesh);
-
-  // 2. Sculpted sand drifts banked along both corridor floor-wall edges + trap stone edge
-  const sandRng = rng.fresh('ramp.geom.sand');
-  const sandParts: GeometryPart[] = [];
-  for (const side of [-1, 1] as const) {
-    const moundCount = 16;
-    for (let i = 0; i < moundCount; i++) {
-      const t = (i + 0.5) / moundCount;
-      const z = -0.6 - t * (RAMP_BOUNDS.length - 1.2);
-      const width = sandRng.range(0.42, 0.78);
-      const height = sandRng.range(0.11, 0.28);
-      const len = sandRng.range(1.6, 2.7);
-      const x = side * (RAMP_BOUNDS.halfWidth - width * 0.45);
-      const [px, py, pz] = rampSurfacePoint(x, z, height * 0.22);
-      sandParts.push({
-        geometry: new THREE.SphereGeometry(
-          1,
-          cfg.sandDriftSegments,
-          Math.max(6, Math.floor(cfg.sandDriftSegments * 0.6)),
-          0,
-          Math.PI * 2,
-          0,
-          Math.PI * 0.55,
-        ),
-        matrix: makeTransform(
-          px,
-          py - 0.04,
-          pz,
-          RAMP_TILT_X_RAD,
-          sandRng.range(-0.14, 0.14),
-          0,
-          width,
-          height,
-          len * 0.55,
-        ),
-      });
-    }
-  }
-  // Low windblown sand apron around the raised trap stone seam
-  const [tsx, tsy, tsz] = rampSurfacePoint(0.45, -7.8, 0.02);
-  sandParts.push({
-    geometry: new THREE.CylinderGeometry(0.95, 1.15, 0.07, cfg.radialSegments),
-    matrix: makeTransform(tsx, tsy - 0.02, tsz, RAMP_TILT_X_RAD, 0.12, 0, 1.0, 1.0, 0.68),
-  });
-  const sandGeom = mergeGeometryParts(sandParts);
-  disposables.push(sandGeom);
-  meshes.push(tagMesh(new THREE.Mesh(sandGeom, materials.sandDrift), 'ramp_sand_drifts', 'floor'));
-
-  // 3. Stepped corbelled stone ceiling (main sloped ceiling slab + 3-tier corbels + transverse lintel ribs)
-  const ceilParts: GeometryPart[] = [];
-  const ceilSolid = RAMP_ARCH_SOLIDS.ceiling;
-  ceilParts.push({
-    geometry: new THREE.BoxGeometry(ceilSolid.size[0], ceilSolid.size[1], ceilSolid.size[2]),
-    matrix: makeTransform(
-      ceilSolid.centre[0],
-      ceilSolid.centre[1],
-      ceilSolid.centre[2],
-      RAMP_TILT_X_RAD,
-    ),
-  });
-  // Three stepped corbelled stone courses stepping inward along both upper walls
-  const corbelSteps = [
-    { heightAboveFloor: 3.64, stepWidth: 0.24, thickness: 0.18 },
-    { heightAboveFloor: 3.84, stepWidth: 0.44, thickness: 0.18 },
-    { heightAboveFloor: 4.04, stepWidth: 0.66, thickness: 0.18 },
-  ];
-  for (const step of corbelSteps) {
-    for (const side of [-1, 1] as const) {
-      const [cx, cy, cz] = rampSurfacePoint(
-        side * (RAMP_BOUNDS.halfWidth - step.stepWidth * 0.5),
-        -14.0,
-        step.heightAboveFloor,
-      );
-      ceilParts.push({
-        geometry: new THREE.BoxGeometry(step.stepWidth, step.thickness, RAMP_BOUNDS.slopedLength - 0.4),
-        matrix: makeTransform(cx, cy, cz, RAMP_TILT_X_RAD),
-      });
-    }
-  }
-  // Transverse stone lintel ribs every 3.5 m down the corridor
-  for (let z = -1.75; z >= -26.25; z -= 3.5) {
-    const [rx, ry, rz] = rampSurfacePoint(0, z, 4.12);
-    ceilParts.push({
-      geometry: new THREE.BoxGeometry(RAMP_BOUNDS.width - 0.2, 0.22, 0.34),
-      matrix: makeTransform(rx, ry, rz, RAMP_TILT_X_RAD),
-    });
-  }
-  const ceilGeom = mergeGeometryParts(ceilParts);
-  disposables.push(ceilGeom);
-  meshes.push(
-    tagMesh(new THREE.Mesh(ceilGeom, materials.corbelCeiling), 'ramp_ceiling_corbelled', 'ceiling'),
-  );
-
-  // 4. Painted corridor side walls (exact world/layout.json solids)
-  const wallParts: GeometryPart[] = [
-    {
-      geometry: new THREE.BoxGeometry(
-        RAMP_ARCH_SOLIDS.leftWall.size[0],
-        RAMP_ARCH_SOLIDS.leftWall.size[1],
-        RAMP_ARCH_SOLIDS.leftWall.size[2],
-      ),
-      matrix: makeTransform(
-        RAMP_ARCH_SOLIDS.leftWall.centre[0],
-        RAMP_ARCH_SOLIDS.leftWall.centre[1],
-        RAMP_ARCH_SOLIDS.leftWall.centre[2],
-        RAMP_TILT_X_RAD,
-      ),
-    },
-    {
-      geometry: new THREE.BoxGeometry(
-        RAMP_ARCH_SOLIDS.rightWall.size[0],
-        RAMP_ARCH_SOLIDS.rightWall.size[1],
-        RAMP_ARCH_SOLIDS.rightWall.size[2],
-      ),
-      matrix: makeTransform(
-        RAMP_ARCH_SOLIDS.rightWall.centre[0],
-        RAMP_ARCH_SOLIDS.rightWall.centre[1],
-        RAMP_ARCH_SOLIDS.rightWall.centre[2],
-        RAMP_TILT_X_RAD,
-      ),
-    },
-  ];
-  const wallGeom = mergeGeometryParts(wallParts);
-  disposables.push(wallGeom);
-  meshes.push(
-    tagMesh(new THREE.Mesh(wallGeom, materials.hieroglyphWall), 'ramp_walls_painted', 'wall'),
-  );
+  // Ruling 538rp (494rz): the floor, the sand, the ceiling, the side walls, the friezes, the raised stone, the dart
+  // holes, the brazier with its embers, the iron and the rubble were built here in code and sat hidden behind the
+  // made ramp (src/world/ramp/loader.ts). In play they could never be drawn, so they are no longer built. What is
+  // left is listed in src/world/ramp/fallbackRows538rp.test.ts, which fails if one comes back.
 
   // 5. Framing wall at the foot of the ramp (3 layout solids opening into Area 4)
   const footWallParts: GeometryPart[] = RAMP_FOOT_WALL_SOLIDS.map((solid) => ({
@@ -349,50 +203,9 @@ export function buildRampGeometry(
     tagMesh(new THREE.Mesh(footWallGeom, materials.footWallStone), 'ramp_foot_wall', 'wall'),
   );
 
-  // 6. Carved hieroglyph frieze panel frames, pilasters, dado rails, and cornice moldings on both walls
-  const friezeParts: GeometryPart[] = [];
+  // 6. Two sculpted gilded rayed sun discs per wall above the standing figures (world/inventory.json)
   const goldDiscParts: GeometryPart[] = [];
   for (const side of [-1, 1] as const) {
-    const innerX = side * (RAMP_BOUNDS.halfWidth - 0.045);
-
-    // Continuous stepped dado molding rail (1.0 m above floor) and top star-band cornice (3.42 m)
-    const [dx, dy, dz] = rampSurfacePoint(innerX, -14.0, 1.02);
-    friezeParts.push({
-      geometry: new THREE.BoxGeometry(0.09, 0.11, RAMP_BOUNDS.slopedLength - 0.6),
-      matrix: makeTransform(dx, dy, dz, RAMP_TILT_X_RAD),
-    });
-    const [tx, ty, tz] = rampSurfacePoint(innerX, -14.0, 3.42);
-    friezeParts.push({
-      geometry: new THREE.BoxGeometry(0.11, 0.13, RAMP_BOUNDS.slopedLength - 0.6),
-      matrix: makeTransform(tx, ty, tz, RAMP_TILT_X_RAD),
-    });
-
-    // Vertical carved pilaster dividers separating 8 hieroglyph frieze bays per side
-    for (let i = 0; i <= 8; i++) {
-      const z = -0.5 - i * 3.375;
-      const [px, py, pz] = rampSurfacePoint(innerX, z, 2.22);
-      friezeParts.push({
-        geometry: new THREE.BoxGeometry(0.09, 2.45, 0.22),
-        matrix: makeTransform(px, py, pz, RAMP_TILT_X_RAD),
-      });
-    }
-
-    // Recessed carved stone hieroglyph panel surrounds in each bay
-    for (let bay = 0; bay < 8; bay++) {
-      const bayZ = -2.1875 - bay * 3.375;
-      const [bxTop, byTop, bzTop] = rampSurfacePoint(innerX, bayZ, 2.94);
-      const [bxBot, byBot, bzBot] = rampSurfacePoint(innerX, bayZ, 1.24);
-      friezeParts.push({
-        geometry: new THREE.BoxGeometry(0.06, 0.07, 2.96),
-        matrix: makeTransform(bxTop, byTop, bzTop, RAMP_TILT_X_RAD),
-      });
-      friezeParts.push({
-        geometry: new THREE.BoxGeometry(0.06, 0.07, 2.96),
-        matrix: makeTransform(bxBot, byBot, bzBot, RAMP_TILT_X_RAD),
-      });
-    }
-
-    // Two sculpted gilded rayed sun discs per wall above the standing figures (world/inventory.json)
     for (const sunZ of [-6.2, -17.6]) {
       const [sx, sy, sz] = rampSurfacePoint(side * (RAMP_BOUNDS.halfWidth - 0.05), sunZ, 3.08);
       // Central hammered gold boss
@@ -418,182 +231,10 @@ export function buildRampGeometry(
       }
     }
   }
-  const friezeGeom = mergeGeometryParts(friezeParts);
   const goldDiscGeom = mergeGeometryParts(goldDiscParts);
-  disposables.push(friezeGeom, goldDiscGeom);
+  disposables.push(goldDiscGeom);
   meshes.push(
-    tagMesh(new THREE.Mesh(friezeGeom, materials.friezeStone), 'ramp_hieroglyph_friezes', 'wall'),
     tagMesh(new THREE.Mesh(goldDiscGeom, materials.hammeredGold), 'ramp_gilded_sun_discs', 'prop'),
-  );
-
-  // 7. Raised floor stone (dart trap, moves: true, exact layout coordinates)
-  const trapGeom = new THREE.BoxGeometry(
-    RAMP_TRAP_STONE.size[0],
-    RAMP_TRAP_STONE.size[1],
-    RAMP_TRAP_STONE.size[2],
-  );
-  disposables.push(trapGeom);
-  const trapStoneMesh = tagMesh(
-    new THREE.Mesh(trapGeom, materials.trapStone),
-    'ramp_trap_stone',
-    'step',
-    true,
-  );
-  trapStoneMesh.position.set(
-    RAMP_TRAP_STONE.centre[0],
-    RAMP_TRAP_STONE.centre[1],
-    RAMP_TRAP_STONE.centre[2],
-  );
-  trapStoneMesh.rotation.order = 'YXZ';
-  trapStoneMesh.rotation.x = RAMP_TILT_X_RAD;
-  meshes.push(trapStoneMesh);
-
-  // 8. Dart hole rows (7 dark circular apertures per wall, 0.12 m diameter, 1.4 m above sloped floor)
-  const dartHoleParts: GeometryPart[] = [];
-  const holeCount = RAMP_DART_HOLES.holeCountPerWall;
-  const holeRadius = RAMP_DART_HOLES.holeDiameter * 0.5;
-  for (const rowCentre of [RAMP_DART_HOLES.leftCentre, RAMP_DART_HOLES.rightCentre]) {
-    for (let i = 0; i < holeCount; i++) {
-      const frac = holeCount > 1 ? i / (holeCount - 1) - 0.5 : 0;
-      const offsetAlongSlope = frac * (RAMP_DART_HOLES.rowLength - 0.36);
-      const hz = rowCentre[2] + offsetAlongSlope * Math.cos(Math.abs(RAMP_TILT_X_RAD));
-      const hy = rowCentre[1] + offsetAlongSlope * Math.sin(Math.abs(RAMP_TILT_X_RAD));
-      dartHoleParts.push({
-        geometry: new THREE.CylinderGeometry(holeRadius, holeRadius, 0.06, cfg.radialSegments),
-        matrix: makeTransform(rowCentre[0], hy, hz, RAMP_TILT_X_RAD, 0, Math.PI / 2),
-      });
-    }
-  }
-  const dartHolesGeom = mergeGeometryParts(dartHoleParts);
-  disposables.push(dartHolesGeom);
-  meshes.push(
-    tagMesh(new THREE.Mesh(dartHolesGeom, materials.dartHoleVoid), 'ramp_dart_holes', 'prop'),
-  );
-
-  // 9. Bronze brazier on forged iron tripod + 3 iron wall torch sconces + 2 walker torch holders
-  const bronzeParts: GeometryPart[] = [];
-  const ironParts: GeometryPart[] = [];
-
-  // Brazier on tripod at exact layout centre [1.85, -0.136, -5.324]
-  const [bx, by, bz] = RAMP_BRAZIER.centre;
-  // Flared hammered bronze bowl (0.5 m across at top)
-  bronzeParts.push({
-    geometry: new THREE.CylinderGeometry(0.25, 0.14, 0.22, cfg.radialSegments),
-    matrix: makeTransform(bx, by + 0.36, bz, RAMP_TILT_X_RAD),
-  });
-  bronzeParts.push({
-    geometry: new THREE.TorusGeometry(0.25, 0.022, 6, cfg.radialSegments),
-    matrix: makeTransform(bx, by + 0.46, bz, Math.PI / 2 + RAMP_TILT_X_RAD),
-  });
-  // Three splayed forged-iron tripod legs + cross-brace ring
-  for (let leg = 0; leg < 3; leg++) {
-    const a = (leg / 3) * Math.PI * 2 + 0.35;
-    const lx = bx + Math.cos(a) * 0.16;
-    const lz = bz + Math.sin(a) * 0.16;
-    ironParts.push({
-      geometry: new THREE.CylinderGeometry(0.022, 0.028, 0.92, 6),
-      matrix: makeTransform(lx, by - 0.08, lz, RAMP_TILT_X_RAD + Math.sin(a) * 0.14, 0, -Math.cos(a) * 0.14),
-    });
-  }
-  ironParts.push({
-    geometry: new THREE.TorusGeometry(0.17, 0.018, 6, cfg.radialSegments),
-    matrix: makeTransform(bx, by - 0.12, bz, Math.PI / 2 + RAMP_TILT_X_RAD),
-  });
-
-  // Sculpted 3D mounded charcoal & ember bed nestled cleanly inside brazier bowl below the bronze lip
-  const emberParts: GeometryPart[] = [
-    {
-      geometry: new THREE.CylinderGeometry(0.175, 0.145, 0.032, cfg.radialSegments),
-      matrix: makeTransform(0, -0.014, 0),
-    },
-  ];
-  for (let c = 0; c < 13; c++) {
-    const ang = (c / 13) * Math.PI * 2 + (c % 3) * 0.41;
-    const rad = c === 0 ? 0.0 : c < 5 ? 0.060 : 0.118;
-    const hOff = c === 0 ? 0.018 : c < 5 ? 0.013 : 0.002;
-    const sx = 0.042 + (c % 3) * 0.010;
-    const sy = 0.019 + (c % 2) * 0.008;
-    const sz = 0.036 + ((c + 1) % 3) * 0.010;
-    emberParts.push({
-      geometry: new THREE.DodecahedronGeometry(1, 0),
-      matrix: makeTransform(
-        Math.cos(ang) * rad,
-        hOff,
-        Math.sin(ang) * rad,
-        c * 0.7,
-        ang,
-        c * 0.5,
-        sx,
-        sy,
-        sz,
-      ),
-    });
-  }
-  const emberGeom = mergeGeometryParts(emberParts);
-  for (const p of emberParts) p.geometry.dispose();
-  disposables.push(emberGeom);
-  const emberMesh = tagMesh(
-    new THREE.Mesh(emberGeom, materials.emberBed),
-    'ramp_brazier_embers',
-    'prop',
-  );
-  emberMesh.position.set(
-    RAMP_BRAZIER.firePoint[0],
-    RAMP_BRAZIER.firePoint[1] - 0.105,
-    RAMP_BRAZIER.firePoint[2],
-  );
-  emberMesh.rotation.order = 'YXZ';
-  emberMesh.rotation.x = RAMP_TILT_X_RAD;
-  meshes.push(emberMesh);
-
-  // 3 wall torch sconces (bronze cone & bowl on wrought-iron wall bracket)
-  for (const t of RAMP_WALL_TORCHES) {
-    const inwardSign = t.side === 'left' ? 1 : -1;
-    const [tx, ty, tz] = t.centre;
-    // Wrought-iron wall backplate & bracket arm
-    ironParts.push({
-      geometry: new THREE.BoxGeometry(0.04, 0.28, 0.12),
-      matrix: makeTransform(tx - inwardSign * 0.09, ty - 0.04, tz, RAMP_TILT_X_RAD),
-    });
-    ironParts.push({
-      geometry: new THREE.BoxGeometry(0.18, 0.04, 0.04),
-      matrix: makeTransform(tx - inwardSign * 0.02, ty + 0.02, tz, RAMP_TILT_X_RAD),
-    });
-    ironParts.push({
-      geometry: new THREE.CylinderGeometry(0.068, 0.068, 0.035, 8),
-      matrix: makeTransform(tx, ty + 0.02, tz, RAMP_TILT_X_RAD),
-    });
-    // Tapered bronze cone + flared fire bowl
-    bronzeParts.push({
-      geometry: new THREE.CylinderGeometry(0.062, 0.022, 0.46, 8),
-      matrix: makeTransform(tx, ty - 0.04, tz, RAMP_TILT_X_RAD),
-    });
-    bronzeParts.push({
-      geometry: new THREE.CylinderGeometry(0.105, 0.062, 0.14, 10),
-      matrix: makeTransform(tx, ty + 0.22, tz, RAMP_TILT_X_RAD),
-    });
-  }
-
-  // 2 forged iron wall holders for the walker's own torch
-  for (const h of RAMP_WALKER_TORCH_HOLDERS) {
-    const inwardSign = h.side === 'left' ? 1 : -1;
-    const [hx, hy, hz] = h.position;
-    ironParts.push({
-      geometry: new THREE.BoxGeometry(0.035, 0.22, 0.09),
-      matrix: makeTransform(hx - inwardSign * 0.04, hy, hz, RAMP_TILT_X_RAD),
-    });
-    ironParts.push({
-      geometry: new THREE.TorusGeometry(0.055, 0.014, 6, 10),
-      matrix: makeTransform(hx + inwardSign * 0.05, hy + 0.02, hz, Math.PI / 2 + RAMP_TILT_X_RAD),
-    });
-  }
-
-  const bronzeGeom = mergeGeometryParts(bronzeParts);
-  const ironGeom = mergeGeometryParts(ironParts);
-  disposables.push(bronzeGeom, ironGeom);
-  meshes.push(
-    tagMesh(new THREE.Mesh(bronzeGeom, materials.bronzeHardware), 'ramp_hardware_bronze', 'prop'),
-    tagMesh(new THREE.Mesh(ironGeom, materials.ironHardware), 'ramp_hardware_iron', 'prop'),
   );
 
   // 10. Instanced flame cores & outer tongues for 4 fire points (1 brazier + 3 wall torches)
@@ -669,36 +310,6 @@ export function buildRampGeometry(
   const jarsGeom = mergeGeometryParts(jarParts);
   disposables.push(jarsGeom);
   meshes.push(tagMesh(new THREE.Mesh(jarsGeom, materials.terracottaClay), 'ramp_clay_jars', 'prop'));
-
-  // 12. Limestone rubble stones scattered along corridor wall bases
-  const rubbleRng = rng.fresh('ramp.geom.rubble');
-  const rubbleParts: GeometryPart[] = [];
-  for (let i = 0; i < 24; i++) {
-    const side = i % 2 === 0 ? -1 : 1;
-    const z = -1.2 - rubbleRng.range(0, RAMP_BOUNDS.length - 2.4);
-    const x = side * (RAMP_BOUNDS.halfWidth - rubbleRng.range(0.18, 0.65));
-    const radius = rubbleRng.range(0.08, 0.22);
-    const [rx, ry, rz] = rampSurfacePoint(x, z, radius * 0.45);
-    rubbleParts.push({
-      geometry: new THREE.DodecahedronGeometry(radius, 0),
-      matrix: makeTransform(
-        rx,
-        ry,
-        rz,
-        rubbleRng.range(0, Math.PI),
-        rubbleRng.range(0, Math.PI),
-        rubbleRng.range(0, Math.PI),
-        rubbleRng.range(0.8, 1.35),
-        rubbleRng.range(0.55, 0.9),
-        rubbleRng.range(0.8, 1.35),
-      ),
-    });
-  }
-  const rubbleGeom = mergeGeometryParts(rubbleParts);
-  disposables.push(rubbleGeom);
-  meshes.push(
-    tagMesh(new THREE.Mesh(rubbleGeom, materials.limestoneRubble), 'ramp_edge_rubble', 'prop'),
-  );
 
   // 13. Delicate cobwebs tucked into upper ceiling corbel corners
   const cobwebParts: GeometryPart[] = [];
@@ -787,8 +398,6 @@ export function buildRampGeometry(
 
   return {
     meshes,
-    trapStoneMesh,
-    emberMesh,
     flameCores,
     flameOuters,
     daylightShaftMesh,

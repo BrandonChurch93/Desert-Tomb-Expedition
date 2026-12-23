@@ -79,19 +79,13 @@ export interface RampManifest {
   readonly files: readonly { path: string; bytes: number; sha256: string }[];
 }
 
-/** The staging meshes in code that the loaded ramp stands in for (src/world/ramp/geometry.ts). */
+/**
+ * The staging meshes in code that the loaded ramp stands in for (src/world/ramp/geometry.ts). The floor, ceiling,
+ * walls, friezes, sand, rubble, dart holes, raised stone, bronze and iron were on this list until Ruling 538rp
+ * (494rz); they are no longer built.
+ */
 export const RAMP_STAGING_MESH_NAMES: readonly string[] = [
-  'ramp_floor_limestone',
-  'ramp_ceiling_corbelled',
-  'ramp_walls_painted',
-  'ramp_hieroglyph_friezes',
   'ramp_gilded_sun_discs',
-  'ramp_sand_drifts',
-  'ramp_edge_rubble',
-  'ramp_dart_holes',
-  'ramp_trap_stone',
-  'ramp_hardware_bronze',
-  'ramp_hardware_iron',
   'ramp_clay_jars',
   'ramp_daylight_shafts',
   'ramp_cobwebs',
@@ -100,7 +94,7 @@ export const RAMP_STAGING_MESH_NAMES: readonly string[] = [
 /**
  * Of the staging the loaded ramp replaces: the three that leave the scene with it (Ruling 538ro part B item 3).
  * Hidden, they were still listed as stand-in rows: code-made, with no made image on them. The made ramp brings
- * its own sun discs, jars and shafts. With no made ramp (Node, a failed one try) they stand as before.
+ * its own sun discs, jars and shafts. With no made ramp (Node) they stand as before.
  */
 export const RAMP_STAGING_OUT_OF_SCENE_NAMES: readonly string[] = [
   'ramp_gilded_sun_discs',
@@ -108,16 +102,45 @@ export const RAMP_STAGING_OUT_OF_SCENE_NAMES: readonly string[] = [
   'ramp_daylight_shafts',
 ];
 
-/** Kept from the staging: the embers, the dust, the hall's near wall, and the cone flames for a run with no baked
- * ramp (Node, a failed load). Once the baked ramp is in, `src/world/ramp/index.ts` hides those cones and mounts
- * the sculpted tongues of `./flame.ts` in their place. */
+/** Kept from the staging by `hideRampStaging`: the dust (the made card adopts it), the hall's near wall (the
+ * corridors stand in for it) and the cone flames (the sculpted tongues of `./flame.ts` stand in for them). The
+ * wall and the cones leave the scene by `takeRampFallbacksOutOfScene`. */
 export const RAMP_STAGING_KEPT_NAMES: readonly string[] = [
   'ramp_flames_core',
   'ramp_flames_outer',
-  'ramp_brazier_embers',
   'ramp_dust_motes',
   'ramp_foot_wall',
 ];
+
+/**
+ * Ruling 538rp (494rz): the four fallback meshes made in code that are still built, because tests of other owners
+ * read them from the unit in Node (src/world/corridors/corridors.test.ts, src/world/shared/softVfx.test.ts). In
+ * play they can never be drawn (the ramp's group is hidden until the made ramp, the corridors and the holders are
+ * in), yet hidden they were still rows of the mesh list. Once the made ramp is in, or has failed on its one try,
+ * they are out of the scene.
+ */
+export const RAMP_FALLBACKS_OUT_ON_MOUNT_NAMES: readonly string[] = [
+  'ramp_cobwebs',
+  'ramp_flames_core',
+  'ramp_flames_outer',
+  'ramp_foot_wall',
+];
+
+/**
+ * Takes `RAMP_FALLBACKS_OUT_ON_MOUNT_NAMES` out of the scene. Nothing is disposed here: every mesh stays in the
+ * unit's own list and is freed by the unit's `dispose`. Returns the names it took out.
+ */
+export function takeRampFallbacksOutOfScene(stagingMeshes: readonly THREE.Object3D[]): string[] {
+  const out: string[] = [];
+  for (const mesh of stagingMeshes) {
+    if (!RAMP_FALLBACKS_OUT_ON_MOUNT_NAMES.includes(mesh.name)) continue;
+    mesh.visible = false;
+    if (mesh.userData.hiddenBy === undefined) mesh.userData.hiddenBy = 'ramp.made';
+    mesh.removeFromParent();
+    out.push(mesh.name);
+  }
+  return out;
+}
 
 /**
  * Hides the staging the loaded ramp replaces, and takes `RAMP_STAGING_OUT_OF_SCENE_NAMES` out of the scene.

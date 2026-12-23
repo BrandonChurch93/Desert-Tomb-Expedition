@@ -15,10 +15,7 @@ export interface RampPbrTextureSet {
 }
 
 export interface RampTextureAtlas {
-  readonly limestoneFloor: RampPbrTextureSet;
   readonly corbelCeiling: RampPbrTextureSet;
-  readonly hieroglyphWall: RampPbrTextureSet;
-  readonly sandDrift: RampPbrTextureSet;
   readonly terracottaClay: RampPbrTextureSet;
   readonly hammeredGold: RampPbrTextureSet;
   readonly totalBytes: number;
@@ -219,28 +216,19 @@ function makePbrSpec(
 }
 
 function assembleRampTextureAtlas(
-  limestoneFloor: RampPbrTextureSet,
   corbelCeiling: RampPbrTextureSet,
-  hieroglyphWall: RampPbrTextureSet,
-  sandDrift: RampPbrTextureSet,
   terracottaClay: RampPbrTextureSet,
   hammeredGold: RampPbrTextureSet,
 ): RampTextureAtlas {
   const sets = [
-    limestoneFloor,
     corbelCeiling,
-    hieroglyphWall,
-    sandDrift,
     terracottaClay,
     hammeredGold,
   ];
   const totalBytes = sets.reduce((acc, s) => acc + s.byteSize, 0);
 
   return {
-    limestoneFloor,
     corbelCeiling,
-    hieroglyphWall,
-    sandDrift,
     terracottaClay,
     hammeredGold,
     totalBytes,
@@ -257,46 +245,10 @@ function assembleRampTextureAtlas(
 function makeRampTextureSpecs(seed: number, tier: RampTier) {
   const { textureSize: size } = getRampTierConfig(tier);
 
-  // 1. Dressed limestone flagstones (1.5 x 1.0 m staggered courses) with drifted sand in mortar joints
-  const floorHash = hashString('ramp.tex.floor');
-  const limestoneFloor = makePbrSpec(size, size, 3, 14, (u, v, rgb) => {
-    const rows = 4;
-    const cols = 2;
-    const rowIdx = Math.floor(v * rows);
-    const uShift = (u + (rowIdx % 2) * 0.5) % 1;
-    const cellU = (uShift * cols) % 1;
-    const cellV = (v * rows) % 1;
-    const tileId = rowIdx * 11 + Math.floor(uShift * cols);
-    const tileVar = toUnit(hashInts(seed, floorHash, tileId)) * 0.14 - 0.07;
-    const n = fbmTiled(seed, floorHash, u, v, 8);
-    const fine = tiledNoise2D(seed, floorHash ^ 0x99, u, v, 32);
+  // Ruling 538rp (494rz): the floor, painted-wall and sand sets went with the meshes they dressed; the made ramp
+  // brings its own maps (public/assets/ramp/maps).
 
-    const jointDist = Math.min(cellU, 1 - cellU, cellV * 0.55, (1 - cellV) * 0.55);
-    const isJoint = jointDist < 0.03;
-    const isBevel = !isJoint && jointDist < 0.065;
-
-    if (isJoint) {
-      // Pale drifted desert sand filling recessed joints
-      const sand = 0.88 + fine * 0.14;
-      rgb[0] = 202 * sand;
-      rgb[1] = 172 * sand;
-      rgb[2] = 126 * sand;
-      return { roughness: 0.96, height: 0.16 + fine * 0.08 };
-    }
-
-    // Subtle grit and worn sandstone patina
-    const bevelDarken = isBevel ? 0.92 : 1.0;
-    const tone = (0.9 + tileVar + (n - 0.5) * 0.2 + (fine - 0.5) * 0.08) * bevelDarken;
-    rgb[0] = 174 * tone;
-    rgb[1] = 148 * tone;
-    rgb[2] = 112 * tone;
-    return {
-      roughness: 0.86 + (1 - n) * 0.1,
-      height: (isBevel ? 0.45 : 0.68) + n * 0.22 + fine * 0.06,
-    };
-  });
-
-  // 2. Weathered dark limestone for stepped corbelled stone ceiling & lintel courses
+  // 1. Weathered dark limestone (the wall at the ramp's foot)
   const ceilHash = hashString('ramp.tex.ceiling');
   const corbelCeiling = makePbrSpec(size, size, 3, 12, (u, v, rgb) => {
     const n = fbmTiled(seed, ceilHash, u, v, 8);
@@ -322,205 +274,7 @@ function makeRampTextureSpecs(seed: number, tier: RampTier) {
     };
   });
 
-  // 3. Painted corridor walls: top blue star band, upper sun/scorpion register,
-  //    middle carved hieroglyph & standing figure frieze, lower red/gold/blue star dado, flaked plaster
-  const wallHash = hashString('ramp.tex.wall');
-  const hieroglyphWall = makePbrSpec(size, size, 8, 1, (u, v, rgb) => {
-    const n = fbmTiled(seed, wallHash, u, v, 8);
-    const flake = tiledNoise2D(seed, wallHash ^ 0x55, u, v, 18);
-    const fine = tiledNoise2D(seed, wallHash ^ 0x71, u, v, 32);
-
-    // Lower dado (v < 0.24): deep blue with gold stars topped by red and gold stripes
-    if (v < 0.24) {
-      const shade = 0.88 + n * 0.22;
-      if (v > 0.205) {
-        // Gold dividing stripe
-        rgb[0] = 224 * shade;
-        rgb[1] = 176 * shade;
-        rgb[2] = 66 * shade;
-        return { roughness: 0.4, height: 0.74 };
-      }
-      if (v > 0.155) {
-        // Carnelian red band
-        rgb[0] = 142 * shade;
-        rgb[1] = 40 * shade;
-        rgb[2] = 30 * shade;
-        return { roughness: 0.82, height: 0.6 };
-      }
-      if (v > 0.135) {
-        // Narrow gold trim
-        rgb[0] = 216 * shade;
-        rgb[1] = 168 * shade;
-        rgb[2] = 64 * shade;
-        return { roughness: 0.42, height: 0.7 };
-      }
-      // Deep blue star base band
-      const sx = (u * 8) % 1 - 0.5;
-      const sy = (v / 0.135) - 0.5;
-      if (Math.hypot(sx, sy) < 0.11) {
-        rgb[0] = 232 * shade;
-        rgb[1] = 184 * shade;
-        rgb[2] = 72 * shade;
-        return { roughness: 0.36, height: 0.76 };
-      }
-      rgb[0] = 20 * shade;
-      rgb[1] = 40 * shade;
-      rgb[2] = 76 * shade;
-      return { roughness: 0.84, height: 0.52 + n * 0.12 };
-    }
-
-    // Top blue star band (v > 0.90)
-    if (v > 0.9) {
-      const shade = 0.82 + n * 0.24;
-      if (v < 0.918) {
-        // Gold top border line
-        rgb[0] = 218 * shade;
-        rgb[1] = 170 * shade;
-        rgb[2] = 64 * shade;
-        return { roughness: 0.4, height: 0.72 };
-      }
-      const sx = (u * 10) % 1 - 0.5;
-      const sy = ((v - 0.918) / 0.082) - 0.5;
-      if (Math.hypot(sx, sy) < 0.13) {
-        rgb[0] = 234 * shade;
-        rgb[1] = 188 * shade;
-        rgb[2] = 74 * shade;
-        return { roughness: 0.34, height: 0.78 };
-      }
-      rgb[0] = 18 * shade;
-      rgb[1] = 36 * shade;
-      rgb[2] = 70 * shade;
-      return { roughness: 0.84, height: 0.52 };
-    }
-
-    // Chipped/flaked plaster patches exposing pale limestone underneath
-    if (flake > 0.91) {
-      const stone = 0.9 + fine * 0.14;
-      rgb[0] = 166 * stone;
-      rgb[1] = 144 * stone;
-      rgb[2] = 110 * stone;
-      return { roughness: 0.92, height: 0.24 };
-    }
-
-    // Subtle soot darkening near upper-middle torch height
-    const soot = v > 0.7 ? 1.0 - (v - 0.7) * 0.65 : 1.0;
-
-    // Middle register (0.24 .. 0.72): painted standing figures & carved hieroglyph columns
-    const figCellU = (u * 3) % 1;
-    const figIdx = Math.floor(u * 3);
-    if (v >= 0.28 && v <= 0.7) {
-      const dx = Math.abs(figCellU - 0.5);
-      const isRobe = v < 0.55 && dx < 0.14 + (0.55 - v) * 0.18;
-      const isShoulders = v >= 0.55 && v < 0.61 && dx < 0.17;
-      const isHead = v >= 0.61 && v < 0.665 && dx < 0.075;
-      const isCrown = v >= 0.665 && v < 0.7 && dx < 0.09;
-
-      if (isCrown) {
-        rgb[0] = 228 * soot;
-        rgb[1] = 180 * soot;
-        rgb[2] = 68 * soot;
-        return { roughness: 0.38, height: 0.8 };
-      }
-      if (isHead) {
-        rgb[0] = 168 * soot;
-        rgb[1] = 112 * soot;
-        rgb[2] = 74 * soot;
-        return { roughness: 0.78, height: 0.74 };
-      }
-      if (isRobe || isShoulders) {
-        const shade = (0.86 + n * 0.22) * soot;
-        if (figIdx === 0) {
-          // Carnelian red robe
-          rgb[0] = 148 * shade;
-          rgb[1] = 42 * shade;
-          rgb[2] = 32 * shade;
-        } else if (figIdx === 1) {
-          // Lapis blue robe
-          rgb[0] = 32 * shade;
-          rgb[1] = 64 * shade;
-          rgb[2] = 122 * shade;
-        } else {
-          // Ochre-white linen robe with teal collar
-          if (isShoulders) {
-            rgb[0] = 34 * shade;
-            rgb[1] = 108 * shade;
-            rgb[2] = 96 * shade;
-          } else {
-            rgb[0] = 204 * shade;
-            rgb[1] = 186 * shade;
-            rgb[2] = 148 * shade;
-          }
-        }
-        return { roughness: 0.78, height: 0.72 };
-      }
-
-      // Vertical incised hieroglyph marks between figures
-      const glyphBand = figCellU < 0.16 || figCellU > 0.84;
-      if (glyphBand) {
-        const gx = Math.floor(u * 24);
-        const gy = Math.floor(v * 18);
-        const glyphBit = toUnit(hashInts(seed, wallHash ^ 0x33, gx, gy));
-        const localX = (u * 24) % 1;
-        const localY = (v * 18) % 1;
-        const carved =
-          glyphBit > 0.42 &&
-          localX > 0.2 &&
-          localX < 0.8 &&
-          localY > 0.22 &&
-          localY < 0.78;
-        if (carved) {
-          const gShade = (0.76 + fine * 0.16) * soot;
-          rgb[0] = 96 * gShade;
-          rgb[1] = 74 * gShade;
-          rgb[2] = 48 * gShade;
-          return { roughness: 0.9, height: 0.28 };
-        }
-      }
-    }
-
-    // Upper register (0.74 .. 0.88): dark-blue painted scorpion silhouettes
-    if (v >= 0.74 && v <= 0.87) {
-      const scU = (u * 2) % 1 - 0.5;
-      const scV = (v - 0.805) * 6.5;
-      const inBody = Math.abs(scU) < 0.14 && Math.abs(scV) < 0.18;
-      const inTail = scU > 0.1 && scU < 0.24 && Math.abs(scV - 0.22) < 0.1;
-      const inClaw = scU < -0.1 && scU > -0.24 && Math.abs(Math.abs(scV) - 0.16) < 0.08;
-      if (inBody || inTail || inClaw) {
-        rgb[0] = 28 * soot;
-        rgb[1] = 46 * soot;
-        rgb[2] = 84 * soot;
-        return { roughness: 0.82, height: 0.64 };
-      }
-    }
-
-    // Ochre plaster ground
-    const tone = (0.86 + (n - 0.5) * 0.24 + (fine - 0.5) * 0.08) * soot;
-    rgb[0] = 162 * tone;
-    rgb[1] = 132 * tone;
-    rgb[2] = 88 * tone;
-    return {
-      roughness: 0.84 + fine * 0.1,
-      height: 0.54 + n * 0.16,
-    };
-  });
-
-  // 4. Wind-rippled pale desert sand drifts
-  const sandHash = hashString('ramp.tex.sand');
-  const sandDrift = makePbrSpec(size, size, 2, 10, (u, v, rgb) => {
-    const n = fbmTiled(seed, sandHash, u, v, 8);
-    const sparkle = tiledNoise2D(seed, sandHash ^ 0x67, u, v, 32);
-    const ripple = 0.5 + 0.5 * Math.sin((u * 14 + n * 1.4) * Math.PI * 2);
-    const tone = 0.88 + ripple * 0.14 + (sparkle - 0.5) * 0.06;
-    rgb[0] = 204 * tone;
-    rgb[1] = 170 * tone;
-    rgb[2] = 120 * tone;
-    return {
-      roughness: 0.94 + (1 - sparkle) * 0.05,
-      height: 0.35 + ripple * 0.45 + n * 0.15,
-    };
-  });
-
-  // 5. Weathered terracotta clay for broken jars & amphorae
+  // 2. Weathered terracotta clay for broken jars & amphorae
   const clayHash = hashString('ramp.tex.clay');
   const terracottaClay = makePbrSpec(size, size, 2, 2, (u, v, rgb) => {
     const n = fbmTiled(seed, clayHash, u, v, 8);
@@ -552,10 +306,7 @@ function makeRampTextureSpecs(seed: number, tier: RampTier) {
   });
 
   return {
-    limestoneFloor,
     corbelCeiling,
-    hieroglyphWall,
-    sandDrift,
     terracottaClay,
     hammeredGold,
   };
@@ -565,10 +316,7 @@ function makeRampTextureSpecs(seed: number, tier: RampTier) {
 export function createRampTextureAtlas(seed: number, tier: RampTier): RampTextureAtlas {
   const specs = makeRampTextureSpecs(seed, tier);
   return assembleRampTextureAtlas(
-    buildPbrSetFromSpec(specs.limestoneFloor),
     buildPbrSetFromSpec(specs.corbelCeiling),
-    buildPbrSetFromSpec(specs.hieroglyphWall),
-    buildPbrSetFromSpec(specs.sandDrift),
     buildPbrSetFromSpec(specs.terracottaClay),
     buildPbrSetFromSpec(specs.hammeredGold),
   );
@@ -586,22 +334,13 @@ export async function createRampTextureAtlasAsync(
   yieldFrame: () => Promise<void>,
 ): Promise<RampTextureAtlas> {
   const specs = makeRampTextureSpecs(seed, tier);
-  const limestoneFloor = await buildPbrSetFromSpecAsync(specs.limestoneFloor, yieldFrame);
-  await yieldFrame();
   const corbelCeiling = await buildPbrSetFromSpecAsync(specs.corbelCeiling, yieldFrame);
-  await yieldFrame();
-  const hieroglyphWall = await buildPbrSetFromSpecAsync(specs.hieroglyphWall, yieldFrame);
-  await yieldFrame();
-  const sandDrift = await buildPbrSetFromSpecAsync(specs.sandDrift, yieldFrame);
   await yieldFrame();
   const terracottaClay = await buildPbrSetFromSpecAsync(specs.terracottaClay, yieldFrame);
   await yieldFrame();
   const hammeredGold = await buildPbrSetFromSpecAsync(specs.hammeredGold, yieldFrame);
   return assembleRampTextureAtlas(
-    limestoneFloor,
     corbelCeiling,
-    hieroglyphWall,
-    sandDrift,
     terracottaClay,
     hammeredGold,
   );

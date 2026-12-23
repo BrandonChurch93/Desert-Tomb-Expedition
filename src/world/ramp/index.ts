@@ -16,21 +16,23 @@ import {
   RAMP_DEFAULT_SEED,
   RAMP_LIGHTING,
   RAMP_S03_FIRES_LIT,
-  RAMP_SLOPE_COS,
-  RAMP_SLOPE_SIN,
-  RAMP_TRAP_STONE,
   RAMP_UNIT,
   RAMP_WALL_TORCHES,
   type RampBudgetStats,
   type RampTier,
 } from './spec';
 import { createRampTextureAtlas, createRampTextureAtlasAsync, type RampTextureAtlas } from './textures';
-import { hideRampStaging, loadRampArchitecture, type LoadedRampArchitecture } from './loader';
+import {
+  hideRampStaging,
+  loadRampArchitecture,
+  takeRampFallbacksOutOfScene,
+  type LoadedRampArchitecture,
+} from './loader';
 import { createRampFlames, type RampFlamesRig } from './flame';
 import { adoptRampDustMoteMade, loadRampDustMoteMade, type MadeMoteCard } from './dustMoteCard';
 import { loadRampSmallScorpions, type RampSmallScorpionsHandle } from './smallScorpions';
 import { loadRampDarts, type RampDartsHandle } from './darts';
-import { loadSection } from '../../core/sectionLoadRetry';
+import { loadSection, sectionLoadRetry } from '../../core/sectionLoadRetry';
 
 /**
  * The name of the ramp's section in the scene's deferred loading (`src/scenes/blockoutCore.ts`, the group the
@@ -53,7 +55,6 @@ export interface RampUnitResult {
   readonly lights: THREE.Light[];
   readonly daylightLight: THREE.SpotLight;
   readonly fireLights: THREE.PointLight[];
-  readonly trapStoneMesh: THREE.Mesh;
   readonly update: (t: number) => void;
   readonly dispose: () => void;
   readonly getBudgetStats: () => RampBudgetStats;
@@ -316,10 +317,8 @@ function assembleRampUnit(
     const brazierLit = firesLit[0];
     if (brazierLit) {
       const emberPulse = 1.48 + 0.28 * smoothNoise(seed, FLICKER_STREAM_PRIMARY, 99, t * 3.1);
-      materials.emberBed.emissiveIntensity = emberPulse;
       baked?.setBrazierLit(true, emberPulse);
     } else {
-      materials.emberBed.emissiveIntensity = 0;
       baked?.setBrazierLit(false, 0);
     }
     syncBaked();
@@ -379,12 +378,6 @@ function assembleRampUnit(
     const p = Math.max(0, Math.min(1, pressed01));
     trapPressed01 = p;
     baked?.setTrapPressed(p);
-    const offset = p * RAMP_TRAP_STONE.pressDepthM;
-    geom.trapStoneMesh.position.set(
-      RAMP_TRAP_STONE.centre[0],
-      RAMP_TRAP_STONE.centre[1] - offset * RAMP_SLOPE_COS,
-      RAMP_TRAP_STONE.centre[2] + offset * RAMP_SLOPE_SIN,
-    );
   };
 
   // Initialize deterministic state at t = 0
@@ -410,6 +403,8 @@ function assembleRampUnit(
     meshes: geom.meshes.length,
   };
 
+  // One try (capture, the film, tests) or tries without end (live play): read once, as the downloads start.
+  const oneTry = sectionLoadRetry() === null;
   const bakedReady: Promise<LoadedRampArchitecture | null> =
     typeof window !== 'undefined'
       ? Promise.all([
@@ -447,11 +442,6 @@ function assembleRampUnit(
             darts = loadedDarts;
             if (loadedDarts) group.add(loadedDarts.object);
             hideRampStaging(geom.meshes);
-            const stagingEmbers = geom.meshes.find((m) => m.name === 'ramp_brazier_embers');
-            if (stagingEmbers) {
-              stagingEmbers.visible = false;
-              stagingEmbers.userData.hiddenBy = 'ramp.braziers-and-fire-bowls';
-            }
             group.add(loaded.group);
             if (loadedTorches) {
               group.add(loadedTorches.group);
@@ -474,12 +464,28 @@ function assembleRampUnit(
             geom.flameCores.userData.hiddenBy = 'ramp.flames';
             geom.flameOuters.userData.hiddenBy = 'ramp.flames';
             group.add(flames.group);
+            // Ruling 538rp (494rz): the cone flames, the webs in code and the hall's near wall leave the scene
+            takeRampFallbacksOutOfScene(geom.meshes);
             loaded.setTrapPressed(trapPressed01);
             update(lastTimeS);
             return loaded;
           })
           .catch((err) => {
-            console.warn('[ramp.architecture] load failed, the staging in code stands:', err);
+            // Ruling 538rp (494rz): there is no ramp in code to stand in the made ramp's place. On the one try of
+            // capture, the film and tests a failed load is an error, said loudly. In live play the download is
+            // asked again without end; it comes here only when the scene goes away while still refused.
+            if (oneTry) {
+              console.error(
+                '[ramp.architecture] the made ramp failed to load; nothing made in code is drawn in its place:',
+                err,
+              );
+            } else {
+              console.warn('[ramp.architecture] the scene went away while the made ramp was still refused:', err);
+            }
+            if (!disposed) {
+              hideRampStaging(geom.meshes);
+              takeRampFallbacksOutOfScene(geom.meshes);
+            }
             return null;
           })
       : Promise.resolve(null);
@@ -504,7 +510,6 @@ function assembleRampUnit(
     lights,
     daylightLight,
     fireLights,
-    trapStoneMesh: geom.trapStoneMesh,
     update,
     dispose,
     getBudgetStats: () => budgetStats,

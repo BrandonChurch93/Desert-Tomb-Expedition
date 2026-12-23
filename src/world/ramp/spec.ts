@@ -440,14 +440,12 @@ export const RAMP_LIGHTING = {
 export function getRampTierConfig(tier: RampTier): {
   readonly textureSize: number;
   readonly radialSegments: number;
-  readonly sandDriftSegments: number;
   readonly dustMoteCount: number;
 } {
   if (tier === 'film') {
     return {
       textureSize: 512,
       radialSegments: 16,
-      sandDriftSegments: 16,
       dustMoteCount: 96,
     };
   }
@@ -455,14 +453,12 @@ export function getRampTierConfig(tier: RampTier): {
     return {
       textureSize: 256,
       radialSegments: 12,
-      sandDriftSegments: 12,
       dustMoteCount: 64,
     };
   }
   return {
     textureSize: 256,
     radialSegments: 10,
-    sandDriftSegments: 10,
     dustMoteCount: 48,
   };
 }

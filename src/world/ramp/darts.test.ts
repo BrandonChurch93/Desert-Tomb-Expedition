@@ -1,6 +1,5 @@
 // The darts of the Entry Ramp's wall trap, drawn flying: where each one is at a time, read by code.
 import { describe, it, expect } from 'vitest';
-import * as THREE from 'three';
 import { readFileSync } from 'node:fs';
 import { buildRampUnit } from './index';
 import { RAMP_DARTS_PART_ID } from './darts';
@@ -48,19 +47,24 @@ describe('the ramp darts', () => {
     expect([...RAMP_DART_HOLES.rightCentre]).toEqual(right.centre);
     expect(RAMP_DART_HOLES.rowLength).toBe(left.size[2]);
 
-    // The hole row the unit builds in code (`ramp_dart_holes`): its ends along the ramp are the end holes' rims.
+    // The hole row in code (`ramp_dart_holes`) is gone (Ruling 538rp, 494rz); the holes drawn are the made ramp's.
+    // The end holes' rims lie inside the layout's row on both walls: along the slope and across its height.
+    const r = RAMP_DART_HOLES.holeDiameter / 2;
+    expect(RAMP_DART_HOLES.holeDiameter).toBeLessThanOrEqual(left.size[1]);
+    for (const [side, row] of [['left', left], ['right', right]] as const) {
+      const first = rampDartHoleCentre(side, 0);
+      const last = rampDartHoleCentre(side, RAMP_DART_HOLES.holeCountPerWall - 1);
+      const span = Math.hypot(last[1] - first[1], last[2] - first[2]);
+      expect(span + 2 * r).toBeLessThanOrEqual(row.size[2]);
+      expect(span + 2 * r).toBeGreaterThan(row.size[2] - 0.5);
+      // the row is centred on the layout's row
+      expect((first[1] + last[1]) / 2).toBeCloseTo(row.centre[1], 6);
+      expect((first[2] + last[2]) / 2).toBeCloseTo(row.centre[2], 6);
+      expect(first[0]).toBe(row.centre[0]);
+    }
     const unit = buildRampUnit({ tier: 'rough', initialFiresLit: [false, false, false, false] });
     try {
-      const holes = unit.meshes.find((m) => m.name === 'ramp_dart_holes')!;
-      holes.geometry.computeBoundingBox();
-      const box = holes.geometry.boundingBox as THREE.Box3;
-      const r = RAMP_DART_HOLES.holeDiameter / 2;
-      const first = rampDartHoleCentre('left', 0);
-      const last = rampDartHoleCentre('left', RAMP_DART_HOLES.holeCountPerWall - 1);
-      expect(Math.abs(box.min.z - (first[2] - r))).toBeLessThan(0.02);
-      expect(Math.abs(box.max.z - (last[2] + r))).toBeLessThan(0.02);
-      expect(Math.abs(box.min.y - (first[1] - r))).toBeLessThan(0.02);
-      expect(Math.abs(box.max.y - (last[1] + r))).toBeLessThan(0.02);
+      expect(unit.meshes.map((m) => m.name)).not.toContain('ramp_dart_holes');
     } finally {
       unit.dispose();
     }

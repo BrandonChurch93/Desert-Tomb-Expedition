@@ -67,7 +67,8 @@ describe('src/world/ramp (Phase 4 Area 3 entry ramp)', () => {
       const unit = buildRampUnit({ seed: 1, tier });
       const stats = unit.getBudgetStats();
 
-      expect(stats.triangles).toBeGreaterThan(2_000);
+      // 1,644 on rough, 1,820 on preview, 2,172 on film now that eleven meshes are gone (Ruling 538rp, 494rz)
+      expect(stats.triangles).toBeGreaterThan(1_000);
       expect(stats.triangles).toBeLessThanOrEqual(roughBudget.triangles);
       expect(stats.triangles).toBeLessThanOrEqual(RAMP_BUDGET.maxTriangles);
 
@@ -87,29 +88,22 @@ describe('src/world/ramp (Phase 4 Area 3 entry ramp)', () => {
     const ramp = buildRampUnit({ seed: 1, tier: 'rough' });
     ramp.group.updateMatrixWorld(true);
 
-    const byName = new Map(ramp.meshes.map((m) => [m.name, m]));
-
-    // Sloping floor: x in [-2.25, 2.25], z in [-28, 0], top descends from 0 to -3.5
-    const floorBox = new THREE.Box3().setFromObject(byName.get('ramp_floor_limestone')!);
-    expect(floorBox.min.x).toBeCloseTo(area3.bounds.min[0], 3);
-    expect(floorBox.max.x).toBeCloseTo(area3.bounds.max[0], 3);
-    expect(floorBox.min.z).toBeCloseTo(area3.bounds.min[2], 1);
-    expect(floorBox.max.z).toBeCloseTo(area3.bounds.max[2], 1);
-    expect(floorBox.max.y).toBeCloseTo(area3.floor_level, 1);
-    expect(floorBox.min.y).toBeLessThan(area3.bounds.min[1]);
-
-    // Stepped corbelled ceiling spans the corridor width and length above the floor
-    const ceilBox = new THREE.Box3().setFromObject(byName.get('ramp_ceiling_corbelled')!);
-    expect(ceilBox.min.x).toBeCloseTo(area3.bounds.min[0], 2);
-    expect(ceilBox.max.x).toBeCloseTo(area3.bounds.max[0], 2);
-    expect(ceilBox.max.y).toBeGreaterThanOrEqual(area3.bounds.max[1]);
-
-    // Raised trap stone matches exact layout centre and responds to setTrapPressed
-    expect(ramp.trapStoneMesh.position.x).toBeCloseTo(RAMP_TRAP_STONE.centre[0], 3);
-    expect(ramp.trapStoneMesh.position.y).toBeCloseTo(RAMP_TRAP_STONE.centre[1], 3);
-    expect(ramp.trapStoneMesh.position.z).toBeCloseTo(RAMP_TRAP_STONE.centre[2], 3);
-    ramp.setTrapPressed(1);
-    expect(ramp.trapStoneMesh.position.y).toBeLessThan(RAMP_TRAP_STONE.centre[1] - 0.04);
+    // The floor, the ceiling and the raised stone are the made ramp's (src/world/ramp/loader.ts); the meshes in
+    // code that stood behind them are gone (Ruling 538rp, 494rz). Their bounds against Area 3 and the stone's
+    // place are read from the made ramp's own file in src/world/ramp/fallbackRows538rp.test.ts.
+    expect(ramp.meshes.map((m) => m.name)).not.toContain('ramp_floor_limestone');
+    expect(ramp.meshes.map((m) => m.name)).not.toContain('ramp_ceiling_corbelled');
+    expect(ramp.meshes.map((m) => m.name)).not.toContain('ramp_trap_stone');
+    // The wall at the ramp's foot (still built for the corridors' Node tests) stands across the area's far end
+    const footBox = new THREE.Box3().setFromObject(ramp.meshes.find((m) => m.name === 'ramp_foot_wall')!);
+    expect(footBox.min.x).toBeLessThanOrEqual(area3.bounds.min[0]);
+    expect(footBox.max.x).toBeGreaterThanOrEqual(area3.bounds.max[0]);
+    expect(footBox.max.z).toBeCloseTo(area3.bounds.min[2] + 0.5, 3);
+    expect(footBox.min.z).toBeCloseTo(area3.bounds.min[2], 3);
+    // The stone's press is taken with no stone in code to move (the made stone moves in src/world/ramp/loader.ts)
+    expect(RAMP_TRAP_STONE.centre[2]).toBeLessThan(area3.bounds.max[2]);
+    expect(RAMP_TRAP_STONE.centre[2]).toBeGreaterThan(area3.bounds.min[2]);
+    expect(() => ramp.setTrapPressed(1)).not.toThrow();
 
     // Brazier & 3 wall torch lights match exact layout fire points
     expect(ramp.fireLights[0].position.x).toBeCloseTo(RAMP_BRAZIER.firePoint[0], 3);
@@ -142,7 +136,8 @@ describe('src/world/ramp (Phase 4 Area 3 entry ramp)', () => {
       }
     });
     expect(meshCount).toBe(ramp.meshes.length);
-    expect(meshCount).toBeGreaterThanOrEqual(14);
+    // eight are left in code (Ruling 538rp, 494rz); the exact list is pinned in fallbackRows538rp.test.ts
+    expect(meshCount).toBeGreaterThanOrEqual(8);
 
     ramp.dispose();
   });
