@@ -1,9 +1,9 @@
 // Phase 4 unit builder for Area 3 (The entry ramp / descending entry corridor).
 // Deterministic seeded PRNG, procedural Three.js geometry + PBR textures, zero external URLs, zero bpy.
-// Staging in code, stand-in (userData.isStandIn = true, userData.standin = true, userData.unit = 'ramp').
+// The ramp is the made ramp (./loader.ts). The one mesh still made in code is the dust (./geometry.ts), which the
+// made dust card adopts (./dustMoteCard.ts); it is tagged userData.isStandIn / standin = true, unit = 'ramp'.
 
 import * as THREE from 'three';
-import { setTorchPlumeTime } from '../shared/softFlames';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import { buildRampGeometry, countGeometryTriangles } from './geometry';
 import { createRampMaterials } from './materials';
@@ -21,13 +21,7 @@ import {
   type RampBudgetStats,
   type RampTier,
 } from './spec';
-import { createRampTextureAtlas, createRampTextureAtlasAsync, type RampTextureAtlas } from './textures';
-import {
-  hideRampStaging,
-  loadRampArchitecture,
-  takeRampFallbacksOutOfScene,
-  type LoadedRampArchitecture,
-} from './loader';
+import { loadRampArchitecture, type LoadedRampArchitecture } from './loader';
 import { createRampFlames, type RampFlamesRig } from './flame';
 import { adoptRampDustMoteMade, loadRampDustMoteMade, type MadeMoteCard } from './dustMoteCard';
 import { loadRampSmallScorpions, type RampSmallScorpionsHandle } from './smallScorpions';
@@ -77,7 +71,8 @@ export interface RampUnitResult {
   readonly getDartsFiredAt: () => number | null;
   /**
    * The ramp made in Blender with its light baked (src/world/ramp/loader.ts), in work. Browser only: in Node and
-   * Vitest this is `null` at once and the staging in code stands. Once loaded, the staging it replaces is hidden.
+   * Vitest this is `null` at once. There is no staging in code behind it (Rulings 538rp, 538rz): nothing is hidden
+   * when it arrives, and nothing made in code is drawn in its place while it is refused.
    * In live play it stays open while the made ramp's download is refused (`RAMP_SECTION`, Ruling 538ml item 2).
    */
   readonly bakedReady: Promise<LoadedRampArchitecture | null>;
@@ -94,15 +89,13 @@ export function buildRampUnit(options: RampBuildOptions = {}): RampUnitResult {
   const seed = options.seed ?? RAMP_DEFAULT_SEED;
   const tier: RampTier = options.tier ?? 'rough';
   const rng = new SeededRandom(seed);
-  const atlas = createRampTextureAtlas(seed, tier);
-  return assembleRampUnit(options, seed, tier, rng, atlas);
+  return assembleRampUnit(options, seed, tier, rng);
 }
 
 /**
- * Time-sliced counterpart to `buildRampUnit` (Ruling 538az Item 3):
- * yields between procedural PBR texture sets and before geometry assembly
- * so building Entry Ramp during background preload never stalls a playable frame.
- * Produces bit-for-bit identical textures, materials, geometry, and lights.
+ * Counterpart to `buildRampUnit` for the background preload (Ruling 538az Item 3): it yields a frame before the
+ * unit is put together, so building the Entry Ramp never stalls a playable frame. The unit makes no texture in
+ * code any more (Rulings 538rp, 538rz), so there is nothing else to slice. Produces the same unit.
  */
 export async function buildRampUnitAsync(
   options: RampBuildOptions = {},
@@ -111,11 +104,8 @@ export async function buildRampUnitAsync(
   const seed = options.seed ?? RAMP_DEFAULT_SEED;
   const tier: RampTier = options.tier ?? 'rough';
   const rng = new SeededRandom(seed);
-  const atlas = yieldFrame
-    ? await createRampTextureAtlasAsync(seed, tier, yieldFrame)
-    : createRampTextureAtlas(seed, tier);
   if (yieldFrame) await yieldFrame();
-  return assembleRampUnit(options, seed, tier, rng, atlas);
+  return assembleRampUnit(options, seed, tier, rng);
 }
 
 function assembleRampUnit(
@@ -123,9 +113,8 @@ function assembleRampUnit(
   seed: number,
   tier: RampTier,
   rng: SeededRandom,
-  atlas: RampTextureAtlas,
 ): RampUnitResult {
-  const materials = createRampMaterials(atlas);
+  const materials = createRampMaterials();
   const geom = buildRampGeometry(materials, rng, tier);
 
   const group = new THREE.Group();
@@ -217,10 +206,10 @@ function assembleRampUnit(
     Boolean((options.initialFiresLit ?? RAMP_S03_FIRES_LIT)[i]),
   );
   let daylightFactor = options.daylightEnabled === false ? 0 : 1;
-  // The baked ramp, once it has loaded: its layers carry the fires' and the doorway's light, so the staging's own
+  // The baked ramp, once it has loaded: its layers carry the fires' and the doorway's light, so the unit's own
   // lights for them are put out (their light would otherwise count twice).
   let baked: LoadedRampArchitecture | null = null;
-  // With the baked ramp come sculpted flame tongues (src/world/ramp/flame.ts); the staging's cone flames are hidden.
+  // With the baked ramp come sculpted flame tongues (src/world/ramp/flame.ts); no cone flame is built in code.
   let flames: RampFlamesRig | null = null;
   let wallTorches: LoadedRampWallTorches | null = null;
   let madeMote: MadeMoteCard | null = null;
@@ -251,25 +240,19 @@ function assembleRampUnit(
   };
 
   const dummyMat = new THREE.Matrix4();
-  const zeroMat = new THREE.Matrix4().makeScale(0, 0, 0);
   const tmpPos = new THREE.Vector3();
   const tmpQuat = new THREE.Quaternion();
   const tmpScale = new THREE.Vector3();
   const tmpEuler = new THREE.Euler();
 
-  const applyDaylight = (t: number): void => {
+  const applyDaylight = (): void => {
     const clamped = Math.max(0, Math.min(2, daylightFactor));
     daylightLight.visible = clamped > 0.001;
     daylightLight.intensity = RAMP_LIGHTING.daylight.intensity * clamped;
-    // Once the baked ramp has loaded it brings its own shafts; the staging's stay hidden.
-    geom.daylightShaftMesh.visible = !baked && clamped > 0.001;
-    const shimmer = 0.94 + 0.06 * Math.sin(t * 0.8 + seed * 0.37);
-    materials.daylightShaft.opacity = 0.14 * Math.min(1, clamped) * shimmer;
     syncBaked();
   };
 
   const applyFires = (t: number): void => {
-    setTorchPlumeTime(materials, t);
     const { amplitude, primaryHz, secondaryHz } = RAMP_LIGHTING.flicker;
 
     for (let i = 0; i < fireSpecs.length; i++) {
@@ -278,8 +261,6 @@ function assembleRampUnit(
       const lit = firesLit[i];
 
       if (!lit) {
-        geom.flameCores.setMatrixAt(i, zeroMat);
-        geom.flameOuters.setMatrixAt(i, zeroMat);
         light.visible = false;
         light.intensity = 0;
         fireStrengths[i] = 0;
@@ -294,24 +275,7 @@ function assembleRampUnit(
       light.visible = true;
       light.intensity = spec.baseIntensity * flicker;
       fireStrengths[i] = flicker;
-
-      tmpEuler.set(n2 * 0.09, 0, n1 * 0.11);
-      tmpQuat.setFromEuler(tmpEuler);
-
-      const s = spec.flameScale;
-      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + 0.05 * s, spec.firePoint[2]);
-      tmpScale.set((1.0 + n2 * 0.08) * s, flicker * s, (1.0 - n2 * 0.06) * s);
-      dummyMat.compose(tmpPos, tmpQuat, tmpScale);
-      geom.flameCores.setMatrixAt(i, dummyMat);
-
-      tmpPos.set(spec.firePoint[0], spec.firePoint[1] + 0.12 * s, spec.firePoint[2]);
-      tmpScale.set((1.0 + n1 * 0.12) * s, (1.0 + n1 * 0.2) * s, (1.0 + n2 * 0.1) * s);
-      dummyMat.compose(tmpPos, tmpQuat, tmpScale);
-      geom.flameOuters.setMatrixAt(i, dummyMat);
     }
-
-    geom.flameCores.instanceMatrix.needsUpdate = true;
-    geom.flameOuters.instanceMatrix.needsUpdate = true;
 
     // Brazier ember glow tracks brazier lit state
     const brazierLit = firesLit[0];
@@ -344,7 +308,7 @@ function assembleRampUnit(
 
   const update = (t: number): void => {
     lastTimeS = t;
-    applyDaylight(t);
+    applyDaylight();
     applyFires(t);
     applyDustMotes(t);
     smallScorpions?.update(t, creatureScatterStartTime);
@@ -371,7 +335,7 @@ function assembleRampUnit(
 
   const setDaylightStrength = (factor: number): void => {
     daylightFactor = factor;
-    applyDaylight(0);
+    applyDaylight();
   };
 
   const setTrapPressed = (pressed01: number): void => {
@@ -397,8 +361,9 @@ function assembleRampUnit(
   const budgetStats: RampBudgetStats = {
     triangles,
     drawCalls: geom.meshes.length,
-    textureBytes: atlas.totalBytes,
-    textureMb: Number((atlas.totalBytes / (1024 * 1024)).toFixed(3)),
+    // the unit makes no texture in code (Rulings 538rp, 538rz); the made ramp's maps are counted by its manifest
+    textureBytes: 0,
+    textureMb: 0,
     lights: lights.length,
     meshes: geom.meshes.length,
   };
@@ -410,7 +375,7 @@ function assembleRampUnit(
       ? Promise.all([
           // In live play a refused download of the made ramp is tried again without end (Ruling 538ml item 2,
           // `src/core/sectionLoadRetry.ts`): this promise then stays open, the section stays not ready, the tomb's
-          // door stays shut and the staging in code is never drawn in the made ramp's place. Elsewhere (capture,
+          // door stays shut and nothing made in code is drawn in the made ramp's place. Elsewhere (capture,
           // the film, tests) it is one try, as before.
           loadSection(RAMP_SECTION, () => loadRampArchitecture()),
           loadRampWallTorches().catch(() => null),
@@ -441,7 +406,6 @@ function assembleRampUnit(
             if (loadedScorpions) group.add(loadedScorpions.object);
             darts = loadedDarts;
             if (loadedDarts) group.add(loadedDarts.object);
-            hideRampStaging(geom.meshes);
             group.add(loaded.group);
             if (loadedTorches) {
               group.add(loadedTorches.group);
@@ -459,13 +423,7 @@ function assembleRampUnit(
               seed,
               loaded.brazierFlameGeometry,
             );
-            geom.flameCores.visible = false;
-            geom.flameOuters.visible = false;
-            geom.flameCores.userData.hiddenBy = 'ramp.flames';
-            geom.flameOuters.userData.hiddenBy = 'ramp.flames';
             group.add(flames.group);
-            // Ruling 538rp (494rz): the cone flames, the webs in code and the hall's near wall leave the scene
-            takeRampFallbacksOutOfScene(geom.meshes);
             loaded.setTrapPressed(trapPressed01);
             update(lastTimeS);
             return loaded;
@@ -482,10 +440,6 @@ function assembleRampUnit(
             } else {
               console.warn('[ramp.architecture] the scene went away while the made ramp was still refused:', err);
             }
-            if (!disposed) {
-              hideRampStaging(geom.meshes);
-              takeRampFallbacksOutOfScene(geom.meshes);
-            }
             return null;
           })
       : Promise.resolve(null);
@@ -501,7 +455,6 @@ function assembleRampUnit(
     madeMote?.map.dispose();
     for (const d of geom.disposables) d.dispose();
     materials.dispose();
-    atlas.dispose();
   };
 
   return {

@@ -195,7 +195,8 @@ describe('Entry Ramp — a refused download of the made ramp (Ruling 538ml item 
       expect(ramp).toBeTruthy();
       expect(ramp.group.visible).toBe(false);
       const meshes = count(ramp.group);
-      expect(meshes.total).toBeGreaterThanOrEqual(8);
+      // the one mesh the unit still makes in code is its dust (Rulings 538rp, 538rz); it is not drawn either
+      expect(meshes.total).toBe(1);
       expect(meshes.drawn).toBe(0);
       expect(meshes.flaggedDrawn).toBe(0);
 

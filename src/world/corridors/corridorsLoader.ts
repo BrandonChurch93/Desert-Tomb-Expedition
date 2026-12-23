@@ -28,7 +28,7 @@ export const CORRIDORS_BUDGET = {
  * The other throats are faces of each room's merged wall mesh and cannot be hidden alone: the kit lines them
  * a few centimetres inside the opening instead, and those wall meshes stay as they are.
  */
-export const CORRIDORS_STAGING_MESH_NAMES: readonly string[] = ['ramp_foot_wall'];
+export const CORRIDORS_STAGING_MESH_NAMES: readonly string[] = [];
 
 export interface CorridorsPortalDef {
   readonly id: number;

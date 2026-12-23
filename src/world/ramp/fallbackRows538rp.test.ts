@@ -1,10 +1,10 @@
 // Ruling 538rp (494rz): the Entry Ramp's fifteen fallback meshes made in code that sat behind made rows.
 // In play none of them can be drawn: the ramp's group stays hidden until the made ramp, the corridors and the
-// holders are in (src/scenes/stageRampCorridors.ts), and the tomb's door waits on the same group. So:
-//  - eleven are no longer built at all (their builders, materials and three texture sets are gone);
-//  - four are still built, because tests of other owners read them from the unit in Node
-//    (src/world/corridors/corridors.test.ts: `ramp_foot_wall`; src/world/shared/softVfx.test.ts: a flame and a
-//    web). They leave the scene once the made ramp is in, so no row of the mesh list names them.
+// holders are in (src/scenes/stageRampCorridors.ts), and the tomb's door waits on the same group. So none of the
+// fifteen is built: eleven went with 494rz (their builders, materials and three texture sets), and the last four
+// (`ramp_foot_wall`, `ramp_flames_core`, `ramp_flames_outer`, `ramp_cobwebs`) with Ruling 538rz (494ss), which let
+// the two shared tests that read them from the unit change (src/world/corridors/corridorsLoader.ts:31,
+// src/world/shared/softVfx.test.ts:123). The positive tests that replace those are in ./fallbacksOut538rz.test.ts.
 // The bounds are read from the made ramp's own file, not from a mesh made in code. Collision and play read the
 // layout, never the unit. A made ramp that fails to load is loud, and nothing made in code is drawn in its place.
 
@@ -17,12 +17,7 @@ import { setSectionLoadRetry } from '../../core/sectionLoadRetry';
 import { collectMeshInventory, syncStandInFlags } from '../../parts/register';
 import { buildLayoutColliders } from '../../scenes/colliders';
 import { buildRampUnit, type RampUnitResult } from './index';
-import {
-  RAMP_FALLBACKS_OUT_ON_MOUNT_NAMES,
-  hideRampStaging,
-  takeRampFallbacksOutOfScene,
-  type RampManifest,
-} from './loader';
+import { RAMP_CODE_MADE_MESH_NAMES, type RampManifest } from './loader';
 import { RAMP_AREA_ID, RAMP_TRAP_STONE } from './spec';
 
 afterEach(() => {
@@ -30,8 +25,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-/** The eleven that are gone: the unit builds none of them. */
-const GONE = [
+/** The eleven that went with 494rz. */
+const ELEVEN = [
   'ramp_brazier_embers',
   'ramp_ceiling_corbelled',
   'ramp_dart_holes',
@@ -44,15 +39,15 @@ const GONE = [
   'ramp_trap_stone',
   'ramp_walls_painted',
 ];
-/** The four still built for the Node tests of other owners; out of the scene once the made ramp is in. */
-const OUT_ON_MOUNT = ['ramp_cobwebs', 'ramp_flames_core', 'ramp_flames_outer', 'ramp_foot_wall'];
-/** The fifteen rows of Ruling 538rp. */
-const FIFTEEN = [...GONE, ...OUT_ON_MOUNT].sort();
-/** The rows the register (src/parts/register.ts) gives the four in the mesh list. */
-const FOUR_ROW_LABELS = ['ramp.cobwebs', 'ramp.painted-side-walls-of-the-ramp', 'ramp.wall-torches-in-holders'];
-/** The rows the register gave the fifteen in the mesh list. */
+/** The four that went with Ruling 538rz (494ss). */
+const FOUR = ['ramp_cobwebs', 'ramp_flames_core', 'ramp_flames_outer', 'ramp_foot_wall'];
+/** The fifteen rows of Ruling 538rp: the unit builds none of them. */
+const FIFTEEN = [...ELEVEN, ...FOUR].sort();
+/** The rows the register (src/parts/register.ts) gave the fifteen in the mesh list. */
 const FIFTEEN_ROW_LABELS = [
-  ...FOUR_ROW_LABELS,
+  'ramp.cobwebs',
+  'ramp.painted-side-walls-of-the-ramp',
+  'ramp.wall-torches-in-holders',
   'front.sand-drifts-heaps-and-cones',
   'ramp.braziers-and-fire-bowls',
   'ramp.dart-holes',
@@ -60,8 +55,8 @@ const FIFTEEN_ROW_LABELS = [
   'ramp.raised-trap-stone',
   'ramp.stone-floor-slabs',
 ];
-/** The three of Ruling 538ro part B item 3 (out of the scene with the made ramp), and the dust the made card adopts. */
-const OTHER_CODE_MADE = ['ramp_clay_jars', 'ramp_daylight_shafts', 'ramp_dust_motes', 'ramp_gilded_sun_discs'];
+/** What the unit still makes in code: the dust the made card adopts. */
+const CODE_MADE = ['ramp_dust_motes'];
 
 const ASSETS = resolve(__dirname, '../../../public/assets/ramp');
 
@@ -118,54 +113,44 @@ function buildRampAsInAPage(): RampUnitResult {
 }
 
 describe('Entry Ramp: the fifteen fallback meshes made in code (Ruling 538rp, 494rz)', () => {
-  it('builds none of the eleven that could never be drawn in play', () => {
+  it('builds 0 of the fifteen, none of which could ever be drawn in play', () => {
+    expect(FIFTEEN).toHaveLength(15);
     const ramp = buildRampUnit({ seed: 1, tier: 'rough' });
     const built = [...ramp.meshes.map((m) => m.name), ...meshNamesUnder(ramp.group)];
-    for (const n of GONE) expect(built, n).not.toContain(n);
+    for (const n of FIFTEEN) expect(built, n).not.toContain(n);
+    expect(built.filter((n) => FIFTEEN.includes(n))).toHaveLength(0);
     expect('trapStoneMesh' in ramp).toBe(false);
     ramp.dispose();
   });
 
-  it('fails if a row returns: the unit builds these code-made meshes and no other, on every tier', () => {
+  it('fails if a row returns: the unit builds its dust and no other code-made mesh, on every tier', () => {
+    expect([...RAMP_CODE_MADE_MESH_NAMES]).toEqual(CODE_MADE);
     for (const tier of ['rough', 'preview', 'film'] as const) {
       const ramp = buildRampUnit({ seed: 1, tier });
-      const want = [...OUT_ON_MOUNT, ...OTHER_CODE_MADE].sort();
-      expect(ramp.meshes.map((m) => m.name).sort()).toEqual(want);
-      expect(meshNamesUnder(ramp.group).sort()).toEqual(want);
+      expect(ramp.meshes.map((m) => m.name).sort()).toEqual(CODE_MADE);
+      expect(meshNamesUnder(ramp.group).sort()).toEqual(CODE_MADE);
       ramp.dispose();
     }
   });
 
-  it('once the made ramp is in, none of the fifteen is in the scene and no row of the mesh list names one', () => {
-    expect([...RAMP_FALLBACKS_OUT_ON_MOUNT_NAMES].sort()).toEqual(OUT_ON_MOUNT);
+  it('none of the fifteen is in the scene and no row of the mesh list names one, before the made ramp or after', () => {
     const ramp = buildRampUnit({ seed: 1, tier: 'rough' });
-    // what the unit does when the made ramp arrives (src/world/ramp/index.ts)
-    hideRampStaging(ramp.meshes);
-    const out = takeRampFallbacksOutOfScene(ramp.meshes);
-    expect([...out].sort()).toEqual(OUT_ON_MOUNT);
     const under = meshNamesUnder(ramp.group);
     for (const n of FIFTEEN) expect(under, n).not.toContain(n);
-    // of the unit's own code-made meshes only the dust is left in the scene (the made card adopts it)
-    expect(under).toEqual(['ramp_dust_motes']);
+    // of the unit's own code-made meshes only the dust is in the scene (the made card adopts it)
+    expect(under).toEqual(CODE_MADE);
     // The mesh list names a row by its part where the register knows the mesh's name, else by the mesh's name.
-    // Before the made ramp is in, the four are rows of it; after, the only row left is the dust.
-    const fresh = buildRampUnit({ seed: 1, tier: 'rough' });
-    syncStandInFlags(fresh.group);
-    const before = collectMeshInventory(fresh.group).map((r) => r.rawLabel);
-    for (const part of FOUR_ROW_LABELS) expect(before, part).toContain(part);
-    fresh.dispose();
     syncStandInFlags(ramp.group);
     const rows = collectMeshInventory(ramp.group);
     for (const row of rows) {
       expect(FIFTEEN, row.rawLabel).not.toContain(row.rawLabel);
       expect(FIFTEEN_ROW_LABELS, row.rawLabel).not.toContain(row.rawLabel);
     }
-    expect(rows.map((r) => r.rawLabel)).toEqual(['ramp_dust_motes']);
-    // the unit still frees the four: they stay in its own list
-    for (const n of OUT_ON_MOUNT) {
-      const mesh = ramp.meshes.find((m) => m.name === n)!;
-      expect(mesh.parent).toBeNull();
-      expect(mesh.visible).toBe(false);
+    expect(rows.map((r) => r.rawLabel)).toEqual(CODE_MADE);
+    // nothing is hidden or marked: there is no staging left for the made ramp to hide
+    for (const m of ramp.meshes) {
+      expect(m.parent).toBe(ramp.group);
+      expect(m.userData.hiddenBy).toBeUndefined();
     }
     ramp.dispose();
   });
@@ -220,8 +205,6 @@ describe('Entry Ramp: the fifteen fallback meshes made in code (Ruling 538rp, 49
   it('collision and play do not read the unit: the colliders are the layout\'s, with the ramp built or not', () => {
     const before = JSON.stringify(buildLayoutColliders());
     const ramp = buildRampUnit({ seed: 1, tier: 'rough' });
-    hideRampStaging(ramp.meshes);
-    takeRampFallbacksOutOfScene(ramp.meshes);
     // the stone's press is still taken with no stone made in code to move
     expect(() => {
       ramp.setTrapPressed(1);
@@ -247,6 +230,8 @@ describe('Entry Ramp: the fifteen fallback meshes made in code (Ruling 538rp, 49
       expect(loud).toHaveLength(1);
       const under = meshNamesUnder(ramp.group);
       for (const n of FIFTEEN) expect(under, n).not.toContain(n);
+      // what is left in the scene is the dust alone: no floor, no wall, no flame, no web made in code
+      expect(under).toEqual(CODE_MADE);
     } finally {
       ramp.dispose();
       warn.mockRestore();

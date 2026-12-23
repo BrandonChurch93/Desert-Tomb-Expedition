@@ -14,7 +14,7 @@ import {
   RAMP_UNIT,
   type RampTier,
 } from './index';
-import { RAMP_BRAZIER, RAMP_TRAP_STONE, RAMP_WALL_TORCHES } from './spec';
+import { RAMP_BRAZIER, RAMP_FOOT_WALL_SOLIDS, RAMP_TRAP_STONE, RAMP_WALL_TORCHES } from './spec';
 
 interface LayoutAreaJson {
   id: string;
@@ -67,16 +67,19 @@ describe('src/world/ramp (Phase 4 Area 3 entry ramp)', () => {
       const unit = buildRampUnit({ seed: 1, tier });
       const stats = unit.getBudgetStats();
 
-      // 1,644 on rough, 1,820 on preview, 2,172 on film now that eleven meshes are gone (Ruling 538rp, 494rz)
-      expect(stats.triangles).toBeGreaterThan(1_000);
+      // The unit's own count is of what it makes in code. That is now its dust alone (Rulings 538rp, 538rz): 96
+      // triangles on rough, 128 on preview, 192 on film, in 1 draw call, with no texture made in code. The made
+      // ramp's own triangles and maps are counted from its manifest (src/world/ramp/loader.test.ts).
+      expect(stats.triangles).toBe({ rough: 96, preview: 128, film: 192 }[tier]);
       expect(stats.triangles).toBeLessThanOrEqual(roughBudget.triangles);
       expect(stats.triangles).toBeLessThanOrEqual(RAMP_BUDGET.maxTriangles);
 
-      expect(stats.drawCalls).toBeGreaterThan(5);
+      expect(stats.drawCalls).toBe(1);
       expect(stats.drawCalls).toBeLessThanOrEqual(roughBudget.drawCalls);
       expect(stats.drawCalls).toBeLessThanOrEqual(RAMP_BUDGET.maxDrawCalls);
 
-      expect(stats.textureMb).toBeGreaterThan(0);
+      expect(stats.textureMb).toBe(0);
+      expect(stats.textureBytes).toBe(0);
       expect(stats.textureMb).toBeLessThanOrEqual(roughBudget.textureMb);
       expect(stats.textureMb).toBeLessThanOrEqual(RAMP_BUDGET.maxTextureMb);
 
@@ -94,12 +97,17 @@ describe('src/world/ramp (Phase 4 Area 3 entry ramp)', () => {
     expect(ramp.meshes.map((m) => m.name)).not.toContain('ramp_floor_limestone');
     expect(ramp.meshes.map((m) => m.name)).not.toContain('ramp_ceiling_corbelled');
     expect(ramp.meshes.map((m) => m.name)).not.toContain('ramp_trap_stone');
-    // The wall at the ramp's foot (still built for the corridors' Node tests) stands across the area's far end
-    const footBox = new THREE.Box3().setFromObject(ramp.meshes.find((m) => m.name === 'ramp_foot_wall')!);
-    expect(footBox.min.x).toBeLessThanOrEqual(area3.bounds.min[0]);
-    expect(footBox.max.x).toBeGreaterThanOrEqual(area3.bounds.max[0]);
-    expect(footBox.max.z).toBeCloseTo(area3.bounds.min[2] + 0.5, 3);
-    expect(footBox.min.z).toBeCloseTo(area3.bounds.min[2], 3);
+    // The wall at the ramp's foot is no longer built in code (Ruling 538rz, 494ss); it is the layout's solids that
+    // stand across the area's far end, and the walker's stop at them is in src/world/ramp/fallbacksOut538rz.test.ts.
+    expect(ramp.meshes.map((m) => m.name)).not.toContain('ramp_foot_wall');
+    const footMinX = Math.min(...RAMP_FOOT_WALL_SOLIDS.map((s) => s.centre[0] - s.size[0] / 2));
+    const footMaxX = Math.max(...RAMP_FOOT_WALL_SOLIDS.map((s) => s.centre[0] + s.size[0] / 2));
+    const footMinZ = Math.min(...RAMP_FOOT_WALL_SOLIDS.map((s) => s.centre[2] - s.size[2] / 2));
+    const footMaxZ = Math.max(...RAMP_FOOT_WALL_SOLIDS.map((s) => s.centre[2] + s.size[2] / 2));
+    expect(footMinX).toBeLessThanOrEqual(area3.bounds.min[0]);
+    expect(footMaxX).toBeGreaterThanOrEqual(area3.bounds.max[0]);
+    expect(footMaxZ).toBeCloseTo(area3.bounds.min[2] + 0.5, 3);
+    expect(footMinZ).toBeCloseTo(area3.bounds.min[2], 3);
     // The stone's press is taken with no stone in code to move (the made stone moves in src/world/ramp/loader.ts)
     expect(RAMP_TRAP_STONE.centre[2]).toBeLessThan(area3.bounds.max[2]);
     expect(RAMP_TRAP_STONE.centre[2]).toBeGreaterThan(area3.bounds.min[2]);
@@ -136,8 +144,8 @@ describe('src/world/ramp (Phase 4 Area 3 entry ramp)', () => {
       }
     });
     expect(meshCount).toBe(ramp.meshes.length);
-    // eight are left in code (Ruling 538rp, 494rz); the exact list is pinned in fallbackRows538rp.test.ts
-    expect(meshCount).toBeGreaterThanOrEqual(8);
+    // one is left in code, the dust (Rulings 538rp, 538rz); the exact list is pinned in fallbackRows538rp.test.ts
+    expect(meshCount).toBe(1);
 
     ramp.dispose();
   });
