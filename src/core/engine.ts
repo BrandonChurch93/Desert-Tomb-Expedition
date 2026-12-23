@@ -923,6 +923,7 @@ export class Engine {
       canStartEscape: () => (this.blockout ? this.blockout.isEscapeReady() : true),
       onEscapeBlocked: () => this.blockout?.ensureEscapeLoading(this.walkSim?.state.walker.z ?? null),
       canTakeCampCrateTools: () => (this.blockout ? this.blockout.isOpenCrateReady() : true),
+      canTakeTool: (id) => (this.blockout ? this.blockout.isToolModelDrawn(id) : true),
     });
     if (ordinary.action !== 'none') this.syncBlockoutVisuals();
     return ordinary;
@@ -1094,6 +1095,8 @@ export class Engine {
       {
         canStartEscape: () => (this.blockout ? this.blockout.isEscapeReady() : true),
         onEscapeBlocked: () => this.blockout?.ensureEscapeLoading(this.walkSim?.state.walker.z ?? null),
+        canTakeCampCrateTools: () => (this.blockout ? this.blockout.isOpenCrateReady() : true),
+        canTakeTool: (id) => (this.blockout ? this.blockout.isToolModelDrawn(id) : true),
       },
     );
     if (this.handTurnPromptRemainingTicks > 0) {
