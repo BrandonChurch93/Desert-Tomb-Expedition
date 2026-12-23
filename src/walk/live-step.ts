@@ -797,6 +797,32 @@ export function interactLive(
   return showBlockedPressWords(sim.state, n.eyeHeightM, pressLive(sim, n, by, opts), by);
 }
 
+/** Ruling 538st (494tz): true when a headset hand lies inside an active world action's 3D touch radius (world beats belt). */
+function handInWorldActionTouchRadius(s: FullWalkState, by: LiveHand): boolean {
+  const m = s.mechanisms;
+  const at = by.at;
+  const pos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
+  if (campCrateContestDistance(m, s.tools.inventory, s.walker, by) <= HAND_REACH_M) return true;
+  if (campLampPressLights(s.tools, s.walker, by.hand) && dist3d(at, [24.36, -0.35, 52.154]) <= CAMP_LAMP_TOUCH_M) return true;
+  if (!m.doorSunDiscTurned && dist3d(at, DOOR_SEAL_SOCKET_POS) <= DOOR_SEAL_TOUCH_M) return true;
+  if (pos.every((v, axis) => v >= chestRoom.min[axis] && v <= chestRoom.max[axis])) {
+    const rt = treasuryPropRuntime(s);
+    if ((!m.treasuryChestOpened || !m.treasuryJewelTaken) && treasuryChestTouchDistanceM(at) <= TREASURY_CHEST_HAND_REACH_M) return true;
+    if (!m.treasuryWallBrushed && dist3d(at, [Math.max(6.25, Math.min(10.95, at[0])), -2.2, -42.195]) <= TREASURY_CHEST_HAND_REACH_M) return true;
+    if (TREASURY_AMPHORAE.some((j) => !rt.brokenJarIds.has(j.id) && dist3d(at, [j.centre[0], j.centre[1] + 0.1, j.centre[2]]) <= TREASURY_PROP_HAND_REACH_M)) return true;
+    if ((rt.potState !== 'broken' && dist3d(at, TREASURY_POT_INTERACT_POS) <= TREASURY_PROP_HAND_REACH_M) || dist3d(at, TREASURY_COINS_INTERACT_POS) <= TREASURY_PROP_HAND_REACH_M) return true;
+  }
+  if (s.areaId === RAMP_AREA_ID && !m.escapeActive) {
+    if (rampWalkerHasFlame(s) && ((!m.rampBrazierLit && dist3d(at, RAMP_BRAZIER.firePoint) <= CAMP_LAMP_TOUCH_M) || RAMP_WALL_TORCHES.some((t, i) => !m.rampWallTorchesLit[i] && dist3d(at, t.firePoint) <= KEYROOM_WALL_TORCH_TOUCH_M))) return true;
+    if (!m.dartStonePressed && isToolWithWalker(s.tools.inventory.prybar, false) && !isOnRampTrapStone(pos[0], pos[2]) && distToBox3d(RAMP_TRAP_STONE.centre, RAMP_TRAP_STONE.size, at) <= CAMP_CRATE_BAR_TOUCH_M) return true;
+  }
+  if (s.areaId === '4' && m.pillarsOilLit && !m.sunBeamHitsSeal && PILLARS_MIRRORS.some((mr, i) => !m.mirrorsAligned[i] && dist3d(at, mr.centre) <= 0.7)) return true;
+  if (s.areaId === '5' && !m.bridgeChainPulled && dist3d(at, [1.8, -2.3, -55.4]) <= 0.65) return true;
+  if (s.areaId === '6' && ((hasHeldLitTorch(s) && KEYROOM_TORCHES.some((t, i) => !m.keyRoomWallTorchesLit[i] && dist3d(at, t.flamePos) <= KEYROOM_WALL_TORCH_TOUCH_M)) || (m.keyRoomTrapActive && !m.keyRoomGearsJammed && (dist3d(at, KEYROOM_GEAR_RECESS.largeGearCenter) <= KEYROOM_GEAR_RECESS.largeGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M || dist3d(at, KEYROOM_GEAR_RECESS.smallGearCenter) <= KEYROOM_GEAR_RECESS.smallGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M)))) return true;
+  if (s.areaId === '7' && hasCarriedLitTorch(s) && GALLERY_TORCHES.some((t, i) => !m.galleryTorchesLit[i] && dist3d(at, [t.x, t.y, t.z]) <= GALLERY_TORCH_TOUCH_RADIUS_M)) return true;
+  return s.areaId === '8' && m.burialOilLit && ((!m.sarcophagusUnlocked && dist3d(at, BURIAL_SARCOPHAGUS.lockCentre) <= SARCOPHAGUS_LOCK_TOUCH_M) || (m.sarcophagusUnlocked && m.sarcophagusLidOpenProgress === 0 && distToBox3d(BURIAL_SARCOPHAGUS.boxCentre, BURIAL_SARCOPHAGUS.boxSize, at) <= HAND_REACH_M));
+}
+
 /** The press itself, as `interactLive` answers it. */
 function pressLive(
   sim: WalkSimulation,
@@ -870,6 +896,8 @@ function pressLive(
   if (!by || !by.useOnly) {
     let bestId: ToolId | null = null;
     let bestDist = by ? HAND_REACH_M : DESKTOP_PICKUP_REACH_M;
+    let beltId: ToolId | null = null;
+    let beltDist = HAND_REACH_M;
     for (const id of ALL_TOOL_IDS) {
       const t = s.tools.inventory[id];
       if (t.location === 'camp_crate' && opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools()) {
@@ -896,9 +924,8 @@ function pressLive(
       // From the far ledge it is within 3.2 m of the set-back point: taken there, the slabs shut the walker out.
       if (id === 'key' && t.location === 'pedestal' && keyRoomSide(pos[2]) !== 1) continue;
       const rawTp = s.tools.positions[id];
-      const tp = riding && t.location === 'rides_at' && !(id === 'torch' && s.tools.torchHolderId)
-        ? ridingToolWorldPosition(s.walker, id, rawTp)
-        : rawTp;
+      const isBelt = riding && t.location === 'rides_at' && !(id === 'torch' && s.tools.torchHolderId);
+      const tp = isBelt ? ridingToolWorldPosition(s.walker, id, rawTp) : rawTp;
       // Ruling 538rj 4b (494rl): golden mask inside the open sarcophagus uses Burial's pure
       // burialMaskHandReach (1.10 m) and beats waist belt pickups when reaching toward the sarcophagus.
       if (by && id === 'mask') {
@@ -912,7 +939,9 @@ function pressLive(
       const d = by
         ? Math.hypot(tp[0] - by.at[0], tp[1] - by.at[1], tp[2] - by.at[2])
         : Math.hypot(tp[0] - pos[0], tp[2] - pos[2]);
-      if (d < bestDist) { bestDist = d; bestId = id; }
+      if (isBelt) {
+        if (d < beltDist) { beltDist = d; beltId = id; }
+      } else if (d < bestDist) { bestDist = d; bestId = id; }
     }
     // The loose map on the camp table (or where it was let go) is taken like a tool when it is the nearest thing.
     // An unlit torch in hand at the lamp is lit first: that press is needed, the map is not.
@@ -972,6 +1001,11 @@ function pressLive(
         stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
         return { action: 'pickup', detail: `Picked up ${bestId}` };
       }
+    } else if (beltId && by && !handInWorldActionTouchRadius(s, by)) {
+      pickUpTool(s.tools, beltId, by.hand);
+      s.tools.doorSealMessages = [];
+      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+      return { action: 'pickup', detail: `Picked up ${beltId}` };
     }
   }
 
