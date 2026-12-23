@@ -724,6 +724,11 @@ export interface LiveInteractOptions {
    * take key does nothing for tools still at `camp_crate`.
    */
   canTakeCampCrateTools?: () => boolean;
+  /**
+   * 494sn: returns true only once the given tool's made model is drawn (no take before draw).
+   * While false for a tool id, desktop key, controller squeeze, and tracked-hand pinch cannot take it.
+   */
+  canTakeTool?: (id: ToolId) => boolean;
 }
 
 /**
@@ -806,6 +811,9 @@ function pressLive(
       if (t.location === 'camp_crate' && opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools()) {
         continue;
       }
+      if (opts?.canTakeTool && !opts.canTakeTool(id)) {
+        continue;
+      }
       const lying = t.location === 'camp_crate' || t.location === 'ground' || t.location === 'pedestal' || t.location === 'sarcophagus';
       // A hand also takes a thing back from where it rides: the belt, the satchel, an iron holder.
       const riding = Boolean(by) && (t.location === 'rides_at' || t.location === 'door_seal_holder');
@@ -847,10 +855,16 @@ function pressLive(
     const torchWaitsAtLamp = !by && !s.tools.inventory.torch.lit &&
       (s.tools.inventory.torch.location === 'main_hand' || s.tools.inventory.torch.location === 'other_hand') &&
       Math.hypot(24.36 - pos[0], 52.154 - pos[2]) < CAMP_LAMP_KEY_REACH_M;
-    // Crate tools hidden until their crate's model settles (Ruling 505m) still stand in the map's way.
+    // Crate tools hidden until their crate's model settles (Ruling 505m) or their own made model is drawn (494sn) still stand in the map's way.
+    const anyCrateToolUndrawn = Boolean(
+      opts?.canTakeTool &&
+      ALL_TOOL_IDS.some((id) => s.tools.inventory[id].location === 'camp_crate' && !opts.canTakeTool!(id)),
+    );
     const mapRivalM = Math.min(bestId ? bestDist : Number.POSITIVE_INFINITY,
       campCrateContestDistance(s.mechanisms, s.tools.inventory, s.walker, by), // a shut crate the pry bar could open now
-      opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools() ? campHiddenCrateToolM(s.tools, s.walker, by) : Number.POSITIVE_INFINITY);
+      (opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools()) || anyCrateToolUndrawn
+        ? campHiddenCrateToolM(s.tools, s.walker, by)
+        : Number.POSITIVE_INFINITY);
     if (!torchWaitsAtLamp && campMapWinsPress(s.mechanisms, s.walker, mapRivalM, by) &&
         takeCampMap(s.tools, s.mechanisms, s.walker, n.eyeHeightM, by)) {
       stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);

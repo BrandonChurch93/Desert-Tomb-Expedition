@@ -1265,6 +1265,27 @@ export function upgradeToolRootWithHero(
 }
 
 /**
+ * 494sn: true once the tool root's made GLB model has been mounted (`heroToolUpgraded === true`)
+ * and has at least one visible non-stand-in mesh ready to draw.
+ */
+export function isHeroToolDrawn(toolRoot: THREE.Object3D | undefined): boolean {
+  if (!toolRoot || toolRoot.userData?.heroToolUpgraded !== true) return false;
+  let hasDrawnMesh = false;
+  toolRoot.traverse((obj) => {
+    if (hasDrawnMesh) return;
+    if (
+      (obj as THREE.Mesh).isMesh &&
+      obj.visible &&
+      obj.userData?.standin !== true &&
+      obj.userData?.isStandIn !== true
+    ) {
+      hasDrawnMesh = true;
+    }
+  });
+  return hasDrawnMesh;
+}
+
+/**
  * One-shot lazy browser upgrade triggered when a deferred carried tool (e.g. burial mask)
  * is first rendered in live mode, avoiding any pre-spawn download or blockout.ts coupling.
  */

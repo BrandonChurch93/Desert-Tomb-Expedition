@@ -58,6 +58,7 @@ import {
   buildTorchHolderMesh,
   MESSAGE_VISUAL_STYLE,
   createFloatingWordSprite,
+  isHeroToolDrawn,
   upgradeBlockoutToolsInBrowser,
   upgradeTorchHoldersInBrowser,
   type ExplorerHandsPair,
@@ -2845,6 +2846,12 @@ export class BlockoutSceneCore {
   /** Returns true once `camp_open_crate.glb` has settled (loaded, failed, or aborted; true outside browser). */
   isOpenCrateReady(): boolean {
     return this.campUnit ? this.campUnit.isOpenCrateLoaded() : true;
+  }
+
+  /** 494sn: true once the tool's made GLB model is mounted and drawn (true outside browser). */
+  isToolModelDrawn(id: ToolId): boolean {
+    if (typeof window === 'undefined' || typeof fetch !== 'function') return true;
+    return isHeroToolDrawn(this.toolMeshes.get(id));
   }
 
   private isCampOpenCrateReady(): boolean {
