@@ -1,6 +1,6 @@
 /**
- * The Entry Ramp's two browser-backed runs (tools/ramp-three-emu.mjs, tools/ramp-keys-page.mjs) are kept so that
- * another helper can run them again. They need a browser, so they are not run here; this test keeps what can be
+ * The Entry Ramp's browser-backed runs (tools/ramp-three-emu.mjs, tools/ramp-keys-page.mjs, and the climb back out
+ * in the escape by three ways, tools/ramp-climb-out.mjs) are kept so that another helper can run them again. They need a browser, so they are not run here; this test keeps what can be
  * checked without one: they parse, they lean on nothing outside tools/lib, their stone and torch places are the
  * ramp's own, and the whole way with nothing set never puts the walker anywhere, sets no number and asks for no section.
  */
@@ -12,16 +12,18 @@ import { RAMP_TRAP_STONE, RAMP_WALL_TORCHES } from '../src/world/ramp/spec';
 
 const ROOT = join(import.meta.dirname, '..');
 const SCRIPTS = ['tools/ramp-three-emu.mjs', 'tools/ramp-keys-page.mjs'];
+const CLIMB_OUT = 'tools/ramp-climb-out.mjs';
+const KEPT = [...SCRIPTS, CLIMB_OUT];
 const text = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 const node = (args) => spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8', timeout: 60000 });
 
 describe("the Entry Ramp's browser-backed runs are kept for another helper", () => {
-  it.each(SCRIPTS)('%s parses', (rel) => {
+  it.each(KEPT)('%s parses', (rel) => {
     const r = node(['--check', rel]);
     expect(r.status, r.stderr).toBe(0);
   });
 
-  it.each(SCRIPTS)("%s leans only on node's own modules and tools/lib, and writes only under out/work", (rel) => {
+  it.each(KEPT)("%s leans only on node's own modules and tools/lib, and writes only under out/work", (rel) => {
     const from = [...text(rel).matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1]);
     expect(from.length).toBeGreaterThan(2);
     for (const f of from) expect(f.startsWith('node:') || f.startsWith('./lib/'), f).toBe(true);
@@ -64,5 +66,22 @@ describe("the Entry Ramp's browser-backed runs are kept for another helper", () 
       expect(r.status, asked).toBe(2);
       expect(r.stderr).toContain('a whole way is run alone');
     }
+  });
+
+  it('the climb back out (Ruling 538ua): the way is asked for by name, and nothing is set once the climb begins', () => {
+    const r = node([CLIMB_OUT, 'refused', 'both']);
+    expect(r.status).toBe(2);
+    expect(r.stderr).toContain('say the way');
+    const t = text(CLIMB_OUT);
+    const a = t.indexOf('// ---- the climb, by the way alone: nothing set from here on');
+    expect(a).toBeGreaterThan(0);
+    const climb = t.slice(a);
+    expect(climb.length).toBeGreaterThan(2000);
+    for (const call of [/\bput\(/, /e\.place\(/, /e\.mech\(/, /ensureDeferredForZ/, /sessionPlace/, /sessionMechanisms/, /sessionTestStart/]) expect(climb, String(call)).not.toMatch(call);
+    // the keys way: the session is left and the clock given back before the climb, and only then
+    const seed = t.slice(0, a);
+    expect(seed).toMatch(/if \(WAY_BY === 'keys'\) await e\.exit\(\);/);
+    expect(seed).toMatch(/await call\('sessionTestRelease'\)/);
+    expect(seed.indexOf("await e.exit()")).toBeLessThan(seed.indexOf("call('sessionTestRelease')"));
   });
 });
