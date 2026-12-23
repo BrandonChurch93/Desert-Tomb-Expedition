@@ -191,6 +191,7 @@ export class ConstantPointLightPool {
     targetOverride?: number,
     capToTarget = false,
   ): PointLightCullStats {
+    if (targetOverride !== undefined) capToTarget = true; // 494ws A, Ruling 538ug: a target handed in is held, never passed
     camera.updateMatrixWorld();
     this.invMat.copy(camera.matrixWorld).invert();
     this.projScreenMat.multiplyMatrices(camera.projectionMatrix, this.invMat);
