@@ -113,10 +113,12 @@ export class SoundEventRouter {
   private rng: SeededRandom;
   private rngSeq = 0;
   private nextLifeAtS: number;
+  private readonly initialSeed: number;
   private readonly onlyPackCues: boolean;
 
   constructor(opts: { seed?: number; onlyPackCues?: boolean } = {}) {
-    this.rng = new SeededRandom((opts.seed ?? showcaseConfig.seed) ^ 0x50a9d);
+    this.initialSeed = opts.seed ?? showcaseConfig.seed;
+    this.rng = new SeededRandom(this.initialSeed ^ 0x50a9d);
     this.onlyPackCues = opts.onlyPackCues ?? true;
     this.nextLifeAtS = LIFE_GAP_MIN_S + this.rng.at('life', this.rngSeq++) * (LIFE_GAP_MAX_S - LIFE_GAP_MIN_S);
   }
@@ -149,11 +151,21 @@ export class SoundEventRouter {
     const headPos: Vec3 = [next.walker.x, next.walker.y + 1.6, next.walker.z];
     const area = String(next.areaId);
 
+    // Full walk restart (e.g. restartAtEnd -> fresh WalkSimulation at tick 0): reset router & suppress end->start diff shots.
+    if (prev && (next.tick < prev.tick || next.elapsedSeconds < prev.elapsedSeconds)) {
+      this.reset(this.initialSeed);
+      prev = null;
+    }
+
     if (prev) {
       const pm = prev.mechanisms;
       const nm = next.mechanisms;
       const pi = prev.tools.inventory;
       const ni = next.tools.inventory;
+      const isSetBack = next.danger.setBackCount > prev.danger.setBackCount;
+      if (isSetBack) {
+        this.scorpionStepAccumM = 0;
+      }
 
       // 1. Footsteps every walk.stepLengthM of real horizontal movement (ignore teleports/set-backs),
       // plus immediate surface-matched feedback on every tracked-hands arm-swing step (Ruling 538rh / 494ra).
@@ -177,64 +189,66 @@ export class SoundEventRouter {
         this.push(plays, 'U06', headPos, false, 'setback_return');
       }
 
-      // 3. Tools & pick-ups
-      if (!isHeld(pi.prybar.location) && isHeld(ni.prybar.location)) {
-        if (pi.prybar.location === 'rides_at') {
-          this.push(plays, 'H03', headPos, true, 'prybar_from_belt');
-        } else {
-          const fromCrate = pi.prybar.location === 'camp_crate';
-          this.push(plays, fromCrate ? 'H01' : 'H14', headPos, true, fromCrate ? 'prybar_from_crate' : 'pickup_prybar');
+      // 3. Tools & pick-ups (suppressed on set-back frames so restoreToolsAfterSetBack emits no spurious holster/satchel/drop cues)
+      if (!isSetBack) {
+        if (!isHeld(pi.prybar.location) && isHeld(ni.prybar.location)) {
+          if (pi.prybar.location === 'rides_at') {
+            this.push(plays, 'H03', headPos, true, 'prybar_from_belt');
+          } else {
+            const fromCrate = pi.prybar.location === 'camp_crate';
+            this.push(plays, fromCrate ? 'H01' : 'H14', headPos, true, fromCrate ? 'prybar_from_crate' : 'pickup_prybar');
+          }
         }
-      }
-      if (isHeld(pi.prybar.location) && ni.prybar.location === 'rides_at') {
-        this.push(plays, 'H02', headPos, true, 'prybar_to_belt');
-      }
-      if (!isHeld(pi.torch.location) && isHeld(ni.torch.location)) {
-        const cue = pi.torch.location === 'door_seal_holder' ? 'H20' : 'H23';
-        this.push(plays, cue, headPos, true, cue === 'H20' ? 'torch_from_holder' : 'pickup_torch');
-      }
-      if (!pi.torch.lit && ni.torch.lit) {
-        this.push(plays, 'H15', headPos, true, 'torch_lit_camp');
-      }
-      if (ni.torch.lit && isHeld(ni.torch.location)) {
-        const yawDelta = Math.abs(Math.atan2(
-          Math.sin(next.walker.yaw - prev.walker.yaw),
-          Math.cos(next.walker.yaw - prev.walker.yaw),
-        ));
-        if (yawDelta >= 0.35) {
-          this.push(plays, 'H16', headPos, true, 'torch_moved_air', 0.65);
+        if (isHeld(pi.prybar.location) && ni.prybar.location === 'rides_at') {
+          this.push(plays, 'H02', headPos, true, 'prybar_to_belt');
         }
-      }
-      if (pi.torch.location !== 'door_seal_holder' && ni.torch.location === 'door_seal_holder') {
-        this.push(plays, 'H19', headPos, true, 'torch_in_holder');
-      }
-      if (pi.torch.location !== 'ground' && ni.torch.location === 'ground') {
-        this.push(plays, isSandArea(area, next.walker.z) ? 'H22' : 'H21', wPos, true, 'torch_dropped');
-      }
-      if (pi.disc.location === 'camp_crate' && ni.disc.location !== 'camp_crate') {
-        this.push(plays, 'P04', headPos, true, 'pickup_disc');
-      }
-      if (
-        (pi.disc.location !== 'rides_at' && ni.disc.location === 'rides_at') ||
-        (pi.disc.location === 'rides_at' && ni.disc.location !== 'rides_at') ||
-        (pi.key.location !== 'rides_at' && ni.key.location === 'rides_at') ||
-        (pi.key.location === 'rides_at' && ni.key.location !== 'rides_at')
-      ) {
-        this.push(plays, 'P29', headPos, true, 'satchel_item');
-      }
-      if (isHeld(pi.mask.location) && !isHeld(ni.mask.location)) {
-        this.push(plays, ni.mask.location === 'ground' ? 'P27' : 'P26', wPos, true, ni.mask.location === 'ground' ? 'mask_dropped' : 'mask_set_down');
-      }
-      if (pm.campMapLocation === 'table' && nm.campMapLocation !== 'table') {
-        this.push(plays, 'P01', headPos, true, 'map_unrolled');
-        this.push(plays, 'P02', headPos, true, 'pickup_map');
-      }
-      if (nm.campClosedCratesOpened > pm.campClosedCratesOpened) {
-        this.push(plays, 'H06', wPos, true, 'crate_pried_wood');
-        this.push(plays, 'H09', wPos, true, 'crate_lid_levered');
-      }
-      if (pi.prybar.location !== 'ground' && ni.prybar.location === 'ground') {
-        this.push(plays, isSandArea(area, next.walker.z) ? 'H12' : 'H13', wPos, true, 'prybar_dropped');
+        if (!isHeld(pi.torch.location) && isHeld(ni.torch.location)) {
+          const cue = pi.torch.location === 'door_seal_holder' ? 'H20' : 'H23';
+          this.push(plays, cue, headPos, true, cue === 'H20' ? 'torch_from_holder' : 'pickup_torch');
+        }
+        if (!pi.torch.lit && ni.torch.lit) {
+          this.push(plays, 'H15', headPos, true, 'torch_lit_camp');
+        }
+        if (ni.torch.lit && isHeld(ni.torch.location)) {
+          const yawDelta = Math.abs(Math.atan2(
+            Math.sin(next.walker.yaw - prev.walker.yaw),
+            Math.cos(next.walker.yaw - prev.walker.yaw),
+          ));
+          if (yawDelta >= 0.35) {
+            this.push(plays, 'H16', headPos, true, 'torch_moved_air', 0.65);
+          }
+        }
+        if (pi.torch.location !== 'door_seal_holder' && ni.torch.location === 'door_seal_holder') {
+          this.push(plays, 'H19', headPos, true, 'torch_in_holder');
+        }
+        if (pi.torch.location !== 'ground' && ni.torch.location === 'ground') {
+          this.push(plays, isSandArea(area, next.walker.z) ? 'H22' : 'H21', wPos, true, 'torch_dropped');
+        }
+        if (pi.disc.location === 'camp_crate' && ni.disc.location !== 'camp_crate') {
+          this.push(plays, 'P04', headPos, true, 'pickup_disc');
+        }
+        if (
+          (pi.disc.location !== 'rides_at' && ni.disc.location === 'rides_at') ||
+          (pi.disc.location === 'rides_at' && ni.disc.location !== 'rides_at') ||
+          (pi.key.location !== 'rides_at' && ni.key.location === 'rides_at') ||
+          (pi.key.location === 'rides_at' && ni.key.location !== 'rides_at')
+        ) {
+          this.push(plays, 'P29', headPos, true, 'satchel_item');
+        }
+        if (isHeld(pi.mask.location) && !isHeld(ni.mask.location)) {
+          this.push(plays, ni.mask.location === 'ground' ? 'P27' : 'P26', wPos, true, ni.mask.location === 'ground' ? 'mask_dropped' : 'mask_set_down');
+        }
+        if (pm.campMapLocation === 'table' && nm.campMapLocation !== 'table') {
+          this.push(plays, 'P01', headPos, true, 'map_unrolled');
+          this.push(plays, 'P02', headPos, true, 'pickup_map');
+        }
+        if (nm.campClosedCratesOpened > pm.campClosedCratesOpened) {
+          this.push(plays, 'H06', wPos, true, 'crate_pried_wood');
+          this.push(plays, 'H09', wPos, true, 'crate_lid_levered');
+        }
+        if (pi.prybar.location !== 'ground' && ni.prybar.location === 'ground') {
+          this.push(plays, isSandArea(area, next.walker.z) ? 'H12' : 'H13', wPos, true, 'prybar_dropped');
+        }
       }
 
       // 4. Doors, traps, fire & mechanisms
