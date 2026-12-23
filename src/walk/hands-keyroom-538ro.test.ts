@@ -32,6 +32,18 @@ function makeHand(pos: [number, number, number], pinch = 0): SessionHandSample {
   };
 }
 
+function makeController(pos: [number, number, number], squeeze = 0): SessionHandSample {
+  return {
+    kind: 'controller',
+    position: pos,
+    quaternion: [0, 0, 0, 1],
+    squeeze,
+    pinch: 0,
+    stick: [0, 0],
+    stickPressed: false,
+  };
+}
+
 function makeSample(
   headPos: [number, number, number],
   left: SessionHandSample,
@@ -92,6 +104,59 @@ describe('Key Room tracked-hands findings on 494rm (touch-jam holster & belt wro
     );
     expect(relOut.actions.some((a) => a.action === 'holster')).toBe(true);
     expect(sim.state.tools.inventory.prybar.location).toBe('rides_at');
+  });
+
+  it('1b. Ruling 538ru (494sr): releasing a controller squeeze 0.93 m from the belt after a held-prybar gear-touch jam holsters to belt', () => {
+    const colliders = buildLayoutColliders();
+    const live = liveNumbers(showcaseConfig);
+    const sn = sessionNumbers(showcaseConfig);
+    const sim = new WalkSimulation(showcaseConfig.seed);
+    const st = newSessionRigState();
+
+    sim.state.areaId = '6';
+    sim.state.mechanisms.keyRoomTrapActive = false;
+    sim.state.mechanisms.keyRoomGearsJammed = false;
+    sim.state.walker.x = -1.9;
+    sim.state.walker.y = -3.5;
+    sim.state.walker.z = -68.8;
+    sim.state.walker.yaw = 0;
+    sim.state.tools.inventory.key.location = 'rides_at';
+    pickUpTool(sim.state.tools, 'prybar', 'main');
+
+    const gearLocal: [number, number, number] = [
+      KEYROOM_GEAR_RECESS.largeGearCenter[0] - sim.state.walker.x,
+      KEYROOM_GEAR_RECESS.largeGearCenter[1] - sim.state.walker.y,
+      KEYROOM_GEAR_RECESS.largeGearCenter[2] - sim.state.walker.z,
+    ];
+
+    // Frame 1: establish held squeeze on right controller away from gears (no squeeze edge on Frame 2)
+    stepSessionFrame(
+      sim, colliders, live, sn, st,
+      makeSample([0, 1.6, 0], makeController([-0.25, 1.0, -0.2], 0), makeController([0.2, 1.1, -0.2], 1)),
+      1,
+    );
+    pickUpTool(sim.state.tools, 'prybar', 'main');
+    sim.state.mechanisms.keyRoomTrapActive = true;
+    expect(sim.state.mechanisms.keyRoomGearsJammed).toBe(false);
+
+    // Frame 2: touch gears with held pry bar (still squeezed -> touch-jam)
+    const jamOut = stepSessionFrame(
+      sim, colliders, live, sn, st,
+      makeSample([0, 1.6, 0], makeController([-0.25, 1.0, -0.2], 0), makeController(gearLocal, 1)),
+      1,
+    );
+    expect(jamOut.actions.some((a) => a.action === 'jam_gears')).toBe(true);
+    expect(sim.state.mechanisms.keyRoomGearsJammed).toBe(true);
+
+    // Frame 3: release right controller squeeze 0.93 m from belt (well outside HAND_REACH_M = 0.70 m)
+    const relOut = stepSessionFrame(
+      sim, colliders, live, sn, st,
+      makeSample([0, 1.6, 0], makeController([-0.25, 1.0, -0.2], 0), makeController([0.0, 1.83, 0.0], 0)),
+      1,
+    );
+    expect(relOut.actions.some((a) => a.action === 'holster')).toBe(true);
+    expect(sim.state.tools.inventory.prybar.location).toBe('rides_at');
+    expect(sim.state.tools.doorSealMessages.filter((m) => m.thing === 'prybar')).toHaveLength(0);
   });
 
   it('2. clears wrong-tool "pick up the pry bar" words immediately on the pinch-jam frame so none linger with the bar in hand', () => {
