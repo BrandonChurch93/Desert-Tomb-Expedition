@@ -44,9 +44,26 @@ export class SoundEngine {
   private playedCount = 0;
   private lastCue: string | null = null;
   private disposed = false;
+  private wasUnlocked = false;
+  private suspendedByVisibility = false;
   private readonly forward = new Vector3();
   private readonly up = new Vector3();
   private readonly unlockHandler = () => { void this.unlock(); };
+  private readonly visibilityHandler = () => {
+    if (this.disposed || !this.ctx || typeof document === 'undefined') return;
+    if (document.visibilityState === 'hidden') {
+      if (this.ctx.state === 'running') {
+        this.wasUnlocked = true;
+        this.suspendedByVisibility = true;
+        void Promise.resolve(this.ctx.suspend()).catch(() => { /* ignore suspend failure */ });
+      }
+    } else if (document.visibilityState === 'visible') {
+      if (this.suspendedByVisibility || (this.wasUnlocked && this.ctx.state === 'suspended')) {
+        this.suspendedByVisibility = false;
+        void Promise.resolve(this.ctx.resume()).catch(() => { /* ignore resume failure */ });
+      }
+    }
+  };
 
   constructor(opts: { seed?: number; enabled?: boolean } = {}) {
     this.router = new SoundEventRouter({ seed: opts.seed ?? showcaseConfig.seed, onlyPackCues: true });
@@ -54,6 +71,9 @@ export class SoundEngine {
     if (opts.enabled !== false && typeof window !== 'undefined') {
       window.addEventListener('pointerdown', this.unlockHandler, { passive: true });
       window.addEventListener('keydown', this.unlockHandler, { passive: true });
+    }
+    if (opts.enabled !== false && typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', this.visibilityHandler);
     }
   }
 
@@ -71,6 +91,8 @@ export class SoundEngine {
       try { await this.ctx.resume(); } catch { /* autoplay policy */ }
     }
     if (this.ctx.state === 'running') {
+      this.wasUnlocked = true;
+      this.suspendedByVisibility = false;
       // Prefetch all lazy packs strictly after user gesture so first-shot cues never drop (0 B in first download).
       for (const packName of Object.keys(SOUND_PACK_INDEX.packs)) {
         this.ensurePackLoaded(packName);
@@ -280,6 +302,9 @@ export class SoundEngine {
     if (typeof window !== 'undefined') {
       window.removeEventListener('pointerdown', this.unlockHandler);
       window.removeEventListener('keydown', this.unlockHandler);
+    }
+    if (typeof document !== 'undefined') {
+      document.removeEventListener('visibilitychange', this.visibilityHandler);
     }
     for (const active of this.activeLoops.values()) {
       try { active.source.stop(); } catch { /* ignore */ }
