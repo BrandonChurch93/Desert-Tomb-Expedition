@@ -8,6 +8,7 @@ import { Vector3 } from 'three';
 import showcaseConfig from '../../config/showcase.json';
 import { SeededRandom } from '../core/random';
 import type { FullWalkState } from '../walk/simulation';
+import { cueGainLinear } from './cueGains';
 import { SOUND_PACK_INDEX } from './packs';
 import { SoundEventRouter, type SoundLoopSpec, type SoundPlayEvent } from './soundEvents';
 
@@ -193,7 +194,7 @@ export class SoundEngine {
     src.playbackRate.value = Math.pow(2, cents / 1200);
     const dbOffset = (this.rng.at('level', this.rngSeq++) * 2 - 1) * LEVEL_DB;
     const gainNode = this.ctx.createGain();
-    gainNode.gain.value = (ev.gain ?? 0.85) * Math.pow(10, dbOffset / 20);
+    gainNode.gain.value = (ev.gain ?? 0.85) * cueGainLinear(ev.cue) * Math.pow(10, dbOffset / 20);
 
     if (ev.spatial) {
       const panner = this.ctx.createPanner();
@@ -261,7 +262,7 @@ export class SoundEngine {
       src.loopEnd = Math.min(buffer.duration, take.startS + take.durationS);
 
       const gainNode = this.ctx.createGain();
-      gainNode.gain.value = spec.gain;
+      gainNode.gain.value = spec.gain * cueGainLinear(spec.cue);
       let panner: PannerNode | null = null;
       if (spec.spatial) {
         panner = this.ctx.createPanner();
