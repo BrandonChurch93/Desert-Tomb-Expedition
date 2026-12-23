@@ -39,7 +39,7 @@ import {
   syncScorpionCollider,
   syncEscapeFallenColumnColliders,
 } from './colliders';
-import type { EscapeRoomId, MechanismState } from './mechanisms';
+import { SCORPION_FIGHT_POS, type EscapeRoomId, type MechanismState } from './mechanisms';
 import { bridgeSmallScorpionsScattered, pillarsSmallScorpionsScattered } from '../world/smallLife/scatter';
 import type { FullWalkState } from '../walk/simulation';
 import {
@@ -3227,6 +3227,19 @@ export class BlockoutSceneCore {
           if (rig.root.userData.syncAction !== 'back_away') {
             rig.setAction({ action: 'back_away' });
             rig.root.userData.syncAction = 'back_away';
+          }
+          rig.advancePose();
+          m.scorpionPosition = [rig.bodyGroup.position.x, rig.bodyGroup.position.y, rig.bodyGroup.position.z];
+        } else if (
+          Math.hypot(
+            rig.bodyGroup.position.x - SCORPION_FIGHT_POS[0],
+            rig.bodyGroup.position.z - SCORPION_FIGHT_POS[2],
+          ) >= 0.1
+        ) {
+          // Ruling 538sh (494tp): once no lit torch is held within ward reach, walk back to SCORPION_FIGHT_POS (no teleport).
+          if (rig.root.userData.syncAction !== 'walk') {
+            rig.setAction({ action: 'walk' });
+            rig.root.userData.syncAction = 'walk';
           }
           rig.advancePose();
           m.scorpionPosition = [rig.bodyGroup.position.x, rig.bodyGroup.position.y, rig.bodyGroup.position.z];
