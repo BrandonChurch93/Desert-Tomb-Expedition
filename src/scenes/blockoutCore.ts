@@ -3381,6 +3381,11 @@ export class BlockoutSceneCore {
 
   private syncWorldMessages(messages: readonly WorldMessagePlacement[]): void {
     if (this.disposed) return;
+    if (this.doorHoldCueSprite?.visible) {
+      messages = messages.filter((msg) => msg.text === 'Slabs lifting — wait a moment');
+      for (const sprite of this.messageSprites.values()) sprite.visible = false;
+      if (!messages.length) return;
+    }
     // Sync floating world-space messages (cache sprites by key so live mode does not re-upload textures every frame).
     // Show at most ONE prompt at a time: for 'take' prompts with a known walker distance, gate to within 2.5 m reach
     // and pick only the single nearest item so prompts never overlap or render in mismatched sizes.
