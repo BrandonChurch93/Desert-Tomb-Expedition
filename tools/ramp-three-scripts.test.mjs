@@ -84,4 +84,33 @@ describe("the Entry Ramp's browser-backed runs are kept for another helper", () 
     expect(seed).toMatch(/await call\('sessionTestRelease'\)/);
     expect(seed.indexOf("await e.exit()")).toBeLessThan(seed.indexOf("call('sessionTestRelease')"));
   });
+
+  it('the climb back out (job 494xd): each lift try is recorded, and a try told to wait is followed by a wait for gallery_kings_far that only reads', () => {
+    const t = text(CLIMB_OUT);
+    const a = t.indexOf('let s = await state(); let tries = 0;');
+    const b = t.indexOf('const okPut2 = ', a);
+    expect(a).toBeGreaterThan(0);
+    expect(b).toBeGreaterThan(a);
+    const liftPart = t.slice(a, b);
+    // the tries are recorded, try by try, into the record and into a row of the report
+    expect(liftPart).toContain('liftTries.push({ try: tries + 1, tick: s.tick,');
+    expect(liftPart).toContain('out.liftTries = liftTries;');
+    expect(liftPart).toContain("row('the mask lift, try by try");
+    expect(liftPart).toMatch(/for \(; tries < 40 && !s\.escape; tries\+\+\) \{/); // the most tries stays 40
+    // the wait: begun only by a try that was told to wait, it reads the two groups of the escape's gate and is bounded
+    const w0 = liftPart.indexOf('// ---- the wait for the escape gate: read only');
+    const w1 = liftPart.indexOf('// ---- the wait ends', w0);
+    expect(w0).toBeGreaterThan(0);
+    expect(w1).toBeGreaterThan(w0);
+    const wait = liftPart.slice(w0, w1);
+    expect(wait).toContain("includes('lift_mask_waiting')");
+    expect(wait).toContain("call('deferredLoadStatus')");
+    expect(wait).toContain("'gallery_kings_far'");
+    expect(wait).toContain("'escape'");
+    expect(wait).toContain('LIFT_WAIT_S * 1000');
+    for (const set of [/e\.mech\(/, /e\.place\(/, /\bput\(/, /ensureDeferredForZ/, /waitForDeferredLoads/, /sessionPlace/, /sessionMechanisms/, /triggerGroupById/]) expect(wait, String(set)).not.toMatch(set);
+    expect(liftPart).toContain('out.liftWait = liftWait;');
+    expect(t).toMatch(/const LIFT_WAIT_S = Number\(process\.env\.RAMP_LIFT_WAIT_S \|\| \d+\);/);
+    expect(t).toContain('//   RAMP_LIFT_WAIT_S=');
+  });
 });
