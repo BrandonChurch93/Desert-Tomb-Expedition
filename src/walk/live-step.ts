@@ -992,7 +992,7 @@ function pressLive(
     }
     if (bestId) {
       if (bestId === 'key' && s.tools.inventory.key.location === 'pedestal') {
-        sim.performAction({ kind: 'action', action: 'take_key', targetStateId: 'keyroom_trap_active' });
+        sim.performAction({ kind: 'action', action: 'take_key', targetStateId: 'keyroom_trap_active', hand: by?.hand });
         s.tools.doorSealMessages = [];
         stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
         return { action: 'take_key', detail: 'Took tomb key — room trap triggered' };

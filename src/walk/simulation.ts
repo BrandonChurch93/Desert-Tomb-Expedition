@@ -862,13 +862,15 @@ export class WalkSimulation {
       case 'light_keyroom_torches':
         m.keyRoomWallTorchesLit = [true, true];
         break;
-      case 'take_key':
+      case 'take_key': {
         m.keyTaken = true;
         m.keyRoomTrapActive = true;
         m.keyRoomDoorsDropped = true;
-        pickUpTool(s.tools, 'key', 'main');
+        const takeHand = cmd.hand ?? (s.tools.inventory.torch.location === 'main_hand' ? 'other' : 'main');
+        pickUpTool(s.tools, 'key', takeHand);
         holsterTool(s.tools, 'key'); // Rides in canvas satchel on left hip
         break;
+      }
       case 'jam_gears': {
         const req = checkTransitionTools(
           'keyroom_trap_active',
