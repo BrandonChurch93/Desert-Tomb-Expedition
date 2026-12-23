@@ -200,6 +200,8 @@ function walkUnseededToMaskLift(): { sim: WalkSimulation; colliders: BoxCollider
   walkTo(sim, colliders, -1.4, -68.8, { run: true });
   expect(interactLive(sim, nums).action).toBe('jam_gears');
   expect(sim.state.mechanisms.keyRoomDoorsLockedOpen).toBe(true);
+  stepLiveTicks(sim, colliders, nums, { forward: 0, right: 0, turn: 0, run: false }, Math.ceil(3.1 * nums.tickHz));
+  expect(interactLive(sim, nums).action).toBe('pull_prybar_from_gears');
 
   // 6. Area 7 (Gallery of Kings): walk down aisle past centre sand cone, trigger & defeat giant scorpion with prybar
   walkTo(sim, colliders, 0.0, -72.0, { run: true });

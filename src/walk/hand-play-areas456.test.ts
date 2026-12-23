@@ -481,10 +481,12 @@ describe('hand-driven play: Key Room (area 6)', () => {
     const h = trapped();
     expect(h.walkTo(-1.9, -68.8).reached).toBe(true);
     expect(h.press()).toBe('jam_gears');
-    expect([h.m.keyRoomGearsJammed, h.m.keyRoomDoorsLockedOpen, h.s.stateId, h.tools().prybar]).toEqual([true, true, 'keyroom_unlocked', 'main_hand']);
+    expect([h.m.keyRoomGearsJammed, h.m.keyRoomDoorsLockedOpen, h.s.stateId, h.tools().prybar]).toEqual([true, true, 'keyroom_unlocked', 'gear_recess']);
     const ceil = h.m.keyRoomCeilingDropM;
     h.wait(3.1);
     expect(h.m.keyRoomDoorDropProgress).toBe(0);
+    expect(h.press()).toBe('pull_prybar_from_gears');
+    expect([h.m.keyRoomGearsJammed, h.tools().prybar]).toEqual([false, 'main_hand']);
     expect(h.m.keyRoomCeilingDropM).toBe(ceil);
     expect(h.walkTo(0, -70.6).reached).toBe(true); expect(h.s.areaId).toBe('7');
     expect(h.walkTo(0, -65.0).reached).toBe(true); expect(h.s.areaId).toBe('5');
@@ -531,6 +533,7 @@ describe('hand-driven play: the key message (walk state table line 239, config m
     h.walkTo(-1.9, -68.8);
     expect(h.press()).toBe('jam_gears');
     h.wait(3.1);
+    expect(h.press()).toBe('pull_prybar_from_gears');
     // clear of the pedestal (centre [-0.6, -68], 0.8 across)
     expect(h.walkTo(0.2, -69.2).reached).toBe(true);
     expect(h.tools()).toMatchObject({ torch: 'other_hand(lit)', prybar: 'main_hand', brush: 'rides_at', key: 'rides_at' });
@@ -829,6 +832,7 @@ describe('hand-driven play: one walk from the hall\'s entry to the gallery door'
     h.walkTo(-0.5, -67.2); expect(h.press()).toBe('take_key');
     h.walkTo(-1.9, -68.8); expect(h.press()).toBe('jam_gears');
     h.wait(3.1);
+    expect(h.press()).toBe('pull_prybar_from_gears');
     expect(h.walkTo(0, -70.6).reached).toBe(true);
     expect(h.s.areaId).toBe('7');
     expect([h.tools().key, h.tools().prybar, h.tools().torch]).toEqual(['rides_at', 'main_hand', 'other_hand(lit)']);

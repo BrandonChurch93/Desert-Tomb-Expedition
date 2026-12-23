@@ -105,7 +105,7 @@ export const LIVE_STATE_STEPS: Readonly<Record<string, Holds>> = {
   enter_keyroom_doorway: inwardTo('keyroom_entry'),
   // Area 6, the key room
   take_key_from_pedestal: (s) => s.mechanisms.keyTaken,
-  jam_gears_with_prybar: (s) => s.mechanisms.keyRoomGearsJammed,
+  jam_gears_with_prybar: (s) => s.mechanisms.keyRoomGearsJammed || s.mechanisms.keyRoomDoorsLockedOpen,
   enter_gallery: inwardTo('gallery_entry'),
   // Area 7, the gallery of kings
   walk_gallery_lighting_torches: inwardTo('gallery_approaching'),

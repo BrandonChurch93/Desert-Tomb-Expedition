@@ -374,13 +374,23 @@ describe('494rb (c): wrong-tool words game-wide in the pattern "Pick up the key.
     expect(sim.state.mechanisms.keyRoomGearsJammed).toBe(true);
     expect(r1.actions.some((a) => a.action === 'jam_gears')).toBe(true);
 
-    // 2. Open right hand after the jam pinch (still at gears, away from waist belt) -> pry bar returns to belt!
+    // 2. Open right hand after the jam pinch -> pry bar stays wedged in gear_recess (no drop) until slabs lift and fresh pinch pulls it free (Ruling 538sf)
     const r2 = stepSessionFrame(
       sim, colliders, live, sn, st,
       makeSample(head, makeHand([-0.40, 1.30, -0.30], 1), makeHand(pinchAt, 0)),
       1,
     );
-    expect(sim.state.tools.inventory.prybar.location).toBe('rides_at');
+    expect(sim.state.tools.inventory.prybar.location).toBe('gear_recess');
     expect(r2.actions.some((a) => a.action === 'drop')).toBe(false);
+    stepSessionFrame(sim, colliders, live, sn, st, makeSample(head, makeHand([-0.40, 1.30, -0.30], 1), makeHand(pinchAt, 0)), Math.ceil(3.1 * 60));
+    const bp = sim.state.tools.positions.prybar;
+    const barLocal: [number, number, number] = [bp[0] - sim.state.walker.x, bp[1] - sim.state.walker.y, bp[2] - sim.state.walker.z];
+    const r3 = stepSessionFrame(
+      sim, colliders, live, sn, st,
+      makeSample(head, makeHand([-0.40, 1.30, -0.30], 1), makeHand(barLocal, 1)),
+      1,
+    );
+    expect(r3.actions.some((a) => a.action === 'pull_prybar_from_gears')).toBe(true);
+    expect(sim.state.tools.inventory.prybar.location).toBe('main_hand');
   });
 });

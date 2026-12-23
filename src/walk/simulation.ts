@@ -9,11 +9,13 @@ import {
   allSetBacks,
   checkTransitionTools,
   stateNodeMap,
+  type HandSlot,
   type ToolId,
   type Vec3,
   type WalkSetBack,
   type WalkStateNode,
 } from './state-table';
+import { KEYROOM_GEAR_RECESS } from '../world/keyroom/spec';
 import { RAMP_AREA_ID, RAMP_SMALL_CREATURE_LIGHT } from '../world/ramp/spec';
 import {
   createToolSystemState,
@@ -145,6 +147,7 @@ export type WalkActionKind =
   | 'light_keyroom_torches'
   | 'take_key'
   | 'jam_gears'
+  | 'pull_prybar_from_gears'
   | 'light_gallery_torches'
   | 'strike_scorpion'
   | 'take_scorpion_hit'
@@ -167,6 +170,7 @@ export interface WalkScriptCommand {
   /** Action details */
   action?: WalkActionKind;
   toolId?: ToolId;
+  hand?: HandSlot;
   holderId?: string;
   dropPos?: Vec3;
   /** Optional override for gallery torch indices */
@@ -605,6 +609,7 @@ export class WalkSimulation {
     s.walker.movingTowardExit = false;
 
     // 3. Reset obstacle per kit/02-SUBJECT.md, How danger works
+    const prybarWedged = s.tools.inventory.prybar.location === 'gear_recess';
     if (setBackId === 'sb_keyroom_ceiling') {
       resetKeyRoomAfterCeilingSetBack(m);
       restoreToolsAfterSetBack(s.tools, { inEscape: false, keyRoomReset: true, walkerPos: [rx, ry, rz] });
@@ -616,6 +621,10 @@ export class WalkSimulation {
       restoreToolsAfterSetBack(s.tools, { inEscape: true, walkerPos: [rx, ry, rz] });
     } else {
       restoreToolsAfterSetBack(s.tools, { inEscape: false, walkerPos: [rx, ry, rz] });
+    }
+    if (prybarWedged && setBackId !== 'sb_keyroom_ceiling') {
+      s.tools.inventory.prybar.location = 'gear_recess';
+      s.tools.positions.prybar = [KEYROOM_GEAR_RECESS.largeGearCenter[0] + 0.14, KEYROOM_GEAR_RECESS.largeGearCenter[1] - 0.04, KEYROOM_GEAR_RECESS.largeGearCenter[2]];
     }
 
     this.recordAreaAndState(returnNode);
@@ -878,8 +887,20 @@ export class WalkSimulation {
         m.keyRoomGearsJammed = true;
         m.keyRoomTrapActive = false;
         m.keyRoomDoorsLockedOpen = true;
-        // SP16: pry bar comes free once far door locks open
-        pickUpTool(s.tools, 'prybar', 'main');
+        // Ruling 538sf: pry bar stays wedged in the bronze gears until slabs finish lifting and walker pulls it free.
+        s.tools.inventory.prybar.location = 'gear_recess';
+        s.tools.inventory.prybar.droppedElapsedS = 0;
+        s.tools.inventory.prybar.unreachableElapsedS = 0;
+        s.tools.inventory.prybar.farReminderShown = false;
+        s.tools.positions.prybar = [KEYROOM_GEAR_RECESS.largeGearCenter[0] + 0.14, KEYROOM_GEAR_RECESS.largeGearCenter[1] - 0.04, KEYROOM_GEAR_RECESS.largeGearCenter[2]];
+        break;
+      }
+      case 'pull_prybar_from_gears': {
+        if (!m.keyRoomGearsJammed || !m.keyRoomDoorsLockedOpen || m.keyRoomDoorDropProgress > 0 || s.tools.inventory.prybar.location !== 'gear_recess') {
+          return false;
+        }
+        m.keyRoomGearsJammed = false;
+        pickUpTool(s.tools, 'prybar', cmd.hand ?? 'main');
         break;
       }
       case 'light_gallery_torches': {
@@ -1141,6 +1162,7 @@ export function buildFullRouteScript(options: {
     { kind: 'move_to', to: [-1.9, -3.5, -68.8] },
     { kind: 'action', action: 'jam_gears' },
     { kind: 'wait', seconds: 5 },
+    { kind: 'action', action: 'pull_prybar_from_gears' },
     { kind: 'move_to', to: [0, -3.5, -69.5], targetStateId: 'keyroom_unlocked' },
     { kind: 'wait', seconds: 3 },
 

@@ -548,7 +548,7 @@ export function keyRoomWallTorchInReach(state: FullWalkState, byHand = false): n
   const { x, z } = state.walker;
   if (!torch.lit || (torch.location !== 'main_hand' && torch.location !== 'other_hand')) return -1;
   if (keyRoomSide(z) !== 1) return -1;
-  if (m.keyRoomTrapActive && !m.keyRoomGearsJammed && Math.hypot(-1.9 - x, -68.8 - z) < 3.5) return -1;
+  if (((m.keyRoomTrapActive && !m.keyRoomGearsJammed) || (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && m.keyRoomDoorDropProgress <= 0 && state.tools.inventory.prybar.location === 'gear_recess')) && Math.hypot(-1.9 - x, -68.8 - z) < 3.5) return -1;
   let best = -1, bestDist = KEYROOM_WALL_TORCH_REACH_M;
   KEYROOM_TORCHES.forEach((spec, i) => {
     if (m.keyRoomWallTorchesLit[i]) return;
@@ -850,6 +850,18 @@ function pressLive(
     }
   }
 
+  // Ruling 538sf: once Key Room slabs are fully up, a fresh empty-hand grip at the wedged pry bar pulls it free (M35 once).
+  if (by && !by.useOnly && s.mechanisms.keyRoomGearsJammed && s.mechanisms.keyRoomDoorsLockedOpen && s.mechanisms.keyRoomDoorDropProgress <= 0 && s.tools.inventory.prybar.location === 'gear_recess') {
+    const slotLoc = by.hand === 'main' ? 'main_hand' : 'other_hand';
+    const bp = s.tools.positions.prybar;
+    if (!ALL_TOOL_IDS.some((id) => s.tools.inventory[id].location === slotLoc) && Math.hypot(bp[0] - by.at[0], bp[1] - by.at[1], bp[2] - by.at[2]) <= HAND_REACH_M) {
+      sim.performAction({ kind: 'action', action: 'pull_prybar_from_gears', hand: by.hand });
+      s.tools.doorSealMessages = [];
+      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+      return { action: 'pull_prybar_from_gears', detail: 'Pulled pry bar free of gears' };
+    }
+  }
+
   // 1. Nearest pickable tool: within 3.2 m of the walker, or within a hand's reach of the hand
   if (!by || !by.useOnly) {
     let bestId: ToolId | null = null;
@@ -1147,12 +1159,17 @@ function pressLive(
     }
   }
 
-  // 7. Area 6 (Key Room): jam gears with pry bar
+  // 7. Area 6 (Key Room): jam gears with pry bar, or pull wedged pry bar free once slabs are fully up (Ruling 538sf)
   if (s.areaId === '6' && m.keyRoomTrapActive && !m.keyRoomGearsJammed && dist2d(-1.9, -68.8) < 3.5) {
     const ok = sim.performAction({ kind: 'action', action: 'jam_gears', targetStateId: 'keyroom_unlocked' });
     return ok
       ? { action: 'jam_gears', detail: 'Jammed key room gears with pry bar' }
       : { action: 'jam_gears_blocked', detail: 'Missing: prybar' };
+  }
+  if (!by && s.areaId === '6' && m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && m.keyRoomDoorDropProgress <= 0 && s.tools.inventory.prybar.location === 'gear_recess' && dist2d(-1.9, -68.8) < 3.5) {
+    sim.performAction({ kind: 'action', action: 'pull_prybar_from_gears', hand: 'main' });
+    stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+    return { action: 'pull_prybar_from_gears', detail: 'Pulled pry bar free of gears' };
   }
 
   // 8. Area 7 (Gallery): pry-bar hits on giant scorpion and wall torches (SP18)
@@ -1383,6 +1400,9 @@ export function liveInteractionPrompts(
     if (!m.bridgeChainPulled) add('prybar', 'E: Pull bridge chain', 1.8, -2.0, -55.4);
   } else if (state.areaId === '6') {
     if (m.keyRoomTrapActive && !m.keyRoomGearsJammed) add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8);
+    if (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && m.keyRoomDoorDropProgress <= 0 && state.tools.inventory.prybar.location === 'gear_recess') {
+      add('prybar', 'E: Pull pry bar free of gears', -1.9, -2.0, -68.8);
+    }
     if (!inSession && keyRoomSide(w.z) === 1 && state.tools.inventory.key.location === 'pedestal') {
       const kp = state.tools.positions.key;
       add('key', 'E: Take the tomb key', kp[0], kp[1] + 0.35, kp[2]);

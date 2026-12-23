@@ -772,6 +772,15 @@ export class Engine {
       this.blockout.escapeUnit?.update(s.elapsedSeconds);
     }
     this.blockout.syncTools(s.tools);
+    if (s.tools?.inventory?.prybar?.location === 'gear_recess') {
+      const bar = this.blockout.toolMeshes.get('prybar');
+      if (bar) {
+        if (bar.parent !== this.blockout.toolsGroup) this.blockout.toolsGroup.add(bar);
+        bar.position.set(...s.tools.positions.prybar);
+        bar.rotation.set(0, 0, Math.PI / 2 + 0.35, 'XYZ');
+        bar.visible = true;
+      }
+    }
     if (this.blockout.carriedLight.parent === this.blockout.root) {
       if (s.tools.inventory.torch.lit) {
         this.torchLightLocalPos.copy(this.blockout.carriedLight.position);
@@ -2079,7 +2088,7 @@ export class Engine {
     m.bridgeSwingProgress = 1;
     m.keyTaken = true;
     m.keyRoomDoorsLockedOpen = true;
-    m.keyRoomGearsJammed = true;
+    m.keyRoomGearsJammed = false;
     m.sarcophagusUnlocked = true;
     m.sarcophagusLidOpenProgress = 1;
     m.maskLifted = true;

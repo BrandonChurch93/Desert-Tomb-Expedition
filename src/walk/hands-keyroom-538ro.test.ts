@@ -1,7 +1,7 @@
-// Key Room (king2) findings on 494rm (04736912):
+// Key Room (king2) findings on 494rm (04736912), updated for Rulings 538sf & 538sg (494tj):
 // 1. After jamming the Key Room gears by touching them with the held pry bar (no pinch),
-//    opening the tracked hand 0.93 m from the belt must holster the pry bar to the belt
-//    (`holster`, `rides_at`), not drop it on the ground.
+//    the pry bar stays wedged in `'gear_recess'` until the slabs are fully up (`keyRoomDoorDropProgress === 0`);
+//    after the fresh-grip pull, the bar is in the pulling hand (`'main_hand'`) and can be stowed at the belt (`'rides_at'`).
 // 2. While the pry bar rides on the walker's belt (`rides_at`) at the active Key Room gears,
 //    reaching an empty hand near the gears must NOT push wrong-tool "pick up the pry bar" words
 //    onto doorSealMessages (replacing "Jam gears with pry bar" or lingering after the jam).
@@ -96,13 +96,30 @@ describe('Key Room tracked-hands findings on 494rm (touch-jam holster & belt wro
     expect(jamOut.actions.some((a) => a.action === 'jam_gears')).toBe(true);
     expect(sim.state.mechanisms.keyRoomGearsJammed).toBe(true);
 
-    // Frame 3: open right hand 0.93 m from belt (well outside HAND_REACH_M = 0.70 m)
+    // Frame 3: open right hand 0.93 m from belt -> bar stays wedged in gear_recess (Ruling 538sf supersedes 538ru belt-on-release)
     const relOut = stepSessionFrame(
       sim, colliders, live, sn, st,
       makeSample([0, 1.6, 0], makeHand([-0.25, 1.0, -0.2], 0), makeHand([0.0, 1.83, 0.0], 0)),
       1,
     );
-    expect(relOut.actions.some((a) => a.action === 'holster')).toBe(true);
+    expect(relOut.actions.some((a) => a.action === 'drop')).toBe(false);
+    expect(sim.state.tools.inventory.prybar.location).toBe('gear_recess');
+    // Frame 4: once slabs are fully up, fresh pinch at gears pulls the wedged bar into main_hand
+    stepSessionFrame(sim, colliders, live, sn, st, makeSample([0, 1.6, 0], makeHand([-0.25, 1.0, -0.2], 0), makeHand([0.0, 1.83, 0.0], 0)), Math.ceil(3.1 * 60));
+    const pullOut = stepSessionFrame(
+      sim, colliders, live, sn, st,
+      makeSample([0, 1.6, 0], makeHand([-0.25, 1.0, -0.2], 0), makeHand(gearLocal, 1)),
+      1,
+    );
+    expect(pullOut.actions.some((a) => a.action === 'pull_prybar_from_gears')).toBe(true);
+    expect(sim.state.tools.inventory.prybar.location).toBe('main_hand');
+    // Frame 5: release at right-hip belt stows the pulled bar to rides_at
+    const stowOut = stepSessionFrame(
+      sim, colliders, live, sn, st,
+      makeSample([0, 1.6, 0], makeHand([-0.25, 1.0, -0.2], 0), makeHand([0.25, 0.9, 0.0], 0)),
+      1,
+    );
+    expect(stowOut.actions.some((a) => a.action === 'holster')).toBe(true);
     expect(sim.state.tools.inventory.prybar.location).toBe('rides_at');
   });
 
@@ -148,15 +165,32 @@ describe('Key Room tracked-hands findings on 494rm (touch-jam holster & belt wro
     expect(jamOut.actions.some((a) => a.action === 'jam_gears')).toBe(true);
     expect(sim.state.mechanisms.keyRoomGearsJammed).toBe(true);
 
-    // Frame 3: release right controller squeeze 0.93 m from belt (well outside HAND_REACH_M = 0.70 m)
+    // Frame 3: release right controller squeeze 0.93 m from belt -> bar stays wedged in gear_recess (Ruling 538sf supersedes 538ru)
     const relOut = stepSessionFrame(
       sim, colliders, live, sn, st,
       makeSample([0, 1.6, 0], makeController([-0.25, 1.0, -0.2], 0), makeController([0.0, 1.83, 0.0], 0)),
       1,
     );
-    expect(relOut.actions.some((a) => a.action === 'holster')).toBe(true);
-    expect(sim.state.tools.inventory.prybar.location).toBe('rides_at');
+    expect(relOut.actions.some((a) => a.action === 'drop')).toBe(false);
+    expect(sim.state.tools.inventory.prybar.location).toBe('gear_recess');
     expect(sim.state.tools.doorSealMessages.filter((m) => m.thing === 'prybar')).toHaveLength(0);
+    // Frame 4: once slabs are fully up, fresh squeeze at gears pulls the wedged bar into main_hand
+    stepSessionFrame(sim, colliders, live, sn, st, makeSample([0, 1.6, 0], makeController([-0.25, 1.0, -0.2], 0), makeController([0.0, 1.83, 0.0], 0)), Math.ceil(3.1 * 60));
+    const pullOut = stepSessionFrame(
+      sim, colliders, live, sn, st,
+      makeSample([0, 1.6, 0], makeController([-0.25, 1.0, -0.2], 0), makeController(gearLocal, 1)),
+      1,
+    );
+    expect(pullOut.actions.some((a) => a.action === 'pull_prybar_from_gears')).toBe(true);
+    expect(sim.state.tools.inventory.prybar.location).toBe('main_hand');
+    // Frame 5: release at right-hip belt stows the pulled bar to rides_at
+    const stowOut = stepSessionFrame(
+      sim, colliders, live, sn, st,
+      makeSample([0, 1.6, 0], makeController([-0.25, 1.0, -0.2], 0), makeController([0.25, 0.9, 0.0], 0)),
+      1,
+    );
+    expect(stowOut.actions.some((a) => a.action === 'holster')).toBe(true);
+    expect(sim.state.tools.inventory.prybar.location).toBe('rides_at');
   });
 
   it('2. clears wrong-tool "pick up the pry bar" words immediately on the pinch-jam frame so none linger with the bar in hand', () => {
@@ -202,7 +236,7 @@ describe('Key Room tracked-hands findings on 494rm (touch-jam holster & belt wro
     );
     expect(jamOut.actions.some((a) => a.action === 'jam_gears')).toBe(true);
     expect(sim.state.mechanisms.keyRoomGearsJammed).toBe(true);
-    expect(sim.state.tools.inventory.prybar.location).toBe('main_hand');
+    expect(sim.state.tools.inventory.prybar.location).toBe('gear_recess');
     // Immediately after the jam, ZERO stale prybar take messages remain
     expect(sim.state.tools.doorSealMessages.filter((m) => m.thing === 'prybar')).toHaveLength(0);
   });

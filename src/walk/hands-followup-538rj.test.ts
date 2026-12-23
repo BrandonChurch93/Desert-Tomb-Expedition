@@ -78,9 +78,17 @@ describe('Ruling 538rj / 494rl: gear-jam bolster, Burial mask reach, and hand-on
       head,
       left: makeHand([-0.2, 1.1, -0.35], 0),
       right: makeHand([0.2, 1.1, -0.35], 0),
-    }, 1);
+    }, Math.ceil(3.1 * 60));
+    expect(openOut.actions.some((a) => a.action === 'drop')).toBe(false);
+    expect(s.tools.inventory.prybar.location).toBe('gear_recess');
+    const bp = s.tools.positions.prybar;
+    const barLocal: [number, number, number] = [-(bp[2] - s.walker.z), bp[1] - s.walker.y, bp[0] - s.walker.x];
+    const pullOut = stepSessionFrame(sim, colliders, live, sn, st, { head, left: makeHand([-0.2, 1.1, -0.35], 0), right: makeHand(barLocal, 1) }, 1);
+    expect(pullOut.actions.some((a) => a.action === 'pull_prybar_from_gears')).toBe(true);
+    expect(s.tools.inventory.prybar.location).toBe('main_hand');
+    const stowOut = stepSessionFrame(sim, colliders, live, sn, st, { head, left: makeHand([-0.2, 1.1, -0.35], 0), right: makeHand([0.25, 0.9, 0], 0) }, 1);
+    expect(stowOut.actions.some((a) => a.action === 'holster')).toBe(true);
     expect(s.tools.inventory.prybar.location).toBe('rides_at');
-    expect(openOut.actions.some((a) => a.action === 'holster')).toBe(true);
     expect(s.tools.inventory.prybar.location).not.toBe('ground');
   });
 

@@ -319,19 +319,27 @@ describe('494td: real-trigger verification of the 29 cues not fired on the recor
     });
     expect(u05.has('U05')).toBe(true);
 
-    // M35: jamming Key Room gears keeps prybar in hand and never clears keyRoomGearsJammed in normal play
+    // M35 (Ruling 538sf): jam wedges prybar in gear_recess (no M35); once slabs finish lifting, pulling it free fires M35 once
     const simM35 = new WalkSimulation(showcaseConfig.seed);
     simM35.state.areaId = '6';
     simM35.state.walker.x = -1.9;
     simM35.state.walker.y = -3.5;
     simM35.state.walker.z = -68.8;
     simM35.state.mechanisms.keyRoomTrapActive = true;
+    simM35.state.mechanisms.keyRoomDoorDropProgress = 1;
+    simM35.state.tools.inventory.key.location = 'rides_at';
     pickUpTool(simM35.state.tools, 'prybar', 'main');
-    const m35Plays = collectPlays(new SoundEventRouter({ onlyPackCues: true }), simM35, () => {
-      interactLive(simM35, LIVE, { hand: 'main', at: [-1.9, -2.0, -68.8], useOnly: true });
-      interactLive(simM35, LIVE, { hand: 'main', at: [-1.9, -2.0, -68.8], useOnly: true });
+    const routerM35 = new SoundEventRouter({ onlyPackCues: true });
+    const jamPlays = collectPlays(routerM35, simM35, () => {
+      interactLive(simM35, LIVE);
     });
     expect(simM35.state.mechanisms.keyRoomGearsJammed).toBe(true);
-    expect(m35Plays.has('M35')).toBe(false);
+    expect(jamPlays.has('M35')).toBe(false);
+    stepLiveTicks(simM35, buildLayoutColliders(), LIVE, { forward: 0, right: 0, turn: 0, run: false }, Math.ceil(3.1 * 60));
+    const pullPlays = collectPlays(routerM35, simM35, () => {
+      interactLive(simM35, LIVE);
+    });
+    expect(simM35.state.mechanisms.keyRoomGearsJammed).toBe(false);
+    expect(pullPlays.has('M35')).toBe(true);
   });
 });
