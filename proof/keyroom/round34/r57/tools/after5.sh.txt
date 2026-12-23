@@ -1,0 +1,24 @@
+#!/bin/sh
+# Job 494wb (rulings 538tw, 538uc, 538ue): after queue3 has written its done line (so never a second waiting chain
+# beside it): the candidate ON THE 120TH checked out, built, the whole test gate (all files; log kept), the two
+# whole-game walks, then job 494vs part C on the 120th. Never edit while it runs. Git-ignored helper.
+# (Replaces after4.sh, which was stopped while it was only waiting and had started nothing.)
+D=out/work/keyroom_r57
+B120=c914a4a8e6446a9b1a91101690ac0247178bd4f4
+until grep -q "^queue3 done" out/work/keyroom_r56/chainA-118.done 2>/dev/null; do sleep 10; done
+while [ "$(ps aux | grep -c '[c]hrom')" != "0" ]; do sleep 5; done
+CAND=$(cat $D/cand.head)
+git checkout -q --detach $CAND || { echo "after5: checkout of the candidate FAILED $(TZ=America/Denver date '+%H:%M:%S MST')" >> $D/after5.log; exit 1; }
+echo "after5: $(TZ=America/Denver date '+%H:%M:%S MST') HEAD $(git rev-parse HEAD) (candidate on the 120th); building" >> $D/after5.log
+node tools/build.mjs > $D/build-b120.log 2>&1; rc=$?; echo "after5: build exit $rc $(TZ=America/Denver date '+%H:%M:%S MST')" >> $D/after5.log
+while [ "$(free -m | awk '/^Mem:/{print $7}')" -lt 3000 ]; do sleep 10; done
+echo "gate: $(TZ=America/Denver date '+%H:%M:%S MST') start; HEAD $(git rev-parse HEAD); browsers running before the start: $(ps aux | grep -c '[c]hrom'); memory available $(free -m | awk '/^Mem:/{print $7}') MB" > $D/gate-whole-b120.log
+timeout 5400 npx vitest run --maxWorkers=1 >> $D/gate-whole-b120.log 2>&1; rc=$?; echo "gate: $(TZ=America/Denver date '+%H:%M:%S MST') end; exit code $rc" >> $D/gate-whole-b120.log
+sh $D/chainW.sh b120 controller
+if grep -q "area 6 | jam_gears | PASS" $D/walk1-controller-b120.log; then sh $D/chainW.sh b120 hand; else echo "after5: controller walk did not pass jam_gears; hand walk NOT started" >> $D/after5.log; fi
+while [ "$(ps aux | grep -c '[c]hrom')" != "0" ]; do sleep 5; done
+git checkout -q --detach $B120 || { echo "after5: checkout of the 120th FAILED" >> $D/after5.log; exit 1; }
+echo "after5: $(TZ=America/Denver date '+%H:%M:%S MST') HEAD $(git rev-parse HEAD) (120th); building" >> $D/after5.log
+node tools/build.mjs > $D/build-120.log 2>&1; rc=$?; echo "after5: build exit $rc $(TZ=America/Denver date '+%H:%M:%S MST')" >> $D/after5.log
+SILENT_PACK=1 sh out/work/keyroom_r55/chain.sh 120th-c914a4a8 bar:A controller:A:left controller:A desktop:A hand:A:left hand:A
+echo "after5 done $(TZ=America/Denver date '+%H:%M:%S MST')" >> $D/after5.log

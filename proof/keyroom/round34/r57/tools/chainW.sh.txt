@@ -1,0 +1,16 @@
+#!/bin/sh
+# Job 494wb item 4: the two whole-game software-headset walks, one after the other, never two browsers at once; memory read before each. Git-ignored helper.
+# usage: chainW.sh <tag> controller hand
+TAG="$1"; shift
+D=out/work/keyroom_r57
+n=$(ls $D/walk*-$TAG.log 2>/dev/null | wc -l)
+for kind in "$@"; do
+  n=$((n+1)); log=$D/walk$n-$kind-$TAG.log
+  while [ "$(ps aux | grep -c '[c]hrom')" != "0" ]; do sleep 5; done
+  while [ "$(free -m | awk '/^Mem:/{print $7}')" -lt 3000 ]; do sleep 10; done
+  echo "chain: $(TZ=America/Denver date '+%H:%M:%S MST') start whole-game walk $kind; HEAD $(git rev-parse HEAD); browsers running before the start: $(ps aux | grep -c '[c]hrom'); memory available $(free -m | awk '/^Mem:/{print $7}') MB" > $log
+  timeout 7200 node tools/emulator-full-playthrough-494tc.mjs $kind >> $log 2>&1; rc=$?
+  cp out/work/494tc/run-$kind.json $D/walk$n-$kind-$TAG.json 2>/dev/null
+  echo "chain: $(TZ=America/Denver date '+%H:%M:%S MST') end whole-game walk $kind; exit code $rc" >> $log
+done
+echo "chain done $(TZ=America/Denver date '+%H:%M:%S MST'): walks $*" >> $D/chainW-$TAG.done
