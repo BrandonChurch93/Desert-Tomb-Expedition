@@ -195,10 +195,16 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   group.name = `area_${GALLERY_AREA_ID}_${GALLERY_UNIT}`;
 
   const torchStandIns = inBrowser ? torches.meshes.filter((m) => ARCH_STAGING_MESH_NAMES.includes(m.name)) : [];
+  // Ruling 538rp: where a browser runs, the torches' flame is the made fire (fire/, hung below), and the two sets of
+  // 16 cones written in code (torches.ts) are never drawn. There they are not in the scene at all and not in the
+  // Gallery's mesh list. Where there is no browser (the tests) they are built and kept, as ever.
+  const torchCodeFlames = inBrowser
+    ? torches.meshes.filter((m) => m.name === 'gallery_torch_flames_core' || m.name === 'gallery_torch_flames_outer')
+    : [];
   const meshes: THREE.Mesh[] = [
     ...(arch ? arch.meshes : []),
     ...kings.meshes,
-    ...torches.meshes.filter((m) => !torchStandIns.includes(m)),
+    ...torches.meshes.filter((m) => !torchStandIns.includes(m) && !torchCodeFlames.includes(m)),
     scorpion.mesh,
   ];
   for (const m of meshes) {
@@ -259,7 +265,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   let lastBay1Lit = lastLit[0] ?? true;
   const prepareGroup = options.onPrepareGroup;
 
-  // In browser runtime, hide staging flat-cone flames and mount unified procedural fire & lit-air system.
+  // In browser runtime, mount the unified fire & lit-air system (the staging flat-cone flames are not in the scene
+  // there: torchCodeFlames above).
   // (Kept browser-gated alongside archReady/bay1Loaded/envCapture so Node stand-in tests stay green.)
   const fireAndAir =
     typeof window !== 'undefined' ? createGalleryFireAndAir(seed, torches.lights, lastLit) : null;
@@ -268,11 +275,6 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   // The lit dust's, motes' and embers' made map (GALLERY_LIT_AIR_MAP in fire/litAir.ts): stills wait for it too.
   const litAirMapReady: Promise<void> = fireAndAir ? fireAndAir.air.mapsReady : Promise.resolve();
   if (fireAndAir) {
-    for (const m of torches.meshes) {
-      if (m.name === 'gallery_torch_flames_core' || m.name === 'gallery_torch_flames_outer') {
-        m.visible = false;
-      }
-    }
     group.add(fireAndAir.group);
     fireAndAir.update(lastLit, 0);
     disposables.push(fireAndAir);
@@ -374,7 +376,10 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               hideBay1CodeStaging(meshes, torches.lights);
               loaded.setTorchLit(lastBay1Lit, Math.round(lastMadeLightS * 60));
               loaded.setLitTorches(lastLit, lastMadeLightS);
-              // Unified gallery fire system owns Torch Left 2's visual flame + live light
+              // Unified gallery fire system owns Torch Left 2's visual flame + live light. The first bay's own
+              // flame written in code (bay1/flame.ts) is never drawn, so it is taken out of the bay's group and
+              // hangs nowhere in the scene (Ruling 538rp); the bay still updates and disposes it as its own.
+              loaded.flame.group.removeFromParent();
               loaded.flame.group.visible = false;
               loaded.flame.light.visible = false;
               loaded.flame.light.intensity = 0;
