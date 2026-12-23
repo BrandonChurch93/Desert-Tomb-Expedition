@@ -110,6 +110,9 @@ export class SoundEventRouter {
   private lastEventsLen = 0;
   private ceilingWindingAnnounced = false;
   private scorpionWardActive = false;
+  private nextBladeGroanAtS = 0;
+  private prevBladeVelSign = 0;
+  private nextScorpionRestAtS = 0;
   private rng: SeededRandom;
   private rngSeq = 0;
   private nextLifeAtS: number;
@@ -129,6 +132,9 @@ export class SoundEventRouter {
     this.lastEventsLen = 0;
     this.ceilingWindingAnnounced = false;
     this.scorpionWardActive = false;
+    this.nextBladeGroanAtS = 0;
+    this.prevBladeVelSign = 0;
+    this.nextScorpionRestAtS = 0;
     this.rng = new SeededRandom(seed ^ 0x50a9d);
     this.rngSeq = 0;
     this.nextLifeAtS = LIFE_GAP_MIN_S + this.rng.at('life', this.rngSeq++) * (LIFE_GAP_MAX_S - LIFE_GAP_MIN_S);
@@ -267,6 +273,7 @@ export class SoundEventRouter {
       }
       if (pm.tombDoorOpenProgress < 1 && nm.tombDoorOpenProgress >= 1) {
         this.push(plays, 'M06', TOMB_DOOR_POS, true, 'tomb_door_stop');
+        this.push(plays, 'M07', TOMB_DOOR_POS, true, 'tomb_breathes_out');
       }
       if (!pm.rampBrazierLit && nm.rampBrazierLit) {
         this.push(plays, 'H18', RAMP_BRAZIER_POS, true, 'ramp_brazier_lit');
@@ -320,6 +327,16 @@ export class SoundEventRouter {
       }
       if (pm.bridgeSwingProgress < 1 && nm.bridgeSwingProgress >= 1) {
         this.push(plays, 'M17', BRIDGE_POS, true, 'bridge_locked');
+        this.push(plays, 'M20', BRIDGE_POS, true, 'grit_falls_into_shaft');
+      }
+      if (area === '5' && !nm.escapeActive && nm.bridgeSwingProgress >= 1 && nm.bladeAnglesRad.length > 0 && pm.bladeAnglesRad.length > 0) {
+        const vel = nm.bladeAnglesRad[0] - pm.bladeAnglesRad[0];
+        const velSign = vel > 1e-4 ? 1 : vel < -1e-4 ? -1 : this.prevBladeVelSign;
+        if (this.prevBladeVelSign !== 0 && velSign !== this.prevBladeVelSign && Math.abs(nm.bladeAnglesRad[0]) >= 0.35 && next.elapsedSeconds >= this.nextBladeGroanAtS) {
+          this.push(plays, 'M19', BRIDGE_POS, true, 'blade_chains_groan', 0.6);
+          this.nextBladeGroanAtS = next.elapsedSeconds + 4.0;
+        }
+        this.prevBladeVelSign = velSign;
       }
       if (!pm.keyTaken && nm.keyTaken) {
         this.push(plays, 'P24', KEYROOM_POS, true, 'key_lifted');
@@ -357,6 +374,7 @@ export class SoundEventRouter {
       }
       if (pm.sarcophagusLidOpenProgress <= 0 && nm.sarcophagusLidOpenProgress > 0) {
         this.push(plays, 'M32', SARCOPHAGUS_POS, true, 'sarcophagus_lid_start');
+        this.push(plays, 'M34', SARCOPHAGUS_POS, true, 'sarcophagus_old_air_dust');
       }
       if (pm.sarcophagusLidOpenProgress < 0.75 && nm.sarcophagusLidOpenProgress >= 0.75) {
         this.push(plays, 'M33', SARCOPHAGUS_POS, true, 'sarcophagus_lid_crash');
@@ -383,6 +401,9 @@ export class SoundEventRouter {
             this.scorpionStepAccumM %= 0.85;
             this.push(plays, 'C04', nm.scorpionPosition, true, 'scorpion_footfalls', 0.65);
           }
+        } else if (scorpMoved <= 1e-4 && area === '7' && !nm.escapeActive && !this.scorpionWardActive && next.elapsedSeconds >= this.nextScorpionRestAtS) {
+          this.push(plays, 'C06', nm.scorpionPosition, true, 'scorpion_at_rest', 0.55);
+          this.nextScorpionRestAtS = next.elapsedSeconds + 5.0;
         }
       }
       const wardDist = scorpionTorchWardDist(next);
@@ -416,6 +437,7 @@ export class SoundEventRouter {
       }
       if (!pm.scorpionDefeated && nm.scorpionDefeated) {
         this.push(plays, 'C12', nm.scorpionPosition, true, 'scorpion_defeated');
+        this.push(plays, 'C13', nm.scorpionPosition, true, 'scorpion_last_twitches', 0.7);
       }
       if (!pm.treasurySmallCreaturesScattered && nm.treasurySmallCreaturesScattered) {
         this.push(plays, 'C02', wPos, true, 'scarabs_scatter');
@@ -436,14 +458,17 @@ export class SoundEventRouter {
         this.push(plays, 'E02', headPos, false, 'escape_start');
         this.push(plays, 'E03', headPos, true, 'escape_sand_burst');
         this.push(plays, 'E04', headPos, true, 'escape_wall_cracks');
+        this.push(plays, 'E12', headPos, true, 'escape_small_debris', 0.7);
       }
       if (nm.escapeKingsToppled > pm.escapeKingsToppled) {
         this.push(plays, 'E07', wPos, true, 'escape_king_toppled');
         this.push(plays, 'E05', wPos, true, 'escape_king_block_break');
+        this.push(plays, 'E12', wPos, true, 'escape_small_debris', 0.65);
       }
       if (nm.escapePillarsFallen > pm.escapePillarsFallen) {
         this.push(plays, 'E10', wPos, true, 'escape_column_falls');
         this.push(plays, 'E11', wPos, true, 'escape_column_drum_floor');
+        this.push(plays, 'E12', wPos, true, 'escape_small_debris', 0.65);
       }
       if (countTrue(nm.bladeFallen) > countTrue(pm.bladeFallen)) {
         this.push(plays, 'E09', BRIDGE_POS, true, 'escape_blades_fall');
@@ -455,6 +480,8 @@ export class SoundEventRouter {
       }
       if (pm.escapeTombFrontCollapseProgress < 1 && nm.escapeTombFrontCollapseProgress >= 1) {
         this.push(plays, 'E14', TOMB_DOOR_POS, true, 'escape_sand_slides_rubble');
+        this.push(plays, 'E15', TOMB_DOOR_POS, true, 'escape_last_pebbles');
+        this.push(plays, 'E16', TOMB_DOOR_POS, true, 'escape_sand_settles_stillness');
       }
 
       // 7. New explicit WalkEvents (e.g. prybar swing without hit, prybar stone strike)
