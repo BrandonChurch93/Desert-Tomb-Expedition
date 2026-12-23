@@ -17,6 +17,7 @@ import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, take
 import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
 import { CAMP_CRATE_BAR_TOUCH_M, CAMP_LAMP_KEY_REACH_M, CAMP_LAMP_TOUCH_M, campLampPressLights } from '../world/camp/campTouchUse';
 import { showBlockedPressWords, showWrongToolWords, tidyPressWords } from './press-words';
+import { treasuryChestTouchDistanceM } from '../world/treasury/spec';
 import {
   RAMP_AREA_ID,
   RAMP_BRAZIER,
@@ -934,11 +935,7 @@ function pressLive(
   // 4. Optional Area 4a treasury hero chest (SP8): first nearby press pries open with prybar (jewel stays visible on cloth);
   //    a subsequent deliberate nearby press takes the gold scorpion jewel. A visitor may leave it and exit freely.
   const chestDist = by
-    ? Math.hypot(
-        TREASURY_CHEST_INTERACT_POS[0] - by.at[0],
-        TREASURY_CHEST_INTERACT_POS[1] - by.at[1],
-        TREASURY_CHEST_INTERACT_POS[2] - by.at[2],
-      )
+    ? treasuryChestTouchDistanceM(by.at)
     : Math.hypot(
         TREASURY_CHEST_INTERACT_POS[0] - pos[0],
         TREASURY_CHEST_INTERACT_POS[1] - (pos[1] + RIDE_HEIGHT_M),
@@ -1800,7 +1797,7 @@ export function heldToolTouchUses(
     if (
       insideChestRoom &&
       !m.treasuryChestOpened &&
-      distToBox3d(heroChest.centre, heroChest.size, barAt) <= CAMP_CRATE_BAR_TOUCH_M
+      treasuryChestTouchDistanceM(barAt) <= CAMP_CRATE_BAR_TOUCH_M
     ) {
       m.treasuryChestOpened = true;
       m.treasurySmallCreaturesScattered = true;
@@ -1927,7 +1924,7 @@ export function wrongToolTouchUses(
         !m.treasuryChestOpened &&
         held !== 'prybar' &&
         !inAnyHand('prybar') &&
-        distToBox3d(heroChest.centre, heroChest.size, at) <= CAMP_CRATE_BAR_TOUCH_M
+        treasuryChestTouchDistanceM(at) <= CAMP_CRATE_BAR_TOUCH_M
       ) {
         showWrongToolWords(s, n.eyeHeightM, 'prybar', { at });
         return;

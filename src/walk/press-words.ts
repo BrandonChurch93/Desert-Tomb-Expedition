@@ -162,6 +162,10 @@ export function showBlockedPressWords<T extends PressAnswer>(
   by?: { at: Vec3 },
 ): T {
   if (answer.action === 'door_blocked') return answer;
+  if (answer.action === 'treasury_chest_blocked') {
+    showWrongToolWords(state, eyeHeightM, 'prybar', by);
+    return answer;
+  }
   const things = missingThingsOf(answer);
   if (things.length > 0) showMissingThingWords(state, eyeHeightM, things, by);
   return answer;

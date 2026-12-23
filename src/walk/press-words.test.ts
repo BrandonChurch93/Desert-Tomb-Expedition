@@ -245,7 +245,7 @@ describe('inside the tomb (the walker is put in place by the test; the press is 
       s.walker.x = TREASURY_CHEST_INTERACT_POS[0] - 0.9; s.walker.y = -3.5; s.walker.z = TREASURY_CHEST_INTERACT_POS[2];
       const r = interactLive(sim, live);
       expect(r).toEqual({ action: 'treasury_chest_blocked', detail: 'Missing: prybar' });
-      expect(shown(sim)!.text).toBe('Your pry bar is still at the camp.');
+      expect(shown(sim)!.text).toBe('Pick up the pry bar.');
       // he faces the room's back wall past the chest: the words are pulled in, clear of the wall, not inside it
       s.walker.yaw = -Math.PI / 2; // facing +x
       expect(interactLive(sim, live).action).toBe('treasury_chest_blocked');
