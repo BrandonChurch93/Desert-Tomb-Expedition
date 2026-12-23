@@ -2023,6 +2023,11 @@ export class BlockoutSceneCore {
     return [...this.doorHoldStats.values()].map((s) => ({ ...s }));
   }
 
+  /** True while the walker is held at a closed door waiting on the next section (Ruling 538sn). */
+  isDoorHeld(): boolean {
+    return this.activeDoorHold !== null;
+  }
+
   /** Resolves once every currently-triggered deferred group has finished loading. */
   async waitForTriggeredDeferredLoads(): Promise<void> {
     const pending = [...this.deferredGroups.values()]

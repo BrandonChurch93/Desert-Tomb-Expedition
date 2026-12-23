@@ -549,7 +549,9 @@ export class Engine {
                 return Promise.resolve();
               }
               const deep = isDeepInteriorWarmupObject(obj);
-              const baseBatch = r.xr?.isPresenting === true ? 1 : 4;
+              // Ruling 538sn: pass desktop batch (4) and let stepFrame clamp XR to 1 while walking
+              // and lift to 4 while held at a closed door waiting on the next section.
+              const baseBatch = 4;
               const passes = deep
                 ? [
                     {
@@ -2497,7 +2499,8 @@ export class Engine {
       !this.readingTestView &&
       !this.customCamera;
     const inXr = this.renderer.xr?.isPresenting === true;
-    const roomBatch = inXr ? 1 : 2;
+    const doorHeld = blockout.isDoorHeld();
+    const roomBatch = inXr && !doorHeld ? 1 : 2;
     const slots: EngineRoomWarmupSlotRequest[] = [];
 
     if (livePlayerCam) {
@@ -2572,6 +2575,7 @@ export class Engine {
       warmupTarget,
       activeRoomSlots: slots,
       allowMainTargetFallback,
+      allowXrDoorHoldBatch: doorHeld,
     });
     return res.phase === 'compile' || res.phase === 'jit';
   }

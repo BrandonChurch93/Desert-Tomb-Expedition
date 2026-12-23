@@ -519,6 +519,8 @@ export interface EngineWarmupStepContext {
   activeRoomSlots?: readonly EngineRoomWarmupSlotRequest[];
   /** Set true on post-render when main-target pre-render was not active this frame. */
   allowMainTargetFallback?: boolean;
+  /** When true (walker held at a closed door), lift the XR batchSize=1 clamp (Ruling 538sn). */
+  allowXrDoorHoldBatch?: boolean;
 }
 
 export interface EngineWarmupStepResult {
@@ -951,7 +953,10 @@ export class EngineWarmupQueue {
           continue;
         }
 
-        const step = ctx.renderer.xr?.isPresenting === true ? 1 : Math.max(1, pass.batchSize ?? 1);
+        const step =
+          ctx.renderer.xr?.isPresenting === true && !ctx.allowXrDoorHoldBatch
+            ? 1
+            : Math.max(1, pass.batchSize ?? 1);
         const end = Math.min(job.meshes.length, job.cursor + step);
         const slice = job.meshes.slice(job.cursor, end);
         job.cursor = end;
