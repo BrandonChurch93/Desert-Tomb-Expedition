@@ -1,0 +1,111 @@
+eye 1.65; jam point [-1.9,-68.8] (2D); gears' point [-2.875,-2.1,-69]; large gear -2.9,-2.02,-69.18 small -2.82,-2.14,-68.74
+
+== spot 0.50: walker [-1.60, -68.40], 0.500 m (2D) from the jam point; head 1.52 m from the large gear centre, 1.30 m from the small
+desktop E: jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P1 bar riding, empty right hand idle in front of the chest, squeeze: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P2 bar riding, empty right hand idle, trigger: main/use:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P3 bar riding, empty right hand at arm's reach toward the large gear (hand 0.52 m from its centre), squeeze: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller T draw at the belt [-1.60,-2.60,-68.40]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (0.52 m from its centre; touch limit 0.86): main/use:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand P1 bar riding, empty right hand idle in front of the chest, pinch: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand P3 bar riding, empty right hand at arm's reach toward the large gear (hand 0.52 m from its centre), pinch: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand T draw at the belt [-1.60,-2.60,-68.40]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (0.52 m from its centre; touch limit 0.86): main/use:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+
+== spot 1.00: walker [-1.31, -67.99], 1.000 m (2D) from the jam point; head 1.99 m from the large gear centre, 1.71 m from the small
+desktop E: jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P1 bar riding, empty right hand idle in front of the chest, squeeze: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P2 bar riding, empty right hand idle, trigger: main/use:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P3 bar riding, empty right hand at arm's reach toward the large gear (hand 0.99 m from its centre), squeeze: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller T draw at the belt [-1.31,-2.60,-67.99]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (0.99 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+hand P1 bar riding, empty right hand idle in front of the chest, pinch: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand P3 bar riding, empty right hand at arm's reach toward the large gear (hand 0.99 m from its centre), pinch: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand T draw at the belt [-1.31,-2.60,-67.99]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (0.99 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+
+== spot 1.50: walker [-1.01, -67.59], 1.500 m (2D) from the jam point; head 2.47 m from the large gear centre, 2.16 m from the small
+desktop E: jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P1 bar riding, empty right hand idle in front of the chest, squeeze: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P2 bar riding, empty right hand idle, trigger: main/use:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P3 bar riding, empty right hand at arm's reach toward the large gear (hand 1.47 m from its centre), squeeze: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller T draw at the belt [-1.01,-2.60,-67.59]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (1.47 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+hand P1 bar riding, empty right hand idle in front of the chest, pinch: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand P3 bar riding, empty right hand at arm's reach toward the large gear (hand 1.47 m from its centre), pinch: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand T draw at the belt [-1.01,-2.60,-67.59]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (1.47 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+
+== spot 2.00: walker [-0.72, -67.19], 2.000 m (2D) from the jam point; head 2.96 m from the large gear centre, 2.63 m from the small
+desktop E: jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P1 bar riding, empty right hand idle in front of the chest, squeeze: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P2 bar riding, empty right hand idle, trigger: main/use:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P3 bar riding, empty right hand at arm's reach toward the large gear (hand 1.96 m from its centre), squeeze: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller T draw at the belt [-0.72,-2.60,-67.19]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (1.96 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+hand P1 bar riding, empty right hand idle in front of the chest, pinch: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand P3 bar riding, empty right hand at arm's reach toward the large gear (hand 1.96 m from its centre), pinch: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand T draw at the belt [-0.72,-2.60,-67.19]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (1.96 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+
+== spot 2.40 pedestal spot: walker [-0.48, -66.86], 2.404 m (2D) from the jam point; head 3.36 m from the large gear centre, 3.02 m from the small
+desktop E: jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P1 bar riding, empty right hand idle in front of the chest, squeeze: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P2 bar riding, empty right hand idle, trigger: main/use:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P3 bar riding, empty right hand at arm's reach toward the large gear (hand 2.36 m from its centre), squeeze: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller T draw at the belt [-0.48,-2.60,-66.86]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (2.36 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+hand P1 bar riding, empty right hand idle in front of the chest, pinch: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand P3 bar riding, empty right hand at arm's reach toward the large gear (hand 2.36 m from its centre), pinch: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand T draw at the belt [-0.48,-2.60,-66.86]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (2.36 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+
+== spot 2.50: walker [-0.42, -66.78], 2.500 m (2D) from the jam point; head 3.45 m from the large gear centre, 3.11 m from the small
+desktop E: jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P1 bar riding, empty right hand idle in front of the chest, squeeze: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P2 bar riding, empty right hand idle, trigger: main/use:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P3 bar riding, empty right hand at arm's reach toward the large gear (hand 2.45 m from its centre), squeeze: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller T draw at the belt [-0.42,-2.60,-66.78]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (2.45 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+hand P1 bar riding, empty right hand idle in front of the chest, pinch: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand P3 bar riding, empty right hand at arm's reach toward the large gear (hand 2.45 m from its centre), pinch: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand T draw at the belt [-0.42,-2.60,-66.78]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (2.45 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+
+== spot 3.00: walker [-0.13, -66.38], 3.000 m (2D) from the jam point; head 3.94 m from the large gear centre, 3.59 m from the small
+desktop E: jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P1 bar riding, empty right hand idle in front of the chest, squeeze: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P2 bar riding, empty right hand idle, trigger: main/use:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P3 bar riding, empty right hand at arm's reach toward the large gear (hand 2.94 m from its centre), squeeze: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller T draw at the belt [-0.13,-2.60,-66.38]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (2.94 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+hand P1 bar riding, empty right hand idle in front of the chest, pinch: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand P3 bar riding, empty right hand at arm's reach toward the large gear (hand 2.94 m from its centre), pinch: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand T draw at the belt [-0.13,-2.60,-66.38]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (2.94 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+
+== spot 3.49: walker [0.16, -65.98], 3.490 m (2D) from the jam point; head 4.43 m from the large gear centre, 4.07 m from the small
+desktop E: jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P1 bar riding, empty right hand idle in front of the chest, squeeze: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P2 bar riding, empty right hand idle, trigger: main/use:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller P3 bar riding, empty right hand at arm's reach toward the large gear (hand 3.43 m from its centre), squeeze: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+controller T draw at the belt [0.16,-2.60,-65.98]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (3.43 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+hand P1 bar riding, empty right hand idle in front of the chest, pinch: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand P3 bar riding, empty right hand at arm's reach toward the large gear (hand 3.43 m from its centre), pinch: main/grab:jam_gears jammed=true bar:gear_recess torch:other_hand key:rides_at
+hand T draw at the belt [0.16,-2.60,-65.98]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (3.43 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+
+== spot 3.50: walker [0.17, -65.98], 3.500 m (2D) from the jam point; head 4.44 m from the large gear centre, 4.08 m from the small
+desktop E: none jammed=false bar:rides_at torch:other_hand key:rides_at
+controller P1 bar riding, empty right hand idle in front of the chest, squeeze: main/grab:none jammed=false bar:rides_at torch:other_hand key:rides_at
+controller P2 bar riding, empty right hand idle, trigger: main/use:none jammed=false bar:rides_at torch:other_hand key:rides_at
+controller P3 bar riding, empty right hand at arm's reach toward the large gear (hand 3.44 m from its centre), squeeze: main/grab:none jammed=false bar:rides_at torch:other_hand key:rides_at; trigger there instead: main/use:none jammed=false
+controller T draw at the belt [0.17,-2.60,-65.98]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (3.44 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+hand P1 bar riding, empty right hand idle in front of the chest, pinch: main/grab:none jammed=false bar:rides_at torch:other_hand key:rides_at
+hand P3 bar riding, empty right hand at arm's reach toward the large gear (hand 3.44 m from its centre), pinch: main/grab:none jammed=false bar:rides_at torch:other_hand key:rides_at
+hand T draw at the belt [0.17,-2.60,-65.98]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (3.44 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+
+== spot 3.51: walker [0.17, -65.97], 3.510 m (2D) from the jam point; head 4.45 m from the large gear centre, 4.09 m from the small
+desktop E: none jammed=false bar:rides_at torch:other_hand key:rides_at
+controller P1 bar riding, empty right hand idle in front of the chest, squeeze: main/grab:none jammed=false bar:rides_at torch:other_hand key:rides_at
+controller P2 bar riding, empty right hand idle, trigger: main/use:none jammed=false bar:rides_at torch:other_hand key:rides_at
+controller P3 bar riding, empty right hand at arm's reach toward the large gear (hand 3.45 m from its centre), squeeze: main/grab:none jammed=false bar:rides_at torch:other_hand key:rides_at; trigger there instead: main/use:none jammed=false
+controller T draw at the belt [0.17,-2.60,-65.97]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (3.45 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+hand P1 bar riding, empty right hand idle in front of the chest, pinch: main/grab:none jammed=false bar:rides_at torch:other_hand key:rides_at
+hand P3 bar riding, empty right hand at arm's reach toward the large gear (hand 3.45 m from its centre), pinch: main/grab:none jammed=false bar:rides_at torch:other_hand key:rides_at
+hand T draw at the belt [0.17,-2.60,-65.97]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (3.45 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+
+== spot 4.00: walker [0.46, -65.57], 4.000 m (2D) from the jam point; head 4.93 m from the large gear centre, 4.57 m from the small
+desktop E: none jammed=false bar:rides_at torch:other_hand key:rides_at
+controller P1 bar riding, empty right hand idle in front of the chest, squeeze: main/grab:none jammed=false bar:rides_at torch:other_hand key:rides_at
+controller P2 bar riding, empty right hand idle, trigger: main/use:none jammed=false bar:rides_at torch:other_hand key:rides_at
+controller P3 bar riding, empty right hand at arm's reach toward the large gear (hand 3.93 m from its centre), squeeze: main/grab:none jammed=false bar:rides_at torch:other_hand key:rides_at; trigger there instead: main/use:none jammed=false
+controller T draw at the belt [0.46,-2.60,-65.57]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (3.93 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at
+hand P1 bar riding, empty right hand idle in front of the chest, pinch: main/grab:none jammed=false bar:rides_at torch:other_hand key:rides_at
+hand P3 bar riding, empty right hand at arm's reach toward the large gear (hand 3.93 m from its centre), pinch: main/grab:none jammed=false bar:rides_at torch:other_hand key:rides_at
+hand T draw at the belt [0.46,-2.60,-65.57]: main/grab:pickup (jammed at the draw=false) -> bar:main_hand; held idle: none jammed=false; closed hand carried to arm's reach toward the large gear (3.93 m from its centre; touch limit 0.86): none jammed=false bar:main_hand torch:other_hand key:rides_at

@@ -1,0 +1,141 @@
+// Job 494vs part A, unit sweep (measure only; lives ONLY in the tree copy out/work/keyroom_r55/wt, never in the checkout).
+import { describe, expect, it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import showcaseConfig from '../../../config/showcase.json';
+import { pickUpTool, holsterTool, stepToolSystem } from '../../hands/tools';
+import { buildLayoutColliders } from '../../scenes/colliders';
+import { interactLive, liveNumbers, ridingToolWorldPosition } from '../../walk/live-step';
+import { newSessionRigState, sessionNumbers, stepSessionFrame, type SessionSample } from '../../walk/session-input';
+import { WalkSimulation } from '../../walk/simulation';
+import { KEYROOM_GEAR_RECESS, KEYROOM_PEDESTAL } from './spec';
+
+const live = liveNumbers(showcaseConfig);
+const sess = sessionNumbers(showcaseConfig);
+const colliders = buildLayoutColliders();
+type V3 = [number, number, number];
+const JAM: [number, number] = [-1.9, -68.8];
+const GEARS: V3 = [-2.875, -2.1, -69.0];
+const f2 = (v: number) => v.toFixed(2);
+const out: string[] = [];
+const say = (s: string) => { out.push(s); };
+
+function worldToLocal(sim: WalkSimulation, w: readonly [number, number, number]): V3 {
+  const s = sim.state;
+  const dx = w[0] - s.walker.x; const dy = w[1] - s.walker.y; const dz = w[2] - s.walker.z;
+  const cy = Math.cos(s.walker.yaw); const sy = Math.sin(s.walker.yaw);
+  return [dx * cy - dz * sy, dy, dx * sy + dz * cy];
+}
+type G = { grab: number; trig: number };
+function sample(kind: 'controller' | 'hand', leftPos: V3, rightPos: V3, l: G, r: G): SessionSample {
+  const hand = (position: V3, g: G) => ({
+    kind, position, quaternion: [0, 0, 0, 1] as [number, number, number, number],
+    squeeze: kind === 'controller' ? g.grab : 0,
+    pinch: kind === 'hand' ? g.grab : g.trig,
+    stick: [0, 0] as [number, number], stickPressed: false,
+  });
+  return { head: { position: [0, live.eyeHeightM, 0], quaternion: [0, 0, 0, 1] }, left: hand(leftPos, l), right: hand(rightPos, r) } as SessionSample;
+}
+/** Trap sprung: the key taken at the pedestal; torch lit in other_hand (left); pry bar riding; then the walker PUT at the spot (unit: put, not walked). */
+function sprung(spot: [number, number]): WalkSimulation {
+  const sim = new WalkSimulation(42);
+  const s = sim.state;
+  s.areaId = '6';
+  s.walker.x = KEYROOM_PEDESTAL.center[0]; s.walker.y = -3.5; s.walker.z = -67.3; s.walker.yaw = 0;
+  pickUpTool(s.tools, 'torch', 'other'); s.tools.inventory.torch.lit = true;
+  pickUpTool(s.tools, 'prybar', 'main');
+  stepToolSystem(s.tools, 0, [s.walker.x, s.walker.y, s.walker.z], live.eyeHeightM, true);
+  const take = interactLive(sim, live);
+  if (take.action !== 'take_key') throw new Error(`setup: ${take.action}`);
+  if (s.tools.inventory.prybar.location !== 'rides_at') holsterTool(s.tools, 'prybar');
+  s.walker.x = spot[0]; s.walker.z = spot[1];
+  // face the gears' point
+  s.walker.yaw = Math.atan2(-(GEARS[0] - spot[0]), -(GEARS[2] - spot[1]));
+  stepToolSystem(s.tools, 0, [s.walker.x, s.walker.y, s.walker.z], live.eyeHeightM, true);
+  return sim;
+}
+/** The torch hand (left, 'other') is already shut on the torch, as in play: no new close of it is sent. */
+const rig = () => { const st = newSessionRigState(); st.closed.other = true; return st; };
+const tl = (sim: WalkSimulation) => { const i = sim.state.tools.inventory; return `bar:${i.prybar.location} torch:${i.torch.location} key:${i.key.location}`; };
+const acts = (f: { actions: Array<{ action: string; hand?: string; kind?: string }> }) => f.actions.length ? f.actions.map((a) => `${a.hand}/${a.kind}:${a.action}`).join(',') : 'none';
+
+// spots: on the line from the jam point toward the pedestal spot [-0.48, -66.86] (2.40 m)
+const PED: [number, number] = [-0.48, -66.86];
+const dir: [number, number] = [(PED[0] - JAM[0]) / 2.404, (PED[1] - JAM[1]) / 2.404];
+const spots: Array<{ label: string; p: [number, number] }> = [];
+for (const d of [0.5, 1.0, 1.5, 2.0, 2.4, 2.5, 3.0, 3.49, 3.5, 3.51, 4.0]) spots.push({ label: d === 2.4 ? '2.40 pedestal spot' : f2(d), p: d === 2.4 ? PED : [JAM[0] + dir[0] * d, JAM[1] + dir[1] * d] });
+
+describe('494vs part A unit sweep', () => {
+  it('sweeps', () => {
+    say(`eye ${live.eyeHeightM}; jam point [${JAM}] (2D); gears' point [${GEARS}]; large gear ${KEYROOM_GEAR_RECESS.largeGearCenter} small ${KEYROOM_GEAR_RECESS.smallGearCenter}`);
+    for (const sp of spots) {
+      const d2 = Math.hypot(sp.p[0] - JAM[0], sp.p[1] - JAM[1]);
+      const head: V3 = [sp.p[0], -3.5 + live.eyeHeightM, sp.p[1]];
+      const dHeadLarge = Math.hypot(head[0] - KEYROOM_GEAR_RECESS.largeGearCenter[0], head[1] - KEYROOM_GEAR_RECESS.largeGearCenter[1], head[2] - KEYROOM_GEAR_RECESS.largeGearCenter[2]);
+      const dHeadSmall = Math.hypot(head[0] - KEYROOM_GEAR_RECESS.smallGearCenter[0], head[1] - KEYROOM_GEAR_RECESS.smallGearCenter[1], head[2] - KEYROOM_GEAR_RECESS.smallGearCenter[2]);
+      say(`\n== spot ${sp.label}: walker [${f2(sp.p[0])}, ${f2(sp.p[1])}], ${d2.toFixed(3)} m (2D) from the jam point; head ${f2(dHeadLarge)} m from the large gear centre, ${f2(dHeadSmall)} m from the small`);
+      // desktop
+      {
+        const sim = sprung(sp.p);
+        const r = interactLive(sim, live);
+        say(`desktop E: ${r.action} jammed=${sim.state.mechanisms.keyRoomGearsJammed} ${tl(sim)}`);
+      }
+      for (const kind of ['controller', 'hand'] as const) {
+        const idleL: V3 = [-0.25, 1.15, -0.35]; const idleR: V3 = [0.25, 1.15, -0.35];
+        const O: G = { grab: 0, trig: 0 }; const HOLD: G = { grab: 1, trig: 0 };
+        // P1: bar riding, empty right hand idle, closes (squeeze / pinch)
+        {
+          const sim = sprung(sp.p); const st = rig();
+          const w0 = stepSessionFrame(sim, colliders, live, sess, st, sample(kind, idleL, idleR, HOLD, O), 1);
+          if (w0.actions.length || sim.state.mechanisms.keyRoomGearsJammed) say(`!! warm-up frame did something: ${acts(w0)} jammed=${sim.state.mechanisms.keyRoomGearsJammed}`);
+          const f = stepSessionFrame(sim, colliders, live, sess, st, sample(kind, idleL, idleR, HOLD, { grab: 1, trig: 0 }), 1);
+          say(`${kind} P1 bar riding, empty right hand idle in front of the chest, ${kind === 'controller' ? 'squeeze' : 'pinch'}: ${acts(f)} jammed=${sim.state.mechanisms.keyRoomGearsJammed} ${tl(sim)}`);
+        }
+        // P2 (controller only): trigger with the bar riding, hand idle
+        if (kind === 'controller') {
+          const sim = sprung(sp.p); const st = rig();
+          stepSessionFrame(sim, colliders, live, sess, st, sample(kind, idleL, idleR, HOLD, O), 1);
+          const f = stepSessionFrame(sim, colliders, live, sess, st, sample(kind, idleL, idleR, HOLD, { grab: 0, trig: 1 }), 1);
+          say(`${kind} P2 bar riding, empty right hand idle, trigger: ${acts(f)} jammed=${sim.state.mechanisms.keyRoomGearsJammed} ${tl(sim)}`);
+        }
+        // P3: bar riding, empty right hand reached 1.0 m from the head toward the large gear (or onto it), closes
+        {
+          const sim = sprung(sp.p); const st = rig();
+          const L = KEYROOM_GEAR_RECESS.largeGearCenter;
+          const k = Math.min(1, 1.0 / dHeadLarge);
+          const hw: V3 = [head[0] + (L[0] - head[0]) * k, head[1] + (L[1] - head[1]) * k, head[2] + (L[2] - head[2]) * k];
+          const hl = worldToLocal(sim, hw);
+          stepSessionFrame(sim, colliders, live, sess, st, sample(kind, idleL, hl, HOLD, O), 1);
+          const f = stepSessionFrame(sim, colliders, live, sess, st, sample(kind, idleL, hl, HOLD, { grab: 1, trig: 0 }), 1);
+          const rest = Math.hypot(hw[0] - L[0], hw[1] - L[1], hw[2] - L[2]);
+          let extra = '';
+          if (kind === 'controller' && !sim.state.mechanisms.keyRoomGearsJammed) {
+            const sim2 = sprung(sp.p); const st2 = rig();
+            stepSessionFrame(sim2, colliders, live, sess, st2, sample(kind, idleL, hl, HOLD, O), 1);
+            const f2_ = stepSessionFrame(sim2, colliders, live, sess, st2, sample(kind, idleL, hl, HOLD, { grab: 0, trig: 1 }), 1);
+            extra = `; trigger there instead: ${acts(f2_)} jammed=${sim2.state.mechanisms.keyRoomGearsJammed}`;
+          }
+          say(`${kind} P3 bar riding, empty right hand at arm's reach toward the large gear (hand ${f2(rest)} m from its centre), ${kind === 'controller' ? 'squeeze' : 'pinch'}: ${acts(f)} jammed=${sim.state.mechanisms.keyRoomGearsJammed} ${tl(sim)}${extra}`);
+        }
+        // T: draw the bar from the belt (hand at its riding point, close), then carry the closed hand to arm's reach toward the large gear: touch, no new press
+        {
+          const sim = sprung(sp.p); const st = rig(); const s = sim.state;
+          const ride = ridingToolWorldPosition(s.walker, 'prybar', s.tools.positions.prybar);
+          const rl = worldToLocal(sim, ride);
+          stepSessionFrame(sim, colliders, live, sess, st, sample(kind, idleL, rl, HOLD, O), 1);
+          const draw = stepSessionFrame(sim, colliders, live, sess, st, sample(kind, idleL, rl, HOLD, HOLD), 1);
+          const jamAtDraw = s.mechanisms.keyRoomGearsJammed; const barAfterDraw = s.tools.inventory.prybar.location;
+          const idle = stepSessionFrame(sim, colliders, live, sess, st, sample(kind, idleL, idleR, HOLD, HOLD), 1);
+          const jamIdle = s.mechanisms.keyRoomGearsJammed;
+          const L = KEYROOM_GEAR_RECESS.largeGearCenter;
+          const k = Math.min(1, 1.0 / dHeadLarge);
+          const hw: V3 = [head[0] + (L[0] - head[0]) * k, head[1] + (L[1] - head[1]) * k, head[2] + (L[2] - head[2]) * k];
+          const touch = stepSessionFrame(sim, colliders, live, sess, st, sample(kind, idleL, worldToLocal(sim, hw), HOLD, HOLD), 1);
+          const rest = Math.hypot(hw[0] - L[0], hw[1] - L[1], hw[2] - L[2]);
+          say(`${kind} T draw at the belt [${ride.map(f2)}]: ${acts(draw)} (jammed at the draw=${jamAtDraw}) -> bar:${barAfterDraw}; held idle: ${acts(idle)} jammed=${jamIdle}; closed hand carried to arm's reach toward the large gear (${f2(rest)} m from its centre; touch limit 0.86): ${acts(touch)} jammed=${s.mechanisms.keyRoomGearsJammed} ${tl(sim)}`);
+        }
+      }
+    }
+    writeFileSync(new URL('../../../../../keyroom_r56/partA-unit-sweep.txt', import.meta.url), out.join('\n') + '\n');
+    expect(out.length).toBeGreaterThan(10);
+  });
+});
