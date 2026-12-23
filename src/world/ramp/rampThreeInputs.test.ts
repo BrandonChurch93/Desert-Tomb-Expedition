@@ -19,9 +19,12 @@ import {
   type SessionRigState,
   type SessionSample,
 } from '../../walk/session-input';
+import { CAMP_OIL_LAMP } from '../camp/spec';
+import { CAMP_CRATE_BAR_TOUCH_M } from '../camp/campTouchUse';
 import {
   RAMP_BRAZIER,
   RAMP_DARTS,
+  RAMP_TRAP_PRYBAR_REACH_M,
   RAMP_TRAP_REARM_WAIT_S,
   RAMP_TRAP_STONE,
   RAMP_WALL_TORCHES,
@@ -50,6 +53,8 @@ interface W {
   head: [number, number, number];
   /** ticks stepped by this walker's own input (the arm swing's phase runs on it) */
   t: number;
+  /** a session's hands, shut (a controller's squeeze, a tracked hand's pinch) unless said: shut on their tools */
+  shut?: { left: boolean; right: boolean };
 }
 
 /** The page's own collider switch for the tomb door slab and the escape-only solids (src/scenes/blockoutCore.ts). */
@@ -81,6 +86,9 @@ interface Move {
   rightAt?: readonly [number, number, number];
   /** a controller's trigger held this tick */
   trigger?: 'left' | 'right';
+  /** a hand shut or open this tick, where it differs from the walker's own `shut` */
+  leftShut?: boolean;
+  rightShut?: boolean;
 }
 
 const BRISK = { amp: 0.3, periodS: 0.5 };
@@ -119,13 +127,14 @@ function tick(w: W, mv: Move = {}): string[] {
     const at = side === 'left' ? mv.leftAt : mv.rightAt;
     const position = at ? toLocal(at) : rest(side === 'left' ? -1 : 1, side === 'left' ? sw : -sw);
     const stick: [number, number] = kind === 'controller' && side === 'left' && mv.go ? [0, -1] : [0, 0];
+    const shut = (side === 'left' ? mv.leftShut : mv.rightShut) ?? (w.shut ? w.shut[side] : true);
     return {
       kind,
       position,
       quaternion: yawQuat(local),
       // a hand that holds its tool: a controller's squeeze, a tracked hand's pinch, held shut
-      squeeze: kind === 'controller' ? 1 : 0,
-      pinch: kind === 'hand' ? 1 : mv.trigger === side ? 1 : 0,
+      squeeze: kind === 'controller' && shut ? 1 : 0,
+      pinch: kind === 'hand' ? (shut ? 1 : 0) : mv.trigger === side ? 1 : 0,
       stick,
       stickPressed: kind === 'controller' && side === 'left' && !!mv.run && !!mv.go,
     };
@@ -498,5 +507,161 @@ describe('the entry ramp by three inputs: tracked hands, controllers, desktop ke
     expect(lines.length).toBe(42);
     // the table itself, for a report: RAMP_THREE_TABLE=1 npx vitest run src/world/ramp/rampThreeInputs.test.ts
     if (process.env.RAMP_THREE_TABLE) console.log(lines.join('\n'));
+  });
+});
+
+// ---- nothing set, nothing patched: a session's whole way by its own input alone ---------------------------------------
+// From the camp's first tick the session is the column's own: both hands open and empty. The tools are taken by the
+// hand (a controller's squeeze, a tracked hand's pinch), the bar and the disc let go at the waist where they ride,
+// the torch lit at the lamp, the canyon walked by the stick or by the arm swing, the seal turned by the empty right
+// hand, the stone pressed standing, and the ramp walked whole into the hall. No number of the walk is set by the test.
+const SESSION_KINDS: readonly Kind[] = ['hand', 'controller'];
+const wholeRows: Array<{ kind: Kind; value: string }> = [];
+
+describe('nothing set: the whole way from the camp to the hall by one input alone', () => {
+  for (const kind of SESSION_KINDS) {
+    it(`${KIND_NAME[kind]}: tools, lamp, canyon, the seal, the stone pressed standing, and the whole descent into the hall`, () => {
+      const w: W = { kind, sim: new WalkSimulation(showcaseConfig.seed, HZ), colliders: buildLayoutColliders() as BoxCollider[], st: newSessionRigState(), head: [0, EYE, 0], t: 0, shut: { left: false, right: false } };
+      const s = w.sim.state;
+      const m = s.mechanisms;
+      const inv = s.tools.inventory;
+      tick(w);
+      expect(s.tick).toBe(1);
+      const waist = (): [number, number, number] => [s.walker.x, s.walker.y + 0.9, s.walker.z];
+      // the camp: by the hand
+      expect(walkTo(w, 22.987, 54.946, { run: true }).ok).toBe(true);
+      for (const tool of ['prybar', 'disc'] as const) {
+        const at = s.tools.positions[tool] as [number, number, number];
+        expect(tick(w, { rightAt: at, rightShut: true })).toContain('pickup');
+        expect(inv[tool].location).toBe('main_hand');
+        expect(tick(w, { rightAt: waist(), rightShut: false })).toContain('holster');
+        expect(inv[tool].location).toBe('rides_at');
+      }
+      expect(tick(w, { leftAt: s.tools.positions.torch as [number, number, number], leftShut: true })).toContain('pickup');
+      expect(inv.torch.location).toBe('other_hand');
+      w.shut = { left: true, right: false };
+      expect(walkTo(w, 24.795, 52.949, { run: true }).ok).toBe(true);
+      const flame = CAMP_OIL_LAMP.firePoint as [number, number, number];
+      const lit = kind === 'controller' ? [...tick(w, { leftAt: flame, trigger: 'left' }), ...tick(w, { leftAt: flame })] : tick(w, { leftAt: flame });
+      expect(lit).toContain('light_torch');
+      expect(inv.torch.lit).toBe(true);
+      // the canyon, by the stick or by the arm swing
+      const t0 = w.t; let canyonM = 0;
+      for (const [x, z] of [[4.589, 28.553], [0, 22], [0, 10], [0, 7], [0, 1.1]] as Array<[number, number]>) {
+        const g = walkTo(w, x, z, { run: true, stop: 0.3 });
+        expect(g.ok, `to ${x}, ${z}`).toBe(true);
+        canyonM += g.metres;
+      }
+      const canyonS = (w.t - t0) / HZ;
+      expect(s.areaId).toBe('2');
+      // the seal: the empty right hand's pinch or trigger at the socket, the disc on the belt
+      const emptyHandUse = (at: [number, number, number], yaw?: number): string[] => {
+        // a tracked hand's pinch shuts the empty hand; a controller's trigger alone (no squeeze)
+        const mv: Move = kind === 'controller' ? { rightAt: at, trigger: 'right' } : { rightAt: at, rightShut: true };
+        const acts = tick(w, yaw === undefined ? mv : { ...mv, yaw });
+        tick(w, yaw === undefined ? { rightAt: at } : { rightAt: at, yaw });
+        return acts;
+      };
+      const seal = emptyHandUse([0, 0.9, 0.5], 0);
+      tick(w, { yaw: 0 });
+      expect(seal).toContain('door_open');
+      expect(m.doorSunDiscTurned).toBe(true);
+      let slabTicks = 0;
+      while (m.tombDoorOpenProgress < 0.85 && slabTicks < 12 * HZ) { tick(w, { yaw: 0 }); slabTicks += 1; }
+      expect(m.tombDoorOpenProgress).toBeGreaterThanOrEqual(0.85);
+      // in, and the stone pressed standing: the empty right hand's trigger or pinch, the bar on the belt
+      const d0 = w.t; let downM = 0;
+      const gIn = walkTo(w, STONE_EDGE[0], STONE_EDGE[1], { stop: 0.3 });
+      expect(gIn.ok).toBe(true);
+      downM += gIn.metres;
+      expect(s.areaId).toBe('3');
+      const stood = Math.hypot(s.walker.x - STONE[0], s.walker.z - STONE[1]);
+      const chest: [number, number, number] = [s.walker.x + 0.25, s.walker.y + 1.3, s.walker.z - 0.4];
+      let press: string[] = [];
+      // an unlit brazier nearer than the stone takes the first press (the walker's torch is lit): press until the stone's
+      for (let i = 0; i < 3 && !m.dartStonePressed; i++) press = [...press, ...emptyHandUse(chest)];
+      expect(press).toContain('press_dart_stone_prybar');
+      expect(inv.prybar.location).toBe('rides_at');
+      expect(m.dartsFired).toBe(true);
+      // the whole descent down the middle, over the pressed stone, through the lower doorway into the hall
+      for (const [x, z] of [[STONE[0], STONE[1]], [0, -14], FOOT, [0, -28.9]] as Array<[number, number]>) {
+        const g = walkTo(w, x, z, { stop: 0.3 });
+        expect(g.ok, `to ${x}, ${z}`).toBe(true);
+        downM += g.metres;
+      }
+      const downS = (w.t - d0) / HZ;
+      const ok = s.areaId === '4' && s.walker.z < -28.5 && s.danger.setBackCount === 0 && inv.torch.location === 'other_hand' && inv.torch.lit;
+      wholeRows.push({ kind, value: `camp to the door ${f3(canyonM)} m in ${f3(canyonS)} s; seal by the empty right hand (${seal.join(',')}), slab down in ${f3(slabTicks / HZ)} s; stone pressed standing ${f3(stood)} m from its centre (${press.join(',')}); door to the hall ${f3(downM)} m in ${f3(downS)} s, down ${f3(-s.walker.y)} m to z ${f3(s.walker.z)} (area ${s.areaId}); set-backs ${s.danger.setBackCount}; ticks ${s.tick}` });
+      expect(ok).toBe(true);
+    });
+  }
+
+  it('both session inputs made the whole way with nothing set', () => {
+    expect(wholeRows.map((r) => r.kind)).toEqual([...SESSION_KINDS]);
+    if (process.env.RAMP_THREE_TABLE) console.log(wholeRows.map((r) => `WHOLE | nothing set: camp to the hall | ${KIND_NAME[r.kind]} | PASS | ${r.value}`).join('\n'));
+  });
+});
+
+// ---- the raised stone's reach, from one origin (Lead's order of Dec 22, 9:55 PM MT, item 6) ---------------------------
+// A: the walker's feet to the stone's centre on the floor plan. B: the hand that holds the bar to the stone's box.
+// SEEDED: the walker is set at each place (in the tomb, torch lit, brazier lit first so that the press is the stone's).
+describe("the raised stone's pry-bar reach from one origin (SEEDED places)", () => {
+  const C = RAMP_TRAP_STONE.centre;
+  const TOP = C[1] + RAMP_TRAP_STONE.size[1] / 2;
+  const at = (kind: Kind, d: number): W => {
+    const w = intoTheTomb(kind);
+    const s = w.sim.state;
+    const b = RAMP_BRAZIER.centre;
+    s.walker.x = b[0] > 0 ? b[0] - 0.8 : b[0] + 0.8; s.walker.z = b[2]; s.walker.y = floorY(b[2]);
+    expect(interactLive(w.sim, nums).action).toBe('light_ramp_brazier');
+    s.walker.x = C[0]; s.walker.z = C[2] + d; s.walker.y = floorY(s.walker.z); s.walker.yaw = 0;
+    if (kind !== 'keys') { w.st = newSessionRigState(); w.st.closed.main = true; w.st.closed.other = true; tick(w); }
+    return w;
+  };
+  const pressed = (w: W) => w.sim.state.mechanisms.dartStonePressed;
+
+  it(`desktop keys and a controller's trigger: pressed with the feet ${RAMP_TRAP_PRYBAR_REACH_M} m from the stone's centre, not at 2.001 m`, () => {
+    expect(RAMP_TRAP_PRYBAR_REACH_M).toBe(2);
+    for (const [d, want] of [[2.0, true], [2.001, false]] as Array<[number, boolean]>) {
+      const k = at('keys', d);
+      interactLive(k.sim, nums);
+      expect(pressed(k), `keys at ${d} m`).toBe(want);
+      const c = at('controller', d);
+      use(c, 'right');
+      expect(pressed(c), `trigger at ${d} m`).toBe(want);
+    }
+  });
+
+  it('tracked hands: both hands kept shut on torch and bar press nothing from where the walker stands', () => {
+    const w = at('hand', 1.5);
+    for (let i = 0; i < 2 * HZ; i++) tick(w);
+    expect(pressed(w)).toBe(false);
+  });
+
+  it(`tracked hands: the bar let go at the waist rides on the belt, and that empty hand's pinch presses with the feet ${RAMP_TRAP_PRYBAR_REACH_M} m off, not at 2.001 m`, () => {
+    for (const [d, want] of [[2.0, true], [2.001, false]] as Array<[number, boolean]>) {
+      const w = at('hand', d);
+      const s = w.sim.state;
+      expect(tick(w, { rightAt: [s.walker.x + 0.25, s.walker.y + 0.9, s.walker.z], rightShut: false })).toContain('holster');
+      expect(s.tools.inventory.prybar.location).toBe('rides_at');
+      const acts = tick(w, { rightAt: [s.walker.x + 0.25, s.walker.y + 1.3, s.walker.z - 0.4], rightShut: true });
+      expect(pressed(w), `pinch at ${d} m: ${acts.join(',')}`).toBe(want);
+    }
+  });
+
+  it(`the held-bar touch, controllers and tracked hands: pressed with the hand ${CAMP_CRATE_BAR_TOUCH_M} m from the stone's box, not at 0.461 m`, () => {
+    expect(CAMP_CRATE_BAR_TOUCH_M).toBe(0.46);
+    for (const kind of SESSION_KINDS) {
+      for (const [h, want] of [[0.46, true], [0.461, false]] as Array<[number, boolean]>) {
+        const over = at(kind, 0); // set beside the stone below
+        over.sim.state.walker.x = -0.9; tick(over);
+        tick(over, { rightAt: [C[0] - 0.6, TOP + h, C[2]] });
+        expect(pressed(over), `${KIND_NAME[kind]}, hand ${h} m over the top`).toBe(want);
+        const beside = at(kind, 0);
+        beside.sim.state.walker.x = -0.9; tick(beside);
+        tick(beside, { rightAt: [C[0] - RAMP_TRAP_STONE.size[0] / 2 - h, TOP, C[2]] });
+        expect(pressed(beside), `${KIND_NAME[kind]}, hand ${h} m beside the edge`).toBe(want);
+      }
+    }
   });
 });
