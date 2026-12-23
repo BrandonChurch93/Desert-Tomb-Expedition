@@ -55,17 +55,22 @@ function count(root: THREE.Object3D): { total: number; drawn: number; flaggedDra
 }
 
 describe('Entry Ramp — a refused download of the made ramp (Ruling 538ml item 2, Ruling 538oo item 3)', () => {
-  it('with no rule set (capture, the film, tests) it is one try and the staging in code stands, as before', async () => {
+  it('with no rule set (capture, the film, tests) it is one try, loud, and no ramp in code stands in its place', async () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     const fetchStub = refuseEveryDownload();
     const unit = buildRampAsInAPage({ seed: 1 });
     try {
       await expect(unit.bakedReady).resolves.toBeNull();
       expect(fetchStub.manifestAskings()).toBe(1);
-      expect(count(unit.group).drawn).toBeGreaterThan(10);
+      // Ruling 538rp (494rz): the ramp in code that stood here is gone. Loud once; only the dust is still drawn.
+      expect(error.mock.calls.filter((c) => String(c[0]).startsWith('[ramp.architecture]'))).toHaveLength(1);
+      expect(count(unit.group).drawn).toBe(1);
+      expect(unit.group.getObjectByName('ramp_dust_motes')?.visible).toBe(true);
     } finally {
       unit.dispose();
       warn.mockRestore();
+      error.mockRestore();
     }
   });
 
@@ -190,7 +195,8 @@ describe('Entry Ramp — a refused download of the made ramp (Ruling 538ml item 
       expect(ramp).toBeTruthy();
       expect(ramp.group.visible).toBe(false);
       const meshes = count(ramp.group);
-      expect(meshes.total).toBeGreaterThan(10);
+      // the one mesh the unit still makes in code is its dust (Rulings 538rp, 538rz); it is not drawn either
+      expect(meshes.total).toBe(1);
       expect(meshes.drawn).toBe(0);
       expect(meshes.flaggedDrawn).toBe(0);
 

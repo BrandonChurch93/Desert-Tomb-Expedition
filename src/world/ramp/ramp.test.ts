@@ -14,7 +14,7 @@ import {
   RAMP_UNIT,
   type RampTier,
 } from './index';
-import { RAMP_BRAZIER, RAMP_TRAP_STONE, RAMP_WALL_TORCHES } from './spec';
+import { RAMP_BRAZIER, RAMP_FOOT_WALL_SOLIDS, RAMP_TRAP_STONE, RAMP_WALL_TORCHES } from './spec';
 
 interface LayoutAreaJson {
   id: string;
@@ -67,15 +67,19 @@ describe('src/world/ramp (Phase 4 Area 3 entry ramp)', () => {
       const unit = buildRampUnit({ seed: 1, tier });
       const stats = unit.getBudgetStats();
 
-      expect(stats.triangles).toBeGreaterThan(2_000);
+      // The unit's own count is of what it makes in code. That is now its dust alone (Rulings 538rp, 538rz): 96
+      // triangles on rough, 128 on preview, 192 on film, in 1 draw call, with no texture made in code. The made
+      // ramp's own triangles and maps are counted from its manifest (src/world/ramp/loader.test.ts).
+      expect(stats.triangles).toBe({ rough: 96, preview: 128, film: 192 }[tier]);
       expect(stats.triangles).toBeLessThanOrEqual(roughBudget.triangles);
       expect(stats.triangles).toBeLessThanOrEqual(RAMP_BUDGET.maxTriangles);
 
-      expect(stats.drawCalls).toBeGreaterThan(5);
+      expect(stats.drawCalls).toBe(1);
       expect(stats.drawCalls).toBeLessThanOrEqual(roughBudget.drawCalls);
       expect(stats.drawCalls).toBeLessThanOrEqual(RAMP_BUDGET.maxDrawCalls);
 
-      expect(stats.textureMb).toBeGreaterThan(0);
+      expect(stats.textureMb).toBe(0);
+      expect(stats.textureBytes).toBe(0);
       expect(stats.textureMb).toBeLessThanOrEqual(roughBudget.textureMb);
       expect(stats.textureMb).toBeLessThanOrEqual(RAMP_BUDGET.maxTextureMb);
 
@@ -87,29 +91,27 @@ describe('src/world/ramp (Phase 4 Area 3 entry ramp)', () => {
     const ramp = buildRampUnit({ seed: 1, tier: 'rough' });
     ramp.group.updateMatrixWorld(true);
 
-    const byName = new Map(ramp.meshes.map((m) => [m.name, m]));
-
-    // Sloping floor: x in [-2.25, 2.25], z in [-28, 0], top descends from 0 to -3.5
-    const floorBox = new THREE.Box3().setFromObject(byName.get('ramp_floor_limestone')!);
-    expect(floorBox.min.x).toBeCloseTo(area3.bounds.min[0], 3);
-    expect(floorBox.max.x).toBeCloseTo(area3.bounds.max[0], 3);
-    expect(floorBox.min.z).toBeCloseTo(area3.bounds.min[2], 1);
-    expect(floorBox.max.z).toBeCloseTo(area3.bounds.max[2], 1);
-    expect(floorBox.max.y).toBeCloseTo(area3.floor_level, 1);
-    expect(floorBox.min.y).toBeLessThan(area3.bounds.min[1]);
-
-    // Stepped corbelled ceiling spans the corridor width and length above the floor
-    const ceilBox = new THREE.Box3().setFromObject(byName.get('ramp_ceiling_corbelled')!);
-    expect(ceilBox.min.x).toBeCloseTo(area3.bounds.min[0], 2);
-    expect(ceilBox.max.x).toBeCloseTo(area3.bounds.max[0], 2);
-    expect(ceilBox.max.y).toBeGreaterThanOrEqual(area3.bounds.max[1]);
-
-    // Raised trap stone matches exact layout centre and responds to setTrapPressed
-    expect(ramp.trapStoneMesh.position.x).toBeCloseTo(RAMP_TRAP_STONE.centre[0], 3);
-    expect(ramp.trapStoneMesh.position.y).toBeCloseTo(RAMP_TRAP_STONE.centre[1], 3);
-    expect(ramp.trapStoneMesh.position.z).toBeCloseTo(RAMP_TRAP_STONE.centre[2], 3);
-    ramp.setTrapPressed(1);
-    expect(ramp.trapStoneMesh.position.y).toBeLessThan(RAMP_TRAP_STONE.centre[1] - 0.04);
+    // The floor, the ceiling and the raised stone are the made ramp's (src/world/ramp/loader.ts); the meshes in
+    // code that stood behind them are gone (Ruling 538rp, 494rz). Their bounds against Area 3 and the stone's
+    // place are read from the made ramp's own file in src/world/ramp/fallbackRows538rp.test.ts.
+    expect(ramp.meshes.map((m) => m.name)).not.toContain('ramp_floor_limestone');
+    expect(ramp.meshes.map((m) => m.name)).not.toContain('ramp_ceiling_corbelled');
+    expect(ramp.meshes.map((m) => m.name)).not.toContain('ramp_trap_stone');
+    // The wall at the ramp's foot is no longer built in code (Ruling 538rz, 494ss); it is the layout's solids that
+    // stand across the area's far end, and the walker's stop at them is in src/world/ramp/fallbacksOut538rz.test.ts.
+    expect(ramp.meshes.map((m) => m.name)).not.toContain('ramp_foot_wall');
+    const footMinX = Math.min(...RAMP_FOOT_WALL_SOLIDS.map((s) => s.centre[0] - s.size[0] / 2));
+    const footMaxX = Math.max(...RAMP_FOOT_WALL_SOLIDS.map((s) => s.centre[0] + s.size[0] / 2));
+    const footMinZ = Math.min(...RAMP_FOOT_WALL_SOLIDS.map((s) => s.centre[2] - s.size[2] / 2));
+    const footMaxZ = Math.max(...RAMP_FOOT_WALL_SOLIDS.map((s) => s.centre[2] + s.size[2] / 2));
+    expect(footMinX).toBeLessThanOrEqual(area3.bounds.min[0]);
+    expect(footMaxX).toBeGreaterThanOrEqual(area3.bounds.max[0]);
+    expect(footMaxZ).toBeCloseTo(area3.bounds.min[2] + 0.5, 3);
+    expect(footMinZ).toBeCloseTo(area3.bounds.min[2], 3);
+    // The stone's press is taken with no stone in code to move (the made stone moves in src/world/ramp/loader.ts)
+    expect(RAMP_TRAP_STONE.centre[2]).toBeLessThan(area3.bounds.max[2]);
+    expect(RAMP_TRAP_STONE.centre[2]).toBeGreaterThan(area3.bounds.min[2]);
+    expect(() => ramp.setTrapPressed(1)).not.toThrow();
 
     // Brazier & 3 wall torch lights match exact layout fire points
     expect(ramp.fireLights[0].position.x).toBeCloseTo(RAMP_BRAZIER.firePoint[0], 3);
@@ -142,7 +144,8 @@ describe('src/world/ramp (Phase 4 Area 3 entry ramp)', () => {
       }
     });
     expect(meshCount).toBe(ramp.meshes.length);
-    expect(meshCount).toBeGreaterThanOrEqual(14);
+    // one is left in code, the dust (Rulings 538rp, 538rz); the exact list is pinned in fallbackRows538rp.test.ts
+    expect(meshCount).toBe(1);
 
     ramp.dispose();
   });

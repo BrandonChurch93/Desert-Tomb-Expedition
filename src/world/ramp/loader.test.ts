@@ -1,5 +1,6 @@
 // Unit tests for src/world/ramp/loader.ts: the entry ramp made in Blender with baked light (in work).
-// Node has no window: the loader does not run here, and the staging in code must stand as it did.
+// Node has no window: the loader does not run here. There is no staging in code behind the made ramp any more
+// (Rulings 538rp, 538rz); the one mesh the unit still makes is its dust.
 
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -10,12 +11,10 @@ import { buildRampUnit } from './index';
 import {
   RAMP_LAYER_IDS,
   RAMP_LIGHT_CHUNK_FIND,
-  RAMP_STAGING_KEPT_NAMES,
-  RAMP_STAGING_MESH_NAMES,
+  RAMP_CODE_MADE_MESH_NAMES,
   applyRampBakedLight,
   rampShaftProfile,
   createRampLightUniforms,
-  hideRampStaging,
   rampLayerWeights,
   rampLightChunk,
   type RampManifest,
@@ -38,11 +37,14 @@ function glbJson(path: string): {
 }
 
 describe('src/world/ramp/loader (entry ramp made in Blender, baked light)', () => {
-  it('keeps the staging in code in Node: nothing loads, nothing is hidden, the lights stay', async () => {
+  it('loads nothing in Node: the one mesh still made in code stands, unhidden, and the lights stay', async () => {
     const ramp = buildRampUnit({ seed: 1, tier: 'rough' });
     expect(await ramp.bakedReady).toBeNull();
+    expect(ramp.meshes.map((m) => m.name)).toEqual([...RAMP_CODE_MADE_MESH_NAMES]);
     for (const m of ramp.meshes) {
-      if (RAMP_STAGING_MESH_NAMES.includes(m.name)) expect(m.visible).toBe(true);
+      expect(m.visible).toBe(true);
+      expect(m.parent).toBe(ramp.group);
+      expect(m.userData.hiddenBy).toBeUndefined();
     }
     expect(ramp.fireLights.every((l) => l.visible && l.intensity > 0)).toBe(true);
     expect(ramp.daylightLight.intensity).toBeGreaterThan(0);
@@ -52,20 +54,19 @@ describe('src/world/ramp/loader (entry ramp made in Blender, baked light)', () =
     again.dispose();
   });
 
-  it('hides only the staging the loaded ramp replaces and keeps the flames, embers and dust', () => {
-    const ramp = buildRampUnit({ seed: 1, tier: 'rough' });
-    const names = ramp.meshes.map((m) => m.name);
-    for (const n of [...RAMP_STAGING_MESH_NAMES, ...RAMP_STAGING_KEPT_NAMES]) expect(names).toContain(n);
-    for (const n of names) {
-      expect(RAMP_STAGING_MESH_NAMES.includes(n) !== RAMP_STAGING_KEPT_NAMES.includes(n)).toBe(true);
+  it('has no staging left to hide behind the loaded ramp: the dust is the only mesh made in code (Ruling 538rz)', () => {
+    expect([...RAMP_CODE_MADE_MESH_NAMES]).toEqual(['ramp_dust_motes']);
+    for (const tier of ['rough', 'preview', 'film'] as const) {
+      const ramp = buildRampUnit({ seed: 1, tier });
+      const under: string[] = [];
+      ramp.group.traverse((o) => {
+        if (o instanceof THREE.Mesh) under.push(o.name);
+      });
+      expect(under).toEqual([...RAMP_CODE_MADE_MESH_NAMES]);
+      // nothing in the unit is marked as hidden by the made ramp, the flames or the corridors
+      ramp.group.traverse((o) => expect(o.userData.hiddenBy).toBeUndefined());
+      ramp.dispose();
     }
-    const hidden = hideRampStaging(ramp.meshes);
-    expect([...hidden].sort()).toEqual([...RAMP_STAGING_MESH_NAMES].sort());
-    for (const m of ramp.meshes) {
-      expect(m.visible).toBe(!RAMP_STAGING_MESH_NAMES.includes(m.name) || false);
-      if (RAMP_STAGING_KEPT_NAMES.includes(m.name)) expect(m.userData.hiddenBy).toBeUndefined();
-    }
-    ramp.dispose();
   });
 
   it('weighs each baked layer by its gain, its scale and how its light burns; an unlit fire gives nothing', () => {

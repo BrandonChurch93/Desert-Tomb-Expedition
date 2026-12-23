@@ -1,5 +1,5 @@
 // The entry ramp's architecture (Area 3), made in Blender with its light baked by Cycles (pipeline/blender/ramp).
-// In work. Loaded in the browser only; in Node and Vitest the staging in code stands as it did.
+// In work. Loaded in the browser only. Nothing made in code stands behind it (Rulings 538rp, 538rz).
 //
 // Light: six baked layers, one light each (the brazier, three wall torches, the shaft of daylight through the
 // doorway at the top, the doorway's soft spill). Each is luminance in one channel of two packs, stored as (luminance / scale) ^ (1/4). The shader raises it to the fourth and
@@ -79,62 +79,13 @@ export interface RampManifest {
   readonly files: readonly { path: string; bytes: number; sha256: string }[];
 }
 
-/** The staging meshes in code that the loaded ramp stands in for (src/world/ramp/geometry.ts). */
-export const RAMP_STAGING_MESH_NAMES: readonly string[] = [
-  'ramp_floor_limestone',
-  'ramp_ceiling_corbelled',
-  'ramp_walls_painted',
-  'ramp_hieroglyph_friezes',
-  'ramp_gilded_sun_discs',
-  'ramp_sand_drifts',
-  'ramp_edge_rubble',
-  'ramp_dart_holes',
-  'ramp_trap_stone',
-  'ramp_hardware_bronze',
-  'ramp_hardware_iron',
-  'ramp_clay_jars',
-  'ramp_daylight_shafts',
-  'ramp_cobwebs',
-];
-
 /**
- * Of the staging the loaded ramp replaces: the three that leave the scene with it (Ruling 538ro part B item 3).
- * Hidden, they were still listed as stand-in rows: code-made, with no made image on them. The made ramp brings
- * its own sun discs, jars and shafts. With no made ramp (Node, a failed one try) they stand as before.
+ * The one mesh the unit still makes in code (src/world/ramp/geometry.ts): the hanging dust, which the made dust
+ * card adopts (src/world/ramp/dustMoteCard.ts). The fifteen of Ruling 538rp and the three of Ruling 538ro part B
+ * item 3 are no longer built (Ruling 538rz), so nothing is hidden or taken out of the scene when the made ramp
+ * arrives: there is no staging left behind it.
  */
-export const RAMP_STAGING_OUT_OF_SCENE_NAMES: readonly string[] = [
-  'ramp_gilded_sun_discs',
-  'ramp_clay_jars',
-  'ramp_daylight_shafts',
-];
-
-/** Kept from the staging: the embers, the dust, the hall's near wall, and the cone flames for a run with no baked
- * ramp (Node, a failed load). Once the baked ramp is in, `src/world/ramp/index.ts` hides those cones and mounts
- * the sculpted tongues of `./flame.ts` in their place. */
-export const RAMP_STAGING_KEPT_NAMES: readonly string[] = [
-  'ramp_flames_core',
-  'ramp_flames_outer',
-  'ramp_brazier_embers',
-  'ramp_dust_motes',
-  'ramp_foot_wall',
-];
-
-/**
- * Hides the staging the loaded ramp replaces, and takes `RAMP_STAGING_OUT_OF_SCENE_NAMES` out of the scene.
- * Nothing is disposed here: every mesh stays in the unit's own list and is freed by the unit's `dispose`.
- */
-export function hideRampStaging(stagingMeshes: readonly THREE.Object3D[]): string[] {
-  const hidden: string[] = [];
-  for (const mesh of stagingMeshes) {
-    if (RAMP_STAGING_MESH_NAMES.includes(mesh.name)) {
-      mesh.visible = false;
-      mesh.userData.hiddenBy = 'ramp.architecture';
-      hidden.push(mesh.name);
-      if (RAMP_STAGING_OUT_OF_SCENE_NAMES.includes(mesh.name)) mesh.removeFromParent();
-    }
-  }
-  return hidden;
-}
+export const RAMP_CODE_MADE_MESH_NAMES: readonly string[] = ['ramp_dust_motes'];
 
 /**
  * The weight of each baked layer: gain of all x the layer's gain x its scale x how strongly its light burns
@@ -833,7 +784,7 @@ function mountRampDepthHaze(
  * shared corner-anchored cobweb texture (`/assets/pillars_treasury/hall_cobweb_albedo.png`) using a standard
  * `MeshBasicMaterial` (zero custom shaders).
  */
-function mountRampCornerCobwebs(
+export function mountRampCornerCobwebs(
   cobwebsScene: THREE.Group,
   cobwebAlbedo: THREE.Texture,
 ): {

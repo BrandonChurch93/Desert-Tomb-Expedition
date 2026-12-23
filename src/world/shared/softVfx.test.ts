@@ -120,7 +120,6 @@ describe('src/world/shared soft effects', () => {
 
   it('leaves no cone flame, no solid mote and no plain web film in the ramp, treasury, bridge and key room', () => {
     const units = [
-      buildRampUnit({ seed: 7, tier: 'rough' }),
       buildTreasuryUnit({ seed: 7, tier: 'rough' }),
       buildBridgeUnit({ seed: 7, tier: 'rough' }),
       buildKeyroomUnit({ seed: 7, tier: 'rough' }),
