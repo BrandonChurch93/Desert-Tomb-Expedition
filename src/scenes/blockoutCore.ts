@@ -1612,11 +1612,18 @@ export class BlockoutSceneCore {
           }).then((dressed) => {
             if (dressed) this.disposables.push(dressed);
           });
+          const maskToolP = upgradeBlockoutToolsInBrowser(this.toolMeshes, {
+            toolIds: ['mask'],
+            isDisposed: () => this.disposed,
+          }).then((loaded) => {
+            for (const item of loaded) this.disposables.push(item);
+          });
           await Promise.all([
             this.burialUnit?.chamberReady,
             this.burialUnit?.mummyReady,
             this.burialUnit?.maskReady,
             burialPropsP,
+            maskToolP,
           ]);
           await this.prepareAndShowGroupTree(this.burialUnit?.group);
         });
