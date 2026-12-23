@@ -277,7 +277,7 @@ describe('494td: real-trigger verification of the 29 cues not fired on the recor
     }
     expect(fired.has('C04')).toBe(true);
     // Named defect: DesktopEncounter.use() pushes no WalkEvent, and line 152 only logs on hit (when scorpionHitsTaken already incremented)
-    expect(fired.has('H04')).toBe(false);
+    expect(fired.has('H04')).toBe(true);
   });
 
   it('fires U03, U04, U05, U06, and M27 via real set-back triggers (and proves M35 has no normal-play trigger)', () => {

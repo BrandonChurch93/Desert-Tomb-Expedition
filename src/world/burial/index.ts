@@ -92,7 +92,7 @@ export interface BurialUnitResult {
   readonly setLidSlide: (frac: number) => void;
   /** In the browser: settles when the in-work wrapped body and offering mounds have joined `group` (null if they could not load; the stand-ins then stay). */
   readonly mummyReady: Promise<LoadedBurialMummyProps | null>;
-  readonly setMaskTaken: (taken: boolean) => void;
+  readonly setMaskTaken: (taken: boolean, onStone?: boolean) => void;
   readonly setFiresLit: (lit: boolean, progress?: number) => void;
   /** Triggers or resets the Point 17 Burial scarab scatter when light reaches Area 8. */
   readonly setCreaturesScattered?: (scattered: boolean, scatterStartTime?: number) => void;
@@ -170,6 +170,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   let isFiresLit = options.firesLit ?? true;
   let fireProgress = isFiresLit ? 1 : 0;
   let isMaskTaken = false;
+  let isMaskOnStone = true;
   let lastTime = 0;
   let builtChamber: LoadedBurialChamber | null = null;
   let trenchFire: BurialTrenchFireRig | null = null;
@@ -624,7 +625,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
       loadedMummy.mummy.root.visible = open && interiorResident;
       loadedMummy.garlands.root.visible = open && interiorResident;
     }
-    if (loadedMask) loadedMask.root.visible = open && !isMaskTaken;
+    if (loadedMask) loadedMask.root.visible = open && isMaskOnStone;
     const garlands = group.getObjectByName(BURIAL_GARLANDS_LOADED_NAME);
     if (garlands) garlands.visible = open && interiorResident;
     const adornments = group.getObjectByName('burial_mummy_garlands_and_beads');
@@ -656,9 +657,11 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
   };
 
   /** Detaches/hides the resting hero gold burial mask when picked up by the walker. */
-  const setMaskTaken = (taken: boolean): void => {
+  const setMaskTaken = (taken: boolean, onStone = !taken): void => {
     isMaskTaken = taken;
-    built.maskGroup.visible = !taken;
+    isMaskOnStone = onStone;
+    built.maskGroup.visible = onStone;
+    syncSarcophagusInteriorVisibility();
     escapeTexCtrl.syncState({
       escapeActive: lastEscapeActive,
       maskTaken: isMaskTaken,

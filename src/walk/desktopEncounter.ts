@@ -92,6 +92,7 @@ export class DesktopEncounter {
       || s.tools.inventory.prybar.location !== 'main_hand') return null;
     if (this.age(s) < SWING_END) return {action:'recovering', detail:'Finish this swing first'};
     this.onset.reset(); this.start = s.tick; this.scored = false; this.swing++;
+    s.events.push({tick:s.tick,type:'mechanism',detail:'Desktop pry bar: swing'});
     return {action:'swing_prybar', detail:'Swing the pry bar'};
   }
   private pose(r: ScorpionRig, a: ScorpionAction) {

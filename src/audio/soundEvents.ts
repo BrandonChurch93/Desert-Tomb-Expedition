@@ -423,7 +423,7 @@ export class SoundEventRouter {
       }
       for (let i = this.lastEventsLen; i < next.events.length; i++) {
         const ev = next.events[i] as { type: string; detail: string; position?: Vec3 };
-        if (ev.detail.startsWith('Desktop pry bar:') && nm.scorpionHitsTaken === pm.scorpionHitsTaken) {
+        if ((ev.detail.startsWith('Desktop pry bar:') || ev.detail === 'Session pry bar: swing') && nm.scorpionHitsTaken === pm.scorpionHitsTaken) {
           this.push(plays, 'H04', headPos, true, 'prybar_swing');
         }
         if (ev.type === 'prybar_stone_strike') {
