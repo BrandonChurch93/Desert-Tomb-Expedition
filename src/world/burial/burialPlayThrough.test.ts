@@ -538,4 +538,70 @@ describe('the Burial Chamber played start to finish on the desktop keys, unbroke
     expect(inv3.torch.lit).toBe(true);
     works('torch-in-holder lid push, mask lift, escape start, and left-in-holder fate MEASURED');
   });
+
+  it('9. Ruling 538ty (Job 494wd): setting mask back on sarcophagus returns take prompt and E re-takes it even if canTakeTool is false; dais Q drop during escape recovers cleanly', () => {
+    const d4 = desktop();
+    walkCampToBurialDoorway(d4);
+    const s4 = d4.sim.state;
+    const m4 = s4.mechanisms;
+    const inv4 = s4.tools.inventory;
+    const E4 = (opts?: Parameters<typeof interactLive>[3]) => {
+      const r = opts ? interactLive(d4.sim, live, undefined, opts) : d4.press('KeyE');
+      d4.frame();
+      return r;
+    };
+    const Q4 = () => {
+      const r = d4.press('KeyQ');
+      d4.frame();
+      return r;
+    };
+    const prompts4 = () => liveInteractionPrompts(s4, EYE, false).map((p) => p.text);
+
+    // Enter Burial, light oil, unlock, push lid, lift mask beside sarcophagus
+    expect(d4.walkTo([0.0, -105.8], 0.35, false, 3000).arrived).toBe(true);
+    expect(E4().action).toBe('light_burial_oil');
+    expect(d4.walkTo([-1.55, -108.4], 0.35, false, 4000).arrived).toBe(true);
+    expect(d4.walkTo([-1.55, -110.25], 0.35, false, 4000).arrived).toBe(true);
+    expect(E4().action).toBe('unlock_sarcophagus');
+    expect(E4().action).toBe('push_sarcophagus_lid');
+    for (let i = 0; i < 600 && m4.sarcophagusLidOpenProgress < 1; i++) d4.frame();
+    expect(E4().action).toBe('lift_mask');
+    expect(m4.maskLifted).toBe(true);
+    expect(inv4.mask.location).toBe('main_hand');
+
+    // Within 2.0 m of holder_sarcophagus: 1st Q may stand torch or set mask on stone;
+    // following Q (or Q with no torch in hand) sets mask down on sarcophagus stone.
+    Q4();
+    if (inv4.mask.location !== 'sarcophagus') {
+      expect(Q4().action).toBe('set_down_mask');
+    }
+    expect(inv4.mask.location).toBe('sarcophagus');
+
+    // Ruling 538ty: after mask is set back on sarcophagus, the take prompt MUST return
+    // and E MUST re-take it (even if canTakeTool reports false for an already-picked-up tool).
+    expect(prompts4()).toContain('E: Lift golden mask');
+    if (inv4.torch.location === 'rides_at' && s4.tools.torchHolderId !== null) {
+      // Take mask (or take torch first, then mask) using E with canTakeTool returning false
+      E4({ canTakeTool: () => false });
+      if (inv4.mask.location === 'sarcophagus') {
+        E4({ canTakeTool: () => false });
+      }
+    } else {
+      E4({ canTakeTool: () => false });
+    }
+    expect(inv4.mask.location).toBe('main_hand');
+
+    // Step to front of dais (clear of sarcophagus set-down reach > 2.3 m, still on Burial dais)
+    // and drop mask with Q during escape -> recovers cleanly with no dead end.
+    expect(d4.walkTo([0.0, -108.35], 0.35, false, 4000).arrived).toBe(true);
+    Q4();
+    if (inv4.mask.location === 'main_hand' || inv4.mask.location === 'other_hand') {
+      Q4();
+    }
+    expect(['ground', 'unreachable']).toContain(inv4.mask.location);
+    for (let i = 0; i < 660 && inv4.mask.location !== 'main_hand' && inv4.mask.location !== 'other_hand'; i++) {
+      d4.frame();
+    }
+    expect(['main_hand', 'other_hand']).toContain(inv4.mask.location);
+  });
 });

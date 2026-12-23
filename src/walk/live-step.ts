@@ -931,7 +931,7 @@ function pressLive(
       if (t.location === 'camp_crate' && opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools()) {
         continue;
       }
-      if (opts?.canTakeTool && !opts.canTakeTool(id)) {
+      if (opts?.canTakeTool && !t.everPickedUp && !opts.canTakeTool(id)) {
         continue;
       }
       const lying = t.location === 'camp_crate' || t.location === 'ground' || t.location === 'pedestal' || t.location === 'sarcophagus';
@@ -1512,14 +1512,14 @@ export function liveInteractionPrompts(
       const nearest = findNearestUnlitGalleryTorch(w.x, w.z, m.galleryTorchesLit, GALLERY_TORCH_REACH_M);
       if (nearest) add('torch', 'E: Light wall torch', nearest.x, nearest.firePoint[1], nearest.z);
     }
-  } else if (state.areaId === '8') {
+  } else if (state.areaId === '8' || state.areaId === '9') {
     if (!m.burialOilLit) {
       if (hasCarriedLitTorch(state)) add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
     } else if (!m.sarcophagusUnlocked) {
       add('key', 'E: Unlock sarcophagus', 0, -2.0, -108.5);
     } else if (m.sarcophagusLidOpenProgress === 0) {
       add('prybar', 'E: Push sarcophagus lid', -1.312, -2.0, -110.25);
-    } else if (m.sarcophagusLidOpenProgress >= 0.85 && !m.maskLifted) {
+    } else if (m.sarcophagusLidOpenProgress >= 0.85 && state.tools.inventory.mask.location === 'sarcophagus') {
       add('mask', 'E: Lift golden mask', -1.312, -2.0, -111.0);
     }
   }
