@@ -48,13 +48,19 @@ export interface TreasuryOmitStandIns {
   readonly coins?: boolean;
   readonly scarabs?: boolean;
   readonly heroChest?: boolean;
+  /**
+   * Ruling 538rp: in live play behind Door 2 (`sectionLoadRetry()` active), skip all 27 dead-code
+   * fallback meshes and construct only the hero chest lid pivot plus the 3 live VFX host meshes
+   * (`treasury_sconce_flame_core`, `treasury_sconce_flame_outer`, `treasury_dust_motes`).
+   */
+  readonly allFallbacks?: boolean;
 }
 
 export interface TreasuryGeometryBuild {
   readonly meshes: THREE.Mesh[];
   readonly heroChestLidPivot: THREE.Group;
   readonly jewelMeshes: readonly THREE.Mesh[];
-  readonly wallDustVeilMesh: THREE.Mesh;
+  readonly wallDustVeilMesh: THREE.Mesh | null;
   readonly flameCoreMesh: THREE.Mesh;
   readonly flameOuterMesh: THREE.Mesh;
   readonly dustMotesMesh: THREE.InstancedMesh;
@@ -321,6 +327,90 @@ export function buildTreasuryGeometry(
 
   const { length, width, height, centerX, centerY, centerZ, floorLevel, ceilingLevel } =
     TREASURY_BOUNDS;
+
+  // Hero chest lid hinge pivot + 3 live VFX host meshes (sconce flames + dust motes)
+  const heroChest = TREASURY_CHESTS.find((c) => c.isHeroOpenable)!;
+  const heroChestLidPivot = new THREE.Group();
+  heroChestLidPivot.name = 'treasury_hero_chest_lid_pivot';
+  heroChestLidPivot.position.set(11.14, -2.685, heroChest.centre[2]);
+  heroChestLidPivot.userData = {
+    isStandIn: !omitStandIns.allFallbacks,
+    standin: !omitStandIns.allFallbacks,
+    areaId: TREASURY_AREA_ID,
+    unit: TREASURY_UNIT,
+    kind: 'mechanism',
+  };
+
+  // Dual-layer flickering wall sconce flame meshes (live VFX hosts updated by sconceFlamesAsset.ts)
+  const flameCoreGeom = createTorchPlumeGeometry(0.042, 0.2);
+  const flameOuterGeom = createTorchPlumeGeometry(0.076, 0.32);
+  disposables.push(flameCoreGeom, flameOuterGeom);
+  const flameCoreMesh = tagMesh(
+    new THREE.Mesh(flameCoreGeom, materials.flameCore),
+    'treasury_sconce_flame_core',
+    'effect',
+  );
+  flameCoreMesh.position.set(
+    TREASURY_SCONCE.flamePos[0],
+    TREASURY_SCONCE.flamePos[1],
+    TREASURY_SCONCE.flamePos[2],
+  );
+  const flameOuterMesh = tagMesh(
+    new THREE.Mesh(flameOuterGeom, materials.flameOuter),
+    'treasury_sconce_flame_outer',
+    'effect',
+  );
+  flameOuterMesh.position.set(
+    TREASURY_SCONCE.flamePos[0],
+    TREASURY_SCONCE.flamePos[1] + 0.04,
+    TREASURY_SCONCE.flamePos[2],
+  );
+
+  // Floating dust motes (InstancedMesh, live VFX host updated by dustMoteCard.ts)
+  const moteGeom = createSoftMoteGeometry(0.0042);
+  disposables.push(moteGeom);
+  const dustMotesMesh = tagMesh(
+    new THREE.InstancedMesh(moteGeom, materials.dustMote, cfg.dustMoteCount),
+    'treasury_dust_motes',
+    'effect',
+  );
+  const dustMoteSeeds: DustMoteSeed[] = [];
+  const moteRng = rng.fresh('treasury.dust_motes');
+  const tmpM = new THREE.Matrix4();
+  for (let i = 0; i < cfg.dustMoteCount; i++) {
+    const baseX = moteRng.range(TREASURY_BOUNDS.min[0] + 0.55, TREASURY_BOUNDS.max[0] - 0.5);
+    const baseY = moteRng.range(floorLevel + 0.25, ceilingLevel - 0.40);
+    const baseZ = moteRng.range(TREASURY_BOUNDS.min[2] + 0.3, TREASURY_BOUNDS.max[2] - 0.3);
+    const size = moteRng.range(0.45, 0.95);
+    dustMoteSeeds.push({
+      baseX,
+      baseY,
+      baseZ,
+      phase: moteRng.range(0, Math.PI * 2),
+      speed: moteRng.range(0.25, 0.65),
+      size,
+    });
+    tmpM.copy(makeTransform(baseX, baseY, baseZ, 0, 0, 0, size, size, size));
+    dustMotesMesh.setMatrixAt(i, tmpM);
+  }
+  dustMotesMesh.instanceMatrix.needsUpdate = true;
+
+  if (omitStandIns.allFallbacks) {
+    meshes.push(flameCoreMesh, flameOuterMesh, dustMotesMesh);
+    return {
+      meshes,
+      heroChestLidPivot,
+      jewelMeshes: [],
+      wallDustVeilMesh: null,
+      flameCoreMesh,
+      flameOuterMesh,
+      dustMotesMesh,
+      dustMoteSeeds,
+      smallScorpionsMesh: null,
+      scarabsMesh: null,
+      disposables,
+    };
+  }
 
   // 1. Limestone flagstone floor: exact layout solid [8.6, -3.65, -39.75], [6, 0.3, 5]
   const floorGeom = new THREE.BoxGeometry(length, 0.3, width);
@@ -727,18 +817,6 @@ export function buildTreasuryGeometry(
   const chestWoodParts: GeometryPart[] = [];
   const chestBronzeParts: GeometryPart[] = [];
   const chestIronParts: GeometryPart[] = [];
-
-  const heroChest = TREASURY_CHESTS.find((c) => c.isHeroOpenable)!;
-  const heroChestLidPivot = new THREE.Group();
-  heroChestLidPivot.name = 'treasury_hero_chest_lid_pivot';
-  heroChestLidPivot.position.set(11.14, -2.685, heroChest.centre[2]);
-  heroChestLidPivot.userData = {
-    isStandIn: true,
-    standin: true,
-    areaId: TREASURY_AREA_ID,
-    unit: TREASURY_UNIT,
-    kind: 'mechanism',
-  };
 
   if (!omitStandIns.heroChest) {
   for (const chest of TREASURY_CHESTS) {
@@ -1720,61 +1798,8 @@ export function buildTreasuryGeometry(
   disposables.push(webGeom);
   meshes.push(tagMesh(new THREE.Mesh(webGeom, materials.cobweb), 'treasury_cobwebs', 'effect'));
 
-  // 12. Dual-layer flickering wall sconce flame meshes
-  const flameCoreGeom = createTorchPlumeGeometry(0.042, 0.2);
-  const flameOuterGeom = createTorchPlumeGeometry(0.076, 0.32);
-  disposables.push(flameCoreGeom, flameOuterGeom);
-  const flameCoreMesh = tagMesh(
-    new THREE.Mesh(flameCoreGeom, materials.flameCore),
-    'treasury_sconce_flame_core',
-    'effect',
-  );
-  flameCoreMesh.position.set(
-    TREASURY_SCONCE.flamePos[0],
-    TREASURY_SCONCE.flamePos[1],
-    TREASURY_SCONCE.flamePos[2],
-  );
-  const flameOuterMesh = tagMesh(
-    new THREE.Mesh(flameOuterGeom, materials.flameOuter),
-    'treasury_sconce_flame_outer',
-    'effect',
-  );
-  flameOuterMesh.position.set(
-    TREASURY_SCONCE.flamePos[0],
-    TREASURY_SCONCE.flamePos[1] + 0.04,
-    TREASURY_SCONCE.flamePos[2],
-  );
-  meshes.push(flameCoreMesh, flameOuterMesh);
-
-  // 13. Floating dust motes (InstancedMesh) hanging in firelight — fine motes, not bokeh discs
-  const moteGeom = createSoftMoteGeometry(0.0042);
-  disposables.push(moteGeom);
-  const dustMotesMesh = tagMesh(
-    new THREE.InstancedMesh(moteGeom, materials.dustMote, cfg.dustMoteCount),
-    'treasury_dust_motes',
-    'effect',
-  );
-  const dustMoteSeeds: DustMoteSeed[] = [];
-  const moteRng = rng.fresh('treasury.dust_motes');
-  const tmpM = new THREE.Matrix4();
-  for (let i = 0; i < cfg.dustMoteCount; i++) {
-    const baseX = moteRng.range(TREASURY_BOUNDS.min[0] + 0.55, TREASURY_BOUNDS.max[0] - 0.5);
-    const baseY = moteRng.range(floorLevel + 0.25, ceilingLevel - 0.40);
-    const baseZ = moteRng.range(TREASURY_BOUNDS.min[2] + 0.3, TREASURY_BOUNDS.max[2] - 0.3);
-    const size = moteRng.range(0.45, 0.95);
-    dustMoteSeeds.push({
-      baseX,
-      baseY,
-      baseZ,
-      phase: moteRng.range(0, Math.PI * 2),
-      speed: moteRng.range(0.25, 0.65),
-      size,
-    });
-    tmpM.copy(makeTransform(baseX, baseY, baseZ, 0, 0, 0, size, size, size));
-    dustMotesMesh.setMatrixAt(i, tmpM);
-  }
-  dustMotesMesh.instanceMatrix.needsUpdate = true;
-  meshes.push(dustMotesMesh);
+  // 12 & 13. Dual-layer flickering wall sconce flames & floating dust motes (built above)
+  meshes.push(flameCoreMesh, flameOuterMesh, dustMotesMesh);
 
   // 14. Small scorpions (3) and dark shining scarabs (5) via InstancedMesh
   const scorpSpecs = TREASURY_SMALL_CREATURES.filter((c) => c.kind === 'scorpion');

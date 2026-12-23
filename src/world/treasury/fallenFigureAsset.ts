@@ -360,14 +360,22 @@ export async function attachTreasuryFallenFigure(
   onBeforeAttach?.();
 
   // Replace ONLY the original treasury-figure stand-in after clean load.
+  // Ruling 538rp: detach the stand-in from its parent instead of leaving a hidden leftover row in the scene.
   const hidden: THREE.Object3D[] = [];
+  const detached: Array<{ object: THREE.Object3D; parent: THREE.Object3D }> = [];
   group.traverse((o) => {
     if (o.name === TREASURY_FALLEN_FIGURE_REPLACES && o.visible) {
       o.visible = false;
       o.userData = { ...o.userData, replacedByBlenderAsset: TREASURY_FALLEN_FIGURE_ID };
       hidden.push(o);
+      if (o.parent) {
+        detached.push({ object: o, parent: o.parent });
+      }
     }
   });
+  for (const entry of detached) {
+    entry.parent.remove(entry.object);
+  }
 
   group.add(root);
   if (contactShadow) group.add(contactShadow.object);
@@ -380,6 +388,11 @@ export async function attachTreasuryFallenFigure(
     if (contactShadow) {
       if (contactShadow.object.parent === group) group.remove(contactShadow.object);
       contactShadow.dispose();
+    }
+    for (const entry of detached) {
+      if (!entry.object.parent) {
+        entry.parent.add(entry.object);
+      }
     }
     for (const o of hidden) {
       if (o.userData.replacedByBlenderAsset === TREASURY_FALLEN_FIGURE_ID) {
