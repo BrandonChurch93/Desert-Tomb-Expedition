@@ -296,6 +296,7 @@ function interactTreasuryProps(
   if (bestJar) {
     rt.brokenJarIds.add(bestJar.id);
     s.events.push({ tick: s.tick, type: 'mechanism', cue: 'P12', detail: 'treasury_jar_break' });
+    s.events.push({ tick: s.tick, type: 'mechanism', cue: 'P11', detail: 'treasury_shards_scatter' });
     return { action: 'break_treasury_jar', detail: `Broke treasury jar: ${bestJar.id}` };
   }
 
@@ -307,6 +308,7 @@ function interactTreasuryProps(
       if (rt.potState === 'intact' && hasPrybar && by?.useOnly) {
         rt.potState = 'broken';
         s.events.push({ tick: s.tick, type: 'mechanism', cue: 'P10', detail: 'treasury_pot_prybar_break' });
+        s.events.push({ tick: s.tick, type: 'mechanism', cue: 'P11', detail: 'treasury_shards_scatter' });
         return { action: 'break_treasury_pot_prybar', detail: 'Broke treasury clay pot with pry bar' };
       }
       if (rt.potState === 'intact') {
@@ -316,6 +318,7 @@ function interactTreasuryProps(
       }
       rt.potState = 'broken';
       s.events.push({ tick: s.tick, type: 'mechanism', cue: 'P09', detail: 'treasury_pot_smash' });
+      s.events.push({ tick: s.tick, type: 'mechanism', cue: 'P11', detail: 'treasury_shards_scatter' });
       return { action: 'smash_treasury_pot', detail: 'Smashed treasury clay pot on stone' };
     }
   }
@@ -324,6 +327,7 @@ function interactTreasuryProps(
   const coinsD = distTo(TREASURY_COINS_INTERACT_POS[0], TREASURY_COINS_INTERACT_POS[1], TREASURY_COINS_INTERACT_POS[2]);
   if (coinsD <= reach) {
     s.events.push({ tick: s.tick, type: 'tool', cue: 'P17', detail: 'treasury_coins_drop' });
+    s.events.push({ tick: s.tick, type: 'tool', cue: 'P18', detail: 'treasury_coin_single_drop' });
     return { action: 'drop_treasury_coins', detail: 'Poured treasury coins' };
   }
 
