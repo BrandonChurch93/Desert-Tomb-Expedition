@@ -552,7 +552,7 @@ export function keyRoomWallTorchInReach(state: FullWalkState, byHand = false): n
   const { x, z } = state.walker;
   if (!torch.lit || (torch.location !== 'main_hand' && torch.location !== 'other_hand')) return -1;
   if (keyRoomSide(z) !== 1) return -1;
-  if (((m.keyRoomTrapActive && !m.keyRoomGearsJammed) || (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && m.keyRoomDoorDropProgress <= 0 && state.tools.inventory.prybar.location === 'gear_recess')) && Math.hypot(-1.9 - x, -68.8 - z) < 3.5) return -1;
+  if (((m.keyRoomTrapActive && !m.keyRoomGearsJammed) || (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && state.tools.inventory.prybar.location === 'gear_recess')) && Math.hypot(-1.9 - x, -68.8 - z) < 3.5) return -1;
   let best = -1, bestDist = KEYROOM_WALL_TORCH_REACH_M;
   KEYROOM_TORCHES.forEach((spec, i) => {
     if (m.keyRoomWallTorchesLit[i]) return;
@@ -854,11 +854,28 @@ function pressLive(
     }
   }
 
-  // Ruling 538sf: once Key Room slabs are fully up, a fresh empty-hand grip at the wedged pry bar pulls it free (M35 once).
-  if (by && !by.useOnly && s.mechanisms.keyRoomGearsJammed && s.mechanisms.keyRoomDoorsLockedOpen && s.mechanisms.keyRoomDoorDropProgress <= 0 && s.tools.inventory.prybar.location === 'gear_recess') {
+  const showGearsLiftWait = (): { action: string; detail: string } => {
+    const bp = s.tools.positions.prybar;
+    s.tools.doorSealMessages = [{
+      thing: 'prybar',
+      kind: 'take',
+      text: 'Slabs lifting — wait a moment',
+      worldPosition: [bp[0] + 0.55, pos[1] + n.eyeHeightM - 0.25, bp[2]],
+      atReadingDistance: true,
+      strongShadow: true,
+      style: MESSAGE_VISUAL_STYLE,
+      walkerDistanceM: 0.9,
+      opacity: 1,
+    }];
+    return { action: 'pull_prybar_wait', detail: 'Slabs still lifting — wait before taking pry bar' };
+  };
+
+  // Ruling 538sf / 538sq: at the wedged pry bar, wait while slabs lift; once fully up, a fresh empty-hand grip pulls it free (M35 once).
+  if (by && !by.useOnly && s.mechanisms.keyRoomGearsJammed && s.mechanisms.keyRoomDoorsLockedOpen && s.tools.inventory.prybar.location === 'gear_recess') {
     const slotLoc = by.hand === 'main' ? 'main_hand' : 'other_hand';
     const bp = s.tools.positions.prybar;
     if (!ALL_TOOL_IDS.some((id) => s.tools.inventory[id].location === slotLoc) && Math.hypot(bp[0] - by.at[0], bp[1] - by.at[1], bp[2] - by.at[2]) <= HAND_REACH_M) {
+      if (s.mechanisms.keyRoomDoorDropProgress > 0) return showGearsLiftWait();
       sim.performAction({ kind: 'action', action: 'pull_prybar_from_gears', hand: by.hand });
       s.tools.doorSealMessages = [];
       stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
@@ -1170,8 +1187,10 @@ function pressLive(
       ? { action: 'jam_gears', detail: 'Jammed key room gears with pry bar' }
       : { action: 'jam_gears_blocked', detail: 'Missing: prybar' };
   }
-  if (!by && s.areaId === '6' && m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && m.keyRoomDoorDropProgress <= 0 && s.tools.inventory.prybar.location === 'gear_recess' && dist2d(-1.9, -68.8) < 3.5) {
+  if (!by && s.areaId === '6' && m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && s.tools.inventory.prybar.location === 'gear_recess' && dist2d(-1.9, -68.8) < 3.5) {
+    if (m.keyRoomDoorDropProgress > 0) return showGearsLiftWait();
     sim.performAction({ kind: 'action', action: 'pull_prybar_from_gears', hand: 'main' });
+    s.tools.doorSealMessages = [];
     stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
     return { action: 'pull_prybar_from_gears', detail: 'Pulled pry bar free of gears' };
   }
