@@ -1,6 +1,6 @@
-// Job 494ty (Ruling 538ss): Unit tests for the two Key Room prompt-selection fixes in src/walk/live-step.ts:
+// Job 494ty (Ruling 538ss): Unit tests for Key Room prompt-selection fixes in src/walk/live-step.ts:
 // 1. "Slabs lifting — wait a moment" clears when the walker leaves reach (> 2.5 m) or once the slabs finish lifting (dropProgress === 0).
-// 2. "E: Jam gears with pry bar" / "Jam gears with pry bar" does not show when the walker is not carrying the pry bar (ground or camp_crate).
+// 2. Without the pry bar, "Jam gears with pry bar" remains visible so pressing triggers jam_gears_blocked and blocked-press words (matching live-expedition-actions.test.ts).
 // 3. Headset sessions (controllers and tracked hands) never show desktop key prefixes ("E:", "Q:") on any Key Room prompt.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -43,19 +43,21 @@ function setupTrappedKeyRoom(prybarLocation: 'main_hand' | 'rides_at' | 'ground'
   s.tools.inventory.prybar.location = prybarLocation;
   s.tools.inventory.prybar.everPickedUp = prybarLocation !== 'camp_crate';
   if (prybarLocation === 'ground') {
-    s.tools.positions.prybar = [-1.0, -3.42, -68.8];
+    s.tools.positions.prybar = [1.5, -3.42, -66.5];
   }
   return sim;
 }
 
 describe('Job 494ty (Ruling 538ss) — Key Room prompt audit fixes', () => {
-  it('hides "Jam gears with pry bar" on desktop and headset when the walker is not carrying the pry bar', () => {
+  it('keeps "Jam gears with pry bar" available without the pry bar so pressing reports jam_gears_blocked with missing-tool words', () => {
     for (const loc of ['ground', 'camp_crate'] as const) {
       const sim = setupTrappedKeyRoom(loc);
       const desktopPrompts = liveInteractionPrompts(sim.state, nums.eyeHeightM, false).map((m) => m.text);
       const headsetPrompts = liveInteractionPrompts(sim.state, nums.eyeHeightM, true).map((m) => m.text);
-      expect(desktopPrompts).not.toContain('E: Jam gears with pry bar');
-      expect(headsetPrompts).not.toContain('Jam gears with pry bar');
+      expect(desktopPrompts).toContain('E: Jam gears with pry bar');
+      expect(headsetPrompts).toContain('Jam gears with pry bar');
+      expect(interactLive(sim, nums).action).toBe('jam_gears_blocked');
+      expect(sim.state.tools.doorSealMessages.length).toBeGreaterThan(0);
     }
 
     for (const loc of ['main_hand', 'rides_at'] as const) {

@@ -1431,9 +1431,7 @@ export function liveInteractionPrompts(
     if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil basin', -1.75, -2.5, -55.2);
     if (!m.bridgeChainPulled) add('prybar', 'E: Pull bridge chain', 1.8, -2.0, -55.4);
   } else if (state.areaId === '6') {
-    if (m.keyRoomTrapActive && !m.keyRoomGearsJammed && isToolWithWalker(state.tools.inventory.prybar, false)) {
-      add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8);
-    }
+    if (m.keyRoomTrapActive && !m.keyRoomGearsJammed) add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8);
     if (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && m.keyRoomDoorDropProgress <= 0 && state.tools.inventory.prybar.location === 'gear_recess') {
       add('prybar', 'E: Pull pry bar free of gears', -1.9, -2.0, -68.8);
     }
