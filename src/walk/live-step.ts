@@ -208,6 +208,7 @@ export const BRIDGE_OIL_BASIN_TOUCH_M = 0.65;
  */
 export const RIDING_SLOT_OFFSETS: Readonly<Partial<Record<ToolId, { right: number; forward: number }>>> = {
   key: { right: -0.16, forward: 0.08 },
+  brush: { right: 0.155, forward: -0.085 },
 };
 
 export function ridingToolWorldPosition(
