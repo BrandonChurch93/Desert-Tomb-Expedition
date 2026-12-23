@@ -265,4 +265,36 @@ describe('hands shader warm-up slicer', () => {
     fake.tickFrame();
     expect([m1.visible, m2.visible]).toEqual([true, true]);
   });
+
+  it('494tb: never flips __heroRetryHidden stand-in meshes back to visible in stepFrame() or flushAll()', () => {
+    const fake = createFakeEnv({ overlay: true, live: true });
+    const slicer = new HandsShaderWarmupSlicer(fake.env, 2, 0, 8);
+    const root = new THREE.Group();
+    root.visible = true;
+    const geom = new THREE.BoxGeometry(1, 1, 1);
+    const m1 = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({}));
+    const m2 = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({ normalMap: makeTex() }));
+    const m3 = new THREE.Mesh(geom, new THREE.MeshStandardMaterial({ roughnessMap: makeTex() }));
+    root.add(m1, m2, m3);
+
+    // Simulate buildPitchTorch/buildPryBar/buildSunDisc order: registerMeshes runs BEFORE hideStandInMeshesForLivePlay.
+    slicer.registerMeshes(root, [m1, m2]);
+    for (const m of [m1, m2]) {
+      m.userData.__heroRetryHidden = true;
+      m.visible = false;
+    }
+    // Also simulate registering an already-hidden stand-in.
+    m3.userData.__heroRetryHidden = true;
+    m3.visible = false;
+    slicer.registerMeshes(root, [m3]);
+
+    // Step several frames while #loading overlay is up -> none may flip back to visible.
+    fake.tickFrame();
+    fake.tickFrame();
+    expect([m1.visible, m2.visible, m3.visible]).toEqual([false, false, false]);
+
+    // Overlay disappears / flushAll runs -> still hidden.
+    slicer.flushAll();
+    expect([m1.visible, m2.visible, m3.visible]).toEqual([false, false, false]);
+  });
 });
