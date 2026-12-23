@@ -5,6 +5,7 @@
 
 import showcaseConfig from '../../config/showcase.json';
 import { SeededRandom } from '../core/random';
+import { escapeRoomAtZ } from '../scenes/mechanisms';
 import type { FullWalkState } from '../walk/simulation';
 import type { Vec3 } from '../walk/state-table';
 import { hasPackCue } from './packs';
@@ -52,8 +53,12 @@ const TREASURY_EVENT_CUES: Readonly<Record<string, string>> = {
   treasury_coin_single_drop: 'P18',
 };
 
-function isSandArea(area: string): boolean {
-  return area === '1' || area === '2' || area === '8';
+function isOutsideArea(area: string, z: number): boolean {
+  return area === '1' || (area === '9' && escapeRoomAtZ(z) === 'outside');
+}
+
+function isSandArea(area: string, z: number): boolean {
+  return area === '1' || area === '2' || area === '8' || (area === '9' && escapeRoomAtZ(z) === 'outside');
 }
 
 function isHeld(loc: string): boolean {
@@ -63,13 +68,14 @@ function isHeld(loc: string): boolean {
 /** Pick footstep cue by current area and surface (kit/12-SOUND.md §8). */
 export function footstepCueForState(s: FullWalkState): string {
   const area = String(s.areaId);
+  const outside = isOutsideArea(area, s.walker.z);
   if (s.mechanisms.escapeActive) {
-    if (area === '3') return 'F10';
-    if (area !== '1' && area !== '2') return 'F09';
+    if (area === '3' || (area === '9' && escapeRoomAtZ(s.walker.z) === 'ramp')) return 'F10';
+    if (!outside && area !== '2') return 'F09';
   }
-  if (area === '1') {
+  if (outside) {
     // Wooden platform/crates sit near x in [19.5..24.5], z in [51.5..55.5]
-    if (s.walker.x >= 19.5 && s.walker.x <= 24.5 && s.walker.z >= 51.5 && s.walker.z <= 55.5) {
+    if (area === '1' && s.walker.x >= 19.5 && s.walker.x <= 24.5 && s.walker.z >= 51.5 && s.walker.z <= 55.5) {
       return 'F03';
     }
     return 'F01';
@@ -190,7 +196,7 @@ export class SoundEventRouter {
         this.push(plays, 'H19', headPos, true, 'torch_in_holder');
       }
       if (pi.torch.location !== 'ground' && ni.torch.location === 'ground') {
-        this.push(plays, isSandArea(area) ? 'H22' : 'H21', wPos, true, 'torch_dropped');
+        this.push(plays, isSandArea(area, next.walker.z) ? 'H22' : 'H21', wPos, true, 'torch_dropped');
       }
       if (pi.disc.location === 'camp_crate' && ni.disc.location !== 'camp_crate') {
         this.push(plays, 'P04', headPos, true, 'pickup_disc');
@@ -215,7 +221,7 @@ export class SoundEventRouter {
         this.push(plays, 'H09', wPos, true, 'crate_lid_levered');
       }
       if (pi.prybar.location !== 'ground' && ni.prybar.location === 'ground') {
-        this.push(plays, isSandArea(area) ? 'H12' : 'H13', wPos, true, 'prybar_dropped');
+        this.push(plays, isSandArea(area, next.walker.z) ? 'H12' : 'H13', wPos, true, 'prybar_dropped');
       }
 
       // 4. Doors, traps, fire & mechanisms
@@ -443,7 +449,7 @@ export class SoundEventRouter {
           ? 'L08'
           : area === '2' && r > 0.82
             ? 'L06'
-            : area === '1' || area === '2'
+            : isOutsideArea(area, next.walker.z) || area === '2'
               ? (this.rng.at('life', this.rngSeq++) < 0.5 ? 'L01' : 'L05')
               : (this.rng.at('life', this.rngSeq++) < 0.5 ? 'L09' : 'L10');
         this.push(plays, lifeCue, wPos, true, 'ambient_life', 0.45);
@@ -454,21 +460,24 @@ export class SoundEventRouter {
 
     // 9. Active continuous beds & moving-mechanism loops
     const nm = next.mechanisms;
+    const outside = isOutsideArea(area, next.walker.z);
     const addLoop = (id: string, cue: string, position: Vec3, spatial: boolean, gain: number) => {
       if (!this.canEmit(cue)) return;
       loops.push({ id, cue, position, spatial, gain });
     };
 
-    if (area === '1') {
+    if (outside) {
       addLoop('bed_camp_wind', nm.escapeActive ? 'A22' : 'A01', [22, 1.5, 53], false, 0.2);
-      addLoop('bed_camp_canvas', 'A02', [18, 1.8, 52], true, 0.16);
-      addLoop('bed_camp_lamp', 'A05', CAMP_LAMP_POS, true, 0.18);
+      if (area === '1') {
+        addLoop('bed_camp_canvas', 'A02', [18, 1.8, 52], true, 0.16);
+        addLoop('bed_camp_lamp', 'A05', CAMP_LAMP_POS, true, 0.18);
+      }
     }
     if (area === '2') {
       addLoop('bed_canyon_wind', 'A03', [0, 1.0, 22], false, 0.2);
       addLoop('bed_front_sand', 'A04', [0, 0, 12], false, 0.22);
     }
-    if (area !== '1' && area !== '2') {
+    if (!outside && area !== '2') {
       addLoop('bed_tomb_air', 'A06', wPos, false, 0.14);
     }
     if (area === '3' || area === '4') {
@@ -500,11 +509,11 @@ export class SoundEventRouter {
         addLoop('bed_oil_fire_front', 'A11', area === '4' ? PILLARS_OIL_POS : SARCOPHAGUS_POS, true, 0.16);
       }
     }
-    if (nm.escapeActive && area !== '1' && area !== '2') {
+    if (nm.escapeActive && !outside && area !== '2') {
       addLoop('bed_escape_rumble', 'A18', wPos, false, 0.26);
       addLoop('bed_escape_sand', 'A19', wPos, false, 0.28);
       addLoop('bed_escape_sand_room', 'A20', wPos, false, 0.22);
-      if (area === '3') {
+      if (area === '3' || (area === '9' && escapeRoomAtZ(next.walker.z) === 'ramp')) {
         addLoop('bed_escape_sand_river', 'A21', wPos, false, 0.24);
       }
     }
