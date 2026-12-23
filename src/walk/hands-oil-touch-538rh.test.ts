@@ -243,7 +243,7 @@ describe('494qy: lighting oil by carried torch touch & empty-hand pinch over bel
     expect(sim7.state.mechanisms.galleryTorchesLit[0]).toBe(true);
   });
 
-  it('Ruling 538ri 2e: held pry bar touching Key Room gears jams them; empty-hand pinch stays working', () => {
+  it('Ruling 538ri 2e: held pry bar touching Key Room gears jams them; empty-hand pinch no longer jams them (Ruling 538tw)', () => {
     // 1. Held pry bar touch
     const simTouch = new WalkSimulation();
     placeWalker(simTouch, KEYROOM_GEAR_RECESS.largeGearCenter[0] + 0.45, -3.5, KEYROOM_GEAR_RECESS.largeGearCenter[2], '6', 0);
@@ -261,7 +261,8 @@ describe('494qy: lighting oil by carried torch touch & empty-hand pinch over bel
     expect(simTouch.state.mechanisms.keyRoomGearsJammed).toBe(true);
     expect(r1.actions.some((a) => a.action === 'jam_gears')).toBe(true);
 
-    // 2. Empty-hand pinch with pry bar on belt still jams gears (hand away from belt)
+    // 2. Ruling 538tw (job 494wb) overturns this half of 538ri 2e: an empty-hand pinch with the pry bar on the belt
+    // (hand away from belt) no longer jams the gears; the bar stays on the belt.
     const simPinch = new WalkSimulation();
     placeWalker(simPinch, KEYROOM_GEAR_RECESS.largeGearCenter[0] + 0.45, -3.5, KEYROOM_GEAR_RECESS.largeGearCenter[2], '6', 0);
     simPinch.state.mechanisms.keyRoomTrapActive = true;
@@ -269,8 +270,9 @@ describe('494qy: lighting oil by carried torch touch & empty-hand pinch over bel
     simPinch.state.tools.inventory.prybar.location = 'rides_at';
     const st2 = newSessionRigState();
     const r2 = stepSessionFrame(simPinch, colliders, live, sn, st2, makeSample([0, 1.65, 0], makeHand([-0.4, 1.2, -0.3], 0), makeHand([0.25, 1.35, -0.35], 1)), 1);
-    expect(simPinch.state.mechanisms.keyRoomGearsJammed).toBe(true);
-    expect(r2.actions.some((a) => a.action === 'jam_gears')).toBe(true);
+    expect(simPinch.state.mechanisms.keyRoomGearsJammed).toBe(false);
+    expect(r2.actions.some((a) => a.action === 'jam_gears')).toBe(false);
+    expect(simPinch.state.tools.inventory.prybar.location).toBe('rides_at');
   });
 
   it('Ruling 538ri 2f: held lit torch touching Bridge oil basin lights it; empty right-hand pinch stays working', () => {

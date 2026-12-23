@@ -109,6 +109,8 @@ interface ActionCase {
   id: string;
   area: string;
   expectedAction: string;
+  /** Ruling 538tw (job 494wb): what a headset press gives where it differs from the desktop key. */
+  headsetExpectedAction?: string;
   kind: 'press' | 'drop';
   controllerMode: 'use' | 'grab';
   setup: (sim: WalkSimulation) => {
@@ -511,6 +513,9 @@ const CASES: ActionCase[] = [
     id: 'jam_gears',
     area: '6',
     expectedAction: 'jam_gears',
+    // Ruling 538tw (job 494wb): in a headset a press with the pry bar on the belt no longer jams the gears (the held
+    // bar must touch a gear); the press gives nothing and the belt still takes nothing from it.
+    headsetExpectedAction: 'none',
     kind: 'press',
     controllerMode: 'use',
     setup: (sim) => {
@@ -755,8 +760,9 @@ describe('Ruling 538st / Job 494tz: belt slot vs world action priority', () => {
           (c.kind === 'press' && res.action === 'pickup' && c.expectedAction === 'pickup' && expectedPickupTool != null && !res.detail.includes(expectedPickupTool)) ||
           (c.kind === 'drop' && res.action === 'holster');
         if (beltStole) beltStealCount++;
-        const matched = res.action === c.expectedAction && !beltStole;
-        if (!matched) failures.push(`${c.id} (${way}): expected ${c.expectedAction}, got ${res.action} (${res.detail})`);
+        const expected = way === 'desktop' ? c.expectedAction : (c.headsetExpectedAction ?? c.expectedAction);
+        const matched = res.action === expected && !beltStole;
+        if (!matched) failures.push(`${c.id} (${way}): expected ${expected}, got ${res.action} (${res.detail})`);
         const winner = beltStole ? `BELT (${res.detail})` : `WORLD (${res.action})`;
         rows.push(
           `${c.id.padEnd(25)} | A${c.area.padEnd(2)} | ${way.padEnd(10)} | d=${(way === 'desktop' ? 'N/A  ' : minM.toFixed(3)).padEnd(5)} (${nearestSlot.padEnd(14)}) | flag=${flagged ? 'YES' : 'NO '} | ${matched ? 'PASS' : 'FAIL'} | ${winner}`,
