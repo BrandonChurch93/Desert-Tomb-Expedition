@@ -1,0 +1,272 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+ ✓ src/world/keyroom/dustMotesMade.test.ts (5 tests) 9177ms
+   ✓ src/world/keyroom/dustMotesMade (the made dust-mote card, Ruling 538mj item 4) > reads as a stand-in while the card is made in code, and as built once the made card and map are on  2019ms
+   ✓ src/world/keyroom/dustMotesMade (the made dust-mote card, Ruling 538mj item 4) > draws the one card once per mote on every tier  7137ms
+stderr | src/world/keyroom/smallScorpions.test.ts > the key room small scorpions as drawn > a read that fails, or a unit already put away, draws none
+[keyroom] Small scorpions not read; none is drawn. Error: no map
+    at Object.loadTexture [90m(/home/user/workspace/dte/[39msrc/world/keyroom/smallScorpions.test.ts:389:79[90m)[39m
+    at attachKeyroomSmallScorpions [90m(/home/user/workspace/dte/[39msrc/world/keyroom/smallScorpionsMount.ts:37:14[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/keyroom/smallScorpions.test.ts:390:18
+    at [90mfile:///home/user/workspace/dte/[39mnode_modules/[4m@vitest/runner[24m/dist/chunk-hooks.js:752:20
+
+ ✓ src/world/keyroom/smallScorpions.test.ts (17 tests) 2397ms
+   ✓ the key room small scorpions as drawn > with no page the unit takes the state and draws none: no shape in code stands in for them  2091ms
+ ✓ src/world/keyroom/sandCurtains.test.ts (2 tests) 2102ms
+   ✓ keyroom pouring sand curtains built asset > registers keyroom_sand_curtains as built (not a stand-in)  2092ms
+ ✓ src/world/keyroom/ceilingCavity.test.ts (2 tests) 2068ms
+   ✓ keyroom.ceiling-cavity built asset (Ruling 512k) > registers keyroom.ceiling-cavity as built in parts/PARTS.json and tags userData.partId  2065ms
+ ✓ src/world/keyroom/pedestal.test.ts (2 tests) 2122ms
+   ✓ keyroom pedestal built asset > registers keyroom_pedestal_stone and keyroom_pedestal_mechanism as built (not stand-ins)  2112ms
+ ✓ src/world/keyroom/slabMonolith.test.ts (2 tests) 2007ms
+   ✓ keyroom slab monolith dress built asset > registers keyroom_slab_monolith_dress as built (not a stand-in)  1999ms
+ ✓ src/world/keyroom/exitHaze.test.ts (2 tests) 1994ms
+   ✓ keyroom exit haze built asset > registers keyroom_exit_haze as built (not a stand-in)  1986ms
+ ✓ src/world/keyroom/remainingStandins.test.ts (1 test) 7ms
+ ✓ src/world/keyroom/rubbleSand.test.ts (3 tests) 9ms
+ ✓ src/world/keyroom/shellMapsWebp.test.ts (1 test) 7ms
+ ✓ src/world/keyroom/exitSlabAsset.test.ts (1 test) 6ms
+stderr | src/world/keyroom/refusedMadeFiles.test.ts > Key Room — its own made files refused (Ruling 538ou item 2) > at Door 3, bridge_keyroom is among the required groups and every registered group holds the room hidden, the door shut and solid, and asks again
+[blockout] section "bridge_keyroom" download failed (try 1); door stays shut, next try in 1000 ms Error: refused made file for bridge_keyroom
+    at __vi_import_9__.BK_SECTION.__vi_import_12__.readMadeFile.wanted [90m(/home/user/workspace/dte/[39msrc/world/keyroom/refusedMadeFiles.test.ts:381:46[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/keyroom/madeFiles.ts:44:21
+    at loadWithoutEnd [90m(/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:57:27[90m)[39m
+    at loadSection [90m(/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:74:17[90m)[39m
+    at Module.readMadeFile [90m(/home/user/workspace/dte/[39msrc/world/keyroom/madeFiles.ts:40:10[90m)[39m
+    at Object.buildKeyroomUnit [90m(/home/user/workspace/dte/[39msrc/world/keyroom/refusedMadeFiles.test.ts:378:23[90m)[39m
+    at BlockoutSceneCore.buildKeyroomArea [90m(/home/user/workspace/dte/[39msrc/scenes/blockoutCore.ts:979:28[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/scenes/blockoutCore.ts:1566:62
+    at runSerializedLiveBuild [90m(/home/user/workspace/dte/[39msrc/core/deferUpload.ts:128:5[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/scenes/blockoutCore.ts:1566:17
+
+stderr | src/world/keyroom/refusedMadeFiles.test.ts > Key Room — its own made files refused (Ruling 538ou item 2) > at Door 3, bridge_keyroom is among the required groups and every registered group holds the room hidden, the door shut and solid, and asks again
+[blockout] section "bridge_keyroom" download failed (try 2); door stays shut, next try in 2000 ms Error: refused made file for bridge_keyroom
+    at __vi_import_9__.BK_SECTION.__vi_import_12__.readMadeFile.wanted [90m(/home/user/workspace/dte/[39msrc/world/keyroom/refusedMadeFiles.test.ts:381:46[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/keyroom/madeFiles.ts:44:21
+    at loadWithoutEnd [90m(/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:57:27[90m)[39m
+[90m    at runNextTicks (node:internal/process/task_queues:60:5)[39m
+[90m    at processTimers (node:internal/timers:516:9)[39m
+    at async Promise.all (index 0)
+    at async Promise.all (index 1)
+    at [90m/home/user/workspace/dte/[39msrc/scenes/blockoutCore.ts:1575:11
+    at loadWithoutEnd [90m(/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:57:21[90m)[39m
+
+stderr | src/world/keyroom/refusedMadeFiles.test.ts > Key Room — its own made files refused (Ruling 538ou item 2) > at Door 3, bridge_keyroom is among the required groups and every registered group holds the room hidden, the door shut and solid, and asks again
+[blockout] section "bridge_keyroom" download failed (try 3); door stays shut, next try in 4000 ms Error: refused made file for bridge_keyroom
+    at __vi_import_9__.BK_SECTION.__vi_import_12__.readMadeFile.wanted [90m(/home/user/workspace/dte/[39msrc/world/keyroom/refusedMadeFiles.test.ts:381:46[90m)[39m
+    at [90m/home/user/workspace/dte/[39msrc/world/keyroom/madeFiles.ts:44:21
+    at loadWithoutEnd [90m(/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:57:27[90m)[39m
+    at async Promise.all (index 0)
+    at async Promise.all (index 1)
+    at [90m/home/user/workspace/dte/[39msrc/scenes/blockoutCore.ts:1575:11
+    at loadWithoutEnd [90m(/home/user/workspace/dte/[39msrc/core/sectionLoadRetry.ts:57:21[90m)[39m
+
+ ✓ src/world/keyroom/refusedMadeFiles.test.ts (10 tests) 9215ms
+   ✓ Key Room — its own made files refused (Ruling 538ou item 2) > with no rule set it is one try for each file and the unit comes ready on its fallback, as before  2159ms
+   ✓ Key Room — its own made files refused (Ruling 538ou item 2) > in live play the unit stays not ready while any made file is refused, and every refused file is asked again  2096ms
+   ✓ Key Room — its own made files refused (Ruling 538ou item 2) > at Door 3, bridge_keyroom is among the required groups and every registered group holds the room hidden, the door shut and solid, and asks again  3060ms
+   ✓ Key Room exit slab — its made model and maps refused (Ruling 538ou item 2) > in live play the slab stays hidden and not ready, and its files are asked again; with no rule it falls back  1692ms
+stdout | src/world/keyroom/keyroom.test.ts > src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > yields across <= 50 ms ticks in deferGeneration mode and produces byte-identical textures (Ruling 498m guard)
+[keyroom.test] atlas ticks: bestMaxTick=11.92 ms (attempts=[11.92]; by the wall clock alone [11.92]), bestMedianWallTick=8.24 ms, syncBuild=1732.46 ms
+
+stdout | src/world/keyroom/keyroom.test.ts > src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > yields across <= 50 ms ticks in deferGeneration mode and produces byte-identical textures (Ruling 498m guard)
+[keyroom.test] max slice ms: deferredAtlasBest=11.92 ms (attempts=[11.92]), unitBest=9.91 ms (attempts=[9.91]; by the wall clock alone [9.88]), unitBestMedianWallTick=8.29 ms
+
+stdout | src/world/keyroom/keyroom.test.ts > src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > builds exit slab relief maps off-frame in <= 50 ms slices, hides slab until ready, and matches sync bytes (Ruling 504v A0)
+[keyroom.test] exitSlab A0: syncCall=9.06 ms (calls=[10.21, 11.31, 11.24, 11.02, 9.06]), slices=[157, 155, 156], bestMaxSlice=9.26 ms (attempts=[9.95, 9.26, 9.36], by the wall clock alone=[9.95, 9.48, 9.36]), medianWallSlice=8.37 ms
+
+ ✓ src/world/keyroom/keyroom.test.ts (12 tests) 37776ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > builds deterministically for the same seed and tier with identical geometry, lights, and update(t)  4033ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > stays well within budgets.rough and unit targets across rough, preview, and film tiers  7229ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > matches world/layout.json Area 6 bounds for spec bounds, spiked slab, and key pedestal (without shell fallback meshes)  1855ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > controls spiked ceiling descent via setCeilingHeight(y), counter-rotates gears, moves counterweights, and supports key/door/torch states  1883ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > tags group, sub-groups, and every code-staged mesh as stand-ins (userData.isStandIn = true, unit = keyroom, areaId = 6)  1874ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > yields across <= 50 ms ticks in deferGeneration mode and produces byte-identical textures (Ruling 498m guard)  6019ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > stops each deferred slice on the injected clock budget and never overruns by more than one work unit (Ruling 502b)  1906ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > builds exit slab relief maps off-frame in <= 50 ms slices, hides slab until ready, and matches sync bytes (Ruling 504v A0)  7430ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > gear-alcove jamb blocks overlap cleanly without vertical air gaps and recess grease has no bright grey grazing sheen (D5)  1890ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > weathers hero_keyroom_gears_assembly counterweight cap immediately on group.add before first draw (Ruling 538iz K2)  1849ms
+   ✓ src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling) > Ruling 538kd: sandCurtain near-fade injects before #include <tonemapping_fragment>, not dithering_fragment  1802ms
+stdout | src/walk/desktop-drop-solid.test.ts > the Q key against the shut tomb door (row G7, probe D4) > the pry bar let go by a walker held by the slab lands on his side of it, on the ground, in reach
+DROPSOLID walker held at z 0.540; 0.75 m ahead is z -0.210 (past the slab); the pry bar lies at [0.000, 0.003, 0.450], 0.090 m ahead of him
+
+stdout | src/walk/desktop-drop-solid.test.ts > the Q key against the shut tomb door (row G7, probe D4) > from anywhere before the shut front, on any heading, the thing never lands at or behind the slab
+DROPSOLID before the shut front: 640 lettings go, 347 landed short of 0.75 m, none at or behind z 0.3
+
+stdout | src/walk/desktop-drop-solid.test.ts > the Q key on open ground and against the camp's props > a walker held by the closed crate stack lets the thing go on his side of it, not in the crates or past them
+DROPSOLID walker held at (20.453, 51.622), 0.497 m from the stack's centre; 0.75 m ahead is free; the pry bar lies 0.090 m ahead of him at [20.404, -1.120, 51.546]
+
+stdout | src/walk/desktop-drop-solid.test.ts > the Q key on open ground and against the camp's props > all over the camp, on every heading: the thing never lies inside a solid, nothing solid lies between it and the walker, and a clear line gives the full 0.75 m
+DROPSOLID camp: 1624 lettings go; 1365 on a clear line landed 0.75 m ahead; 243 with a solid on the line landed short of it; 16 with the two cans as drawn on the line landed short of them; 0 whose line clips a corner of the cans' box landed the full 0.75 m, past it; 0 came to rest beside the cans, off the line; of those, behind his middle 0
+
+ ✓ src/walk/desktop-drop-solid.test.ts (8 tests) 6918ms
+   ✓ the Q key against the shut tomb door (row G7, probe D4) > from anywhere before the shut front, on any heading, the thing never lands at or behind the slab  444ms
+   ✓ the Q key on open ground and against the camp's props > all over the camp, on every heading: the thing never lies inside a solid, nothing solid lies between it and the walker, and a clear line gives the full 0.75 m  6335ms
+ ✓ src/walk/hands-dropped-lines-538rm.test.ts (1 test) 6389ms
+   ✓ Ruling 538rm item 4 / 494rq: simultaneous dropped-item prompt lines > draws two floating lines when two tools are dropped at once, and caps at 5 distinct dropped tools  6387ms
+ ✓ src/walk/hand-play-areas456.test.ts (42 tests) 3369ms
+   ✓ hand-driven play: Blade Bridge (area 5) > crossing: some starts walk through clean, some meet a blade; a blade sends the walker back and the bridge and fires stay  645ms
+ ✓ src/walk/scorpion-return-after-ward-494tp.test.ts (5 tests) 3387ms
+   ✓ Ruling 538sh / 494tp — scorpion walks back and strikes after fire ward ends > desktop keys: warded scorpion backs away, walks back smoothly when torch is dropped, and strikes again  976ms
+   ✓ Ruling 538sh / 494tp — scorpion walks back and strikes after fire ward ends > desktop keys: keeping lit torch within ward reach holds scorpion back with 0 strikes for 10.0 s (>= 9 s)  818ms
+   ✓ Ruling 538sh / 494tp — scorpion walks back and strikes after fire ward ends > controller: warded scorpion backs away, walks back smoothly when hand opens to drop torch, and strikes again  825ms
+   ✓ Ruling 538sh / 494tp — scorpion walks back and strikes after fire ward ends > hand: warded scorpion backs away, walks back smoothly when hand opens to drop torch, and strikes again  757ms
+ ✓ src/world/keyroom/recessSill.test.ts (2 tests) 2007ms
+   ✓ keyroom gear recess sill stone built asset > registers keyroom_recess_sill_stone as built (not a stand-in)  2002ms
+ ✓ src/walk/simulation.test.ts (21 tests) 2211ms
+   ✓ door-seal way-forward gate in WalkSimulation > passes all 28 Phase 4 step 2 escape input lists (6 rooms x 3 walkers, bridge span x 2, 5 doorways, near-ledge shaft fall, outside stop, 0.10x slow walker)  1366ms
+ ✓ src/world/keyroom/torchSootPlumes.test.ts (2 tests) 2077ms
+   ✓ keyroom wall torch soot plumes built asset > registers keyroom_torch_soot_plumes as built (not a stand-in)  2073ms
+ ✓ src/world/keyroom/liveTorches.test.ts (14 tests) 2118ms
+   ✓ the key room unit lights each wall torch on its own > one lit: its light and flame are on, the other is dark; both lights stay in the scene  2042ms
+ ✓ src/world/keyroom/rightSandMound.test.ts (2 tests) 2125ms
+   ✓ keyroom right sand mound built asset > registers keyroom_right_sand_mound as built (not a stand-in)  2121ms
+ ✓ src/walk/treasury-chest.test.ts (13 tests) 1735ms
+   ✓ Area 4a optional treasury chest live & scripted interaction (SP8, R3) > splits closed / open-and-present / taken cleanly within the existing dwell and matches identically across both replays  365ms
+   ✓ Area 4a optional treasury chest live & scripted interaction (SP8, R3) > hides the single gold scorpion jewel and its lapis inlay cleanly via setJewelTaken with no duplicate jewel mesh  1128ms
+ ✓ src/walk/scorpion-encounter.test.ts (8 tests) 1645ms
+   ✓ Area 7 ordinary-play giant scorpion encounter mechanics > wards the scorpion into back_away when holding a lit torch in main_hand and suppresses strikes  796ms
+   ✓ Area 7 ordinary-play giant scorpion encounter mechanics > wards the scorpion with a lit torch in other_hand (Ruling 538na) and not when unlit or stowed  738ms
+ ✓ src/world/keyroom/door4HoldPrompt494ui.test.ts (4 tests) 1451ms
+   ✓ Ruling 538sx / Job 494ui — Door 4 hold cue outranks ordinary prompts > desktop: draws only the Door 4 hold cue while held, and restores the earlier prompt once released  530ms
+   ✓ Ruling 538sx / Job 494ui — Door 4 hold cue outranks ordinary prompts > controllers: draws only the Door 4 hold cue while held, and restores the earlier prompt once released  324ms
+ ✓ src/walk/escape-setbacks-three-modes.test.ts (4 tests) 1152ms
+   ✓ Job 494tm: 7 escape set-backs across desktop, controller, and tracked-hand paths > desktop keys: all 7 escape set-backs fire, put walker back with mask in hand, reset sand/bridge, and finish to escape_canyon_mouth  699ms
+stdout | src/walk/live-states.test.ts > the table and the follower fit > every step of the table that is not a set-back has its condition, and no condition is for a step the table lacks
+LIVESTATES table: 49 states, 60 steps followed (59 acts), 12 set-back steps left to triggerSetBack
+
+stdout | src/walk/live-states.test.ts > the camp and the canyon mouth, by hand > a walker who takes nothing and walks to the canyon is at front_canyon_entry; back in the camp he is at camp_arrival again
+LIVESTATES no tools: camp_arrival > front_canyon_entry > camp_arrival
+
+stdout | src/walk/live-states.test.ts > the camp and the canyon mouth, by hand > the torch alone, lit, is camp_torch_lit; leaving then passes to the canyon without camp_tools_taken ever written
+LIVESTATES torch only: camp_arrival > camp_torch_lit > front_canyon_entry
+
+stdout | src/walk/live-states.test.ts > a set-back on the way in, by hand > a step off the near ledge with no bridge sets the walker back; the id is the set-back’s own and the follower does not run ahead of him
+LIVESTATES fall with no bridge: pillars_mirrors_aligned > bridge_near_ledge; set back to (0.000, -55.000)
+
+stdout | src/walk/live-states.test.ts > the dart trap of the entry ramp, by hand > a foot on the raised stone: on the tick of the set-back the id is ramp_top, the set-back’s own; the brazier still burns, so the next tick is ramp_brazier_lit; then round the stone
+LIVESTATES dart set-back: ramp_top > ramp_brazier_lit > ramp_dart_trap > ramp_top > ramp_brazier_lit > ramp_dart_trap > ramp_past_trap
+
+stdout | src/walk/live-states.test.ts > the dart trap of the entry ramp, by hand > the stone pressed with the pry bar from beside it: the trap is spent and the walker goes straight over it, no set-back
+LIVESTATES stone pressed with the bar (press_dart_stone_prybar, light_ramp_brazier): ramp_top > ramp_dart_trap > ramp_brazier_lit > ramp_dart_trap > ramp_past_trap
+
+stdout | src/walk/live-states.test.ts > the whole walk by hand, from the start to the canyon mouth at night > writes every state of the way in and all fifteen of the escape, in the table’s order
+LIVESTATES door press door_open; set-backs: 0 on the way in, 0 in the escape; areas met 2 3 5 6 7 8
+LIVESTATES to the open door: camp_arrival > camp_tools_taken > camp_torch_lit > front_canyon_entry > front_door_seal > front_seal_cleared > front_door_open
+LIVESTATES way in (30 ids): camp_arrival > camp_tools_taken > camp_torch_lit > front_canyon_entry > front_door_seal > front_seal_cleared > front_door_open > ramp_top > ramp_dart_trap > ramp_past_trap > pillars_entry > pillars_lit > pillars_mirrors_aligned > bridge_near_ledge > bridge_lit > bridge_extended > bridge_crossing > bridge_far_ledge > keyroom_entry > keyroom_trap_active > keyroom_unlocked > gallery_entry > gallery_approaching > gallery_scorpion_fight > gallery_scorpion_defeated > burial_entry > burial_lit > burial_unlocked > burial_lid_open > escape_burial_start
+LIVESTATES escape (15 ids): escape_burial_start > escape_burial_run > escape_gallery_start > escape_gallery_run > escape_keyroom_start > escape_keyroom_run > escape_bridge_start > escape_bridge_ledge_run > escape_bridge_span_run > escape_pillars_start > escape_pillars_run > escape_ramp_start > escape_ramp_run > escape_tomb_front > escape_canyon_mouth
+
+ ✓ src/walk/live-states.test.ts (10 tests) 845ms
+   ✓ the whole walk by hand, from the start to the canyon mouth at night > writes every state of the way in and all fifteen of the escape, in the table’s order  398ms
+ ✓ src/walk/entry-states-live.test.ts (13 tests) 935ms
+ ✓ src/walk/escape-end-and-pace.test.ts (5 tests) 739ms
+ ✓ src/walk/live-ramp.test.ts (12 tests) 703ms
+ ✓ src/walk/pillarsThreeWayDriver494tl.test.ts (4 tests) 650ms
+   ✓ pillars three-way unseeded driver (Job 494tl) > exports the reusable Areas 1-5 leg functions for the whole-game driver  642ms
+stdout | src/walk/bridge-mechanics-538rs.test.ts > Blade Bridge mechanics audit (Rulings 538rs & 538rv, SEEDED) > 1. Six crossings per way (desktop, controllers, tracked hands) + setback inventory
+CROSS_DESKTOP | tightestMarginM=0.012 fwd=[{"reached":true,"setbacks":0,"seconds":7.78,"minBladeMarginM":0.297,"finalZ":-63.97,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":7.17,"minBladeMarginM":0.297,"finalZ":-63.97,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":8.8,"minBladeMarginM":0.188,"finalZ":-63.97,"broken":0,"maskLoc":"sarcophagus"}] ret=[{"reached":true,"setbacks":0,"seconds":8.72,"minBladeMarginM":0.033,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":10.33,"minBladeMarginM":0.012,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":9.75,"minBladeMarginM":0.055,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"}]
+CROSS_CONTROLLER | tightestMarginM=0.012 fwd=[{"reached":true,"setbacks":0,"seconds":7.78,"minBladeMarginM":0.297,"finalZ":-63.97,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":7.17,"minBladeMarginM":0.297,"finalZ":-63.97,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":8.8,"minBladeMarginM":0.188,"finalZ":-63.97,"broken":0,"maskLoc":"sarcophagus"}] ret=[{"reached":true,"setbacks":0,"seconds":8.72,"minBladeMarginM":0.033,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":10.33,"minBladeMarginM":0.012,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":9.75,"minBladeMarginM":0.055,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"}]
+CROSS_HAND | tightestMarginM=0.010 fwd=[{"reached":true,"setbacks":0,"seconds":10.53,"minBladeMarginM":0.172,"finalZ":-63.95,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":9.98,"minBladeMarginM":0.037,"finalZ":-63.95,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":11.55,"minBladeMarginM":0.184,"finalZ":-63.96,"broken":0,"maskLoc":"sarcophagus"}] ret=[{"reached":true,"setbacks":0,"seconds":11.78,"minBladeMarginM":0.01,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":13.08,"minBladeMarginM":0.064,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":12.47,"minBladeMarginM":0.064,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"}]
+
+stdout | src/walk/bridge-mechanics-538rs.test.ts > Blade Bridge mechanics audit (Rulings 538rs & 538rv, SEEDED) > 3. Pit drops over shaft (torch, prybar, key, mask, disc) across all 3 ways (Ruling 538rv)
+PIT_DROP_3WAYS | [{"mode":"desktop","id":"torch","returnedAtS":8.02,"loc":"main_hand"},{"mode":"desktop","id":"prybar","returnedAtS":8.02,"loc":"rides_at"},{"mode":"desktop","id":"key","returnedAtS":8.02,"loc":"rides_at"},{"mode":"desktop","id":"mask","returnedAtS":8.02,"loc":"main_hand"},{"mode":"desktop","id":"disc","returnedAtS":8.02,"loc":"rides_at"},{"mode":"controller","id":"torch","returnedAtS":8.02,"loc":"main_hand"},{"mode":"controller","id":"prybar","returnedAtS":8.02,"loc":"rides_at"},{"mode":"controller","id":"key","returnedAtS":8.02,"loc":"rides_at"},{"mode":"controller","id":"mask","returnedAtS":8.02,"loc":"main_hand"},{"mode":"controller","id":"disc","returnedAtS":8.02,"loc":"rides_at"},{"mode":"hand","id":"torch","returnedAtS":8.02,"loc":"main_hand"},{"mode":"hand","id":"prybar","returnedAtS":8.02,"loc":"rides_at"},{"mode":"hand","id":"key","returnedAtS":8.02,"loc":"rides_at"},{"mode":"hand","id":"mask","returnedAtS":8.02,"loc":"main_hand"},{"mode":"hand","id":"disc","returnedAtS":8.02,"loc":"rides_at"}]
+
+stdout | src/walk/bridge-mechanics-538rs.test.ts > Blade Bridge mechanics audit (Rulings 538rs & 538rv, SEEDED) > 5. Escape return crossing with mask held, 3 runs per way (desktop, controllers, tracked hands)
+ESCAPE_DESKTOP | tightestMarginM=1.930 runs=[{"reached":true,"setbacks":0,"seconds":3.45,"minBladeMarginM":1.94,"finalZ":-55.03,"broken":5,"maskLoc":"main_hand"},{"reached":true,"setbacks":0,"seconds":3.45,"minBladeMarginM":1.967,"finalZ":-55.03,"broken":5,"maskLoc":"main_hand"},{"reached":true,"setbacks":0,"seconds":3.45,"minBladeMarginM":1.93,"finalZ":-55.03,"broken":5,"maskLoc":"main_hand"}]
+ESCAPE_CONTROLLER | tightestMarginM=1.930 runs=[{"reached":true,"setbacks":0,"seconds":3.45,"minBladeMarginM":1.94,"finalZ":-55.03,"broken":5,"maskLoc":"main_hand"},{"reached":true,"setbacks":0,"seconds":3.45,"minBladeMarginM":1.967,"finalZ":-55.03,"broken":5,"maskLoc":"main_hand"},{"reached":true,"setbacks":0,"seconds":3.45,"minBladeMarginM":1.93,"finalZ":-55.03,"broken":5,"maskLoc":"main_hand"}]
+ESCAPE_HAND | tightestMarginM=1.943 runs=[{"reached":true,"setbacks":0,"seconds":5.05,"minBladeMarginM":2.049,"finalZ":-55.04,"broken":5,"maskLoc":"main_hand"},{"reached":true,"setbacks":0,"seconds":5.05,"minBladeMarginM":1.956,"finalZ":-55.04,"broken":5,"maskLoc":"main_hand"},{"reached":true,"setbacks":0,"seconds":5.05,"minBladeMarginM":1.943,"finalZ":-55.04,"broken":5,"maskLoc":"main_hand"}]
+
+ ✓ src/walk/bridge-mechanics-538rs.test.ts (5 tests) 592ms
+   ✓ Blade Bridge mechanics audit (Rulings 538rs & 538rv, SEEDED) > 1. Six crossings per way (desktop, controllers, tracked hands) + setback inventory  335ms
+ ✓ src/walk/live-front-seal.test.ts (9 tests) 530ms
+ ✓ src/walk/pillars-trough-reach.test.ts (6 tests) 483ms
+ ✓ src/world/keyroom/keyMessage.test.ts (5 tests) 322ms
+ ✓ src/walk/live-hand-letgo-solids.test.ts (5 tests) 248ms
+ ✓ src/walk/ruling-538rw-controller-trigger-mask.test.ts (8 tests) 370ms
+stdout | src/walk/session-input.test.ts > a session’s inputs as the inputs of the tick > Ruling 538ql / 538qw: arm-swing speed is proportional, stops within 0.15 s and 0.2 m, rejects jitter under the dead band, and allows <= 0.2 m short steps
+ARMSWING_538QW speeds={"1":1.005,"0.25":0,"0.32":0.156,"0.5":0.381,"0.8":0.77,"1.4":1.297,"1.6":1.428,"2.4":2.6,"3.5":2.6,"4.5":0} stopWalk=4t/0.067s/0.023m stopRun=6t/0.100s/0.083m jitter5mm=0.000m jitter16mm=0.000m jitter17mm=0.000m repJitter=0.000m shortWalk=0.041m shortGentle=0.011m shortBrisk=0.126m
+
+ ✓ src/walk/session-input.test.ts (16 tests) 352ms
+ ✓ src/walk/live-restart.test.ts (7 tests) 332ms
+stdout | src/walk/bridge-oil-basin-reach-494tk.test.ts > Job 494tk (Ruling 538rs): Blade Bridge oil-basin tracked-hand reach from real walk-in > (a) lights at 0.60 m from the basin solid surface (real walk-in) and lights far bowls by 4.5 s
+494TK_A_060M | surfDistM=0.600 lipDistM=0.850 lit=true farBowls=true
+
+stdout | src/walk/bridge-oil-basin-reach-494tk.test.ts > Job 494tk (Ruling 538rs): Blade Bridge oil-basin tracked-hand reach from real walk-in > (b) does NOT light at 0.80 m from the basin solid surface (real walk-in)
+494TK_B_080M | surfDistM=0.800 lit=false
+
+stdout | src/walk/bridge-oil-basin-reach-494tk.test.ts > Job 494tk (Ruling 538rs): Blade Bridge oil-basin tracked-hand reach from real walk-in > (c) never lights while walking the deck centre line (x = 0) with a lit torch in either hand, in both directions
+494TK_C_CENTRELINE | [{"torchSlot":"other_hand","direction":"near_to_far","minTorchSurfDistM":1.903,"lit":false,"finalZ":-63.95},{"torchSlot":"other_hand","direction":"far_to_near","minTorchSurfDistM":1.897,"lit":false,"finalZ":-54.49},{"torchSlot":"main_hand","direction":"near_to_far","minTorchSurfDistM":2.382,"lit":false,"finalZ":-63.95},{"torchSlot":"main_hand","direction":"far_to_near","minTorchSurfDistM":2.377,"lit":false,"finalZ":-54.49}]
+
+ ✓ src/walk/bridge-oil-basin-reach-494tk.test.ts (3 tests) 280ms
+ ✓ src/walk/live-reach-keys.test.ts (11 tests) 267ms
+ ✓ src/walk/headset-session-parity.test.ts (2 tests) 213ms
+stdout | src/walk/doorway-heap-reach.test.ts > a thing let go in the doorway, and the front falls (row G6) > the mask let go on the desktop at z 1.45: on the ground while the way is open, out of reach as the heap goes solid, and back in the hand after messages.returnSeconds with no words
+HEAPREACH mask let go at z 2.200; heap solid with the walker at z 7.452; back in the hand 408 ticks after he stopped at z 9.012 (returnSeconds 8 s = 480 ticks)
+
+stdout | src/walk/doorway-heap-reach.test.ts > a thing let go in the doorway, and the front falls (row G6) > a pry bar let go inward from the doorway lies in the tomb behind the heap and comes back to its riding place
+HEAPREACH pry bar behind the heap at z 0.150: rides again 409 ticks after he stopped
+
+ ✓ src/walk/doorway-heap-reach.test.ts (6 tests) 134ms
+ ✓ src/world/keyroom/pullPrybarFromGears.test.ts (9 tests) 188ms
+ ✓ src/walk/state-table.test.ts (39 tests) 106ms
+ ✓ src/walk/blade-standing.test.ts (4 tests) 104ms
+stdout | src/walk/press-words.test.ts > the answer of a press, read for its missing things > the line is the kit’s own: take in the camp, left behind elsewhere, dropped once the thing has been held
+PRESSWORDS lines: camp "Take the pry bar."; elsewhere, never taken "Your pry bar is still at the camp."; let go "Pick up your pry bar."; key "Pick up the key."
+
+stdout | src/walk/press-words.test.ts > desktop keys: a walk from the start to the stack of crates, a press without the pry bar > shows "Take the pry bar." in front of the walker; it stays while he stands, goes when he leaves, and goes when he takes the pry bar
+PRESSWORDS desktop, camp crate: walked 325 ticks, stands (20.398, 50.562), 0.897 m from the top crate; press camp_crate_blocked; words "Take the pry bar." at (19.753, 0.530, 51.916), 1.500 m ahead
+PRESSWORDS walking away: the words went when he was 3.018 m from them (limit 3 m)
+
+stdout | src/walk/press-words.test.ts > headset hands: a session frame with the trigger pressed, the hand on the top crate’s lid > the answer is listed for the session and the words float toward the hand, at reading distance
+PRESSWORDS headset, camp crate: hand 0.897 m from the head on the plan, on the lid; session answer use > camp_crate_blocked (Missing: prybar); words "Take the pry bar." at (19.767, 0.530, 51.922)
+
+stdout | src/walk/press-words.test.ts > inside the tomb (the walker is put in place by the test; the press is the live press) > key room gears without the pry bar: "Pick up your pry bar." when it was let go; goes when he walks off
+PRESSWORDS key room gears: jam_gears_blocked; words "Pick up your pry bar." 1.500 m ahead
+
+stdout | src/walk/press-words.test.ts > inside the tomb (the walker is put in place by the test; the press is the live press) > treasury chest, scorpion and sarcophagus: each blocked press shows its thing’s line
+PRESSWORDS inside the tomb: treasury_chest_blocked "Pick up the pry bar." (facing the back wall the words stand 1.400 m out, 0.3 m short of the wall); strike_scorpion_blocked "Pick up your pry bar."; unlock_sarcophagus_blocked "Pick up the key."
+
+stdout | src/walk/press-words.test.ts > the words keep clear of the layout’s walls > in the open the reading distance is kept; against a wall the words come nearer but never under the least
+PRESSWORDS walls: burial back wall met at z -112.500; 1.2 m from it the words stand 0.900 m out; 0.5 m from it 0.600 m (the least)
+
+stdout | src/walk/press-words.test.ts > the tomb door’s seal keeps its own words > a blocked door press shows the gate’s words as before, and the tidy leaves words near the door alone
+PRESSWORDS tomb door: door_blocked (Missing: torch, prybar, disc); the gate's own 3 words: "Your torch is still at the camp." "Your pry bar is still at the camp." "Your sun disc is still at the camp."
+
+ ✓ src/walk/press-words.test.ts (9 tests) 106ms
+ ✓ src/walk/escape-unbroken-three-modes-tool.test.ts (4 tests) 78ms
+ ✓ src/walk/gap-stops-538nw.test.ts (21 tests) 91ms
+ ✓ src/world/keyroom/takeKeyHand538tl.test.ts (8 tests) 82ms
+ ✓ src/walk/live-expedition-actions.test.ts (9 tests) 65ms
+ ✓ src/walk/out-of-reach.test.ts (12 tests) 71ms
+ ✓ src/world/keyroom/gearsPressDuringLift494tw.test.ts (4 tests) 66ms
+stdout | src/walk/hands-joined-538rk.test.ts > Ruling 538rk / 494rm: joined Hands stack (494ra + 494rb + 494qy + 494ri + 494rl) > 3c: Dig Camp body-turn pose (hands 0.25 m side, 0.85 m up) moves 0.000 m on 90-deg turns in 0.5 s and 1.0 s, left and right
+DIGCAMP_BODY_TURN_494RM left0.5s=0.000m right0.5s=0.000m left1.0s=0.000m right1.0s=0.000m
+
+ ✓ src/walk/hands-joined-538rk.test.ts (3 tests) 56ms
+ ✓ src/walk/hands-walk-538rh.test.ts (9 tests) 52ms
+ ✓ src/walk/hands-carry-538rh.test.ts (10 tests) 59ms
+ ✓ src/walk/hands-touch-uses.test.ts (22 tests) 55ms
+ ✓ src/walk/live-motion.test.ts (11 tests) 44ms
+ ✓ src/walk/hands-body-turn-538ri.test.ts (4 tests) 40ms
+ ✓ src/world/keyroom/droppedKeyFirst.test.ts (10 tests) 37ms
+ ✓ src/walk/hands-keyroom-538ro.test.ts (3 tests) 38ms
+ ✓ src/walk/scorpion-midfight-drop-494sm.test.ts (3 tests) 30ms
+ ✓ src/world/keyroom/promptAudit494ty.test.ts (4 tests) 36ms
+ ✓ src/walk/hands-followup-538rj.test.ts (4 tests) 29ms
+ ✓ src/walk/hands-oil-touch-538rh.test.ts (8 tests) 32ms
+ ✓ src/walk/hands-post-494rm-538ro.test.ts (3 tests) 30ms
+ ✓ src/walk/gallery-torches-live.test.ts (5 tests) 23ms
+ ✓ src/hands/takeKeyHand494um.test.ts (3 tests) 18ms
+ ✓ src/world/keyroom/standinRows.test.ts (5 tests) 22ms
+ ✓ src/walk/gallery-desktop-use-key-538tg.test.ts (6 tests) 21ms
+ ✓ src/walk/session-pickup-prompts.test.ts (6 tests) 19ms
+ ✓ src/walk/treasury-props.test.ts (6 tests) 17ms
+ ✓ src/walk/sessionEncounter.test.ts (4 tests) 15ms
+
+ Test Files  73 passed (73)
+      Tests  561 passed (561)
+   Start at  17:13:47
+   Duration  146.86s (transform 3.62s, setup 493ms, collect 15.41s, tests 115.09s, environment 11ms, prepare 4.22s)
+
+exit 0
