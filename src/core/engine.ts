@@ -89,6 +89,7 @@ import {
 } from '../hands/tools';
 import {
   dropHeldLive,
+  formatSessionInteractionPrompt,
   formatSessionPickupMessage,
   handTurnPrompt,
   interactLive,
@@ -733,7 +734,7 @@ export class Engine {
       : [
           ...s.tools.activeMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)),
           ...s.tools.doorSealMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)),
-          ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.liveReach, this.sessionInputKind) : []),
+          ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.liveReach).map((msg) => formatSessionInteractionPrompt(msg, this.inSession, this.sessionInputKind)) : []),
           ...(this.mode === 'live' ? sessionPickupPrompts(s, this.config.walk.eyeHeightM, this.inSession).map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)) : []),
           ...(this.mode === 'live' && this.inSession && this.sessionInputKind === 'hand' && this.handTurnPromptRemainingTicks > 0 ? [handTurnPrompt(s, this.config.walk.eyeHeightM)] : []),
           ...(this.mode === 'live' ? liveRestartPrompts(s, this.config.walk.eyeHeightM, this.inSession) : []),

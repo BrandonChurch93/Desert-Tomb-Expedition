@@ -8,6 +8,7 @@ import { WalkSimulation } from '../walk/simulation';
 import {
   LIVE_REACH_AS_BUILT,
   RAMP_STONE_HAND_HINT_TEXT,
+  formatSessionInteractionPrompt,
   liveInteractionPrompts,
 } from '../walk/live-step';
 import { RAMP_AREA_ID, RAMP_TRAP_STONE } from '../world/ramp/spec';
@@ -26,14 +27,25 @@ function makeRampWalkerState(dx: number, dz: number, opts?: { pressed?: boolean;
   return s;
 }
 
+function formattedPrompts(
+  state: ReturnType<typeof makeRampWalkerState>,
+  eye: number,
+  inSession: boolean,
+  inputKind: 'controller' | 'hand',
+): string[] {
+  return liveInteractionPrompts(state, eye, inSession, LIVE_REACH_AS_BUILT)
+    .map((m) => formatSessionInteractionPrompt(m, inSession, inputKind))
+    .map((m) => m.text);
+}
+
 describe('Ruling 538rx: Entry Ramp pressure stone hint wording across three input modes', () => {
   it('shows tracked-hands belt-and-pinch hint only for tracked hands while preserving desktop and controller wording', () => {
     const state = makeRampWalkerState(0, 1.5);
     const eye = 1.65;
 
-    const desktop = liveInteractionPrompts(state, eye, false, LIVE_REACH_AS_BUILT, 'controller').map((m) => m.text);
-    const controller = liveInteractionPrompts(state, eye, true, LIVE_REACH_AS_BUILT, 'controller').map((m) => m.text);
-    const trackedHand = liveInteractionPrompts(state, eye, true, LIVE_REACH_AS_BUILT, 'hand').map((m) => m.text);
+    const desktop = formattedPrompts(state, eye, false, 'controller');
+    const controller = formattedPrompts(state, eye, true, 'controller');
+    const trackedHand = formattedPrompts(state, eye, true, 'hand');
 
     expect(desktop).toContain('E: Press stone with pry bar');
     expect(controller).toContain('Press stone with pry bar');
@@ -47,30 +59,22 @@ describe('Ruling 538rx: Entry Ramp pressure stone hint wording across three inpu
     const eye = 1.65;
 
     const atBelt = makeRampWalkerState(0, 1.99, { prybarOnBelt: true });
-    expect(liveInteractionPrompts(atBelt, eye, true, LIVE_REACH_AS_BUILT, 'hand').map((m) => m.text)).toContain(
-      RAMP_STONE_HAND_HINT_TEXT,
-    );
+    expect(formattedPrompts(atBelt, eye, true, 'hand')).toContain(RAMP_STONE_HAND_HINT_TEXT);
 
     const pressed = makeRampWalkerState(0, 1.5, { pressed: true });
-    expect(liveInteractionPrompts(pressed, eye, true, LIVE_REACH_AS_BUILT, 'hand').map((m) => m.text)).not.toContain(
-      RAMP_STONE_HAND_HINT_TEXT,
-    );
+    expect(formattedPrompts(pressed, eye, true, 'hand')).not.toContain(RAMP_STONE_HAND_HINT_TEXT);
 
     const tooFar = makeRampWalkerState(0, 2.05);
-    expect(liveInteractionPrompts(tooFar, eye, true, LIVE_REACH_AS_BUILT, 'hand').map((m) => m.text)).not.toContain(
-      RAMP_STONE_HAND_HINT_TEXT,
-    );
+    expect(formattedPrompts(tooFar, eye, true, 'hand')).not.toContain(RAMP_STONE_HAND_HINT_TEXT);
 
     const onStone = makeRampWalkerState(0, 0);
-    expect(liveInteractionPrompts(onStone, eye, true, LIVE_REACH_AS_BUILT, 'hand').map((m) => m.text)).not.toContain(
-      RAMP_STONE_HAND_HINT_TEXT,
-    );
+    expect(formattedPrompts(onStone, eye, true, 'hand')).not.toContain(RAMP_STONE_HAND_HINT_TEXT);
   });
 
-  it('passes sessionInputKind from Engine.syncBlockoutVisuals into liveInteractionPrompts', () => {
+  it('preserves the 4-arg liveInteractionPrompts call and maps formatSessionInteractionPrompt in Engine.syncBlockoutVisuals', () => {
     const engineSrc = readFileSync(new URL('../core/engine.ts', import.meta.url), 'utf8');
     expect(engineSrc).toContain(
-      'liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.liveReach, this.sessionInputKind)',
+      'liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.liveReach).map((msg) => formatSessionInteractionPrompt(msg, this.inSession, this.sessionInputKind))',
     );
   });
 });

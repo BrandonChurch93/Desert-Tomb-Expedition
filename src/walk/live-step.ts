@@ -1210,6 +1210,21 @@ function pressLive(
 export const RAMP_STONE_HAND_HINT_TEXT = 'Belt pry bar and pinch to press stone.';
 
 /**
+ * Rewrites live interaction prompts that have a tracked-hands-specific hint (Ruling 538rx),
+ * leaving desktop, controller, and all other interaction prompts untouched.
+ */
+export function formatSessionInteractionPrompt(
+  msg: WorldMessagePlacement,
+  inSession: boolean,
+  inputKind: 'controller' | 'hand' = 'controller',
+): WorldMessagePlacement {
+  if (inSession && inputKind === 'hand' && msg.thing === 'prybar' && msg.text === 'Press stone with pry bar') {
+    return { ...msg, text: RAMP_STONE_HAND_HINT_TEXT };
+  }
+  return msg;
+}
+
+/**
  * World-space prompts for live actions, in the style of the camp pickups. The desktop names its key; a session names no control.
  * `reach` is the config's walk.reach, as `liveNumbers(config)` gives it; the page always hands it over.
  */
@@ -1218,7 +1233,6 @@ export function liveInteractionPrompts(
   eyeHeightM: number,
   inSession = false,
   reach: LiveReach = LIVE_REACH_AS_BUILT,
-  inputKind: 'controller' | 'hand' = 'controller',
 ): WorldMessagePlacement[] {
   const out: WorldMessagePlacement[] = [];
   const w = state.walker;
@@ -1261,13 +1275,7 @@ export function liveInteractionPrompts(
       !isOnRampTrapStone(w.x, w.z) &&
       near(sx, sz, RAMP_TRAP_PRYBAR_REACH_M)
     ) {
-      add(
-        'prybar',
-        inSession && inputKind === 'hand' ? RAMP_STONE_HAND_HINT_TEXT : 'E: Press stone with pry bar',
-        sx,
-        sy,
-        sz,
-      );
+      add('prybar', 'E: Press stone with pry bar', sx, sy, sz);
     }
   }
   // The same rule as the action in interactLive (Ruling 538mm): the prompt and the E key never disagree.
