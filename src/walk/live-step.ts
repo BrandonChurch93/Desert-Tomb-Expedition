@@ -1226,7 +1226,7 @@ function pressLive(
   }
 
   // 7. Area 6 (Key Room): jam gears with pry bar, or pull wedged pry bar free once slabs are fully up (Ruling 538sf)
-  if (s.areaId === '6' && m.keyRoomTrapActive && !m.keyRoomGearsJammed && dist2d(-1.9, -68.8) < 3.5) {
+  if (!by && s.areaId === '6' && m.keyRoomTrapActive && !m.keyRoomGearsJammed && dist2d(-1.9, -68.8) < 3.5) {
     const ok = sim.performAction({ kind: 'action', action: 'jam_gears', targetStateId: 'keyroom_unlocked' });
     return ok
       ? { action: 'jam_gears', detail: 'Jammed key room gears with pry bar' }

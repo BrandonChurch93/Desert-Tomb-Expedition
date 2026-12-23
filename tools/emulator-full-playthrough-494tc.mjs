@@ -479,18 +479,53 @@ try {
     logStep('6', 'take_key', keyOk, `acts=${one(tookKey)} trap=${s.m.keyRoomTrapActive} keyLoc=${s.inv.key.location}`, { walker: s.walker });
     if (!keyOk) throw new Error('STOP at Area 6 take_key');
 
-    // Jam gears on west wall
-    await go([-1.4, -68.8], { stop: 0.15 });
-    await reach('right', [-1.9, -2.0, -68.8]);
-    let jamAct = await emptyHandUse('right');
+    // Jam gears on west wall. Job 494wb (Ruling 538tw): in the headset the pry bar must be HELD in a hand and must
+    // TOUCH a gear; a press of an empty hand at range no longer jams. So: walk to the recess, draw the bar from the
+    // belt (the right hand closes at its riding point), carry the closed hand onto a gear. No press at the gears.
+    const keyTick = s.tick;
+    await go([-1.9, -68.8], { stop: 0.15 });
+    r = await e.report();
+    await w.lookAt([-2.875, -2.1, -69.0]);
+    await w.setHead([0, 1.6, 0]);
+    await w.hand('right', [r.walker.x, r.walker.y + 0.9, r.walker.z]);
+    await e.step(1);
+    const drawAct = await w.grip('right', 1);
+    r = await e.report();
+    const drawOk = r.tools.prybar.location === 'main_hand';
     s = await state();
-    if (!s.m.keyRoomGearsJammed) {
-      jamAct = await gripOrUse('right');
-      s = await state();
+    logStep('6', 'draw_prybar', drawOk && s.m.keyRoomGearsJammed === false,
+      `acts=${one(drawAct)} loc=${r.tools.prybar.location} jammed=${s.m.keyRoomGearsJammed}`, { walker: r.walker });
+    if (!drawOk || s.m.keyRoomGearsJammed) throw new Error('STOP at Area 6 draw_prybar');
+    const actsBeforeTouch = r.actions.length;
+    const headAt = [r.walker.x, r.walker.y + 1.6, r.walker.z];
+    let touchNote = 'no gear reached';
+    // The small gear, then the large (src/world/keyroom/spec.ts, KEYROOM_GEAR_RECESS): the hand goes no farther
+    // than 0.95 m from the head.
+    for (const [gearName, gear] of [['small', [-2.82, -2.14, -68.74]], ['large', [-2.9, -2.02, -69.18]]]) {
+      const len = Math.hypot(gear[0] - headAt[0], gear[1] - headAt[1], gear[2] - headAt[2]);
+      const k = Math.min(1, 0.95 / len);
+      const hp = [0, 1, 2].map((i) => headAt[i] + (gear[i] - headAt[i]) * k);
+      const far = await w.hand('right', hp);
+      for (let i = 0; i < 4 && !s.m.keyRoomGearsJammed; i++) {
+        await e.step(2, 2);
+        s = await state();
+      }
+      touchNote = `${gearName} gear: hand ${f3(far)} m from the head, ${f3(Math.hypot(hp[0] - gear[0], hp[1] - gear[1], hp[2] - gear[2]))} m from its centre`;
+      if (s.m.keyRoomGearsJammed) break;
     }
+    r = await e.report();
+    const jamAct = r.actions.slice(actsBeforeTouch);
     await upright();
-    const jamOk = s.m.keyRoomGearsJammed === true;
-    logStep('6', 'jam_gears', jamOk, `acts=${one(jamAct)} jammed=${s.m.keyRoomGearsJammed}`, { walker: s.walker });
+    // The spiked ceiling ends the run when it is 0.75 m down (spike tips 2.4 m, eye 1.65 m: src/walk/simulation.ts,
+    // the key room check in step); it comes down 0.75 m in 20 s (src/scenes/mechanisms.ts, CEILING_DROP_SPEED_MPS).
+    const ceilingDownM = s.m.keyRoomCeilingDropM;
+    const spareS = (0.75 - ceilingDownM) / (0.75 / 20.0);
+    const jamOk = s.m.keyRoomGearsJammed === true && r.tools.prybar.location === 'gear_recess' &&
+      jamAct.some((a) => a.action === 'jam_gears');
+    logStep('6', 'jam_gears', jamOk,
+      `acts=${one(jamAct)} jammed=${s.m.keyRoomGearsJammed} bar=${r.tools.prybar.location} touch=[${touchNote}] ` +
+      `ticksAfterKey=${s.tick - keyTick} ceilingDownM=${f3(ceilingDownM)} spareSeconds=${Math.round(spareS * 100) / 100}`,
+      { walker: s.walker, ceilingDownM, spareSeconds: spareS, ticksAfterKey: s.tick - keyTick });
     if (!jamOk) throw new Error('STOP at Area 6 jam_gears');
 
     // Job 494tv (Ruling 538sf Condition g): wait until both Key Room slabs finish lifting
