@@ -2,6 +2,7 @@ import { Box3, BufferGeometry, Matrix4, Mesh, type Object3D } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { SWING_DRIVE, SWING_END, SWING_WIND } from '../hands/desktopPrybar';
 import { SCORPION_FIGHT_POS } from '../scenes/mechanisms';
+import { GALLERY_TORCHES, type GalleryTorchSpec } from '../world/gallery/spec';
 import type { ScorpionAction, ScorpionRig } from '../creatures/scorpion';
 import { resolveScorpionStrike, type FullWalkState } from './simulation';
 
@@ -10,6 +11,75 @@ export const SCORPION_STRIKE_REACH_M = 2.95;
 /** Distance (m) within which a lit torch held in either hand wards the scorpion into backing away. */
 export const SCORPION_TORCH_WARD_DIST_M = 3.8;
 const SCORPION_FIGHT_READY_TOL_M = 0.35;
+/** Desktop E-key reach (m) for lighting a Gallery wall torch (matches GALLERY_TORCH_REACH_M in live-step.ts). */
+const DESKTOP_GALLERY_TORCH_REACH_M = 3.2;
+/** Desktop E-key reach (m) for striking the Gallery scorpion (matches interactLive). */
+export const DESKTOP_SCORPION_STRIKE_REACH_M = 4.2;
+/** Desktop E-key horizontal half-angle (rad, 45 deg) within which the player is aiming at the scorpion. */
+export const DESKTOP_SCORPION_AIM_CONE_RAD = Math.PI / 4;
+/** Desktop E-key horizontal half-angle (rad, 90 deg) for an unlit wall torch in the forward hemisphere. */
+export const DESKTOP_GALLERY_TORCH_CONE_RAD = Math.PI / 2;
+
+export type DesktopGalleryTarget =
+  | { kind: 'torch'; torch: GalleryTorchSpec; angleRad: number; distM: number }
+  | { kind: 'scorpion'; angleRad: number; distM: number }
+  | { kind: 'none' };
+
+/**
+ * Ruling 538tg (Job 494ux): desktop E-key priority in the Gallery when the giant scorpion is out.
+ * The thing faced wins: an unlit wall torch within lighting reach in front of the player lights
+ * (and nothing is struck) unless the player is within striking reach and aiming more directly at
+ * the scorpion; a strike only counts under the scorpion reach (< 4.2 m) and aim (<= 45 deg) rule.
+ */
+export function chooseDesktopGalleryTarget(s: FullWalkState): DesktopGalleryTarget {
+  const m = s.mechanisms;
+  if (s.areaId !== '7' || !m.scorpionEmerged || m.scorpionDefeated || m.escapeActive) {
+    return { kind: 'none' };
+  }
+  const wx = s.walker.x;
+  const wz = s.walker.z;
+  const fx = -Math.sin(s.walker.yaw);
+  const fz = -Math.cos(s.walker.yaw);
+  const horizAngle = (tx: number, tz: number): number => {
+    const dx = tx - wx;
+    const dz = tz - wz;
+    const len = Math.hypot(dx, dz);
+    return len < 1e-6 ? 0 : Math.acos(Math.max(-1, Math.min(1, (fx * dx + fz * dz) / len)));
+  };
+
+  const scorpionDist = Math.hypot(wx - m.scorpionPosition[0], wz - m.scorpionPosition[2]);
+  const scorpionAngle = horizAngle(m.scorpionPosition[0], m.scorpionPosition[2]);
+  const scorpionAimed = scorpionDist < DESKTOP_SCORPION_STRIKE_REACH_M && scorpionAngle <= DESKTOP_SCORPION_AIM_CONE_RAD;
+
+  const torchInv = s.tools.inventory.torch;
+  const hasLitTorch = torchInv.lit && (
+    torchInv.location === 'main_hand' || torchInv.location === 'other_hand' || torchInv.location === 'rides_at'
+  );
+  let bestTorch: GalleryTorchSpec | null = null;
+  let bestTorchAngle = Infinity;
+  let bestTorchDist = Infinity;
+  if (hasLitTorch) {
+    for (const t of GALLERY_TORCHES) {
+      if (m.galleryTorchesLit[t.index]) continue;
+      const d = Math.hypot(wx - t.x, wz - t.z);
+      if (d > DESKTOP_GALLERY_TORCH_REACH_M) continue;
+      const a = horizAngle(t.x, t.z);
+      if (a <= DESKTOP_GALLERY_TORCH_CONE_RAD && (a < bestTorchAngle - 1e-6 || (Math.abs(a - bestTorchAngle) <= 1e-6 && d < bestTorchDist))) {
+        bestTorch = t;
+        bestTorchAngle = a;
+        bestTorchDist = d;
+      }
+    }
+  }
+
+  if (bestTorch && (!scorpionAimed || bestTorchAngle < scorpionAngle)) {
+    return { kind: 'torch', torch: bestTorch, angleRad: bestTorchAngle, distM: bestTorchDist };
+  }
+  if (scorpionAimed) {
+    return { kind: 'scorpion', angleRad: scorpionAngle, distM: scorpionDist };
+  }
+  return { kind: 'none' };
+}
 
 /** True when the walker is actively holding a lit torch in either hand within warding range of the live scorpion. */
 export function isScorpionWardedByTorch(s: FullWalkState): boolean {
@@ -90,6 +160,8 @@ export class DesktopEncounter {
   use(s: FullWalkState) {
     if (s.areaId !== '7' || !s.mechanisms.scorpionEmerged || s.mechanisms.scorpionDefeated || s.mechanisms.escapeActive
       || s.tools.inventory.prybar.location !== 'main_hand') return null;
+    // Ruling 538tg: an unlit wall torch that wins the facing check lights via interactLive and nothing is swung/struck.
+    if (chooseDesktopGalleryTarget(s).kind === 'torch') return null;
     if (this.age(s) < SWING_END) return {action:'recovering', detail:'Finish this swing first'};
     this.onset.reset(); this.start = s.tick; this.scored = false; this.swing++;
     s.events.push({tick:s.tick,type:'mechanism',detail:'Desktop pry bar: swing'});

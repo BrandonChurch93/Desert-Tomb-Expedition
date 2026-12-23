@@ -10,7 +10,7 @@ import { BRIDGE_SOLIDS } from '../world/bridge/spec';
 import { BURIAL_FIRE_TROUGHS, BURIAL_MASK, BURIAL_SARCOPHAGUS } from '../world/burial/spec';
 import { distanceToBurialOilTrough, BURIAL_OIL_TOUCH_M } from '../world/burial/oilTouchLight';
 import { burialMaskHandReach } from '../world/burial/maskGrabReach';
-import { isScorpionStrikingWalker } from './desktopEncounter';
+import { chooseDesktopGalleryTarget, isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AMPHORAE, TREASURY_AREA_ID, TREASURY_CHESTS, TREASURY_GOLD_HEAP } from '../world/treasury/spec';
 import { keepOnCampSand } from '../world/camp/campSandEdge';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
@@ -1240,11 +1240,33 @@ function pressLive(
     return { action: 'pull_prybar_from_gears', detail: 'Pulled pry bar free of gears' };
   }
 
-  // 8. Area 7 (Gallery): pry-bar hits on giant scorpion and wall torches (SP18)
+  // 8. Area 7 (Gallery): pry-bar hits on giant scorpion and wall torches (SP18; Ruling 538tg on desktop)
   if (s.areaId === '7' && m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive) {
-    const scorpionDist = dist2d(m.scorpionPosition[0], m.scorpionPosition[2]);
-    if (scorpionDist < 4.2) {
-      const torchReach = by ? 2.2 : GALLERY_TORCH_REACH_M;
+    if (!by) {
+      const target = chooseDesktopGalleryTarget(s);
+      if (target.kind === 'torch') {
+        sim.performAction({ kind: 'action', action: 'light_gallery_torches', torchIndices: [target.torch.index] });
+        return {
+          action: 'light_gallery_torch',
+          detail: `Lit gallery wall torch (${target.torch.side} pillar ${target.torch.pillarNumber})`,
+        };
+      }
+      if (target.kind === 'scorpion') {
+        const ok = sim.performAction({ kind: 'action', action: 'strike_scorpion' });
+        if (!ok) return { action: 'strike_scorpion_blocked', detail: 'Missing: prybar' };
+        if (m.scorpionDefeated) {
+          sim.performAction({ kind: 'action', action: 'transition_state', targetStateId: 'gallery_scorpion_defeated' });
+        }
+        return {
+          action: 'strike_scorpion',
+          detail: m.scorpionDefeated
+            ? 'Defeated giant scorpion'
+            : `Struck giant scorpion (${m.scorpionHitsTaken}/${m.scorpionHitsRequired})`,
+        };
+      }
+    } else if (dist2d(m.scorpionPosition[0], m.scorpionPosition[2]) < 4.2) {
+      const scorpionDist = dist2d(m.scorpionPosition[0], m.scorpionPosition[2]);
+      const torchReach = 2.2;
       const nearTorch = hasCarriedLitTorch(s)
         ? findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, torchReach)
         : null;
