@@ -114,26 +114,11 @@ export const MESH_TO_PART_ID: ReadonlyMap<string, string> = new Map<string, stri
   ['front_loose_rocks_hero', 'front.loose-rocks-and-boulders'],
 
   // Ramp (Area 3)
-  ['ramp_ceiling_corbelled', 'ramp.flat-stone-ceiling-of-the-ramp'],
   ['ramp_ceiling_corbels', 'ramp.flat-stone-ceiling-of-the-ramp'],
   ['ramp_ceiling_corbels_merged', 'ramp.flat-stone-ceiling-of-the-ramp'],
-  ['ramp_clay_jars', 'treasury.clay-jars-and-vases'],
-  ['ramp_cobwebs', 'ramp.cobwebs'],
   ['ramp_corner_cobwebs_merged', 'ramp.cobwebs'],
-  ['ramp_dart_holes', 'ramp.dart-holes'],
   ['ramp_dart_bezels_mesh', 'ramp.dart-holes'],
-  ['ramp_floor_limestone', 'ramp.stone-floor-slabs'],
-  ['ramp_gilded_sun_discs', 'ramp.rayed-sun-discs-at-wall-or-door-size'],
-  ['ramp_hardware_bronze', 'ramp.braziers-and-fire-bowls'],
   ['ramp_brazier_embers', 'ramp.braziers-and-fire-bowls'],
-  ['ramp_hardware_iron', 'ramp.wall-torches-in-holders'],
-  ['ramp_flames_core', 'ramp.wall-torches-in-holders'],
-  ['ramp_flames_outer', 'ramp.wall-torches-in-holders'],
-  ['ramp_hieroglyph_friezes', 'ramp.painted-side-walls-of-the-ramp'],
-  ['ramp_walls_painted', 'ramp.painted-side-walls-of-the-ramp'],
-  ['ramp_foot_wall', 'ramp.painted-side-walls-of-the-ramp'],
-  ['ramp_sand_drifts', 'front.sand-drifts-heaps-and-cones'],
-  ['ramp_edge_rubble', 'front.sand-drifts-heaps-and-cones'],
   ['ramp_trap_stone', 'ramp.raised-trap-stone'],
 
   // Pillars (Area 4)
