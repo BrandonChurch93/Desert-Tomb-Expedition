@@ -1677,10 +1677,12 @@ export function dropHeldLive(
       ? 'torch'
       : ALL_TOOL_IDS.find((id) => inv[id].location === 'main_hand') ??
         ALL_TOOL_IDS.find((id) => inv[id].location === 'other_hand');
-  const mapDrop = dropCampMap(s.mechanisms, s.walker, colliders, {
-    bridgeSwingProgress: s.mechanisms.bridgeSwingProgress,
-    segmentsBroken: s.mechanisms.escapeActive ? s.mechanisms.escapeBridgeSegmentsBroken : 0,
-  }, by);
+  const mapDrop = deskHolder
+    ? null
+    : dropCampMap(s.mechanisms, s.walker, colliders, {
+        bridgeSwingProgress: s.mechanisms.bridgeSwingProgress,
+        segmentsBroken: s.mechanisms.escapeActive ? s.mechanisms.escapeBridgeSegmentsBroken : 0,
+      }, by);
   if (mapDrop) return mapDrop;
   if (!held) return { action: 'none', detail: 'No tool held' };
 
