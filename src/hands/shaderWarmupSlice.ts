@@ -133,6 +133,7 @@ export class HandsShaderWarmupSlicer {
     const added: PendingMeshEntry[] = [];
     for (const mesh of meshes) {
       if (!mesh || !mesh.isMesh || !mesh.visible) continue;
+      if (mesh.userData?.__heroRetryHidden === true) continue;
       const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
       if (!mat) continue;
       mesh.visible = false;
@@ -192,6 +193,7 @@ export class HandsShaderWarmupSlicer {
     this.clearInFlightSlice();
     this.pruneDetached();
     for (const entry of this.pending) {
+      if (entry.mesh.userData?.__heroRetryHidden === true) continue;
       entry.mesh.visible = true;
     }
     this.pending = [];
@@ -261,6 +263,7 @@ export class HandsShaderWarmupSlicer {
       const revealed: THREE.Mesh[] = [];
       const remaining: PendingMeshEntry[] = [];
       for (const entry of this.pending) {
+        if (entry.mesh.userData?.__heroRetryHidden === true) continue;
         if (entry.root.visible && chosenBuckets.has(entry.bucketKey)) {
           entry.mesh.visible = true;
           revealed.push(entry.mesh);
@@ -340,7 +343,9 @@ export class HandsShaderWarmupSlicer {
 
   private pruneDetached(): void {
     if (this.pending.length === 0) return;
-    this.pending = this.pending.filter((entry) => entry.mesh.parent !== null);
+    this.pending = this.pending.filter(
+      (entry) => entry.mesh.parent !== null && entry.mesh.userData?.__heroRetryHidden !== true,
+    );
   }
 
   private ensureScheduled(): void {
