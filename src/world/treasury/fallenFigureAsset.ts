@@ -364,7 +364,7 @@ export async function attachTreasuryFallenFigure(
   const hidden: THREE.Object3D[] = [];
   const detached: Array<{ object: THREE.Object3D; parent: THREE.Object3D }> = [];
   group.traverse((o) => {
-    if (o.name === TREASURY_FALLEN_FIGURE_REPLACES && o.visible) {
+    if (o.name === TREASURY_FALLEN_FIGURE_REPLACES) {
       o.visible = false;
       o.userData = { ...o.userData, replacedByBlenderAsset: TREASURY_FALLEN_FIGURE_ID };
       hidden.push(o);
