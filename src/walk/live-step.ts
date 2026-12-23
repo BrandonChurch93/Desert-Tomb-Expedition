@@ -1255,6 +1255,28 @@ function pressLive(
 }
 
 /**
+ * Tracked-hands hint for the Entry Ramp pressure stone (Ruling 538rx):
+ * stone stays at 2.00 m for desktop E, controller trigger, and empty-hand pinch,
+ * and 0.46 m for held-bar touch. Tells a tracked-hands player to belt the pry bar and pinch.
+ */
+export const RAMP_STONE_HAND_HINT_TEXT = 'Belt pry bar and pinch to press stone.';
+
+/**
+ * Rewrites live interaction prompts that have a tracked-hands-specific hint (Ruling 538rx),
+ * leaving desktop, controller, and all other interaction prompts untouched.
+ */
+export function formatSessionInteractionPrompt(
+  msg: WorldMessagePlacement,
+  inSession: boolean,
+  inputKind: 'controller' | 'hand' = 'controller',
+): WorldMessagePlacement {
+  if (inSession && inputKind === 'hand' && msg.thing === 'prybar' && msg.text === 'Press stone with pry bar') {
+    return { ...msg, text: RAMP_STONE_HAND_HINT_TEXT };
+  }
+  return msg;
+}
+
+/**
  * World-space prompts for live actions, in the style of the camp pickups. The desktop names its key; a session names no control.
  * `reach` is the config's walk.reach, as `liveNumbers(config)` gives it; the page always hands it over.
  */
