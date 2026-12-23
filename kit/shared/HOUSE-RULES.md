@@ -25,7 +25,9 @@ Last updated: November 26, 2026 (Mountain Time).
 ## Resolution and rendering
 
 8. Brandon prefers a crisp 4K final for most films. The final resolution is still asked per project before the final render: a single 4K film, a single 1080p film, or both, with the 1080p one for the portfolio. (Nov 26, 2026)
-9. Brandon can render finals on his MacBook Pro. It usually has about 150 GB free, so a local render plan must fit in that space, and the render files are deleted afterward. (Nov 26, 2026)
+9. Nothing is rendered on Brandon's own computers. Every render, previews and 4K finals included, runs on a cloud GPU from the chat. No render handoff to his MacBook Pro or his gaming PC. (Changed Dec 23, 2026; replaces the Nov 26 rule that finals could render on his MacBook Pro. Brandon: "we're never going to be doing renders on my personal computer anymore since we can do renders here in the browser now using GPU")
+   Cloud GPU rule (numbered 26 in studio-workflow; it has no number of its own in this kit copy): Cloud GPU access is unlimited. Any task that would benefit from a GPU uses one, without asking Brandon: renders, recordings, training, simulation, engine and game work, heavy picture or video processing. The build sends the job with a proof frame or short test first and a time limit, and reports what it sent in its next status. A failed job is fixed and sent again the same way. If a GPU is refused, the build sends Partner the exact refusal once and carries on with its other work; it does not fall back to his computers. The build still asks before work he has not asked for. (Dec 19, 2026. Brandon: "next time dont wait on me for such matters we cant have blockers like this". Changed Dec 23, 2026. Brandon: "we have access to AGPU now we actually have unlimited access so any task whatsoever if it would benefit from doing so with AGPU spun up we should always do it")
+   Wherever this kit still names a MacBook Pro, a laptop or a local render, read cloud GPU render (house rules 9 and 26, Dec 23, 2026).
 10. Check fine detail at the delivery resolution before any full render. (Nov 26, 2026)
 
 ## Project names

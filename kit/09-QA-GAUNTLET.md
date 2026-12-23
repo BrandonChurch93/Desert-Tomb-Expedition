@@ -115,7 +115,7 @@ Build from a clean clone and run the planned checks. If hosted, open the deploye
 - The live address opened signed out in a fresh browser, and the whole route walked there (The product, row 4). The public review page opened the same way.
 - `npm test`, `npm run world`, `npm run walk`, `npm run determinism` and `npm run gate -- --phase 7` green on the frozen commit.
 - The same take made on two machines: the hash, and the PSNR against `work.sharePsnrDb`, recorded beside the Phase 0 values.
-- The MacBook Pro render steps in `README.md` were run as written for a short range with `npm run render:local`; the space the full render needs is measured and fits the laptop (house rule 9); the steps end with the render files deleted.
+- The cloud GPU render steps in `README.md` were run as written for a short proof range, with a time limit on the job (house rules 9 and 26, Dec 23, 2026); nothing is rendered on Brandon's own computers; what was sent is named in the next status.
 - Frame time per tier in the workspace browser, recorded. Whether a real headset holds a frame rate: UNKNOWN. Nothing measured in the emulator is reported as a headset number.
 - If `method.scenery` or `method.heroMeshes` was switched on by addendum: the addendum names the paid call that made each file; it names the service and quotes its terms; where the terms limit where what it makes may be shown or used, it quotes Brandon's own decision on that limit (`kit/03-METHOD.md`, Scenery from the pictures and Hero things); every splat room has its own collision mesh; the main script is split so that no part is over `repo.hostedFileMaxMb` MB.
 

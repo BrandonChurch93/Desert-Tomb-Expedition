@@ -175,7 +175,7 @@ Brandon receives at the end:
 2. The film's public review page, made new at the end from `review/`, with the final film at the top, opened signed out before it is reported.
 3. `Desert Tomb Expedition - Portfolio Looping Video - <Res>.mp4` and `Desert Tomb Expedition - Portfolio Screenshot - <Res>.png` (The card, below).
 4. The world at its live address, as the film was recorded from it: the whole adventure, walkable at a desktop with mouse and keys. Entering it from a headset uses the same page through WebXR; how it runs on a real Quest is UNKNOWN and is the Quest stage's work.
-5. `README.md` (addresses, how to run, the MacBook Pro render steps, credits) and `QUEST.md` (hand-over notes for the Quest stage: every measured number, and for each method what would have to change for the headset).
+5. `README.md` (addresses, how to run, the cloud GPU render steps, credits) and `QUEST.md` (hand-over notes for the Quest stage: every measured number, and for each method what would have to change for the headset).
 6. The sounds, with the credit ledger (`audio/LEDGER.csv`), and the repo and the private sound repo (`elevenlabs.sourceRepo`), each at its final commit. The kept sound files are in the private sound repo (`kit/12-SOUND.md`, 10. Where the sound files live). Where there is no private sound repo, because the opener he pasted did not name it or the repo could not be made, the list of what he receives says so in one line.
 
 No separate 1080p film is made, because `film.finalResolution` reads "4K only". If he asks for both sizes, the 1080p film for the portfolio is `Desert Tomb Expedition - Portfolio Video - 1920x1080.mp4` (`export.files.portfolioVideo`) [HOUSE-RULES.md rule 14].

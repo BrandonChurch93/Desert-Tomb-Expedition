@@ -13,7 +13,7 @@ Mode: Multi-agent
 Repo: <GitHub repo URL and branch>
 Kit path: <e.g. AGENTS.md and kit/>
 Final resolution: <Ask before final render | 4K only | 1080p only | Both (1080p for portfolio)>
-Render host: <Cloud | MacBook Pro (150 GB free, delete render files afterward)>
+Render host: <Cloud GPU (house rules 9 and 26; nothing is rendered on Brandon's own computers)>
 Music file: <Attached file name or repo path, or "None">
 ElevenLabs budget: <0 (no calls) | Exact credit cap for this project>
 Quality clock: <12 | 24 | 36 hours>
