@@ -176,9 +176,13 @@ if (WHOLE) {
     {
       const g = await go([24.795, 52.949], { stop: kind === 'hand' ? 0.25 : 0.1 });
       const x = await reach('left', [24.36, -0.2, 52.154]);
-      let litBy = kind === 'hand' ? 'the hand at the flame' : one(await w.use('left'));
       let r = await e.report();
-      if (!r.tools.torch.lit && kind === 'hand') { await e.step(2, 2); r = await e.report(); }
+      // the torch's head at the flame lights it by the touch alone, for a controller's hand as for a tracked one;
+      // a controller's trigger is pressed only if the touch has not lit it
+      let litBy = 'the hand at the flame, by the touch';
+      if (!r.tools.torch.lit && kind !== 'hand') litBy = `trigger: ${one(await w.use('left'))}`;
+      if (!r.tools.torch.lit && kind === 'hand') await e.step(2, 2);
+      r = await e.report();
       await upright();
       wrow('torch lit at the lamp', r.tools.torch.lit === true && x.far <= ARM_M, `stood ${f3(g.left)} m from the lamp stand point; left hand ${reachNote(x)}: ${litBy} -> lit ${r.tools.torch.lit}`);
     }
