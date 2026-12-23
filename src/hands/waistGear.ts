@@ -66,11 +66,14 @@ export function syncWaistGearTransform(
 /**
  * Lazily loads `belt_loop` and `canvas_satchel` in the browser (never in Node/Vitest, never before
  * `firstCampReady`), mounting both made GLB roots directly onto `waistGearGroup` with 0 stand-ins.
+ * Ruling 538uh: when `prepareObject` is supplied, keeps each root hidden while its shading program
+ * is built and its maps are uploaded in small slices out of sight, revealing it only once warmed.
  */
 export async function mountWaistGearInBrowser(
   waistGearGroup: THREE.Group,
   handsRoot: THREE.Object3D,
   isDisposed: () => boolean,
+  prepareObject?: (obj: THREE.Object3D) => Promise<void>,
 ): Promise<{ dispose(): void } | null> {
   if (typeof window === 'undefined' || typeof fetch !== 'function') return null;
   if (waistGearGroup.userData.waistGearLoadStarted) return null;
@@ -103,12 +106,16 @@ export async function mountWaistGearInBrowser(
     root: THREE.Object3D,
     partId: string,
     offset: { readonly position: readonly [number, number, number]; readonly rotationY: number },
-  ): void => {
+  ): THREE.Object3D => {
     root.position.set(offset.position[0], offset.position[1], offset.position[2]);
     root.rotation.set(0, offset.rotationY, 0);
+    if (prepareObject) {
+      root.visible = false;
+    }
     root.userData = {
       ...root.userData,
       unit: 'hands',
+      areaId: '1',
       partId,
       standin: false,
       isStandIn: false,
@@ -126,15 +133,27 @@ export async function mountWaistGearInBrowser(
       }
     });
     waistGearGroup.add(root);
+    return root;
   };
 
+  const mountedRoots: THREE.Object3D[] = [];
   if (beltRes.status === 'fulfilled') {
-    attachRoot(beltRes.value.root, beltRes.value.partId, BELT_LOOP_OFFSET);
+    mountedRoots.push(attachRoot(beltRes.value.root, beltRes.value.partId, BELT_LOOP_OFFSET));
     disposables.push(beltRes.value);
   }
   if (satchelRes.status === 'fulfilled') {
-    attachRoot(satchelRes.value.root, satchelRes.value.partId, CANVAS_SATCHEL_OFFSET);
+    mountedRoots.push(attachRoot(satchelRes.value.root, satchelRes.value.partId, CANVAS_SATCHEL_OFFSET));
     disposables.push(satchelRes.value);
+  }
+
+  if (prepareObject) {
+    for (const mounted of mountedRoots) {
+      if (isDisposed()) break;
+      await prepareObject(mounted);
+      if (!isDisposed()) {
+        mounted.visible = true;
+      }
+    }
   }
 
   if (disposables.length === 0) return null;

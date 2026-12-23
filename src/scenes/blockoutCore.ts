@@ -1321,7 +1321,7 @@ export class BlockoutSceneCore {
       await this.warmupWorldMessageSpriteUnderOverlay();
       void Promise.resolve()
         .then(() => this.firstCampReady)
-        .then(() => mountWaistGearInBrowser(this.waistGearGroup, this.handsPair.root, () => this.disposed))
+        .then(() => mountWaistGearInBrowser(this.waistGearGroup, this.handsPair.root, () => this.disposed, this.prepareDeferredObject))
         .then((loaded) => {
           if (loaded) this.disposables.push(loaded);
         });
@@ -1549,6 +1549,7 @@ export class BlockoutSceneCore {
           await Promise.all([
             this.prepareAndShowGroupTree(this.pillarsUnit?.group, '4'),
             this.prepareAndShowGroupTree(this.treasuryUnit?.group, '4a'),
+            this.prepareGroupTree(this.heroToolMeshes.get('jewel')),
           ]);
         });
       case 'bridge_keyroom':
@@ -1576,6 +1577,7 @@ export class BlockoutSceneCore {
           await Promise.all([
             this.prepareAndShowGroupTree(this.bridgeUnit?.group),
             this.prepareAndShowGroupTree(this.keyroomUnit?.group),
+            this.prepareGroupTree(this.toolMeshes.get('key')),
           ]);
         }, true);
       case 'gallery_hall':
@@ -1636,6 +1638,7 @@ export class BlockoutSceneCore {
             burialPropsP,
             maskToolP,
           ]);
+          await this.prepareGroupTree(this.toolMeshes.get('mask'));
           await this.prepareAndShowGroupTree(this.burialUnit?.group);
         });
       case 'escape':

@@ -1219,6 +1219,12 @@ export function applyHeroGeometrySwaps(
   });
 }
 
+const HERO_TOOL_WARMUP_AREA_ID: Partial<Record<HeroToolId, string>> = {
+  mask: '8',
+  key: '6',
+  jewel: '4a',
+};
+
 /**
  * Mounts a loaded Blender hero tool onto its existing procedural tool root, hiding only the
  * static stand-in meshes so dynamic flame, ember, light, and grip anchors continue working.
@@ -1248,6 +1254,10 @@ export function upgradeToolRootWithHero(
   }
   toolRoot.add(loaded.root);
   toolRoot.userData.heroToolUpgraded = true;
+  const warmupAreaId = HERO_TOOL_WARMUP_AREA_ID[loaded.spec.id];
+  if (warmupAreaId && typeof toolRoot.userData.areaId !== 'string') {
+    toolRoot.userData.areaId = warmupAreaId;
+  }
   let hasStandInMesh = false;
   toolRoot.traverse((obj) => {
     if ((obj as THREE.Mesh).isMesh && (obj.userData?.isStandIn === true || obj.userData?.standin === true)) {
