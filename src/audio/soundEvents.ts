@@ -42,6 +42,15 @@ const PILLARS_DOOR_POS: Vec3 = [0, -2.7, -48];
 const BRIDGE_POS: Vec3 = [0, -3.5, -59.5];
 const KEYROOM_POS: Vec3 = [0, -3.5, -68];
 const SARCOPHAGUS_POS: Vec3 = [0, -3.0, -110.5];
+const TREASURY_EVENT_CUES: Readonly<Record<string, string>> = {
+  treasury_pot_pickup: 'P07',
+  treasury_pot_smash: 'P09',
+  treasury_pot_prybar_break: 'P10',
+  treasury_shards_scatter: 'P11',
+  treasury_jar_break: 'P12',
+  treasury_coins_drop: 'P17',
+  treasury_coin_single_drop: 'P18',
+};
 
 function isSandArea(area: string): boolean {
   return area === '1' || area === '2' || area === '8';
@@ -408,6 +417,14 @@ export class SoundEventRouter {
         const ev = next.events[i];
         if (ev.detail.startsWith('Desktop pry bar:') && nm.scorpionHitsTaken === pm.scorpionHitsTaken) {
           this.push(plays, 'H04', headPos, true, 'prybar_swing');
+        }
+      }
+      // 7b. Area 4a Treasury pot & coin WalkEvents (after 494rw: P07, P09, P10, P11, P12, P17, P18)
+      for (let i = this.lastEventsLen; i < next.events.length; i++) {
+        const ev = next.events[i] as { detail: string; position?: Vec3 };
+        const treasuryCue = TREASURY_EVENT_CUES[ev.detail];
+        if (treasuryCue) {
+          this.push(plays, treasuryCue, ev.position ?? wPos, true, ev.detail);
         }
       }
       this.lastEventsLen = next.events.length;
