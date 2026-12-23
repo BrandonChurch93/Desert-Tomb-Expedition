@@ -613,6 +613,15 @@ export function stepSessionFrame(
   }
   // Areas 2–8 (Ruling 538rb): a held tool touching its valid target counts as a use without a new pinch-close.
   for (const u of heldToolTouchUses(sim, live, handWorldAt)) {
+    if (u.action === 'jam_gears') {
+      if (sample[u.hand === 'main' ? MAIN_SIDE : OTHER_SIDE]?.kind === 'hand') {
+        if (!st.jamPinchHolster) st.jamPinchHolster = { main: false, other: false };
+        st.jamPinchHolster[u.hand] = true;
+      }
+      sim.state.tools.doorSealMessages = sim.state.tools.doorSealMessages.filter(
+        (msg) => msg.thing !== 'prybar',
+      );
+    }
     out.actions.push({ hand: u.hand, kind: 'use', at: u.at, action: u.action, detail: u.detail });
   }
   // Game-wide wrong-tool words (Ruling 538rh / 494rb): touching a target with the wrong held tool shows "Pick up the ...".
@@ -635,9 +644,15 @@ export function stepSessionFrame(
       }
     } else {
       r = interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use', handKind }, interactOpts);
-      if (handKind === 'hand' && e.kind === 'grab' && r.action === 'jam_gears') {
-        if (!st.jamPinchHolster) st.jamPinchHolster = { main: false, other: false };
-        st.jamPinchHolster[e.hand] = true;
+      if (r.action === 'jam_gears') {
+        if (handKind === 'hand' && e.kind === 'grab') {
+          if (!st.jamPinchHolster) st.jamPinchHolster = { main: false, other: false };
+          st.jamPinchHolster[e.hand] = true;
+        }
+        // Clear any pre-jam wrong-tool prybar prompt on the jam frame so it never lingers with the bar in hand.
+        sim.state.tools.doorSealMessages = sim.state.tools.doorSealMessages.filter(
+          (msg) => msg.thing !== 'prybar',
+        );
       }
     }
     out.actions.push({ hand: e.hand, kind: e.kind, at, action: r.action, detail: r.detail });
