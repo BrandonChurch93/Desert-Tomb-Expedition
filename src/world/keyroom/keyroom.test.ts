@@ -10,12 +10,14 @@ import { buildLeftWallSeamMasonryGeometry } from './geometry';
 import {
   buildKeyroomUnit,
   KEYROOM_AREA_ID,
+  KEYROOM_BOUNDS,
   KEYROOM_BUDGET,
   KEYROOM_DOORS,
   KEYROOM_SPIKED_CEILING,
   KEYROOM_UNIT,
   type KeyroomTier,
 } from './index';
+import { collectMeshInventory, syncStandInFlags } from '../../parts/register';
 import { createKeyroomTextureAtlas } from './textures';
 import {
   buildFarDoorReliefBuffersAsync,
@@ -92,27 +94,33 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
     }
   });
 
-  it('matches world/layout.json Area 6 bounds for floor, fixed ceiling, spiked slab, and key pedestal', () => {
+  it('matches world/layout.json Area 6 bounds for spec bounds, spiked slab, and key pedestal (without shell fallback meshes)', () => {
     const unit = buildKeyroomUnit({ seed: 1, tier: 'rough' });
     unit.group.updateMatrixWorld(true);
 
     const byName = new Map(unit.meshes.map((m) => [m.name, m]));
 
-    // Floor slab: x in [-2.6, 1.4], top y = -3.5, z in [-70, -66]
-    const floorBox = new THREE.Box3().setFromObject(byName.get('keyroom_floor_sandstone')!);
-    expect(floorBox.min.x).toBeCloseTo(area6.bounds.min[0], 3);
-    expect(floorBox.max.x).toBeCloseTo(area6.bounds.max[0], 3);
-    expect(floorBox.max.y).toBeCloseTo(area6.floor_level, 3);
-    expect(floorBox.min.z).toBeCloseTo(area6.bounds.min[2], 3);
-    expect(floorBox.max.z).toBeCloseTo(area6.bounds.max[2], 3);
+    // Area 6 spec bounds match world/layout.json (shell floor/walls/fixed ceiling come from keyroom.glb)
+    expect(KEYROOM_BOUNDS.min[0]).toBeCloseTo(area6.bounds.min[0], 3);
+    expect(KEYROOM_BOUNDS.max[0]).toBeCloseTo(area6.bounds.max[0], 3);
+    expect(KEYROOM_BOUNDS.floorLevel).toBeCloseTo(area6.floor_level, 3);
+    expect(KEYROOM_BOUNDS.min[1]).toBeCloseTo(area6.bounds.min[1], 3);
+    expect(KEYROOM_BOUNDS.max[1]).toBeCloseTo(area6.bounds.max[1], 3);
+    expect(KEYROOM_BOUNDS.min[2]).toBeCloseTo(area6.bounds.min[2], 3);
+    expect(KEYROOM_BOUNDS.max[2]).toBeCloseTo(area6.bounds.max[2], 3);
 
-    // Fixed ceiling: x in [-2.6, 1.4], z in [-70, -66], above spiked slab rest (-0.5)
-    const ceilBox = new THREE.Box3().setFromObject(byName.get('keyroom_fixed_ceiling')!);
-    expect(ceilBox.min.x).toBeCloseTo(area6.bounds.min[0], 3);
-    expect(ceilBox.max.x).toBeCloseTo(area6.bounds.max[0], 3);
-    expect(ceilBox.max.y).toBeGreaterThan(area6.bounds.max[1]);
-    expect(ceilBox.min.z).toBeCloseTo(area6.bounds.min[2], 3);
-    expect(ceilBox.max.z).toBeCloseTo(area6.bounds.max[2], 3);
+    // Ruling 538rp / 494sh: removed shell fallback meshes never return to the unit or mesh inventory
+    for (const removed of ['keyroom_floor_sandstone', 'keyroom_fixed_ceiling', 'keyroom_walls_sandstone']) {
+      expect(byName.has(removed), `${removed} fallback mesh must not be constructed`).toBe(false);
+    }
+    syncStandInFlags(unit.group);
+    const inv = collectMeshInventory(unit.group);
+    for (const removedRow of ['pillars.sandstone-block-walls', 'ramp.stone-floor-slabs']) {
+      expect(
+        inv.find((r) => r.resolvedPartId === removedRow),
+        `hidden stand-in row ${removedRow} must not return`,
+      ).toBeUndefined();
+    }
 
     // Central key pedestal sits on floor y = -3.5 around [-0.6, -3.0, -68] inside Area 6 bounds
     const pedBox = new THREE.Box3().setFromObject(unit.keyPedestal);
