@@ -36,7 +36,7 @@ export class SoundEngine {
   private buffers = new Map<string, AudioBuffer>();
   private loading = new Set<string>();
   private failed = new Set<string>();
-  private pendingShots: Array<{ pack: string; ev: SoundPlayEvent; queuedAtMs: number }> = [];
+  private pendingShots: Array<{ pack: string; ev: SoundPlayEvent; queuedAtS: number }> = [];
   private activeLoops = new Map<string, ActiveLoop>();
   private router: SoundEventRouter;
   private rng: SeededRandom;
@@ -117,11 +117,11 @@ export class SoundEngine {
 
   private flushPendingShots(packName: string): void {
     if (!this.ctx || this.ctx.state !== 'running') return;
-    const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const nowS = this.ctx.currentTime;
     const ready: SoundPlayEvent[] = [];
     const remaining: typeof this.pendingShots = [];
     for (const item of this.pendingShots) {
-      if (nowMs - item.queuedAtMs > 1500) continue;
+      if (nowS - item.queuedAtS > 1.5) continue;
       if (item.pack === packName) ready.push(item.ev);
       else remaining.push(item);
     }
@@ -156,8 +156,7 @@ export class SoundEngine {
     const buffer = this.ensurePackLoaded(entry.pack);
     if (!buffer) {
       if (!this.failed.has(entry.pack)) {
-        const nowMs = typeof performance !== 'undefined' ? performance.now() : Date.now();
-        this.pendingShots.push({ pack: entry.pack, ev, queuedAtMs: nowMs });
+        this.pendingShots.push({ pack: entry.pack, ev, queuedAtS: this.ctx.currentTime });
         if (this.pendingShots.length > 16) this.pendingShots.shift();
       }
       return;
