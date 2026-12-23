@@ -141,3 +141,46 @@ export function withDesktopJewel<T>(
     root.updateWorldMatrix(true, true); jewel.updateWorldMatrix(true, false);
   }
 }
+
+/** Ordinary desktop frame mounting the carried gold burial mask in the right hand (494vf / Ruling 538tk). */
+export function withDesktopMask<T>(
+  camera: PerspectiveCamera,
+  pair: ExplorerHandsPair,
+  mask: Object3D,
+  draw: () => T,
+): T {
+  const { root, left, right } = pair;
+  const parent = mask.parent;
+  const rootPosition = root.position.clone(), rootRotation = root.rotation.clone();
+  const handPosition = right.root.position.clone(), handRotation = right.root.rotation.clone();
+  const maskPosition = mask.position.clone(), maskRotation = mask.rotation.clone();
+  const pairOn = root.visible, leftOn = left.root.visible, rightOn = right.root.visible, maskOn = mask.visible;
+  const grip = right.grip;
+  const cloth = right.root.getObjectByName('explorer_cuff_canvas_right');
+  const canvas = cloth instanceof Mesh && cloth.geometry.userData.explorerSleeveFitted ? cloth : null;
+  const originalPanel = canvas?.geometry;
+  try {
+    if (canvas) canvas.geometry = desktopSleevePanel(canvas);
+    root.position.copy(camera.position);
+    root.quaternion.copy(camera.quaternion);
+    root.visible = right.root.visible = mask.visible = true;
+    left.root.visible = false;
+    right.root.position.set(rest[0], rest[1], rest[2]);
+    right.root.rotation.set(rest[3], rest[4], rest[5]);
+    if (grip !== 'mask') right.setGrip('mask');
+    right.toolMount.add(mask);
+    mask.position.set(0, 0, 0);
+    mask.rotation.set(0, 0, 0);
+    root.updateWorldMatrix(true, true);
+    return draw();
+  } finally {
+    if (canvas && originalPanel) canvas.geometry = originalPanel;
+    if (parent) parent.add(mask); else mask.removeFromParent();
+    mask.position.copy(maskPosition); mask.rotation.copy(maskRotation); mask.visible = maskOn;
+    if (grip !== 'mask') right.setGrip(grip);
+    right.root.position.copy(handPosition); right.root.rotation.copy(handRotation);
+    root.position.copy(rootPosition); root.rotation.copy(rootRotation);
+    root.visible = pairOn; left.root.visible = leftOn; right.root.visible = rightOn;
+    root.updateWorldMatrix(true, true); mask.updateWorldMatrix(true, false);
+  }
+}
