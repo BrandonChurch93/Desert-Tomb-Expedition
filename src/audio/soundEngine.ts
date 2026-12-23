@@ -211,13 +211,21 @@ export class SoundEngine {
     for (const spec of desired) {
       const existing = this.activeLoops.get(spec.id);
       if (existing) {
-        if (existing.panner) {
-          const now = this.ctx.currentTime;
-          existing.panner.positionX.setValueAtTime(spec.position[0], now);
-          existing.panner.positionY.setValueAtTime(spec.position[1], now);
-          existing.panner.positionZ.setValueAtTime(spec.position[2], now);
+        if (existing.cue === spec.cue) {
+          if (existing.panner) {
+            const now = this.ctx.currentTime;
+            existing.panner.positionX.setValueAtTime(spec.position[0], now);
+            existing.panner.positionY.setValueAtTime(spec.position[1], now);
+            existing.panner.positionZ.setValueAtTime(spec.position[2], now);
+          }
+          continue;
         }
-        continue;
+        // Same loop slot switched to a different cue (e.g. night wind A22 -> day wind A01 after restart): stop & replace.
+        try { existing.source.stop(); } catch { /* already stopped */ }
+        existing.source.disconnect();
+        existing.gain.disconnect();
+        existing.panner?.disconnect();
+        this.activeLoops.delete(spec.id);
       }
       const entry = SOUND_PACK_INDEX.cues[spec.cue];
       if (!entry || entry.takes.length === 0) continue;
@@ -257,6 +265,9 @@ export class SoundEngine {
 
   step(prev: FullWalkState | null, next: FullWalkState, camera: Camera): void {
     if (this.disposed) return;
+    if (prev && (next.tick < prev.tick || next.elapsedSeconds < prev.elapsedSeconds)) {
+      this.pendingShots = [];
+    }
     const { plays, loops } = this.router.step(prev, next);
     if (!this.ctx || this.ctx.state !== 'running') return;
     this.updateListener(camera);
