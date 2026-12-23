@@ -1,0 +1,22 @@
+ RUN  v3.2.4 /home/user/workspace/dte
+stdout | src/world/keyroom/zzprobe54.test.ts > probe 494vh item 1: which hand take_key gives the key to (ruling 538tl) > controller: the left hand takes the key, the other holds the lit torch
+PROBE controller taker=left | before: main_hand=torch other_hand=nothing torchLit=true key=pedestal | grab actions: other:take_key | pickUpTool(key, hand) calls: ["other"] | at once: main_hand=torch other_hand=nothing torchLit=true key=rides_at | let-go actions: none | after: main_hand=torch other_hand=nothing torchLit=true key=rides_at | 120 frames on: main_hand=torch other_hand=nothing torchLit=true key=rides_at
+stdout | src/world/keyroom/zzprobe54.test.ts > probe 494vh item 1: which hand take_key gives the key to (ruling 538tl) > controller: the right hand takes the key, the other holds the lit torch
+PROBE controller taker=right | before: main_hand=nothing other_hand=torch torchLit=true key=pedestal | grab actions: main:take_key | pickUpTool(key, hand) calls: ["main"] | at once: main_hand=nothing other_hand=torch torchLit=true key=rides_at | let-go actions: none | after: main_hand=nothing other_hand=torch torchLit=true key=rides_at | 120 frames on: main_hand=nothing other_hand=torch torchLit=true key=rides_at
+stdout | src/world/keyroom/zzprobe54.test.ts > probe 494vh item 1: which hand take_key gives the key to (ruling 538tl) > hand: the left hand takes the key, the other holds the lit torch
+PROBE hand taker=left | before: main_hand=torch other_hand=nothing torchLit=true key=pedestal | grab actions: other:take_key | pickUpTool(key, hand) calls: ["other"] | at once: main_hand=torch other_hand=nothing torchLit=true key=rides_at | let-go actions: none | after: main_hand=torch other_hand=nothing torchLit=true key=rides_at | 120 frames on: main_hand=torch other_hand=nothing torchLit=true key=rides_at
+stdout | src/world/keyroom/zzprobe54.test.ts > probe 494vh item 1: which hand take_key gives the key to (ruling 538tl) > hand: the right hand takes the key, the other holds the lit torch
+PROBE hand taker=right | before: main_hand=nothing other_hand=torch torchLit=true key=pedestal | grab actions: main:take_key | pickUpTool(key, hand) calls: ["main"] | at once: main_hand=nothing other_hand=torch torchLit=true key=rides_at | let-go actions: none | after: main_hand=nothing other_hand=torch torchLit=true key=rides_at | 120 frames on: main_hand=nothing other_hand=torch torchLit=true key=rides_at
+stdout | src/world/keyroom/zzprobe54.test.ts > probe 494vh item 1: which hand take_key gives the key to (ruling 538tl) > desktop keys, BOTH hands full (measured, not judged): lit torch in main_hand, pry bar in the other
+PROBE desktop both full torch=main_hand | before: main_hand=torch other_hand=prybar torchLit=true key=pedestal | action: take_key (Took tomb key — room trap triggered) | pickUpTool(key, hand) calls: ["other"] | after: main_hand=torch other_hand=nothing torchLit=true key=rides_at | prybar=rides_at
+stdout | src/world/keyroom/zzprobe54.test.ts > probe 494vh item 1: which hand take_key gives the key to (ruling 538tl) > desktop keys, BOTH hands full (measured, not judged): lit torch in other_hand, pry bar in the other
+PROBE desktop both full torch=other_hand | before: main_hand=prybar other_hand=torch torchLit=true key=pedestal | action: take_key (Took tomb key — room trap triggered) | pickUpTool(key, hand) calls: ["main"] | after: main_hand=nothing other_hand=torch torchLit=true key=rides_at | prybar=rides_at
+stdout | src/world/keyroom/zzprobe54.test.ts > probe 494vh item 1: which hand take_key gives the key to (ruling 538tl) > desktop keys: E takes the key, the lit torch in main_hand
+PROBE desktop torch=main_hand | before: main_hand=torch other_hand=nothing torchLit=true key=pedestal | action: take_key | pickUpTool(key, hand) calls: ["other"] | after: main_hand=torch other_hand=nothing torchLit=true key=rides_at
+stdout | src/world/keyroom/zzprobe54.test.ts > probe 494vh item 1: which hand take_key gives the key to (ruling 538tl) > desktop keys: E takes the key, the lit torch in other_hand
+PROBE desktop torch=other_hand | before: main_hand=nothing other_hand=torch torchLit=true key=pedestal | action: take_key | pickUpTool(key, hand) calls: ["main"] | after: main_hand=nothing other_hand=torch torchLit=true key=rides_at
+ ✓ src/world/keyroom/zzprobe54.test.ts (8 tests) 59ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+   Start at  15:42:11
+   Duration  1.17s (transform 589ms, setup 18ms, collect 846ms, tests 59ms, environment 0ms, prepare 59ms)

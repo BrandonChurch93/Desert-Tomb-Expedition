@@ -1,0 +1,167 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte
+
+stdout | src/walk/desktop-drop-solid.test.ts > the Q key against the shut tomb door (row G7, probe D4) > the pry bar let go by a walker held by the slab lands on his side of it, on the ground, in reach
+DROPSOLID walker held at z 0.540; 0.75 m ahead is z -0.210 (past the slab); the pry bar lies at [0.000, 0.003, 0.450], 0.090 m ahead of him
+
+stdout | src/walk/desktop-drop-solid.test.ts > the Q key against the shut tomb door (row G7, probe D4) > from anywhere before the shut front, on any heading, the thing never lands at or behind the slab
+DROPSOLID before the shut front: 640 lettings go, 347 landed short of 0.75 m, none at or behind z 0.3
+
+stdout | src/walk/desktop-drop-solid.test.ts > the Q key on open ground and against the camp's props > a walker held by the closed crate stack lets the thing go on his side of it, not in the crates or past them
+DROPSOLID walker held at (20.453, 51.622), 0.497 m from the stack's centre; 0.75 m ahead is free; the pry bar lies 0.090 m ahead of him at [20.404, -1.120, 51.546]
+
+stdout | src/walk/desktop-drop-solid.test.ts > the Q key on open ground and against the camp's props > all over the camp, on every heading: the thing never lies inside a solid, nothing solid lies between it and the walker, and a clear line gives the full 0.75 m
+DROPSOLID camp: 1624 lettings go; 1365 on a clear line landed 0.75 m ahead; 243 with a solid on the line landed short of it; 16 with the two cans as drawn on the line landed short of them; 0 whose line clips a corner of the cans' box landed the full 0.75 m, past it; 0 came to rest beside the cans, off the line; of those, behind his middle 0
+
+ ✓ src/walk/desktop-drop-solid.test.ts (8 tests) 8611ms
+   ✓ the Q key against the shut tomb door (row G7, probe D4) > from anywhere before the shut front, on any heading, the thing never lands at or behind the slab  450ms
+   ✓ the Q key on open ground and against the camp's props > all over the camp, on every heading: the thing never lies inside a solid, nothing solid lies between it and the walker, and a clear line gives the full 0.75 m  8031ms
+ ✓ src/walk/scorpion-return-after-ward-494tp.test.ts (5 tests) 3121ms
+   ✓ Ruling 538sh / 494tp — scorpion walks back and strikes after fire ward ends > desktop keys: warded scorpion backs away, walks back smoothly when torch is dropped, and strikes again  840ms
+   ✓ Ruling 538sh / 494tp — scorpion walks back and strikes after fire ward ends > desktop keys: keeping lit torch within ward reach holds scorpion back with 0 strikes for 10.0 s (>= 9 s)  762ms
+   ✓ Ruling 538sh / 494tp — scorpion walks back and strikes after fire ward ends > controller: warded scorpion backs away, walks back smoothly when hand opens to drop torch, and strikes again  773ms
+   ✓ Ruling 538sh / 494tp — scorpion walks back and strikes after fire ward ends > hand: warded scorpion backs away, walks back smoothly when hand opens to drop torch, and strikes again  739ms
+ ✓ src/walk/hand-play-areas456.test.ts (42 tests) 3274ms
+   ✓ hand-driven play: Blade Bridge (area 5) > crossing: some starts walk through clean, some meet a blade; a blade sends the walker back and the bridge and fires stay  589ms
+ ✓ src/walk/simulation.test.ts (21 tests) 2137ms
+   ✓ door-seal way-forward gate in WalkSimulation > passes all 28 Phase 4 step 2 escape input lists (6 rooms x 3 walkers, bridge span x 2, 5 doorways, near-ledge shaft fall, outside stop, 0.10x slow walker)  1298ms
+ ✓ src/walk/treasury-chest.test.ts (13 tests) 1792ms
+   ✓ Area 4a optional treasury chest live & scripted interaction (SP8, R3) > splits closed / open-and-present / taken cleanly within the existing dwell and matches identically across both replays  368ms
+   ✓ Area 4a optional treasury chest live & scripted interaction (SP8, R3) > hides the single gold scorpion jewel and its lapis inlay cleanly via setJewelTaken with no duplicate jewel mesh  1119ms
+ ✓ src/walk/scorpion-encounter.test.ts (8 tests) 1722ms
+   ✓ Area 7 ordinary-play giant scorpion encounter mechanics > wards the scorpion into back_away when holding a lit torch in main_hand and suppresses strikes  852ms
+   ✓ Area 7 ordinary-play giant scorpion encounter mechanics > wards the scorpion with a lit torch in other_hand (Ruling 538na) and not when unlit or stowed  750ms
+ ✓ src/walk/escape-setbacks-three-modes.test.ts (4 tests) 1220ms
+   ✓ Job 494tm: 7 escape set-backs across desktop, controller, and tracked-hand paths > desktop keys: all 7 escape set-backs fire, put walker back with mask in hand, reset sand/bridge, and finish to escape_canyon_mouth  732ms
+ ✓ src/walk/entry-states-live.test.ts (13 tests) 885ms
+stdout | src/walk/live-states.test.ts > the table and the follower fit > every step of the table that is not a set-back has its condition, and no condition is for a step the table lacks
+LIVESTATES table: 49 states, 60 steps followed (59 acts), 12 set-back steps left to triggerSetBack
+
+stdout | src/walk/live-states.test.ts > the camp and the canyon mouth, by hand > a walker who takes nothing and walks to the canyon is at front_canyon_entry; back in the camp he is at camp_arrival again
+LIVESTATES no tools: camp_arrival > front_canyon_entry > camp_arrival
+
+stdout | src/walk/live-states.test.ts > the camp and the canyon mouth, by hand > the torch alone, lit, is camp_torch_lit; leaving then passes to the canyon without camp_tools_taken ever written
+LIVESTATES torch only: camp_arrival > camp_torch_lit > front_canyon_entry
+
+stdout | src/walk/live-states.test.ts > a set-back on the way in, by hand > a step off the near ledge with no bridge sets the walker back; the id is the set-back’s own and the follower does not run ahead of him
+LIVESTATES fall with no bridge: pillars_mirrors_aligned > bridge_near_ledge; set back to (0.000, -55.000)
+
+stdout | src/walk/live-states.test.ts > the dart trap of the entry ramp, by hand > a foot on the raised stone: on the tick of the set-back the id is ramp_top, the set-back’s own; the brazier still burns, so the next tick is ramp_brazier_lit; then round the stone
+LIVESTATES dart set-back: ramp_top > ramp_brazier_lit > ramp_dart_trap > ramp_top > ramp_brazier_lit > ramp_dart_trap > ramp_past_trap
+
+stdout | src/walk/live-states.test.ts > the dart trap of the entry ramp, by hand > the stone pressed with the pry bar from beside it: the trap is spent and the walker goes straight over it, no set-back
+LIVESTATES stone pressed with the bar (press_dart_stone_prybar, light_ramp_brazier): ramp_top > ramp_dart_trap > ramp_brazier_lit > ramp_dart_trap > ramp_past_trap
+
+stdout | src/walk/live-states.test.ts > the whole walk by hand, from the start to the canyon mouth at night > writes every state of the way in and all fifteen of the escape, in the table’s order
+LIVESTATES door press door_open; set-backs: 0 on the way in, 0 in the escape; areas met 2 3 5 6 7 8
+LIVESTATES to the open door: camp_arrival > camp_tools_taken > camp_torch_lit > front_canyon_entry > front_door_seal > front_seal_cleared > front_door_open
+LIVESTATES way in (30 ids): camp_arrival > camp_tools_taken > camp_torch_lit > front_canyon_entry > front_door_seal > front_seal_cleared > front_door_open > ramp_top > ramp_dart_trap > ramp_past_trap > pillars_entry > pillars_lit > pillars_mirrors_aligned > bridge_near_ledge > bridge_lit > bridge_extended > bridge_crossing > bridge_far_ledge > keyroom_entry > keyroom_trap_active > keyroom_unlocked > gallery_entry > gallery_approaching > gallery_scorpion_fight > gallery_scorpion_defeated > burial_entry > burial_lit > burial_unlocked > burial_lid_open > escape_burial_start
+LIVESTATES escape (15 ids): escape_burial_start > escape_burial_run > escape_gallery_start > escape_gallery_run > escape_keyroom_start > escape_keyroom_run > escape_bridge_start > escape_bridge_ledge_run > escape_bridge_span_run > escape_pillars_start > escape_pillars_run > escape_ramp_start > escape_ramp_run > escape_tomb_front > escape_canyon_mouth
+
+ ✓ src/walk/live-states.test.ts (10 tests) 797ms
+   ✓ the whole walk by hand, from the start to the canyon mouth at night > writes every state of the way in and all fifteen of the escape, in the table’s order  350ms
+ ✓ src/walk/live-ramp.test.ts (12 tests) 714ms
+stdout | src/walk/bridge-mechanics-538rs.test.ts > Blade Bridge mechanics audit (Rulings 538rs & 538rv, SEEDED) > 1. Six crossings per way (desktop, controllers, tracked hands) + setback inventory
+CROSS_DESKTOP | tightestMarginM=0.012 fwd=[{"reached":true,"setbacks":0,"seconds":7.78,"minBladeMarginM":0.297,"finalZ":-63.97,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":7.17,"minBladeMarginM":0.297,"finalZ":-63.97,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":8.8,"minBladeMarginM":0.188,"finalZ":-63.97,"broken":0,"maskLoc":"sarcophagus"}] ret=[{"reached":true,"setbacks":0,"seconds":8.72,"minBladeMarginM":0.033,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":10.33,"minBladeMarginM":0.012,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":9.75,"minBladeMarginM":0.055,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"}]
+CROSS_CONTROLLER | tightestMarginM=0.012 fwd=[{"reached":true,"setbacks":0,"seconds":7.78,"minBladeMarginM":0.297,"finalZ":-63.97,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":7.17,"minBladeMarginM":0.297,"finalZ":-63.97,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":8.8,"minBladeMarginM":0.188,"finalZ":-63.97,"broken":0,"maskLoc":"sarcophagus"}] ret=[{"reached":true,"setbacks":0,"seconds":8.72,"minBladeMarginM":0.033,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":10.33,"minBladeMarginM":0.012,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":9.75,"minBladeMarginM":0.055,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"}]
+CROSS_HAND | tightestMarginM=0.010 fwd=[{"reached":true,"setbacks":0,"seconds":10.53,"minBladeMarginM":0.172,"finalZ":-63.95,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":9.98,"minBladeMarginM":0.037,"finalZ":-63.95,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":11.55,"minBladeMarginM":0.184,"finalZ":-63.96,"broken":0,"maskLoc":"sarcophagus"}] ret=[{"reached":true,"setbacks":0,"seconds":11.78,"minBladeMarginM":0.01,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":13.08,"minBladeMarginM":0.064,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"},{"reached":true,"setbacks":0,"seconds":12.47,"minBladeMarginM":0.064,"finalZ":-55.03,"broken":0,"maskLoc":"sarcophagus"}]
+
+stdout | src/walk/bridge-mechanics-538rs.test.ts > Blade Bridge mechanics audit (Rulings 538rs & 538rv, SEEDED) > 3. Pit drops over shaft (torch, prybar, key, mask, disc) across all 3 ways (Ruling 538rv)
+PIT_DROP_3WAYS | [{"mode":"desktop","id":"torch","returnedAtS":8.02,"loc":"main_hand"},{"mode":"desktop","id":"prybar","returnedAtS":8.02,"loc":"rides_at"},{"mode":"desktop","id":"key","returnedAtS":8.02,"loc":"rides_at"},{"mode":"desktop","id":"mask","returnedAtS":8.02,"loc":"main_hand"},{"mode":"desktop","id":"disc","returnedAtS":8.02,"loc":"rides_at"},{"mode":"controller","id":"torch","returnedAtS":8.02,"loc":"main_hand"},{"mode":"controller","id":"prybar","returnedAtS":8.02,"loc":"rides_at"},{"mode":"controller","id":"key","returnedAtS":8.02,"loc":"rides_at"},{"mode":"controller","id":"mask","returnedAtS":8.02,"loc":"main_hand"},{"mode":"controller","id":"disc","returnedAtS":8.02,"loc":"rides_at"},{"mode":"hand","id":"torch","returnedAtS":8.02,"loc":"main_hand"},{"mode":"hand","id":"prybar","returnedAtS":8.02,"loc":"rides_at"},{"mode":"hand","id":"key","returnedAtS":8.02,"loc":"rides_at"},{"mode":"hand","id":"mask","returnedAtS":8.02,"loc":"main_hand"},{"mode":"hand","id":"disc","returnedAtS":8.02,"loc":"rides_at"}]
+
+stdout | src/walk/bridge-mechanics-538rs.test.ts > Blade Bridge mechanics audit (Rulings 538rs & 538rv, SEEDED) > 5. Escape return crossing with mask held, 3 runs per way (desktop, controllers, tracked hands)
+ESCAPE_DESKTOP | tightestMarginM=1.930 runs=[{"reached":true,"setbacks":0,"seconds":3.45,"minBladeMarginM":1.94,"finalZ":-55.03,"broken":5,"maskLoc":"main_hand"},{"reached":true,"setbacks":0,"seconds":3.45,"minBladeMarginM":1.967,"finalZ":-55.03,"broken":5,"maskLoc":"main_hand"},{"reached":true,"setbacks":0,"seconds":3.45,"minBladeMarginM":1.93,"finalZ":-55.03,"broken":5,"maskLoc":"main_hand"}]
+ESCAPE_CONTROLLER | tightestMarginM=1.930 runs=[{"reached":true,"setbacks":0,"seconds":3.45,"minBladeMarginM":1.94,"finalZ":-55.03,"broken":5,"maskLoc":"main_hand"},{"reached":true,"setbacks":0,"seconds":3.45,"minBladeMarginM":1.967,"finalZ":-55.03,"broken":5,"maskLoc":"main_hand"},{"reached":true,"setbacks":0,"seconds":3.45,"minBladeMarginM":1.93,"finalZ":-55.03,"broken":5,"maskLoc":"main_hand"}]
+ESCAPE_HAND | tightestMarginM=1.943 runs=[{"reached":true,"setbacks":0,"seconds":5.05,"minBladeMarginM":2.049,"finalZ":-55.04,"broken":5,"maskLoc":"main_hand"},{"reached":true,"setbacks":0,"seconds":5.05,"minBladeMarginM":1.956,"finalZ":-55.04,"broken":5,"maskLoc":"main_hand"},{"reached":true,"setbacks":0,"seconds":5.05,"minBladeMarginM":1.943,"finalZ":-55.04,"broken":5,"maskLoc":"main_hand"}]
+
+ ✓ src/walk/bridge-mechanics-538rs.test.ts (5 tests) 605ms
+   ✓ Blade Bridge mechanics audit (Rulings 538rs & 538rv, SEEDED) > 1. Six crossings per way (desktop, controllers, tracked hands) + setback inventory  345ms
+ ✓ src/walk/live-front-seal.test.ts (9 tests) 534ms
+ ✓ src/walk/pillars-trough-reach.test.ts (6 tests) 437ms
+ ✓ src/walk/pillarsThreeWayDriver494tl.test.ts (4 tests) 444ms
+   ✓ pillars three-way unseeded driver (Job 494tl) > exports the reusable Areas 1-5 leg functions for the whole-game driver  436ms
+stdout | src/walk/session-input.test.ts > a session’s inputs as the inputs of the tick > Ruling 538ql / 538qw: arm-swing speed is proportional, stops within 0.15 s and 0.2 m, rejects jitter under the dead band, and allows <= 0.2 m short steps
+ARMSWING_538QW speeds={"1":1.005,"0.25":0,"0.32":0.156,"0.5":0.381,"0.8":0.77,"1.4":1.297,"1.6":1.428,"2.4":2.6,"3.5":2.6,"4.5":0} stopWalk=4t/0.067s/0.023m stopRun=6t/0.100s/0.083m jitter5mm=0.000m jitter16mm=0.000m jitter17mm=0.000m repJitter=0.000m shortWalk=0.041m shortGentle=0.011m shortBrisk=0.126m
+
+ ✓ src/walk/session-input.test.ts (16 tests) 362ms
+ ✓ src/walk/ruling-538rw-controller-trigger-mask.test.ts (8 tests) 352ms
+ ✓ src/walk/live-restart.test.ts (7 tests) 317ms
+ ✓ src/walk/live-reach-keys.test.ts (11 tests) 263ms
+ ✓ src/walk/live-hand-letgo-solids.test.ts (5 tests) 251ms
+ ✓ src/walk/headset-session-parity.test.ts (2 tests) 210ms
+ ✓ src/walk/state-table.test.ts (39 tests) 109ms
+ ✓ src/walk/live-expedition-actions.test.ts (9 tests) 62ms
+ ✓ src/walk/hands-walk-538rh.test.ts (9 tests) 55ms
+ ✓ src/walk/hands-touch-uses.test.ts (22 tests) 52ms
+ ✓ src/walk/escape-end-and-pace.test.ts (5 tests) 725ms
+stdout | src/walk/bridge-oil-basin-reach-494tk.test.ts > Job 494tk (Ruling 538rs): Blade Bridge oil-basin tracked-hand reach from real walk-in > (a) lights at 0.60 m from the basin solid surface (real walk-in) and lights far bowls by 4.5 s
+494TK_A_060M | surfDistM=0.600 lipDistM=0.850 lit=true farBowls=true
+
+stdout | src/walk/bridge-oil-basin-reach-494tk.test.ts > Job 494tk (Ruling 538rs): Blade Bridge oil-basin tracked-hand reach from real walk-in > (b) does NOT light at 0.80 m from the basin solid surface (real walk-in)
+494TK_B_080M | surfDistM=0.800 lit=false
+
+stdout | src/walk/bridge-oil-basin-reach-494tk.test.ts > Job 494tk (Ruling 538rs): Blade Bridge oil-basin tracked-hand reach from real walk-in > (c) never lights while walking the deck centre line (x = 0) with a lit torch in either hand, in both directions
+494TK_C_CENTRELINE | [{"torchSlot":"other_hand","direction":"near_to_far","minTorchSurfDistM":1.903,"lit":false,"finalZ":-63.95},{"torchSlot":"other_hand","direction":"far_to_near","minTorchSurfDistM":1.897,"lit":false,"finalZ":-54.49},{"torchSlot":"main_hand","direction":"near_to_far","minTorchSurfDistM":2.382,"lit":false,"finalZ":-63.95},{"torchSlot":"main_hand","direction":"far_to_near","minTorchSurfDistM":2.377,"lit":false,"finalZ":-54.49}]
+
+ ✓ src/walk/bridge-oil-basin-reach-494tk.test.ts (3 tests) 294ms
+stdout | src/walk/doorway-heap-reach.test.ts > a thing let go in the doorway, and the front falls (row G6) > the mask let go on the desktop at z 1.45: on the ground while the way is open, out of reach as the heap goes solid, and back in the hand after messages.returnSeconds with no words
+HEAPREACH mask let go at z 2.200; heap solid with the walker at z 7.452; back in the hand 408 ticks after he stopped at z 9.012 (returnSeconds 8 s = 480 ticks)
+
+stdout | src/walk/doorway-heap-reach.test.ts > a thing let go in the doorway, and the front falls (row G6) > a pry bar let go inward from the doorway lies in the tomb behind the heap and comes back to its riding place
+HEAPREACH pry bar behind the heap at z 0.150: rides again 409 ticks after he stopped
+
+ ✓ src/walk/doorway-heap-reach.test.ts (6 tests) 132ms
+stdout | src/walk/press-words.test.ts > the answer of a press, read for its missing things > the line is the kit’s own: take in the camp, left behind elsewhere, dropped once the thing has been held
+PRESSWORDS lines: camp "Take the pry bar."; elsewhere, never taken "Your pry bar is still at the camp."; let go "Pick up your pry bar."; key "Pick up the key."
+
+stdout | src/walk/press-words.test.ts > desktop keys: a walk from the start to the stack of crates, a press without the pry bar > shows "Take the pry bar." in front of the walker; it stays while he stands, goes when he leaves, and goes when he takes the pry bar
+PRESSWORDS desktop, camp crate: walked 325 ticks, stands (20.398, 50.562), 0.897 m from the top crate; press camp_crate_blocked; words "Take the pry bar." at (19.753, 0.530, 51.916), 1.500 m ahead
+PRESSWORDS walking away: the words went when he was 3.018 m from them (limit 3 m)
+
+stdout | src/walk/press-words.test.ts > headset hands: a session frame with the trigger pressed, the hand on the top crate’s lid > the answer is listed for the session and the words float toward the hand, at reading distance
+PRESSWORDS headset, camp crate: hand 0.897 m from the head on the plan, on the lid; session answer use > camp_crate_blocked (Missing: prybar); words "Take the pry bar." at (19.767, 0.530, 51.922)
+
+stdout | src/walk/press-words.test.ts > inside the tomb (the walker is put in place by the test; the press is the live press) > key room gears without the pry bar: "Pick up your pry bar." when it was let go; goes when he walks off
+PRESSWORDS key room gears: jam_gears_blocked; words "Pick up your pry bar." 1.500 m ahead
+
+stdout | src/walk/press-words.test.ts > inside the tomb (the walker is put in place by the test; the press is the live press) > treasury chest, scorpion and sarcophagus: each blocked press shows its thing’s line
+PRESSWORDS inside the tomb: treasury_chest_blocked "Pick up the pry bar." (facing the back wall the words stand 1.400 m out, 0.3 m short of the wall); strike_scorpion_blocked "Pick up your pry bar."; unlock_sarcophagus_blocked "Pick up the key."
+
+stdout | src/walk/press-words.test.ts > the words keep clear of the layout’s walls > in the open the reading distance is kept; against a wall the words come nearer but never under the least
+PRESSWORDS walls: burial back wall met at z -112.500; 1.2 m from it the words stand 0.900 m out; 0.5 m from it 0.600 m (the least)
+
+stdout | src/walk/press-words.test.ts > the tomb door’s seal keeps its own words > a blocked door press shows the gate’s words as before, and the tidy leaves words near the door alone
+PRESSWORDS tomb door: door_blocked (Missing: torch, prybar, disc); the gate's own 3 words: "Your torch is still at the camp." "Your pry bar is still at the camp." "Your sun disc is still at the camp."
+
+ ✓ src/walk/press-words.test.ts (9 tests) 115ms
+stdout | src/walk/hands-joined-538rk.test.ts > Ruling 538rk / 494rm: joined Hands stack (494ra + 494rb + 494qy + 494ri + 494rl) > 3c: Dig Camp body-turn pose (hands 0.25 m side, 0.85 m up) moves 0.000 m on 90-deg turns in 0.5 s and 1.0 s, left and right
+DIGCAMP_BODY_TURN_494RM left0.5s=0.000m right0.5s=0.000m left1.0s=0.000m right1.0s=0.000m
+
+ ✓ src/walk/hands-joined-538rk.test.ts (3 tests) 57ms
+ ✓ src/walk/hands-keyroom-538ro.test.ts (3 tests) 38ms
+ ✓ src/walk/hands-followup-538rj.test.ts (4 tests) 28ms
+ ✓ src/walk/gallery-desktop-use-key-538tg.test.ts (6 tests) 19ms
+ ✓ src/walk/hands-dropped-lines-538rm.test.ts (1 test) 6265ms
+   ✓ Ruling 538rm item 4 / 494rq: simultaneous dropped-item prompt lines > draws two floating lines when two tools are dropped at once, and caps at 5 distinct dropped tools  6262ms
+ ✓ src/walk/blade-standing.test.ts (4 tests) 108ms
+ ✓ src/walk/escape-unbroken-three-modes-tool.test.ts (4 tests) 82ms
+ ✓ src/walk/gap-stops-538nw.test.ts (21 tests) 80ms
+ ✓ src/walk/out-of-reach.test.ts (12 tests) 73ms
+ ✓ src/walk/hands-carry-538rh.test.ts (10 tests) 63ms
+ ✓ src/walk/live-motion.test.ts (11 tests) 45ms
+ ✓ src/walk/hands-body-turn-538ri.test.ts (4 tests) 45ms
+ ✓ src/walk/scorpion-midfight-drop-494sm.test.ts (3 tests) 33ms
+ ✓ src/walk/hands-oil-touch-538rh.test.ts (8 tests) 31ms
+ ✓ src/walk/hands-post-494rm-538ro.test.ts (3 tests) 28ms
+ ✓ src/walk/gallery-torches-live.test.ts (5 tests) 24ms
+ ✓ src/hands/takeKeyHand494um.test.ts (3 tests) 17ms
+ ✓ src/walk/session-pickup-prompts.test.ts (6 tests) 18ms
+ ✓ src/walk/treasury-props.test.ts (6 tests) 18ms
+ ✓ src/walk/sessionEncounter.test.ts (4 tests) 16ms
+
+ Test Files  48 passed (48)
+      Tests  432 passed (432)
+   Start at  15:42:14
+   Duration  58.45s (transform 2.79s, setup 318ms, collect 11.29s, tests 36.68s, environment 10ms, prepare 2.77s)
+
+exit 0
