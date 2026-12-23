@@ -1,0 +1,18 @@
+[9s] page | http://127.0.0.1:41291/?mode=live&tier=rough; picture 320x180; 159.0.8154.6; in session false, presenting false (desktop keys: no headset session); start [25.56, 55.01] area 1 tick 0 yaw 1.384; torch:camp_crate,unlit prybar:camp_crate disc:camp_crate key:pedestal; state id camp_arrival
+[12s] clock | 94 ticks in 3.01 s of real time = 0.52 of real speed (the page steps at most 4 ticks a drawn picture)
+[16s] camp | W held from [25.56, 55.01] to [22.70, 55.00] (111 ticks, 3.5 s real)
+[16s]   E | crate press 1: torch: camp_crate -> other_hand
+[16s]   E | crate press 2: prybar: camp_crate -> main_hand
+[17s]   E | crate press 3: prybar: main_hand -> rides_at; disc: camp_crate -> main_hand
+[20s] look | a mouse drag turns the view: yaw 1.566 -> -0.189 for 702 px
+[22s]   E | lamp press: disc: main_hand -> rides_at; campMapRead: false -> true
+[23s]   E | lamp press: no change
+[24s]   E | lamp press: no change
+[24s] camp | W held from [22.70, 55.00] to [23.00, 53.60] (103 ticks, 5.4 s real); torch:other_hand,unlit prybar:rides_at disc:rides_at key:pedestal; state id camp_tools_taken
+[24s] RESULT NOT RUN | NOT REACHED :: the run stopped at the Dig Camp: the camp's tools by keys: torch:other_hand,unlit prybar:rides_at disc:rides_at key:pedestal
+[24s] end | [23.00, 53.60] area 1 tick 408; state id camp_tools_taken; set-backs 0; torch:other_hand,unlit prybar:rides_at disc:rides_at key:pedestal; key pedestal at [-0.60, -2.46, -68.00]; reached: the Dig Camp; worst flagged stand-in rows drawn in unit keyroom at any reading: 0
+[24s] inputs | real key presses by code: {"KeyW":2,"KeyE":6} (KeyW counts holds); mouse drags 6 (turned the view); arrow-key turns 0
+[24s] console | 3 error line(s): [error] Failed to load resource: the server responded with a status of 404 (Not Found); answers of 400 or more: 404 /audio/pack_beds.mp3, 404 /audio/pack_core.mp3, 404 /audio/pack_creatures_escape.mp3
+==== RESULTS ====
+NOT RUN | NOT REACHED | the run stopped at the Dig Camp: the camp's tools by keys: torch:other_hand,unlit prybar:rides_at disc:rides_at key:pedestal
+==== END (24 s) ====

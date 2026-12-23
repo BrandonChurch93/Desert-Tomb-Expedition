@@ -1,0 +1,37 @@
+[10s] page | http://127.0.0.1:37957/?mode=live&tier=rough; picture 320x180; 159.0.8154.6; in session false, presenting false (desktop keys: no headset session); start [25.56, 55.01] area 1 tick 2 yaw 1.384; torch:camp_crate,unlit prybar:camp_crate disc:camp_crate key:pedestal; state id camp_arrival
+[13s] clock | 90 ticks in 3.01 s of real time = 0.50 of real speed (the page steps at most 4 ticks a drawn picture)
+[16s] camp | W held from [25.56, 55.01] to [22.67, 55.00] (111 ticks, 3.5 s real)
+[17s]   E | crate press 1: torch: camp_crate -> other_hand
+[17s]   E | crate press 2: prybar: camp_crate -> main_hand
+[17s]   E | crate press 3: prybar: main_hand -> rides_at; disc: camp_crate -> main_hand
+[20s] look | a mouse drag turns the view: yaw 1.566 -> -0.434 for 800 px
+[24s]   E | lamp press: torch: other_hand -> other_hand,lit; state id camp_tools_taken -> camp_torch_lit; events: state@373 camp_torch_lit (area 1: camp)
+[24s] camp | W held from [22.67, 55.00] to [23.54, 53.15] (134 ticks, 6.4 s real); torch:other_hand,lit prybar:rides_at disc:main_hand key:pedestal; state id camp_torch_lit
+[69s]   E | tomb door press: disc: main_hand -> door_slab_embedded; state id front_door_seal -> front_door_open; doorSealBrushed: false -> true; doorSunDiscFitted: false -> true; doorSunDiscTurned: false -> true; events: state@1956 front_seal_cleared (area 2: front) ; state@1956 front_door_open (area 2: front)
+[80s] tomb door | open 0.88 at [-0.01, 2.42] area 2 tick 2376; torch:other_hand,lit prybar:rides_at disc:door_slab_embedded key:pedestal
+[80s]   files | past the tomb door: none awaited (0 s real); camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:coming burial:- escape:- gallery_kings_far:ready
+[91s]   E | dart stone press: dartStonePressed: false -> true; dartsFired: false -> true; events: prybar_stone_strike/H05@2728 pry bar struck stone (ramp dart-trap stone)
+[91s] ramp | beside the stone [-0.86, -6.38] area 3 tick 2734; dart stone pressed true; set-backs 0
+[115s]   E | pillars oil press: state id pillars_entry -> pillars_lit; pillarsOilLit: false -> true; events: state@3461 pillars_lit (area 4: pillars)
+[125s]   E | mirror stand [0.7, -32.3] at [0.54, -32.06]: mirrorsAligned: [false,false,false,false] -> [true,false,false,false]
+[137s]   E | mirror stand [-0.6, -38] at [-0.56, -37.79]: mirrorsAligned: [true,false,false,false] -> [true,true,false,false]
+[142s]   E | mirror stand [0.7, -38.4] at [0.49, -38.30]: mirrorsAligned: [true,true,false,false] -> [true,true,true,false]
+[153s]   E | mirror stand [0.7, -45] at [0.69, -44.71]: state id pillars_lit -> pillars_mirrors_aligned; mirrorsAligned: [true,true,true,false] -> [true,true,true,true]; sunBeamHitsSeal: false -> true; events: state@4344 pillars_mirrors_aligned (area 4: pillars)
+[153s] pillars | oil lit true; mirrors [true,true,true,true]; beam on the seal true; [0.69, -44.71] area 4 tick 4355; set-backs 0
+[162s]   files | past the hall: none awaited (0 s real); camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:coming burial:- escape:- gallery_kings_far:ready
+[171s]   E | bridge oil press: state id bridge_near_ledge -> bridge_lit; bridgeOilBasinLit: false -> true; events: state@4759 bridge_lit (area 5: bridge)
+[176s]   E | bridge chain press: state id bridge_lit -> bridge_extended; bridgeChainPulled: false -> true; events: state@4895 bridge_extended (area 5: bridge)
+[182s] bridge | oil lit true, chain pulled true, swing 1.00; [0.99, -55.36] area 5 tick 5255; set-backs 0
+[304s]   STALL | walk to [0, -64.5]: not there after 120 s of real time; at [0.13, -56.39] area 5 tick 9189, 8.11 m short
+[397s] RESULT NOT RUN | BROKE OFF :: at the Blade Bridge: page.evaluate: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /home/user/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-fe
+[397s] end | no last read: Error: page.evaluate: Target page, context or browser has been closed
+[397s] console | 4 error line(s): [error] Failed to load resource: the server responded with a status of 404 (Not Found); answers of 400 or more: 404 /audio/pack_beds.mp3, 404 /audio/pack_core.mp3, 404 /audio/pack_creatures_escape.mp3, 404 /audio/pack_mechanisms.mp3
+==== RESULTS ====
+NOT RUN | BROKE OFF | at the Blade Bridge: page.evaluate: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /home/user/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --disable-default-apps --disable-dev-shm-usage --disable-edgeupdater --disable-extensions --disable-fe
+==== END (397 s) ====

@@ -17,7 +17,7 @@
 import { readFileSync } from 'node:fs';
 import { openEmulator, wearer, ARM_M, BENT_HEAD_M } from '../../../tools/lib/emulator.mjs';
 import { loadConfig } from '../../../tools/lib/config.mjs';
-import { armSwinger } from '../../../tools/arm-swing.mjs'; // Dig Camp's shared arm-swing walk (538rh item 5), uncommitted copy of candidate/tools-arm-swing-538rh
+import { armSwinger } from '../../../tools/arm-swing.mjs'; // Dig Camp's shared arm-swing walk (538rh item 5), tracked in the tree since the 98th
 
 const config = loadConfig({ quiet: true });
 const layout = JSON.parse(readFileSync(new URL('../../../world/layout.json', import.meta.url), 'utf8'));
@@ -32,6 +32,9 @@ const TORCH_FAR = [-1.49, -1.52, -69.82];
 const LAMP_FLAME = [24.36, -0.2, 52.154];
 const RIDE_UP = 0.9;
 const STEPS = process.env.STEPS ? process.env.STEPS.split(',') : null;
+const MODE = process.env.MODE === 'controller' ? 'controller' : 'hand'; // 'hand': tracked hands (pinch, arm swing); 'controller': two controllers (squeeze takes, trigger uses, left stick walks)
+let handOff = (process.env.HAND_OFF ?? (MODE === 'controller' ? '0,0,0' : '0.13,0,0.015')).split(',').map(Number);
+const p3 = (p) => `[${p.map((v) => Number(v).toFixed(2)).join(', ')}]`;
 
 const t0 = Date.now();
 const f2 = (v) => (v === null || v === undefined ? String(v) : Number(v).toFixed(2));
@@ -94,11 +97,16 @@ const notFound = []; // the walk holds 0.35 s after the last swing: about 0.45 m
 const speed = {};
 let phase = 0; let dir = 1;
 const handsAt = async () => { await e.set({ left: { p: SW.posed('left') }, right: { p: SW.posed('right') } }); };
+/** Controllers: the left stick pushed forward, the head turned toward the point (the wearer's own walkTo). */
+const stickTo = async (point, { stop = 0.15, run = false } = {}) => {
+  const t = await w.walkTo(point, { stop, run, perFrame: 2 });
+  return { ticks: t.ticks, held: t.left > stop + 0.1, reached: t.left <= stop + 0.1, left: t.left };
+};
 /** Walks by Dig Camp's shared arm swing to within `stop` m of [x, z]. */
 const swingTo = async (point, { stop = 0.15 } = {}) => {
   const r0 = await e.report();
   const from = [r0.walker.x, r0.walker.z];
-  const t = await SW.swingTo(point, { stop });
+  const t = MODE === 'controller' ? await stickTo(point, { stop }) : await SW.swingTo(point, { stop });
   const r = await e.report();
   return { ticks: r.tick - r0.tick, held: t.held, reached: t.reached, from, walker: r.walker, left: Math.hypot(point[0] - r.walker.x, point[1] - r.walker.z), areaId: r.areaId };
 };
@@ -151,7 +159,8 @@ try {
   const r0 = await e.enter();
   say('session', `presenting ${r0.presenting}, ${r0.eyes} eye views, tick ${r0.tick}; emulator iwer ${e.version}; walker ${where(r0)}`);
   await w.setHead([0, 1.6, 0], 0);
-  await w.setMode('hand');
+  await w.setMode(MODE);
+  say('mode', MODE === 'controller' ? 'CONTROLLERS: in every line below "pinch" is the SQUEEZE of that controller, "the shared arm swing" is the LEFT STICK pushed forward (the head turned toward the point), a use is the TRIGGER or the held thing touched to its place' : 'TRACKED HANDS: pinch of the index finger, the shared arm swing');
   await handsAt(); await e.step(2, 2);
 
   // ---- the camp, by tracked hands -------------------------------------------------------------------------------
@@ -166,9 +175,15 @@ try {
     r = await e.report();
     say('camp pry bar', `${walked(wk)}; right hand ${f2(far)} m from the head (arm ${ARM_M}); pinch: ${one(a)}; ${toolsLine(r)}`);
     await w.setHead([0, 1.6, 0]); await e.step(1);
-    far = await w.hand('right', [r.walker.x, r.walker.y + RIDE_UP, r.walker.z]); await e.step(2, 2);
+    const rideCmd = [r.walker.x, r.walker.y + RIDE_UP, r.walker.z];
+    far = await w.hand('right', rideCmd); await e.step(2, 2);
     a = await pinch('right', 0);
     r = await e.report();
+    if (a.length && a[0].at) {
+      const off = [a[0].at[0] - rideCmd[0], a[0].at[1] - rideCmd[1], a[0].at[2] - rideCmd[2]];
+      say('hand point', `the game's own hand point at this let-go ${p3(a[0].at)}; the place given to the emulator ${p3(rideCmd)}; apart [${off.map(f3).join(', ')}] m (rig yaw ${f2(r.rig.yaw)}); the tool ${MODE === 'controller' && !process.env.HAND_OFF ? 'takes this as its hand offset from here on' : `keeps its offset [${handOff.join(', ')}]`}`);
+      if (MODE === 'controller' && !process.env.HAND_OFF) handOff = off;
+    }
     say('camp pry bar', `let go at the ride point (${f2(far)} m from the head): ${one(a)}; ${toolsLine(r)}`);
     // the torch: left pinch, kept shut from here on
     p = r.tools.torch.position; point = [p[0], p[1] + 0.03, p[2]];
@@ -185,6 +200,7 @@ try {
     far = await reachTo('left', [LAMP_FLAME[0], LAMP_FLAME[1] + 0.07, LAMP_FLAME[2]]);
     await e.step(6, 2);
     r = await e.report();
+    if (!r.tools.torch.lit && MODE === 'controller') { const u = await w.use('left'); r = await e.report(); say('camp lamp', `the touch did not light it; left trigger: ${one(u)}`); }
     say('camp lamp', `${walked(wk)}; left hand at the flame, ${f2(far)} m from the head; actions: ${one(r.actions.slice(n0))}; ${toolsLine(r)}`);
     await resultW('0 camp set-up by tracked hands', r.tools.torch.lit && r.tools.torch.location === 'other_hand' && r.tools.prybar.location === 'rides_at' ? 'works' : 'does not work', `${toolsLine(r)} at tick ${r.tick}`);
   }
@@ -211,8 +227,8 @@ try {
   // ================= the lead's job of 6:06 PM, Dec 22 =============================================================
   const CASE = process.env.CASE || 'A';
   const BUDGET_ENV = process.env.BUDGET_S ? Number(process.env.BUDGET_S) : null;
-  const SW_SLOW = armSwinger(e, w, config, { roomM: 0, coastM: 0.05, walkMps: 0.5, slowMps: 0.5 });
-  const SW_QUICK = armSwinger(e, w, config, { roomM: 0, coastM: 0.05, walkMps: 2.4, slowMps: 2.4, slowWithinM: 0 });
+  const SW_SLOW = MODE === 'controller' ? { swingTo: (pt, o) => stickTo(pt, { ...o, run: false }) } : armSwinger(e, w, config, { roomM: 0, coastM: 0.05, walkMps: 0.5, slowMps: 0.5 });
+  const SW_QUICK = MODE === 'controller' ? { swingTo: (pt, o) => stickTo(pt, { ...o, run: true }) } : armSwinger(e, w, config, { roomM: 0, coastM: 0.05, walkMps: 2.4, slowMps: 2.4, slowWithinM: 0 });
   const at3 = (p) => `[${p.map(f2).join(', ')}]`;
   const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
   const keySlot = (r) => { const c = Math.cos(r.walker.yaw), s = Math.sin(r.walker.yaw); return [r.walker.x + c * -0.16 - s * 0.08, r.walker.y + RIDE_UP, r.walker.z - s * -0.16 - c * 0.08]; };
@@ -220,7 +236,6 @@ try {
   // The game takes a tracked hand's place from the emulator's hand, which is not the place the tool gives it: read from
   // the actions' own `at` (run A: a1 and a4, both +0.13 m in x, +0.01..0.02 m in z, the rig not turned). The tool
   // subtracts it, so that the hand's own point comes to the place meant; each action's `at` is printed.
-  let handOff = (process.env.HAND_OFF ?? '0.13,0,0.015').split(',').map(Number);
   const handTo = async (side, p) => { const far = await w.hand(side, [p[0] - handOff[0], p[1] - handOff[1], p[2] - handOff[2]]); return far; };
   const atOf = (actions) => (actions.length && actions[0].at ? at3(actions[0].at) : 'none given');
   const keyLine = (r) => `key ${r.tools.key.location} at ${at3(r.tools.key.position)}`;
@@ -229,7 +244,7 @@ try {
   const section = async (name, fn) => {
     try { await fn(); } catch (err) {
       result(name, 'NOT RUN', `broke off: ${String(err && err.stack ? err.stack : err).slice(0, 500)}`);
-      try { await w.setHead([0, 1.6, 0]); await e.set({ left: { pinch: 1 }, right: { pinch: 0 } }); await handsAt(); await e.step(2, 2); } catch { /* the next section says */ }
+      try { await w.setHead([0, 1.6, 0]); await e.set({ left: { pinch: 1, squeeze: 1, stick: [0, 0], click: false }, right: { pinch: 0, squeeze: 0, trigger: 0 } }); await handsAt(); await e.step(2, 2); } catch { /* the next section says */ }
     }
   };
 
@@ -336,6 +351,7 @@ try {
     let m = await fullMech(); let where2 = `${f2(len - 0.75)} m short of the gears' point`;
     for (let i = 0; i < 8 && !m.keyRoomGearsJammed; i++) { await e.step(2, 2); m = await fullMech(); }
     if (!m.keyRoomGearsJammed) { far = await w.hand('right', GEARS); where2 = "at the gears' own point"; for (let i = 0; i < 8 && !m.keyRoomGearsJammed; i++) { await e.step(2, 2); m = await fullMech(); } }
+    if (!m.keyRoomGearsJammed && MODE === 'controller') { await w.use('right'); m = await fullMech(); where2 += ', then the right TRIGGER pulled'; }
     r = await e.report(); const s = await state();
     const acts = r.actions.slice(n0);
     const jam = acts.find((x) => x.action === 'jam_gears');
@@ -348,8 +364,47 @@ try {
     const rel = await pinch('right', 0);
     r = await e.report();
     await resultW(`${label}: the hand opened after the jam`, r.tools.prybar.location === 'rides_at' ? 'PASS' : 'FAIL', `hand opened ${f2(farO)} m from the head, ${f2(dist3(armP, ridePoint(r)))} m from the belt's ride point: ${one(rel)}; ${toolsLine(r)}; ${msgs(r)}`);
+    if (r.tools.prybar.location === 'ground') {
+      // the bar lies on the floor (the let-go away from the belt): the words 3.5 s on, then taken back and put on the belt
+      const bp = r.tools.prybar.position;
+      await handsAt(); await e.step(210, 30);
+      const r35 = await e.report();
+      let wk = null;
+      if (Math.hypot(bp[0] - r35.walker.x, bp[2] - r35.walker.z) > 0.62) wk = await swingTo([bp[0], bp[2]], { stop: 0.45 });
+      const farB = await reachTo('right', [bp[0], bp[1] + 0.03, bp[2]], true);
+      const g2 = await pinch('right', 1);
+      await w.setHead([0, 1.6, 0]); await e.step(1);
+      let r2 = await e.report();
+      await handTo('right', ridePoint(r2)); await e.step(2, 2);
+      const rel2 = await pinch('right', 0);
+      r2 = await e.report();
+      await resultW(`${label}: the bar taken back from the floor and put on the belt`, r2.tools.prybar.location === 'rides_at' ? 'PASS' : 'FAIL', `the bar lay at ${at3(bp)}; 3.5 s after the let-go: ${msgs(r35)}; ${wk ? walked(wk) : 'no step needed'}; head bent, right hand at the bar ${f2(farB)} m from the head; closed: ${one(g2)}; hand carried to the belt's ride point and opened: ${one(rel2)}; ${toolsLine(r2)}`);
+    }
     await handsAt(); await e.step(2, 2);
     return { ok: Boolean(jam), jamTick, elapsed, margin };
+  };
+  /** The key in the satchel, the pry bar on the belt, the right hand empty: the hand closed at six places on the line from the bar to the key. */
+  const whichOne = async () => {
+    await w.setHead([0, 1.6, 0]); await e.step(1);
+    const out = []; let allOk = true;
+    for (const f of [0, 0.25, 0.45, 0.55, 0.75, 1]) {
+      let r = await e.report();
+      if (r.tools.key.location !== 'rides_at' || r.tools.prybar.location !== 'rides_at') { out.push(`part ${f}: not tried (${toolsLine(r)})`); allOk = false; break; }
+      const bp = ridePoint(r); const kp = keySlot(r); const barAt = r.tools.prybar.position;
+      const p = [0, 1, 2].map((i) => bp[i] + (kp[i] - bp[i]) * f);
+      await handTo('right', p); await e.step(2, 2);
+      const g = await pinch('right', 1);
+      r = await e.report();
+      const at = g.length && g[0].at ? g[0].at : p;
+      const got = /_hand$/.test(r.tools.key.location) ? 'key' : /_hand$/.test(r.tools.prybar.location) ? 'prybar' : 'nothing';
+      const dk = dist3(at, kp); const db = dist3(at, bp);
+      if (got !== (dk < db ? 'key' : 'prybar')) allOk = false;
+      const rel = await pinch('right', 0);
+      r = await e.report();
+      out.push(`part ${f} of the way from the bar to the key, hand point ${at3(at)}${g.length && g[0].at ? '' : ' (as placed; no place given with the action)'}: ${f3(db)} m from the belt's ride point (the bar's own place in the state ${at3(barAt)}), ${f3(dk)} m from the key's satchel place -> took ${got} (${one(g)}); opened there: ${one(rel)}; ${toolsLine(r)}`);
+    }
+    await handsAt(); await e.step(2, 2);
+    await resultW(`w which thing the closing ${MODE === 'controller' ? 'controller (squeeze)' : 'tracked hand (pinch)'} takes with the key and the pry bar both within 0.35 m: the nearer one each time`, allOk ? 'PASS' : 'FAIL', out.join(' | '));
   };
   const slabTrace = async (halfSeconds) => {
     const trace = [];
@@ -439,7 +494,7 @@ try {
       let t3 = null;
       if (k0.tools.key.location === 'pedestal') t3 = await takeKey('A3 key taken again (trap 3)');
       if (!t3 || !t3.ok) { result('b1 jam at a slow pace', 'NOT RUN', `the key was ${k0.tools.key.location}, the trap could not be started again`); return; }
-      const j = await jamWithBar('b1 gears jammed by the pry bar held by pinch, slow pace (hands 0.5 m/s)', SW_SLOW, 'slow, each hand 0.5 m/s', t3, budget);
+      const j = await jamWithBar(MODE === 'controller' ? 'b1 gears jammed by the pry bar held by squeeze, walking pace (left stick, no run)' : 'b1 gears jammed by the pry bar held by pinch, slow pace (hands 0.5 m/s)', SW_SLOW, MODE === 'controller' ? 'the left stick full forward, no run' : 'slow, each hand 0.5 m/s', t3, budget);
       if (!j.ok) return;
       say('far slab', `${await slabTrace(8)}; ${await door4()}`);
       const p0 = await swingTo([0, -69.3], { stop: 0.15 });
@@ -468,6 +523,23 @@ try {
         await e.step(30, 10);
         r = await e.report();
         await resultW('c1 the fourth door by tracked hands, Key Room to Gallery, once the files came', String(r.areaId) === '7' && r.walker.z < -70.5 ? 'PASS' : 'FAIL', `${walked(p2)}; ${where(r)}; ${await door4()}; ${mechLine(await fullMech())}; ${toolsLine(r)}; ${keyLine(r)}; set-backs ${await setBacks()}; state id ${(await state()).stateId}`);
+        if (String(r.areaId) === '7') {
+          // the 97th's order: the key let go in the Gallery and taken back, then the fourth door the other way
+          const d = await letKeyGo((rr) => [rr.walker.x, rr.walker.y + 1.0, rr.walker.z - 0.55]);
+          await e.step(210, 30);
+          r = await e.report();
+          await resultW('a2 key let go in the Gallery over open floor', d.ok && r.tools.key.location === 'ground' ? 'PASS' : 'FAIL', `${d.line}; 3.5 s later: ${msgs(r)}; ${keyLine(r)}`);
+          if (r.tools.key.location === 'ground') {
+            const pk = await pickKeyUp();
+            await resultW('a2 key taken back from the Gallery floor by pinch', pk.ok ? 'PASS' : 'FAIL', pk.line);
+          }
+          await section('w which thing the hand takes', whichOne);
+          const b0 = await swingTo([0, -70.0], { stop: 0.15 });
+          const b1 = await swingTo([0, -69.2], { stop: 0.15 });
+          await e.step(30, 10);
+          r = await e.report();
+          await resultW('c2 the fourth door by tracked hands, Gallery back to Key Room', String(r.areaId) === '6' && r.walker.z > -69.6 ? 'PASS' : 'FAIL', `${walked(b0)}; ${walked(b1)}; ${where(r)}; ${await door4()}; ${toolsLine(r)}; ${keyLine(r)}; set-backs ${await setBacks()}`);
+        }
       }
     });
   }
@@ -490,7 +562,7 @@ try {
       await walkIn();
       const t1 = await takeKey('B1 key taken from the pedestal by the right pinch');
       if (!t1.ok) return;
-      const j = await jamWithBar('b2 gears jammed by the pry bar held by pinch, quick pace (hands 2.4 m/s)', SW_QUICK, 'quick, each hand 2.4 m/s', t1, budget);
+      const j = await jamWithBar(MODE === 'controller' ? 'b2 gears jammed by the pry bar held by squeeze, running (left stick pressed in)' : 'b2 gears jammed by the pry bar held by pinch, quick pace (hands 2.4 m/s)', SW_QUICK, MODE === 'controller' ? 'the left stick full forward and pressed in (run)' : 'quick, each hand 2.4 m/s', t1, budget);
       jammed = j.ok;
       if (j.ok) say('far slab', `${await slabTrace(7)}; ${await door4()}`);
     });
