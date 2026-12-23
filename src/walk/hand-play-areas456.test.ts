@@ -501,7 +501,7 @@ describe('hand-driven play: Key Room (area 6)', () => {
     np.wait(8.0); expect(np.tools().prybar).toBe('rides_at');
     expect(np.press()).toBe('jam_gears');
   });
-  it('a headset hand takes the key with a grip at the key, not with a trigger and not from 0.5 m off; a grip jams the gears', () => {
+  it('a headset hand takes the key with a grip at the key, not with a trigger and not from 0.5 m off; a grip at range no longer jams the gears (Ruling 538tw)', () => {
     const v = mk(); v.walkTo(0, -66.4); v.walkTo(-0.5, -67.3);
     const keyAt = [...v.s.tools.positions.key] as [number, number, number];
     expect(Math.hypot(keyAt[0] - v.w.x, keyAt[2] - v.w.z)).toBeLessThan(0.8);
@@ -509,7 +509,9 @@ describe('hand-driven play: Key Room (area 6)', () => {
     expect(v.press({ hand: 'main', at: [keyAt[0], keyAt[1] + 0.5, keyAt[2]] })).toBe('none');
     expect(v.press({ hand: 'main', at: keyAt })).toBe('take_key');
     v.walkTo(-1.9, -68.8);
-    expect(v.press({ hand: 'main', at: [v.w.x - 0.5, v.w.y + 1.2, v.w.z] })).toBe('jam_gears');
+    // Ruling 538tw (job 494wb): with the pry bar on the belt a headset grip at range no longer jams the gears.
+    expect(v.press({ hand: 'main', at: [v.w.x - 0.5, v.w.y + 1.2, v.w.z] })).not.toBe('jam_gears');
+    expect([v.m.keyRoomGearsJammed, v.tools().prybar]).toEqual([false, 'rides_at']);
   });
 });
 

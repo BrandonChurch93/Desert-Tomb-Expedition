@@ -299,10 +299,16 @@ describe('headset session parity on merged head (Ruling 538mi rows 1-3)', () => 
     stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSample(0, { kind: 'hand', pinch: 1 }, { kind: 'hand', position: rideLocal, pinch: 0 }), 1);
     expect(s.tools.inventory.key.location).toBe('rides_at');
 
-    // Jam gears via controller trigger
-    s.walker.x = -1.5; s.walker.z = -68.8;
-    const gearLocal = worldToLocal(sim, st, [-1.9, -2.0, -68.8]);
-    const jam = stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSample(0, { kind: 'controller', squeeze: 1 }, { kind: 'controller', position: gearLocal, pinch: 1 }), 1);
+    // Jam gears: Ruling 538tw (job 494wb) — a controller trigger at range no longer jams them. The right controller
+    // squeezes at the belt (draws the pry bar) and carries it onto the gears.
+    s.walker.x = -2.2; s.walker.z = -68.8;
+    const drawLocal = worldToLocal(sim, st, [s.walker.x, s.walker.y + 0.9, s.walker.z]);
+    stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSample(0, { kind: 'controller', squeeze: 1 }, { kind: 'controller', position: drawLocal, squeeze: 0 }), 1);
+    stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSample(0, { kind: 'controller', squeeze: 1 }, { kind: 'controller', position: drawLocal, squeeze: 1 }), 1);
+    expect(s.tools.inventory.prybar.location).toBe('main_hand');
+    expect(s.mechanisms.keyRoomGearsJammed).toBe(false);
+    const gearLocal = worldToLocal(sim, st, [-2.4, -2.0, -69.0]);
+    const jam = stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSample(0, { kind: 'controller', squeeze: 1 }, { kind: 'controller', position: gearLocal, squeeze: 1 }), 1);
     expect(jam.actions.some((a) => a.action === 'jam_gears')).toBe(true);
     expect(s.mechanisms.keyRoomGearsJammed).toBe(true);
     stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSample(0, { kind: 'controller', squeeze: 1 }, { kind: 'controller', position: gearLocal, pinch: 0 }), Math.ceil(3.1 * 60));

@@ -5,6 +5,7 @@ import { WalkSimulation } from './simulation';
 import { HAND_REACH_M, interactLive, liveNumbers } from './live-step';
 import { newSessionRigState, sessionNumbers, stepSessionFrame, type SessionHandSample } from './session-input';
 import { BURIAL_MASK_HAND_REACH_M } from '../world/burial/maskGrabReach';
+import { KEYROOM_GEAR_RECESS } from '../world/keyroom/spec';
 
 const live = liveNumbers(showcaseConfig);
 const sn = sessionNumbers(showcaseConfig);
@@ -49,7 +50,9 @@ describe('Ruling 538rj / 494rl: gear-jam bolster, Burial mask reach, and hand-on
     const sim = new WalkSimulation(showcaseConfig.seed);
     const s = sim.state;
     s.areaId = '6';
-    s.walker.x = -1.2;
+    // Ruling 538tw (job 494wb): the walker stands 0.70 m from the large gear so the held pry bar can touch it
+    // (the belt is outside the gears' touch radius there, so the pinch at the belt draws the bar).
+    s.walker.x = -2.2;
     s.walker.y = -3.5;
     s.walker.z = -68.8;
     s.walker.yaw = Math.PI / 2;
@@ -59,17 +62,27 @@ describe('Ruling 538rj / 494rl: gear-jam bolster, Burial mask reach, and hand-on
 
     const st = newSessionRigState();
     const head = { position: [0, 1.6, 0] as [number, number, number], quaternion: [0, 0, 0, 1] as const };
-    // Prime one open tick, close pinch to jam gears, then open pinch
+    // Prime one open tick, then (Ruling 538tw: a pinch at range no longer jams) close the pinch at the belt to draw
+    // the pry bar, carry the pinched hand onto the large gear to jam the gears, then open the pinch
     stepSessionFrame(sim, colliders, live, sn, st, {
       head,
       left: makeHand([-0.2, 1.1, -0.35], 0),
       right: makeHand([0.2, 1.1, -0.35], 0),
     }, 1);
 
+    stepSessionFrame(sim, colliders, live, sn, st, {
+      head,
+      left: makeHand([-0.2, 1.1, -0.35], 0),
+      right: makeHand([0, 0.9, 0], 1),
+    }, 1);
+    expect(s.tools.inventory.prybar.location).toBe('main_hand');
+    expect(s.mechanisms.keyRoomGearsJammed).toBe(false);
+    const gear = KEYROOM_GEAR_RECESS.largeGearCenter;
+    const gearLocal: [number, number, number] = [-(gear[2] - s.walker.z), gear[1] - s.walker.y, gear[0] - s.walker.x];
     const jamOut = stepSessionFrame(sim, colliders, live, sn, st, {
       head,
       left: makeHand([-0.2, 1.1, -0.35], 0),
-      right: makeHand([0.2, 1.1, -0.35], 1),
+      right: makeHand(gearLocal, 1),
     }, 1);
     expect(s.mechanisms.keyRoomGearsJammed).toBe(true);
     expect(jamOut.actions.some((a) => a.action === 'jam_gears')).toBe(true);
