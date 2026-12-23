@@ -1457,6 +1457,7 @@ export function handTurnPrompt(
  * category. Empty where the list has no such cans.
  */
 const isCampCans = (c: BoxCollider): boolean => c.areaId === '1' && c.kind === 'prop' && c.name === 'Metal cans (2)';
+const isGiantScorpion = (c: BoxCollider): boolean => c.areaId === '7' && /^Giant scorpion$/i.test(c.name);
 function drawnCampCans(colliders: readonly BoxCollider[]): BoxCollider[] {
   return colliders.filter(isCampCans).map((c) => ({ ...c, category: 'obstacle' as const }));
 }
@@ -1576,9 +1577,17 @@ export function dropHeldLive(
     const bodyRadius = n.bodyWidthM * 0.5;
     // Is the hand inside a solid at the hand's own height (a wall, a slab, a shut crate)? The walker's own
     // collision test, in a band no taller than the hand: a point inside a solid is pushed further than the body's radius.
-    // The camp's cans are left out of this test (Ruling 538mq, kept by Ruling 538ne): a hand opened in them or
-    // over them is not out of reach; the thing rests on the ground beside them, below.
-    const stand = resolveHorizontalCollision(at[0], at[1] - 0.15, at[2], bodyRadius, 0.15, colliders.filter((c) => !isCampCans(c)));
+    // The camp's cans (Ruling 538mq, kept by Ruling 538ne) and the Area 7 giant scorpion fight blocker (494sm)
+    // are left out of this unreachable test: a hand opened over them is not out of reach; the thing rests on the
+    // gallery floor 0.1 m short of the blocker on the walker's side instead.
+    const stand = resolveHorizontalCollision(
+      at[0],
+      at[1] - 0.15,
+      at[2],
+      bodyRadius,
+      0.15,
+      colliders.filter((c) => !isCampCans(c) && !isGiantScorpion(c)),
+    );
     const pushed = Math.hypot(stand.x - at[0], stand.z - at[2]);
     if (holder) {
       placeTorchInHolder(s.tools, holder.id);
