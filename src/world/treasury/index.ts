@@ -27,6 +27,21 @@ import {
 } from './spec';
 import { createTreasuryTextureAtlas } from './textures';
 import {
+  TREASURY_COINS_DEFAULT_POS,
+  TREASURY_POT_COIN_CUE_MAP,
+  TREASURY_POT_DEFAULT_POS,
+  TreasuryPotCoinEmitter,
+  toTreasuryWalkEvent,
+  type TreasuryBreakCause,
+  type TreasuryPotSizeClass,
+  type TreasurySoundCueId,
+  type TreasurySoundEvent,
+  type TreasurySoundEventListener,
+  type TreasurySoundEventName,
+  type TreasurySoundVec3,
+  type TreasuryWalkEventLike,
+} from './potCoinEvents';
+import {
   installBlenderAsset, loadBlenderAsset,
   defaultBlenderAssetIo,
   TREASURY_ASSET,
@@ -151,6 +166,8 @@ export interface TreasuryUnitResult {
   readonly getSconceFlamesAsset: () => TreasurySconceFlamesHandle | null;
   readonly setFigureTier: (tier: TreasuryTier, opts?: { readonly keepCurrent?: boolean }) => Promise<boolean>;
   readonly setShellTier: (tier: TreasuryTier) => Promise<boolean>;
+  /** Area 4a pot & coin sound event emitter for sound cues P07, P09, P10, P11, P12, P17, P18. */
+  readonly potCoinEvents: TreasuryPotCoinEmitter;
 }
 
 /**
@@ -1340,9 +1357,12 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
       })
     : atlas.ready;
 
+  const potCoinEvents = new TreasuryPotCoinEmitter();
+
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
+    potCoinEvents.dispose();
     clayJars?.dispose(); clayJars = null;
     spokedWheel?.dispose(); spokedWheel = null;
     banglesBeads?.dispose(); banglesBeads = null;
@@ -1404,6 +1424,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
     getSconceFlamesAsset: () => sconceFlames,
     setFigureTier,
     setShellTier,
+    potCoinEvents,
   };
 }
 
@@ -1411,8 +1432,21 @@ export {
   TREASURY_AREA_ID,
   TREASURY_BOUNDS,
   TREASURY_BUDGET,
+  TREASURY_COINS_DEFAULT_POS,
   TREASURY_DEFAULT_SEED,
   TREASURY_DOOR,
+  TREASURY_POT_COIN_CUE_MAP,
+  TREASURY_POT_DEFAULT_POS,
   TREASURY_UNIT,
+  TreasuryPotCoinEmitter,
+  toTreasuryWalkEvent,
+  type TreasuryBreakCause,
+  type TreasuryPotSizeClass,
+  type TreasurySoundCueId,
+  type TreasurySoundEvent,
+  type TreasurySoundEventListener,
+  type TreasurySoundEventName,
+  type TreasurySoundVec3,
   type TreasuryTier,
+  type TreasuryWalkEventLike,
 };
