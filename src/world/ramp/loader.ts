@@ -97,6 +97,9 @@ export const RAMP_STAGING_MESH_NAMES: readonly string[] = [
   'ramp_cobwebs',
 ];
 
+/** Of the staging the loaded ramp replaces: the three that leave the scene with it (Ruling 538ro part B item 3). */
+export const RAMP_STAGING_OUT_OF_SCENE_NAMES: readonly string[] = [];
+
 /** Kept from the staging: the embers, the dust, the hall's near wall, and the cone flames for a run with no baked
  * ramp (Node, a failed load). Once the baked ramp is in, `src/world/ramp/index.ts` hides those cones and mounts
  * the sculpted tongues of `./flame.ts` in their place. */
