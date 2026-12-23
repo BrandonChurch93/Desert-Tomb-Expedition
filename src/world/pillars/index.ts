@@ -119,6 +119,22 @@ export interface PillarsUnitResult {
  * Builds the complete Phase 4 Hall of Pillars unit (Area 4).
  * 100% deterministic from `seed` and `tier`; staging in code (stand-in); well within rough-tier and unit budgets.
  */
+export const PILLARS_FAR_DOOR_SURROUND_FALLBACK_NAME = 'pillars_far_door_surround';
+
+/**
+ * Removes the code-made far-door surround fallback from the scene once the made
+ * `far_door_surround` mesh is mounted (Ruling 538rp / 494sj). The fallback stays
+ * in `unit.meshes` so `dispose()` frees it as before.
+ */
+export function retireFarDoorSurroundFallback(group: THREE.Object3D): THREE.Object3D | null {
+  const oldSurr = group.getObjectByName(PILLARS_FAR_DOOR_SURROUND_FALLBACK_NAME);
+  if (oldSurr) {
+    oldSurr.visible = false;
+    oldSurr.removeFromParent();
+  }
+  return oldSurr ?? null;
+}
+
 export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnitResult {
   const seed = options.seed ?? PILLARS_DEFAULT_SEED;
   const tier: PillarsTier = options.tier ?? 'rough';
@@ -794,8 +810,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         surrMesh.material = materials.farDoorSurround;
         surrMesh.receiveShadow = true;
         tagBaked(surrMesh, 'pillars_far_door_surround_baked');
-        const oldSurr = group.getObjectByName('pillars_far_door_surround');
-        if (oldSurr) oldSurr.visible = false;
+        retireFarDoorSurroundFallback(group);
         group.add(surrMesh);
         added.push({ parent: group, child: surrMesh });
       }
