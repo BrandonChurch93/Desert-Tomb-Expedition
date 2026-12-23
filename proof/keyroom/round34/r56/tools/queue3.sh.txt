@@ -1,0 +1,10 @@
+#!/bin/sh
+# Job 494vs: the runs one after another (each chain waits for no browser and for memory). Never edit while it runs.
+D=out/work/keyroom_r56
+sh $D/chainB.sh 118
+sh $D/chainA.sh 118 hand:press:corner,3.6,3.4
+NO_TRIGGER=1 sh $D/chainA.sh 118 controller:press:ped
+sh $D/chainA.sh 118 hand:touch:3.0,2.0,1.5,1.0,0.5
+sh $D/chainA.sh 118 desktop:3.0 desktop:2.5 desktop:1.5 desktop:1.0 desktop:0.5
+sh $D/chainA.sh 118 hand:press:ped
+echo "queue3 done $(TZ=America/Denver date '+%H:%M:%S MST')" >> $D/chainA-118.done
