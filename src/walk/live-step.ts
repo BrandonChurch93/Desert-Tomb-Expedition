@@ -635,6 +635,15 @@ export function stepLiveTicks(
   }
   for (let i = 0; i < steps; i++) {
     tidyPressWords(s, n.doorSealReachM); // words of a blocked press go when the walker has the thing or has left the place
+    if (
+      s.tools.doorSealMessages.some((msg) => msg.text === GEARS_LIFT_WAIT_TEXT) &&
+      (s.mechanisms.keyRoomDoorDropProgress <= 0 ||
+        s.tools.inventory.prybar.location !== 'gear_recess' ||
+        s.areaId !== '6' ||
+        Math.hypot(-1.9 - s.walker.x, -68.8 - s.walker.z) > 2.5)
+    ) {
+      s.tools.doorSealMessages = s.tools.doorSealMessages.filter((msg) => msg.text !== GEARS_LIFT_WAIT_TEXT);
+    }
     const x0 = i === 0 ? frameX : s.walker.x, z0 = i === 0 ? frameZ : s.walker.z;
     const setbacks = i === 0 ? frameSetbacks : s.danger.setBackCount;
     if (input.turn !== 0) s.walker.yaw -= input.turn * turnRate * dt;
@@ -859,7 +868,7 @@ function pressLive(
     s.tools.doorSealMessages = [{
       thing: 'prybar',
       kind: 'take',
-      text: 'Slabs lifting — wait a moment',
+      text: GEARS_LIFT_WAIT_TEXT,
       worldPosition: [bp[0] + 0.55, pos[1] + n.eyeHeightM - 0.25, bp[2]],
       atReadingDistance: true,
       strongShadow: true,
@@ -1422,7 +1431,9 @@ export function liveInteractionPrompts(
     if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil basin', -1.75, -2.5, -55.2);
     if (!m.bridgeChainPulled) add('prybar', 'E: Pull bridge chain', 1.8, -2.0, -55.4);
   } else if (state.areaId === '6') {
-    if (m.keyRoomTrapActive && !m.keyRoomGearsJammed) add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8);
+    if (m.keyRoomTrapActive && !m.keyRoomGearsJammed && isToolWithWalker(state.tools.inventory.prybar, false)) {
+      add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8);
+    }
     if (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && m.keyRoomDoorDropProgress <= 0 && state.tools.inventory.prybar.location === 'gear_recess') {
       add('prybar', 'E: Pull pry bar free of gears', -1.9, -2.0, -68.8);
     }
@@ -1535,6 +1546,8 @@ export function sessionPickupPrompts(
   }
   return out;
 }
+
+const GEARS_LIFT_WAIT_TEXT = 'Slabs lifting — wait a moment';
 
 /** Exact one-time prompt shown on first tracked-hand play (Ruling 538qd). */
 export const HAND_TURN_PROMPT_TEXT = 'Pinch thumb to middle finger to turn.';
