@@ -23,6 +23,10 @@
 //   node tools/ramp-climb-out.mjs <label> <keys|controller|hand> [run|walk]     run is the default
 //   RAMP_SIZE=64x36 makes the page small for the session ways (the state is measured, not the picture);
 //   the keys way always uses the usual 320x180 (its drags are in that page's pixels).
+//   RAMP_LIFT_WAIT_S=420 is the longest the tool waits, once, for the escape's gate before it tries the lift again
+//   (job 494xd): a lift try that is told to wait ("Escape route settling") has started the group gallery_kings_far;
+//   the tool then only reads deferredLoadStatus() until the groups escape and gallery_kings_far are ready. On a
+//   64x36 page that took about 217 s on this machine (MEASURED Dec 23), far more than the 40 tries of before.
 //
 // Machine note: one browser-backed run at a time; read MemAvailable first (about 3,000 MB wanted).
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -38,6 +42,7 @@ const RUN = process.argv[4] !== 'walk';
 const SIZE = WAY_BY !== 'keys' && process.env.RAMP_SIZE ? process.env.RAMP_SIZE.split('x').map(Number) : null;
 const KIND = { keys: 'desktop keys', controller: 'controllers', hand: 'tracked hands' }[WAY_BY];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const LIFT_WAIT_S = Number(process.env.RAMP_LIFT_WAIT_S || 420);
 const f3 = (v) => Math.round(v * 1000) / 1000;
 const config = loadConfig({ quiet: true });
 const hz = config.clock.tickHz;
@@ -187,17 +192,39 @@ try {
   await e.step(8, 4);
   let s = await state(); let tries = 0;
   const lift = WAY_BY === 'hand' ? (v) => ({ pinch: v }) : (v) => ({ squeeze: v, trigger: 0 });
+  // each try of the lift is recorded: the tick, and the actions the page's own step gave back for it
+  const liftTries = []; const liftWall0 = Date.now(); let liftWait = null;
   for (; tries < 40 && !s.escape; tries++) {
+    const before = (await e.report()).actions.length;
     await e.set({ right: { p: [0.0, 0.85, -0.75], q: [0, 0, 0, 1], ...lift(0) } });
     await e.step(4, 4);
     await e.set({ right: { p: [0.0, 0.85, -0.75], q: [0, 0, 0, 1], ...lift(1) } });
     await e.step(4, 4);
     s = await state();
+    liftTries.push({ try: tries + 1, tick: s.tick, wallS: f3((Date.now() - liftWall0) / 1000), actions: (await e.report()).actions.slice(before).map((x) => (typeof x === 'string' ? x : x.action ?? JSON.stringify(x))) });
     if (s.escape) break;
+    // ---- the wait for the escape gate: read only (job 494xd). Once, after the first try that was told to wait.
+    if (!liftWait && liftTries[liftTries.length - 1].actions.includes('lift_mask_waiting')) {
+      const ready = async () => { const st = await call('deferredLoadStatus'); const g = (id) => st.find((x) => x.id === id)?.ready === true; return { escape: g('escape'), kingsFar: g('gallery_kings_far') }; };
+      const w0 = Date.now(); let g = await ready(); let waited = 0;
+      await e.set({ right: { p: [0.0, 0.85, -0.75], q: [0, 0, 0, 1], ...lift(0) } });
+      while (!(g.escape && g.kingsFar) && Date.now() - w0 < LIFT_WAIT_S * 1000) { await e.step(4, 4); waited += 4; await sleep(500); g = await ready(); }
+      liftWait = { afterTry: tries + 1, wallS: f3((Date.now() - w0) / 1000), ticks: waited, escapeReady: g.escape, kingsFarReady: g.kingsFar };
+    }
+    // ---- the wait ends
     await sleep(500);
   }
+  out.liftTries = liftTries; out.liftWait = liftWait;
   let liftNote = `mask lifted by the real right hand at the sarcophagus (${WAY_BY === 'hand' ? 'pinch' : 'squeeze'}, try ${tries + 1}): mask ${s.mask}`;
   if (!s.escape) { sets += 1; await e.mech({ maskLifted: true, escapeActive: true }); liftNote = `the hand's lift did not come in ${tries} tries; escape SET by patch (no mask in the hand)`; }
+  {
+    // the tries, told in runs of the same answer
+    const runs = [];
+    for (const x of liftTries) { const a = x.actions.join('+') || 'no action'; const last = runs[runs.length - 1]; if (last && last.a === a) { last.to = x.try; last.tickTo = x.tick; last.wallTo = x.wallS; } else runs.push({ a, from: x.try, to: x.try, tickFrom: x.tick, tickTo: x.tick, wallFrom: x.wallS, wallTo: x.wallS }); }
+    row('the mask lift, try by try (same pose each try: right hand at [0, 0.85, -0.75] of the floor space, shut after 4 ticks open; half a second of wall time between tries)', null,
+      runs.map((r) => `${r.from === r.to ? `try ${r.from}` : `tries ${r.from} to ${r.to}`}: ${r.a} (tick ${r.tickFrom}${r.to > r.from ? ` to ${r.tickTo}` : ''}; ${r.wallFrom}${r.to > r.from ? ` to ${r.wallTo}` : ''} s of wall time after the first try began)`).join(' | ')
+        + (liftWait ? ` | after try ${liftWait.afterTry} the tool waited ${liftWait.wallS} s of wall time (${liftWait.ticks} ticks, hand open, nothing set) for the escape's gate, read by deferredLoadStatus(): group escape ${liftWait.escapeReady ? 'ready' : 'NOT ready'}, group gallery_kings_far ${liftWait.kingsFarReady ? 'ready' : 'NOT ready'} at its end` : ' | no wait was needed'));
+  }
   const okPut2 = await put(START[0], START[1], Math.PI);
   await armsDown();
   await e.step(4, 4);
