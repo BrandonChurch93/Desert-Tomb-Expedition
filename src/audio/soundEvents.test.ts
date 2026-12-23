@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import { PerspectiveCamera } from 'three';
 import showcaseConfig from '../../config/showcase.json';
 import { WalkSimulation } from '../walk/simulation';
 import { SOUND_PACK_INDEX, hasPackCue } from './packs';
+import { SoundEngine } from './soundEngine';
 import { SoundEventRouter, footstepCueForState } from './soundEvents';
 
 function makeSim() {
@@ -312,5 +314,83 @@ describe('Ruling 538nx/538rc: live-game sound packs & event routing (138 cues)',
       .toEqual(expect.arrayContaining(['A06', 'A11']));
     expect(loopsFor(() => { sim.state.areaId = '5'; }))
       .toEqual(expect.arrayContaining(['A06', 'A14']));
+  });
+
+  it('Ruling 538ro: SoundEngine prefetches all 4 packs on unlock() and replays queued first shots once decoded', async () => {
+    const fetchedUrls: string[] = [];
+    const startedShots: Array<{ offset: number; duration?: number }> = [];
+    const resolvers: Array<() => void> = [];
+
+    const origWindow = (globalThis as Record<string, unknown>).window;
+    const origFetch = globalThis.fetch;
+
+    class FakeAudioContext {
+      state: AudioContextState = 'running';
+      currentTime = 0;
+      destination = {};
+      listener = {};
+      resume = async () => { this.state = 'running'; };
+      close = async () => {};
+      createGain() { return { gain: { value: 1 }, connect() {}, disconnect() {} }; }
+      createPanner() {
+        return {
+          panningModel: '', distanceModel: '', refDistance: 1, maxDistance: 10, rolloffFactor: 1,
+          positionX: { setValueAtTime() {} }, positionY: { setValueAtTime() {} }, positionZ: { setValueAtTime() {} },
+          connect() {}, disconnect() {},
+        };
+      }
+      createBufferSource() {
+        return {
+          buffer: null, loop: false, loopStart: 0, loopEnd: 0, playbackRate: { value: 1 },
+          connect() {}, disconnect() {}, stop() {},
+          start(_when?: number, offset = 0, duration?: number) {
+            if (!this.loop) startedShots.push({ offset, duration });
+          },
+        };
+      }
+      decodeAudioData() {
+        return new Promise((resolve) => {
+          resolvers.push(() => resolve({ duration: 200, numberOfChannels: 1, sampleRate: 48000 }));
+        });
+      }
+    }
+
+    (globalThis as Record<string, unknown>).window = {
+      AudioContext: FakeAudioContext,
+      addEventListener() {},
+      removeEventListener() {},
+    };
+    globalThis.fetch = (async (url: string | URL | Request) => {
+      fetchedUrls.push(String(url));
+      return { ok: true, status: 200, arrayBuffer: async () => new ArrayBuffer(8) } as Response;
+    }) as typeof fetch;
+
+    try {
+      const engine = new SoundEngine({ seed: showcaseConfig.seed, enabled: false });
+      await engine.unlock();
+      // All 4 packs prefetched strictly after unlock() (user gesture)
+      expect(fetchedUrls.length).toBe(Object.keys(SOUND_PACK_INDEX.packs).length);
+
+      // Trigger a one-shot cue BEFORE packs finish decoding
+      const sim = makeSim();
+      const cam = new PerspectiveCamera();
+      const prev = sim.snapshot();
+      engine.step(null, prev, cam);
+      sim.state.mechanisms.doorSunDiscTurned = true;
+      engine.step(prev, sim.snapshot(), cam);
+      expect(startedShots.length).toBe(0);
+
+      // Finish decoding all packs -> queued first shots flush and play
+      await new Promise((r) => setTimeout(r, 10));
+      expect(resolvers.length).toBe(Object.keys(SOUND_PACK_INDEX.packs).length);
+      for (const r of resolvers) r();
+      await new Promise((r) => setTimeout(r, 10));
+      expect(startedShots.length).toBeGreaterThanOrEqual(2);
+      expect(engine.status().loadedPacks.sort()).toEqual(Object.keys(SOUND_PACK_INDEX.packs).sort());
+      engine.dispose();
+    } finally {
+      (globalThis as Record<string, unknown>).window = origWindow;
+      globalThis.fetch = origFetch;
+    }
   });
 });
