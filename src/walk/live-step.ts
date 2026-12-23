@@ -306,7 +306,8 @@ function interactTreasuryProps(
     const potD = distTo(TREASURY_POT_INTERACT_POS[0], TREASURY_POT_INTERACT_POS[1], TREASURY_POT_INTERACT_POS[2]);
     if (potD <= reach) {
       const hasPrybar = isToolWithWalker(s.tools.inventory.prybar, false);
-      if (rt.potState === 'intact' && hasPrybar && by?.useOnly) {
+      const desktopPrybarInHand = !by && s.tools.inventory.prybar.location === 'main_hand';
+      if (rt.potState === 'intact' && ((hasPrybar && by?.useOnly) || desktopPrybarInHand)) {
         rt.potState = 'broken';
         s.events.push({ tick: s.tick, type: 'mechanism', cue: 'P10', detail: 'treasury_pot_prybar_break' });
         s.events.push({ tick: s.tick, type: 'mechanism', cue: 'P11', detail: 'treasury_shards_scatter' });
