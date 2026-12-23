@@ -10,9 +10,9 @@ function makeSim() {
   return new WalkSimulation(showcaseConfig.seed);
 }
 
-describe('Ruling 538nx/538rc: live-game sound packs & event routing (138 cues)', () => {
-  it('audio/packs.json holds all 138 live-game cues in multi-sound packs under 6,000,000 B', () => {
-    expect(SOUND_PACK_INDEX.cueCount).toBe(138);
+describe('Ruling 538nx/538rc/538uf: live-game sound packs & event routing (147 cues)', () => {
+  it('audio/packs.json holds all 147 live-game cues in multi-sound packs under 6,000,000 B', () => {
+    expect(SOUND_PACK_INDEX.cueCount).toBe(147);
     expect(SOUND_PACK_INDEX.totalBytes).toBeLessThan(6_000_000);
     expect(Object.keys(SOUND_PACK_INDEX.packs).length).toBeGreaterThanOrEqual(2);
     for (const pack of Object.values(SOUND_PACK_INDEX.packs)) {
