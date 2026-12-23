@@ -118,6 +118,8 @@ export interface SessionRigState {
   using: { main: boolean; other: boolean };
   /** Ruling 538ri 2c / 538rj 4a (494rl): tracks a tracked-hand gear-jam pinch so opening the hand returns the pry bar to the belt. */
   jamPinchHolster?: { main: boolean; other: boolean };
+  /** Ruling 538se (494th): rig-local held-prybar swing tracker (never triggered by walking, running, turning, or set-backs). */
+  prybarSwing?: { slot: HandSlot | null; prevLocal: Vec3 | null; cooldownTicks: number };
   handWalk: HandWalkState;
   handTurn: HandTurnState;
 }
@@ -579,6 +581,28 @@ export function stepSessionFrame(
   if (st.handWalk.stepFired && Math.hypot(w.x - beforeX, w.z - beforeZ) > 1e-4) {
     w.handSwingSteps = (w.handSwingSteps ?? 0) + 1;
     out.stepCue = footstepCueForState(sim.state);
+  }
+  // Ruling 538se (494th): H04 pry bar swing through air (controllers & tracked hands), rig-local hand speed only.
+  {
+    const ps = (st.prybarSwing ??= { slot: null, prevLocal: null, cooldownTicks: 0 });
+    ps.cooldownTicks = Math.max(0, ps.cooldownTicks - whole);
+    const loc = sim.state.tools.inventory.prybar.location;
+    const slot: HandSlot | null = loc === 'main_hand' ? 'main' : loc === 'other_hand' ? 'other' : null;
+    const hs = slot ? sample[slot === 'main' ? MAIN_SIDE : OTHER_SIDE] : null;
+    if (!slot || !hs) {
+      ps.slot = null; ps.prevLocal = null;
+    } else {
+      const p = hs.position;
+      if (ps.slot === slot && ps.prevLocal && ps.cooldownTicks === 0 && st.handWalk.swingHoldTicks === 0) {
+        const dt = whole / n.tickHz;
+        const spd = dt > 0 ? Math.hypot(p[0] - ps.prevLocal[0], p[1] - ps.prevLocal[1], p[2] - ps.prevLocal[2]) / dt : 0;
+        if (spd >= 1.8 && spd <= 12.0) {
+          sim.state.events.push({ tick: sim.state.tick, type: 'mechanism', detail: 'Session pry bar: swing' });
+          ps.cooldownTicks = Math.round(0.45 * n.tickHz);
+        }
+      }
+      ps.slot = slot; ps.prevLocal = [p[0], p[1], p[2]];
+    }
   }
   // Area 6 (Key Room): the hand that holds the lit torch touches a wall torch and it catches, with no press.
   {

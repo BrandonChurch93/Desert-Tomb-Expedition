@@ -2210,6 +2210,7 @@ export class BlockoutSceneCore {
   }
 
   private lastEscapeActive = false;
+  private lastMaskLifted = false;
 
   /**
    * Draws only the rooms that can be seen from the eye position (src/scene/roomCulling.ts).  Lights are never
@@ -2989,6 +2990,7 @@ export class BlockoutSceneCore {
     this.lastTorchLit = tools.inventory.torch.lit;
     this.torchAsset.update(this.simTimeS, this.lastTorchLit);
     this.syncJewelInHand(this.treasuryJewelTaken, tools);
+    this.burialUnit?.setMaskTaken(this.lastMaskLifted, tools.inventory.mask.location === 'sarcophagus');
   }
 
   /** 494sq: mount or detach the taken Treasury gold scorpion jewel on the player's hand mount. */
@@ -3263,6 +3265,7 @@ export class BlockoutSceneCore {
     this.lastEscapeActive = m.escapeActive;
     if (this.burialUnit) {
       this.burialUnit.setLidSlide(m.sarcophagusLidOpenProgress);
+      this.lastMaskLifted = m.maskLifted;
       this.burialUnit.setMaskTaken(m.maskLifted);
       this.burialUnit.setFiresLit(
         m.burialOilLit,

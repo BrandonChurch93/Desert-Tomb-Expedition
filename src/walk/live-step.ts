@@ -941,7 +941,7 @@ function pressLive(
         stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
         return { action: 'take_key', detail: 'Took tomb key — room trap triggered' };
       }
-      if (bestId === 'mask' && s.tools.inventory.mask.location === 'sarcophagus') {
+      if (bestId === 'mask' && s.tools.inventory.mask.location === 'sarcophagus' && !s.mechanisms.maskLifted) {
         if (s.mechanisms.sarcophagusLidOpenProgress < 0.85) {
           // Lid is still shut; fall through to sarcophagus unlock / lid push below.
         } else if (opts?.canStartEscape && !opts.canStartEscape()) {
@@ -1623,7 +1623,18 @@ export function dropHeldLive(
   const mech = s.mechanisms;
   const overShaft = (x: number, z: number): boolean =>
     fallsIntoBridgeShaft(x, z, mech.bridgeSwingProgress, mech.escapeActive ? mech.escapeBridgeSegmentsBroken : 0);
-  if (deskHolder) {
+  const maskAt = BURIAL_MASK.centre;
+  const onSarcophagusStone =
+    held === 'mask' && (s.areaId === '8' || s.areaId === '9') && s.mechanisms.sarcophagusLidOpenProgress >= 0.85 &&
+    (by
+      ? burialMaskHandReach(by.at, maskAt, s.mechanisms.sarcophagusLidOpenProgress, 'sarcophagus').inReach
+      : Math.hypot(maskAt[0] - s.walker.x, maskAt[2] - s.walker.z) <= BURIAL_SARCOPHAGUS.boxSize[2] * 0.5 + 1.0);
+  if (onSarcophagusStone) {
+    s.tools.inventory.mask.location = 'sarcophagus';
+    s.tools.inventory.mask.droppedElapsedS = 0; s.tools.inventory.mask.unreachableElapsedS = 0;
+    s.tools.positions.mask = [maskAt[0], maskAt[1], maskAt[2]];
+    result = { action: 'set_down_mask', detail: 'Set golden mask down on sarcophagus stone' };
+  } else if (deskHolder) {
     placeTorchInHolder(s.tools, deskHolder.id);
     result = { action: 'place_in_holder', detail: `Set torch in ${deskHolder.id}` };
   } else if (!by) {
