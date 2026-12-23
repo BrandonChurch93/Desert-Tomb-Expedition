@@ -133,6 +133,7 @@ const swingTo = async (point, { stop = 0.3, run = false, maxS = 90 } = {}) => {
   let ticks = 0;
   let best = Infinity;
   let bestTick = 0;
+  let phase = 1;
   let r = await e.report();
   while (ticks < maxS * hz) {
     const dx = point[0] - r.walker.x;
@@ -143,22 +144,24 @@ const swingTo = async (point, { stop = 0.3, run = false, maxS = 90 } = {}) => {
     if (ticks - bestTick > 2.5 * hz) break;
     const local = Math.atan2(-dx, -dz) - r.rig.yaw;
     await w.setHead(w.head.p, local, 0);
-    const g = run && d > 1.0 ? BRISK : GENTLE;
-    const batch = d > 1.2 ? 6 : 2;
-    for (let i = 0; i < batch; i++) {
-      const sw = g.amp * Math.sin((2 * Math.PI * swingT) / (g.periodS * hz));
-      swingT += 1;
-      await e.set({
-        left: { p: restAt(-1, sw, local), q: yawQuat(local) },
-        right: { p: restAt(1, -sw, local), q: yawQuat(local) },
-      });
-      await e.step(1);
-      ticks += 1;
-    }
+    // Job 494tv pacing: engine clamps sessionPerFrame to config.clock.maxCatchUpTicks (4 ticks = 0.0667 s).
+    // Stepping exactly 4 ticks per stereo frame with amp=0.086 m (run: 2*0.086/0.0667 = 2.58 m/s) or
+    // amp=0.046 m (walk: 1.38 m/s) keeps opposing hand speed cleanly inside [0.3, 4.0] m/s with zero
+    // decay frames and 4x fewer stereo renders than per-tick stepping, preserving exact 1/60 s ticks.
+    const batch = d > 0.6 ? 4 : 2;
+    const amp = (run && d > 1.0 ? 1.29 : 0.69) * (batch / hz);
+    const sw = amp * phase;
+    phase = -phase;
+    await e.set({
+      left: { p: restAt(-1, sw, local), q: yawQuat(local) },
+      right: { p: restAt(1, -sw, local), q: yawQuat(local) },
+    });
+    await e.step(batch, batch);
+    ticks += batch;
     r = await e.report();
   }
   await armsDown();
-  await e.step(Math.round(hz / 3), 4);
+  await e.step(Math.round(hz / 3), Math.round(hz / 3));
   ticks += Math.round(hz / 3);
   r = await e.report();
   return { ticks, walker: r.walker, left: Math.hypot(point[0] - r.walker.x, point[1] - r.walker.z) };
@@ -180,7 +183,7 @@ const goThroughDoor = async (point, { stop = 0.35, run = false, maxWaitLoops = 8
     if (g.left <= stop + 0.15) return g;
     // Wait for deferred section door-hold to release while stepping frames
     await sleep(400);
-    await e.step(24, 4);
+    await e.step(24, 12);
   }
   const r = await e.report();
   return { ticks: 0, walker: r.walker, left: Math.hypot(point[0] - r.walker.x, point[1] - r.walker.z) };
@@ -292,7 +295,7 @@ try {
     s = await state();
     let ticks = 0;
     while (s.m.tombDoorOpenProgress < 0.85 && ticks < 90 * hz) {
-      await e.step(30, 4);
+      await e.step(30, 15);
       ticks += 30;
       s = await state();
       if (s.m.tombDoorOpenProgress === 0) await sleep(400);
@@ -490,7 +493,44 @@ try {
     logStep('6', 'jam_gears', jamOk, `acts=${one(jamAct)} jammed=${s.m.keyRoomGearsJammed}`, { walker: s.walker });
     if (!jamOk) throw new Error('STOP at Area 6 jam_gears');
 
-    // Wait for exit slab to reopen and walk into Gallery (Door 4 hold may wait for Gallery/Scorpion/Kings)
+    // Job 494tv (Ruling 538sf Condition g): wait until both Key Room slabs finish lifting
+    // (keyRoomDoorDropProgress <= 0, ~3.1 s), then pull the wedged pry bar from 'gear_recess'
+    // with a fresh empty-hand grip within HAND_REACH_M of prybar position and stow on belt.
+    {
+      let waitTicks = 0;
+      s = await state();
+      while (s.m.keyRoomDoorDropProgress > 0 && waitTicks < 360) {
+        await e.step(15, 15);
+        waitTicks += 15;
+        s = await state();
+      }
+      await w.grip('right', 0);
+      await e.step(1);
+      let r = await e.report();
+      const bp = r.tools.prybar.position;
+      if (Math.hypot(bp[0] - r.walker.x, bp[2] - r.walker.z) > 0.7) {
+        await go([Math.max(-2.2, bp[0] + 0.55), bp[2]], { stop: 0.35 });
+        r = await e.report();
+      }
+      const x = await reach('right', [bp[0], bp[1], bp[2]]);
+      const pullAct = await w.grip('right', 1);
+      r = await e.report();
+      let pulled = r.tools.prybar.location === 'main_hand';
+      if (pulled) {
+        await w.setHead([0, 1.6, 0]);
+        await w.hand('right', [r.walker.x, r.walker.y + 0.9, r.walker.z]);
+        await e.step(1);
+        await w.grip('right', 0);
+        r = await e.report();
+      }
+      await upright();
+      const pullOk = pulled && r.tools.prybar.location === 'rides_at';
+      logStep('6', 'pull_prybar_from_gears', pullOk,
+        `acts=${one(pullAct)} far=${f3(x.far)} waitTicks=${waitTicks} loc=${r.tools.prybar.location}`, { walker: r.walker });
+      if (!pullOk) throw new Error('STOP at Area 6 pull_prybar_from_gears');
+    }
+
+    // Walk into Gallery (Door 4 hold may wait for Gallery/Scorpion/Kings)
     await go([0, -69.2], { stop: 0.2 });
     await goThroughDoor([0, -72.0], { stop: 0.3, maxWaitLoops: 120 });
     s = await state();
@@ -648,7 +688,7 @@ try {
   out.gameSeconds = f3((s.tick ?? 0) / hz);
   out.pageErrors = e.consoleLines.filter((l) => l.startsWith('[pageerror]')).length;
   out.wallSeconds = f3((Date.now() - wallStartMs) / 1000);
-  console.log(`494TC[${kind}] | SUMMARY | completed=${out.completed} | setBacks=${out.setBacks} | gameS=${out.gameSeconds} | wallS=${out.wallSeconds} | pageErrors=${out.pageErrors} | forbidden=${out.forbiddenCalls}`);
+  console.log(`494TC[${kind}] | SUMMARY | completed=${out.completed} | setBacks=${out.setBacks} | ticks=${out.gameTicks} | gameS=${out.gameSeconds} | wallS=${out.wallSeconds} | pageErrors=${out.pageErrors} | forbidden=${out.forbiddenCalls}`);
 } catch (err) {
   const s = await state().catch(() => null);
   out.error = String(err?.message ?? err).slice(0, 400);
