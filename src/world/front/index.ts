@@ -178,6 +178,18 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
     });
   };
   const hideMeshes = (names: readonly string[]): void => setMeshesVisible(names, false);
+  // Ruling 538sc: detach replaced fallback meshes from the scene graph (kept in `built.meshes` for `dispose()`).
+  const removeMeshes = (names: readonly string[]): void => {
+    const nameSet = new Set(names);
+    const toRemove: THREE.Object3D[] = [];
+    group.traverse((obj) => {
+      if (obj instanceof THREE.Mesh && nameSet.has(obj.name)) {
+        obj.visible = false;
+        toRemove.push(obj);
+      }
+    });
+    for (const obj of toRemove) obj.removeFromParent();
+  };
 
   // Defer Frame-0 placeholder/fallback meshes until GLBs resolve (still before the loading overlay clears)
   // so `front_canyon_rock` does not stall on the crowded Frame-1 startup shader queue before its maps arrive.
@@ -385,7 +397,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               facadeMesh.userData.unit = FRONT_UNIT;
               facadeMesh.userData.areaId = FRONT_AREA_ID;
               group.add(facadeMesh);
-              hideMeshes(['front_pylon_facade', 'front_star_frieze_and_solar_lintel', 'front_entry_steps']);
+              removeMeshes(['front_pylon_facade', 'front_star_frieze_and_solar_lintel', 'front_entry_steps']);
             }
 
             // 2. Court & corridor sand drifts + weathered flagstones (front.sand-drifts-heaps-and-cones)
@@ -409,7 +421,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               built.doorSealSand.material = sandDriftsMat;
               built.doorSealSand.userData.standin = false;
               built.doorSealSand.userData.isStandIn = false;
-              hideMeshes(['front_sand_drifts']);
+              removeMeshes(['front_sand_drifts']);
               // Swap the Blender-built sculpted canyon & court ground GLB onto front_canyon_court_ground in-place
               // (preserving exact mesh name, layout bounds, and Escape night-apron clearances; sharing sandDriftsMat -> +0 shader programs).
               const courtGround = group.getObjectByName('front_canyon_court_ground');
@@ -426,7 +438,10 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               heroDoorSlab = tombDoor.mesh;
               heroDoorSlab.position.y = built.entrySlab.position.y;
               group.add(tombDoor.group);
-              hideMeshes(['front_entry_slab', 'front_seal_socket', 'front_seal_socket_ray_ring']);
+              // Keep front_entry_slab (wallClearance.ts:117 & Y-sync proxy) and front_seal_socket (blockout.test.ts:191)
+              // hidden in-graph; detach front_seal_socket_ray_ring (no runtime/test consumer once GLB loads).
+              hideMeshes(['front_entry_slab', 'front_seal_socket']);
+              removeMeshes(['front_seal_socket_ray_ring']);
             } else {
               // Fallback only if standalone tomb_door_slab.glb failed (e.g. Node unit tests mocking loadCampAreaHero)
               const fallbackHero = await loadCampAreaHero('front').catch(() => null);
@@ -448,7 +463,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             // 4. Two seated carved stone guardians (front.seated-stone-figures-at-the-tomb-front)
             if (seatedColossi) {
               group.add(seatedColossi.group);
-              hideMeshes(['front_seated_guardians']);
+              removeMeshes(['front_seated_guardians']);
             }
 
             // 5 & 6. Slot canyon walls (front.slot-canyon) + loose rocks (front.loose-rocks-and-boulders)
@@ -462,7 +477,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 ]);
                 ownedGeometries.push(mergedCanyonGeo);
                 slotCanyonWalls.geometry = mergedCanyonGeo;
-                hideMeshes(['front_loose_rocks']);
+                removeMeshes(['front_loose_rocks']);
               } else {
                 slotCanyonWalls.geometry = slotCanyonAsset.geometry;
               }
@@ -482,7 +497,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               ownedGeometries.push(mergedCanyonGeo);
               slotCanyonWalls.geometry = mergedCanyonGeo;
               slotCanyonWalls.renderOrder = -2;
-              hideMeshes(['front_loose_rocks']);
+              removeMeshes(['front_loose_rocks']);
             }
 
             // 7. Falling sand wisps off the brow cornice lip (3D crossed-vane trickles + Ruling 486 shared curtain map)
