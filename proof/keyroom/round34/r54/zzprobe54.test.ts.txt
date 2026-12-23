@@ -1,0 +1,92 @@
+// TEMPORARY PROBE, job 494vh item 1 (ruling 538tl). Never committed to a source branch; removed after the run.
+// Reads which hand take_key hands to pickUpTool, and what each hand holds before and after, in the three modes.
+import { describe, expect, it, vi } from 'vitest';
+import showcaseConfig from '../../../config/showcase.json';
+vi.mock('../../hands/tools', async (orig) => {
+  const m = (await orig()) as typeof import('../../hands/tools');
+  return { ...m, pickUpTool: vi.fn(m.pickUpTool) };
+});
+import { pickUpTool, stepToolSystem } from '../../hands/tools';
+import { buildLayoutColliders } from '../../scenes/colliders';
+import { interactLive, liveNumbers } from '../../walk/live-step';
+import { newSessionRigState, sessionNumbers, stepSessionFrame, type SessionSample } from '../../walk/session-input';
+import { WalkSimulation } from '../../walk/simulation';
+import { KEYROOM_PEDESTAL } from './spec';
+
+const live = liveNumbers(showcaseConfig);
+const sess = sessionNumbers(showcaseConfig);
+const colliders = buildLayoutColliders();
+const spy = vi.mocked(pickUpTool);
+
+function worldToLocal(sim: WalkSimulation, w: readonly [number, number, number]): [number, number, number] {
+  const s = sim.state; const dx = w[0] - s.walker.x; const dy = w[1] - s.walker.y; const dz = w[2] - s.walker.z;
+  const cy = Math.cos(s.walker.yaw); const sy = Math.sin(s.walker.yaw);
+  return [dx * cy - dz * sy, dy, dx * sy + dz * cy];
+}
+function sample(kind: 'controller' | 'hand', leftPos: [number, number, number], rightPos: [number, number, number], leftGrab: number, rightGrab: number): SessionSample {
+  const hand = (position: [number, number, number], g: number) => ({ kind, position, quaternion: [0, 0, 0, 1] as [number, number, number, number], squeeze: kind === 'controller' ? g : 0, pinch: kind === 'hand' ? g : 0, stick: [0, 0] as [number, number], stickPressed: false });
+  return { head: { position: [0, live.eyeHeightM, 0], quaternion: [0, 0, 0, 1] }, left: hand(leftPos, leftGrab), right: hand(rightPos, rightGrab) } as SessionSample;
+}
+function start(torchHand: 'main' | 'other'): WalkSimulation {
+  const sim = new WalkSimulation(42); const s = sim.state;
+  s.areaId = '6'; s.walker.x = KEYROOM_PEDESTAL.center[0]; s.walker.y = -3.5; s.walker.z = -67.3; s.walker.yaw = 0;
+  pickUpTool(s.tools, 'torch', torchHand); s.tools.inventory.torch.lit = true;
+  stepToolSystem(s.tools, 0, [s.walker.x, s.walker.y, s.walker.z], live.eyeHeightM, true);
+  return sim;
+}
+const held = (sim: WalkSimulation) => { const inv = sim.state.tools.inventory as Record<string, { location: string; lit?: boolean }>; const of = (loc: string) => Object.keys(inv).filter((k) => inv[k].location === loc).join('+') || 'nothing'; return `main_hand=${of('main_hand')} other_hand=${of('other_hand')} torchLit=${inv.torch.lit} key=${inv.key.location}`; };
+const keyCalls = () => spy.mock.calls.filter((c) => c[1] === 'key').map((c) => c[2]);
+
+describe('probe 494vh item 1: which hand take_key gives the key to (ruling 538tl)', () => {
+  for (const kind of ['controller', 'hand'] as const) {
+    for (const taker of ['left', 'right'] as const) {
+      it(`${kind}: the ${taker} hand takes the key, the other holds the lit torch`, () => {
+        const torchHand = taker === 'left' ? 'main' : 'other'; const torchLoc = `${torchHand}_hand`;
+        const sim = start(torchHand); const s = sim.state; const st = newSessionRigState();
+        const keyLocal = worldToLocal(sim, KEYROOM_PEDESTAL.keyCenter);
+        const idle: [number, number, number] = taker === 'left' ? [0.25, 1.15, -0.35] : [-0.25, 1.15, -0.35];
+        const mk = (g: number) => (taker === 'left' ? sample(kind, keyLocal, idle, g, 1) : sample(kind, idle, keyLocal, 1, g));
+        stepSessionFrame(sim, colliders, live, sess, st, mk(0), 1);
+        const before = held(sim); spy.mockClear();
+        const grab = stepSessionFrame(sim, colliders, live, sess, st, mk(1), 1);
+        const atOnce = held(sim); const calls = keyCalls();
+        const rel = stepSessionFrame(sim, colliders, live, sess, st, mk(0), 1);
+        const after = held(sim);
+        for (let i = 0; i < 120; i++) stepSessionFrame(sim, colliders, live, sess, st, mk(0), 1);
+        const later = held(sim);
+        console.log(`PROBE ${kind} taker=${taker} | before: ${before} | grab actions: ${grab.actions.map((a) => `${(a as { hand?: string }).hand}:${a.action}`).join(',')} | pickUpTool(key, hand) calls: ${JSON.stringify(calls)} | at once: ${atOnce} | let-go actions: ${rel.actions.map((a) => a.action).join(',') || 'none'} | after: ${after} | 120 frames on: ${later}`);
+        expect(grab.actions.some((a) => a.action === 'take_key')).toBe(true);
+        expect(calls).toEqual([taker === 'left' ? 'other' : 'main']);
+        expect(rel.actions.some((a) => a.action.includes('drop'))).toBe(false);
+        expect(s.tools.inventory.torch.location).toBe(torchLoc);
+        expect(s.tools.inventory.torch.lit).toBe(true);
+        expect(s.tools.inventory.key.location).toBe('rides_at');
+      });
+    }
+  }
+  for (const torchHand of ['main', 'other'] as const) {
+    it(`desktop keys, BOTH hands full (measured, not judged): lit torch in ${torchHand}_hand, pry bar in the other`, () => {
+      const sim = start(torchHand); const s = sim.state;
+      pickUpTool(s.tools, 'prybar', torchHand === 'main' ? 'other' : 'main');
+      stepToolSystem(s.tools, 0, [s.walker.x, s.walker.y, s.walker.z], live.eyeHeightM, true);
+      const before = held(sim); spy.mockClear();
+      const res = interactLive(sim, live);
+      console.log(`PROBE desktop both full torch=${torchHand}_hand | before: ${before} | action: ${res.action} (${res.detail}) | pickUpTool(key, hand) calls: ${JSON.stringify(keyCalls())} | after: ${held(sim)} | prybar=${s.tools.inventory.prybar.location}`);
+      expect(true).toBe(true);
+    });
+  }
+  for (const torchHand of ['main', 'other'] as const) {
+    it(`desktop keys: E takes the key, the lit torch in ${torchHand}_hand`, () => {
+      const sim = start(torchHand); const s = sim.state;
+      const before = held(sim); spy.mockClear();
+      const res = interactLive(sim, live);
+      const calls = keyCalls();
+      console.log(`PROBE desktop torch=${torchHand}_hand | before: ${before} | action: ${res.action} | pickUpTool(key, hand) calls: ${JSON.stringify(calls)} | after: ${held(sim)}`);
+      expect(res.action).toBe('take_key');
+      expect(calls).toEqual([torchHand === 'main' ? 'other' : 'main']);
+      expect(s.tools.inventory.torch.location).toBe(`${torchHand}_hand`);
+      expect(s.tools.inventory.torch.lit).toBe(true);
+      expect(s.tools.inventory.key.location).toBe('rides_at');
+    });
+  }
+});
