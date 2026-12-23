@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { whyNoEnterVr } from './xr-why';
+import { VR_NEEDS_CONTROLLERS, whyNoEnterVr } from './xr-why';
 
 describe('the line that says why there is no Enter VR button', () => {
   it('says nothing where the button is offered', () => {
@@ -35,5 +35,15 @@ describe('the line that says why there is no Enter VR button', () => {
       expect(l.includes('\n')).toBe(false);
       expect(l.length).toBeLessThanOrEqual(72);
     }
+  });
+});
+
+describe('the line beside the Enter VR button (Ruling 538rh item 3)', () => {
+  it('says how the walker walks: by arm swing with tracked hands, and by a controller stick', () => {
+    expect(VR_NEEDS_CONTROLLERS).toBe('Swing your arms to walk. A controller stick works too.');
+  });
+  it('is one line, short enough for one row in a corner of the page', () => {
+    expect(VR_NEEDS_CONTROLLERS.includes('\n')).toBe(false);
+    expect(VR_NEEDS_CONTROLLERS.length).toBeLessThanOrEqual(72);
   });
 });

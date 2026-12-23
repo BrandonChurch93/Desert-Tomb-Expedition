@@ -22,5 +22,5 @@ export function whyNoEnterVr(facts: XrFacts): string {
   return '';
 }
 
-/** Shown beside the Enter VR button: a tracked hand gives no stick, so it cannot walk the route (Ruling 538lz). */
-export const VR_NEEDS_CONTROLLERS = 'VR needs both controllers. Hand tracking alone cannot walk.';
+/** Shown beside the Enter VR button: tracked hands walk by arm swing, a controller by its stick (Ruling 538rh; was 538lz). */
+export const VR_NEEDS_CONTROLLERS = 'Swing your arms to walk. A controller stick works too.';
