@@ -27,15 +27,26 @@ const TORCH_LIGHT_BASE_INTENSITY = 3.2;
 const TORCH_LIGHT_DISTANCE = 14.5;
 const TORCH_LIGHT_DECAY = 1.65;
 
-export function buildGalleryTorches(
-  materials: GalleryMaterials,
-  seed: number,
-  initialLit: readonly boolean[] = LOOK_SAMPLE_TORCHES_LIT,
-): GalleryTorchesResult {
-  const meshes: THREE.Mesh[] = [];
-  const lights: THREE.PointLight[] = [];
-  const disposables: Array<{ dispose(): void }> = [];
+export interface GalleryTorchesOptions {
+  /**
+   * Whether the four meshes written in code are built: the torches' bronze and iron, and the two sets of 16 cones.
+   * True where there is no browser (the tests of the look sample), as ever. False in a page (job 494ta b, Ruling
+   * 538rp): there the torches are the made ones and the fire is the made fire, none of the four hangs in the
+   * game's tree, so none is built and nothing is worked out for the cones. The 16 lights are the same either way.
+   */
+  readonly codeMeshes?: boolean;
+}
 
+export interface GalleryTorchStandInsResult {
+  readonly meshes: THREE.Mesh[];
+  readonly disposables: Array<{ dispose(): void }>;
+}
+
+/**
+ * The torches' bronze and iron written in code: two meshes for all 16 torches. They stand in for the made torches
+ * of the made hall. In a page they are built only when the hall in code is put in (index.ts, addArchStandIn).
+ */
+export function buildGalleryTorchStandIns(materials: GalleryMaterials): GalleryTorchStandInsResult {
   const bronzeParts: GeometryPart[] = [];
   const ironParts: GeometryPart[] = [];
 
@@ -69,26 +80,10 @@ export function buildGalleryTorches(
       geometry: new THREE.CylinderGeometry(0.09, 0.07, 0.08, 10),
       matrix: makeTransform(t.x, t.y + 0.42, t.z),
     });
-
-    // Warm orange-gold PointLight at fire point [±3.4, -1.0, z]
-    const light = new THREE.PointLight(
-      TORCH_LIGHT_COLOR,
-      0,
-      TORCH_LIGHT_DISTANCE,
-      TORCH_LIGHT_DECAY,
-    );
-    light.name = `gallery_torch_light_${t.side}_${t.pillarNumber}`;
-    light.position.set(t.firePoint[0], t.firePoint[1], t.firePoint[2]);
-    if (t.side === 'left' && t.pillarNumber === 2) {
-      // off King 2's chest: this light stands a little into the aisle and towards the entrance (polish.ts)
-      const sh = GALLERY_POLISH.king2TorchLightShiftM;
-      light.position.set(t.firePoint[0] + sh[0], t.firePoint[1] + sh[1], t.firePoint[2] + sh[2]);
-      light.decay = 2.1;
-    }
-    light.visible = false;
-    lights.push(light);
   }
 
+  const meshes: THREE.Mesh[] = [];
+  const disposables: Array<{ dispose(): void }> = [];
   const bronzeGeom = mergeGeometryParts(bronzeParts);
   const ironGeom = mergeGeometryParts(ironParts);
   disposables.push(bronzeGeom, ironGeom);
@@ -116,6 +111,63 @@ export function buildGalleryTorches(
     kind: 'prop',
   };
   meshes.push(ironMesh);
+
+  return { meshes, disposables };
+}
+
+export function buildGalleryTorches(
+  materials: GalleryMaterials,
+  seed: number,
+  initialLit: readonly boolean[] = LOOK_SAMPLE_TORCHES_LIT,
+  options: GalleryTorchesOptions = {},
+): GalleryTorchesResult {
+  const codeMeshes = options.codeMeshes ?? true;
+  const meshes: THREE.Mesh[] = [];
+  const lights: THREE.PointLight[] = [];
+  const disposables: Array<{ dispose(): void }> = [];
+
+  for (const t of GALLERY_TORCHES) {
+    // Warm orange-gold PointLight at fire point [±3.4, -1.0, z]
+    const light = new THREE.PointLight(
+      TORCH_LIGHT_COLOR,
+      0,
+      TORCH_LIGHT_DISTANCE,
+      TORCH_LIGHT_DECAY,
+    );
+    light.name = `gallery_torch_light_${t.side}_${t.pillarNumber}`;
+    light.position.set(t.firePoint[0], t.firePoint[1], t.firePoint[2]);
+    if (t.side === 'left' && t.pillarNumber === 2) {
+      // off King 2's chest: this light stands a little into the aisle and towards the entrance (polish.ts)
+      const sh = GALLERY_POLISH.king2TorchLightShiftM;
+      light.position.set(t.firePoint[0] + sh[0], t.firePoint[1] + sh[1], t.firePoint[2] + sh[2]);
+      light.decay = 2.1;
+    }
+    light.visible = false;
+    lights.push(light);
+  }
+  if (!codeMeshes) {
+    // In a page: the lights alone. No mesh, no geometry, and no cone to place on an update.
+    const setLights = (litFlags: readonly boolean[], timeS = 0): void => {
+      for (let i = 0; i < GALLERY_TORCHES.length; i++) {
+        const light = lights[i];
+        if (!litFlags[i]) {
+          light.visible = false;
+          light.intensity = 0;
+          continue;
+        }
+        const n1 = smoothNoise(seed, FLICKER_STREAM, i, timeS * 5.5);
+        const n2 = smoothNoise(seed, FLICKER_STREAM ^ 0x45d9f3b, i, timeS * 9.2);
+        light.visible = true;
+        light.intensity = TORCH_LIGHT_BASE_INTENSITY * (1.0 + n1 * 0.14 + n2 * 0.07);
+      }
+    };
+    setLights(initialLit, 0);
+    return { meshes, lights, setLitTorches: setLights, disposables };
+  }
+
+  const standIns = buildGalleryTorchStandIns(materials);
+  meshes.push(...standIns.meshes);
+  disposables.push(...standIns.disposables);
 
   // Instanced flame core + outer flame tongue (2 draw calls total for all 16 torches)
   const coreGeom = new THREE.ConeGeometry(0.048, 0.24, 8);

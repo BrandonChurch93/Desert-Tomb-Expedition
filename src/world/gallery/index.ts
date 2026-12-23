@@ -17,7 +17,7 @@ import {
   LOOK_SAMPLE_TORCHES_LIT,
 } from './spec';
 import { createGalleryTextureAtlas } from './textures';
-import { buildGalleryTorches } from './torches';
+import { buildGalleryTorches, buildGalleryTorchStandIns } from './torches';
 import { createGalleryEnvCapture, type GalleryEnvCaptureStats } from './lighting';
 import { createGalleryFireAndAir } from './fire';
 import { createGalleryLightCountPads } from './lightCountPads';
@@ -28,7 +28,7 @@ export { GALLERY_HALL_SECTION, GALLERY_KINGS_FAR_SECTION, GALLERY_KINGS_NEAR_SEC
 import { galleryFallingSandMapsWired, gallerySandMoundDustMapWired } from './polish';
 import { hideBay1CodeStaging } from './bay1/hideStaging';
 import { loadGalleryBay1, type LoadedGalleryBay1 } from './bay1/loader';
-import { ARCH_STAGING_MESH_NAMES, hideBay1Architecture } from './architecture/hideStaging';
+import { hideBay1Architecture } from './architecture/hideStaging';
 export { GALLERY_BUILT_ASSETS } from './assetManifest';
 import { archPageTier, loadGalleryArchitecture, type LoadedGalleryArchitecture } from './architecture/loader';
 import { setKingLodTier, updateKingLods } from './kings/lod';
@@ -179,32 +179,31 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   // The hall's shell in code (floor, ceiling, walls, beams, columns, plinths, sand: 9 meshes) and the torches' bronze
   // and iron in code (2 meshes) are stand-ins for the made hall (public/assets/gallery/architecture, read by
   // loadGalleryArchitecture). Where there is no browser (the tests) they are built and kept, as ever. In the browser
-  // the made hall is loaded and its stand-ins are not in the scene at all: not built (the 9), not added (the 2),
+  // the made hall is loaded and its stand-ins are not in the scene at all: none of the 11 is built (494ta b),
   // unless that load fails; then they are put in as they would have stood (addArchStandIn, below).
   const inBrowser = typeof window !== 'undefined';
   const arch = inBrowser ? null : buildGalleryArchitecture(materials, rng);
   const kings = buildGalleryKings(materials);
+  // Job 494ta (b), Ruling 538rp: where a browser runs, none of the four torch meshes written in code is built with
+  // the Gallery (the torches are the made hall's, the fire is the made fire); the 16 lights are built as ever.
   const torches = buildGalleryTorches(
     materials,
     seed,
     options.initialTorchesLit ?? LOOK_SAMPLE_TORCHES_LIT,
+    { codeMeshes: !inBrowser },
   );
   const scorpion = buildScorpionMesh(materials.scorpionChitin);
 
   const group = new THREE.Group();
   group.name = `area_${GALLERY_AREA_ID}_${GALLERY_UNIT}`;
 
-  const torchStandIns = inBrowser ? torches.meshes.filter((m) => ARCH_STAGING_MESH_NAMES.includes(m.name)) : [];
   // Ruling 538rp: where a browser runs, the torches' flame is the made fire (fire/, hung below), and the two sets of
-  // 16 cones written in code (torches.ts) are never drawn. There they are not in the scene at all and not in the
-  // Gallery's mesh list. Where there is no browser (the tests) they are built and kept, as ever.
-  const torchCodeFlames = inBrowser
-    ? torches.meshes.filter((m) => m.name === 'gallery_torch_flames_core' || m.name === 'gallery_torch_flames_outer')
-    : [];
+  // 16 cones written in code (torches.ts) are never drawn. There they are not built at all (torches.meshes is
+  // empty). Where there is no browser (the tests) all four torch meshes are built and kept, as ever.
   const meshes: THREE.Mesh[] = [
     ...(arch ? arch.meshes : []),
     ...kings.meshes,
-    ...torches.meshes.filter((m) => !torchStandIns.includes(m) && !torchCodeFlames.includes(m)),
+    ...torches.meshes,
     scorpion.mesh,
   ];
   for (const m of meshes) {
@@ -266,7 +265,7 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   const prepareGroup = options.onPrepareGroup;
 
   // In browser runtime, mount the unified fire & lit-air system (the staging flat-cone flames are not in the scene
-  // there: torchCodeFlames above).
+  // there: they are not built in a page, torches.ts).
   // (Kept browser-gated alongside archReady/bay1Loaded/envCapture so Node stand-in tests stay green.)
   const fireAndAir =
     typeof window !== 'undefined' ? createGalleryFireAndAir(seed, torches.lights, lastLit) : null;
@@ -284,12 +283,14 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
   // (The first bay's cut is put on those of their materials that do not carry it yet, if the first bay is in already.)
   const addArchStandIn = (): void => {
     const standIn = buildGalleryArchitecture(materials, new SeededRandom(seed));
-    const added = [...standIn.meshes, ...torchStandIns];
+    // The torches' bronze and iron in code are built here, at the moment they are needed, and not before (494ta b).
+    const torchStandIns = buildGalleryTorchStandIns(materials);
+    const added = [...standIn.meshes, ...torchStandIns.meshes];
     for (const m of added) {
       group.add(m);
       meshes.push(m);
     }
-    disposables.push(...standIn.disposables);
+    disposables.push(...standIn.disposables, ...torchStandIns.disposables);
     if (builtBay1) {
       const cut = (m: THREE.Mesh): boolean =>
         (Array.isArray(m.material) ? m.material : [m.material]).some((mat) =>
