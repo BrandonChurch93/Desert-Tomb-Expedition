@@ -191,8 +191,9 @@ export function mountBurialMask(
   model: THREE.Object3D,
   material: THREE.Material,
 ): THREE.Mesh[] {
-  for (const child of maskGroup.children) {
+  for (const child of [...maskGroup.children]) {
     child.visible = false;
+    child.removeFromParent();
   }
   const meshes: THREE.Mesh[] = [];
   model.traverse((node) => {
