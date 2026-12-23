@@ -98,6 +98,7 @@ export const HERO_TOOL_SPECS: readonly HeroToolSpec[] = [
       'torch_brass_collars',
       'torch_oil_linen_head',
       'torch_iron_cage',
+      'torch_ember_bed',
     ],
   },
   {
@@ -1247,6 +1248,20 @@ export function upgradeToolRootWithHero(
   }
   toolRoot.add(loaded.root);
   toolRoot.userData.heroToolUpgraded = true;
+  let hasStandInMesh = false;
+  toolRoot.traverse((obj) => {
+    if ((obj as THREE.Mesh).isMesh && (obj.userData?.isStandIn === true || obj.userData?.standin === true)) {
+      hasStandInMesh = true;
+    }
+  });
+  if (!hasStandInMesh) {
+    toolRoot.traverse((obj) => {
+      if (!(obj as THREE.Mesh).isMesh && (obj.userData?.isStandIn === true || obj.userData?.standin === true)) {
+        obj.userData.isStandIn = false;
+        obj.userData.standin = false;
+      }
+    });
+  }
 }
 
 /**
@@ -1303,7 +1318,7 @@ export async function upgradeBlockoutToolsInBrowser(
   if (sectionLoadRetry() !== null) {
     const requestedIds = options.toolIds ?? HERO_TOOL_SPECS.map((s) => s.id);
     for (const id of requestedIds) {
-      if (id === 'torch' || id === 'prybar' || id === 'disc' || id === 'jewel') continue;
+      if (id === 'jewel') continue;
       const targetRoot = toolMeshes.get(id);
       const spec = HERO_TOOL_SPECS.find((s) => s.id === id);
       if (targetRoot && spec) hideToolStandInsForLiveRetry(targetRoot, spec);

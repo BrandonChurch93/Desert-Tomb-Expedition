@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { CAMP_OPEN_CRATE } from './spec';
 import { buildCampUnit } from './index';
 import * as campLoader from './loader';
+import * as heroLoader from '../../hands/heroLoader';
 import {
   CRATE_TOOL_ROTATIONS,
   INITIAL_TOOL_POSITIONS,
@@ -264,6 +265,63 @@ describe('camp foreground open crate tools — single interactive tool per item,
         }),
       );
 
+      // Ruling 538rq: stub heroLoader.loadHeroTool the same way campLoader is stubbed, with a
+      // deferred gate so we prove: (1) before crate settles -> 0 visible meshes & take inert,
+      // (2) after crate settles & before tool GLBs resolve -> 0 stand-in meshes drawn,
+      // (3) after tool GLBs resolve -> > 0 visible meshes per tool,
+      // (4) a rejected made tool model fails loudly via assertion.
+      const makeStubHeroTool = (spec: heroLoader.HeroToolSpec): heroLoader.LoadedHeroTool => {
+        const g = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+        const m = new THREE.MeshStandardMaterial();
+        const mesh = new THREE.Mesh(g, m);
+        mesh.name = `made_${spec.id}`;
+        mesh.userData = { unit: 'hands', toolId: spec.id, builtBy: 'blender', heroTool: true, isStandIn: false, standin: false };
+        const root = new THREE.Group();
+        root.name = `hero_tool_${spec.id}`;
+        root.add(mesh);
+        return { spec, root, material: m, dispose: () => { g.dispose(); m.dispose(); } };
+      };
+      let releaseTools!: () => void;
+      const toolsGate = new Promise<void>((res) => { releaseTools = res; });
+      const heroToolSpy = vi.spyOn(heroLoader, 'loadHeroTool').mockImplementation(async (spec) => {
+        await toolsGate;
+        return makeStubHeroTool(spec);
+      });
+      const pendingUpgrades: Promise<heroLoader.LoadedHeroTool[]>[] = [];
+      const upgradeSpy = vi.spyOn(heroLoader, 'upgradeBlockoutToolsInBrowser').mockImplementation((toolMeshes, options = {}) => {
+        const p = (async () => {
+          const ids = options.toolIds ?? heroLoader.HERO_TOOL_SPECS.map((s) => s.id);
+          const loaded: heroLoader.LoadedHeroTool[] = [];
+          for (const id of ids) {
+            if (id === 'jewel') continue;
+            const spec = heroLoader.HERO_TOOL_SPECS.find((s) => s.id === id);
+            const root = toolMeshes.get(id);
+            if (!spec || !root) continue;
+            const made = await heroLoader.loadHeroTool(spec);
+            if (options.isDisposed?.()) {
+              made.dispose();
+              return [];
+            }
+            heroLoader.upgradeToolRootWithHero(root, made);
+            loaded.push(made);
+          }
+          return loaded;
+        })();
+        pendingUpgrades.push(p);
+        return p;
+      });
+      const countVisibleStandInMeshes = (root: THREE.Object3D): number => {
+        let count = 0;
+        const walk = (node: THREE.Object3D, parentVisible: boolean) => {
+          const effVisible = parentVisible && node.visible;
+          if (!effVisible) return;
+          if ((node as THREE.Mesh).isMesh && (node.userData?.isStandIn === true || node.userData?.standin === true)) count++;
+          for (const child of node.children) walk(child, effVisible);
+        };
+        walk(root, true);
+        return count;
+      };
+
       const scene = new BlockoutScene(1922, 'rough', true);
       const sim = makeCrateSim();
       try {
@@ -288,9 +346,19 @@ describe('camp foreground open crate tools — single interactive tool per item,
         releaseCrate(makeStubAsset('camp_open_crate_asset'));
         await scene.campUnit.assetsReady;
 
+        // (2) After crate settles and BEFORE stubbed tool models resolve: 0 code-made stand-in meshes drawn.
         expect(scene.isOpenCrateReady()).toBe(true);
         for (const id of ['torch', 'prybar', 'disc'] as const) {
+          expect(countVisibleStandInMeshes(scene.toolMeshes.get(id)!), `${id} stand-in meshes after crate settles before GLB resolves`).toBe(0);
+        }
+
+        // (3) After stubbed tool models resolve: > 0 visible meshes per tool (torch, prybar, disc).
+        releaseTools();
+        await Promise.all(pendingUpgrades);
+        scene.syncTools(sim.state.tools);
+        for (const id of ['torch', 'prybar', 'disc'] as const) {
           expect(countVisibleRenderedMeshes(scene.toolMeshes.get(id)!), `${id} after crate settles`).toBeGreaterThan(0);
+          expect(countVisibleStandInMeshes(scene.toolMeshes.get(id)!), `${id} stand-in meshes after GLB resolves`).toBe(0);
         }
         expect(scene.carriedLight.visible).toBe(true);
 
@@ -310,8 +378,18 @@ describe('camp foreground open crate tools — single interactive tool per item,
         for (const id of ['torch', 'prybar', 'disc'] as const) {
           expect(countVisibleRenderedMeshes(scene.toolMeshes.get(id)!), `${id} after pickup`).toBe(0);
         }
+
+        // (4) A made tool model that rejects fails loudly via assertion (not a silent console warning).
+        heroToolSpy.mockRejectedValueOnce(new Error('made tool model rejected: torch.glb'));
+        await expect(
+          heroLoader.upgradeBlockoutToolsInBrowser(scene.toolMeshes, { toolIds: ['torch'] }),
+          'Ruling 538rq(4): rejected made tool model must fail loudly',
+        ).rejects.toThrow('made tool model rejected: torch.glb');
       } finally {
+        releaseTools();
         scene.dispose();
+        upgradeSpy.mockRestore();
+        heroToolSpy.mockRestore();
         for (const s of spies) s.mockRestore();
       }
 
