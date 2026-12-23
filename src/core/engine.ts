@@ -1,7 +1,7 @@
 // The engine of the scaffold: one renderer (the SDK's, with its own loop stopped and stepped by hand), one scene,
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
 import { setCarriedFlameBurning } from '../hands/nearLightKnee';
-import { withDesktopJewel, withDesktopPrybar } from '../hands/desktopPrybar';
+import { withDesktopJewel, withDesktopMask, withDesktopPrybar } from '../hands/desktopPrybar';
 import { ensureHeroToolUpgradedInBrowser } from '../hands/heroLoader';
 import { DesktopEncounter, isScorpionWardedByTorch } from '../walk/desktopEncounter';
 import { SessionEncounter, barTouches } from '../walk/sessionEncounter';
@@ -3382,14 +3382,20 @@ export class Engine {
     return this.ordinaryDesktop() && b && jewel && jewel.parent === b.toolsGroup && !b.handsPair.root.visible
       && Boolean(this.walkSim?.state.mechanisms.treasuryJewelTaken) ? jewel : null;
   }
+  private desktopMask() {
+    const b = this.blockout, mask = b?.toolMeshes.get('mask');
+    return this.ordinaryDesktop() && b && mask && mask.parent === b.toolsGroup && !b.handsPair.root.visible
+      && this.walkSim?.state.tools.inventory.mask.location === 'main_hand' ? mask : null;
+  }
   drawDesktopLive(read = false): FrameResult {
     const bar = this.desktopBar();
+    const mask = this.desktopMask();
     const jewel = this.desktopJewel();
     if (jewel) {
       const blockout = this.blockout;
       ensureHeroToolUpgradedInBrowser('jewel', jewel, () => this.blockout !== blockout);
     }
-    if (!bar && !jewel) return this.drawLive(read);
+    if (!bar && !mask && !jewel) return this.drawLive(read);
     this.placeBlockoutCamera();
     if (bar) {
       return withDesktopPrybar(
@@ -3400,6 +3406,9 @@ export class Engine {
         this.desktopEncounter.age(this.walkSim!.state),
         jewel,
       );
+    }
+    if (mask) {
+      return withDesktopMask(this.camera, this.blockout!.handsPair, mask, () => this.drawLive(read));
     }
     return withDesktopJewel(this.camera, this.blockout!.handsPair, jewel!, () => this.drawLive(read));
   }
