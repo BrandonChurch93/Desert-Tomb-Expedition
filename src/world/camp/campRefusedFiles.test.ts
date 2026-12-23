@@ -228,7 +228,7 @@ describe('the dig camp: a refused made model (Ruling 538pa)', () => {
         await rule.quiet();
         for (const fn of CAMP_LOADERS) expect(asked.get(fn), `${fn}, round ${round}`).toBe(round);
       }
-      // 1 s, 2 s, 4 s, 8 s, 16 s, then 30 s each time: the rule's own waits, 15 of each.
+      // 1 s, 2 s, 4 s, 8 s, then 10 s each time (the cap on the gap, Rulings 538pf and 538pz): the rule's own waits, 15 of each.
       expect([...new Set(rule.waits)]).toEqual([1000, 2000, 4000, 8000, 10000]);
       expect(rule.waits.length).toBe(15 * 7);
       expect(warn.mock.calls.filter((c) => /load failed/.test(String(c[0]))).length).toBe(0);
