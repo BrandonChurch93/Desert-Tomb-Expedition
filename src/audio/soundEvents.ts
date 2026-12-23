@@ -400,14 +400,17 @@ export class SoundEventRouter {
         this.push(plays, 'E14', TOMB_DOOR_POS, true, 'escape_sand_slides_rubble');
       }
 
-      // 7. New explicit WalkEvents (e.g. prybar swing without hit)
+      // 7. New explicit WalkEvents (e.g. prybar swing without hit, prybar stone strike)
       if (next.events.length < this.lastEventsLen) {
         this.lastEventsLen = next.events.length;
       }
       for (let i = this.lastEventsLen; i < next.events.length; i++) {
-        const ev = next.events[i];
+        const ev = next.events[i] as { type: string; detail: string; position?: Vec3 };
         if (ev.detail.startsWith('Desktop pry bar:') && nm.scorpionHitsTaken === pm.scorpionHitsTaken) {
           this.push(plays, 'H04', headPos, true, 'prybar_swing');
+        }
+        if (ev.type === 'prybar_stone_strike') {
+          this.push(plays, 'H05', ev.position ?? headPos, true, 'prybar_stone_strike');
         }
       }
       this.lastEventsLen = next.events.length;
