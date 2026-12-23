@@ -332,7 +332,7 @@ export class SoundEventRouter {
       if (area === '5' && !nm.escapeActive && nm.bridgeSwingProgress >= 1 && nm.bladeAnglesRad.length > 0 && pm.bladeAnglesRad.length > 0) {
         const vel = nm.bladeAnglesRad[0] - pm.bladeAnglesRad[0];
         const velSign = vel > 1e-4 ? 1 : vel < -1e-4 ? -1 : this.prevBladeVelSign;
-        if (this.prevBladeVelSign !== 0 && velSign !== this.prevBladeVelSign && Math.abs(nm.bladeAnglesRad[0]) >= 0.35 && next.elapsedSeconds >= this.nextBladeGroanAtS) {
+        if (this.prevBladeVelSign !== 0 && velSign !== this.prevBladeVelSign && Math.abs(nm.bladeAnglesRad[0]) >= 0.18 && next.elapsedSeconds >= this.nextBladeGroanAtS) {
           this.push(plays, 'M19', BRIDGE_POS, true, 'blade_chains_groan', 0.6);
           this.nextBladeGroanAtS = next.elapsedSeconds + 4.0;
         }
