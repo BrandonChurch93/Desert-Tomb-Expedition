@@ -93,11 +93,23 @@ function countTrue(arr: readonly boolean[]): number {
   return n;
 }
 
+const SCORPION_TORCH_WARD_DIST_M = 3.8;
+const SCORPION_TORCH_WARD_RELEASE_DIST_M = 5.5;
+
+function scorpionTorchWardDist(s: FullWalkState): number {
+  const m = s.mechanisms;
+  if (!m.scorpionEmerged || m.scorpionDefeated || m.escapeActive || String(s.areaId) !== '7') return Infinity;
+  const torch = s.tools.inventory.torch;
+  if (!torch.lit || !isHeld(torch.location)) return Infinity;
+  return Math.hypot(s.walker.x - m.scorpionPosition[0], s.walker.z - m.scorpionPosition[2]);
+}
+
 export class SoundEventRouter {
   private stepAccumM = 0;
   private scorpionStepAccumM = 0;
   private lastEventsLen = 0;
   private ceilingWindingAnnounced = false;
+  private scorpionWardActive = false;
   private rng: SeededRandom;
   private rngSeq = 0;
   private nextLifeAtS: number;
@@ -114,6 +126,7 @@ export class SoundEventRouter {
     this.scorpionStepAccumM = 0;
     this.lastEventsLen = 0;
     this.ceilingWindingAnnounced = false;
+    this.scorpionWardActive = false;
     this.rng = new SeededRandom(seed ^ 0x50a9d);
     this.rngSeq = 0;
     this.nextLifeAtS = LIFE_GAP_MIN_S + this.rng.at('life', this.rngSeq++) * (LIFE_GAP_MAX_S - LIFE_GAP_MIN_S);
@@ -358,12 +371,25 @@ export class SoundEventRouter {
           }
         }
       }
-      if (!pm.scorpionTailRaised && nm.scorpionTailRaised && nm.scorpionEmerged && !nm.scorpionDefeated) {
+      const wardDist = scorpionTorchWardDist(next);
+      const wasWarded = this.scorpionWardActive;
+      const nowWarded = wasWarded
+        ? wardDist <= SCORPION_TORCH_WARD_RELEASE_DIST_M
+        : wardDist <= SCORPION_TORCH_WARD_DIST_M;
+      this.scorpionWardActive = nowWarded;
+      if (!wasWarded && nowWarded && nm.scorpionHitsTaken === pm.scorpionHitsTaken) {
+        this.push(plays, 'H24', headPos, true, 'flame_thrust_scorpion');
+        this.push(plays, 'C11', nm.scorpionPosition, true, 'scorpion_recoils_fire');
+      }
+      if (wasWarded && !nowWarded && nm.scorpionEmerged && !nm.scorpionDefeated) {
+        this.push(plays, 'C07', nm.scorpionPosition, true, 'scorpion_ward_end_hiss');
+      }
+      if (!nowWarded && !pm.scorpionTailRaised && nm.scorpionTailRaised && nm.scorpionEmerged && !nm.scorpionDefeated) {
         this.push(plays, 'C08', nm.scorpionPosition, true, 'scorpion_tail_lifts');
         this.push(plays, 'C07', nm.scorpionPosition, true, 'scorpion_hiss');
         this.push(plays, 'C05', nm.scorpionPosition, true, 'scorpion_claws_snap');
       }
-      if (pm.scorpionTailRaised && !nm.scorpionTailRaised && nm.scorpionEmerged && !nm.scorpionDefeated) {
+      if (!nowWarded && pm.scorpionTailRaised && !nm.scorpionTailRaised && nm.scorpionEmerged && !nm.scorpionDefeated) {
         this.push(plays, 'C09', nm.scorpionPosition, true, 'scorpion_tail_strikes');
       }
       if (nm.scorpionHitsTaken > pm.scorpionHitsTaken) {
