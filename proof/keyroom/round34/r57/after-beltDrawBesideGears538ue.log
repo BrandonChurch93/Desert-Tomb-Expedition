@@ -1,0 +1,11 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte/out/work/keyroom_r57/wt
+
+ ✓ src/world/keyroom/beltDrawBesideGears538ue.test.ts (25 tests) 76ms
+
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Start at  20:27:13
+   Duration  1.67s (transform 764ms, setup 33ms, collect 1.23s, tests 76ms, environment 0ms, prepare 113ms)
+
+exit 0

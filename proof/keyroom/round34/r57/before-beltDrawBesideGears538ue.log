@@ -1,0 +1,108 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte/out/work/keyroom_r57/wt
+
+ ❯ src/world/keyroom/beltDrawBesideGears538ue.test.ts (25 tests | 18 failed) 121ms
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.40, z -69.18 (belt point inside a gear's touch radius): a controller squeeze at the belt draws the pry bar; then the touch with the bar jams 50ms
+     → expected [ 'none' ] to include 'pickup'
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.40, z -69.18 (belt point inside a gear's touch radius): a tracked-hand pinch at the belt draws the pry bar; then the touch with the bar jams 4ms
+     → expected [ 'none' ] to include 'pickup'
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.35, z -69.18 (belt point inside a gear's touch radius): a controller squeeze at the belt draws the pry bar; then the touch with the bar jams 4ms
+     → expected [ 'none' ] to include 'pickup'
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.35, z -69.18 (belt point inside a gear's touch radius): a tracked-hand pinch at the belt draws the pry bar; then the touch with the bar jams 3ms
+     → expected [ 'none' ] to include 'pickup'
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.30, z -69.18 (belt point inside a gear's touch radius): a controller squeeze at the belt draws the pry bar; then the touch with the bar jams 3ms
+     → expected [ 'none' ] to include 'pickup'
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.30, z -69.18 (belt point inside a gear's touch radius): a tracked-hand pinch at the belt draws the pry bar; then the touch with the bar jams 4ms
+     → expected [ 'none' ] to include 'pickup'
+   ✓ Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.25, z -69.18 (belt point outside a gear's touch radius): a controller squeeze at the belt draws the pry bar; then the touch with the bar jams 3ms
+   ✓ Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.25, z -69.18 (belt point outside a gear's touch radius): a tracked-hand pinch at the belt draws the pry bar; then the touch with the bar jams 7ms
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.40, z -68.74 (belt point inside a gear's touch radius): a controller squeeze at the belt draws the pry bar; then the touch with the bar jams 3ms
+     → expected [ 'none' ] to include 'pickup'
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.40, z -68.74 (belt point inside a gear's touch radius): a tracked-hand pinch at the belt draws the pry bar; then the touch with the bar jams 3ms
+     → expected [ 'none' ] to include 'pickup'
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.35, z -68.74 (belt point inside a gear's touch radius): a controller squeeze at the belt draws the pry bar; then the touch with the bar jams 2ms
+     → expected [ 'none' ] to include 'pickup'
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.35, z -68.74 (belt point inside a gear's touch radius): a tracked-hand pinch at the belt draws the pry bar; then the touch with the bar jams 3ms
+     → expected [ 'none' ] to include 'pickup'
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.30, z -68.74 (belt point inside a gear's touch radius): a controller squeeze at the belt draws the pry bar; then the touch with the bar jams 2ms
+     → expected [ 'none' ] to include 'pickup'
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.30, z -68.74 (belt point inside a gear's touch radius): a tracked-hand pinch at the belt draws the pry bar; then the touch with the bar jams 4ms
+     → expected [ 'none' ] to include 'pickup'
+   ✓ Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.25, z -68.74 (belt point outside a gear's touch radius): a controller squeeze at the belt draws the pry bar; then the touch with the bar jams 2ms
+   ✓ Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.25, z -68.74 (belt point outside a gear's touch radius): a tracked-hand pinch at the belt draws the pry bar; then the touch with the bar jams 4ms
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > either hand: at x -2.40 the LEFT hand (no torch in it), by a controller squeeze at the belt, draws the pry bar; then its touch jams 2ms
+     → expected [ 'none' ] to include 'pickup'
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > either hand: at x -2.40 the LEFT hand (no torch in it), by a tracked-hand pinch at the belt, draws the pry bar; then its touch jams 2ms
+     → expected [ 'none' ] to include 'pickup'
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > pry bar held in the right hand: a controller squeeze of the empty left hand at the belt beside the gears is answered by the belt (the key), not kept by the gears 2ms
+     → expected [ 'none' ] to include 'pickup'
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > pry bar held in the right hand: a tracked-hand pinch of the empty left hand at the belt beside the gears is answered by the belt (the key), not kept by the gears 2ms
+     → expected [ 'none' ] to include 'pickup'
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > pry bar held in the left hand: a controller squeeze of the empty right hand at the belt beside the gears is answered by the belt (the key), not kept by the gears 2ms
+     → expected [ 'none' ] to include 'pickup'
+   × Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > pry bar held in the left hand: a tracked-hand pinch of the empty right hand at the belt beside the gears is answered by the belt (the key), not kept by the gears 2ms
+     → expected [ 'none' ] to include 'pickup'
+   ✓ Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > pry bar held in the left hand, away from the gears: a controller trigger of the empty right hand ON the large gear does not jam 2ms
+   ✓ Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > pry bar held in the left hand, away from the gears: a controller squeeze of the empty right hand ON the large gear does not jam 2ms
+   ✓ Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > pry bar held in the left hand, away from the gears: a tracked-hand pinch of the empty right hand ON the large gear does not jam 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 18 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.40, z -69.18 (belt point inside a gear's touch radius): a controller squeeze at the belt draws the pry bar; then the touch with the bar jams
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.40, z -69.18 (belt point inside a gear's touch radius): a tracked-hand pinch at the belt draws the pry bar; then the touch with the bar jams
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.35, z -69.18 (belt point inside a gear's touch radius): a controller squeeze at the belt draws the pry bar; then the touch with the bar jams
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.35, z -69.18 (belt point inside a gear's touch radius): a tracked-hand pinch at the belt draws the pry bar; then the touch with the bar jams
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.30, z -69.18 (belt point inside a gear's touch radius): a controller squeeze at the belt draws the pry bar; then the touch with the bar jams
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.30, z -69.18 (belt point inside a gear's touch radius): a tracked-hand pinch at the belt draws the pry bar; then the touch with the bar jams
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.40, z -68.74 (belt point inside a gear's touch radius): a controller squeeze at the belt draws the pry bar; then the touch with the bar jams
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.40, z -68.74 (belt point inside a gear's touch radius): a tracked-hand pinch at the belt draws the pry bar; then the touch with the bar jams
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.35, z -68.74 (belt point inside a gear's touch radius): a controller squeeze at the belt draws the pry bar; then the touch with the bar jams
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.35, z -68.74 (belt point inside a gear's touch radius): a tracked-hand pinch at the belt draws the pry bar; then the touch with the bar jams
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.30, z -68.74 (belt point inside a gear's touch radius): a controller squeeze at the belt draws the pry bar; then the touch with the bar jams
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > walker at x -2.30, z -68.74 (belt point inside a gear's touch radius): a tracked-hand pinch at the belt draws the pry bar; then the touch with the bar jams
+AssertionError: expected [ 'none' ] to include 'pickup'
+ ❯ src/world/keyroom/beltDrawBesideGears538ue.test.ts:112:31
+    110|         const r = drawThenTouch(kind, x, z);
+    111|         expect(r.beltPointInsideAGear).toBe(inside);
+    112|         expect(r.drawActions).toContain('pickup');
+       |                               ^
+    113|         // Outside the radius the bar is in the hand and nothing is ja…
+    114|         if (!inside) expect(r.barAfterDraw).toBe('main_hand');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/18]⎯
+
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > either hand: at x -2.40 the LEFT hand (no torch in it), by a controller squeeze at the belt, draws the pry bar; then its touch jams
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > either hand: at x -2.40 the LEFT hand (no torch in it), by a tracked-hand pinch at the belt, draws the pry bar; then its touch jams
+AssertionError: expected [ 'none' ] to include 'pickup'
+ ❯ src/world/keyroom/beltDrawBesideGears538ue.test.ts:126:29
+    124|       const r = drawThenTouch(kind, -2.4, -69.18, 'left');
+    125|       expect(r.beltPointInsideAGear).toBe(true);
+    126|       expect(r.drawActions).toContain('pickup');
+       |                             ^
+    127|       expect(r.allActions).toContain('jam_gears');
+    128|       expect(r.jammed).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/18]⎯
+
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > pry bar held in the right hand: a controller squeeze of the empty left hand at the belt beside the gears is answered by the belt (the key), not kept by the gears
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > pry bar held in the right hand: a tracked-hand pinch of the empty left hand at the belt beside the gears is answered by the belt (the key), not kept by the gears
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > pry bar held in the left hand: a controller squeeze of the empty right hand at the belt beside the gears is answered by the belt (the key), not kept by the gears
+ FAIL  src/world/keyroom/beltDrawBesideGears538ue.test.ts > Ruling 538ue: beside the gears the belt answers a press by a hand that does not hold the pry bar > pry bar held in the left hand: a tracked-hand pinch of the empty right hand at the belt beside the gears is answered by the belt (the key), not kept by the gears
+AssertionError: expected [ 'none' ] to include 'pickup'
+ ❯ src/world/keyroom/beltDrawBesideGears538ue.test.ts:151:48
+    149|         expect(s.mechanisms.keyRoomGearsJammed).toBe(false);
+    150|         const f = stepSessionFrame(sim, colliders, live, sess, st, fr(…
+    151|         expect(f.actions.map((a) => a.action)).toContain('pickup');
+       |                                                ^
+    152|         expect(s.tools.inventory.key.location).toBe(barHand === 'main'…
+    153|         expect(s.tools.inventory.prybar.location).toBe(barHand === 'ma…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/18]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  18 failed | 7 passed (25)
+   Start at  20:26:53
+   Duration  2.69s (transform 1.27s, setup 30ms, collect 1.68s, tests 121ms, environment 0ms, prepare 241ms)
+
+exit 1
