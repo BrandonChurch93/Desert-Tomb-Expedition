@@ -1,0 +1,143 @@
+before the change (119th as it is), the 9 files, 12:40:43 MST
+
+ RUN  v3.2.4 /home/user/workspace/dte/out/work/keyroom_r57/wt
+
+ ✓ src/walk/hand-play-areas456.test.ts (42 tests) 4152ms
+   ✓ hand-driven play: Blade Bridge (area 5) > crossing: some starts walk through clean, some meet a blade; a blade sends the walker back and the bridge and fires stay  682ms
+   ✓ hand-driven play: the escape through the Key Room, the Blade Bridge and the Hall of Pillars > running or walking straight out is never caught: blades fall ahead, the span goes behind, three columns are counted  330ms
+ ✓ src/walk/headset-session-parity.test.ts (2 tests) 247ms
+ ✓ src/world/keyroom/keyMessage.test.ts (5 tests) 478ms
+ ✓ src/walk/hands-carry-538rh.test.ts (10 tests) 108ms
+stdout | src/hands/beltPriority494tz.test.ts > Ruling 538st / Job 494tz: belt slot vs world action priority > world action wins inside its own touch radius across all 33 world actions x 3 ways (99 cells)
+
+=== 494tz TARGET-TOUCH MEASUREMENT (flagged=14, beltSteals=0) ===
+pickup_map                | A1  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup_map)
+pickup_map                | A1  | controller | d=0.530 (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup_map)
+pickup_map                | A1  | hand       | d=0.530 (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup_map)
+place_map_on_table        | A1  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (place_on_table)
+place_map_on_table        | A1  | controller | d=0.530 (waist(prybar) ) | flag=NO  | PASS | WORLD (place_on_table)
+place_map_on_table        | A1  | hand       | d=0.530 (waist(prybar) ) | flag=NO  | PASS | WORLD (place_on_table)
+pickup_crate_tool         | A1  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup)
+pickup_crate_tool         | A1  | controller | d=0.896 (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup)
+pickup_crate_tool         | A1  | hand       | d=0.896 (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup)
+light_torch_camp_lamp     | A1  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (light_torch)
+light_torch_camp_lamp     | A1  | controller | d=0.641 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_torch)
+light_torch_camp_lamp     | A1  | hand       | d=0.641 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_torch)
+pry_camp_crate            | A1  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (pry_camp_crate)
+pry_camp_crate            | A1  | controller | d=0.392 (waist(prybar) ) | flag=NO  | PASS | WORLD (pry_camp_crate)
+pry_camp_crate            | A1  | hand       | d=0.392 (waist(prybar) ) | flag=NO  | PASS | WORLD (pry_camp_crate)
+place_torch_in_holder     | A2  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (place_in_holder)
+place_torch_in_holder     | A2  | controller | d=0.642 (waist(prybar) ) | flag=NO  | PASS | WORLD (place_in_holder)
+place_torch_in_holder     | A2  | hand       | d=0.642 (waist(prybar) ) | flag=NO  | PASS | WORLD (place_in_holder)
+pickup_torch_from_holder  | A2  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup)
+pickup_torch_from_holder  | A2  | controller | d=0.642 (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup)
+pickup_torch_from_holder  | A2  | hand       | d=0.642 (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup)
+door_open                 | A2  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (door_open)
+door_open                 | A2  | controller | d=0.239 (waist(prybar) ) | flag=YES | PASS | WORLD (door_open)
+door_open                 | A2  | hand       | d=0.239 (waist(prybar) ) | flag=YES | PASS | WORLD (door_open)
+light_ramp_brazier        | A3  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (light_ramp_brazier)
+light_ramp_brazier        | A3  | controller | d=0.607 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_ramp_brazier)
+light_ramp_brazier        | A3  | hand       | d=0.607 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_ramp_brazier)
+light_ramp_wall_torch     | A3  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (light_ramp_wall_torch)
+light_ramp_wall_torch     | A3  | controller | d=1.016 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_ramp_wall_torch)
+light_ramp_wall_torch     | A3  | hand       | d=1.016 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_ramp_wall_torch)
+press_dart_stone_prybar   | A3  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (press_dart_stone_prybar)
+press_dart_stone_prybar   | A3  | controller | d=0.404 (waist(prybar) ) | flag=NO  | PASS | WORLD (press_dart_stone_prybar)
+press_dart_stone_prybar   | A3  | hand       | d=0.404 (waist(prybar) ) | flag=NO  | PASS | WORLD (press_dart_stone_prybar)
+light_pillars_oil         | A4  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (light_pillars_oil)
+light_pillars_oil         | A4  | controller | d=0.740 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_pillars_oil)
+light_pillars_oil         | A4  | hand       | d=0.740 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_pillars_oil)
+align_mirror              | A4  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (align_mirror)
+align_mirror              | A4  | controller | d=0.651 (waist(prybar) ) | flag=NO  | PASS | WORLD (align_mirror)
+align_mirror              | A4  | hand       | d=0.651 (waist(prybar) ) | flag=NO  | PASS | WORLD (align_mirror)
+pry_treasury_chest        | A4a | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (pry_treasury_chest)
+pry_treasury_chest        | A4a | controller | d=0.550 (waist(prybar) ) | flag=NO  | PASS | WORLD (pry_treasury_chest)
+pry_treasury_chest        | A4a | hand       | d=0.550 (waist(prybar) ) | flag=NO  | PASS | WORLD (pry_treasury_chest)
+take_treasury_jewel       | A4a | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (take_treasury_jewel)
+take_treasury_jewel       | A4a | controller | d=0.550 (waist(prybar) ) | flag=NO  | PASS | WORLD (take_treasury_jewel)
+take_treasury_jewel       | A4a | hand       | d=0.550 (waist(prybar) ) | flag=NO  | PASS | WORLD (take_treasury_jewel)
+brush_treasury_wall       | A4a | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (brush_treasury_wall)
+brush_treasury_wall       | A4a | controller | d=0.759 (waist(prybar) ) | flag=NO  | PASS | WORLD (brush_treasury_wall)
+brush_treasury_wall       | A4a | hand       | d=0.759 (waist(prybar) ) | flag=NO  | PASS | WORLD (brush_treasury_wall)
+break_treasury_jar        | A4a | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (break_treasury_jar)
+break_treasury_jar        | A4a | controller | d=0.393 (waist(prybar) ) | flag=NO  | PASS | WORLD (break_treasury_jar)
+break_treasury_jar        | A4a | hand       | d=0.393 (waist(prybar) ) | flag=NO  | PASS | WORLD (break_treasury_jar)
+pickup_treasury_pot       | A4a | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup_treasury_pot)
+pickup_treasury_pot       | A4a | controller | d=0.330 (waist(prybar) ) | flag=YES | PASS | WORLD (pickup_treasury_pot)
+pickup_treasury_pot       | A4a | hand       | d=0.330 (waist(prybar) ) | flag=YES | PASS | WORLD (pickup_treasury_pot)
+drop_treasury_coins       | A4a | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (drop_treasury_coins)
+drop_treasury_coins       | A4a | controller | d=0.315 (waist(prybar) ) | flag=YES | PASS | WORLD (drop_treasury_coins)
+drop_treasury_coins       | A4a | hand       | d=0.315 (waist(prybar) ) | flag=YES | PASS | WORLD (drop_treasury_coins)
+light_bridge_oil          | A5  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (light_bridge_oil)
+light_bridge_oil          | A5  | controller | d=0.432 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_bridge_oil)
+light_bridge_oil          | A5  | hand       | d=0.432 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_bridge_oil)
+pull_bridge_chain         | A5  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (pull_bridge_chain)
+pull_bridge_chain         | A5  | controller | d=0.500 (waist(prybar) ) | flag=NO  | PASS | WORLD (pull_bridge_chain)
+pull_bridge_chain         | A5  | hand       | d=0.500 (waist(prybar) ) | flag=NO  | PASS | WORLD (pull_bridge_chain)
+light_keyroom_torch       | A6  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (light_keyroom_torch)
+light_keyroom_torch       | A6  | controller | d=0.994 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_keyroom_torch)
+light_keyroom_torch       | A6  | hand       | d=0.994 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_keyroom_torch)
+take_key                  | A6  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (take_key)
+take_key                  | A6  | controller | d=0.607 (waist(prybar) ) | flag=NO  | PASS | WORLD (take_key)
+take_key                  | A6  | hand       | d=0.607 (waist(prybar) ) | flag=NO  | PASS | WORLD (take_key)
+jam_gears                 | A6  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (jam_gears)
+jam_gears                 | A6  | controller | d=0.766 (left_hip(key) ) | flag=NO  | PASS | WORLD (jam_gears)
+jam_gears                 | A6  | hand       | d=0.766 (left_hip(key) ) | flag=NO  | PASS | WORLD (jam_gears)
+pull_prybar_from_gears    | A6  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (pull_prybar_from_gears)
+pull_prybar_from_gears    | A6  | controller | d=0.329 (left_hip(key) ) | flag=YES | PASS | WORLD (pull_prybar_from_gears)
+pull_prybar_from_gears    | A6  | hand       | d=0.329 (left_hip(key) ) | flag=YES | PASS | WORLD (pull_prybar_from_gears)
+light_gallery_torch       | A7  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (light_gallery_torch)
+light_gallery_torch       | A7  | controller | d=0.977 (left_hip(key) ) | flag=NO  | PASS | WORLD (light_gallery_torch)
+light_gallery_torch       | A7  | hand       | d=0.977 (left_hip(key) ) | flag=NO  | PASS | WORLD (light_gallery_torch)
+strike_scorpion           | A7  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (strike_scorpion)
+strike_scorpion           | A7  | controller | d=0.627 (left_hip(key) ) | flag=NO  | PASS | WORLD (strike_scorpion)
+strike_scorpion           | A7  | hand       | d=0.627 (left_hip(key) ) | flag=NO  | PASS | WORLD (strike_scorpion)
+light_burial_oil          | A8  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (light_burial_oil)
+light_burial_oil          | A8  | controller | d=0.294 (left_hip(key) ) | flag=YES | PASS | WORLD (light_burial_oil)
+light_burial_oil          | A8  | hand       | d=0.294 (left_hip(key) ) | flag=YES | PASS | WORLD (light_burial_oil)
+unlock_sarcophagus        | A8  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (unlock_sarcophagus)
+unlock_sarcophagus        | A8  | controller | d=0.331 (left_hip(key) ) | flag=YES | PASS | WORLD (unlock_sarcophagus)
+unlock_sarcophagus        | A8  | hand       | d=0.331 (left_hip(key) ) | flag=YES | PASS | WORLD (unlock_sarcophagus)
+push_sarcophagus_lid      | A8  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (push_sarcophagus_lid)
+push_sarcophagus_lid      | A8  | controller | d=0.331 (left_hip(key) ) | flag=YES | PASS | WORLD (push_sarcophagus_lid)
+push_sarcophagus_lid      | A8  | hand       | d=0.331 (left_hip(key) ) | flag=YES | PASS | WORLD (push_sarcophagus_lid)
+lift_mask                 | A8  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (lift_mask)
+lift_mask                 | A8  | controller | d=0.458 (left_hip(key) ) | flag=NO  | PASS | WORLD (lift_mask)
+lift_mask                 | A8  | hand       | d=0.458 (left_hip(key) ) | flag=NO  | PASS | WORLD (lift_mask)
+set_down_mask             | A8  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (set_down_mask)
+set_down_mask             | A8  | controller | d=0.458 (left_hip(key) ) | flag=NO  | PASS | WORLD (set_down_mask)
+set_down_mask             | A8  | hand       | d=0.458 (left_hip(key) ) | flag=NO  | PASS | WORLD (set_down_mask)
+repickup_mask_from_stone  | A8  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (pickup)
+repickup_mask_from_stone  | A8  | controller | d=0.458 (left_hip(key) ) | flag=NO  | PASS | WORLD (pickup)
+repickup_mask_from_stone  | A8  | hand       | d=0.458 (left_hip(key) ) | flag=NO  | PASS | WORLD (pickup)
+
+
+=== 494tz FLAGGED BEFORE/AFTER ===
+door_open [controller] d=0.239m (waist(prybar)) -> door_open: BEFORE[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=true gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none]
+door_open [hand] d=0.239m (waist(prybar)) -> door_open: BEFORE[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=true gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none]
+pickup_treasury_pot [controller] d=0.330m (waist(prybar)) -> pickup_treasury_pot: BEFORE[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=treasury_jar_break,treasury_shards_scatter] AFTER[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=treasury_shards_scatter,treasury_pot_pickup]
+pickup_treasury_pot [hand] d=0.330m (waist(prybar)) -> pickup_treasury_pot: BEFORE[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=treasury_jar_break,treasury_shards_scatter] AFTER[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=treasury_shards_scatter,treasury_pot_pickup]
+drop_treasury_coins [controller] d=0.315m (waist(prybar)) -> drop_treasury_coins: BEFORE[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=treasury_coins_drop,treasury_coin_single_drop]
+drop_treasury_coins [hand] d=0.315m (waist(prybar)) -> drop_treasury_coins: BEFORE[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=treasury_coins_drop,treasury_coin_single_drop]
+pull_prybar_from_gears [controller] d=0.329m (left_hip(key)) -> pull_prybar_from_gears: BEFORE[prybar=gear_recess key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=true burialOil=false sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=main_hand key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none]
+pull_prybar_from_gears [hand] d=0.329m (left_hip(key)) -> pull_prybar_from_gears: BEFORE[prybar=gear_recess key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=true burialOil=false sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=main_hand key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none]
+light_burial_oil [controller] d=0.294m (left_hip(key)) -> light_burial_oil: BEFORE[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=false lidProg=0.000 events=burial_entry (area 8: burial),burial_lit (area 8: burial)]
+light_burial_oil [hand] d=0.294m (left_hip(key)) -> light_burial_oil: BEFORE[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=false lidProg=0.000 events=burial_entry (area 8: burial),burial_lit (area 8: burial)]
+unlock_sarcophagus [controller] d=0.331m (left_hip(key)) -> unlock_sarcophagus: BEFORE[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=true lidProg=0.000 events=burial_unlocked (area 8: burial)]
+unlock_sarcophagus [hand] d=0.331m (left_hip(key)) -> unlock_sarcophagus: BEFORE[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=true lidProg=0.000 events=burial_unlocked (area 8: burial)]
+push_sarcophagus_lid [controller] d=0.331m (left_hip(key)) -> push_sarcophagus_lid: BEFORE[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=true lidProg=0.000 events=none] AFTER[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=true lidProg=0.013 events=burial_lid_open (area 8: burial)]
+push_sarcophagus_lid [hand] d=0.331m (left_hip(key)) -> push_sarcophagus_lid: BEFORE[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=true lidProg=0.000 events=none] AFTER[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=true lidProg=0.013 events=burial_lid_open (area 8: burial)]
+
+
+ ✓ src/hands/beltPriority494tz.test.ts (3 tests) 63ms
+ ✓ src/world/keyroom/gearsPressDuringLift494tw.test.ts (4 tests) 81ms
+ ✓ src/walk/hands-keyroom-538ro.test.ts (3 tests) 38ms
+ ✓ src/walk/hands-oil-touch-538rh.test.ts (8 tests) 50ms
+ ✓ src/walk/hands-followup-538rj.test.ts (4 tests) 47ms
+
+ Test Files  9 passed (9)
+      Tests  81 passed (81)
+   Start at  19:40:46
+   Duration  13.38s (transform 1.97s, setup 115ms, collect 4.30s, tests 5.26s, environment 1ms, prepare 917ms)
+
+exit 0

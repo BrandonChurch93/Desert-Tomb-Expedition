@@ -1,0 +1,13 @@
+after the change, my two older files adapted, 12:44:33 MST
+
+ RUN  v3.2.4 /home/user/workspace/dte/out/work/keyroom_r57/wt
+
+ ✓ src/world/keyroom/gearsPressDuringLift494tw.test.ts (4 tests) 123ms
+ ✓ src/world/keyroom/keyMessage.test.ts (5 tests) 734ms
+
+ Test Files  2 passed (2)
+      Tests  9 passed (9)
+   Start at  19:44:37
+   Duration  4.15s (transform 1.34s, setup 53ms, collect 1.99s, tests 857ms, environment 0ms, prepare 334ms)
+
+exit 0

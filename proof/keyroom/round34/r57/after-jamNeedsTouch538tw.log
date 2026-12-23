@@ -1,0 +1,12 @@
+after the change (one line of src/walk/live-step.ts), 12:38:48 MST
+
+ RUN  v3.2.4 /home/user/workspace/dte/out/work/keyroom_r57/wt
+
+ ✓ src/world/keyroom/jamNeedsTouch538tw.test.ts (20 tests) 66ms
+
+ Test Files  1 passed (1)
+      Tests  20 passed (20)
+   Start at  19:38:52
+   Duration  3.17s (transform 1.34s, setup 61ms, collect 1.93s, tests 66ms, environment 0ms, prepare 298ms)
+
+exit 0

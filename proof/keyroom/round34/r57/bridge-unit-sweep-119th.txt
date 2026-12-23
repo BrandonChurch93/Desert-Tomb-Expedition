@@ -1,0 +1,358 @@
+basin point [-1.75,-55.2] and chain point [1.8,-55.4] (floor plan); near ledge x -2.75..2.75, z -56..-54 (world/layout.json). The walker is PUT at each spot (unit), the lit torch in the left (shut) hand, the pry bar on the belt, the empty right hand idle in front of the chest [0.25,1.15,-0.35] (local), never moved to the basin or the chain.
+
+== 0.50 m from the basin point, along the ledge: walker [-1.25, -55.20]; 0.500 m from the basin point, 3.057 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== 1.00 m from the basin point, along the ledge: walker [-0.75, -55.20]; 1.000 m from the basin point, 2.558 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== 1.50 m from the basin point, along the ledge: walker [-0.25, -55.20]; 1.500 m from the basin point, 2.060 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== 2.00 m from the basin point, along the ledge: walker [0.25, -55.20]; 2.000 m from the basin point, 1.563 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== 2.50 m from the basin point, along the ledge: walker [0.75, -55.20]; 2.500 m from the basin point, 1.069 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== 3.00 m from the basin point, along the ledge: walker [1.25, -55.20]; 3.000 m from the basin point, 0.585 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== 3.49 m from the basin point, along the ledge: walker [1.74, -55.20]; 3.490 m from the basin point, 0.209 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== 3.51 m from the basin point, along the ledge: walker [1.76, -55.20]; 3.510 m from the basin point, 0.204 m from the chain point
+  [oil not lit, torch lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== 4.00 m from the basin point, along the ledge: walker [2.25, -55.20]; 4.000 m from the basin point, 0.492 m from the chain point
+  [oil not lit, torch lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== 0.50 m from the chain point, along the ledge: walker [1.30, -55.40]; 3.057 m from the basin point, 0.500 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== 1.00 m from the chain point, along the ledge: walker [0.80, -55.40]; 2.558 m from the basin point, 1.000 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== 1.50 m from the chain point, along the ledge: walker [0.30, -55.40]; 2.060 m from the basin point, 1.500 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== 2.00 m from the chain point, along the ledge: walker [-0.20, -55.40]; 1.563 m from the basin point, 2.000 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== 2.50 m from the chain point, along the ledge: walker [-0.70, -55.40]; 1.069 m from the basin point, 2.500 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== 3.00 m from the chain point, along the ledge: walker [-1.20, -55.40]; 0.585 m from the basin point, 3.000 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== 3.49 m from the chain point, along the ledge: walker [-1.69, -55.40]; 0.209 m from the basin point, 3.490 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== 3.51 m from the chain point, along the ledge: walker [-1.71, -55.40]; 0.204 m from the basin point, 3.510 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: none; oil LIT, chain not pulled
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:none; oil LIT, chain not pulled
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:none; oil LIT, chain not pulled
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:none; oil LIT, chain not pulled
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:none; oil LIT, chain not pulled
+  [oil not lit, torch NOT lit] desktop E: none; oil not lit, chain not pulled
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:none; oil not lit, chain not pulled
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:none; oil not lit, chain not pulled
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:none; oil not lit, chain not pulled
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:none; oil not lit, chain not pulled
+
+== 4.00 m from the chain point, along the ledge: walker [-2.20, -55.40]; 0.492 m from the basin point, 4.000 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: none; oil LIT, chain not pulled
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:none; oil LIT, chain not pulled
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:none; oil LIT, chain not pulled
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:none; oil LIT, chain not pulled
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:none; oil LIT, chain not pulled
+  [oil not lit, torch NOT lit] desktop E: none; oil not lit, chain not pulled
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:none; oil not lit, chain not pulled
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:none; oil not lit, chain not pulled
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:none; oil not lit, chain not pulled
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:none; oil not lit, chain not pulled
+
+== the path point "Onto the near ledge" [0, -54.5]: walker [0.00, -54.50]; 1.885 m from the basin point, 2.012 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== the ledge's far right back corner [2.5, -54.2]: walker [2.50, -54.20]; 4.366 m from the basin point, 1.389 m from the chain point
+  [oil not lit, torch lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil already lit, torch lit] desktop E: pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil LIT, chain PULLED
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil LIT, chain PULLED
+  [oil not lit, torch NOT lit] desktop E: pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:pull_bridge_chain; oil not lit, chain PULLED
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:pull_bridge_chain; oil not lit, chain PULLED
+
+== the ledge's far left back corner [-2.5, -54.2]: walker [-2.50, -54.20]; 1.250 m from the basin point, 4.464 m from the chain point
+  [oil not lit, torch lit] desktop E: light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right trigger (empty hand): main/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller right squeeze (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] tracked right pinch (empty hand): main/grab:light_bridge_oil; oil LIT, chain not pulled
+  [oil not lit, torch lit] controller LEFT trigger (the torch hand): other/use:light_bridge_oil; oil LIT, chain not pulled
+  [oil already lit, torch lit] desktop E: none; oil LIT, chain not pulled
+  [oil already lit, torch lit] controller right trigger (empty hand): main/use:none; oil LIT, chain not pulled
+  [oil already lit, torch lit] controller right squeeze (empty hand): main/grab:none; oil LIT, chain not pulled
+  [oil already lit, torch lit] tracked right pinch (empty hand): main/grab:none; oil LIT, chain not pulled
+  [oil already lit, torch lit] controller LEFT trigger (the torch hand): other/use:none; oil LIT, chain not pulled
+  [oil not lit, torch NOT lit] desktop E: none; oil not lit, chain not pulled
+  [oil not lit, torch NOT lit] controller right trigger (empty hand): main/use:none; oil not lit, chain not pulled
+  [oil not lit, torch NOT lit] controller right squeeze (empty hand): main/grab:none; oil not lit, chain not pulled
+  [oil not lit, torch NOT lit] tracked right pinch (empty hand): main/grab:none; oil not lit, chain not pulled
+  [oil not lit, torch NOT lit] controller LEFT trigger (the torch hand): other/use:none; oil not lit, chain not pulled

@@ -1,0 +1,81 @@
+before the change, 119th 8ae83f59, 12:38:26 MST
+
+ RUN  v3.2.4 /home/user/workspace/dte/out/work/keyroom_r57/wt
+
+ ❯ src/world/keyroom/jamNeedsTouch538tw.test.ts (20 tests | 12 failed) 167ms
+   × Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, controller trigger of the empty hand at 0.50 m: the gears are NOT jammed 46ms
+     → expected [ 'jam_gears' ] to not include 'jam_gears'
+   × Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, controller squeeze of the empty hand at 0.50 m: the gears are NOT jammed 3ms
+     → expected [ 'jam_gears' ] to not include 'jam_gears'
+   × Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, tracked-hand pinch of the empty hand at 0.50 m: the gears are NOT jammed 3ms
+     → expected [ 'jam_gears' ] to not include 'jam_gears'
+   × Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, controller trigger of the empty hand at 2.40 m (the pedestal spot): the gears are NOT jammed 2ms
+     → expected [ 'jam_gears' ] to not include 'jam_gears'
+   × Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, controller squeeze of the empty hand at 2.40 m (the pedestal spot): the gears are NOT jammed 2ms
+     → expected [ 'jam_gears' ] to not include 'jam_gears'
+   × Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, tracked-hand pinch of the empty hand at 2.40 m (the pedestal spot): the gears are NOT jammed 3ms
+     → expected [ 'jam_gears' ] to not include 'jam_gears'
+   × Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, controller trigger of the empty hand at 3.42 m: the gears are NOT jammed 8ms
+     → expected [ 'jam_gears' ] to not include 'jam_gears'
+   × Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, controller squeeze of the empty hand at 3.42 m: the gears are NOT jammed 6ms
+     → expected [ 'jam_gears' ] to not include 'jam_gears'
+   × Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, tracked-hand pinch of the empty hand at 3.42 m: the gears are NOT jammed 5ms
+     → expected [ 'jam_gears' ] to not include 'jam_gears'
+   × Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, controller trigger of the empty hand held ON the large gear: still NOT jammed (the bar is not in the hand) 12ms
+     → expected [ 'jam_gears' ] to not include 'jam_gears'
+   × Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, controller squeeze of the empty hand held ON the large gear: still NOT jammed (the bar is not in the hand) 13ms
+     → expected [ 'jam_gears' ] to not include 'jam_gears'
+   × Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, tracked-hand pinch of the empty hand held ON the large gear: still NOT jammed (the bar is not in the hand) 3ms
+     → expected [ 'jam_gears' ] to not include 'jam_gears'
+   ✓ Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (b) controllers: the bar drawn from the belt and carried onto the large gear jams them 7ms
+   ✓ Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (b) controllers: the bar drawn from the belt and carried onto the small gear jams them 12ms
+   ✓ Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (b) controllers: the bar held 1.5 m short of the gears does not jam them 7ms
+   ✓ Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (b) tracked hands: the bar drawn from the belt and carried onto the large gear jams them 6ms
+   ✓ Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (b) tracked hands: the bar drawn from the belt and carried onto the small gear jams them 3ms
+   ✓ Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (b) tracked hands: the bar held 1.5 m short of the gears does not jam them 2ms
+   ✓ Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (c) desktop E at 3.42 m still jams the gears 5ms
+   ✓ Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (c) desktop E at 3.61 m does not jam the gears 2ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/world/keyroom/jamNeedsTouch538tw.test.ts > Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, controller trigger of the empty hand at 0.50 m: the gears are NOT jammed
+ FAIL  src/world/keyroom/jamNeedsTouch538tw.test.ts > Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, controller squeeze of the empty hand at 0.50 m: the gears are NOT jammed
+ FAIL  src/world/keyroom/jamNeedsTouch538tw.test.ts > Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, tracked-hand pinch of the empty hand at 0.50 m: the gears are NOT jammed
+ FAIL  src/world/keyroom/jamNeedsTouch538tw.test.ts > Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, controller trigger of the empty hand at 2.40 m (the pedestal spot): the gears are NOT jammed
+ FAIL  src/world/keyroom/jamNeedsTouch538tw.test.ts > Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, controller squeeze of the empty hand at 2.40 m (the pedestal spot): the gears are NOT jammed
+ FAIL  src/world/keyroom/jamNeedsTouch538tw.test.ts > Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, tracked-hand pinch of the empty hand at 2.40 m (the pedestal spot): the gears are NOT jammed
+ FAIL  src/world/keyroom/jamNeedsTouch538tw.test.ts > Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, controller trigger of the empty hand at 3.42 m: the gears are NOT jammed
+ FAIL  src/world/keyroom/jamNeedsTouch538tw.test.ts > Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, controller squeeze of the empty hand at 3.42 m: the gears are NOT jammed
+ FAIL  src/world/keyroom/jamNeedsTouch538tw.test.ts > Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, tracked-hand pinch of the empty hand at 3.42 m: the gears are NOT jammed
+AssertionError: expected [ 'jam_gears' ] to not include 'jam_gears'
+ ❯ src/world/keyroom/jamNeedsTouch538tw.test.ts:110:31
+    108|         expect(far(spot)).toBeLessThan(3.5);
+    109|         const r = pressAtRange(kind, spot, press);
+    110|         expect(r.actions).not.toContain('jam_gears');
+       |                               ^
+    111|         expect(r.jammed).toBe(false);
+    112|         expect(r.bar).toBe('rides_at');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/12]⎯
+
+ FAIL  src/world/keyroom/jamNeedsTouch538tw.test.ts > Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, controller trigger of the empty hand held ON the large gear: still NOT jammed (the bar is not in the hand)
+ FAIL  src/world/keyroom/jamNeedsTouch538tw.test.ts > Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, controller squeeze of the empty hand held ON the large gear: still NOT jammed (the bar is not in the hand)
+ FAIL  src/world/keyroom/jamNeedsTouch538tw.test.ts > Ruling 538tw: in the headset the gears jam only by the held pry bar touching a gear > (a) bar on the belt, tracked-hand pinch of the empty hand held ON the large gear: still NOT jammed (the bar is not in the hand)
+AssertionError: expected [ 'jam_gears' ] to not include 'jam_gears'
+ ❯ src/world/keyroom/jamNeedsTouch538tw.test.ts:119:29
+    117|     it(`(a) bar on the belt, ${name} of the empty hand held ON the lar…
+    118|       const r = pressAtRange(kind, NEAR, press, [...KEYROOM_GEAR_RECES…
+    119|       expect(r.actions).not.toContain('jam_gears');
+       |                             ^
+    120|       expect(r.jammed).toBe(false);
+    121|       expect(r.bar).toBe('rides_at');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/12]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  12 failed | 8 passed (20)
+   Start at  19:38:33
+   Duration  4.12s (transform 1.69s, setup 68ms, collect 2.30s, tests 167ms, environment 0ms, prepare 386ms)
+
+exit 1

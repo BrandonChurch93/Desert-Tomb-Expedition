@@ -1,0 +1,610 @@
+after the change, tests that name the jam, 12:39:06 MST
+
+ RUN  v3.2.4 /home/user/workspace/dte/out/work/keyroom_r57/wt
+
+ ❯ src/walk/hand-play-areas456.test.ts (42 tests | 1 failed) 4529ms
+   ✓ hand-driven play: Hall of Pillars (area 4) > lights the troughs with the lit torch, and the fire has run round in 6 s 130ms
+   ✓ hand-driven play: Hall of Pillars (area 4) > a headset hand lights the troughs by a grip or a trigger 69ms
+   ✓ hand-driven play: Hall of Pillars (area 4) > with the troughs unlit no mirror turns: the table has the troughs first 87ms
+   ✓ hand-driven play: Hall of Pillars (area 4) > one press by the far door turns no mirror and opens nothing 46ms
+   ✓ hand-driven play: Hall of Pillars (area 4) > each of the four mirrors takes its own press at its own stand; the door opens 3 s after the fourth 70ms
+   ✓ hand-driven play: Hall of Pillars (area 4) > a headset hand turns a mirror by a grip or a trigger 91ms
+   ✓ hand-driven play: Hall of Pillars (area 4) > the shut far door stops the walker; the side room doorway is open 142ms
+   ✓ hand-driven play: the mirror turn and the beam as drawn by the hall (walk state table line 141) > a turned mirror faces half way between the light coming in and the light going out (yaw) 2ms
+   ✓ hand-driven play: the mirror turn and the beam as drawn by the hall (walk state table line 141) > legs of the beam: leg k is lit when mirrors 0 to k are all turned 2ms
+   ✓ hand-driven play: the mirror turn and the beam as drawn by the hall (walk state table line 141) > turned in the order of the light, each press turns its own drawn mirror and the beam jumps one mirror on 196ms
+   ✓ hand-driven play: the mirror turn and the beam as drawn by the hall (walk state table line 141) > turned out of order, the beam waits at the first mirror not yet turned 147ms
+   ✓ hand-driven play: the mirror turn and the beam as drawn by the hall (walk state table line 141) > the drawn door leaves slide 1.4 m each in 3 s from the fourth turn, and the seal's glow goes as they part 56ms
+   ✓ hand-driven play: the mirror turn and the beam as drawn by the hall (walk state table line 141) > in the escape night no leg of the beam is drawn; old callers that only switch the beam get all four or none 10ms
+   ✓ hand-driven play: Blade Bridge (area 5) > walks through the open far door to the near ledge 26ms
+   ✓ hand-driven play: Blade Bridge (area 5) > a step off the ledge with no bridge is a fall: back at the near ledge, tools kept 49ms
+   ✓ hand-driven play: Blade Bridge (area 5) > lights the basin, pulls the chain while the fire still runs, and the bridge is level 6 s later 70ms
+   ✓ hand-driven play: Blade Bridge (area 5) > the gutter fire: 4 s from the basin to the two far bowls, as world/layout.json has it 109ms
+   ✓ hand-driven play: Blade Bridge (area 5) > the gutter fire keeps running through a fall and a pull of the chain; a view staged with the bowls lit shows the whole run 64ms
+   ✓ hand-driven play: Blade Bridge (area 5) > pulls the chain in the dark from the right end of the ledge 30ms
+   ✓ hand-driven play: Blade Bridge (area 5) > a step onto the bridge while it still swings is a fall 35ms
+   ✓ hand-driven play: Blade Bridge (area 5) > crossing: some starts walk through clean, some meet a blade; a blade sends the walker back and the bridge and fires stay  661ms
+   ✓ hand-driven play: Blade Bridge (area 5) > a step off the side of the level bridge is a fall 65ms
+   ✓ hand-driven play: Blade Bridge (area 5) > a tool let go over the shaft is out of reach and rides again after 8 s 78ms
+   ✓ hand-driven play: Key Room (area 6) > the key is taken by a press, the slabs shut in 1 s and stop the walker both ways 86ms
+   ✓ hand-driven play: Key Room (area 6) > the ceiling catches a walker who waits 20 s; the room is as first found and can be tried again 126ms
+   ✓ hand-driven play: Key Room (area 6) > the pry bar in the gears stops the ceiling, lifts both slabs in 3 s and comes back to the hand; the way on and the way back are open 71ms
+   ✓ hand-driven play: Key Room (area 6) > a pry bar left on the far ledge is behind the dropped slab: no jam until it rides again 8 s later 62ms
+   × hand-driven play: Key Room (area 6) > a headset hand takes the key with a grip at the key, not with a trigger and not from 0.5 m off; a grip jams the gears 97ms
+     → expected 'none' to be 'jam_gears' // Object.is equality
+   ✓ hand-driven play: the key message (walk state table line 239, config messages.neededLater) > the numbers and the words are the config's: 3 s, 4 m, 8 s, 1.5 m, "Pick up the key." 2ms
+   ✓ hand-driven play: the key message (walk state table line 239, config messages.neededLater) > no words while the key rides or is held; let go on the floor, the words stand above it from 3 s on 74ms
+   ✓ hand-driven play: the key message (walk state table line 239, config messages.neededLater) > past 4 m the words come once at reading distance, stand, fade and are gone; back within 4 m they stand above the key; a hand takes the key and they go 136ms
+   ✓ hand-driven play: the key message (walk state table line 239, config messages.neededLater) > desktop keys: the press takes the key back from the floor within 3.2 m, and the words go 40ms
+   ✓ hand-driven play: the key message (walk state table line 239, config messages.neededLater) > the key let go into the wall is out of reach: no words, and it rides in the satchel again after 8 s 86ms
+   ✓ hand-driven play: the escape through the Key Room, the Blade Bridge and the Hall of Pillars > running or walking straight out is never caught: blades fall ahead, the span goes behind, three columns are counted  345ms
+   ✓ hand-driven play: the escape through the Key Room, the Blade Bridge and the Hall of Pillars > key room: a walker who stops is caught by the sand and set back to the far door; the doors stay open 128ms
+   ✓ hand-driven play: the escape through the Key Room, the Blade Bridge and the Hall of Pillars > bridge room: sand on the far ledge, a stop on the span, a turn back and a step off the side all set back to the far-ledge door with the bridge whole  418ms
+   ✓ hand-driven play: the escape through the Key Room, the Blade Bridge and the Hall of Pillars > hall: a walker who stops is caught and set back to the far door with the column count at 0; back to the shaft is the same set-back 200ms
+   ✓ hand-driven play: small scorpions of the hall and the bridge room (walk state table: scatter away from walker's light) > hall, troughs unlit: each one stays out until the walker's lit torch is within reach of it, then runs; none comes back 116ms
+   ✓ hand-driven play: small scorpions of the hall and the bridge room (walk state table: scatter away from walker's light) > hall, troughs lit from the entry: the fire sends them off one after another as it runs round the hall 22ms
+   ✓ hand-driven play: small scorpions of the hall and the bridge room (walk state table: scatter away from walker's light) > bridge room: the two on the near ledge run as the walker's torch comes through the door; the one on the far ledge runs when the bowls take fire 48ms
+   ✓ hand-driven play: small scorpions of the hall and the bridge room (walk state table: scatter away from walker's light) > bridge room, basin left unlit: the one on the far ledge runs only when the walker's torch reaches it; a fall or a blade brings none back 56ms
+   ✓ hand-driven play: one walk from the hall's entry to the gallery door > troughs, four mirrors, far door, basin, chain, bridge, key, gears and both slabs, by live steps and presses only 155ms
+stdout | src/hands/beltPriority494tz.test.ts > Ruling 538st / Job 494tz: belt slot vs world action priority > world action wins inside its own touch radius across all 33 world actions x 3 ways (99 cells)
+
+=== 494tz TARGET-TOUCH MEASUREMENT (flagged=14, beltSteals=0) ===
+pickup_map                | A1  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup_map)
+pickup_map                | A1  | controller | d=0.530 (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup_map)
+pickup_map                | A1  | hand       | d=0.530 (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup_map)
+place_map_on_table        | A1  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (place_on_table)
+place_map_on_table        | A1  | controller | d=0.530 (waist(prybar) ) | flag=NO  | PASS | WORLD (place_on_table)
+place_map_on_table        | A1  | hand       | d=0.530 (waist(prybar) ) | flag=NO  | PASS | WORLD (place_on_table)
+pickup_crate_tool         | A1  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup)
+pickup_crate_tool         | A1  | controller | d=0.896 (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup)
+pickup_crate_tool         | A1  | hand       | d=0.896 (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup)
+light_torch_camp_lamp     | A1  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (light_torch)
+light_torch_camp_lamp     | A1  | controller | d=0.641 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_torch)
+light_torch_camp_lamp     | A1  | hand       | d=0.641 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_torch)
+pry_camp_crate            | A1  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (pry_camp_crate)
+pry_camp_crate            | A1  | controller | d=0.392 (waist(prybar) ) | flag=NO  | PASS | WORLD (pry_camp_crate)
+pry_camp_crate            | A1  | hand       | d=0.392 (waist(prybar) ) | flag=NO  | PASS | WORLD (pry_camp_crate)
+place_torch_in_holder     | A2  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (place_in_holder)
+place_torch_in_holder     | A2  | controller | d=0.642 (waist(prybar) ) | flag=NO  | PASS | WORLD (place_in_holder)
+place_torch_in_holder     | A2  | hand       | d=0.642 (waist(prybar) ) | flag=NO  | PASS | WORLD (place_in_holder)
+pickup_torch_from_holder  | A2  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup)
+pickup_torch_from_holder  | A2  | controller | d=0.642 (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup)
+pickup_torch_from_holder  | A2  | hand       | d=0.642 (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup)
+door_open                 | A2  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (door_open)
+door_open                 | A2  | controller | d=0.239 (waist(prybar) ) | flag=YES | PASS | WORLD (door_open)
+door_open                 | A2  | hand       | d=0.239 (waist(prybar) ) | flag=YES | PASS | WORLD (door_open)
+light_ramp_brazier        | A3  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (light_ramp_brazier)
+light_ramp_brazier        | A3  | controller | d=0.607 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_ramp_brazier)
+light_ramp_brazier        | A3  | hand       | d=0.607 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_ramp_brazier)
+light_ramp_wall_torch     | A3  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (light_ramp_wall_torch)
+light_ramp_wall_torch     | A3  | controller | d=1.016 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_ramp_wall_torch)
+light_ramp_wall_torch     | A3  | hand       | d=1.016 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_ramp_wall_torch)
+press_dart_stone_prybar   | A3  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (press_dart_stone_prybar)
+press_dart_stone_prybar   | A3  | controller | d=0.404 (waist(prybar) ) | flag=NO  | PASS | WORLD (press_dart_stone_prybar)
+press_dart_stone_prybar   | A3  | hand       | d=0.404 (waist(prybar) ) | flag=NO  | PASS | WORLD (press_dart_stone_prybar)
+light_pillars_oil         | A4  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (light_pillars_oil)
+light_pillars_oil         | A4  | controller | d=0.740 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_pillars_oil)
+light_pillars_oil         | A4  | hand       | d=0.740 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_pillars_oil)
+align_mirror              | A4  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (align_mirror)
+align_mirror              | A4  | controller | d=0.651 (waist(prybar) ) | flag=NO  | PASS | WORLD (align_mirror)
+align_mirror              | A4  | hand       | d=0.651 (waist(prybar) ) | flag=NO  | PASS | WORLD (align_mirror)
+pry_treasury_chest        | A4a | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (pry_treasury_chest)
+pry_treasury_chest        | A4a | controller | d=0.550 (waist(prybar) ) | flag=NO  | PASS | WORLD (pry_treasury_chest)
+pry_treasury_chest        | A4a | hand       | d=0.550 (waist(prybar) ) | flag=NO  | PASS | WORLD (pry_treasury_chest)
+take_treasury_jewel       | A4a | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (take_treasury_jewel)
+take_treasury_jewel       | A4a | controller | d=0.550 (waist(prybar) ) | flag=NO  | PASS | WORLD (take_treasury_jewel)
+take_treasury_jewel       | A4a | hand       | d=0.550 (waist(prybar) ) | flag=NO  | PASS | WORLD (take_treasury_jewel)
+brush_treasury_wall       | A4a | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (brush_treasury_wall)
+brush_treasury_wall       | A4a | controller | d=0.759 (waist(prybar) ) | flag=NO  | PASS | WORLD (brush_treasury_wall)
+brush_treasury_wall       | A4a | hand       | d=0.759 (waist(prybar) ) | flag=NO  | PASS | WORLD (brush_treasury_wall)
+break_treasury_jar        | A4a | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (break_treasury_jar)
+break_treasury_jar        | A4a | controller | d=0.393 (waist(prybar) ) | flag=NO  | PASS | WORLD (break_treasury_jar)
+break_treasury_jar        | A4a | hand       | d=0.393 (waist(prybar) ) | flag=NO  | PASS | WORLD (break_treasury_jar)
+pickup_treasury_pot       | A4a | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (pickup_treasury_pot)
+pickup_treasury_pot       | A4a | controller | d=0.330 (waist(prybar) ) | flag=YES | PASS | WORLD (pickup_treasury_pot)
+pickup_treasury_pot       | A4a | hand       | d=0.330 (waist(prybar) ) | flag=YES | PASS | WORLD (pickup_treasury_pot)
+drop_treasury_coins       | A4a | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (drop_treasury_coins)
+drop_treasury_coins       | A4a | controller | d=0.315 (waist(prybar) ) | flag=YES | PASS | WORLD (drop_treasury_coins)
+drop_treasury_coins       | A4a | hand       | d=0.315 (waist(prybar) ) | flag=YES | PASS | WORLD (drop_treasury_coins)
+light_bridge_oil          | A5  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (light_bridge_oil)
+light_bridge_oil          | A5  | controller | d=0.432 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_bridge_oil)
+light_bridge_oil          | A5  | hand       | d=0.432 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_bridge_oil)
+pull_bridge_chain         | A5  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (pull_bridge_chain)
+pull_bridge_chain         | A5  | controller | d=0.500 (waist(prybar) ) | flag=NO  | PASS | WORLD (pull_bridge_chain)
+pull_bridge_chain         | A5  | hand       | d=0.500 (waist(prybar) ) | flag=NO  | PASS | WORLD (pull_bridge_chain)
+light_keyroom_torch       | A6  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (light_keyroom_torch)
+light_keyroom_torch       | A6  | controller | d=0.994 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_keyroom_torch)
+light_keyroom_torch       | A6  | hand       | d=0.994 (waist(prybar) ) | flag=NO  | PASS | WORLD (light_keyroom_torch)
+take_key                  | A6  | desktop    | d=N/A   (waist(prybar) ) | flag=NO  | PASS | WORLD (take_key)
+take_key                  | A6  | controller | d=0.607 (waist(prybar) ) | flag=NO  | PASS | WORLD (take_key)
+take_key                  | A6  | hand       | d=0.607 (waist(prybar) ) | flag=NO  | PASS | WORLD (take_key)
+jam_gears                 | A6  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (jam_gears)
+jam_gears                 | A6  | controller | d=0.766 (left_hip(key) ) | flag=NO  | FAIL | WORLD (none)
+jam_gears                 | A6  | hand       | d=0.766 (left_hip(key) ) | flag=NO  | FAIL | WORLD (none)
+pull_prybar_from_gears    | A6  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (pull_prybar_from_gears)
+pull_prybar_from_gears    | A6  | controller | d=0.329 (left_hip(key) ) | flag=YES | PASS | WORLD (pull_prybar_from_gears)
+pull_prybar_from_gears    | A6  | hand       | d=0.329 (left_hip(key) ) | flag=YES | PASS | WORLD (pull_prybar_from_gears)
+light_gallery_torch       | A7  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (light_gallery_torch)
+light_gallery_torch       | A7  | controller | d=0.977 (left_hip(key) ) | flag=NO  | PASS | WORLD (light_gallery_torch)
+light_gallery_torch       | A7  | hand       | d=0.977 (left_hip(key) ) | flag=NO  | PASS | WORLD (light_gallery_torch)
+strike_scorpion           | A7  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (strike_scorpion)
+strike_scorpion           | A7  | controller | d=0.627 (left_hip(key) ) | flag=NO  | PASS | WORLD (strike_scorpion)
+strike_scorpion           | A7  | hand       | d=0.627 (left_hip(key) ) | flag=NO  | PASS | WORLD (strike_scorpion)
+light_burial_oil          | A8  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (light_burial_oil)
+light_burial_oil          | A8  | controller | d=0.294 (left_hip(key) ) | flag=YES | PASS | WORLD (light_burial_oil)
+light_burial_oil          | A8  | hand       | d=0.294 (left_hip(key) ) | flag=YES | PASS | WORLD (light_burial_oil)
+unlock_sarcophagus        | A8  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (unlock_sarcophagus)
+unlock_sarcophagus        | A8  | controller | d=0.331 (left_hip(key) ) | flag=YES | PASS | WORLD (unlock_sarcophagus)
+unlock_sarcophagus        | A8  | hand       | d=0.331 (left_hip(key) ) | flag=YES | PASS | WORLD (unlock_sarcophagus)
+push_sarcophagus_lid      | A8  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (push_sarcophagus_lid)
+push_sarcophagus_lid      | A8  | controller | d=0.331 (left_hip(key) ) | flag=YES | PASS | WORLD (push_sarcophagus_lid)
+push_sarcophagus_lid      | A8  | hand       | d=0.331 (left_hip(key) ) | flag=YES | PASS | WORLD (push_sarcophagus_lid)
+lift_mask                 | A8  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (lift_mask)
+lift_mask                 | A8  | controller | d=0.458 (left_hip(key) ) | flag=NO  | PASS | WORLD (lift_mask)
+lift_mask                 | A8  | hand       | d=0.458 (left_hip(key) ) | flag=NO  | PASS | WORLD (lift_mask)
+set_down_mask             | A8  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (set_down_mask)
+set_down_mask             | A8  | controller | d=0.458 (left_hip(key) ) | flag=NO  | PASS | WORLD (set_down_mask)
+set_down_mask             | A8  | hand       | d=0.458 (left_hip(key) ) | flag=NO  | PASS | WORLD (set_down_mask)
+repickup_mask_from_stone  | A8  | desktop    | d=N/A   (left_hip(key) ) | flag=NO  | PASS | WORLD (pickup)
+repickup_mask_from_stone  | A8  | controller | d=0.458 (left_hip(key) ) | flag=NO  | PASS | WORLD (pickup)
+repickup_mask_from_stone  | A8  | hand       | d=0.458 (left_hip(key) ) | flag=NO  | PASS | WORLD (pickup)
+
+
+=== 494tz FLAGGED BEFORE/AFTER ===
+door_open [controller] d=0.239m (waist(prybar)) -> door_open: BEFORE[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=true gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none]
+door_open [hand] d=0.239m (waist(prybar)) -> door_open: BEFORE[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=true gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none]
+pickup_treasury_pot [controller] d=0.330m (waist(prybar)) -> pickup_treasury_pot: BEFORE[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=treasury_jar_break,treasury_shards_scatter] AFTER[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=treasury_shards_scatter,treasury_pot_pickup]
+pickup_treasury_pot [hand] d=0.330m (waist(prybar)) -> pickup_treasury_pot: BEFORE[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=treasury_jar_break,treasury_shards_scatter] AFTER[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=treasury_shards_scatter,treasury_pot_pickup]
+drop_treasury_coins [controller] d=0.315m (waist(prybar)) -> drop_treasury_coins: BEFORE[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=treasury_coins_drop,treasury_coin_single_drop]
+drop_treasury_coins [hand] d=0.315m (waist(prybar)) -> drop_treasury_coins: BEFORE[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=rides_at key=pedestal torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=treasury_coins_drop,treasury_coin_single_drop]
+pull_prybar_from_gears [controller] d=0.329m (left_hip(key)) -> pull_prybar_from_gears: BEFORE[prybar=gear_recess key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=true burialOil=false sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=main_hand key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none]
+pull_prybar_from_gears [hand] d=0.329m (left_hip(key)) -> pull_prybar_from_gears: BEFORE[prybar=gear_recess key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=true burialOil=false sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=main_hand key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none]
+light_burial_oil [controller] d=0.294m (left_hip(key)) -> light_burial_oil: BEFORE[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=false lidProg=0.000 events=burial_entry (area 8: burial),burial_lit (area 8: burial)]
+light_burial_oil [hand] d=0.294m (left_hip(key)) -> light_burial_oil: BEFORE[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=false sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=false lidProg=0.000 events=burial_entry (area 8: burial),burial_lit (area 8: burial)]
+unlock_sarcophagus [controller] d=0.331m (left_hip(key)) -> unlock_sarcophagus: BEFORE[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=true lidProg=0.000 events=burial_unlocked (area 8: burial)]
+unlock_sarcophagus [hand] d=0.331m (left_hip(key)) -> unlock_sarcophagus: BEFORE[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=false lidProg=0.000 events=none] AFTER[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=true lidProg=0.000 events=burial_unlocked (area 8: burial)]
+push_sarcophagus_lid [controller] d=0.331m (left_hip(key)) -> push_sarcophagus_lid: BEFORE[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=true lidProg=0.000 events=none] AFTER[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=true lidProg=0.013 events=burial_lid_open (area 8: burial)]
+push_sarcophagus_lid [hand] d=0.331m (left_hip(key)) -> push_sarcophagus_lid: BEFORE[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=true lidProg=0.000 events=none] AFTER[prybar=rides_at key=rides_at torch=other_hand(lit=true) doorTurned=false gearsJammed=false burialOil=true sarcUnlock=true lidProg=0.013 events=burial_lid_open (area 8: burial)]
+
+
+ ❯ src/hands/beltPriority494tz.test.ts (3 tests | 1 failed) 62ms
+   × Ruling 538st / Job 494tz: belt slot vs world action priority > world action wins inside its own touch radius across all 33 world actions x 3 ways (99 cells) 53ms
+     → expected [ …(2) ] to deeply equal []
+   ✓ Ruling 538st / Job 494tz: belt slot vs world action priority > Step 1 world pickups (lying tool and iron-holder torch) beat a closer belt slot within 0.35 m 4ms
+   ✓ Ruling 538st / Job 494tz: belt slot vs world action priority > the belt wins otherwise: reaching to a belt/hip slot outside world touch radius draws the belt tool 2ms
+stdout | src/world/burial/burialPlayThrough.test.ts > the Burial Chamber played start to finish on the desktop keys, unbroken walk from Dig Camp, nothing seeded (538nf) > 1. unbroken keys-only walk from Dig Camp through Areas 1–7 to the Burial doorway (nothing seeded)
+BURIALPLAY 1. works: unbroken keys-only walk from Dig Camp to Burial doorway [-0.004, -3.500, -102.892] (tick 5660, setbacks 0, torch lit=true@other_hand, prybar@main_hand, key@rides_at)
+
+stdout | src/world/burial/burialPlayThrough.test.ts > the Burial Chamber played start to finish on the desktop keys, unbroken walk from Dig Camp, nothing seeded (538nf) > 2. live-walk into dark Area 8 records burial_entry; in the dark ONLY Light oil channel shows and unlock is blocked
+BURIALPLAY    areaId at z=-104.5 (state-table burial_entry pos) = 7; at [-0.000, -3.500, -105.059] = 8
+BURIALPLAY 2. works: dark Area 8 recorded burial_entry, showed ONLY Light oil channel, and blocked unlock in the dark
+
+stdout | src/world/burial/burialPlayThrough.test.ts > the Burial Chamber played start to finish on the desktop keys, unbroken walk from Dig Camp, nothing seeded (538nf) > 3. press E near the oil channel: lights burial oil channel -> burial_lit; Unlock sarcophagus now shows
+BURIALPLAY 3. works: E at [-0.204, -3.500, -105.730] lit burial oil channel -> burial_lit; prompts=[E: Unlock sarcophagus]
+
+stdout | src/world/burial/burialPlayThrough.test.ts > the Burial Chamber played start to finish on the desktop keys, unbroken walk from Dig Camp, nothing seeded (538nf) > 4. climb dais, hit sarcophagus solid, E unlocks -> burial_unlocked; torch & prybar stay in hand (Open Point 16)
+BURIALPLAY 4. works: unlocked sarcophagus (stateId=burial_unlocked); torch stays in other_hand, prybar stays in main_hand
+
+stdout | src/world/burial/burialPlayThrough.test.ts > the Burial Chamber played start to finish on the desktop keys, unbroken walk from Dig Camp, nothing seeded (538nf) > 5. torch-in-hand path: E pushes lid, mid-slide E waits, Q/E drop & pickup works, E lifts mask -> escape_burial_start
+BURIALPLAY 5. works: torch-in-hand lid push (354 frames), Q/E drop-pickup, and mask lift -> escape_burial_start
+
+stdout | src/world/burial/burialPlayThrough.test.ts > the Burial Chamber played start to finish on the desktop keys, unbroken walk from Dig Camp, nothing seeded (538nf) > 6. Shift+W escape run inside Burial records escape_burial_run BEFORE escape_gallery_start without polluting visitedAreas with 9
+BURIALPLAY    visitedStates (torch-in-hand): camp_arrival > camp_tools_taken > camp_torch_lit > front_canyon_entry > front_door_seal > front_seal_cleared > front_door_open > ramp_top > ramp_dart_trap > ramp_past_trap > pillars_entry > pillars_lit > pillars_mirrors_aligned > bridge_lit > bridge_extended > bridge_crossing > bridge_far_ledge > keyroom_entry > keyroom_trap_active > keyroom_unlocked > gallery_entry > gallery_approaching > gallery_scorpion_fight > gallery_scorpion_defeated > burial_entry > burial_lit > burial_unlocked > burial_lid_open > escape_burial_start > escape_burial_run > escape_gallery_start
+BURIALPLAY 6. works: recorded escape_burial_run (idx 29) inside Area 8 BEFORE escape_gallery_start (idx 30)
+
+stdout | src/world/burial/burialPlayThrough.test.ts > the Burial Chamber played start to finish on the desktop keys, unbroken walk from Dig Camp, nothing seeded (538nf) > 7. Item 2: lighting burial oil from the Area 7 doorway records burial_entry THEN burial_lit (no skipped state)
+BURIALPLAY 7. works: doorway oil light from Area 7 at [-0.004, -102.892] recorded burial_entry -> burial_lit
+
+stdout | src/world/burial/burialPlayThrough.test.ts > the Burial Chamber played start to finish on the desktop keys, unbroken walk from Dig Camp, nothing seeded (538nf) > 8. Item 4 (torch-in-holder path): setting torch in holder_sarcophagus allows lid push, mask lift, escape start; measures fate of left torch
+BURIALPLAY    torch-in-holder during escape (0 set-backs, burialSand=0.025 m): loc=rides_at, holder=holder_sarcophagus, lit=true, pos=[-1.850, -1.800, -110.250], activeMsgs=0
+BURIALPLAY    torch-in-holder after escape set-back (setBacks=1): loc=other_hand, holder=null, lit=true
+BURIALPLAY 8. works: torch-in-holder lid push, mask lift, escape start, and left-in-holder fate MEASURED
+
+ ✓ src/world/burial/burialPlayThrough.test.ts (8 tests) 1787ms
+   ✓ the Burial Chamber played start to finish on the desktop keys, unbroken walk from Dig Camp, nothing seeded (538nf) > 1. unbroken keys-only walk from Dig Camp through Areas 1–7 to the Burial doorway (nothing seeded)  696ms
+   ✓ the Burial Chamber played start to finish on the desktop keys, unbroken walk from Dig Camp, nothing seeded (538nf) > 7. Item 2: lighting burial oil from the Area 7 doorway records burial_entry THEN burial_lit (no skipped state)  420ms
+   ✓ the Burial Chamber played start to finish on the desktop keys, unbroken walk from Dig Camp, nothing seeded (538nf) > 8. Item 4 (torch-in-holder path): setting torch in holder_sarcophagus allows lid push, mask lift, escape start; measures fate of left torch  398ms
+ ✓ src/world/escape/escapeOrdinaryPlay.test.ts (5 tests) 10802ms
+   ✓ Area 9 Escape — unseeded ordinary-play walkthrough (Dig Camp to Canyon Mouth) > completes a full unseeded walk from Dig Camp through Burial mask lift and all 7 escape rooms to escape_canyon_mouth  685ms
+   ✓ Area 9 Escape — unseeded ordinary-play walkthrough (Dig Camp to Canyon Mouth) > triggers live rising-sand set-back in Gallery and breaking-bridge set-back on Bridge span, resetting room state while keeping mask in hand  378ms
+   ✓ Area 9 Escape — unseeded ordinary-play walkthrough (Dig Camp to Canyon Mouth) > Area 8 Burial ordinary play: carries real torch & key pickups, climbs two 0.25 m dais steps, reports lid mid-slide feedback, supports mask drop/re-pickup on dry ground, and enforces mask in hand at canyon mouth  525ms
+   ✓ Area 9 Escape — unseeded ordinary-play walkthrough (Dig Camp to Canyon Mouth) > Area 8 Burial BlockoutScene collider sync translates Sarcophagus lid (+0.75 m) and deactivates mask collider after unseeded lift  8535ms
+   ✓ Area 9 Escape — unseeded ordinary-play walkthrough (Dig Camp to Canyon Mouth) > keeps doorway boulder heap unsealed while exiting inside (tombFrontCollapseProgress = 0) even with high interior sand, then seals as player exits  676ms
+ ✓ src/audio/soundEvents.test.ts (8 tests) 149ms
+ ✓ src/walk/simulation.test.ts (21 tests) 2879ms
+   ✓ door-seal way-forward gate in WalkSimulation > passes all 28 Phase 4 step 2 escape input lists (6 rooms x 3 walkers, bridge span x 2, 5 doorways, near-ledge shaft fall, outside stop, 0.10x slow walker)  1597ms
+ ✓ src/world/keyroom/liveTorches.test.ts (14 tests) 2606ms
+   ✓ the key room unit lights each wall torch on its own > one lit: its light and flame are on, the other is dark; both lights stay in the scene  2484ms
+ ✓ src/world/keyroom/door4HoldPrompt494ui.test.ts (4 tests) 1994ms
+   ✓ Ruling 538sx / Job 494ui — Door 4 hold cue outranks ordinary prompts > desktop: draws only the Door 4 hold cue while held, and restores the earlier prompt once released  860ms
+   ✓ Ruling 538sx / Job 494ui — Door 4 hold cue outranks ordinary prompts > controllers: draws only the Door 4 hold cue while held, and restores the earlier prompt once released  426ms
+   ✓ Ruling 538sx / Job 494ui — Door 4 hold cue outranks ordinary prompts > tracked_hands: draws only the Door 4 hold cue while held, and restores the earlier prompt once released  380ms
+   ✓ Ruling 538sx / Job 494ui — Door 4 hold cue outranks ordinary prompts > Item 3: spares "Slabs lifting — wait a moment" if up at the same time as Door 4 hold, while hiding ordinary prompts  325ms
+ ✓ src/walk/escape-setbacks-three-modes.test.ts (4 tests) 1576ms
+   ✓ Job 494tm: 7 escape set-backs across desktop, controller, and tracked-hand paths > desktop keys: all 7 escape set-backs fire, put walker back with mask in hand, reset sand/bridge, and finish to escape_canyon_mouth  934ms
+ ✓ src/walk/entry-states-live.test.ts (13 tests) 1226ms
+stdout | src/walk/live-states.test.ts > the table and the follower fit > every step of the table that is not a set-back has its condition, and no condition is for a step the table lacks
+LIVESTATES table: 49 states, 60 steps followed (59 acts), 12 set-back steps left to triggerSetBack
+
+stdout | src/walk/live-states.test.ts > the camp and the canyon mouth, by hand > a walker who takes nothing and walks to the canyon is at front_canyon_entry; back in the camp he is at camp_arrival again
+LIVESTATES no tools: camp_arrival > front_canyon_entry > camp_arrival
+
+stdout | src/walk/live-states.test.ts > the camp and the canyon mouth, by hand > the torch alone, lit, is camp_torch_lit; leaving then passes to the canyon without camp_tools_taken ever written
+LIVESTATES torch only: camp_arrival > camp_torch_lit > front_canyon_entry
+
+stdout | src/walk/live-states.test.ts > a set-back on the way in, by hand > a step off the near ledge with no bridge sets the walker back; the id is the set-back’s own and the follower does not run ahead of him
+LIVESTATES fall with no bridge: pillars_mirrors_aligned > bridge_near_ledge; set back to (0.000, -55.000)
+
+stdout | src/walk/live-states.test.ts > the dart trap of the entry ramp, by hand > a foot on the raised stone: on the tick of the set-back the id is ramp_top, the set-back’s own; the brazier still burns, so the next tick is ramp_brazier_lit; then round the stone
+LIVESTATES dart set-back: ramp_top > ramp_brazier_lit > ramp_dart_trap > ramp_top > ramp_brazier_lit > ramp_dart_trap > ramp_past_trap
+
+stdout | src/walk/live-states.test.ts > the dart trap of the entry ramp, by hand > the stone pressed with the pry bar from beside it: the trap is spent and the walker goes straight over it, no set-back
+LIVESTATES stone pressed with the bar (press_dart_stone_prybar, light_ramp_brazier): ramp_top > ramp_dart_trap > ramp_brazier_lit > ramp_dart_trap > ramp_past_trap
+
+stdout | src/walk/live-states.test.ts > the whole walk by hand, from the start to the canyon mouth at night > writes every state of the way in and all fifteen of the escape, in the table’s order
+LIVESTATES door press door_open; set-backs: 0 on the way in, 0 in the escape; areas met 2 3 5 6 7 8
+LIVESTATES to the open door: camp_arrival > camp_tools_taken > camp_torch_lit > front_canyon_entry > front_door_seal > front_seal_cleared > front_door_open
+LIVESTATES way in (30 ids): camp_arrival > camp_tools_taken > camp_torch_lit > front_canyon_entry > front_door_seal > front_seal_cleared > front_door_open > ramp_top > ramp_dart_trap > ramp_past_trap > pillars_entry > pillars_lit > pillars_mirrors_aligned > bridge_near_ledge > bridge_lit > bridge_extended > bridge_crossing > bridge_far_ledge > keyroom_entry > keyroom_trap_active > keyroom_unlocked > gallery_entry > gallery_approaching > gallery_scorpion_fight > gallery_scorpion_defeated > burial_entry > burial_lit > burial_unlocked > burial_lid_open > escape_burial_start
+LIVESTATES escape (15 ids): escape_burial_start > escape_burial_run > escape_gallery_start > escape_gallery_run > escape_keyroom_start > escape_keyroom_run > escape_bridge_start > escape_bridge_ledge_run > escape_bridge_span_run > escape_pillars_start > escape_pillars_run > escape_ramp_start > escape_ramp_run > escape_tomb_front > escape_canyon_mouth
+
+ ✓ src/walk/live-states.test.ts (10 tests) 1207ms
+   ✓ the whole walk by hand, from the start to the canyon mouth at night > writes every state of the way in and all fifteen of the escape, in the table’s order  547ms
+ ✓ src/walk/escape-end-and-pace.test.ts (5 tests) 1229ms
+   ✓ Job 494ud: escape end-of-game, human pace, prompts, and stand-ins > Rows 1-3 (desktop): walking-only human pace with three 2s stops finishes, emits sound cues + R restart prompt, and has no post-mouth stuck state  408ms
+   ✓ Job 494ud: escape end-of-game, human pace, prompts, and stand-ins > Rows 1-3 (controller session-input): walk-only human pace with three 2s stops finishes, shows 0 desktop key names in prompts, and restarts cleanly  338ms
+   ✓ Job 494ud: escape end-of-game, human pace, prompts, and stand-ins > Rows 1-3 (hand session-input): walk-only human pace with three 2s stops finishes, shows 0 desktop key names in prompts, and restarts cleanly  358ms
+ ✓ src/walk/ruling-538rw-controller-trigger-mask.test.ts (8 tests) 512ms
+ ❯ src/world/keyroom/keyMessage.test.ts (5 tests | 4 failed) 146ms
+   ✓ the key's pick-up words in hand-driven play: desktop keys > the press puts the key in the satchel and the drop key never lets it go, so the words are never due 59ms
+   × the key's pick-up words in hand-driven play: a headset > the hand takes the key out of the satchel after the things that ride above it 38ms
+     → expected 'none' to be 'jam_gears' // Object.is equality
+   × the key's pick-up words in hand-driven play: a headset > no words before dropSeconds; then "Pick up the key." stands above the key until a hand takes it 21ms
+     → expected 'none' to be 'jam_gears' // Object.is equality
+   × the key's pick-up words in hand-driven play: a headset > past dropFarM the words show once at reading distance, toward the key, and fade; back near, they stand above it 11ms
+     → expected 'none' to be 'jam_gears' // Object.is equality
+   × the key's pick-up words in hand-driven play: a headset > opened inside the side wall the key gets no words and is back in the satchel after returnSeconds 14ms
+     → expected 'none' to be 'jam_gears' // Object.is equality
+ ❯ src/walk/headset-session-parity.test.ts (2 tests | 1 failed) 312ms
+   ✓ headset session parity on merged head (Ruling 538mi rows 1-3) > Row 1: ordinary-play headset walk out of Dig Camp past Tomb Front door seal into interior rooms 295ms
+   × headset session parity on merged head (Ruling 538mi rows 1-3) > Row 2 & Row 3: headset controller + tracked-hand parity across interior room mechanisms and prompts 15ms
+     → expected false to be true // Object.is equality
+ ✓ src/world/keyroom/pullPrybarFromGears.test.ts (9 tests) 347ms
+ ✓ src/walk/state-table.test.ts (39 tests) 205ms
+stdout | src/walk/press-words.test.ts > the answer of a press, read for its missing things > the line is the kit’s own: take in the camp, left behind elsewhere, dropped once the thing has been held
+PRESSWORDS lines: camp "Take the pry bar."; elsewhere, never taken "Your pry bar is still at the camp."; let go "Pick up your pry bar."; key "Pick up the key."
+
+stdout | src/walk/press-words.test.ts > desktop keys: a walk from the start to the stack of crates, a press without the pry bar > shows "Take the pry bar." in front of the walker; it stays while he stands, goes when he leaves, and goes when he takes the pry bar
+PRESSWORDS desktop, camp crate: walked 325 ticks, stands (20.398, 50.562), 0.897 m from the top crate; press camp_crate_blocked; words "Take the pry bar." at (19.753, 0.530, 51.916), 1.500 m ahead
+PRESSWORDS walking away: the words went when he was 3.018 m from them (limit 3 m)
+
+stdout | src/walk/press-words.test.ts > headset hands: a session frame with the trigger pressed, the hand on the top crate’s lid > the answer is listed for the session and the words float toward the hand, at reading distance
+PRESSWORDS headset, camp crate: hand 0.897 m from the head on the plan, on the lid; session answer use > camp_crate_blocked (Missing: prybar); words "Take the pry bar." at (19.767, 0.530, 51.922)
+
+stdout | src/walk/press-words.test.ts > inside the tomb (the walker is put in place by the test; the press is the live press) > key room gears without the pry bar: "Pick up your pry bar." when it was let go; goes when he walks off
+PRESSWORDS key room gears: jam_gears_blocked; words "Pick up your pry bar." 1.500 m ahead
+
+stdout | src/walk/press-words.test.ts > inside the tomb (the walker is put in place by the test; the press is the live press) > treasury chest, scorpion and sarcophagus: each blocked press shows its thing’s line
+PRESSWORDS inside the tomb: treasury_chest_blocked "Pick up the pry bar." (facing the back wall the words stand 1.400 m out, 0.3 m short of the wall); strike_scorpion_blocked "Pick up your pry bar."; unlock_sarcophagus_blocked "Pick up the key."
+
+stdout | src/walk/press-words.test.ts > the words keep clear of the layout’s walls > in the open the reading distance is kept; against a wall the words come nearer but never under the least
+PRESSWORDS walls: burial back wall met at z -112.500; 1.2 m from it the words stand 0.900 m out; 0.5 m from it 0.600 m (the least)
+
+stdout | src/walk/press-words.test.ts > the tomb door’s seal keeps its own words > a blocked door press shows the gate’s words as before, and the tidy leaves words near the door alone
+PRESSWORDS tomb door: door_blocked (Missing: torch, prybar, disc); the gate's own 3 words: "Your torch is still at the camp." "Your pry bar is still at the camp." "Your sun disc is still at the camp."
+
+ ✓ src/walk/press-words.test.ts (9 tests) 172ms
+ ✓ src/walk/live-expedition-actions.test.ts (9 tests) 148ms
+ ❯ src/walk/hands-carry-538rh.test.ts (10 tests | 1 failed) 125ms
+   ✓ 494rb / 538rm (Ruling B): mask (ridesAt none, :860) goes to ground when a tracked hand opens > drops the gold burial mask to the ground when a tracked hand opens over open floor 16ms
+   ✓ 494rb / 538rm (Ruling B): mask (ridesAt none, :860) goes to ground when a tracked hand opens > still allows desktop Q drop (no headset hand) to drop the mask on the ground 27ms
+   ✓ 494rb / 538rm (Ruling B): torch (:815) goes to ground away from holders; belt/satchel items (:824,:833,:842,:851) holster > drops the lit torch to the ground when a tracked hand opens away from any iron holder, and lets the hand pick it back up 21ms
+   ✓ 494rb / 538rm (Ruling B): torch (:815) goes to ground away from holders; belt/satchel items (:824,:833,:842,:851) holster > holsters prybar, disc, brush, and key to rides_at when let go at the waist/hip with tracked hands 10ms
+   ✓ 494rb (c): wrong-tool words game-wide in the pattern "Pick up the key." / "Pick up the pry bar." > shows "Pick up the key." when touching the Area 8 sarcophagus lock with the pry bar while the key rides in the satchel 12ms
+   ✓ 494rb (c): wrong-tool words game-wide in the pattern "Pick up the key." / "Pick up the pry bar." > shows "Pick up the pry bar." when touching Area 6 Key Room gears with the torch while the pry bar rides on the belt 5ms
+   ✓ 494rb (c): wrong-tool words game-wide in the pattern "Pick up the key." / "Pick up the pry bar." > shows "Pick up the pry bar." when touching Area 3 raised dart stone or Area 4a treasury chest with the torch 6ms
+   ✓ 494rb (c): wrong-tool words game-wide in the pattern "Pick up the key." / "Pick up the pry bar." > shows "Pick up the torch." when touching an unlit fire target (Area 3 ramp brazier) with the pry bar 4ms
+   ✓ 494rb (c): wrong-tool words game-wide in the pattern "Pick up the key." / "Pick up the pry bar." > shows "Pick up the brush." when touching the dusty Area 2 tomb door seal with the pry bar 4ms
+   × 494rb (c): wrong-tool words game-wide in the pattern "Pick up the key." / "Pick up the pry bar." > Ruling 538ri 2c: opening the tracked hand after a gear-jam pinch returns the pry bar to the belt instead of dropping it 17ms
+     → expected false to be true // Object.is equality
+ ✓ src/walk/hands-touch-uses.test.ts (22 tests) 83ms
+ ✓ src/audio/soundEvents29OffRoute.test.ts (6 tests) 1010ms
+   ✓ 494td: real-trigger verification of the 29 cues not fired on the recorded walk > fires C04 via real DesktopEncounter.stepCreature (and proves H04 never fires on real DesktopEncounter.use swing)  917ms
+ ✓ src/hands/desktop-mask-538tk.test.ts (6 tests) 2777ms
+   ✓ Job 494vf / Ruling 538tk: desktop mask drawn in the right hand > withDesktopMask mounts tool_mask on right.toolMount with mask grip and restores cleanly (including on throw)  870ms
+   ✓ Job 494vf / Ruling 538tk: desktop mask drawn in the right hand > desktop unbroken escape from mask pickup to canyon mouth keeps tool_mask drawn in right hand at every room  716ms
+   ✓ Job 494vf / Ruling 538tk: desktop mask drawn in the right hand > draws the made (non-stand-in) hero_tool_mask after upgrade and across all 7 escape set-backs  468ms
+   ✓ Job 494vf / Ruling 538tk: desktop mask drawn in the right hand > headset mode (controller) remains unchanged: syncTools mounts tool_mask directly on explorer_tool_mount_right  386ms
+   ✓ Job 494vf / Ruling 538tk: desktop mask drawn in the right hand > headset mode (hand) remains unchanged: syncTools mounts tool_mask directly on explorer_tool_mount_right  332ms
+ ✓ src/audio/soundEndRestartSetbacks494vl.test.ts (2 tests) 57ms
+stdout | src/core/door4-hold-position.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ src/core/door4-hold-position.test.ts (2 tests) 1872ms
+   ✓ Ruling 538ep Task 1: Door 4 holds inside Key Room at z = -69.6 before exit slab on desktop and headset > holds both desktop and headset sessions at z = -69.6 (north of exit slab -70.15) while Gallery is unready and releases once ready  1450ms
+   ✓ Ruling 538ep Task 1: Door 4 holds inside Key Room at z = -69.6 before exit slab on desktop and headset > Task 1(d): Key Room trap sequence (entry, pedestal, gears, interior movement) records 0 held ticks while Door 4 hold is active, and holds only at the exit threshold z = -69.6  418ms
+ ✓ src/world/keyroom/takeKeyHand538tl.test.ts (8 tests) 149ms
+ ❯ src/world/keyroom/gearsPressDuringLift494tw.test.ts (4 tests | 2 failed) 61ms
+   ✓ Job 494tw (Ruling 538sq) — gears press during lift & wedged bar point > Observation 2: game uses [-2.76, -2.06, -69.18] from KEYROOM_GEAR_RECESS.largeGearCenter 8ms
+   ✓ Job 494tw (Ruling 538sq) — gears press during lift & wedged bar point > Desktop keys (cold start): E at gears during lift waits instead of lighting far wall torch; pull and torch light work after 18ms
+   × Job 494tw (Ruling 538sq) — gears press during lift & wedged bar point > Controllers (cold start): empty right grip at wedged bar during lift waits instead of lighting far wall torch 29ms
+     → expected 'rides_at' to be 'gear_recess' // Object.is equality
+   × Job 494tw (Ruling 538sq) — gears press during lift & wedged bar point > Tracked hands (cold start): empty right grip at wedged bar during lift waits instead of lighting far wall torch 4ms
+     → expected 'rides_at' to be 'gear_recess' // Object.is equality
+ ✓ src/world/keyroom/jamNeedsTouch538tw.test.ts (20 tests) 126ms
+ ❯ src/walk/hands-keyroom-538ro.test.ts (3 tests | 1 failed) 58ms
+   ✓ Key Room tracked-hands findings on 494rm (touch-jam holster & belt wrong-tool words) > 1. opening a tracked hand 0.93 m from the belt after a held-prybar gear-touch jam holsters to belt 23ms
+   ✓ Key Room tracked-hands findings on 494rm (touch-jam holster & belt wrong-tool words) > 1b. Ruling 538ru (494sr): releasing a controller squeeze 0.93 m from the belt after a held-prybar gear-touch jam holsters to belt 10ms
+   × Key Room tracked-hands findings on 494rm (touch-jam holster & belt wrong-tool words) > 2. clears wrong-tool "pick up the pry bar" words immediately on the pinch-jam frame so none linger with the bar in hand 23ms
+     → expected false to be true // Object.is equality
+ ✓ src/world/keyroom/droppedKeyFirst.test.ts (10 tests) 59ms
+ ✓ src/world/keyroom/promptAudit494ty.test.ts (4 tests) 32ms
+ ❯ src/walk/hands-oil-touch-538rh.test.ts (8 tests | 1 failed) 45ms
+   ✓ 494qy: lighting oil by carried torch touch & empty-hand pinch over belt pickup > Area 4 Pillars: each hand in turn holding lit torch lights oil troughs by touch alone while reaching low beside belt brush 9ms
+   ✓ 494qy: lighting oil by carried torch touch & empty-hand pinch over belt pickup > Area 8 Burial: each hand in turn holding lit torch lights oil channel via tryTouchLightBurialOil (0.85 m reach) while reaching low beside belt brush 3ms
+   ✓ 494qy: lighting oil by carried torch touch & empty-hand pinch over belt pickup > Area 8 Burial: empty-hand pinch at floor + 1.0 m over the trough lights the oil and leaves the brush on the belt (each hand in turn) 4ms
+   ✓ 494qy: lighting oil by carried torch touch & empty-hand pinch over belt pickup > Area 4 Pillars: empty-hand pinch at floor + 1.0 m over the trough lights the oil and leaves the brush on the belt (each hand in turn) 3ms
+   ✓ 494qy: lighting oil by carried torch touch & empty-hand pinch over belt pickup > deliberate belt pickup with no world action in reach still picks up the brush from the belt 6ms
+   ✓ 494qy: lighting oil by carried torch touch & empty-hand pinch over belt pickup > Areas 1, 6 and 7 touch-light hooks remain unchanged 4ms
+   × 494qy: lighting oil by carried torch touch & empty-hand pinch over belt pickup > Ruling 538ri 2e: held pry bar touching Key Room gears jams them; empty-hand pinch stays working 11ms
+     → expected false to be true // Object.is equality
+   ✓ 494qy: lighting oil by carried torch touch & empty-hand pinch over belt pickup > Ruling 538ri 2f: held lit torch touching Bridge oil basin lights it; empty right-hand pinch stays working 4ms
+ ❯ src/walk/hands-followup-538rj.test.ts (4 tests | 1 failed) 35ms
+   × Ruling 538rj / 494rl: gear-jam bolster, Burial mask reach, and hand-only oil lighting > 4a: opening the hand after a Key Room gear-jam pinch returns the pry bar to the belt (rides_at) instead of dropping it 18ms
+     → expected false to be true // Object.is equality
+   ✓ Ruling 538rj / 494rl: gear-jam bolster, Burial mask reach, and hand-only oil lighting > 4b: from the standing spot beside the open sarcophagus, 0.45 m forward reach (0.93 m) and 0.30 m waist-forward squeeze (1.07 m) take the mask instead of a belt tool 3ms
+   ✓ Ruling 538rj / 494rl: gear-jam bolster, Burial mask reach, and hand-only oil lighting > 4b: with the sarcophagus lid shut or the mask already taken, the belt tool still wins 2ms
+   ✓ Ruling 538rj / 494rl: gear-jam bolster, Burial mask reach, and hand-only oil lighting > 5: a lit torch riding at the waist or standing in a holder cannot light Pillars, Bridge, or Burial oil; only a hand-held lit torch may light 9ms
+stdout | src/world/escape/escapeFixedViewSeeds.test.ts
+                                                 
+▄▄▄▄▄▄  ▄▄      ▄▄   ▄▄▄▄    ▄▄▄▄▄     ▄▄   ▄▄▄ 
+▀▀██▀▀  ██      ██ ▄█▀▀▀▀█   ██▀▀▀██   ██  ██▀  
+  ██    ▀█▄ ██ ▄█▀ ██▄       ██    ██  ██▄██    
+  ██     ██ ██ ██   ▀████▄   ██    ██  █████    
+  ██     ███▀▀███       ▀██  ██    ██  ██  ██▄  
+▄▄██▄▄   ███  ███  █▄▄▄▄▄█▀  ██▄▄▄██   ██   ██▄ 
+▀▀▀▀▀▀   ▀▀▀  ▀▀▀   ▀▀▀▀▀    ▀▀▀▀▀     ▀▀    ▀▀                                                
+===============================================
+Immersive Web SDK v1.1.0
+Three.js r185
+EliCS v3.4.2
+
+ ✓ src/world/escape/escapeFixedViewSeeds.test.ts (4 tests) 35ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/hands/beltPriority494tz.test.ts > Ruling 538st / Job 494tz: belt slot vs world action priority > world action wins inside its own touch radius across all 33 world actions x 3 ways (99 cells)
+AssertionError: expected [ …(2) ] to deeply equal []
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "jam_gears (controller): expected jam_gears, got none (Nothing within reach)",[39m
+[31m+   "jam_gears (hand): expected jam_gears, got none (Nothing within reach)",[39m
+[31m+ ][39m
+
+ ❯ src/hands/beltPriority494tz.test.ts:773:22
+    771|     console.log(`\n=== 494tz FLAGGED BEFORE/AFTER ===\n` + flaggedStat…
+    772|     expect(beltStealCount).toBe(0);
+    773|     expect(failures).toEqual([]);
+       |                      ^
+    774|   });
+    775| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  src/walk/hand-play-areas456.test.ts > hand-driven play: Key Room (area 6) > a headset hand takes the key with a grip at the key, not with a trigger and not from 0.5 m off; a grip jams the gears
+AssertionError: expected 'none' to be 'jam_gears' // Object.is equality
+
+Expected: [32m"jam_gears"[39m
+Received: [31m"none"[39m
+
+ ❯ src/walk/hand-play-areas456.test.ts:512:78
+    510|     expect(v.press({ hand: 'main', at: keyAt })).toBe('take_key');
+    511|     v.walkTo(-1.9, -68.8);
+    512|     expect(v.press({ hand: 'main', at: [v.w.x - 0.5, v.w.y + 1.2, v.w.…
+       |                                                                              ^
+    513|   });
+    514| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  src/walk/hands-carry-538rh.test.ts > 494rb (c): wrong-tool words game-wide in the pattern "Pick up the key." / "Pick up the pry bar." > Ruling 538ri 2c: opening the tracked hand after a gear-jam pinch returns the pry bar to the belt instead of dropping it
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ src/walk/hands-carry-538rh.test.ts:374:53
+    372|       1,
+    373|     );
+    374|     expect(sim.state.mechanisms.keyRoomGearsJammed).toBe(true);
+       |                                                     ^
+    375|     expect(r1.actions.some((a) => a.action === 'jam_gears')).toBe(true…
+    376| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  src/walk/hands-followup-538rj.test.ts > Ruling 538rj / 494rl: gear-jam bolster, Burial mask reach, and hand-only oil lighting > 4a: opening the hand after a Key Room gear-jam pinch returns the pry bar to the belt (rides_at) instead of dropping it
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ src/walk/hands-followup-538rj.test.ts:74:45
+     72|       right: makeHand([0.2, 1.1, -0.35], 1),
+     73|     }, 1);
+     74|     expect(s.mechanisms.keyRoomGearsJammed).toBe(true);
+       |                                             ^
+     75|     expect(jamOut.actions.some((a) => a.action === 'jam_gears')).toBe(…
+     76| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  src/walk/hands-keyroom-538ro.test.ts > Key Room tracked-hands findings on 494rm (touch-jam holster & belt wrong-tool words) > 2. clears wrong-tool "pick up the pry bar" words immediately on the pinch-jam frame so none linger with the bar in hand
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ src/walk/hands-keyroom-538ro.test.ts:237:66
+    235|       1,
+    236|     );
+    237|     expect(jamOut.actions.some((a) => a.action === 'jam_gears')).toBe(…
+       |                                                                  ^
+    238|     expect(sim.state.mechanisms.keyRoomGearsJammed).toBe(true);
+    239|     expect(sim.state.tools.inventory.prybar.location).toBe('gear_reces…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  src/walk/hands-oil-touch-538rh.test.ts > 494qy: lighting oil by carried torch touch & empty-hand pinch over belt pickup > Ruling 538ri 2e: held pry bar touching Key Room gears jams them; empty-hand pinch stays working
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ src/walk/hands-oil-touch-538rh.test.ts:272:58
+    270|     const st2 = newSessionRigState();
+    271|     const r2 = stepSessionFrame(simPinch, colliders, live, sn, st2, ma…
+    272|     expect(simPinch.state.mechanisms.keyRoomGearsJammed).toBe(true);
+       |                                                          ^
+    273|     expect(r2.actions.some((a) => a.action === 'jam_gears')).toBe(true…
+    274|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  src/walk/headset-session-parity.test.ts > headset session parity on merged head (Ruling 538mi rows 1-3) > Row 2 & Row 3: headset controller + tracked-hand parity across interior room mechanisms and prompts
+AssertionError: expected false to be true // Object.is equality
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- true[39m
+[31m+ false[39m
+
+ ❯ src/walk/headset-session-parity.test.ts:306:63
+    304|     const gearLocal = worldToLocal(sim, st, [-1.9, -2.0, -68.8]);
+    305|     const jam = stepSessionFrame(sim, colliders, liveNums, sessNums, s…
+    306|     expect(jam.actions.some((a) => a.action === 'jam_gears')).toBe(tru…
+       |                                                               ^
+    307|     expect(s.mechanisms.keyRoomGearsJammed).toBe(true);
+    308|     stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSampl…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  src/world/keyroom/gearsPressDuringLift494tw.test.ts > Job 494tw (Ruling 538sq) — gears press during lift & wedged bar point > Controllers (cold start): empty right grip at wedged bar during lift waits instead of lighting far wall torch
+ FAIL  src/world/keyroom/gearsPressDuringLift494tw.test.ts > Job 494tw (Ruling 538sq) — gears press during lift & wedged bar point > Tracked hands (cold start): empty right grip at wedged bar during lift waits instead of lighting far wall torch
+AssertionError: expected 'rides_at' to be 'gear_recess' // Object.is equality
+
+Expected: [32m"gear_recess"[39m
+Received: [31m"rides_at"[39m
+
+ ❯ src/world/keyroom/gearsPressDuringLift494tw.test.ts:205:57
+    203|       });
+    204|       expect(m35Jam).toBe(0);
+    205|       expect(sim.state.tools.inventory.prybar.location).toBe('gear_rec…
+       |                                                         ^
+    206|       expect(sim.state.mechanisms.keyRoomDoorDropProgress).toBeGreater…
+    207|       expect(sim.state.mechanisms.keyRoomWallTorchesLit[0]).toBe(false…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  src/world/keyroom/keyMessage.test.ts > the key's pick-up words in hand-driven play: a headset > the hand takes the key out of the satchel after the things that ride above it
+AssertionError: expected 'none' to be 'jam_gears' // Object.is equality
+
+Expected: [32m"jam_gears"[39m
+Received: [31m"none"[39m
+
+ ❯ keyOnTheFloor src/world/keyroom/keyMessage.test.ts:126:42
+    124|   expect(s.tools.inventory.key.location).toBe('rides_at');
+    125|   h.letGo(h.before(0.3, 0.2, 1.0));
+    126|   expect(h.use(h.before(0.3, 0.2, 1.0))).toBe('jam_gears');
+       |                                          ^
+    127|   h.wait(4);
+    128|   expect(s.mechanisms.keyRoomGearsJammed).toBe(true);
+ ❯ src/world/keyroom/keyMessage.test.ts:185:28
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  src/world/keyroom/keyMessage.test.ts > the key's pick-up words in hand-driven play: a headset > no words before dropSeconds; then "Pick up the key." stands above the key until a hand takes it
+AssertionError: expected 'none' to be 'jam_gears' // Object.is equality
+
+Expected: [32m"jam_gears"[39m
+Received: [31m"none"[39m
+
+ ❯ keyOnTheFloor src/world/keyroom/keyMessage.test.ts:126:42
+    124|   expect(s.tools.inventory.key.location).toBe('rides_at');
+    125|   h.letGo(h.before(0.3, 0.2, 1.0));
+    126|   expect(h.use(h.before(0.3, 0.2, 1.0))).toBe('jam_gears');
+       |                                          ^
+    127|   h.wait(4);
+    128|   expect(s.mechanisms.keyRoomGearsJammed).toBe(true);
+ ❯ src/world/keyroom/keyMessage.test.ts:196:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  src/world/keyroom/keyMessage.test.ts > the key's pick-up words in hand-driven play: a headset > past dropFarM the words show once at reading distance, toward the key, and fade; back near, they stand above it
+AssertionError: expected 'none' to be 'jam_gears' // Object.is equality
+
+Expected: [32m"jam_gears"[39m
+Received: [31m"none"[39m
+
+ ❯ keyOnTheFloor src/world/keyroom/keyMessage.test.ts:126:42
+    124|   expect(s.tools.inventory.key.location).toBe('rides_at');
+    125|   h.letGo(h.before(0.3, 0.2, 1.0));
+    126|   expect(h.use(h.before(0.3, 0.2, 1.0))).toBe('jam_gears');
+       |                                          ^
+    127|   h.wait(4);
+    128|   expect(s.mechanisms.keyRoomGearsJammed).toBe(true);
+ ❯ src/world/keyroom/keyMessage.test.ts:228:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+ FAIL  src/world/keyroom/keyMessage.test.ts > the key's pick-up words in hand-driven play: a headset > opened inside the side wall the key gets no words and is back in the satchel after returnSeconds
+AssertionError: expected 'none' to be 'jam_gears' // Object.is equality
+
+Expected: [32m"jam_gears"[39m
+Received: [31m"none"[39m
+
+ ❯ keyOnTheFloor src/world/keyroom/keyMessage.test.ts:126:42
+    124|   expect(s.tools.inventory.key.location).toBe('rides_at');
+    125|   h.letGo(h.before(0.3, 0.2, 1.0));
+    126|   expect(h.use(h.before(0.3, 0.2, 1.0))).toBe('jam_gears');
+       |                                          ^
+    127|   h.wait(4);
+    128|   expect(s.mechanisms.keyRoomGearsJammed).toBe(true);
+ ❯ src/world/keyroom/keyMessage.test.ts:291:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/13]⎯
+
+
+ Test Files  9 failed | 25 passed (34)
+      Tests  13 failed | 318 passed (331)
+   Start at  19:39:09
+   Duration  75.91s (transform 7.57s, setup 412ms, collect 24.04s, tests 38.41s, environment 6ms, prepare 3.37s)
+
+exit 1
