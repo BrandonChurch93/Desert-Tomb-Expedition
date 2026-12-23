@@ -97,6 +97,17 @@ export const RAMP_STAGING_MESH_NAMES: readonly string[] = [
   'ramp_cobwebs',
 ];
 
+/**
+ * Of the staging the loaded ramp replaces: the three that leave the scene with it (Ruling 538ro part B item 3).
+ * Hidden, they were still listed as stand-in rows: code-made, with no made image on them. The made ramp brings
+ * its own sun discs, jars and shafts. With no made ramp (Node, a failed one try) they stand as before.
+ */
+export const RAMP_STAGING_OUT_OF_SCENE_NAMES: readonly string[] = [
+  'ramp_gilded_sun_discs',
+  'ramp_clay_jars',
+  'ramp_daylight_shafts',
+];
+
 /** Kept from the staging: the embers, the dust, the hall's near wall, and the cone flames for a run with no baked
  * ramp (Node, a failed load). Once the baked ramp is in, `src/world/ramp/index.ts` hides those cones and mounts
  * the sculpted tongues of `./flame.ts` in their place. */
@@ -108,7 +119,10 @@ export const RAMP_STAGING_KEPT_NAMES: readonly string[] = [
   'ramp_foot_wall',
 ];
 
-/** Hides the staging the loaded ramp replaces. Nothing is deleted; `visible` is all that changes. */
+/**
+ * Hides the staging the loaded ramp replaces, and takes `RAMP_STAGING_OUT_OF_SCENE_NAMES` out of the scene.
+ * Nothing is disposed here: every mesh stays in the unit's own list and is freed by the unit's `dispose`.
+ */
 export function hideRampStaging(stagingMeshes: readonly THREE.Object3D[]): string[] {
   const hidden: string[] = [];
   for (const mesh of stagingMeshes) {
@@ -116,6 +130,7 @@ export function hideRampStaging(stagingMeshes: readonly THREE.Object3D[]): strin
       mesh.visible = false;
       mesh.userData.hiddenBy = 'ramp.architecture';
       hidden.push(mesh.name);
+      if (RAMP_STAGING_OUT_OF_SCENE_NAMES.includes(mesh.name)) mesh.removeFromParent();
     }
   }
   return hidden;
