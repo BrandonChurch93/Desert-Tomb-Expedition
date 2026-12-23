@@ -519,6 +519,23 @@ export function sessionToWorld(
   return [rig.x + px, rig.y + local[1], rig.z + pz];
 }
 
+/** Forward unit vector (-z in local space) of a session pose quaternion, rotated into world space (Ruling 538rw). */
+export function sessionForwardToWorld(
+  st: SessionRigState,
+  sample: SessionSample,
+  walker: { x: number; y: number; z: number; yaw: number },
+  q: Quat,
+): Vec3 {
+  const [x, y, z, w] = q;
+  // Same quaternion-to-forward (-z) convention as headYawPitch.
+  const lx = -(2 * (x * z + w * y));
+  const ly = -(2 * (y * z - w * x));
+  const lz = -(1 - 2 * (x * x + y * y));
+  const rig = sessionRigPose(st, sample, walker);
+  const [wx, wz] = turnFlat(lx, lz, rig.yaw);
+  return [wx, ly, wz];
+}
+
 export interface SessionFrameResult {
   ticks: number;
   actions: Array<{ hand: HandSlot; kind: 'grab' | 'release' | 'use'; at: Vec3; action: string; detail: string }>;
@@ -629,7 +646,8 @@ export function stepSessionFrame(
   wrongToolTouchUses(sim, live, handWorldAt);
   for (const e of events) {
     const at = sessionToWorld(st, sample, w, e.local);
-    const handKind = sample[e.hand === 'main' ? MAIN_SIDE : OTHER_SIDE]?.kind;
+    const handSample = sample[e.hand === 'main' ? MAIN_SIDE : OTHER_SIDE];
+    const handKind = handSample?.kind;
     let r: { action: string; detail: string };
     if (e.kind === 'release') {
       const prybarLoc = sim.state.tools.inventory.prybar.location;
@@ -644,7 +662,8 @@ export function stepSessionFrame(
         r = dropHeldLive(sim, colliders, live, { hand: e.hand, at, handKind });
       }
     } else {
-      r = interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use', handKind }, interactOpts);
+      const forward = handSample ? sessionForwardToWorld(st, sample, w, handSample.quaternion) : undefined;
+      r = interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use', handKind, forward }, interactOpts);
       if (r.action === 'jam_gears') {
         if ((handKind === 'hand' || handKind === 'controller') && e.kind === 'grab') {
           if (!st.jamPinchHolster) st.jamPinchHolster = { main: false, other: false };

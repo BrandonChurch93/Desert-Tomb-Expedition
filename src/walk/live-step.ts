@@ -7,7 +7,7 @@ import { PILLARS_MIRRORS, PILLARS_OIL_TROUGHS } from '../world/pillars/spec';
 import { distanceToPillarsOilTrough, PILLARS_TROUGH_TOUCH_M } from '../world/pillars/oilTroughTouchUse';
 import { KEYROOM_GEAR_RECESS, KEYROOM_TORCHES } from '../world/keyroom/spec';
 import { BRIDGE_SOLIDS } from '../world/bridge/spec';
-import { BURIAL_FIRE_TROUGHS, BURIAL_SARCOPHAGUS } from '../world/burial/spec';
+import { BURIAL_FIRE_TROUGHS, BURIAL_MASK, BURIAL_SARCOPHAGUS } from '../world/burial/spec';
 import { distanceToBurialOilTrough, BURIAL_OIL_TOUCH_M } from '../world/burial/oilTouchLight';
 import { burialMaskHandReach } from '../world/burial/maskGrabReach';
 import { isScorpionStrikingWalker } from './desktopEncounter';
@@ -183,6 +183,8 @@ export interface LiveHand {
   useOnly?: boolean;
   /** Session input kind when called from a headset frame ('hand' | 'controller'). */
   handKind?: 'hand' | 'controller';
+  /** World-space forward unit vector of the pressing hand/controller (Ruling 538rw). */
+  forward?: Vec3;
 }
 
 /**
@@ -479,6 +481,52 @@ export function aimAngleTo(state: FullWalkState, point: readonly [number, number
   const len = Math.hypot(dx, dy, dz);
   if (len < 1e-6) return 0;
   return Math.acos(Math.max(-1, Math.min(1, (fx * dx + fy * dy + fz * dz) / len)));
+}
+
+/**
+ * Forward ray (t >= 0) vs axis-aligned box intersection (slab test).
+ * Used by Ruling 538rw to test the head or pressing controller forward ray against the burial mask's own bounds.
+ */
+export function rayIntersectsBox(
+  origin: readonly [number, number, number],
+  dir: readonly [number, number, number],
+  centre: readonly [number, number, number],
+  size: readonly [number, number, number],
+): boolean {
+  let tMin = 0;
+  let tMax = Infinity;
+  for (let i = 0; i < 3; i++) {
+    const half = size[i] * 0.5;
+    const min = centre[i] - half;
+    const max = centre[i] + half;
+    const d = dir[i];
+    if (Math.abs(d) < 1e-8) {
+      if (origin[i] < min || origin[i] > max) return false;
+    } else {
+      const inv = 1 / d;
+      let t1 = (min - origin[i]) * inv;
+      let t2 = (max - origin[i]) * inv;
+      if (t1 > t2) { const tmp = t1; t1 = t2; t2 = tmp; }
+      tMin = Math.max(tMin, t1);
+      tMax = Math.min(tMax, t2);
+      if (tMin > tMax) return false;
+    }
+  }
+  return tMax >= 0;
+}
+
+/**
+ * Ruling 538rw: true when either the walker's head forward ray or the pressing controller's forward ray
+ * intersects the golden burial mask's own existing bounds (`BURIAL_MASK.centre`, `BURIAL_MASK.boundsSize`).
+ */
+export function pointsAtBurialMask(state: FullWalkState, by?: LiveHand): boolean {
+  const w = state.walker;
+  const cosPitch = Math.cos(w.pitch);
+  const headOrigin: Vec3 = [w.x, w.eyeY, w.z];
+  const headDir: Vec3 = [-Math.sin(w.yaw) * cosPitch, Math.sin(w.pitch), -Math.cos(w.yaw) * cosPitch];
+  if (rayIntersectsBox(headOrigin, headDir, BURIAL_MASK.centre, BURIAL_MASK.boundsSize)) return true;
+  if (by?.forward && rayIntersectsBox(by.at, by.forward, BURIAL_MASK.centre, BURIAL_MASK.boundsSize)) return true;
+  return false;
 }
 
 /**
@@ -1176,6 +1224,10 @@ function pressLive(
         return { action: 'sarcophagus_lid_sliding', detail: 'Sarcophagus lid is still sliding open' };
       }
       if (m.sarcophagusLidOpenProgress >= 0.85 && !m.maskLifted) {
+        // Ruling 538rw: on controllers, trigger lifts the mask only when the head or pressing controller points at the mask.
+        if (by?.handKind === 'controller' && by.useOnly && !pointsAtBurialMask(s, by)) {
+          return { action: 'none', detail: 'Nothing within reach' };
+        }
         if (opts?.canStartEscape && !opts.canStartEscape()) {
           opts.onEscapeBlocked?.();
           s.tools.doorSealMessages = [{
