@@ -614,7 +614,8 @@ export function stepSessionFrame(
   // Areas 2–8 (Ruling 538rb): a held tool touching its valid target counts as a use without a new pinch-close.
   for (const u of heldToolTouchUses(sim, live, handWorldAt)) {
     if (u.action === 'jam_gears') {
-      if (sample[u.hand === 'main' ? MAIN_SIDE : OTHER_SIDE]?.kind === 'hand') {
+      const jamKind = sample[u.hand === 'main' ? MAIN_SIDE : OTHER_SIDE]?.kind;
+      if (jamKind === 'hand' || jamKind === 'controller') {
         if (!st.jamPinchHolster) st.jamPinchHolster = { main: false, other: false };
         st.jamPinchHolster[u.hand] = true;
       }
@@ -635,8 +636,8 @@ export function stepSessionFrame(
       const holdingPrybar = prybarLoc === (e.hand === 'main' ? 'main_hand' : 'other_hand');
       const returnJamPrybar = Boolean(st.jamPinchHolster?.[e.hand]);
       if (st.jamPinchHolster) st.jamPinchHolster[e.hand] = false;
-      if (handKind === 'hand' && returnJamPrybar && holdingPrybar) {
-        // Ruling 538ri 2c / 538rj 4a (494rl): opening the hand after a gear-jam pinch returns the pry bar to the belt.
+      if ((handKind === 'hand' || handKind === 'controller') && returnJamPrybar && holdingPrybar) {
+        // Ruling 538ri 2c / 538rj 4a (494rl) / 538ru (494sr): opening the hand or controller squeeze after a gear-jam returns the pry bar to the belt.
         holsterTool(sim.state.tools, 'prybar');
         r = { action: 'holster', detail: 'Returned prybar to belt after jamming gears' };
       } else {
@@ -645,7 +646,7 @@ export function stepSessionFrame(
     } else {
       r = interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use', handKind }, interactOpts);
       if (r.action === 'jam_gears') {
-        if (handKind === 'hand' && e.kind === 'grab') {
+        if ((handKind === 'hand' || handKind === 'controller') && e.kind === 'grab') {
           if (!st.jamPinchHolster) st.jamPinchHolster = { main: false, other: false };
           st.jamPinchHolster[e.hand] = true;
         }
