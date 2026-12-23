@@ -1,0 +1,68 @@
+/**
+ * The Entry Ramp's two browser-backed runs (tools/ramp-three-emu.mjs, tools/ramp-keys-page.mjs) are kept so that
+ * another helper can run them again. They need a browser, so they are not run here; this test keeps what can be
+ * checked without one: they parse, they lean on nothing outside tools/lib, their stone and torch places are the
+ * ramp's own, and the whole way with nothing set never puts the walker anywhere, sets no number and asks for no section.
+ */
+import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { RAMP_TRAP_STONE, RAMP_WALL_TORCHES } from '../src/world/ramp/spec';
+
+const ROOT = join(import.meta.dirname, '..');
+const SCRIPTS = ['tools/ramp-three-emu.mjs', 'tools/ramp-keys-page.mjs'];
+const text = (rel) => readFileSync(join(ROOT, rel), 'utf8');
+const node = (args) => spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8', timeout: 60000 });
+
+describe("the Entry Ramp's browser-backed runs are kept for another helper", () => {
+  it.each(SCRIPTS)('%s parses', (rel) => {
+    const r = node(['--check', rel]);
+    expect(r.status, r.stderr).toBe(0);
+  });
+
+  it.each(SCRIPTS)("%s leans only on node's own modules and tools/lib, and writes only under out/work", (rel) => {
+    const from = [...text(rel).matchAll(/^import .* from '([^']+)';$/gm)].map((m) => m[1]);
+    expect(from.length).toBeGreaterThan(2);
+    for (const f of from) expect(f.startsWith('node:') || f.startsWith('./lib/'), f).toBe(true);
+    expect(text(rel)).toContain("'out', 'work', 'ramp-three'");
+    expect(text(rel)).not.toMatch(/screenshot\(/);
+  });
+
+  it.each(SCRIPTS)("%s stands at the ramp's own stone and wall torches", (rel) => {
+    const t = text(rel);
+    const stone = /const STONE = \{ centre: \[([^\]]+)\], size: \[([^\]]+)\] \};/.exec(t);
+    expect(stone).not.toBeNull();
+    const nums = (s) => s.split(',').map(Number);
+    nums(stone[1]).forEach((v, i) => expect(v).toBeCloseTo(RAMP_TRAP_STONE.centre[i], 3));
+    nums(stone[2]).forEach((v, i) => expect(v).toBeCloseTo(RAMP_TRAP_STONE.size[i], 3));
+    const fires = /const TORCH_FIRE = \[(.+)\];/.exec(t);
+    expect(fires).not.toBeNull();
+    const got = JSON.parse(`[${fires[1]}]`);
+    expect(got.length).toBe(RAMP_WALL_TORCHES.length);
+    got.forEach((p, i) => p.forEach((v, k) => expect(v).toBeCloseTo(RAMP_WALL_TORCHES[i].firePoint[k], 3)));
+  });
+
+  it('the whole way with nothing set puts the walker nowhere, sets no number and asks for no section', () => {
+    const t = text('tools/ramp-three-emu.mjs');
+    const a = t.indexOf('\nif (WHOLE) {');
+    const b = t.indexOf('\ntry {', a);
+    expect(a).toBeGreaterThan(0);
+    expect(b).toBeGreaterThan(a);
+    const whole = t.slice(a, b);
+    expect(whole.length).toBeGreaterThan(4000);
+    // the two ways of setting are shut for the run: a call of either throws and is counted
+    expect(whole).toMatch(/e\.place = async \(\) => \{ forbidden \+= 1; throw/);
+    expect(whole).toMatch(/e\.mech = async \(\) => \{ forbidden \+= 1; throw/);
+    for (const call of [/\bput\(/, /e\.place\(/, /e\.mech\(/, /ensureDeferredForZ/, /waitForDeferredLoads/, /sessionPlace\(/, /sessionMechanisms\(/, /keyboard\./]) expect(whole, String(call)).not.toMatch(call);
+    expect(whole).toContain('process.exit(out.wholeOk ? 0 : 1);');
+  });
+
+  it('a whole way is run alone, one input a session: any other asking is refused before a browser is opened', () => {
+    for (const asked of ['whole:both', 'whole:controller,hand']) {
+      const r = node(['tools/ramp-three-emu.mjs', 'refused', asked]);
+      expect(r.status, asked).toBe(2);
+      expect(r.stderr).toContain('a whole way is run alone');
+    }
+  });
+});
