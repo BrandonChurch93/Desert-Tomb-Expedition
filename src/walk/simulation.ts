@@ -100,6 +100,8 @@ export interface FullWalkState {
     running: boolean;
     speedScale: number;
     movingTowardExit: boolean;
+    /** Count of tracked-hands arm-swing steps taken (Ruling 538rh / 494ra); drives per-step audio feedback. */
+    handSwingSteps?: number;
   };
   tools: ToolSystemState;
   mechanisms: MechanismState;

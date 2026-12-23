@@ -245,7 +245,9 @@ describe('a session’s inputs as the inputs of the tick', () => {
       );
     }
     const walkDist = Math.hypot(walkSim.state.walker.x - startX, walkSim.state.walker.z - startZ);
-    expect(walkDist).toBeGreaterThan(2.0);
+    // Proportional arm-swing (Ruling 538ql / 538qw): gentle 1.1 Hz sine swing walks smoothly below full 1.3 m/s speed
+    expect(walkDist).toBeGreaterThan(1.0);
+    expect(walkDist).toBeLessThan(2.2);
     expect(walkSim.state.walker.running).toBe(false);
 
     // 2. Brisk arm-swing triggers running (needed to outrun escape sand while carrying the golden mask)
@@ -644,5 +646,197 @@ describe('a session’s inputs as the inputs of the tick', () => {
       }
       expect(sim.state.walker.yaw).toBe(yaw0);
     }
+  });
+
+  it('Ruling 538ql / 538qw: arm-swing speed is proportional, stops within 0.15 s and 0.2 m, rejects jitter under the dead band, and allows <= 0.2 m short steps', () => {
+    // Open camp-to-canyon sand corridor with > 15 m of unobstructed flat sand
+    function openSandWalk() {
+      const sim = freshWalk();
+      sim.state.walker.x = 18.0;
+      sim.state.walker.z = 45.0;
+      sim.state.walker.yaw = Math.atan2(10, 12); // faces [-sin(yaw), -cos(yaw)] toward [8, 33]
+      return sim;
+    }
+
+    function stepSteadySwing(
+      sim: WalkSimulation,
+      st: ReturnType<typeof newSessionRigState>,
+      speedMps: number,
+      halfAmp: number,
+      ticksCount: number,
+      startPos = 0,
+      startDir = 1,
+    ): { pos: number; dir: number } {
+      let pos = startPos;
+      let dir = startDir;
+      // Establish initial prevOffset on frame 0 without moving
+      if (!st.started) {
+        stepSessionFrame(sim, colliders, live, numbers, st, sample({
+          left: hand({ kind: 'hand', position: [-0.22, 1.1, -0.35 + pos] }),
+          right: hand({ kind: 'hand', position: [0.22, 1.1, -0.35 - pos] }),
+        }), 1);
+      }
+      const step = speedMps / numbers.tickHz;
+      for (let i = 0; i < ticksCount; i++) {
+        pos += dir * step;
+        if (pos > halfAmp) { pos = halfAmp; dir = -1; }
+        else if (pos < -halfAmp) { pos = -halfAmp; dir = 1; }
+        stepSessionFrame(sim, colliders, live, numbers, st, sample({
+          left: hand({ kind: 'hand', position: [-0.22, 1.1, -0.35 + pos] }),
+          right: hand({ kind: 'hand', position: [0.22, 1.1, -0.35 - pos] }),
+        }), 1);
+      }
+      return { pos, dir };
+    }
+
+    // A. Speed against steady opposing swing (120 ticks swung, measured over the last 60 ticks)
+    const swingCases = [
+      { v: 0.25, amp: 0.25 },
+      { v: 0.32, amp: 0.25 },
+      { v: 0.50, amp: 0.25 },
+      { v: 0.80, amp: 0.25 },
+      { v: 1.00, amp: 0.25 },
+      { v: 1.40, amp: 0.25 },
+      { v: 1.60, amp: 0.30 },
+      { v: 2.40, amp: 0.30 },
+      { v: 3.50, amp: 0.30 },
+      { v: 4.50, amp: 0.30 },
+    ];
+    const measuredSpeeds: Record<number, number> = {};
+    for (const c of swingCases) {
+      const sim = openSandWalk();
+      const st = newSessionRigState();
+      const mid = stepSteadySwing(sim, st, c.v, c.amp, 60);
+      const x0 = sim.state.walker.x;
+      const z0 = sim.state.walker.z;
+      stepSteadySwing(sim, st, c.v, c.amp, 60, mid.pos, mid.dir);
+      const dist = Math.hypot(sim.state.walker.x - x0, sim.state.walker.z - z0);
+      measuredSpeeds[c.v] = dist; // 60 ticks = 1.0 s -> m/s
+    }
+
+    // B. Stop run-on after 90 ticks of steady swing, then both hands held still
+    function measureStop(speedMps: number, amp: number): { ticks: number; seconds: number; distM: number } {
+      const sim = openSandWalk();
+      const st = newSessionRigState();
+      const end = stepSteadySwing(sim, st, speedMps, amp, 90);
+      const x0 = sim.state.walker.x;
+      const z0 = sim.state.walker.z;
+      let movingTicks = 0;
+      for (let i = 0; i < 60; i++) {
+        const px = sim.state.walker.x;
+        const pz = sim.state.walker.z;
+        stepSessionFrame(sim, colliders, live, numbers, st, sample({
+          left: hand({ kind: 'hand', position: [-0.22, 1.1, -0.35 + end.pos] }),
+          right: hand({ kind: 'hand', position: [0.22, 1.1, -0.35 - end.pos] }),
+        }), 1);
+        if (Math.hypot(sim.state.walker.x - px, sim.state.walker.z - pz) > 1e-6) {
+          movingTicks = i + 1;
+        }
+      }
+      const distM = Math.hypot(sim.state.walker.x - x0, sim.state.walker.z - z0);
+      return { ticks: movingTicks, seconds: movingTicks / numbers.tickHz, distM };
+    }
+    const stopWalk = measureStop(1.0, 0.25);
+    const stopRun = measureStop(2.4, 0.30);
+
+    // C. Dead band (jitter rejection) and shortest deliberate step
+    function measureBurst(speedMps: number, frames: number): { handTravelM: number; distM: number; afterTicks: number } {
+      const sim = openSandWalk();
+      const st = newSessionRigState();
+      const x0 = sim.state.walker.x;
+      const z0 = sim.state.walker.z;
+      const end = stepSteadySwing(sim, st, speedMps, 0.30, frames);
+      let afterTicks = 0;
+      for (let i = 0; i < 40; i++) {
+        const px = sim.state.walker.x;
+        const pz = sim.state.walker.z;
+        stepSessionFrame(sim, colliders, live, numbers, st, sample({
+          left: hand({ kind: 'hand', position: [-0.22, 1.1, -0.35 + end.pos] }),
+          right: hand({ kind: 'hand', position: [0.22, 1.1, -0.35 - end.pos] }),
+        }), 1);
+        if (Math.hypot(sim.state.walker.x - px, sim.state.walker.z - pz) > 1e-6) {
+          afterTicks = i + 1;
+        }
+      }
+      return {
+        handTravelM: (speedMps / numbers.tickHz) * frames,
+        distM: Math.hypot(sim.state.walker.x - x0, sim.state.walker.z - z0),
+        afterTicks,
+      };
+    }
+    const jitter5mm = measureBurst(0.32, 1);
+    const jitter16mm = measureBurst(0.32, 3);
+    const jitter17mm = measureBurst(1.00, 1);
+    const shortStepWalk = measureBurst(1.00, 2); // 33 mm opposing travel
+    const shortStepGentle = measureBurst(0.50, 4); // 33 mm opposing travel
+    const shortStepBrisk = measureBurst(2.40, 1); // 40 mm opposing travel
+
+    // Repeated isolated 5 mm opposing jitter spikes separated by quiet frames must also move 0.000 m
+    const jitterSim = openSandWalk();
+    const jitterSt = newSessionRigState();
+    const jx0 = jitterSim.state.walker.x;
+    const jz0 = jitterSim.state.walker.z;
+    for (let rep = 0; rep < 10; rep++) {
+      const sign = rep % 2 === 0 ? 1 : -1;
+      stepSessionFrame(jitterSim, colliders, live, numbers, jitterSt, sample({
+        left: hand({ kind: 'hand', position: [-0.22, 1.1, -0.35] }),
+        right: hand({ kind: 'hand', position: [0.22, 1.1, -0.35] }),
+      }), 1);
+      stepSessionFrame(jitterSim, colliders, live, numbers, jitterSt, sample({
+        left: hand({ kind: 'hand', position: [-0.22, 1.1, -0.35 + sign * 0.0055] }),
+        right: hand({ kind: 'hand', position: [0.22, 1.1, -0.35 - sign * 0.0055] }),
+      }), 1);
+      for (let q = 0; q < 10; q++) {
+        stepSessionFrame(jitterSim, colliders, live, numbers, jitterSt, sample({
+          left: hand({ kind: 'hand', position: [-0.22, 1.1, -0.35 + sign * 0.0055] }),
+          right: hand({ kind: 'hand', position: [0.22, 1.1, -0.35 - sign * 0.0055] }),
+        }), 1);
+      }
+    }
+    const repeatedJitterDist = Math.hypot(jitterSim.state.walker.x - jx0, jitterSim.state.walker.z - jz0);
+
+    console.log(
+      `ARMSWING_538QW speeds=${JSON.stringify(
+        Object.fromEntries(Object.entries(measuredSpeeds).map(([k, v]) => [k, Number(v.toFixed(3))])),
+      )} stopWalk=${stopWalk.ticks}t/${stopWalk.seconds.toFixed(3)}s/${stopWalk.distM.toFixed(3)}m`
+      + ` stopRun=${stopRun.ticks}t/${stopRun.seconds.toFixed(3)}s/${stopRun.distM.toFixed(3)}m`
+      + ` jitter5mm=${jitter5mm.distM.toFixed(3)}m jitter16mm=${jitter16mm.distM.toFixed(3)}m`
+      + ` jitter17mm=${jitter17mm.distM.toFixed(3)}m repJitter=${repeatedJitterDist.toFixed(3)}m`
+      + ` shortWalk=${shortStepWalk.distM.toFixed(3)}m shortGentle=${shortStepGentle.distM.toFixed(3)}m`
+      + ` shortBrisk=${shortStepBrisk.distM.toFixed(3)}m`,
+    );
+
+    // Assertions matching Ruling 538ql & 538qw targets:
+    // 1. Proportional speed across walk & run bands, preserving both top speeds (1.300 m/s walk, 2.600 m/s run)
+    expect(measuredSpeeds[0.25]).toBe(0);
+    expect(measuredSpeeds[0.32]).toBeGreaterThan(0.05);
+    expect(measuredSpeeds[0.32]).toBeLessThan(measuredSpeeds[0.50]);
+    expect(measuredSpeeds[0.50]).toBeLessThan(measuredSpeeds[0.80]);
+    expect(measuredSpeeds[0.80]).toBeLessThan(measuredSpeeds[1.00]);
+    expect(measuredSpeeds[1.00]).toBeLessThan(measuredSpeeds[1.40]);
+    expect(measuredSpeeds[1.40]).toBeCloseTo(1.3, 2);
+    expect(measuredSpeeds[1.60]).toBeGreaterThan(1.3);
+    expect(measuredSpeeds[1.60]).toBeLessThan(measuredSpeeds[2.40]);
+    expect(measuredSpeeds[2.40]).toBeCloseTo(2.6, 2);
+    expect(measuredSpeeds[3.50]).toBeCloseTo(2.6, 2);
+    expect(measuredSpeeds[4.50]).toBe(0);
+
+    // 2. Stop within <= 0.15 s and <= 0.20 m after both walk and run
+    expect(stopWalk.seconds).toBeLessThanOrEqual(0.15);
+    expect(stopWalk.distM).toBeLessThanOrEqual(0.20);
+    expect(stopRun.seconds).toBeLessThanOrEqual(0.15);
+    expect(stopRun.distM).toBeLessThanOrEqual(0.20);
+
+    // 3. Dead band rejects tracking jitter (< 30 mm opposing travel moves 0.000 m), deliberate short steps are <= 0.20 m
+    expect(jitter5mm.distM).toBe(0);
+    expect(jitter16mm.distM).toBe(0);
+    expect(jitter17mm.distM).toBe(0);
+    expect(repeatedJitterDist).toBe(0);
+    expect(shortStepGentle.distM).toBeGreaterThan(0);
+    expect(shortStepGentle.distM).toBeLessThanOrEqual(0.20);
+    expect(shortStepWalk.distM).toBeGreaterThan(0);
+    expect(shortStepWalk.distM).toBeLessThanOrEqual(0.20);
+    expect(shortStepBrisk.distM).toBeGreaterThan(0);
+    expect(shortStepBrisk.distM).toBeLessThanOrEqual(0.20);
   });
 });
