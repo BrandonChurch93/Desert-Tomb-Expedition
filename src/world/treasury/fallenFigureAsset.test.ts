@@ -345,4 +345,19 @@ describe('treasury fallen figure drop-in', () => {
     unit.dispose();
     expect(texSpy).toHaveBeenCalledTimes(1);
   });
+
+  it('detaches treasury_toppled_statue even when hidden beforehand by deferTextures (mode=capture, Ruling 538rp)', async () => {
+    const track = makeTrackingIo();
+    const unit = buildTreasuryUnit({ seed: 7, tier: 'rough', deferTextures: true, blenderAssets: track.io });
+    const standInBefore = unit.group.getObjectByName(TREASURY_FALLEN_FIGURE_REPLACES);
+    expect(standInBefore).toBeDefined();
+    expect(standInBefore!.visible).toBe(false);
+
+    expect(await unit.blenderReady).toBe(true);
+    expect(unit.getFallenFigureAsset()).not.toBeNull();
+    expect(unit.group.getObjectByName(TREASURY_FALLEN_FIGURE_REPLACES)).toBeUndefined();
+    expect(standInBefore!.parent).toBeNull();
+
+    unit.dispose();
+  });
 });

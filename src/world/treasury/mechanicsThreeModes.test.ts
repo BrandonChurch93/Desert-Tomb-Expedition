@@ -3,6 +3,7 @@ import showcaseConfig from '../../../config/showcase.json';
 import { holsterTool, pickUpTool } from '../../hands/tools';
 import { buildLayoutColliders } from '../../scenes/colliders';
 import {
+  dropHeldLive,
   interactLive,
   liveNumbers,
   stepLiveTicks,
@@ -558,5 +559,183 @@ describe('Treasury mechanics on 97th — three modes (tracked hands, controllers
     console.info(
       `TREASURY_3MODES desktop: entryX=${entryX.toFixed(3)} area=${entryArea} exitX=${exitX.toFixed(3)} area=${exitArea} chest=true jewel=true jar=break_treasury_jar pot=pickup+smash coins=drop_treasury_coins`,
     );
+  });
+
+  it('desktop keys full 12-mechanic table (494sw): doorway, scorpions, sconce holder, wall brush, chest, reveal, take, return, jars/pot, coins, night escape', () => {
+    const sim = new WalkSimulation(42);
+    sim.state.walker.x = 4.6;
+    sim.state.walker.y = FLOOR_Y;
+    sim.state.walker.z = TREASURY_DOOR.centre[2];
+    sim.state.walker.eyeY = FLOOR_Y + EYE_H;
+    sim.state.walker.yaw = -Math.PI / 2;
+    sim.state.areaId = '4';
+    givePrybar(sim);
+    sim.state.tools.inventory.brush.location = 'rides_at';
+    sim.state.tools.inventory.brush.everPickedUp = true;
+    sim.state.tools.inventory.torch.location = 'other_hand';
+    sim.state.tools.inventory.torch.everPickedUp = true;
+    sim.state.tools.inventory.torch.lit = true;
+
+    const out: Record<string, { pass: boolean; sec: string; stop: string }> = {};
+    const fmt = (ticks: number) => `${(ticks / 60).toFixed(2)}s`;
+    const pos = () => `(${sim.state.walker.x.toFixed(3)}, ${sim.state.walker.y.toFixed(3)}, ${sim.state.walker.z.toFixed(3)}) area=${sim.state.areaId}`;
+
+    // 1. Doorway entry (Area 4 -> 4a)
+    let t0 = sim.state.tick;
+    stepLiveTicks(sim, COLLIDERS, LIVE, { forward: 1, right: 0, turn: 0, run: false }, 100);
+    out.doorway_entry = {
+      pass: sim.state.areaId === TREASURY_AREA_ID && sim.state.walker.x > 6.0,
+      sec: fmt(sim.state.tick - t0),
+      stop: `${pos()} (y=${sim.state.walker.y.toFixed(3)}, flat -3.500m threshold)`,
+    };
+    expect(out.doorway_entry.pass).toBe(true);
+
+    // 2. Small scorpions & scarabs scatter
+    out.small_scorpions = {
+      pass: Boolean(sim.state.mechanisms.treasurySmallCreaturesScattered),
+      sec: fmt(sim.state.tick - t0),
+      stop: `scattered=${sim.state.mechanisms.treasurySmallCreaturesScattered}, torchLit=${sim.state.tools.inventory.torch.lit} at ${pos()}`,
+    };
+    expect(out.small_scorpions.pass).toBe(true);
+
+    // 3. Doorway exit (Area 4a -> 4)
+    sim.state.walker.yaw = Math.PI / 2;
+    t0 = sim.state.tick;
+    stepLiveTicks(sim, COLLIDERS, LIVE, { forward: 1, right: 0, turn: 0, run: false }, 100);
+    out.doorway_exit = {
+      pass: sim.state.areaId === '4' && sim.state.walker.x < 5.0,
+      sec: fmt(sim.state.tick - t0),
+      stop: pos(),
+    };
+    expect(out.doorway_exit.pass).toBe(true);
+
+    // 4. Doorway wall sconce torch holder (holder_treasury_entry: Q to stand torch in holder, E to take back)
+    sim.state.areaId = TREASURY_AREA_ID;
+    sim.state.walker.x = 6.35;
+    sim.state.walker.z = -38.95;
+    sim.state.walker.yaw = 0;
+    t0 = sim.state.tick;
+    const rPlace = dropHeldLive(sim, COLLIDERS, LIVE);
+    const holderAfterPlace = sim.state.tools.torchHolderId;
+    const rTakeBack = interactLive(sim, LIVE);
+    out.wall_sconce_holder = {
+      pass: holderAfterPlace === 'holder_treasury_entry' && sim.state.tools.inventory.torch.location === 'other_hand',
+      sec: fmt(Math.max(1, sim.state.tick - t0)),
+      stop: `place=${rPlace.action} (holder=${holderAfterPlace}), regrab=${rTakeBack.action} at ${pos()}`,
+    };
+    expect(out.wall_sconce_holder.pass).toBe(true);
+
+    // 5. Wall brush (brush_treasury_wall)
+    sim.state.walker.x = 8.0;
+    sim.state.walker.z = -41.35;
+    sim.state.walker.yaw = 0;
+    t0 = sim.state.tick;
+    const rBrush = interactLive(sim, LIVE);
+    out.wall_brush = {
+      pass: rBrush.action === 'brush_treasury_wall' && sim.state.mechanisms.treasuryWallBrushed,
+      sec: fmt(Math.max(1, sim.state.tick - t0)),
+      stop: `action=${rBrush.action}, wallBrushed=${sim.state.mechanisms.treasuryWallBrushed} at ${pos()}`,
+    };
+    expect(out.wall_brush.pass).toBe(true);
+
+    // 6. Opening hero chest (west stand spot x=9.049, z=-39.962)
+    sim.state.walker.x = 9.049;
+    sim.state.walker.z = -39.962;
+    sim.state.walker.yaw = -Math.PI / 2;
+    t0 = sim.state.tick;
+    const rChest = interactLive(sim, LIVE);
+    out.open_hero_chest = {
+      pass: rChest.action === 'pry_treasury_chest' && sim.state.mechanisms.treasuryChestOpened,
+      sec: fmt(Math.max(1, sim.state.tick - t0)),
+      stop: `action=${rChest.action}, opened=${sim.state.mechanisms.treasuryChestOpened} at ${pos()}`,
+    };
+    expect(out.open_hero_chest.pass).toBe(true);
+
+    // 7. Jewel reveal
+    out.jewel_reveal = {
+      pass: sim.state.mechanisms.treasuryChestOpened && !sim.state.mechanisms.treasuryJewelTaken,
+      sec: fmt(1),
+      stop: `opened=${sim.state.mechanisms.treasuryChestOpened}, taken=${sim.state.mechanisms.treasuryJewelTaken} at ${pos()}`,
+    };
+    expect(out.jewel_reveal.pass).toBe(true);
+
+    // 8. Taking the jewel (final)
+    t0 = sim.state.tick;
+    const rJewel = interactLive(sim, LIVE);
+    const rAgain = interactLive(sim, LIVE);
+    out.take_jewel = {
+      pass: rJewel.action === 'take_treasury_jewel' && sim.state.mechanisms.treasuryJewelTaken && rAgain.action === 'none',
+      sec: fmt(Math.max(1, sim.state.tick - t0)),
+      stop: `action=${rJewel.action}, taken=${sim.state.mechanisms.treasuryJewelTaken}, repeat=${rAgain.action} (hand-mount=494sq) at ${pos()}`,
+    };
+    expect(out.take_jewel.pass).toBe(true);
+
+    // 9. Empty cloth on return (exit to Area 4 and walk back into 4a)
+    t0 = sim.state.tick;
+    sim.state.walker.x = 6.6;
+    sim.state.walker.z = TREASURY_DOOR.centre[2];
+    sim.state.walker.yaw = Math.PI / 2;
+    stepLiveTicks(sim, COLLIDERS, LIVE, { forward: 1, right: 0, turn: 0, run: false }, 100);
+    expect(sim.state.areaId).toBe('4');
+    sim.state.walker.yaw = -Math.PI / 2;
+    stepLiveTicks(sim, COLLIDERS, LIVE, { forward: 1, right: 0, turn: 0, run: false }, 100);
+    out.empty_cloth_on_return = {
+      pass: sim.state.areaId === TREASURY_AREA_ID && sim.state.mechanisms.treasuryChestOpened && sim.state.mechanisms.treasuryJewelTaken,
+      sec: fmt(sim.state.tick - t0),
+      stop: `opened=${sim.state.mechanisms.treasuryChestOpened}, taken=${sim.state.mechanisms.treasuryJewelTaken} at ${pos()}`,
+    };
+    expect(out.empty_cloth_on_return.pass).toBe(true);
+
+    // 10. Storage jars & clay pot
+    const jar0 = TREASURY_AMPHORAE[0];
+    sim.state.walker.x = jar0.centre[0] - 0.5;
+    sim.state.walker.z = jar0.centre[2];
+    t0 = sim.state.tick;
+    const rJar = interactLive(sim, LIVE);
+    sim.state.walker.x = TREASURY_POT_INTERACT_POS[0];
+    sim.state.walker.z = TREASURY_POT_INTERACT_POS[2] + 0.35;
+    const rPotPick = interactLive(sim, LIVE);
+    const rPotSmash = interactLive(sim, LIVE);
+    out.pots_and_jars = {
+      pass: rJar.action === 'break_treasury_jar' && rPotPick.action === 'pickup_treasury_pot' && rPotSmash.action === 'smash_treasury_pot',
+      sec: fmt(Math.max(1, sim.state.tick - t0)),
+      stop: `jar=${rJar.action}, pot=${rPotPick.action}+${rPotSmash.action} at ${pos()}`,
+    };
+    expect(out.pots_and_jars.pass).toBe(true);
+
+    // 11. Gold coins
+    sim.state.walker.x = TREASURY_COINS_INTERACT_POS[0] - 0.25;
+    sim.state.walker.z = TREASURY_COINS_INTERACT_POS[2] + 0.55;
+    sim.state.walker.yaw = 0;
+    t0 = sim.state.tick;
+    const rCoins = interactLive(sim, LIVE);
+    out.gold_coins = {
+      pass: rCoins.action === 'drop_treasury_coins',
+      sec: fmt(Math.max(1, sim.state.tick - t0)),
+      stop: `action=${rCoins.action} at ${pos()}`,
+    };
+    expect(out.gold_coins.pass).toBe(true);
+
+    // 12. Treasury during the night escape
+    sim.state.mechanisms.maskLifted = true;
+    sim.state.mechanisms.escapeActive = true;
+    sim.state.walker.x = 4.6;
+    sim.state.walker.z = TREASURY_DOOR.centre[2];
+    sim.state.walker.yaw = -Math.PI / 2;
+    sim.state.areaId = '4';
+    t0 = sim.state.tick;
+    stepLiveTicks(sim, COLLIDERS, LIVE, { forward: 1, right: 0, turn: 0, run: false }, 80);
+    const inArea = sim.state.areaId;
+    const inX = sim.state.walker.x;
+    sim.state.walker.yaw = Math.PI / 2;
+    stepLiveTicks(sim, COLLIDERS, LIVE, { forward: 1, right: 0, turn: 0, run: false }, 80);
+    out.night_escape = {
+      pass: inArea === TREASURY_AREA_ID && sim.state.areaId === '4' && sim.state.mechanisms.treasuryJewelTaken,
+      sec: fmt(sim.state.tick - t0),
+      stop: `in=${inArea}(x=${inX.toFixed(3)}), out=${sim.state.areaId}(x=${sim.state.walker.x.toFixed(3)}), escape=${sim.state.mechanisms.escapeActive}`,
+    };
+    expect(out.night_escape.pass).toBe(true);
+
+    console.info(`TREASURY_494SW_DESKTOP ${JSON.stringify(out)}`);
   });
 });
