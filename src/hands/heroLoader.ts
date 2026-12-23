@@ -1290,7 +1290,7 @@ export function isHeroToolDrawn(toolRoot: THREE.Object3D | undefined): boolean {
  * is first rendered in live mode, avoiding any pre-spawn download or blockout.ts coupling.
  */
 export function ensureHeroToolUpgradedInBrowser(
-  toolId: ToolId,
+  toolId: HeroToolId,
   toolRoot: THREE.Object3D,
   isDisposed?: () => boolean,
 ): void {
@@ -1301,7 +1301,7 @@ export function ensureHeroToolUpgradedInBrowser(
     const spec = HERO_TOOL_SPECS.find((s) => s.id === toolId);
     if (spec) hideToolStandInsForLiveRetry(toolRoot, spec);
   }
-  void upgradeBlockoutToolsInBrowser(new Map([[toolId, toolRoot]]), {
+  void upgradeBlockoutToolsInBrowser(new Map<HeroToolId, THREE.Object3D>([[toolId, toolRoot]]), {
     toolIds: [toolId],
     isDisposed,
   }).catch(() => {});
@@ -1330,17 +1330,17 @@ function hideToolStandInsForLiveRetry(toolRoot: THREE.Object3D, spec: HeroToolSp
  * Resolves immediately with an empty list in Node/Vitest environments.
  */
 export async function upgradeBlockoutToolsInBrowser(
-  toolMeshes: ReadonlyMap<ToolId, THREE.Object3D>,
+  toolMeshes: ReadonlyMap<HeroToolId, THREE.Object3D> | ReadonlyMap<ToolId, THREE.Object3D>,
   options: LoadHeroToolsOptions & { isDisposed?: () => boolean } = {},
 ): Promise<LoadedHeroTool[]> {
   if (typeof window === 'undefined' || typeof fetch !== 'function') {
     return [];
   }
+  const meshMap = toolMeshes as ReadonlyMap<HeroToolId, THREE.Object3D>;
   if (sectionLoadRetry() !== null) {
     const requestedIds = options.toolIds ?? HERO_TOOL_SPECS.map((s) => s.id);
     for (const id of requestedIds) {
-      if (id === 'jewel') continue;
-      const targetRoot = toolMeshes.get(id);
+      const targetRoot = meshMap.get(id);
       const spec = HERO_TOOL_SPECS.find((s) => s.id === id);
       if (targetRoot && spec) hideToolStandInsForLiveRetry(targetRoot, spec);
     }
@@ -1355,8 +1355,7 @@ export async function upgradeBlockoutToolsInBrowser(
   }
   let upgradedAny = false;
   for (const item of loaded) {
-    if (item.spec.id === 'jewel') continue;
-    const targetRoot = toolMeshes.get(item.spec.id);
+    const targetRoot = meshMap.get(item.spec.id);
     if (targetRoot) {
       upgradeToolRootWithHero(targetRoot, item);
       upgradedAny = true;

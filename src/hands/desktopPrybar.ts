@@ -29,18 +29,30 @@ function poseWrist(hand: Object3D, age: number) {
   hand.position.applyQuaternion(q); hand.quaternion.premultiply(q);
 }
 
+const restLeft = [-.22, -.11, -.52, .14, .24, -.12];
+
 /** Only the ordinary desktop frame borrows the actual rig. Keep the inventory, world prop,
  * film mounts and XR state untouched, including when a renderer throws. No second mesh. */
 export function withDesktopPrybar<T>(
-  camera: PerspectiveCamera, pair: ExplorerHandsPair, bar: Object3D, draw: () => T, age = Infinity,
+  camera: PerspectiveCamera,
+  pair: ExplorerHandsPair,
+  bar: Object3D,
+  draw: () => T,
+  age = Infinity,
+  jewel: Object3D | null = null,
 ): T {
   const { root, left, right } = pair;
   const parent = bar.parent;
+  const jewelParent = jewel?.parent ?? null;
   const rootPosition = root.position.clone(), rootRotation = root.rotation.clone();
   const handPosition = right.root.position.clone(), handRotation = right.root.rotation.clone();
+  const leftPosition = left.root.position.clone(), leftRotation = left.root.rotation.clone();
   const barPosition = bar.position.clone(), barRotation = bar.rotation.clone();
+  const jewelPosition = jewel?.position.clone(), jewelRotation = jewel?.rotation.clone();
   const pairOn = root.visible, leftOn = left.root.visible, rightOn = right.root.visible, barOn = bar.visible;
+  const jewelOn = jewel?.visible ?? false;
   const grip = right.grip;
+  const leftGrip = left.grip;
   const cloth = right.root.getObjectByName('explorer_cuff_canvas_right');
   const canvas = cloth instanceof Mesh && cloth.geometry.userData.explorerSleeveFitted ? cloth : null;
   const originalPanel = canvas?.geometry;
@@ -49,22 +61,83 @@ export function withDesktopPrybar<T>(
     root.position.copy(camera.position);
     root.quaternion.copy(camera.quaternion);
     root.visible = right.root.visible = bar.visible = true;
-    left.root.visible = false;
+    left.root.visible = jewel !== null;
     poseWrist(right.root, age);
     if (grip !== 'prybar') right.setGrip('prybar');
     right.toolMount.add(bar);
     bar.position.set(0, -.06, 0);
     bar.rotation.set(-.24, -.35, -.10);
+    if (jewel) {
+      left.root.position.set(restLeft[0], restLeft[1], restLeft[2]);
+      left.root.rotation.set(restLeft[3], restLeft[4], restLeft[5]);
+      if (leftGrip !== 'key') left.setGrip('key');
+      left.toolMount.add(jewel);
+      jewel.position.set(0, 0, 0);
+      jewel.rotation.set(0, 0, 0);
+      jewel.visible = true;
+    }
     root.updateWorldMatrix(true, true);
     return draw();
   } finally {
     if (canvas && originalPanel) canvas.geometry = originalPanel;
     if (parent) parent.add(bar); else bar.removeFromParent();
     bar.position.copy(barPosition); bar.rotation.copy(barRotation); bar.visible = barOn;
+    if (jewel) {
+      if (jewelParent) jewelParent.add(jewel); else jewel.removeFromParent();
+      if (jewelPosition) jewel.position.copy(jewelPosition);
+      if (jewelRotation) jewel.rotation.copy(jewelRotation);
+      jewel.visible = jewelOn;
+      if (leftGrip !== 'key') left.setGrip(leftGrip);
+      left.root.position.copy(leftPosition); left.root.rotation.copy(leftRotation);
+    }
     if (grip !== 'prybar') right.setGrip(grip);
     right.root.position.copy(handPosition); right.root.rotation.copy(handRotation);
     root.position.copy(rootPosition); root.rotation.copy(rootRotation);
     root.visible = pairOn; left.root.visible = leftOn; right.root.visible = rightOn;
     root.updateWorldMatrix(true, true); bar.updateWorldMatrix(true, false);
+    if (jewel) jewel.updateWorldMatrix(true, false);
+  }
+}
+
+/** Ordinary desktop frame mounting the taken Treasury gold scorpion jewel in the right hand (494sq). */
+export function withDesktopJewel<T>(
+  camera: PerspectiveCamera,
+  pair: ExplorerHandsPair,
+  jewel: Object3D,
+  draw: () => T,
+): T {
+  const { root, left, right } = pair;
+  const parent = jewel.parent;
+  const rootPosition = root.position.clone(), rootRotation = root.rotation.clone();
+  const handPosition = right.root.position.clone(), handRotation = right.root.rotation.clone();
+  const jewelPosition = jewel.position.clone(), jewelRotation = jewel.rotation.clone();
+  const pairOn = root.visible, leftOn = left.root.visible, rightOn = right.root.visible, jewelOn = jewel.visible;
+  const grip = right.grip;
+  const cloth = right.root.getObjectByName('explorer_cuff_canvas_right');
+  const canvas = cloth instanceof Mesh && cloth.geometry.userData.explorerSleeveFitted ? cloth : null;
+  const originalPanel = canvas?.geometry;
+  try {
+    if (canvas) canvas.geometry = desktopSleevePanel(canvas);
+    root.position.copy(camera.position);
+    root.quaternion.copy(camera.quaternion);
+    root.visible = right.root.visible = jewel.visible = true;
+    left.root.visible = false;
+    right.root.position.set(rest[0], rest[1], rest[2]);
+    right.root.rotation.set(rest[3], rest[4], rest[5]);
+    if (grip !== 'key') right.setGrip('key');
+    right.toolMount.add(jewel);
+    jewel.position.set(0, 0, 0);
+    jewel.rotation.set(0, 0, 0);
+    root.updateWorldMatrix(true, true);
+    return draw();
+  } finally {
+    if (canvas && originalPanel) canvas.geometry = originalPanel;
+    if (parent) parent.add(jewel); else jewel.removeFromParent();
+    jewel.position.copy(jewelPosition); jewel.rotation.copy(jewelRotation); jewel.visible = jewelOn;
+    if (grip !== 'key') right.setGrip(grip);
+    right.root.position.copy(handPosition); right.root.rotation.copy(handRotation);
+    root.position.copy(rootPosition); root.rotation.copy(rootRotation);
+    root.visible = pairOn; left.root.visible = leftOn; right.root.visible = rightOn;
+    root.updateWorldMatrix(true, true); jewel.updateWorldMatrix(true, false);
   }
 }

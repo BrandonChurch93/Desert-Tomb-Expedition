@@ -58,10 +58,12 @@ import {
   buildTorchHolderMesh,
   MESSAGE_VISUAL_STYLE,
   createFloatingWordSprite,
+  ensureHeroToolUpgradedInBrowser,
   isHeroToolDrawn,
   upgradeBlockoutToolsInBrowser,
   upgradeTorchHoldersInBrowser,
   type ExplorerHandsPair,
+  type HeroToolId,
   type LoadedHeroTool,
   type ToolId,
   type ToolSystemState,
@@ -334,6 +336,9 @@ export class BlockoutSceneCore {
   readonly messagesGroup = new THREE.Group();
   readonly refs: MechanismVisualRefs;
   readonly toolMeshes = new Map<ToolId, THREE.Object3D>();
+  readonly jewelMesh!: THREE.Group;
+  private readonly heroToolMeshes = new Map<HeroToolId, THREE.Object3D>();
+  private treasuryJewelTaken = false;
   readonly stats = { triangles: 0, meshes: 0, textureMb: 0, lights: 0 };
 
   // All 10 Phase 4 world units + scorpion + hands
@@ -1523,7 +1528,13 @@ export class BlockoutSceneCore {
           }).then((dressed) => {
             if (dressed) this.disposables.push(dressed);
           });
-          await Promise.all([this.pillarsUnit?.blenderReady, this.treasuryUnit?.blenderReady, treasuryPropsP]);
+          const jewelToolP = upgradeBlockoutToolsInBrowser(this.heroToolMeshes, {
+            toolIds: ['jewel'],
+            isDisposed: () => this.disposed,
+          }).then((loaded) => {
+            for (const item of loaded) this.disposables.push(item);
+          });
+          await Promise.all([this.pillarsUnit?.blenderReady, this.treasuryUnit?.blenderReady, treasuryPropsP, jewelToolP]);
           await Promise.all([
             this.prepareAndShowGroupTree(this.pillarsUnit?.group, '4'),
             this.prepareAndShowGroupTree(this.treasuryUnit?.group, '4a'),
@@ -2105,7 +2116,17 @@ export class BlockoutSceneCore {
       markBuiltTree(entry.root, { unit: 'hands', toolId: entry.id });
       this.toolsGroup.add(entry.root);
       this.toolMeshes.set(entry.id, entry.root);
+      this.heroToolMeshes.set(entry.id, entry.root);
     }
+
+    // 494sq: Treasury gold scorpion jewel hand mount (no code stand-in mesh; upgraded to Blender GLB + PBR maps).
+    const jewelRoot = new THREE.Group();
+    jewelRoot.name = 'tool_jewel';
+    jewelRoot.visible = false;
+    markBuiltTree(jewelRoot, { unit: 'hands', toolId: 'jewel' });
+    this.toolsGroup.add(jewelRoot);
+    (this as { jewelMesh: THREE.Group }).jewelMesh = jewelRoot;
+    this.heroToolMeshes.set('jewel', jewelRoot);
 
     // First-person explorer hands pair (hidden in world-origin space until mounted to camera/view)
     handsPair.root.visible = false;
@@ -2144,9 +2165,9 @@ export class BlockoutSceneCore {
       return;
     }
 
-    // Upgrade torch, prybar, solar disc, and hand brush to Blender-built hero GLBs in browser environments
+    // Upgrade torch, prybar, solar disc, hand brush, key, mask, and treasury jewel to Blender-built hero GLBs in browser environments
     (this as { heroToolsReady: Promise<LoadedHeroTool[]> }).heroToolsReady =
-      upgradeBlockoutToolsInBrowser(this.toolMeshes, {
+      upgradeBlockoutToolsInBrowser(this.heroToolMeshes, {
         isDisposed: () => this.disposed,
       }).then(async (loaded) => {
         for (const item of loaded) this.disposables.push(item);
@@ -2967,6 +2988,39 @@ export class BlockoutSceneCore {
     }
     this.lastTorchLit = tools.inventory.torch.lit;
     this.torchAsset.update(this.simTimeS, this.lastTorchLit);
+    this.syncJewelInHand(this.treasuryJewelTaken, tools);
+  }
+
+  /** 494sq: mount or detach the taken Treasury gold scorpion jewel on the player's hand mount. */
+  syncJewelInHand(taken: boolean, tools?: ToolSystemState): void {
+    this.treasuryJewelTaken = taken;
+    const jewel = this.jewelMesh;
+    if (!jewel) return;
+    if (taken) {
+      ensureHeroToolUpgradedInBrowser('jewel', jewel, () => this.disposed);
+    }
+    const leftMount = this.handsPair.left.toolMount;
+    const rightMount = this.handsPair.right.toolMount;
+    if (taken && this.handsPair.root.visible) {
+      const mainOccupied = tools
+        ? ALL_TOOL_IDS.some((id) => tools.inventory[id].location === 'main_hand')
+        : false;
+      const otherOccupied = tools
+        ? ALL_TOOL_IDS.some((id) => tools.inventory[id].location === 'other_hand')
+        : false;
+      const targetMount = !mainOccupied ? rightMount : !otherOccupied ? leftMount : rightMount;
+      if (jewel.parent !== targetMount) {
+        targetMount.add(jewel);
+        jewel.position.set(0, 0, 0);
+        jewel.rotation.set(0, 0, 0, 'XYZ');
+      }
+      jewel.visible = true;
+      return;
+    }
+    if (jewel.parent === leftMount || jewel.parent === rightMount) {
+      this.toolsGroup.add(jewel);
+    }
+    jewel.visible = false;
   }
 
   /** Convenience helper to sync mechanisms, tools, and time-stepped unit animations from a FullWalkState. */
@@ -3057,6 +3111,7 @@ export class BlockoutSceneCore {
       this.treasuryUnit.setWallBrushed(m.treasuryWallBrushed);
       this.treasuryUnit.setCreaturesScattered(m.treasurySmallCreaturesScattered);
     }
+    this.syncJewelInHand(m.treasuryJewelTaken);
 
     // Area 5 (bridge): breakable deck deployment & escape collapse, pendulum blades, and fires
     if (this.bridgeUnit) {

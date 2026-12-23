@@ -1,7 +1,8 @@
 // The engine of the scaffold: one renderer (the SDK's, with its own loop stopped and stepped by hand), one scene,
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
 import { setCarriedFlameBurning } from '../hands/nearLightKnee';
-import { withDesktopPrybar } from '../hands/desktopPrybar';
+import { withDesktopJewel, withDesktopPrybar } from '../hands/desktopPrybar';
+import { ensureHeroToolUpgradedInBrowser } from '../hands/heroLoader';
 import { DesktopEncounter, isScorpionWardedByTorch } from '../walk/desktopEncounter';
 import { SessionEncounter, barTouches } from '../walk/sessionEncounter';
 import { SoundEngine, type SoundEngineStatus } from '../audio/soundEngine';
@@ -1015,11 +1016,16 @@ export class Engine {
   endSession(): void {
     if (!this.sessionRig) return;
     if (this.blockout) {
-      const { handsPair, toolMeshes, toolsGroup } = this.blockout;
+      const { handsPair, toolMeshes, toolsGroup, jewelMesh } = this.blockout;
       for (const id of ALL_TOOL_IDS) {
         const obj = toolMeshes.get(id);
         if (obj && obj.parent !== toolsGroup) { toolsGroup.add(obj); obj.rotation.set(0, 0, 0); }
       }
+      if (jewelMesh && jewelMesh.parent !== toolsGroup) {
+        toolsGroup.add(jewelMesh);
+        jewelMesh.rotation.set(0, 0, 0);
+      }
+      if (jewelMesh) jewelMesh.visible = false;
       handsPair.left.setGrip('relaxed');
       handsPair.right.setGrip('relaxed');
       handsPair.root.position.set(0, 0, 0);
@@ -1156,14 +1162,32 @@ export class Engine {
   /** The hands' models stand where the session tracks the hands, and each carries what the state says it holds. */
   private placeSessionHands(pose: { x: number; y: number; z: number; yaw: number }, sample: SessionSample): void {
     if (!this.walkSim || !this.blockout) return;
-    const { handsPair, toolMeshes, toolsGroup } = this.blockout;
+    const { handsPair, toolMeshes, toolsGroup, jewelMesh } = this.blockout;
     const inv = this.walkSim.state.tools.inventory;
+    const jewelTaken = this.walkSim.state.mechanisms.treasuryJewelTaken;
     handsPair.root.position.set(pose.x, pose.y, pose.z);
     handsPair.root.rotation.set(0, pose.yaw, 0);
     const sides = [
       { model: handsPair.right, hand: sample.right, location: 'main_hand' },
       { model: handsPair.left, hand: sample.left, location: 'other_hand' },
     ] as const;
+    const rightHeldId = ALL_TOOL_IDS.find((id) => inv[id].location === 'main_hand');
+    const leftHeldId = ALL_TOOL_IDS.find((id) => inv[id].location === 'other_hand');
+    const jewelSideLoc: 'main_hand' | 'other_hand' | null = !jewelTaken
+      ? null
+      : sample.right && !rightHeldId
+        ? 'main_hand'
+        : sample.left && !leftHeldId
+          ? 'other_hand'
+          : sample.right
+            ? 'main_hand'
+            : sample.left
+              ? 'other_hand'
+              : null;
+    if (jewelTaken && jewelMesh) {
+      const blockout = this.blockout;
+      ensureHeroToolUpgradedInBrowser('jewel', jewelMesh, () => this.blockout !== blockout);
+    }
     let anyHand = false;
     for (const side of sides) {
       side.model.root.visible = side.hand !== null;
@@ -1172,8 +1196,9 @@ export class Engine {
         side.model.root.position.set(side.hand.position[0], side.hand.position[1], side.hand.position[2]);
         side.model.root.quaternion.set(side.hand.quaternion[0], side.hand.quaternion[1], side.hand.quaternion[2], side.hand.quaternion[3]);
       }
-      const heldId = ALL_TOOL_IDS.find((id) => inv[id].location === side.location);
-      side.model.setGrip(heldId ?? 'relaxed');
+      const heldId = side.location === 'main_hand' ? rightHeldId : leftHeldId;
+      const holdsJewel = jewelSideLoc === side.location;
+      side.model.setGrip(heldId ?? (holdsJewel ? 'key' : 'relaxed'));
       for (const id of ALL_TOOL_IDS) {
         const obj = toolMeshes.get(id);
         if (!obj) continue;
@@ -1191,6 +1216,17 @@ export class Engine {
           obj.position.set(p[0], p[1], p[2]);
         }
       }
+      if (jewelMesh && holdsJewel) {
+        if (jewelMesh.parent !== side.model.toolMount) side.model.toolMount.add(jewelMesh);
+        jewelMesh.position.set(0, 0, 0);
+        jewelMesh.rotation.set(0, 0, 0);
+        jewelMesh.visible = side.hand !== null;
+      }
+    }
+    if (jewelMesh && jewelSideLoc === null) {
+      if (jewelMesh.parent !== toolsGroup) toolsGroup.add(jewelMesh);
+      jewelMesh.rotation.set(0, 0, 0);
+      jewelMesh.visible = false;
     }
     handsPair.root.visible = anyHand;
     handsPair.root.updateMatrixWorld(true);
@@ -3327,11 +3363,31 @@ export class Engine {
     return this.ordinaryDesktop() && b && bar && bar.parent === b.toolsGroup && !b.handsPair.root.visible
       && this.walkSim?.state.tools.inventory.prybar.location === 'main_hand' ? bar : null;
   }
+  private desktopJewel() {
+    const b = this.blockout, jewel = b?.jewelMesh;
+    return this.ordinaryDesktop() && b && jewel && jewel.parent === b.toolsGroup && !b.handsPair.root.visible
+      && Boolean(this.walkSim?.state.mechanisms.treasuryJewelTaken) ? jewel : null;
+  }
   drawDesktopLive(read = false): FrameResult {
     const bar = this.desktopBar();
-    if (!bar) return this.drawLive(read);
+    const jewel = this.desktopJewel();
+    if (jewel) {
+      const blockout = this.blockout;
+      ensureHeroToolUpgradedInBrowser('jewel', jewel, () => this.blockout !== blockout);
+    }
+    if (!bar && !jewel) return this.drawLive(read);
     this.placeBlockoutCamera();
-    return withDesktopPrybar(this.camera, this.blockout!.handsPair, bar, () => this.drawLive(read), this.desktopEncounter.age(this.walkSim!.state));
+    if (bar) {
+      return withDesktopPrybar(
+        this.camera,
+        this.blockout!.handsPair,
+        bar,
+        () => this.drawLive(read),
+        this.desktopEncounter.age(this.walkSim!.state),
+        jewel,
+      );
+    }
+    return withDesktopJewel(this.camera, this.blockout!.handsPair, jewel!, () => this.drawLive(read));
   }
 
   drawLive(read = false): FrameResult {
