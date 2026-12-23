@@ -56,10 +56,14 @@ function liveRule() {
       sectionTries.set(section, (sectionTries.get(section) ?? 0) + 1);
     },
   });
-  /** Runs until no new wait has begun for a while: every read that was going to fail has failed. */
-  const quiet = async (): Promise<void> => {
+  /**
+   * Runs until `ready()` holds (when given) and no new wait has begun across idle ticks:
+   * every read that was going to fail has failed, even under full-suite scheduling load.
+   */
+  const quiet = async (ready: () => boolean = () => true): Promise<void> => {
+    const deadline = Date.now() + 10_000;
     let seen = -1;
-    while (seen !== waits.length) {
+    while (seen !== waits.length || (!ready() && Date.now() < deadline)) {
       seen = waits.length;
       for (let i = 0; i < 8; i++) await tick();
     }
@@ -259,8 +263,9 @@ describe('Key Room — its own made files refused (Ruling 538ou item 2)', () => 
       expect(new Set(rule.waits)).toEqual(new Set([1000]));
 
       // Asked again after the wait; still refused; still open.
+      const firstWave = rule.waiting();
       rule.letGo();
-      await rule.quiet();
+      await rule.quiet(() => rule.waiting() >= firstWave);
       expect(settled).toBe('open');
       for (const m of ATLAS_MAPS) expect(page.times(m), m).toBe(2);
       expect(page.times('treasury/small_scorpion.glb')).toBe(2);
@@ -269,7 +274,11 @@ describe('Key Room — its own made files refused (Ruling 538ou item 2)', () => 
       // The wall maps come. Now the room's other made files are asked; all are refused; still open.
       page.give.maps = (name) => ATLAS_MAPS.includes(name);
       rule.letGo();
-      await rule.quiet();
+      await rule.quiet(
+        () =>
+          KEYROOM_FILES.filter((f) => f.endsWith('.glb') && !f.startsWith('keyroom/exit_slab') && page.times(f) >= 1)
+            .length >= 15 && page.times('falling_sand/curtain_rgba.png') >= 1,
+      );
       expect(settled).toBe('open');
       for (const m of ATLAS_MAPS) expect(page.times(m), m).toBe(3);
       // (The exit slab is put in by the mechanisms, not by this unit: it has its own test below.)
@@ -282,8 +291,9 @@ describe('Key Room — its own made files refused (Ruling 538ou item 2)', () => 
 
       // And again after the next wait: every model of the folder has been asked once more.
       const before = new Map(page.asked);
+      const secondWave = rule.waiting();
       rule.letGo();
-      await rule.quiet();
+      await rule.quiet(() => rule.waiting() >= secondWave);
       expect(settled).toBe('open');
       for (const [f] of models) expect(page.times(f), f).toBe((before.get(f) ?? 0) + 1);
       for (const m of ATLAS_MAPS) expect(page.times(m), m).toBe(3);

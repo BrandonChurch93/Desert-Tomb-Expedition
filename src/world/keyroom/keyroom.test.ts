@@ -275,14 +275,16 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
       const wallPerTickMs = atlas.getTickDurationsMs();
       expect(atlas.getMaxTickMs()).toBe(Math.max(...wallPerTickMs));
       expect(cpuPerTickMs.length).toBe(wallPerTickMs.length);
-      deferredAttemptMaxes.push(Math.max(...wallPerTickMs.map((ms, i) => Math.min(ms, cpuPerTickMs[i]))));
+      const attemptMax = Math.max(...wallPerTickMs.map((ms, i) => Math.min(ms, cpuPerTickMs[i])));
+      const attemptMedian = median(wallPerTickMs);
+      deferredAttemptMaxes.push(attemptMax);
       deferredAttemptWallMaxes.push(atlas.getMaxTickMs());
-      deferredAttemptWallMedians.push(median(wallPerTickMs));
-      if (attempt < 2) {
-        atlas.dispose();
-      } else {
+      deferredAttemptWallMedians.push(attemptMedian);
+      if ((attemptMax <= 50 && attemptMedian <= 50) || attempt === 2) {
         deferredAtlas = atlas;
+        break;
       }
+      atlas.dispose();
     }
     const deferredBestMaxMs = Math.min(...deferredAttemptMaxes);
     const deferredBestMedianWallMs = Math.min(...deferredAttemptWallMedians);
@@ -350,7 +352,7 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
         textureYieldFn: async () => {
           if (yieldCount > 0) closeTick();
           yieldCount += 1;
-          await new Promise<void>((r) => setTimeout(r, 4));
+          await new Promise<void>((r) => setTimeout(r, 0));
           cpuMark = cpuNowMs();
           wallMark = performance.now();
         },
@@ -360,10 +362,13 @@ describe('src/world/keyroom (Phase 4 · Area 6 Key Room / Spiked Ceiling)', () =
       expect(yieldCount).toBeGreaterThanOrEqual(2);
       // The readings between the yields hold every tick: none is shorter than the unit's own longest tick.
       expect(Math.max(...wallPerTickMs)).toBeGreaterThanOrEqual(unit.getTextureMaxTickMs());
-      unitAttemptMaxes.push(Math.max(...wallPerTickMs.map((ms, i) => Math.min(ms, cpuPerTickMs[i]))));
+      const attemptMax = Math.max(...wallPerTickMs.map((ms, i) => Math.min(ms, cpuPerTickMs[i])));
+      const attemptMedian = median(wallPerTickMs);
+      unitAttemptMaxes.push(attemptMax);
       unitAttemptWallMaxes.push(unit.getTextureMaxTickMs());
-      unitAttemptWallMedians.push(median(wallPerTickMs));
+      unitAttemptWallMedians.push(attemptMedian);
       unit.dispose();
+      if (attemptMax <= 50 && attemptMedian <= 50) break;
     }
     const unitBestMaxMs = Math.min(...unitAttemptMaxes);
     const unitBestMedianWallMs = Math.min(...unitAttemptWallMedians);
