@@ -50,23 +50,26 @@ describe('bridge: stand-in rows of the mesh inventory', () => {
     expect([again.isStandIn, again.standInCount, again.visibleStandInCount]).toEqual([false, 1, 0]);
   });
 
-  it('the first mesh of the shaft row and of the ledges row is one the Blender shell hides', () => {
+  it('the 4 unshown shell fallback meshes are removed (494sl), leaving only drawn support meshes', () => {
     const unit = buildBridgeUnit({ seed: 7, tier: 'rough' });
-    const first = new Map<string, string>();
+    const names = new Set<string>();
     const count = new Map<string, number>();
     unit.group.traverse((o) => {
       if (!(o instanceof THREE.Mesh)) return;
+      names.add(o.name);
       const part = resolveObjectPartId(o, '');
       if (part !== SHAFT && part !== LEDGES) return;
-      if (!first.has(part)) first.set(part, o.name);
       count.set(part, (count.get(part) ?? 0) + 1);
     });
-    expect(first.get(SHAFT)).toBe('bridge_chasm_walls');
-    expect(first.get(LEDGES)).toBe('bridge_ledges_stone');
-    expect(BK_BRIDGE_HIDDEN).toContain(first.get(SHAFT));
-    expect(BK_BRIDGE_HIDDEN).toContain(first.get(LEDGES));
-    expect(count.get(SHAFT)).toBe(6);
-    expect(count.get(LEDGES)).toBe(3);
+    for (const removed of ['bridge_chasm_walls', 'bridge_ceiling_stone', 'bridge_ledges_stone', 'bridge_far_wall_stone']) {
+      expect(names.has(removed), removed).toBe(false);
+      expect(BK_BRIDGE_HIDDEN).not.toContain(removed);
+    }
+    // Visible dressed support meshes stay present
+    expect(names.has('bridge_chasm_arches')).toBe(true);
+    expect(names.has('bridge_shaft_void')).toBe(true);
+    expect(count.get(SHAFT)).toBe(3);
+    expect(count.get(LEDGES)).toBe(2);
     unit.dispose();
   });
 
@@ -115,8 +118,8 @@ describe('bridge: stand-in rows of the mesh inventory', () => {
     }
     const shaft = rows.find((r) => r.resolvedPartId === SHAFT)!;
     const ledges = rows.find((r) => r.resolvedPartId === LEDGES)!;
-    expect([shaft.meshCount, shaft.standInCount]).toEqual([6, 3]);
-    expect([ledges.meshCount, ledges.standInCount]).toEqual([3, 1]);
+    expect([shaft.meshCount, shaft.standInCount]).toEqual([3, 0]);
+    expect([ledges.meshCount, ledges.standInCount]).toEqual([2, 0]);
     unit.dispose();
   });
 });

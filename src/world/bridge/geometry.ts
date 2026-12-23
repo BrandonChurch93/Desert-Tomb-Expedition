@@ -454,26 +454,10 @@ export function buildBridgeGeometry(
   const disposables: THREE.BufferGeometry[] = [];
   const staticMeshes: THREE.Mesh[] = [];
 
-  // 1. Chasm side walls (left & right sandstone block walls descending 20 m)
-  {
-    const parts: GeometryPart[] = [];
-    addBox(parts, BRIDGE_SOLIDS.leftWall.centre, BRIDGE_SOLIDS.leftWall.size);
-    addBox(parts, BRIDGE_SOLIDS.rightWall.centre, BRIDGE_SOLIDS.rightWall.size);
-
-    // Subtle stone stringcourses along both walls at ledge level and upper gallery cornice
-    for (const sx of [-1, 1]) {
-      addBox(parts, [sx * 2.71, -3.58, -59.5], [0.08, 0.22, 11.0]);
-      addBox(parts, [sx * 2.7, 2.8, -59.5], [0.1, 0.28, 11.0]);
-    }
-
-    const geo = mergeGeometryParts(parts);
-    disposables.push(geo);
-    staticMeshes.push(
-      tagMesh(new THREE.Mesh(geo, materials.chasmWall), 'bridge_chasm_walls', {
-        kind: 'wall',
-      }),
-    );
-  }
+  // 1. Unshown shell fallbacks (bridge_chasm_walls, bridge_ceiling_stone, bridge_ledges_stone,
+  //    bridge_far_wall_stone) removed in 494sl behind bridge.glb (bk_bridge_shell, gated by Door 3
+  //    bridge_keyroom hold); preserve geomStream draw count for deterministic plank fall speeds.
+  for (let i = 0; i < 10; i++) geomStream.next();
 
   // 2. Carved transverse chasm arches & recessed wall buttress piers (clear of pendulum planes)
   {
@@ -534,19 +518,6 @@ export function buildBridgeGeometry(
     );
   }
 
-  // 3. Bridge chamber ceiling
-  {
-    const parts: GeometryPart[] = [];
-    addBox(parts, BRIDGE_SOLIDS.ceiling.centre, BRIDGE_SOLIDS.ceiling.size);
-    const geo = mergeGeometryParts(parts);
-    disposables.push(geo);
-    staticMeshes.push(
-      tagMesh(new THREE.Mesh(geo, materials.ceilingStone), 'bridge_ceiling_stone', {
-        kind: 'ceiling',
-      }),
-    );
-  }
-
   // 4. Deep chasm shaft floor & lower abyss shadow wall liner (below y = -4.15 drops straight into black abyss as in S06)
   {
     const parts: GeometryPart[] = [];
@@ -563,48 +534,6 @@ export function buildBridgeGeometry(
     staticMeshes.push(
       tagMesh(new THREE.Mesh(geo, materials.shaftVoid), 'bridge_shaft_void', {
         kind: 'floor',
-      }),
-    );
-  }
-
-  // 5. Near & far stone ledges with dressed coping blocks
-  {
-    const parts: GeometryPart[] = [];
-    addBox(parts, BRIDGE_SOLIDS.nearLedge.centre, BRIDGE_SOLIDS.nearLedge.size);
-    addBox(parts, BRIDGE_SOLIDS.farLedge.centre, BRIDGE_SOLIDS.farLedge.size);
-
-    // Dressed stone brink coping stones along the near and far chasm edges
-    const copingCount = 5;
-    const copingW = 5.4 / copingCount;
-    for (let i = 0; i < copingCount; i++) {
-      const cx = -2.7 + (i + 0.5) * copingW;
-      const jitterNear = (geomStream.next() - 0.5) * 0.015;
-      const jitterFar = (geomStream.next() - 0.5) * 0.015;
-      addBox(parts, [cx, -3.54 + jitterNear, -55.92], [copingW - 0.03, 0.14, 0.24]);
-      addBox(parts, [cx, -3.54 + jitterFar, -63.58], [copingW - 0.03, 0.14, 0.24]);
-    }
-
-    const geo = mergeGeometryParts(parts);
-    disposables.push(geo);
-    staticMeshes.push(
-      tagMesh(new THREE.Mesh(geo, materials.ledgeStone), 'bridge_ledges_stone', {
-        kind: 'floor',
-      }),
-    );
-  }
-
-  // 6. Far wall framing the open 1.2 x 2.2 m doorway (settled difference: open, no shut leaves)
-  {
-    const parts: GeometryPart[] = [];
-    addBox(parts, BRIDGE_SOLIDS.farWallLeft.centre, BRIDGE_SOLIDS.farWallLeft.size);
-    addBox(parts, BRIDGE_SOLIDS.farWallOver.centre, BRIDGE_SOLIDS.farWallOver.size);
-    addBox(parts, BRIDGE_SOLIDS.farWallRight.centre, BRIDGE_SOLIDS.farWallRight.size);
-
-    const geo = mergeGeometryParts(parts);
-    disposables.push(geo);
-    staticMeshes.push(
-      tagMesh(new THREE.Mesh(geo, materials.farWallStone), 'bridge_far_wall_stone', {
-        kind: 'wall',
       }),
     );
   }
