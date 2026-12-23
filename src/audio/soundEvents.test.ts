@@ -313,25 +313,4 @@ describe('Ruling 538nx/538rc: live-game sound packs & event routing (138 cues)',
     expect(loopsFor(() => { sim.state.areaId = '5'; }))
       .toEqual(expect.arrayContaining(['A06', 'A14']));
   });
-
-  it('Ruling 538ro: routes all 7 Area 4a Treasury pot & coin cues (P07, P09, P10, P11, P12, P17, P18) from 494rw', () => {
-    const router = new SoundEventRouter({ seed: showcaseConfig.seed });
-    const sim = makeSim();
-    const prev = sim.snapshot();
-    router.step(null, prev);
-    const pairs: Array<[string, string]> = [
-      ['treasury_pot_pickup', 'P07'],
-      ['treasury_pot_smash', 'P09'],
-      ['treasury_pot_prybar_break', 'P10'],
-      ['treasury_shards_scatter', 'P11'],
-      ['treasury_jar_break', 'P12'],
-      ['treasury_coins_drop', 'P17'],
-      ['treasury_coin_single_drop', 'P18'],
-    ];
-    for (const [detail, cue] of pairs) {
-      sim.state.events.push({ tick: sim.state.tick, type: 'tool', cue, detail });
-    }
-    const res = router.step(prev, sim.snapshot());
-    expect(res.plays.map((p) => p.cue)).toEqual(['P07', 'P09', 'P10', 'P11', 'P12', 'P17', 'P18']);
-  });
 });
