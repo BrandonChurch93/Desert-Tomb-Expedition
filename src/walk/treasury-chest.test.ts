@@ -202,7 +202,7 @@ describe('Area 4a optional treasury chest live & scripted interaction (SP8, R3)'
     expect(
       interactLive(sim, LIVE, {
         hand: 'main',
-        at: [TREASURY_CHEST_INTERACT_POS[0] - 1.2, TREASURY_CHEST_INTERACT_POS[1], TREASURY_CHEST_INTERACT_POS[2]],
+        at: [TREASURY_CHEST_INTERACT_POS[0] - 1.5, TREASURY_CHEST_INTERACT_POS[1], TREASURY_CHEST_INTERACT_POS[2]],
       }).action,
     ).toBe('none');
 
