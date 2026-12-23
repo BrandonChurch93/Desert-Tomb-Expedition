@@ -4,6 +4,7 @@
 // Visual-only (0 stand-ins, 0 B first-download growth, belt reach & pinch/squeeze untouched).
 
 import * as THREE from 'three';
+import { preloadMaskIfInBurialChamber } from './heroLoader';
 import { loadBeltLoopAsset } from './holsterLoader';
 import { loadCanvasSatchelAsset } from './satchelLoader';
 
@@ -47,6 +48,9 @@ export function syncWaistGearTransform(
   handsRoot: THREE.Object3D,
   walkerPose: WaistWalkerPose | null,
 ): void {
+  if (walkerPose) {
+    preloadMaskIfInBurialChamber(walkerPose.z);
+  }
   if (handsRoot.visible) {
     waistGearGroup.position.set(
       handsRoot.position.x,
@@ -54,6 +58,7 @@ export function syncWaistGearTransform(
       handsRoot.position.z,
     );
     waistGearGroup.rotation.set(0, handsRoot.rotation.y, 0);
+    preloadMaskIfInBurialChamber(handsRoot.position.z);
     return;
   }
   if (!walkerPose) return;

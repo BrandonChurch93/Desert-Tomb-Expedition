@@ -18,7 +18,7 @@ import { HandsMaterialLibrary } from './textures';
 import { handsShaderWarmupSlicer } from './shaderWarmupSlice';
 import { loadMpfbHandModel, type HandMapDetail, type LoadedMpfbHand } from './loader';
 import { getSharedFlameMaps } from './flameMaps';
-import { ensureHeroToolUpgradedInBrowser } from './heroLoader';
+import { ensureHeroToolUpgradedInBrowser, registerMaskPreloadTarget } from './heroLoader';
 import { setHeldMetalNightBlend } from './nearLightKnee';
 import {
   computeHandWallTuck,
@@ -1344,6 +1344,7 @@ export function buildGoldMask(options?: HandsBuildOptions): GoldMaskAsset {
   markBuilt(root, 'T-F_gold_mask', { toolId: 'mask' });
 
   let disposed = false;
+  registerMaskPreloadTarget(root, () => disposed);
   goldMesh.onBeforeRender = () => {
     ensureHeroToolUpgradedInBrowser('mask', root, () => disposed);
   };
