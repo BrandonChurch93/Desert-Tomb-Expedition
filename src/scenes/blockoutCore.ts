@@ -3308,7 +3308,19 @@ export class BlockoutSceneCore {
     if (messages.length > 0) {
       const nonTake = messages.filter((msg) => msg.kind !== 'take');
       if (nonTake.length > 0) {
-        visibleMessages = [nonTake[0]];
+        if (nonTake[0].kind === 'dropped_above') {
+          // Ruling 538rm item 4 (494rq): show one floating line per dropped tool at once (up to 5).
+          const seen = new Set<string>();
+          visibleMessages = nonTake
+            .filter((msg) => {
+              if (msg.kind !== 'dropped_above' || seen.has(msg.thing)) return false;
+              seen.add(msg.thing);
+              return true;
+            })
+            .slice(0, 5);
+        } else {
+          visibleMessages = [nonTake[0]];
+        }
       } else {
         let bestTake: WorldMessagePlacement | null = null;
         let bestDist = Infinity;
