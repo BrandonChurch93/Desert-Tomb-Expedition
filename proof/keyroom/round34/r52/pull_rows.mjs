@@ -42,7 +42,7 @@ const f2 = (v) => (v === null || v === undefined ? String(v) : Number(v).toFixed
 const f3 = (v) => (v === null || v === undefined ? String(v) : Number(v).toFixed(3));
 const say = (label, shown) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0)}s] ${label} | ${shown}`);
 const one = (actions) => (actions.length ? actions.map((x) => `${x.hand ?? '?'} ${x.kind ?? '?'}@${x.tick}:${x.action}(${x.detail ?? ''})`).join('; ') : 'none');
-import { instrument, soundRead, soundLine, m35Verdict, wedgeRead, pullWords, JAM_STAND } from './pull_lib.mjs';
+import { instrument, soundRead, soundLine, m35Verdict, wedgeRead, pullWords, JAM_STAND, drainPullWords, inLiftWords, stampLine } from './pull_lib.mjs';
 
 const heldRoutes = []; const notFound = [];
 const e = await openEmulator({ tier: 'rough', onPage: (page) => {
@@ -328,7 +328,7 @@ try {
     const v = [GEARS[0] - head[0], GEARS[1] - head[1], GEARS[2] - head[2]]; const len = Math.hypot(...v);
     const armP = [head[0] + (v[0] * 0.75) / len, head[1] + (v[1] * 0.75) / len, head[2] + (v[2] * 0.75) / len];
     const before = await e.report();
-    await drain();
+    await drain(); await drainPullWords(e.page);
     let far = await w.hand(SIDE, armP);
     let m = await fullMech(); let where2 = `${f2(len - 0.75)} m short of the gears' point`;
     for (let i = 0; i < 8 && !m.keyRoomGearsJammed; i++) { await e.step(2, 2); m = await fullMech(); }
@@ -353,14 +353,14 @@ try {
     // the slabs to the top
     let up = 0; let pNow = pC;
     while (pNow > 0.0005 && up < 600) { await e.step(6, 6); up += 6; pNow = await liftNow(); }
-    const liftTexts = await drain();
+    const liftTexts = await drain(); const liftStamped = await drainPullWords(e.page);
     rr = await e.report(); const upTick = rr.tick; const sL = await snd();
     const w2 = await wedge(rr);
     await resultW('2 the bar drawn wedged in the gears', w1.wedged && w1.drawn && w2.wedged && w2.drawn ? 'PASS' : 'FAIL', `slab drop ${f3(pA)} at the read after the jam; the right hand opened where it was: ${one(rel)} (slab drop ${f3(pB)}); THEN ${w1.line}; ${toolsLine(r)} || once the slabs were up (tick ${upTick}, slab drop ${f3(pNow)}): ${w2.line}; ${toolsLine(rr)}`);
-    const offeredL = pullWords(liftTexts); const msgL = (tryL.r.messages ?? []).filter((x) => /pull|free/i.test(x.text)).map((x) => x.text);
+    const offeredL = inLiftWords(liftStamped).map((q) => q.t); const msgL = (tryL.r.messages ?? []).filter((x) => /pull|free/i.test(x.text)).map((x) => x.text);
     const m35L = sL.plays.filter((p) => p.cue === 'M35').length;
     const inLift = tryL.p1 > 0.0005;
-    await resultW('3 no pull offered during the lift', !inLift ? 'NOT REACHED' : (!tryL.got && wL.wedged && offeredL.length === 0 && msgL.length === 0 && m35L === 0 ? 'PASS' : 'FAIL'), `${inLift ? 'the try fell inside the lift' : 'the lift was OVER before the try ended'}: ${tryL.line}; after it ${wL.line}; the hand opened again: ${one(relL)} (slab drop ${f3(pC)}); texts drawn from the touch to the top of the lift (${((upTick - jamTick) / HZ).toFixed(2)} s): ${uniq(liftTexts)}; of them with "pull" or "free": ${offeredL.length ? uniq(offeredL) : 'none'}; messages with "pull" or "free": ${msgL.length ? uniq(msgL) : 'none'}; M35 started so far: ${m35L}; ${soundLine(sL, jamTick - 3)}`);
+    await resultW('3 no pull offered during the lift', !inLift ? 'NOT REACHED' : (!tryL.got && wL.wedged && offeredL.length === 0 && msgL.length === 0 && m35L === 0 ? 'PASS' : 'FAIL'), `${inLift ? 'the try fell inside the lift' : 'the lift was OVER before the try ended'}: ${tryL.line}; after it ${wL.line}; the hand opened again: ${one(relL)} (slab drop ${f3(pC)}); texts drawn from the touch to the top of the lift (${((upTick - jamTick) / HZ).toFixed(2)} s): ${uniq(liftTexts)}; texts with "pull" or "free", each stamped on the page with the tick and slab drop of its own frame: ${stampLine(liftStamped)}; of them drawn while the slab drop was above 0: ${offeredL.length ? uniq(offeredL) : 'none'}; messages with "pull" or "free": ${msgL.length ? uniq(msgL) : 'none'}; M35 started so far: ${m35L}; ${soundLine(sL, jamTick - 3)}`);
     await handsAt(); await e.step(30, 10);
     const upTexts = await drain(); rr = await e.report();
     say('slabs up', `0.5 s after the top of the lift: texts drawn: ${uniq(upTexts)}; with "pull" or "free": ${uniq(pullWords(upTexts))}; ${msgs(rr)}; ${mechLine(await fullMech())}`);

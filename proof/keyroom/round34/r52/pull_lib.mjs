@@ -41,11 +41,11 @@ export async function instrument(page) {
   }
   jobs.push(page.addInitScript(() => {
     if (!window.__WORDS_LOG__) {
-      const log = []; window.__WORDS_LOG__ = log; const all = []; window.__WORDS_ALL__ = all;
+      const log = []; window.__WORDS_LOG__ = log; const all = []; window.__WORDS_ALL__ = all; const stamped = []; window.__PULL_WORDS__ = stamped;
       for (const C of [globalThis.CanvasRenderingContext2D, globalThis.OffscreenCanvasRenderingContext2D]) {
         if (!C) continue;
         const f = C.prototype.fillText;
-        C.prototype.fillText = function (t, ...a) { try { log.push(String(t)); if (log.length > 6000) log.splice(0, 3000); all.push(String(t)); if (all.length > 6000) all.splice(0, 3000); } catch { /* the note only */ } return f.call(this, t, ...a); };
+        C.prototype.fillText = function (t, ...a) { try { if (/pull|free/i.test(String(t))) { let tick = null; let drop = null; try { const st = window.__DTE__.state(); tick = st.tick; drop = st.mechanisms.keyRoomDoorDropProgress; } catch { /* unread */ } stamped.push({ t: String(t), tick, drop }); if (stamped.length > 4000) stamped.splice(0, 2000); } log.push(String(t)); if (log.length > 6000) log.splice(0, 3000); all.push(String(t)); if (all.length > 6000) all.splice(0, 3000); } catch { /* the note only */ } return f.call(this, t, ...a); };
       }
     }
     const snd = []; window.__SOUND_LOG__ = snd; const ctxs = []; window.__SOUND_CTX__ = ctxs;
@@ -111,3 +111,9 @@ export function wedgeRead(report, rowsBefore, rowsNow) {
   };
 }
 export const pullWords = (texts) => [...new Set(texts)].filter((t) => /pull|free/i.test(t));
+
+/** Texts with "pull" or "free" drawn since the last call, each stamped on the page with the tick and the slab drop of the frame it was drawn in. */
+export const drainPullWords = (page) => page.evaluate(() => (window.__PULL_WORDS__ ?? []).splice(0));
+/** Of the stamped texts, those drawn while the slabs were still coming up (slab drop above 0); a text whose frame could not be read counts as inside the lift. */
+export const inLiftWords = (stamped) => stamped.filter((x) => x.drop === null || x.drop > 0.0005);
+export const stampLine = (stamped) => { const u = new Map(); for (const x of stamped) { const k = x.t; const o = u.get(k) ?? { n: 0, first: x, last: x, maxDrop: -1 }; o.n++; o.last = x; o.maxDrop = Math.max(o.maxDrop, x.drop ?? 9); u.set(k, o); } return u.size ? [...u].map(([k, o]) => `${JSON.stringify(k)} drawn ${o.n} time(s), first at tick ${o.first.tick} with slab drop ${o.first.drop === null ? 'unread' : o.first.drop.toFixed(3)}, greatest slab drop at any drawing ${o.maxDrop === 9 ? 'unread' : o.maxDrop.toFixed(3)}`).join('; ') : 'none'; };

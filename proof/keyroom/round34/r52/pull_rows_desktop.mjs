@@ -15,7 +15,7 @@
  *
  *   PART=A node out/work/keyroom_r52/pull_rows_desktop.mjs
  */
-import { instrument, soundRead, soundLine, m35Verdict, wedgeRead, pullWords, GEARS } from './pull_lib.mjs';
+import { instrument, soundRead, soundLine, m35Verdict, wedgeRead, pullWords, GEARS, drainPullWords, inLiftWords, stampLine } from './pull_lib.mjs';
 import { launch } from '../../../tools/lib/browser.mjs';
 import { serveDist } from '../../../tools/lib/serve.mjs';
 
@@ -310,7 +310,7 @@ try {
   // ---- row 1: the jam --------------------------------------------------------------------------------------------
   const tg = await walkTo(-1.4, -68.8, { run: false, tol: 0.25, maxRealS: 60 });
   const jl = []; let c = await rd(); const before = c; let preJ = c;
-  await drain();
+  await drain(); await drainPullWords(page);
   for (let i = 0; i < 3 && !c.m.keyRoomGearsJammed; i++) { const r = await E(); jl.push(`E ${i + 1}: ${r.d}`); preJ = r.a; c = r.c; if (!c.m.keyRoomGearsJammed) await wait(150); }
   if (!c.m.keyRoomGearsJammed) { const kk = await K(); jl.push(`K: ${kk.d}`); const r = await E(); jl.push(`E: ${r.d}`); preJ = r.a; c = r.c; }
   const jamTick = preJ.tick;
@@ -324,17 +324,17 @@ try {
   must(c.m.keyRoomGearsJammed, 'the gears were not jammed by E');
   const up = await until((x) => x.m.keyRoomDoorDropProgress <= 0.0005, 40, 'the slabs fully up');
   must(up, 'the slabs did not come fully up in 40 s');
-  const liftTexts = await drain(); const sL = await snd();
+  const liftTexts = await drain(); const liftStamped = await drainPullWords(page); const sL = await snd();
   const w2 = await wedge();
   result('2 the bar drawn wedged in the gears', w1.wedged && w1.drawn && w2.wedged && w2.drawn ? 'PASS' : 'FAIL', `inside the lift (tick ${s1.tick}, slab drop ${f3(s1.m.keyRoomDoorDropProgress)}): ${w1.line}; ${toolsLine(s1)} || once the slabs were up (tick ${up.tick}, slab drop ${f3(up.m.keyRoomDoorDropProgress)}): ${w2.line}; ${toolsLine(up)}`);
   {
     const p1 = e1.c.m.keyRoomDoorDropProgress; const p2 = e2.c.m.keyRoomDoorDropProgress;
     const inLift = p1 > 0.0005;
     const took = (x) => !inHand(x.a) && inHand(x.c);
-    const offered = pullWords(liftTexts);
+    const offered = inLiftWords(liftStamped).map((q) => q.t);
     const msgL = [...e1.c.msgs, ...e2.c.msgs, ...s1.msgs].filter((x) => /pull|free/i.test(x.text)).map((x) => x.text);
     const ok = !took(e1) && !(p2 > 0.0005 && took(e2)) && wL.wedged && offered.length === 0 && msgL.length === 0 && m35n(sL) === 0;
-    result('3 no pull offered during the lift', !inLift ? 'NOT REACHED' : (ok ? 'PASS' : 'FAIL'), `E pressed at slab drop ${f3(e1.a.m.keyRoomDoorDropProgress)} (read after: ${f3(p1)}, ${inLift ? 'inside the lift' : 'the lift was OVER'}): ${e1.d}; E pressed again at slab drop ${f3(e2.a.m.keyRoomDoorDropProgress)} (read after: ${f3(p2)}${p2 > 0.0005 ? ', inside the lift' : ', the lift was over: not counted'}): ${e2.d}; after them ${wL.line}; texts drawn from the jam's E to the top of the lift (${((up.tick - jamTick) / HZ).toFixed(2)} s): ${uniq(liftTexts)}; of them with "pull" or "free": ${uniq(offered)}; messages with "pull" or "free": ${uniq(msgL)}; M35 started so far: ${m35n(sL)}; ${soundLine(sL, jamTick - 3)}`);
+    result('3 no pull offered during the lift', !inLift ? 'NOT REACHED' : (ok ? 'PASS' : 'FAIL'), `E pressed at slab drop ${f3(e1.a.m.keyRoomDoorDropProgress)} (read after: ${f3(p1)}, ${inLift ? 'inside the lift' : 'the lift was OVER'}): ${e1.d}; E pressed again at slab drop ${f3(e2.a.m.keyRoomDoorDropProgress)} (read after: ${f3(p2)}${p2 > 0.0005 ? ', inside the lift' : ', the lift was over: not counted'}): ${e2.d}; after them ${wL.line}; texts drawn from the jam's E to the top of the lift (${((up.tick - jamTick) / HZ).toFixed(2)} s): ${uniq(liftTexts)}; texts with "pull" or "free", each stamped on the page with the tick and slab drop of its own frame: ${stampLine(liftStamped)}; of them drawn while the slab drop was above 0: ${uniq(offered)}; messages with "pull" or "free": ${uniq(msgL)}; M35 started so far: ${m35n(sL)}; ${soundLine(sL, jamTick - 3)}`);
   }
   await wait(500);
   { const x = await rd(); const tx = await drain(); say('slabs up', `0.5 s after the top of the lift: texts drawn: ${uniq(tx)}; with "pull" or "free": ${uniq(pullWords(tx))}; ${msgs(x)}; ${keyMech(x)}`); }
