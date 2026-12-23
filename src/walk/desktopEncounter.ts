@@ -112,6 +112,12 @@ export class DesktopEncounter {
       r.bodyGroup.position.z-SCORPION_FIGHT_POS[2]) < .10) {
       if (isScorpionWardedByTorch(s)) {
         this.pose(r, 'back_away');
+      } else if (
+        Math.hypot(r.bodyGroup.position.x - SCORPION_FIGHT_POS[0], r.bodyGroup.position.z - SCORPION_FIGHT_POS[2]) >=
+        0.1
+      ) {
+        // Ruling 538sh (494tp): once fire ward ends, walk back to the fight spot on all eight legs (no teleport).
+        this.pose(r, 'walk');
       } else {
         const phase = s.elapsedSeconds % 3;
         this.pose(r, m.scorpionTailRaised ? 'hiss' : phase >= 2.4 && phase < 2.77 ? 'strike' : 'rest');
