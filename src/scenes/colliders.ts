@@ -280,14 +280,19 @@ export function fallsIntoBridgeShaft(x: number, z: number, swingProgress: number
 const BRONZE_BLADE_NAME = /^Bronze blade ([1-4])$/i;
 const BLADE_CHAIN_LENGTH_M = 7.45; // the drawn blades' chains (world/layout.json, area 5; Ruling 538qd)
 const GIANT_SCORPION_NAME = /^Giant scorpion$/i;
+const BURIAL_DOORWAY_OVER_NAME = /^Gallery end wall, part over opening 1$/i;
+const BURIAL_DOORWAY_OPEN_Y = 1.2;
+const BURIAL_DOORWAY_OPEN_H = 4.2;
+const BURIAL_DOORWAY_SHUT_Y = -0.1;
+const BURIAL_DOORWAY_SHUT_H = 6.8;
 const SCORPION_REST_CENTRE: Vec3 = [-2.3, -2.9, -103.4];
 const SCORPION_REST_SIZE: Vec3 = [1.6, 1.2, 3.0];
 const SCORPION_FIGHT_BLOCK_SIZE: Vec3 = [4.4, 1.6, 2.2];
 
 /**
- * Keep the Area 7 Giant Scorpion collider aligned with emergence, movement, defeat, and escape.
- * While emerged and undefeated, it spans the gallery aisle so the walker cannot walk past into Area 8;
- * once defeated (or during the escape), it deactivates so the passage is clear.
+ * Keep the Area 7 Giant Scorpion collider and Burial doorway aligned with emergence, movement, defeat, and escape.
+ * While the scorpion lives (and not in escape), the Burial doorway (z = -104.75) is shut so the walker cannot
+ * slip past into Area 8; once defeated (or during the escape), both the scorpion collider and doorway open.
  */
 export function syncScorpionCollider(
   colliders: readonly BoxCollider[],
@@ -296,9 +301,16 @@ export function syncScorpionCollider(
   escapeActive: boolean,
   scorpionPosition: readonly [number, number, number],
 ): void {
+  const open = scorpionDefeated || escapeActive;
   for (const c of colliders) {
-    if (c.areaId !== '7' || !GIANT_SCORPION_NAME.test(c.name)) continue;
-    if (scorpionDefeated || escapeActive) {
+    if (c.areaId !== '7') continue;
+    if (BURIAL_DOORWAY_OVER_NAME.test(c.name)) {
+      c.centre = [c.centre[0], open ? BURIAL_DOORWAY_OPEN_Y : BURIAL_DOORWAY_SHUT_Y, c.centre[2]];
+      c.size = [c.size[0], open ? BURIAL_DOORWAY_OPEN_H : BURIAL_DOORWAY_SHUT_H, c.size[2]];
+      continue;
+    }
+    if (!GIANT_SCORPION_NAME.test(c.name)) continue;
+    if (open) {
       c.active = false;
     } else if (scorpionEmerged) {
       c.active = true;
