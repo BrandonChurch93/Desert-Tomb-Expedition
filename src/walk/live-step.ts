@@ -194,6 +194,10 @@ export const HAND_REACH_M = 0.35;
 const RIDE_HEIGHT_M = 0.9;
 /** Reach, on the floor plan, from the walker to a hall-of-pillars mirror on its stand (centres from world/layout.json area 4). */
 export const PILLARS_MIRROR_REACH_M = 2.2;
+
+/** Area 5 (Blade Bridge) oil basin lip and 3D torch-touch reach (Ruling 538rl item 4). */
+export const BRIDGE_OIL_BASIN_LIP: Vec3 = [-2.3, -3.1, -55.2];
+export const BRIDGE_OIL_BASIN_TOUCH_M = 0.65;
 /**
  * Hip-slot offsets in walker-local space (`right` along +X when yaw = 0, `forward` along -Z when yaw = 0).
  * Keeping belt/pack tools at waist centre preserves centre-waist grab order while placing the tomb key
@@ -1291,6 +1295,10 @@ export function liveInteractionPrompts(
     if (!m.bridgeChainPulled) add('prybar', 'E: Pull bridge chain', 1.8, -2.0, -55.4);
   } else if (state.areaId === '6') {
     if (m.keyRoomTrapActive && !m.keyRoomGearsJammed) add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8);
+    if (!inSession && keyRoomSide(w.z) === 1 && state.tools.inventory.key.location === 'pedestal') {
+      const kp = state.tools.positions.key;
+      add('key', 'E: Take the tomb key', kp[0], kp[1] + 0.35, kp[2]);
+    }
     const wallTorch = keyRoomWallTorchInReach(state, inSession);
     if (wallTorch >= 0) {
       const flame = KEYROOM_TORCHES[wallTorch].flamePos;
@@ -1390,7 +1398,7 @@ export function sessionPickupPrompts(
       TREASURY_CHEST_INTERACT_POS[1] + 0.35,
       TREASURY_CHEST_INTERACT_POS[2],
     );
-  } else if (state.areaId === '6' && state.tools.inventory.key.location === 'pedestal') {
+  } else if (state.areaId === '6' && keyRoomSide(w.z) === 1 && state.tools.inventory.key.location === 'pedestal') {
     const kp = state.tools.positions.key;
     add('key', 'Squeeze to take the tomb key.', kp[0], kp[1] + 0.35, kp[2]);
   }
@@ -1768,9 +1776,12 @@ export function heldToolTouchUses(
     }
     // 3 & 7a. Area 4 (Hall of Pillars) and Area 8 (Burial Chamber) oil troughs are handled in stepSessionFrame
     // by the pure world helpers tryTouchLightPillarsOil (494qx) and tryTouchLightBurialOil (494rd).
-    // 5. Area 5 (Blade Bridge): oil basin
+    // 5. Area 5 (Blade Bridge): oil basin (Ruling 538rl item 4: lip [-2.3, -3.1, -55.2], 3D reach <= 0.65 m)
     if (s.areaId === '5' && !m.bridgeOilBasinLit) {
-      if (distToBox3d(BRIDGE_SOLIDS.oilBasin.centre, BRIDGE_SOLIDS.oilBasin.size, torchAt) <= CAMP_LAMP_TOUCH_M) {
+      if (
+        dist3d(torchAt, BRIDGE_OIL_BASIN_LIP) <= BRIDGE_OIL_BASIN_TOUCH_M ||
+        distToBox3d(BRIDGE_SOLIDS.oilBasin.centre, BRIDGE_SOLIDS.oilBasin.size, torchAt) <= CAMP_LAMP_TOUCH_M
+      ) {
         sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
         uses.push({ hand: torchHand, at: torchAt, action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' });
       }
