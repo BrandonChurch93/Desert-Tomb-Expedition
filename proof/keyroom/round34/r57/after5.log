@@ -1,0 +1,4 @@
+after5: 14:16:13 MST HEAD 5a3b525d91b6f61994b0ffd33a8b9bb30ed7ddc2 (candidate on the 120th); building
+after5: build exit 0 14:17:51 MST
+after5: 16:42:40 MST HEAD c914a4a8e6446a9b1a91101690ac0247178bd4f4 (120th); building
+after5: STOPPED BY HAND 16:43:25 MST during the build of the 120th (no page run was going); part C NOT started by after5. Reason: the tracked-hands walk must be run again first (see walk2-hand-b120.NOTE.txt and its correction).

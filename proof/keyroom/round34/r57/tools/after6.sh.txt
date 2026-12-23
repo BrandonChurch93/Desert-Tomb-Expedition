@@ -1,0 +1,23 @@
+#!/bin/sh
+# Job 494wb: the tracked-hands whole-game walk AGAIN on the candidate (walk 2 was stopped by my own act, see
+# walk2-hand-b120.NOTE.txt), with a 4 h limit; then the whole gate a second time (run 1: all tests pass, one runner
+# error); then job 494vs part C on the 120th. Never edit while it runs. Git-ignored helper. (Replaces after5.sh,
+# stopped by hand during a build, no page run going.)
+D=out/work/keyroom_r57
+B120=c914a4a8e6446a9b1a91101690ac0247178bd4f4
+while [ "$(ps aux | grep -c '[c]hrom')" != "0" ]; do sleep 5; done
+CAND=$(cat $D/cand.head)
+git checkout -q --detach $CAND || { echo "after6: checkout of the candidate FAILED $(TZ=America/Denver date '+%H:%M:%S MST')" >> $D/after6.log; exit 1; }
+echo "after6: $(TZ=America/Denver date '+%H:%M:%S MST') HEAD $(git rev-parse HEAD) (candidate on the 120th); building" >> $D/after6.log
+node tools/build.mjs > $D/build-b120-2.log 2>&1; rc=$?; echo "after6: build exit $rc $(TZ=America/Denver date '+%H:%M:%S MST')" >> $D/after6.log
+sh $D/chainW2.sh b120 hand
+while [ "$(ps aux | grep -c '[c]hrom')" != "0" ]; do sleep 5; done
+while [ "$(free -m | awk '/^Mem:/{print $7}')" -lt 3000 ]; do sleep 10; done
+echo "gate: $(TZ=America/Denver date '+%H:%M:%S MST') start (run 2); HEAD $(git rev-parse HEAD); browsers running before the start: $(ps aux | grep -c '[c]hrom'); memory available $(free -m | awk '/^Mem:/{print $7}') MB" > $D/gate-whole-b120-run2.log
+timeout 5400 npx vitest run --maxWorkers=1 >> $D/gate-whole-b120-run2.log 2>&1; rc=$?; echo "gate: $(TZ=America/Denver date '+%H:%M:%S MST') end; exit code $rc" >> $D/gate-whole-b120-run2.log
+while [ "$(ps aux | grep -c '[c]hrom')" != "0" ]; do sleep 5; done
+git checkout -q --detach $B120 || { echo "after6: checkout of the 120th FAILED" >> $D/after6.log; exit 1; }
+echo "after6: $(TZ=America/Denver date '+%H:%M:%S MST') HEAD $(git rev-parse HEAD) (120th); building" >> $D/after6.log
+node tools/build.mjs > $D/build-120.log 2>&1; rc=$?; echo "after6: build exit $rc $(TZ=America/Denver date '+%H:%M:%S MST')" >> $D/after6.log
+SILENT_PACK=1 sh out/work/keyroom_r55/chain.sh 120th-c914a4a8 bar:A controller:A:left controller:A desktop:A hand:A:left hand:A
+echo "after6 done $(TZ=America/Denver date '+%H:%M:%S MST')" >> $D/after6.log
