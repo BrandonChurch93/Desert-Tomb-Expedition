@@ -60,6 +60,8 @@ import {
   createFloatingWordSprite,
   ensureHeroToolUpgradedInBrowser,
   isHeroToolDrawn,
+  mountWaistGearInBrowser,
+  syncWaistGearTransform,
   upgradeBlockoutToolsInBrowser,
   upgradeTorchHoldersInBrowser,
   type ExplorerHandsPair,
@@ -333,6 +335,7 @@ export class BlockoutSceneCore {
   readonly holdersGroup = new THREE.Group();
   readonly toolsGroup = new THREE.Group();
   readonly handsGroup = new THREE.Group();
+  readonly waistGearGroup = new THREE.Group();
   readonly messagesGroup = new THREE.Group();
   readonly refs: MechanismVisualRefs;
   readonly toolMeshes = new Map<ToolId, THREE.Object3D>();
@@ -634,6 +637,7 @@ export class BlockoutSceneCore {
     this.holdersGroup.name = 'iron-torch-holders';
     this.toolsGroup.name = 'hands-tools';
     this.handsGroup.name = 'explorer-hands';
+    this.waistGearGroup.name = 'explorer-waist-gear';
     this.messagesGroup.name = 'world-messages';
     this.messagesGroup.userData = {
       unit: 'hands',
@@ -645,6 +649,7 @@ export class BlockoutSceneCore {
     this.root.add(this.holdersGroup);
     this.root.add(this.toolsGroup);
     this.root.add(this.handsGroup);
+    this.root.add(this.waistGearGroup);
     this.root.add(this.colliderHelpersGroup);
     this.root.add(this.messagesGroup);
   }
@@ -1314,6 +1319,12 @@ export class BlockoutSceneCore {
       await this.prepareGroupTree(horizonParent);
       await this.warmupLoadedToolsUnderOverlay(loadedTools);
       await this.warmupWorldMessageSpriteUnderOverlay();
+      void Promise.resolve()
+        .then(() => this.firstCampReady)
+        .then(() => mountWaistGearInBrowser(this.waistGearGroup, this.handsPair.root, () => this.disposed))
+        .then((loaded) => {
+          if (loaded) this.disposables.push(loaded);
+        });
     });
   }
 
@@ -3002,6 +3013,11 @@ export class BlockoutSceneCore {
     this.lastTorchLit = tools.inventory.torch.lit;
     this.torchAsset.update(this.simTimeS, this.lastTorchLit);
     this.syncJewelInHand(this.treasuryJewelTaken, tools);
+    syncWaistGearTransform(
+      this.waistGearGroup,
+      this.handsPair.root,
+      tools.walkerPos ? { x: tools.walkerPos[0], y: tools.walkerPos[1], z: tools.walkerPos[2] } : null,
+    );
     this.burialUnit?.setMaskTaken(this.lastMaskLifted, tools.inventory.mask.location === 'sarcophagus');
   }
 
@@ -3047,6 +3063,7 @@ export class BlockoutSceneCore {
     const msgs = messages ?? [...state.tools.activeMessages, ...state.tools.doorSealMessages];
     this.syncFromMechanisms(state.mechanisms, msgs);
     this.syncTools(state.tools);
+    syncWaistGearTransform(this.waistGearGroup, this.handsPair.root, state.walker);
     this.step(state.tick, 1 / (state.tickHz || 60));
   }
 
