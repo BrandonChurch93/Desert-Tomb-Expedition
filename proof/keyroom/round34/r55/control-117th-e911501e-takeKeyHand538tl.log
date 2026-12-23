@@ -1,0 +1,110 @@
+
+ RUN  v3.2.4 /home/user/workspace/dte/out/work/keyroom_r55/wt117
+
+ ❯ src/world/keyroom/takeKeyHand538tl.test.ts (8 tests | 4 failed) 100ms
+   × Ruling 538tl: take_key gives the key to the hand that took it; the other hand keeps what it holds > controller: the left hand takes the key, the other hand keeps its lit torch 32ms
+     → expected [ 'main' ] to deeply equal [ 'other' ]
+   ✓ Ruling 538tl: take_key gives the key to the hand that took it; the other hand keeps what it holds > controller: the right hand takes the key, the other hand keeps its lit torch 28ms
+   × Ruling 538tl: take_key gives the key to the hand that took it; the other hand keeps what it holds > hand: the left hand takes the key, the other hand keeps its lit torch 3ms
+     → expected [ 'main' ] to deeply equal [ 'other' ]
+   ✓ Ruling 538tl: take_key gives the key to the hand that took it; the other hand keeps what it holds > hand: the right hand takes the key, the other hand keeps its lit torch 18ms
+   × Ruling 538tl: take_key gives the key to the hand that took it; the other hand keeps what it holds > desktop keys: E takes the key by the free hand, the lit torch stays in main_hand 3ms
+     → expected [ 'main' ] to deeply equal [ 'other' ]
+   ✓ Ruling 538tl: take_key gives the key to the hand that took it; the other hand keeps what it holds > desktop keys: E takes the key by the free hand, the lit torch stays in other_hand 2ms
+   ✓ Ruling 538to: desktop keys, the lit torch in one hand and the pry bar in the other at the key > torch in other_hand, pry bar in main_hand: the bar rides, is used again at the gears and pulled back into its hand, the torch never moves 6ms
+   × Ruling 538to: desktop keys, the lit torch in one hand and the pry bar in the other at the key > torch in main_hand, pry bar in other_hand: the bar rides, is used again at the gears, the torch never moves 4ms
+     → expected [ 'main' ] to deeply equal [ 'other' ]
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/world/keyroom/takeKeyHand538tl.test.ts > Ruling 538tl: take_key gives the key to the hand that took it; the other hand keeps what it holds > controller: the left hand takes the key, the other hand keeps its lit torch
+AssertionError: expected [ 'main' ] to deeply equal [ 'other' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "other",[39m
+[31m+   "main",[39m
+[2m  ][22m
+
+ ❯ src/world/keyroom/takeKeyHand538tl.test.ts:85:28
+     83|         expect(takeAction).toBeDefined();
+     84|         expect(takeAction?.hand).toBe(taker === 'left' ? 'other' : 'ma…
+     85|         expect(keyHands()).toEqual([taker === 'left' ? 'other' : 'main…
+       |                            ^
+     86|         expect(inv.torch.location).toBe(`${torchHand}_hand`);
+     87|         const letGo = stepSessionFrame(sim, colliders, live, sess, st,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  src/world/keyroom/takeKeyHand538tl.test.ts > Ruling 538tl: take_key gives the key to the hand that took it; the other hand keeps what it holds > hand: the left hand takes the key, the other hand keeps its lit torch
+AssertionError: expected [ 'main' ] to deeply equal [ 'other' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "other",[39m
+[31m+   "main",[39m
+[2m  ][22m
+
+ ❯ src/world/keyroom/takeKeyHand538tl.test.ts:85:28
+     83|         expect(takeAction).toBeDefined();
+     84|         expect(takeAction?.hand).toBe(taker === 'left' ? 'other' : 'ma…
+     85|         expect(keyHands()).toEqual([taker === 'left' ? 'other' : 'main…
+       |                            ^
+     86|         expect(inv.torch.location).toBe(`${torchHand}_hand`);
+     87|         const letGo = stepSessionFrame(sim, colliders, live, sess, st,…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  src/world/keyroom/takeKeyHand538tl.test.ts > Ruling 538tl: take_key gives the key to the hand that took it; the other hand keeps what it holds > desktop keys: E takes the key by the free hand, the lit torch stays in main_hand
+AssertionError: expected [ 'main' ] to deeply equal [ 'other' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "other",[39m
+[31m+   "main",[39m
+[2m  ][22m
+
+ ❯ src/world/keyroom/takeKeyHand538tl.test.ts:108:26
+    106|       const res = interactLive(sim, live);
+    107|       expect(res.action).toBe('take_key');
+    108|       expect(keyHands()).toEqual([torchHand === 'main' ? 'other' : 'ma…
+       |                          ^
+    109|       expect(inv.torch.location).toBe(`${torchHand}_hand`);
+    110|       expect(inv.torch.lit).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  src/world/keyroom/takeKeyHand538tl.test.ts > Ruling 538to: desktop keys, the lit torch in one hand and the pry bar in the other at the key > torch in main_hand, pry bar in other_hand: the bar rides, is used again at the gears, the torch never moves
+AssertionError: expected [ 'main' ] to deeply equal [ 'other' ]
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[2m  [[22m
+[32m-   "other",[39m
+[31m+   "main",[39m
+[2m  ][22m
+
+ ❯ src/world/keyroom/takeKeyHand538tl.test.ts:136:26
+    134|       const take = interactLive(sim, live);
+    135|       expect(take.action).toBe('take_key');
+    136|       expect(keyHands()).toEqual([barHand]);
+       |                          ^
+    137|       expect(inv.key.location).toBe('rides_at');
+    138|       expect(inv.prybar.location).toBe('rides_at');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 4 passed (8)
+   Start at  16:16:02
+   Duration  1.89s (transform 956ms, setup 31ms, collect 1.34s, tests 100ms, environment 0ms, prepare 101ms)
+
+exit 1
