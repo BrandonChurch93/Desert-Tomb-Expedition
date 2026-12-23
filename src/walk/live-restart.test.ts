@@ -11,7 +11,16 @@ import { readFileSync } from 'node:fs';
 import { bindDesktopControls } from '../ui/desktop-controls';
 import { buildLayoutColliders } from '../scenes/colliders';
 import { dropHeldLive, interactLive, liveNumbers, stepLiveTicks } from './live-step';
-import { RESTART_KEY_CODE, RESTART_WORDS_AHEAD_M, RESTART_WORDS_DESKTOP, RESTART_WORDS_SESSION, atWalkEnd, liveRestartPrompts, sessionAsksRestart } from './live-restart';
+import {
+  RESTART_KEY_CODE,
+  RESTART_WORDS_AHEAD_M,
+  RESTART_WORDS_CONTROLLER,
+  RESTART_WORDS_DESKTOP,
+  RESTART_WORDS_HAND,
+  atWalkEnd,
+  liveRestartPrompts,
+  sessionAsksRestart,
+} from './live-restart';
 import { newSessionRigState, sessionNumbers, stepSessionFrame, type SessionHandSample, type SessionSample } from './session-input';
 import { WalkSimulation, buildFullRouteScript } from './simulation';
 import { WALK_STATE_TABLE } from './state-table';
@@ -149,9 +158,13 @@ describe('the restart at the end, desktop: the R key on the real key path (job 7
     expect(ahead).toBeCloseTo(RESTART_WORDS_AHEAD_M, 6);
     // Inside the 2.5 m reach within which the world shows a prompt.
     expect(m.walkerDistanceM).toBeLessThanOrEqual(2.5);
-    expect(liveRestartPrompts(sim.state, eye, true)[0].text).toBe(RESTART_WORDS_SESSION);
-    // A session's words name no control (Ruling 538lz).
-    expect(RESTART_WORDS_SESSION).toBe('Start again');
+    expect(liveRestartPrompts(sim.state, eye, true)[0].text).toBe(RESTART_WORDS_CONTROLLER);
+    expect(liveRestartPrompts(sim.state, eye, true, 'controller')[0].text).toBe('Squeeze to start again');
+    expect(liveRestartPrompts(sim.state, eye, true, 'hand')[0].text).toBe(RESTART_WORDS_HAND);
+    expect(RESTART_WORDS_HAND).toBe('Pinch the air to start again');
+    // Engine forwards sessionInputKind so controller vs tracked-hand end words match the active way of play (Ruling 538ta).
+    const engineSrc = readFileSync(new URL('../core/engine.ts', import.meta.url), 'utf8');
+    expect(engineSrc).toContain('liveRestartPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.sessionInputKind)');
   });
 });
 
