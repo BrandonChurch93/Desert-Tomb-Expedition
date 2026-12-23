@@ -68,12 +68,8 @@ export interface BkManifest {
   readonly glbMb: number;
 }
 
-/** Names of the stand-ins the Blender shell of the bridge stands in for. */
+/** Names of the stand-ins the Blender shell of the bridge stands in for (shell fallbacks removed in 494sl). */
 export const BK_BRIDGE_HIDDEN: readonly string[] = [
-  'bridge_chasm_walls',
-  'bridge_ledges_stone',
-  'bridge_far_wall_stone',
-  'bridge_ceiling_stone',
   // the unlit pale web planes in the lower corners: flat grey wedges against the Blender-made walls
   'bridge_cobwebs',
 ];

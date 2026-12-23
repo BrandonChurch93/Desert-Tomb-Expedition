@@ -17,6 +17,10 @@ import {
   BRIDGE_UNIT,
   type BridgeTier,
 } from './index';
+import { BRIDGE_SOLIDS } from './spec';
+import { createBridgeMaterials } from './materials';
+import { createBridgeTextureAtlas } from './textures';
+import { createBridgeEnvMap } from './envMap';
 
 interface LayoutAreaJson {
   id: string;
@@ -96,21 +100,22 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
 
     const byName = new Map(bridge.meshes.map((m) => [m.name, m]));
 
-    // Ledges span full chamber width x in [-2.75, 2.75], z in [-65, -54], top at floor_level (-3.5)
-    const ledgesBox = new THREE.Box3().setFromObject(byName.get('bridge_ledges_stone')!);
-    expect(ledgesBox.min.x).toBeCloseTo(area5.bounds.min[0], 2);
-    expect(ledgesBox.max.x).toBeCloseTo(area5.bounds.max[0], 2);
-    expect(ledgesBox.min.z).toBeCloseTo(area5.bounds.min[2], 2);
-    expect(ledgesBox.max.z).toBeCloseTo(area5.bounds.max[2], 2);
-    expect(ledgesBox.max.y).toBeCloseTo(area5.floor_level, 1);
+    // Ledges & ceiling bounds stay aligned to Area 5 layout (shell fallbacks removed in 494sl behind bridge.glb)
+    for (const removed of ['bridge_chasm_walls', 'bridge_ceiling_stone', 'bridge_ledges_stone', 'bridge_far_wall_stone']) {
+      expect(byName.has(removed), removed).toBe(false);
+    }
+    expect(BRIDGE_SOLIDS.nearLedge.centre[0] - BRIDGE_SOLIDS.nearLedge.size[0] / 2).toBeCloseTo(area5.bounds.min[0], 2);
+    expect(BRIDGE_SOLIDS.nearLedge.centre[0] + BRIDGE_SOLIDS.nearLedge.size[0] / 2).toBeCloseTo(area5.bounds.max[0], 2);
+    expect(BRIDGE_SOLIDS.farLedge.centre[2] - BRIDGE_SOLIDS.farLedge.size[2] / 2).toBeCloseTo(area5.bounds.min[2], 2);
+    expect(BRIDGE_SOLIDS.nearLedge.centre[2] + BRIDGE_SOLIDS.nearLedge.size[2] / 2).toBeCloseTo(area5.bounds.max[2], 2);
+    expect(BRIDGE_SOLIDS.nearLedge.centre[1] + BRIDGE_SOLIDS.nearLedge.size[1] / 2).toBeCloseTo(area5.floor_level, 1);
 
     // Chasm shaft floor reaches bottom of Area 5 bounds (y <= -15.5)
     const shaftBox = new THREE.Box3().setFromObject(byName.get('bridge_shaft_void')!);
     expect(shaftBox.min.y).toBeLessThanOrEqual(area5.bounds.min[1]);
 
-    // Ceiling sits at top of Area 5 bounds (y >= 4.5)
-    const ceilBox = new THREE.Box3().setFromObject(byName.get('bridge_ceiling_stone')!);
-    expect(ceilBox.min.y).toBeCloseTo(area5.bounds.max[1], 2);
+    // Ceiling solid sits at top of Area 5 bounds (y >= 4.5)
+    expect(BRIDGE_SOLIDS.ceiling.centre[1] - BRIDGE_SOLIDS.ceiling.size[1] / 2).toBeCloseTo(area5.bounds.max[1], 2);
 
     // Deployed bridge deck spans chasm z in [-63.5, -56.0], width 1.6 (x in [-0.8, 0.8]), top at -3.5
     const deckBox = new THREE.Box3().setFromObject(bridge.breakableDeck.group);
@@ -356,9 +361,11 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
   it('R8 deck relief: separates weathered limestone relief/fissures from general darkening while holding deck value, roughness, env response, and ledges unchanged', () => {
     const bridge = buildBridgeUnit({ seed: 1, tier: 'film' });
     bridge.group.updateMatrixWorld(true);
-    const byName = new Map(bridge.meshes.map((m) => [m.name, m]));
 
-    const ledgesMat = byName.get('bridge_ledges_stone')!.material as THREE.MeshStandardMaterial;
+    const refAtlas = createBridgeTextureAtlas(1, 'film');
+    const refEnv = createBridgeEnvMap();
+    const refMats = createBridgeMaterials(refAtlas, refEnv);
+    const ledgesMat = refMats.ledgeStone;
     const deckMat = bridge.breakableDeck.planks[0].material as THREE.MeshStandardMaterial;
 
     // Dedicated deckPaving texture leaves ledgeStone's atlas.bridgeDeck untouched
@@ -414,6 +421,9 @@ describe('src/world/bridge (Phase 4 Area 5 chasm & pendulum bridge)', () => {
     const ledgeRelief = ledgesMat.bumpScale * meanLocalGrad(ledgeBumpImg.data, ledgeBumpImg.width);
     expect(deckRelief).toBeGreaterThan(ledgeRelief * 2.0);
 
+    refMats.dispose();
+    refAtlas.dispose();
+    refEnv.dispose();
     bridge.dispose();
   });
 
