@@ -206,6 +206,10 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   }
 
   // Blinding warm canyon-mouth daylight rescue light (group `openings`)
+  // Job 494xg: rescueSpotLight stays detached from the scene graph so NUM_SPOT_LIGHTS
+  // never transitions 0->1 at Tomb Front or 1->0 at Canyon Mouth (avoiding two
+  // full-scene shader recompiles). Its actual Tomb Front facade fill is emitted by
+  // `facadeFillLight` (PointLight, managed inside ConstantPointLightPool's fixed 14).
   const rescueSpotLight = new THREE.SpotLight(
     ESCAPE_LIGHTING.rescueDaylight.color,
     ESCAPE_LIGHTING.rescueDaylight.maxIntensity * 0.5,
@@ -232,7 +236,24 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     areaId: ESCAPE_AREA_ID,
     lightGroup: 'openings',
   };
-  group.add(rescueSpotLight, rescueSpotLight.target);
+
+  const facadeFillLight = new THREE.PointLight(
+    ESCAPE_LIGHTING.rescueDaylight.color,
+    0,
+    ESCAPE_LIGHTING.rescueDaylight.distance,
+    ESCAPE_LIGHTING.rescueDaylight.decay,
+  );
+  facadeFillLight.name = 'escape_canyon_facade_fill';
+  facadeFillLight.position.copy(rescueSpotLight.position);
+  facadeFillLight.castShadow = false;
+  facadeFillLight.userData = {
+    isStandIn: true,
+    standin: true,
+    unit: ESCAPE_UNIT,
+    areaId: ESCAPE_AREA_ID,
+    lightGroup: 'openings',
+  };
+  group.add(facadeFillLight);
 
   // High overhead moonlight for collapsed Area 2 canyon front (group `night`)
   const moonLight = new THREE.DirectionalLight(
@@ -259,7 +280,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   };
   group.add(moonLight, moonLight.target);
 
-  const lights: THREE.Light[] = [rescueSpotLight, moonLight];
+  const lights: THREE.Light[] = [facadeFillLight, moonLight];
   const nightAtmosphere = new EscapeNightAtmosphereController(seed);
   const galleryCollapseFx = new EscapeGalleryCollapseController(seed);
   const pointLightBudget = new EscapePointLightBudgetController();
@@ -321,25 +342,18 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     const pastCanyonMouth = progress >= 0.98 && (eyePos === null || eyePos[2] >= 20.0);
     const deepInteriorEscape = progress < 0.60;
     rescueSpotLight.visible = active && progress > 0.01;
-    // Past the canyon mouth (escape.s13b, progress >= 0.98) or deep inside the
-    // tomb (escape.s12, progress < 0.60, >110 m from canyon-mouth light with
-    // distance 34 m), rescueSpotLight lights zero pixels; detaching it from the
-    // scene graph avoids a wasted per-pixel SpotLight PBR pass in SwiftShader
-    // while keeping rescueSpotLight.visible intact for unit state contracts.
-    if (pastCanyonMouth || deepInteriorEscape) {
-      if (rescueSpotLight.parent === group) {
-        group.remove(rescueSpotLight, rescueSpotLight.target);
-      }
-    } else if (rescueSpotLight.parent !== group) {
-      group.add(rescueSpotLight, rescueSpotLight.target);
+    // Job 494xg: rescueSpotLight stays detached from the scene graph always so
+    // NUM_SPOT_LIGHTS never transitions 0->1 or 1->0 mid-escape; facadeFillLight
+    // (PointLight inside ConstantPointLightPool) delivers the Tomb Front fill.
+    if (rescueSpotLight.parent === group) {
+      group.remove(rescueSpotLight, rescueSpotLight.target);
     }
     moonLight.visible = active;
-    // Deep inside the tomb (progress < 0.60, Burial/Gallery/Keyroom/Bridge/Pillars),
-    // the exterior night moonLight is not yet needed; detaching it keeps NUM_DIR_LIGHTS
-    // constant when escapeActive flips true at escape_burial_start (f0468), preventing
-    // a 91-program WebGL shader recompilation spike (~32 s in SwiftShader) while keeping
-    // moonLight.visible intact for unit state contracts (Ruling 513h f0468).
-    if (deepInteriorEscape) {
+    // Deep inside the tomb (progress < 0.60) OR when the ancestor scene already owns
+    // `camp_sunset_sun` (Job 494xg: nightSky crossfades that single DirectionalLight
+    // from sun to moon), keep moonLight detached so NUM_DIR_LIGHTS never changes
+    // mid-escape while keeping moonLight.visible intact for unit state contracts.
+    if (deepInteriorEscape || nightAtmosphere.hasSceneSunLight(group)) {
       if (moonLight.parent === group) {
         group.remove(moonLight, moonLight.target);
       }
@@ -710,6 +724,13 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       materials.sandCurtain.emissive.setHex(0xdcb978);
       materials.sandCurtain.emissiveIntensity = 0.72;
     }
+
+    // Mirror rescueSpotLight's Tomb Front facade fill onto facadeFillLight (PointLight)
+    // when at Tomb Front (intensity=0 deep inside tomb or past canyon mouth).
+    facadeFillLight.color.copy(rescueSpotLight.color);
+    facadeFillLight.position.copy(rescueSpotLight.position);
+    facadeFillLight.intensity =
+      !active || pastCanyonMouth || deepInteriorEscape ? 0 : rescueSpotLight.intensity;
   };
 
   const setEscapeProgress = (p: number): void => {

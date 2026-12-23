@@ -65,13 +65,16 @@ describe('src/world/escape/nightSky (exterior night transition)', () => {
     expect(lamp.intensity).toBeGreaterThan(lamp66);
     expect(lamp.intensity).toBeLessThan(ESCAPE_NIGHT_SPEC.campLampIntensity);
 
-    // Late exterior escape (0.92, 1.0) reaches full night exterior
+    // Late exterior escape (0.92, 1.0) reaches full night exterior; camp_sunset_sun
+    // stays visible with castShadow intact (Job 494xg: zero NUM_DIR_LIGHTS / shadow
+    // transitions) and smoothly crossfades into the exterior night moon.
     escape.setEscapeProgress(0.92);
     expect(scene.fog).toBeInstanceOf(THREE.Fog);
     expect((scene.fog as THREE.Fog).color.getHex()).toBe(ESCAPE_NIGHT_SPEC.fogColorHex);
-    expect(sun.intensity).toBe(0);
-    expect(sun.visible).toBe(false);
-    expect(sun.castShadow).toBe(false);
+    expect(sun.visible).toBe(true);
+    expect(sun.castShadow).toBe(true);
+    expect(sun.color.getHex()).toBe(ESCAPE_NIGHT_SPEC.moonColorHex);
+    expect(sun.intensity).toBeCloseTo(ESCAPE_NIGHT_SPEC.moonIntensity, 4);
     expect(hemi.intensity).toBeCloseTo(ESCAPE_NIGHT_SPEC.hemiIntensity, 4);
     expect(lamp.intensity).toBeCloseTo(ESCAPE_NIGHT_SPEC.campLampIntensity, 4);
     expect(escape.moonLight.intensity).toBeCloseTo(ESCAPE_NIGHT_SPEC.moonIntensity, 4);
