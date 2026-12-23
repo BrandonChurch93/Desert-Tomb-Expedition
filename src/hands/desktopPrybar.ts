@@ -1,5 +1,5 @@
 import { Mesh, Quaternion, Vector3, type Object3D, type PerspectiveCamera } from 'three';
-import type { ExplorerHandsPair } from './models';
+import type { ExplorerHandsPair, HandGripPose } from './models';
 import { desktopSleevePanel } from './sleeve';
 
 export const SWING_WIND = .12, SWING_DRIVE = .30, SWING_END = .60;
@@ -182,5 +182,110 @@ export function withDesktopMask<T>(
     root.position.copy(rootPosition); root.rotation.copy(rootRotation);
     root.visible = pairOn; left.root.visible = leftOn; right.root.visible = rightOn;
     root.updateWorldMatrix(true, true); mask.updateWorldMatrix(true, false);
+  }
+}
+
+export interface DesktopHeldMount {
+  obj: Object3D;
+  grip: HandGripPose;
+  offset?: readonly [number, number, number];
+  rotation?: readonly [number, number, number];
+  swingAge?: number;
+}
+
+/** Ordinary desktop frame mounting any held tool(s) in left and/or right hand (494vx / Ruling 538tu).
+ * Borrows the actual rig for the frame and restores every field in finally, including on throw. */
+export function withDesktopHeldTools<T>(
+  camera: PerspectiveCamera,
+  pair: ExplorerHandsPair,
+  mounts: { left?: DesktopHeldMount | null; right?: DesktopHeldMount | null },
+  draw: () => T,
+): T {
+  const { root, left, right } = pair;
+  const leftMount = mounts.left ?? null;
+  const rightMount = mounts.right ?? null;
+  const rootPosition = root.position.clone(), rootRotation = root.rotation.clone();
+  const leftPosition = left.root.position.clone(), leftRotation = left.root.rotation.clone();
+  const rightPosition = right.root.position.clone(), rightRotation = right.root.rotation.clone();
+  const pairOn = root.visible, leftOn = left.root.visible, rightOn = right.root.visible;
+  const leftGrip = left.grip, rightGrip = right.grip;
+  const leftSaved = leftMount ? {
+    parent: leftMount.obj.parent,
+    position: leftMount.obj.position.clone(),
+    rotation: leftMount.obj.rotation.clone(),
+    visible: leftMount.obj.visible,
+  } : null;
+  const rightSaved = rightMount ? {
+    parent: rightMount.obj.parent,
+    position: rightMount.obj.position.clone(),
+    rotation: rightMount.obj.rotation.clone(),
+    visible: rightMount.obj.visible,
+  } : null;
+  const rightCloth = rightMount ? right.root.getObjectByName('explorer_cuff_canvas_right') : null;
+  const rightCanvas = rightCloth instanceof Mesh && rightCloth.geometry.userData.explorerSleeveFitted ? rightCloth : null;
+  const rightOriginalPanel = rightCanvas?.geometry;
+  const leftCloth = leftMount ? left.root.getObjectByName('explorer_cuff_canvas_left') : null;
+  const leftCanvas = leftCloth instanceof Mesh && leftCloth.geometry.userData.explorerSleeveFitted ? leftCloth : null;
+  const leftOriginalPanel = leftCanvas?.geometry;
+  try {
+    if (rightCanvas) rightCanvas.geometry = desktopSleevePanel(rightCanvas);
+    if (leftCanvas) leftCanvas.geometry = desktopSleevePanel(leftCanvas);
+    root.position.copy(camera.position);
+    root.quaternion.copy(camera.quaternion);
+    root.visible = true;
+    left.root.visible = leftMount !== null;
+    right.root.visible = rightMount !== null;
+    if (rightMount) {
+      if (rightMount.swingAge !== undefined) {
+        poseWrist(right.root, rightMount.swingAge);
+      } else {
+        right.root.position.set(rest[0], rest[1], rest[2]);
+        right.root.rotation.set(rest[3], rest[4], rest[5]);
+      }
+      if (rightGrip !== rightMount.grip) right.setGrip(rightMount.grip);
+      right.toolMount.add(rightMount.obj);
+      const off = rightMount.offset ?? [0, 0, 0];
+      const rot = rightMount.rotation ?? [0, 0, 0];
+      rightMount.obj.position.set(off[0], off[1], off[2]);
+      rightMount.obj.rotation.set(rot[0], rot[1], rot[2], 'XYZ');
+      rightMount.obj.visible = true;
+    }
+    if (leftMount) {
+      left.root.position.set(restLeft[0], restLeft[1], restLeft[2]);
+      left.root.rotation.set(restLeft[3], restLeft[4], restLeft[5]);
+      if (leftGrip !== leftMount.grip) left.setGrip(leftMount.grip);
+      left.toolMount.add(leftMount.obj);
+      const off = leftMount.offset ?? [0, 0, 0];
+      const rot = leftMount.rotation ?? [0, 0, 0];
+      leftMount.obj.position.set(off[0], off[1], off[2]);
+      leftMount.obj.rotation.set(rot[0], rot[1], rot[2], 'XYZ');
+      leftMount.obj.visible = true;
+    }
+    root.updateWorldMatrix(true, true);
+    return draw();
+  } finally {
+    if (rightCanvas && rightOriginalPanel) rightCanvas.geometry = rightOriginalPanel;
+    if (leftCanvas && leftOriginalPanel) leftCanvas.geometry = leftOriginalPanel;
+    if (rightMount && rightSaved) {
+      if (rightSaved.parent) rightSaved.parent.add(rightMount.obj); else rightMount.obj.removeFromParent();
+      rightMount.obj.position.copy(rightSaved.position);
+      rightMount.obj.rotation.copy(rightSaved.rotation);
+      rightMount.obj.visible = rightSaved.visible;
+      if (rightGrip !== rightMount.grip) right.setGrip(rightGrip);
+      right.root.position.copy(rightPosition); right.root.rotation.copy(rightRotation);
+    }
+    if (leftMount && leftSaved) {
+      if (leftSaved.parent) leftSaved.parent.add(leftMount.obj); else leftMount.obj.removeFromParent();
+      leftMount.obj.position.copy(leftSaved.position);
+      leftMount.obj.rotation.copy(leftSaved.rotation);
+      leftMount.obj.visible = leftSaved.visible;
+      if (leftGrip !== leftMount.grip) left.setGrip(leftGrip);
+      left.root.position.copy(leftPosition); left.root.rotation.copy(leftRotation);
+    }
+    root.position.copy(rootPosition); root.rotation.copy(rootRotation);
+    root.visible = pairOn; left.root.visible = leftOn; right.root.visible = rightOn;
+    root.updateWorldMatrix(true, true);
+    if (rightMount) rightMount.obj.updateWorldMatrix(true, false);
+    if (leftMount) leftMount.obj.updateWorldMatrix(true, false);
   }
 }

@@ -1,7 +1,7 @@
 // The engine of the scaffold: one renderer (the SDK's, with its own loop stopped and stepped by hand), one scene,
 // one sampler, one fixed clock, one state. Every mode and tier draws through drawMoment().
 import { setCarriedFlameBurning } from '../hands/nearLightKnee';
-import { withDesktopJewel, withDesktopMask, withDesktopPrybar } from '../hands/desktopPrybar';
+import { withDesktopHeldTools, withDesktopJewel, withDesktopMask, withDesktopPrybar, type DesktopHeldMount } from '../hands/desktopPrybar';
 import { ensureHeroToolUpgradedInBrowser } from '../hands/heroLoader';
 import { DesktopEncounter, isScorpionWardedByTorch } from '../walk/desktopEncounter';
 import { SessionEncounter, barTouches } from '../walk/sessionEncounter';
@@ -3389,30 +3389,59 @@ export class Engine {
     return this.ordinaryDesktop() && b && mask && mask.parent === b.toolsGroup && !b.handsPair.root.visible
       && this.walkSim?.state.tools.inventory.mask.location === 'main_hand' ? mask : null;
   }
+  private desktopTool(id: 'torch' | 'disc' | 'key'): { obj: THREE.Object3D; hand: 'left' | 'right' } | null {
+    const b = this.blockout, obj = b?.toolMeshes.get(id);
+    if (!this.ordinaryDesktop() || !b || !obj || obj.parent !== b.toolsGroup || b.handsPair.root.visible) return null;
+    const loc = this.walkSim?.state.tools.inventory[id].location;
+    if (loc === 'other_hand') return { obj, hand: 'left' };
+    if (loc === 'main_hand') return { obj, hand: 'right' };
+    return null;
+  }
   drawDesktopLive(read = false): FrameResult {
     const bar = this.desktopBar();
     const mask = this.desktopMask();
     const jewel = this.desktopJewel();
+    const torch = this.desktopTool('torch');
+    const disc = this.desktopTool('disc');
+    const key = this.desktopTool('key');
     if (jewel) {
       const blockout = this.blockout;
       ensureHeroToolUpgradedInBrowser('jewel', jewel, () => this.blockout !== blockout);
     }
-    if (!bar && !mask && !jewel) return this.drawLive(read);
+    if (!bar && !mask && !jewel && !torch && !disc && !key) return this.drawLive(read);
     this.placeBlockoutCamera();
-    if (bar) {
-      return withDesktopPrybar(
-        this.camera,
-        this.blockout!.handsPair,
-        bar,
-        () => this.drawLive(read),
-        this.desktopEncounter.age(this.walkSim!.state),
-        jewel,
-      );
+    if (!torch && !disc && !key) {
+      if (bar) {
+        return withDesktopPrybar(
+          this.camera,
+          this.blockout!.handsPair,
+          bar,
+          () => this.drawLive(read),
+          this.desktopEncounter.age(this.walkSim!.state),
+          jewel,
+        );
+      }
+      if (mask) {
+        return withDesktopMask(this.camera, this.blockout!.handsPair, mask, () => this.drawLive(read));
+      }
+      return withDesktopJewel(this.camera, this.blockout!.handsPair, jewel!, () => this.drawLive(read));
     }
-    if (mask) {
-      return withDesktopMask(this.camera, this.blockout!.handsPair, mask, () => this.drawLive(read));
+    let left: DesktopHeldMount | null = null;
+    let right: DesktopHeldMount | null = null;
+    const assign = (hand: 'left' | 'right', mount: DesktopHeldMount) => {
+      if (hand === 'left') left = mount;
+      else right = mount;
+    };
+    if (torch) assign(torch.hand, { obj: torch.obj, grip: 'torch', offset: [0, -0.08, 0], rotation: [-0.20, 0.0, 0.08] });
+    if (disc) assign(disc.hand, { obj: disc.obj, grip: 'disc' });
+    if (key) assign(key.hand, { obj: key.obj, grip: 'key' });
+    if (bar && !right) right = { obj: bar, grip: 'prybar', offset: [0, -0.06, 0], rotation: [-0.24, -0.35, -0.10], swingAge: this.desktopEncounter.age(this.walkSim!.state) };
+    if (mask && !right) right = { obj: mask, grip: 'mask' };
+    if (jewel) {
+      if (!left) left = { obj: jewel, grip: 'key' };
+      else if (!right) right = { obj: jewel, grip: 'key' };
     }
-    return withDesktopJewel(this.camera, this.blockout!.handsPair, jewel!, () => this.drawLive(read));
+    return withDesktopHeldTools(this.camera, this.blockout!.handsPair, { left, right }, () => this.drawLive(read));
   }
 
   drawLive(read = false): FrameResult {
