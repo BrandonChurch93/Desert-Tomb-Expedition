@@ -103,7 +103,7 @@ import {
   type LiveHand,
   type LiveMoveInput,
 } from '../walk/live-step';
-import { atWalkEnd, liveRestartPrompts, sessionAsksRestart } from '../walk/live-restart';
+import { atWalkEnd, keyHoldAsksRestart, liveRestartPrompts, newRestartHold, sessionAsksRestart, type RestartHold } from '../walk/live-restart';
 import {
   newSessionRigState,
   sessionNumbers,
@@ -836,6 +836,7 @@ export class Engine {
     const current = this.ordinaryDesktop();
     if (!current && this.desktopEncounter.driving) { this.desktopEncounter.reset(); b.scorpionRig?.resetToRest(); }
     const prevZ = sim.state.walker.z;
+    const wasAtEnd = atWalkEnd(sim.state);
     const stepped = stepLiveTicks(sim, b.colliders, liveNumbers(this.config), input, ticks, current ? () => {
       const s = sim.state;
       if (!b.scorpionRig) return;
@@ -855,6 +856,7 @@ export class Engine {
     }
     this.clock.advance(stepped);
     this.syncBlockoutVisuals();
+    Engine.holdRestartKey(this, wasAtEnd, stepped);
   }
 
   /** Advance blockout autopilot along the full route script by `ticks`. */
@@ -960,9 +962,28 @@ export class Engine {
     return r;
   }
 
+  /** The desktop's R key is down, as the page's key listeners tell it (Ruling 538tq). */
+  restartKeyDown = false;
+  /** Called when a held R has started the game again: the page puts its own start lines back. */
+  onKeyRestart: (() => void) | null = null;
+  /** The two holds of each engine (the R key; a session's hands). Kept beside the engine, not on it: a test's stand-in engine, which has no fields of its own, has them too. */
+  private static readonly restartHolds = new WeakMap<object, { key: RestartHold; session: RestartHold }>();
+  private static restartHoldsOf(engine: object): { key: RestartHold; session: RestartHold } {
+    let holds = Engine.restartHolds.get(engine);
+    if (!holds) { holds = { key: newRestartHold(), session: newRestartHold() }; Engine.restartHolds.set(engine, holds); }
+    return holds;
+  }
+
+  /** A held R at the end, counted in the walk's ticks however they are stepped: by the page's frames, or by a test that holds the clock. */
+  private static holdRestartKey(engine: Engine, wasAtEnd: boolean, ticks: number): void {
+    if (!engine.walkSim) return;
+    if (keyHoldAsksRestart(Engine.restartHoldsOf(engine).key, wasAtEnd, engine.walkSim.state, engine.restartKeyDown === true, ticks) && engine.restartAtEnd()) engine.onKeyRestart?.();
+  }
+
   /**
-   * The restart at the end (desktop R; a session's trigger press): only at the walk's end state, the whole game
-   * goes back to the Dig Camp start with every state cleared, as a fresh load has it. True if it restarted.
+   * The restart at the end (desktop, R held; a session, a press held by a hand that holds nothing): only at the
+   * walk's end state, the whole game goes back to the Dig Camp start with every state cleared, as a fresh load has
+   * it. True if it restarted.
    */
   restartAtEnd(): boolean {
     if (!this.walkSim || !this.blockout || this.mode !== 'live' || !atWalkEnd(this.walkSim.state)) return false;
@@ -1166,8 +1187,8 @@ export class Engine {
       this.sessionTrace.push(JSON.stringify({ ticks: r.ticks, sample }));
       for (const a of r.actions) this.sessionActions.push({ tick: this.walkSim.state.tick, ...a });
     }
-    // The restart at the end: a hand's press that did nothing else, in a frame that began at the end state.
-    if (sessionAsksRestart(wasAtEnd, this.walkSim.state, r.actions)) this.restartAtEnd();
+    // The restart at the end (Ruling 538tq): a hand's press that did nothing else, begun at the end state and held.
+    if (sessionAsksRestart(Engine.restartHoldsOf(this).session, wasAtEnd, this.walkSim.state, r.actions, this.sessionState, r.ticks)) this.restartAtEnd();
     return r;
   }
 
@@ -3354,7 +3375,9 @@ export class Engine {
   step(ticks: number): number {
     this.clock.takeOver();
     if (this.sceneKind === 'blockout') {
+      const wasAtEnd = this.walkSim ? atWalkEnd(this.walkSim.state) : false;
       this.stepBlockoutAutopilot(ticks);
+      Engine.holdRestartKey(this, wasAtEnd, Math.max(0, Math.floor(ticks)));
       return this.walkSim ? this.walkSim.state.tick : 0;
     }
     this.sim.step(ticks);
