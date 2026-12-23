@@ -18,6 +18,7 @@ export type ToolLocation =
   | 'rides_at'
   | 'door_seal_holder'
   | 'door_slab_embedded'
+  | 'gear_recess'
   | 'ground'
   | 'unreachable';
 

@@ -305,7 +305,11 @@ describe('headset session parity on merged head (Ruling 538mi rows 1-3)', () => 
     const jam = stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSample(0, { kind: 'controller', squeeze: 1 }, { kind: 'controller', position: gearLocal, pinch: 1 }), 1);
     expect(jam.actions.some((a) => a.action === 'jam_gears')).toBe(true);
     expect(s.mechanisms.keyRoomGearsJammed).toBe(true);
-    stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSample(0, { kind: 'controller', squeeze: 1 }, { kind: 'controller', position: gearLocal, pinch: 0 }), 1);
+    stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSample(0, { kind: 'controller', squeeze: 1 }, { kind: 'controller', position: gearLocal, pinch: 0 }), Math.ceil(3.1 * 60));
+    const barLocal = worldToLocal(sim, st, s.tools.positions.prybar);
+    const pull = stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSample(0, { kind: 'controller', squeeze: 1 }, { kind: 'controller', position: barLocal, squeeze: 1 }), 1);
+    expect(pull.actions.some((a) => a.action === 'pull_prybar_from_gears')).toBe(true);
+    stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSample(0, { kind: 'controller', squeeze: 1 }, { kind: 'controller', position: [0.25, 0.9, 0], squeeze: 0 }), 1);
 
     // Area 7: Gallery — strike scorpion via controller trigger
     s.areaId = '7'; s.walker.x = 0; s.walker.z = -84.0;

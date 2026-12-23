@@ -251,7 +251,8 @@ function walkCampToBurialDoorway(d: ReturnType<typeof desktop>): void {
   expect(E().action).toBe('take_key');
   go(true, [-1.5, -68.5]);
   expect(E().action).toBe('jam_gears');
-  d.wait(2.5);
+  d.wait(3.1);
+  expect(E().action).toBe('pull_prybar_from_gears');
 
   go(true, [0.0, -72.5], [0.0, -81.0], [-1.8, -84.5], [-1.8, -89.5], [0.0, -93.0]);
   let fightFrames = 0;

@@ -287,7 +287,8 @@ describe('Ruling 538nh: 12 live keys-only entry states (one failing-first test e
     expect(E().action).toBe('take_key');
     go(true, [-1.5, -68.5]);
     expect(E().action).toBe('jam_gears');
-    for (let i = 0; i < Math.round(2.5 * HZ); i++) frame();
+    for (let i = 0; i < Math.round(3.1 * HZ); i++) frame();
+    expect(E().action).toBe('pull_prybar_from_gears');
 
     // Area 7: Gallery of Kings -> Scorpion -> Burial doorway
     go(true, [0.0, -72.5], [0.0, -81.0], [-1.8, -84.5], [-1.8, -89.5], [0.0, -93.0]);

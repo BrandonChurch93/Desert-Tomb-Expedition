@@ -368,6 +368,8 @@ describe('the whole walk by hand, from the start to the canyon mouth at night', 
     walkTo(k, -1.4, -68.8);
     expect(press(k)).toBe('jam_gears');
     expect(s.stateId).toBe('keyroom_unlocked');
+    wait(k, Math.ceil(3.1 * 60));
+    expect(press(k)).toBe('pull_prybar_from_gears');
     walkTo(k, 0.0, -72.0);
     seeArea();
     expect(s.stateId).toBe('gallery_entry');

@@ -1001,6 +1001,7 @@ export function buildWholeTakeFirstPass(): WalkScriptCommand[] {
     { kind: 'move_to', to: [-1.9, -3.5, -68.8] },
     { kind: 'action', action: 'jam_gears' },
     { kind: 'wait', seconds: 5 },
+    { kind: 'action', action: 'pull_prybar_from_gears' },
     { kind: 'move_to', to: [0, -3.5, -69.5], targetStateId: 'keyroom_unlocked' },
     { kind: 'wait', seconds: 3 },
 
@@ -1200,6 +1201,7 @@ export function buildWholeTakeFallback(): WalkScriptCommand[] {
     { kind: 'move_to', to: [-1.9, -3.5, -68.8] },
     { kind: 'action', action: 'jam_gears' },
     { kind: 'wait', seconds: 6 },
+    { kind: 'action', action: 'pull_prybar_from_gears' },
     { kind: 'move_to', to: [0, -3.5, -69.5], targetStateId: 'keyroom_unlocked' },
     { kind: 'wait', seconds: 4 },
 

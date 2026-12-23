@@ -631,11 +631,7 @@ export function stepSessionFrame(
   // Areas 2–8 (Ruling 538rb): a held tool touching its valid target counts as a use without a new pinch-close.
   for (const u of heldToolTouchUses(sim, live, handWorldAt)) {
     if (u.action === 'jam_gears') {
-      const jamKind = sample[u.hand === 'main' ? MAIN_SIDE : OTHER_SIDE]?.kind;
-      if (jamKind === 'hand' || jamKind === 'controller') {
-        if (!st.jamPinchHolster) st.jamPinchHolster = { main: false, other: false };
-        st.jamPinchHolster[u.hand] = true;
-      }
+      if (st.jamPinchHolster) st.jamPinchHolster[u.hand] = false;
       sim.state.tools.doorSealMessages = sim.state.tools.doorSealMessages.filter(
         (msg) => msg.thing !== 'prybar',
       );
@@ -665,10 +661,7 @@ export function stepSessionFrame(
       const forward = handSample ? sessionForwardToWorld(st, sample, w, handSample.quaternion) : undefined;
       r = interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use', handKind, forward }, interactOpts);
       if (r.action === 'jam_gears') {
-        if ((handKind === 'hand' || handKind === 'controller') && e.kind === 'grab') {
-          if (!st.jamPinchHolster) st.jamPinchHolster = { main: false, other: false };
-          st.jamPinchHolster[e.hand] = true;
-        }
+        if (st.jamPinchHolster) st.jamPinchHolster[e.hand] = false;
         // Clear any pre-jam wrong-tool prybar prompt on the jam frame so it never lingers with the bar in hand.
         sim.state.tools.doorSealMessages = sim.state.tools.doorSealMessages.filter(
           (msg) => msg.thing !== 'prybar',

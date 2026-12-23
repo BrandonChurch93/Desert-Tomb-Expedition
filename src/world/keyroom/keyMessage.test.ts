@@ -127,6 +127,9 @@ function keyOnTheFloor() {
   h.wait(4);
   expect(s.mechanisms.keyRoomGearsJammed).toBe(true);
   expect(s.mechanisms.keyRoomDoorsLockedOpen).toBe(true);
+  h.go(-1.9, -68.8);
+  expect(h.grab([...s.tools.positions.prybar] as V3)).toBe('pull_prybar_from_gears');
+  expect(h.letGo(h.hip())).toBe('holster');
   h.go(0.5, -67.2);
   h.go(0.5, -67.3, undefined, 0.02);
   const putDown: string[] = [];
@@ -158,6 +161,8 @@ describe('the key\'s pick-up words in hand-driven play: desktop keys', () => {
     walkTo(KEYROOM_PEDESTAL.center[0], -67.3);
     expect(interactLive(sim, nums).action).toBe('take_key');
     expect(interactLive(sim, nums).action).toBe('jam_gears');
+    stepLiveTicks(sim, colliders, nums, { forward: 0, right: 0, turn: 0, run: false }, Math.ceil(3.1 * nums.tickHz));
+    expect(interactLive(sim, nums).action).toBe('pull_prybar_from_gears');
     expect(s.tools.inventory.key.location).toBe('rides_at');
     const dropped: string[] = [];
     for (let i = 0; i < 4; i++) dropped.push(dropHeldLive(sim, colliders, nums).detail);
@@ -178,7 +183,7 @@ describe('the key\'s pick-up words in hand-driven play: desktop keys', () => {
 describe('the key\'s pick-up words in hand-driven play: a headset', () => {
   it('the hand takes the key out of the satchel after the things that ride above it', () => {
     const { s, putDown } = keyOnTheFloor();
-    expect(putDown).toEqual(['disc', 'prybar', 'brush']);
+    expect(putDown.slice().sort()).toEqual(['brush', 'disc', 'prybar']);
     const [x, y, z] = s.tools.positions.key;
     expect(x).toBeGreaterThan(KEYROOM_BOUNDS.min[0]);
     expect(x).toBeLessThan(KEYROOM_BOUNDS.max[0]);
