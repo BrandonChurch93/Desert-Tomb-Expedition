@@ -83,8 +83,8 @@ compared tick for tick with `node tools/film-run.mjs --judge <folder A> <folder 
 | Camera S08 from 16,821 (120 ticks) drawn alone with the rule, against one page that walks from 16,341 and cuts to S08 at 16,821 | 60 | 60 | 0 | 0 of 255 |
 | Walker's eye from 16,581 (120 ticks) drawn alone with the rule, against one page drawn from 16,341 | 60 | 56 | 2 | 1 of 255 |
 | Walker's eye from 16,821 (120 ticks) drawn alone with the rule, against the same page | 60 | 54 | 2 | 3 of 255 |
-| Walker's eye from 16,821 drawn alone WITHOUT the rule, against the same page | 60 | 0 | 13,370 | 33 of 255 |
-| Camera S08 from 16,821 with the rule against the same piece without it | 60 | 0 | 12,097 | 10 of 255 |
+| Walker's eye from 16,821 drawn alone WITHOUT the rule, against the same page | 60 | 0 | 13,370 | 54 of 255 |
+| Camera S08 from 16,821 with the rule against the same piece without it | 60 | 0 | 12,097 | 15 of 255 |
 
 At every piece start with the rule the page's table read as the schedule says (17 kings; 15, 13 and 11 on the lighter
 model at ticks 16,341, 16,581 and 16,821).
