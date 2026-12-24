@@ -9,6 +9,8 @@ import { createInitialMechanismState, SCORPION_FIGHT_POS } from './mechanisms';
  * how the drawn frames fall (60, 72 or 90 a second) or on how often the scene is synced.
  */
 const TICK_M = 1.35 / 60; // the rig's backing-away speed (src/creatures/scorpion.ts), one tick of 1/60 s
+/** A row that builds more than one scene hands the worker back between them (each build takes seconds). */
+const breathe = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
 function emerged() {
   const scene = new BlockoutScene(1);
@@ -34,8 +36,9 @@ describe('Job 494zb: the scorpion walks by game tick, never by a draw sync', () 
     }
   });
 
-  it('the same ticks give the same position however the syncs fall (5 ticks in 1 frame = 5 ticks in 5 frames)', () => {
-    const run = (syncsPerTick: number, ticksPerSync: number): number[] => {
+  it('the same ticks give the same position however the syncs fall (5 ticks in 1 frame = 5 ticks in 5 frames)', async () => {
+    const run = async (syncsPerTick: number, ticksPerSync: number): Promise<number[]> => {
+      await breathe();
       const { scene, m } = emerged();
       try {
         for (let i = 0; i < 20; i++) { scene.stepScorpionTick(m, true); scene.syncFromMechanisms(m, [], false, true); }
@@ -48,15 +51,16 @@ describe('Job 494zb: the scorpion walks by game tick, never by a draw sync', () 
         scene.dispose();
       }
     };
-    const fiveFrames = run(1, 1);
-    const oneFrame = run(1, 5);
-    const manySyncs = run(4, 1); // a re-placed walker, a draw between ticks: more syncs, the same ticks
+    const fiveFrames = await run(1, 1);
+    const oneFrame = await run(1, 5);
+    const manySyncs = await run(4, 1); // a re-placed walker, a draw between ticks: more syncs, the same ticks
     expect(oneFrame).toEqual(fiveFrames);
     expect(manySyncs).toEqual(fiveFrames);
   });
 
-  it('a draw between ticks (a blended copy of the state, not warded) changes nothing of the walk', () => {
-    const run = (blendDraws: boolean): number[] => {
+  it('a draw between ticks (a blended copy of the state, not warded) changes nothing of the walk', async () => {
+    const run = async (blendDraws: boolean): Promise<number[]> => {
+      await breathe();
       const { scene, m } = emerged();
       try {
         for (let t = 0; t < 40; t++) {
@@ -73,11 +77,12 @@ describe('Job 494zb: the scorpion walks by game tick, never by a draw sync', () 
         scene.dispose();
       }
     };
-    expect(run(true)).toEqual(run(false));
+    expect(await run(true)).toEqual(await run(false));
   });
 
-  it('a sync before the first tick or none gives the same walk (the unfold and the flinch do not use up a tick)', () => {
-    const run = (syncFirst: boolean, hitAt: number): number[] => {
+  it('a sync before the first tick or none gives the same walk (the unfold and the flinch do not use up a tick)', async () => {
+    const run = async (syncFirst: boolean, hitAt: number): Promise<number[]> => {
+      await breathe();
       const scene = new BlockoutScene(1);
       try {
         const m = createInitialMechanismState(1);
@@ -94,9 +99,10 @@ describe('Job 494zb: the scorpion walks by game tick, never by a draw sync', () 
         scene.dispose();
       }
     };
-    expect(run(true, -1)).toEqual(run(false, -1));
-    expect(run(true, 12)).toEqual(run(false, 12));
-    expect(run(false, -1)[2]).toBeLessThan(SCORPION_FIGHT_POS[2] - 0.2);
+    const plain = await run(false, -1);
+    expect(await run(true, -1)).toEqual(plain);
+    expect(await run(true, 12)).toEqual(await run(false, 12));
+    expect(plain[2]).toBeLessThan(SCORPION_FIGHT_POS[2] - 0.2);
   });
 
   it('keeps the ground speed: backing away settles at 0.0225 m a tick (1.35 m a game second at 60 ticks)', () => {
