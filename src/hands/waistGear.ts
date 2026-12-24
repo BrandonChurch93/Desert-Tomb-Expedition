@@ -4,7 +4,6 @@
 // Visual-only (0 stand-ins, 0 B first-download growth, belt reach & pinch/squeeze untouched).
 
 import * as THREE from 'three';
-import * as liveStep from '../walk/live-step';
 import { preloadMaskIfInBurialChamber } from './heroLoader';
 import { loadBeltLoopAsset } from './holsterLoader';
 import { loadCanvasSatchelAsset } from './satchelLoader';
@@ -26,8 +25,6 @@ const FALLBACK_RIDE_DROP_PER_HEAD_M = 0.75;
 const FALLBACK_RIDE_HEIGHT_MIN_M = 0.3;
 
 export function resolveWaistRideHeightM(headHeightM?: number): number {
-  const fn = (liveStep as { rideHeightM?: (h?: number) => number }).rideHeightM;
-  if (typeof fn === 'function') return fn(headHeightM);
   if (typeof headHeightM !== 'number' || !Number.isFinite(headHeightM) || headHeightM >= FALLBACK_RIDE_HEAD_HEIGHT_M) {
     return WAIST_HEIGHT_M;
   }

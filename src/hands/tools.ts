@@ -4,7 +4,6 @@
 // Deterministic: no wall clock, no Math.random. Works both headlessly and with Three.js.
 
 import * as THREE from 'three';
-import * as liveStep from '../walk/live-step';
 import { isPartStandIn } from '../parts/register';
 import { preloadMaskIfInBurialChamber } from './heroLoader';
 import {
@@ -472,8 +471,6 @@ const FALLBACK_RIDE_DROP_PER_HEAD_M = 0.75;
 const FALLBACK_RIDE_HEIGHT_MIN_M = 0.3;
 
 function resolveRideHeightM(headHeightM?: number): number {
-  const fn = (liveStep as { rideHeightM?: (h?: number) => number }).rideHeightM;
-  if (typeof fn === 'function') return fn(headHeightM);
   if (typeof headHeightM !== 'number' || !Number.isFinite(headHeightM) || headHeightM >= FALLBACK_RIDE_HEAD_HEIGHT_M) {
     return DEFAULT_RIDE_HEIGHT_M;
   }
