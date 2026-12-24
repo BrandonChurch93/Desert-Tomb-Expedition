@@ -1,0 +1,12 @@
+aN-walker 900 dte-aw tools/record-walk.mjs - --from-tick 16821 --ticks 24 --kings-schedule tools/film-kings-schedule.json
+bN-walker 900 dte-132 tools/record-walk.mjs - --from-tick 16821 --ticks 24
+aW-walker 900 dte-aw tools/_bo_diag_record.mjs BJ_WARM=15046 --from-tick 16821 --ticks 24 --kings-schedule tools/film-kings-schedule.json
+bW-walker 900 dte-132 tools/record-walk-warm-132.mjs BT_WARM=15046 --from-tick 16821 --ticks 24
+aC-walker 1800 dte-aw tools/record-walk.mjs - --from-tick 16341 --ticks 504 --kings-schedule tools/film-kings-schedule.json
+bC-walker 1800 dte-132 tools/record-walk.mjs - --from-tick 16341 --ticks 504
+aN-s08 900 dte-aw tools/record-walk.mjs - --camera S08 --from-tick 16821 --ticks 24 --kings-schedule tools/film-kings-schedule.json
+bN-s08 900 dte-132 tools/record-walk.mjs - --camera S08 --from-tick 16821 --ticks 24
+aW-s08 900 dte-aw tools/_bo_diag_record.mjs BJ_WARM=15046 --camera S08 --from-tick 16821 --ticks 24 --kings-schedule tools/film-kings-schedule.json
+bW-s08 900 dte-132 tools/record-walk-warm-132.mjs BT_WARM=15046 --camera S08 --from-tick 16821 --ticks 24
+aC-s08 1800 dte-aw tools/record-walk.mjs - --from-tick 16341 --ticks 504 --cuts 16341:walker,16821:S08 --kings-schedule tools/film-kings-schedule.json
+bC-s08 1800 dte-132 tools/record-walk.mjs - --from-tick 16341 --ticks 504 --cuts 16341:walker,16821:S08

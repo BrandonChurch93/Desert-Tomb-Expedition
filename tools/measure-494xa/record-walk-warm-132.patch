@@ -1,0 +1,18 @@
+diff --git a/tools/record-walk.mjs b/tools/record-walk-warm-132.mjs
+index 6761a48e3..b1d1e7d73 100644
+--- a/tools/record-walk.mjs
++++ b/tools/record-walk-warm-132.mjs
+@@ -234,7 +234,13 @@ export async function main(argv = process.argv.slice(2)) {
+     if (tick !== 0) throw new Error(`record-walk: the walk opens at tick ${tick}, not 0`);
+     // To a tick, undrawn.
+     const stepTo = async (target) => { while (tick < target) { const n = Math.min(600, target - tick); await call('step', n); tick += n; } };
++    // Job 494xa, order 495bt (measure only, never committed to the game): BT_WARM is a comma list of ticks; at each the
++    // walk is stepped there and drawn once, unrecorded, through the walker's eye, before the run-up goes on. Unset or
++    // empty: the recorder as it is. Also prints the run-up time.
++    const btT0 = Date.now();
++    for (const w of (process.env.BT_WARM || '').split(',').filter(Boolean).map(Number)) { await stepTo(w); await call('draw'); console.log(`BT warm draw at tick ${w}, unrecorded`); }
+     await stepTo(plan[0]);
++    console.log(`BT run-up to tick ${plan[0]}: ${((Date.now() - btT0) / 1000).toFixed(1)} s (steps of up to 600 ticks)`);
+     // The eyes of this run. The film cameras are asked of the page only when one is named, so a run at the walker's
+     // eye makes the calls it always made.
+     if (anyCamera) {
