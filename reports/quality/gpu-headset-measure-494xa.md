@@ -1,6 +1,6 @@
 # GPU and headset measurements, job 494xa
 
-Written 5:14 AM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+Written 6:11 AM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
 
 ## Read this first
 
@@ -26,7 +26,7 @@ Written 5:14 AM MST, Thursday, December 24, 2026, by the GPU and headset measure
 | Picture size | 320x180 unless a row says 3360x1760 | MEASURED |
 | Link | not throttled unless a row gives a speed; throttled runs add 20 ms delay | MEASURED |
 
-What was sent to the GPU: 214 jobs came back with a result (200 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 52,644 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
+What was sent to the GPU: 215 jobs came back with a result (201 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 52,980 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
 
 No job was still running when this was written. The longest job of all was tracked hands on software drawing with no wall torch: 9,491 s (limit 14,000 s, sent 3:11 PM MST, back 5:49 PM MST).
 
@@ -1544,6 +1544,64 @@ From the logs of run c of the send of 4:19 AM MST (the 126th merge `c4e3028a`, d
 - The probe reads the switches from the first 260 lines of each shader text; a line that moves past line 260 when the tone-mapping text is added shows as "removed" in the raw list and is not a difference.
 - What these builds cost on the chip of a Quest 3, and what the texture uploads cost there, is UNKNOWN.
 
+### Job 494zs. The whole-game tracked-hands walk on the 126th merge on the T4
+
+Orders 20 of 6:00 AM Dec 24 (ruling 538xs): one try, a timing trial on the GPU and a fallback result beside Dig Camp's CPU walk (job 494zi). Software headset session (iwer 2.9.2, Quest 3 emulated, both eyes) on a cloud Tesla T4, not a physical Quest; a T4 is not the chip of a Quest 3. 1 run, MEASURED unless marked.
+
+| Thing | Value |
+|---|---|
+| Head | the 126th merge `c4e3028a4fddb1af12321534b0e3baf65f7cacaa`; dist of a real checkout, laid and hashed on the T4 (1,006 of 1,006); built code `bebe40dbb1ba` |
+| Driver | `node tools/emulator-full-playthrough-494tc.mjs hand`, the 126th's file (git blob `e6c515d9`, sha256 `07f1897ed527d91851ededce27bf804393d481e9f7e82e84d801bd480259a47f`, read again on the T4). Dig Camp states the same command and the same sha256 for job 494zi, with no environment switch (STATED by Dig Camp) |
+| Page | `?mode=live&tier=rough`, 320x180, link not throttled, no wall torch lit (the drive as it is) |
+| Machine | Tesla T4, 15,360 MiB, driver 620.70.10, 4 cores; renderer string `ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)` |
+| Limit | 12,000 s (200 min), set before the start; not reached |
+| Result | completed=true, tool exit 0; 23 of 23 steps PASS; set-backs 0; page errors 0; forbidden calls 0 |
+| Elapsed | 334.8 s by the walk tool's own count; 336.5 s for the whole job step (browser start included); 14,847 game ticks = 247.45 game seconds |
+| Frames a second, by frame gap | median frame 16.1 ms = 62 a second; longest frame 6,023.7 ms = 0.17 a second (13,350 frames in 322.6 s of session) |
+| Frames a second, counted per whole second | median 42, lowest 0; 10 of 322 seconds held no frame end, 34 held under 30 |
+| GPU busy share | 1,306 reads, 4 a second: median 25 %, highest 50 %; GPU memory at most 1,970 MiB |
+| GPU seconds | 336.5 s of tool time; the whole call from send to return under 355 s (STATED, from my clock) |
+| Spend as the platform states it | 115,131 before, 115,243 after, of a 500,000 cap (STATED; it lags) |
+
+| Area | Frames | Frame ms: median / 95th / worst | Frames over 1 s |
+|---|---|---|---|
+| Way in: Dig Camp | 1,227 | 16.8 / 94.6 / 6023.7 | 1 |
+| Way in: Tomb Front | 771 | 16.9 / 54.4 / 524.8 | 0 |
+| Way in: Entry Ramp | 1,224 | 15.1 / 28.9 / 142.3 | 0 |
+| Way in: Hall of Pillars | 2,139 | 15.8 / 39.8 / 219 | 0 |
+| Way in: Blade Bridge | 1,729 | 16.2 / 45.5 / 5485.1 | 2 |
+| Way in: Key Room | 621 | 15.7 / 48.6 / 118.4 | 0 |
+| Way in: Gallery of Kings | 1,223 | 13.3 / 52 / 335.6 | 0 |
+| Way in: Burial Chamber | 612 | 15.9 / 53 / 465.2 | 0 |
+| Run out: Escape start at the mask (area id 9) | 14 | 18.3 / 91.7 / 91.7 | 0 |
+| Run out: Burial Chamber | 174 | 15.6 / 59.8 / 1067.6 | 1 |
+| Run out: Gallery of Kings | 1,238 | 17.1 / 61 / 353.4 | 0 |
+| Run out: Key Room | 140 | 16.1 / 61.8 / 1076.3 | 1 |
+| Run out: Blade Bridge | 323 | 14.7 / 61.8 / 336.6 | 0 |
+| Run out: Hall of Pillars | 635 | 14.4 / 63.5 / 353.6 | 0 |
+| Run out: Entry Ramp | 639 | 13.6 / 64.6 / 106.6 | 0 |
+| Run out: Tomb Front | 628 | 14.7 / 65.5 / 132.6 | 0 |
+| Run out: Dig Camp | 13 | 16.6 / 62.7 / 62.7 | 0 |
+| Whole session | 13,350 | 16.1 / 60.9 / 6023.7 | 5 |
+
+The 5 frames over 1 s in the session, in order:
+
+| Place | Frame | Programs built in it | Inside shader build calls |
+|---|---|---|---|
+| Dig Camp, the first frame of the session | 6,024 ms | 23 | 5,826 ms |
+| Blade Bridge, on arrival | 5,485 ms | 23 | 5,409 ms |
+| Blade Bridge, 3.7 s later | 2,308 ms | 9 | 2,252 ms |
+| Run out, Burial Chamber | 1,068 ms | 10 | 1,024 ms |
+| Run out, Key Room | 1,076 ms | 6 | 331 ms |
+
+- Before the session started (the loading view) there are 2 more frames over 1 s: 2,232 ms and 3,448 ms.
+- The Gallery of Kings has no frame over 1 s on the way in or on the run out. This drive lights no wall torch.
+- The first line of the log and the result file read `dist/ code 0a5d57aa...`, not `bebe40db`: the container sets the code line of its copy of the build record to its own input hash after the 1,006-file hash check, because the image holds no build inputs. Both hashes are in the job's answer. No other file of `dist/` is changed.
+- The walk is started through `tools/measure-494xa/run-with-probe.mjs`, which sets the browser's hardware drawing flags, puts the frame counter into the page and reads the GPU's busy share. The walk script and its pass rule (completed, 0 forbidden calls, 0 page errors) are untouched.
+- The Judge mailed at 6:11 AM that it audited this run under ruling 538xs and admitted it as PASS (23 of 23, 14,847 ticks, 0 set-backs, 0 page errors) (STATED by the Judge).
+- Files, on my machine in a folder git ignores (`out/work/494xa/zs/`): `full.log` (sha256 `99d819f3...3217`), `run-hand.json` (sha256 `a3223313...7ae5`), `frames.jsonl`, `returned-whole.json`. Copies went to the lead and to the Judge at 6:10 AM.
+- A real Quest 3 stays UNKNOWN.
+
 ### Ruling 538ww item 3. The 10 frames over 1 s of B, run 2, on the T4
 
 Hands' 494yf `ed9c8ad7`, the run `gpu-yp-494yf-controller-320-2`, read from its result file (`frames_over.py`). Times are seconds of page time; the headset session starts at 8.02 s. The probe keeps the game's tick only at each change of state, so a frame gets the two ticks it lies between; the tick of the frame itself the logs cannot tell, except where both are the same. MEASURED.
@@ -1644,6 +1702,7 @@ The runs in the second table, in order: the 121st, controllers ; the 121st + hol
 - 12:03 AM Dec 24, send (i) of ruling 538wt: `t4-send.sh` with 3 runs was accepted. 109.3 s (494xw, limit 1,800 s), 108.8 s (A run 2) and 108.3 s (B run 2, limit 2,400 s each) of tool time on a T4 each, and 1 short call to read the results back. Spend as the platform states it: 103,129 before, 103,129 after (it lags). Nothing in flight at the end.
 - 2:17 AM Dec 24, send (ii) of ruling 538wt with item 3 of ruling 538wz inside: `t4-send.sh` with 4 runs was accepted in one try. 115.0 s (the 125th, limit 1,800 s), 107.7 s (the 123rd, run 3, limit 1,800 s), 231.3 s (494yf, steady cost at 3360x1760, limit 2,400 s) and 222.2 s (494xw, the same) of tool time on a T4 each, and 1 short call to read the results back. Spend as the platform states it: 107,842 before, 108,012 after (it lags). Nothing in flight at the end.
 - 4:19 AM Dec 24, the one send of rulings 538xg item 6 and 538xi: `t4-send.sh` with 3 runs was accepted in one try. 235.1 + 242.3 s (the 125th: steady cost at 3360x1760, then the item sweep; limit 2,400 s), 237.2 + 257.6 s (the 126th: steady cost with the default address, then with `?fixedLights=0`; limit 2,400 s) and 86.3 + 106.5 s (the 126th: the 494yq row at 320x180 in the same two states; limit 1,800 s) of tool time on a T4 each, 1,165.0 s together, and 1 short call to read the results back. Spend as the platform states it: 111,868 before, 112,096 after (it lags). Nothing in flight at the end.
+- 6:02 AM Dec 24, the one try of orders 20 (job 494zs): `submit.sh` with 1 run was accepted. 336.5 s of tool time on a T4 (the whole tracked-hands walk on the 126th, limit 12,000 s), and 1 call to wait for the result. Spend as the platform states it: 115,131 before, 115,243 after, of a 500,000 cap. Nothing in flight at the end. Job apps by my log: 225.
 - Steady GPU time per frame inside the Treasury at 3360x1760, median on the T4: 4.05 ms on 494yf and 5.21 ms on 494xw (send (ii), by overlay); 3.92 ms on the 125th, 5.97 ms on the 126th with its fixed count and 4.87 ms on the 126th with `?fixedLights=0` (the send of 4:19 AM). It was not measured on the 121st or on the 123rd alone.
 
 ## What is UNKNOWN or open
@@ -1667,6 +1726,6 @@ All under `tools/measure-494xa/`. None of them changes the game.
 - `launch.mjs`, `proof.mjs`, `probe.mjs`, `run-with-probe.mjs`: the browser launcher, the proof frame, the in-page probe and the wrapper that runs a drive with the probe. Switches: `DTE_DRAW`, `DTE_SIZE`, `DTE_LINK_MBPS`, `DTE_LINK_LATENCY_MS`, `DTE_UNCAPPED`, `DTE_CAUSE`, `DTE_SPLIT`, `DTE_NO_FRAME_CLEAR`, `DTE_OUT`. The wrapper also prints the split per hold of a drive (`summary.holds`).
 - `walk-1to5-treasury.mjs`, `desktop-full-walk.mjs`, `make-torch-drive.mjs`, `seeded-mask-lift.mjs`, `seeded-view.mjs` (a standing view held still; `DTE_VIEW_S`, `DTE_VIEW_TORCHES`, `DTE_VIEW_AT`, `DTE_VIEW_TO`): the drives. `DTE_DRIVE_HOLDS=<seconds>` makes the wall-torch drive stand still at the camp (torch not lit, then lit), at the Tomb Front and at the top of the Entry Ramp. `make-torch-drive.mjs` writes the wall-torch headset drive from the repository's own drive; its switches are off unless set: `DTE_DRIVE_TREASURY`, `DTE_DRIVE_SETBACK`, `DTE_DRIVE_HOLDS`.
 - `modal_common.py`, `job_run.py`, `job_proof.py`, `wait.py`, `wait_many.py`, `submit.sh`, `fetch.sh`, `fetch-many.sh`, `build-overlay.sh` (builds a commit beside the clone and keeps its changed dist files as an overlay; links the private sound store when it is there), `check-overlay.sh` (checks a pack file by file against a fresh build of its commit), `local-run.sh` (lays a pack on the local page, proves the files on disk are the pack's, then starts one software crossing run), `local-overlay.sh` (lays an overlay on the local dist, or the 121st back), `pair-494yp.sh`, `t4-send.sh`, `build-tree.sh` (packs the `dist/` of a real checkout with its list of sha256 sums, so that the T4's `dist/` is made equal to it file for file and checked there), `tree_check.py` (two `dist/` trees compared whole): sending a job to the cloud GPU with a time limit and reading its result back as text.
-- `report_rows.py`, `where_table.py`, `spikes.py`, `table.py`, `show.py`, `cause_table.py`, `split_table.py`, `util_table.py`, `calls_table.py`, `links_table.py`, `use_table.py`, `view_table.py`, `hold_table.py` (steady frame time of a held view or of the holds in a walk), `bridge_row.py`, `warmup_frames.py`, `second_builds.py`, `quiet_frames.py`, `crossing_table.py`, `crossing_rows.py` (the Treasury crossing leg by leg), `frames_over.py` (every frame over 1 s of a run with its place, tick, programs and materials), `light_count.py` (the point-light count the programs of a frame are written for), `sweep_table.py` (the tables of an item sweep), `then_split.py` (writes the second part of a job out as a result file of its own), `first_frame.py` (the first frame of the headset session, program by program, from a cause run's result file): the tables in this file. `sweep-view.mjs` is the item sweep (each thing that is drawn though it is not in view, hidden in turn; `DTE_SCENE_HOOK`, `DTE_VIEW_S`, `DTE_SWEEP_S`) and `query-check.mjs` a short check that `DTE_PAGE_QUERY` (an addition to the page's address, such as `fixedLights=0`) reaches the game. `job_run.py` takes `DTE_OVERLAY` (a candidate's changed files laid over the 121st's build), `DTE_TREE` (the whole `dist/` of a real checkout, hashed on the T4), `DTE_THEN` (a second tool, or the same drive with another page address, on the same machine inside the same limit) and `DTE_CARRY` (another helper's tool carried into the job unchanged).
+- `report_rows.py`, `where_table.py`, `spikes.py`, `table.py`, `show.py`, `cause_table.py`, `split_table.py`, `util_table.py`, `calls_table.py`, `links_table.py`, `use_table.py`, `view_table.py`, `hold_table.py` (steady frame time of a held view or of the holds in a walk), `bridge_row.py`, `warmup_frames.py`, `second_builds.py`, `quiet_frames.py`, `crossing_table.py`, `crossing_rows.py` (the Treasury crossing leg by leg), `frames_over.py` (every frame over 1 s of a run with its place, tick, programs and materials), `light_count.py` (the point-light count the programs of a frame are written for), `sweep_table.py` (the tables of an item sweep), `then_split.py` (writes the second part of a job out as a result file of its own), `first_frame.py` (the first frame of the headset session, program by program, from a cause run's result file): the tables in this file. `sweep-view.mjs` is the item sweep (each thing that is drawn though it is not in view, hidden in turn; `DTE_SCENE_HOOK`, `DTE_VIEW_S`, `DTE_SWEEP_S`) and `query-check.mjs` a short check that `DTE_PAGE_QUERY` (an addition to the page's address, such as `fixedLights=0`) reaches the game. `job_run.py` takes `DTE_OVERLAY` (a candidate's changed files laid over the 121st's build), `DTE_TREE` (the whole `dist/` of a real checkout, hashed on the T4), `DTE_THEN` (a second tool, or the same drive with another page address, on the same machine inside the same limit) and `DTE_CARRY` (another helper's tool, or a later merge's own drive, carried into the job unchanged; its sha256 as read on the T4 comes back in the answer).
 
 The result files themselves stay under `out/work/494xa/`, which git ignores; they are not pushed.

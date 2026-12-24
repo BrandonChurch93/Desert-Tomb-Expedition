@@ -71,7 +71,8 @@ def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
             raise ValueError(f"DTE_CARRY outside /app or into dist: {dest}")
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes((Path("/mnt/overlays") / name).read_bytes())
-        out.setdefault("carried", []).append(f"{name} -> {dest}")
+        import hashlib
+        out.setdefault("carried", []).append(f"{name} -> {dest} sha256 {hashlib.sha256(target.read_bytes()).hexdigest()}")
     # Which build is measured. DTE_OVERLAY=<name> lays the candidate's changed dist/ files (/mnt/overlays/<name>.tar)
     # over the 121st's dist/; without it the 121st's own page is put back first, because a warm machine may have run
     # a candidate before. The code file the page loads is reported, so each result names the build it measured.
