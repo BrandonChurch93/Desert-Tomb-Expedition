@@ -50,6 +50,16 @@ def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
         Path("/app/tools/measure-gallery-freezes-494wh.mjs").write_bytes(Path("/mnt/overlays/measure-gallery-freezes-494wh.mjs").read_bytes())
         for old in Path("/app/out/work").glob("results_494wh*.json"):
             old.unlink()
+    # DTE_CARRY=<file>:<path under /app>[;...]: a tool another helper mailed, or a branch's own version of a tool, is
+    # carried beside the overlays (byte for byte) and copied to where its own imports expect it. Nothing under dist/.
+    for item in [x for x in e.get("DTE_CARRY", "").split(";") if x]:
+        name, dest = item.split(":", 1)
+        target = (Path("/app") / dest).resolve()
+        if not str(target).startswith("/app/") or str(target).startswith("/app/dist"):
+            raise ValueError(f"DTE_CARRY outside /app or into dist: {dest}")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((Path("/mnt/overlays") / name).read_bytes())
+        out.setdefault("carried", []).append(f"{name} -> {dest}")
     # Which build is measured. DTE_OVERLAY=<name> lays the candidate's changed dist/ files (/mnt/overlays/<name>.tar)
     # over the 121st's dist/; without it the 121st's own page is put back first, because a warm machine may have run
     # a candidate before. The code file the page loads is reported, so each result names the build it measured.

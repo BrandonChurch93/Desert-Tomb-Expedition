@@ -67,6 +67,41 @@ put("    const sb0 = (await state()).d.setBackCount;\n    await go(SPAN_START, {
       logStep('5', 'set_back_494xa', s.d.setBackCount > c0494xa, 'setBacks=' + s.d.setBackCount + ' last=' + (s.d.lastSetBack && s.d.lastSetBack.id) + ' waitedTicks=' + waited494xa + ' pos=[' + f3(s.walker.x) + ', ' + f3(s.walker.z) + '] state=' + s.stateId, { walker: s.walker });
     }
 `, true);
+// A third block, also OFF unless set (Orders No. 3 job 9, the steady frame at three places):
+//   DTE_DRIVE_HOLDS=<s>   the wearer stands still for <s> seconds and looks level at a fixed point, four times: at the
+//                         camp lamp before the torch is lit (camp_unlit) and after (camp_lit), at the tomb front 7 m
+//                         before the door (tombfront_lit) and 1.2 m inside the door at the top of the Entry Ramp
+//                         (ramptop_lit). Each hold stands between the probe's marks hold_start:<name> and
+//                         hold_end:<name>; run-with-probe.mjs prints the split of the steady frames per hold
+//                         (summary.holds). Before a hold the drive waits (at most 60 s) until no deferred load is going.
+put("try {\n  // Wait for initial loading overlay to clear naturally", `const HOLD_S_494XA = Number(process.env.DTE_DRIVE_HOLDS || 0);
+const hold494xa = async (name, to) => {
+  if (!(HOLD_S_494XA > 0)) return;
+  const pg = e.page; const nowP = () => pg.evaluate(() => performance.now());
+  const pend = () => pg.evaluate(() => (window.__DTE__.deferredLoadStatus() || []).filter((d) => d.triggered && !d.ready).length);
+  await upright();
+  await w.lookAt([to[0], 0, to[1]]);
+  await e.step(1);
+  const t0 = await nowP();
+  while ((await pend()) > 0 && (await nowP()) - t0 < 60000) await e.step(60, 4);
+  for (let i = 0; i < 4; i++) await e.step(120, 4);
+  await pg.evaluate((l) => window.__P494__ && window.__P494__.mark(l), 'hold_start:' + name);
+  const h0 = await nowP();
+  while ((await nowP()) - h0 < HOLD_S_494XA * 1000) await e.step(120, 4);
+  await pg.evaluate((l) => window.__P494__ && window.__P494__.mark(l), 'hold_end:' + name);
+  const q = await state();
+  logStep(String(q.areaId), 'hold_494xa_' + name, true, 'held=' + f3(((await nowP()) - h0) / 1000) + ' s waitLoads=' + f3((h0 - t0) / 1000) + ' s pos=[' + f3(q.walker.x) + ', ' + f3(q.walker.z) + '] state=' + q.stateId + ' torchLit=' + (await e.report()).tools.torch.lit, { walker: q.walker });
+  await upright();
+};
+`, true);
+put("    logStep('1', 'light_torch', ok, `lit=${r.tools.torch.lit} far=${f3(x.far)}`, { walker: r.walker });\n    if (!ok) throw new Error('STOP at Area 1 light_torch');\n  }\n", `  await hold494xa('camp_lit', [4.589, 28.553]);
+`, false);
+put("  // Light torch at camp lamp\n  {\n    await go([24.795, 52.949], { stop: kind === 'hand' ? 0.25 : 0.1 });\n", `    await hold494xa('camp_unlit', [4.589, 28.553]);
+`, false);
+put("  for (const p of [[4.589, 28.553], [0, 22], [0, 10], [0, 7], [0, 1.1]]) {\n    await go(p, { stop: 0.3, run: true });\n", `    if (p[1] === 7) await hold494xa('tombfront_lit', [0, 0]);
+`, false);
+put("  await goThroughDoor(STONE_EDGE, { stop: 0.3 });\n  s = await state();\n  await w.look(0);", `  if (HOLD_S_494XA > 0) { await goThroughDoor([0, -1.2], { stop: 0.3 }); await hold494xa('ramptop_lit', [0, -28]); }
+`, true);
 const outPath = join(TOOLS, 'emulator-full-playthrough-494tc-walltorches.generated.mjs');
 writeFileSync(outPath, src);
 console.log('494XA | wrote ' + outPath);

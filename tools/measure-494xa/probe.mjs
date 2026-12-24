@@ -79,6 +79,11 @@ export const PROBE_SCRIPT = `(() => {
       C.prototype.shaderSource = function (sh, text) { try { srcOf.set(sh, String(text)); } catch { /* not ours */ } return ss0.call(this, sh, text); };
       C.prototype.attachShader = function (pr, sh) { try { let l = shadersOf.get(pr); if (!l) { l = []; shadersOf.set(pr, l); } l.push(sh); } catch { /* not ours */ } return at0.call(this, pr, sh); };
       const up0 = C.prototype.useProgram; const bf0 = C.prototype.bindFramebuffer;
+      // Job 8 d: was the program built through three.js's compileAsync (the page's warm-up path)? Only that path asks the
+      // driver "is the build done yet" (COMPLETION_STATUS_KHR, 0x91B1); the draw path never does. Per program: the count
+      // of such asks (use row [7]) and the page time of the first one (use row [8]). The call is passed on unchanged.
+      const gp0 = C.prototype.getProgramParameter;
+      C.prototype.getProgramParameter = function (pr, pname) { if (pname === 0x91B1) { const u = useOf.get(pr); if (u) { u[7] = (u[7] || 0) + 1; if (!u[8]) u[8] = Math.round(performance.now()); } } return gp0.call(this, pr, pname); };
       C.prototype.useProgram = function (pr) { curUse = pr ? (useOf.get(pr) || null) : null; return up0.call(this, pr); };
       C.prototype.bindFramebuffer = function (target, fb) { if (target !== 0x8CA8) { if (!fb) curFb = 0; else { let id = fbIds.get(fb); if (!id) { id = ++fbN; fbIds.set(fb, id); } curFb = id; } } return bf0.call(this, target, fb); };
       C.prototype.linkProgram = function (pr) {

@@ -14,8 +14,8 @@ import { openEmulator, wearer } from '../lib/emulator.mjs';
 
 const config = JSON.parse(readFileSync(new URL('../../config/showcase.json', import.meta.url), 'utf8'));
 const kind = process.argv[2] === 'hand' ? 'hand' : 'controller';
-const [ax, az] = (process.env.DTE_VIEW_AT || '0,-71.0').split(',').map(Number);
-const [tx, tz] = (process.env.DTE_VIEW_TO || '0,-104.5').split(',').map(Number);
+const [ax, az] = (process.env.DTE_VIEW_AT || '0,-71.0').split(/[,:]/).map(Number);   // "x,z" or "x:z" (the job's env list is split at commas)
+const [tx, tz] = (process.env.DTE_VIEW_TO || '0,-104.5').split(/[,:]/).map(Number);
 const holdS = Number(process.env.DTE_VIEW_S || 20);
 const torches = process.env.DTE_VIEW_TORCHES === '1';
 const out = { kind, at: [ax, az], to: [tx, tz], holdS, torchesAsked: torches };

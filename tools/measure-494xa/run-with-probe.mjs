@@ -67,6 +67,8 @@ const writeSummary = (final) => {
     samples, marks,
     // A held view (seeded-view.mjs): the same split, only for the frames between the marks view_start and view_end.
     ...(SPLIT && marks.some((m) => m.label === 'view_start') ? { view: (() => { const t0 = marks.find((m) => m.label === 'view_start').t; const e1 = marks.find((m) => m.label === 'view_end'); const t1 = e1 ? e1.t : Infinity; return splitTable(rowsAll.filter((r) => r[0] >= t0 && r[0] <= t1), samples, gpuAll, { onlyPresenting: true }); })() } : {}),
+    // Holds of a drive (make-torch-drive.mjs, DTE_DRIVE_HOLDS): the same split per hold, between the marks hold_start:<name> and hold_end:<name>.
+    ...(SPLIT && marks.some((x) => String(x.label).startsWith('hold_start:')) ? { holds: Object.fromEntries(marks.filter((x) => String(x.label).startsWith('hold_start:')).map((x) => { const n = String(x.label).slice(11); const e1 = marks.find((y) => y.label === 'hold_end:' + n); const t1 = e1 ? e1.t : Infinity; return [n, splitTable(rowsAll.filter((r) => r[0] >= x.t && r[0] <= t1), samples, gpuAll, { onlyPresenting: true })]; })) } : {}),
     ...(SPLIT ? { split: { presenting: splitTable(rowsAll, samples, gpuAll, { onlyPresenting: true }), notPresenting: splitTable(rowsAll, samples, gpuAll, { onlyPresenting: false }) }, gpuAnswers: gpuAll.length } : {}),
     ...(CAUSE ? { linkList: linkAll, causeTable: causeTable(rowsAll, samples, inv, trace), traceEvents: trace ? trace.length : null, traceError: meta.traceError || null, meshReadCostMs: inv.length ? inv.map((v) => v[2]).sort((x, y) => x - y)[Math.floor(inv.length / 2)] : null, meshReads: inv.length } : {}),
   };

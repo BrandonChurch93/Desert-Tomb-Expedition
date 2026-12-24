@@ -1,6 +1,6 @@
 # GPU and headset measurements, job 494xa
 
-Written 6:34 PM MST, Wednesday, December 23, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+Written 8:06 PM MST, Wednesday, December 23, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
 
 ## Read this first
 
@@ -26,7 +26,7 @@ Written 6:34 PM MST, Wednesday, December 23, 2026, by the GPU and headset measur
 | Picture size | 320x180 unless a row says 3360x1760 | MEASURED |
 | Link | not throttled unless a row gives a speed; throttled runs add 20 ms delay | MEASURED |
 
-What was sent to the GPU: 128 jobs came back with a result (114 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 30,197 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
+What was sent to the GPU: 202 jobs came back with a result (188 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 50,235 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
 
 No job was still running when this was written. The longest job of all was tracked hands on software drawing with no wall torch: 9,491 s (limit 14,000 s, sent 3:11 PM MST, back 5:49 PM MST).
 
@@ -795,23 +795,387 @@ The whole of those plays, seconds per frame over 1 s:
 
 - The bridge freezes are the same four in a headset session on both builds (one on desktop keys); neither candidate touches them and the slow link adds none.
 
+## Orders No. 3, job 8. The second and third local trial merges (494xo, 494xs, 494xv)
+
+Local merges, never pushed: trial merge 2 = the 122nd `33642a3d` + 494xo `39681f05` (Hands' pre-door warm-up) + 494xs `857921dd` (Escape's Key Room night pre-build), clean; trial merge 3 = trial merge 2 + 494xv `05395963` (the Treasury added to the pre-door warm-up), clean. T4, renderer "ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)", 320x180, 16 wall torches, limit 2,400 s a job, 2 runs a cell (run 1 ; run 2). Software headset session, not a physical Quest. MEASURED.
+
+a. Whole play, seconds per frame over 1 s. Controllers:
+
+| Place | 122nd, controllers, run 1 | 122nd, controllers, run 2 | Trial 2, controllers, run 1 | Trial 2, controllers, run 2 |
+|---|---|---|---|---|
+| Dig Camp | 3.1 | 3.3 | 3.3 | 3.2 |
+| Tomb Front | 2.0 | 2.2 | 2.2 | 2.1 + 6.9 |
+| Entry Ramp | 6.3 | 6.7 | 6.6 | none |
+| Hall of Pillars | 4.7 + 1.4 + 2.0 | 5.3 + 1.4 + 2.2 | 5.2 + 1.4 + 2.2 | 5.0 + 1.4 + 2.1 + 1.1 |
+| Blade Bridge | 4.6 + 1.0 + 2.2 + 3.1 | 5.2 + 1.1 + 2.5 + 3.4 | 5.4 + 1.1 + 2.3 + 3.3 + 1.1 | 4.7 + 1.1 + 2.2 + 3.2 |
+| Gallery of Kings | 2.1 + 26.7 | 2.3 + 29.7 | 2.3 | 2.2 |
+| Run out, Burial Chamber, the mask-lift frame | 14.2 | none | none | none |
+| Run out, Burial Chamber | 7.9 | 15.4 + 8.4 | none | none |
+| Run out, Key Room | 1.1 | 1.1 | none | none |
+| Run out, Hall of Pillars | 1.7 | 1.9 | 1.9 | 1.8 |
+| Run out, Tomb Front | 6.2 + 4.9 | 6.4 + 5.1 | none | none |
+| Frames over 1 s, whole play | 18 | 18 | 13 | 13 |
+
+Tracked hands:
+
+| Place | 122nd, tracked hands, run 1 | 122nd, tracked hands, run 2 | Trial 2, tracked hands, run 1 | Trial 2, tracked hands, run 2 |
+|---|---|---|---|---|
+| Dig Camp | 3.4 + 3.6 | 3.3 + 3.9 | 3.4 + 2.0 + 2.5 | 3.3 + 3.8 |
+| Tomb Front | 3.3 | 3.3 | 3.6 + 1.1 | 3.6 |
+| Entry Ramp | none | none | none | 1.1 |
+| Hall of Pillars | 4.4 + 2.0 + 2.0 | 4.4 + 2.0 + 2.1 | 4.5 + 2.2 + 2.1 | 4.7 + 2.2 + 2.1 |
+| Blade Bridge | 4.8 + 1.1 + 2.2 + 3.1 | 4.9 + 1.1 + 2.2 + 3.2 | 4.9 + 1.1 + 2.3 + 3.3 | 5.2 + 1.1 + 2.3 + 3.4 |
+| Gallery of Kings | 2.1 + 27.4 | 2.2 + 28.2 | 2.3 | 2.3 |
+| Run out, Burial Chamber, the mask-lift frame | 14.5 | 15.1 | none | none |
+| Run out, Burial Chamber | 8.2 | 8.4 | none | none |
+| Run out, Key Room | 1.1 | 1.1 | none | none |
+| Run out, Hall of Pillars | 1.9 | 1.9 | 1.8 | 1.9 |
+| Run out, Tomb Front | 6.2 + 4.8 | 6.4 + 5.0 | none | none |
+| Frames over 1 s, whole play | 18 | 18 | 14 | 13 |
+
+- The frames that go (the long Gallery frame, the mask-lift frame, the Burial and Tomb Front frames on the run out) go because the two candidates bring their bases `21cecb69` and `ce1211c9` with them; the 122nd alone has neither, the 123rd has both.
+- The four long ones (top of the Entry Ramp, Hall of Pillars, Blade Bridge, Dig Camp arrival) do not move and do not shrink with 494xo and 494xs.
+- With tracked hands there is no frame at the top of the Entry Ramp on any build: the same work falls into a second Dig Camp frame and a longer Tomb Front frame.
+
+b. The bridge row by the Treasury helper's recipe (cold page, cache off, 10 Mbit/s, 20 ms delay; these walks light no wall torch):
+
+| Run | Play mode | Link | Frames in the area | Gap ms: median / 95th / 99th / worst | Gaps of 250 ms or more | Gaps of 500 ms or more | Gaps over 1 s (seconds) | Time in the area | Play finished / wall |
+|---|---|---|---|---|---|---|---|---|---|
+| 122nd, run 1 | controller | 10 Mbit/s, 20 ms, cache off | 632 | 17.7 / 76.8 / 523.6 / 6,864 | 11 | 7 | 6.9 + 1.4 + 2.8 + 4.3 | 35.7 s | yes / 249.5 s |
+| 122nd, run 2 | controller | 10 Mbit/s, 20 ms, cache off | 700 | 17.0 / 60.8 / 427.1 / 5,180 | 7 | 5 | 5.2 + 1.1 + 2.4 + 3.1 | 30.3 s | yes / 209.6 s |
+| Trial 2, run 1 | controller | 10 Mbit/s, 20 ms, cache off | 612 | 16.7 / 66.2 / 284.9 / 7,031 | 7 | 6 | 7.0 + 1.3 + 2.6 + 4.0 + 1.2 | 32.6 s | yes / 203.0 s |
+| Trial 2, run 2 | controller | 10 Mbit/s, 20 ms, cache off | 635 | 17.0 / 77.9 / 425.0 / 5,386 | 7 | 5 | 5.4 + 1.1 + 2.3 + 3.2 + 1.1 | 31.0 s | yes / 194.0 s |
+| 122nd, run 1 | hand | 10 Mbit/s, 20 ms, cache off | 1,549 | 16.4 / 44.9 / 67.1 / 4,685 | 5 | 5 | 4.7 + 1.1 + 2.1 + 3.1 | 43.9 s | yes / 413.1 s |
+| 122nd, run 2 | hand | 10 Mbit/s, 20 ms, cache off | 1,727 | 16.8 / 46.0 / 67.5 / 4,853 | 5 | 5 | 4.9 + 1.1 + 2.2 + 3.3 | 49.8 s | yes / 451.4 s |
+| Trial 2, run 1 | hand | 10 Mbit/s, 20 ms, cache off | 1,562 | 15.9 / 44.5 / 48.7 / 4,997 | 5 | 5 | 5.0 + 1.1 + 2.3 + 3.4 | 42.1 s | yes / 346.4 s |
+| Trial 2, run 2 | hand | 10 Mbit/s, 20 ms, cache off | 1,546 | 15.9 / 44.2 / 47.7 / 5,193 | 5 | 5 | 5.2 + 1.1 + 2.3 + 3.3 | 42.7 s | yes / 342.9 s |
+
+- The four Blade Bridge gaps do not shrink with the pre-door warm-up. Trial merge 2 by controllers shows a fifth gap of 1.1 to 1.2 s; it is the quiet frame of 494xs (job 10 below): no program is built in it and the frame's own work is 14 to 15 ms.
+
+c. The Treasury visit with a set-back (controllers, cause probe on):
+
+| Place | 122nd alone | trial merge 2 (122nd + 494xo + 494xs) | trial merge 3 (trial merge 2 + 494xv) |
+|---|---|---|---|
+| Dig Camp | 3.3 ; 3.2 | 3.2 ; 3.2 | 4.0 ; 3.4 |
+| Tomb Front | 2.0 ; 2.1 | 2.3 + 6.8 ; 2.1 | 4.7 ; 2.1 |
+| Entry Ramp | 6.6 ; 6.5 | none ; 6.5 | 11.6 ; 6.7 |
+| Hall of Pillars | 5.0 + 1.5 + 2.2 + 1.4 ; 5.0 + 1.4 + 2.1 + 1.4 | 5.0 + 1.4 + 2.1 + 1.1 + 1.3 ; 4.9 + 1.5 + 2.1 + 1.3 + 1.1 | 7.1 + 1.9 + 3.1 + 1.7 + 1.4 ; 5.4 + 1.5 + 2.3 + 1.4 |
+| Treasury | 5.6 + 1.4 ; 5.6 + 1.3 | 5.7 + 1.3 ; 5.6 + 1.4 | 7.3 + 1.7 ; 6.2 + 1.7 + 1.1 |
+| Blade Bridge | 4.9 + 1.1 + 2.2 + 3.3 ; 4.8 + 1.1 + 2.2 + 3.7 | 4.9 + 1.2 + 2.2 + 3.2 ; 4.7 + 1.1 + 2.2 + 3.2 | 6.2 + 1.3 + 2.8 + 4.0 ; 5.4 + 1.2 + 2.4 + 3.5 |
+| Gallery of Kings | 2.2 + 28.3 ; 2.2 + 28.2 | 2.2 ; 2.2 | 2.8 ; 2.4 |
+| Run out, Burial Chamber, the mask-lift frame | 15.0 ; 15.0 | none ; none | none ; none |
+| Run out, Burial Chamber | 8.4 ; 8.2 | none ; none | none ; none |
+| Run out, Key Room | 1.1 ; 1.1 | none ; none | none ; none |
+| Run out, Hall of Pillars | 1.8 ; 1.8 | 1.8 ; 1.8 | 2.2 ; 2.0 |
+| Run out, Tomb Front | 6.1 + 4.8 ; 6.1 + 4.9 | none ; none | none ; none |
+| Frames over 1 s, whole play | 21 ; 21 | 16 ; 16 | 16 ; 16 |
+
+- The Treasury first look is two frames (5.6 + 1.4 s on the 122nd). 494xo and 494xv do not change it. The "8.2 s and 2.0 s" of the first trial merge were the same two frames on a slow machine, not a before and an after.
+- Trial merge 3, run 1 ran on a slow machine (every frame about 1.3 times longer).
+
+d. The warm-up frames of 494xo. The page does not hand out its warm-up queue's counters, so a warm-up build is recognised from outside at the WebGL calls (`warmup_frames.py`). These figures are "read from outside", STATED:
+
+| Build | Programs built through the warm-up path | Warm-up frames with no other build in them | Longest of those | Of those over 100 ms |
+|---|---|---|---|---|
+| 122nd | 181 | 156 | 107 ms | 1 |
+| Trial merge 2 (with 494xo) | 180 | 152 | 111 ms | 4 |
+| Trial merge 3 (with 494xo and 494xv) | 190 | 164 | 113 ms | 1 |
+
+- A warm-up frame alone stays near the job's own target of 100 ms. The long frames are the first-sight frames, where the draw path builds a second program for a material the warm-up had already built once (job 10, second part).
+
+## Lead note L143, job 10. What adds the 1.1 s frame, and whether 494xz removes the second builds
+
+First part. The Treasury visit with a set-back by controllers (run c), 2 runs each, one T4 each, limit 2,400 s: the 123rd `c06888d3` alone, the 123rd with 494xs `857921dd` (local merge `25a98eee`, clean), the 123rd with 494xo `39681f05` (local merge `942d50dc`, clean). MEASURED.
+
+| Place | 123rd, run 1 | 123rd, run 2 | 123rd + 494xs, run 1 | 123rd + 494xs, run 2 | 123rd + 494xo, run 1 | 123rd + 494xo, run 2 |
+|---|---|---|---|---|---|---|
+| Dig Camp | 3.6 | 3.2 | 4.0 | 3.2 | 3.2 | 3.3 |
+| Tomb Front | 2.2 | 2.1 | 2.6 | 2.0 | 2.1 | 2.1 |
+| Entry Ramp | 6.6 | 6.6 | 8.0 | 6.4 | 6.6 | 6.6 |
+| Hall of Pillars | 5.1 + 1.4 + 2.3 + 1.3 | 5.0 + 1.4 + 2.2 + 1.3 | 6.3 + 1.7 + 2.7 + 1.6 | 4.9 + 1.7 + 2.3 + 1.3 + 1.1 | 5.0 + 1.4 + 2.3 + 1.5 | 5.2 + 1.4 + 2.2 + 1.3 |
+| Treasury | 5.8 + 1.4 | 5.5 + 1.3 | 7.5 + 1.9 + 1.4 | 5.9 + 1.4 | 6.0 + 1.4 | 5.9 + 1.6 |
+| Blade Bridge | 4.8 + 1.1 + 2.3 + 3.6 | 4.7 + 1.1 + 2.2 + 3.2 | 6.3 + 1.4 + 2.7 + 4.0 | 4.8 + 1.1 + 2.2 + 3.2 | 5.1 + 1.2 + 2.4 + 3.5 | 5.1 + 1.1 + 2.3 + 3.3 |
+| Gallery of Kings | 2.4 | 2.2 | 2.8 | 2.2 | 2.5 | 2.3 |
+| Run out, Key Room | 1.1 | 1.1 | none | none | 1.3 | 1.1 |
+| Run out, Hall of Pillars | 1.9 | 1.7 | 2.2 | 1.8 | 1.9 | 1.9 |
+| Frames over 1 s, whole play | 16 | 16 | 16 | 16 | 16 | 16 |
+
+| What | 123rd alone | 123rd + 494xs | 123rd + 494xo |
+|---|---|---|---|
+| The quiet frame (no build in it, 83 to 113 s after the page opens) | 0.44 ; 0.43 s | 1.37 (slow machine) ; 1.09 s | 0.46 ; 0.45 s |
+| The Key Room frame on the run out | 1.1 ; 1.1 s | none ; none | 1.3 ; 1.1 s |
+| Frames over 1 s, whole play | 16 ; 16 | 16 ; 16 | 16 ; 16 |
+
+- The 1.1 s frame comes with 494xs, not with 494xo. One run of each candidate alone on its own base agrees: 494xs 1.10 s and no Key Room frame, 494xo 0.44 s and a Key Room frame of 1.1 s. On builds without 494xs the quiet frame is 0.41 to 0.56 s in 9 runs and more; with 494xs it is 1.06 to 1.44 s in 15 runs.
+- STATED, from reading `857921dd`: `nightAtmosphere.prebuild()` builds the night sky dome, the starfield and the exterior framing while the deferred escape load runs, outside the frame callback. 494xs moves about 1.1 s of work from the Key Room on the run out to about 85 s into the play; it does not remove it.
+
+Second part. Hands' head `f04b79b9` of `candidate/hands-warmup-form-494xz` (494xy + 494xz, base the 123rd; its code is in the page `index-KDRAfU2p.js`), run c, 2 runs each. MEASURED:
+
+| Place | 123rd, run 1 | 123rd, run 2 | 123rd + 494xz, run 1 | 123rd + 494xz, run 2 |
+|---|---|---|---|---|
+| Dig Camp | 3.6 | 3.2 | 3.2 | 3.6 |
+| Tomb Front | 2.2 | 2.1 | 2.0 | 2.3 + 7.5 |
+| Entry Ramp | 6.6 | 6.6 | 6.3 | none |
+| Hall of Pillars | 5.1 + 1.4 + 2.3 + 1.3 | 5.0 + 1.4 + 2.2 + 1.3 | 4.7 + 1.4 + 2.1 + 1.4 | 5.5 + 1.5 + 2.3 + 1.4 |
+| Treasury | 5.8 + 1.4 | 5.5 + 1.3 | 5.5 + 1.4 | 5.9 + 1.4 |
+| Blade Bridge | 4.8 + 1.1 + 2.3 + 3.6 | 4.7 + 1.1 + 2.2 + 3.2 | 4.7 + 1.1 + 2.2 + 3.1 | 5.1 + 1.2 + 2.4 + 3.4 |
+| Gallery of Kings | 2.4 | 2.2 | 2.2 | 2.4 |
+| Run out, Key Room | 1.1 | 1.1 | 1.1 | 1.2 |
+| Run out, Hall of Pillars | 1.9 | 1.7 | 1.8 | 1.9 |
+| Frames over 1 s, whole play | 16 | 16 | 16 | 16 |
+
+A second build on the draw path = a program built at first sight for a material name the warm-up path had already built in that page (`second_builds.py`). The build counts are MEASURED; the split into the two paths is "read from outside", STATED.
+
+| What | 123rd alone, run 1 ; run 2 | 123rd + 494xz, run 1 ; run 2 |
+|---|---|---|
+| Programs built through the warm-up path | 200 ; 200 | 201 ; 200 |
+| Programs built on the draw path | 511 ; 512 | 527 ; 519 |
+| Of them second builds | 338 ; 341 | 343 ; 336 |
+| Second builds in the Entry Ramp top frame, of all builds in it | 47 of 56 ; 48 of 57 | 47 of 56 ; 48 of 63 |
+| In the Hall of Pillars entry frame | 14 of 17 ; 14 of 17 | 14 of 17 ; 14 of 17 |
+| In the Treasury first-look frame | 28 of 35 ; 28 of 35 | 28 of 35 ; 28 of 35 |
+| In the first Blade Bridge frame | 19 of 24 ; 19 of 24 | 19 of 26 ; 19 of 24 |
+| Second builds where no define differs, only the program text (run 1 ; run 2) | 135 ; 138 | 138 ; 136 |
+| Second builds with TONE_MAPPING off against the last program of the name (run 1 ; run 2) | 94 ; 94 | 94 ; 94 |
+| Second builds with FLIP_SIDED off / on (run 1 ; run 2) | 32 / 38 ; 32 / 38 | 33 / 39 ; 32 / 38 |
+
+- 494xz changes neither the first-look frames nor the count of second builds in this play.
+- At the Entry Ramp top, the Hall and the Treasury most second builds differ from the last program of the same name in no define; 6, 1 and 3 of them have the very same text as the warm-up build and are linked again.
+
+## Orders No. 3, job 3. The Second Key Room walk
+
+Branch `agent/keyroom-jam-touch-538tw-494wb-b120` @ `5a3b525d`, its own walk script `tools/emulator-full-playthrough-494tc.mjs` (carried into the job unchanged), T4, 320x180, limit 2,400 s, 2 runs a play mode. All four runs finished the play with 0 set-backs and 0 page errors; `draw_prybar` PASS and `jam_gears` PASS by touch. MEASURED.
+
+| Play mode | Hand to the small gear's centre | Hand from the head | Ticks after the key | Ceiling down when jammed | Spare time | Wall, run 1 ; run 2 |
+|---|---|---|---|---|---|---|
+| Controllers | 0.024 m | 0.95 m | 144 | 0.092 of 0.75 m | 17.55 s | 203.8 ; 216.0 s |
+| Tracked hands | 0.017 m | 0.95 m | 179 | 0.114 of 0.75 m | 16.97 s | 424.7 ; 552.2 s |
+
+## Orders No. 3, job 2. Dig Camp's tracked-hands row (494wx)
+
+Dig Camp's own tool `run_xr_494wx.mjs` (carried into the job unchanged): tracked hands, a cold real walk from the Dig Camp to the mask, 10 Mbit/s with 20 ms delay, cache off. T4, 320x180, limit 2,400 s. The pass rule (finished, 0 forbidden calls, no page error, mask lifted, the hero mask and not a stand-in visible in the hand) is met in every run. MEASURED.
+
+| Build | Run | Lift to shown | Blank hand frames after the lift | First attempt to lift | Mask files finished after page open | Wall |
+|---|---|---|---|---|---|---|
+| BEFORE, 121st `95371ab5` | 1 | 0 s, 0 frames | 0 of 21 | 1.23 s, 18 frames | 82.5 to 84.9 s | 370.3 s |
+| BEFORE, 121st `95371ab5` | 2 | 0 s, 0 frames | 0 of 21 | 1.30 s, 17 frames | 83.3 to 85.7 s | 395.1 s |
+| AFTER, 123rd `c06888d3` | 1 | 0 s, 0 frames | 0 of 21 | 0.61 s, 16 frames | 83.5 to 86.0 s | 370.4 s |
+| AFTER, 123rd `c06888d3` | 2 | 0 s, 0 frames | 0 of 21 | 0.88 s, 17 frames | 91.1 to 93.5 s | 420.2 s |
+
+BEFORE and AFTER read the same: 0 s, 0 frames and 0 blank hand frames in all four runs. The time of the first attempt (0.61 to 1.30 s) moves between runs of one build as much as between builds.
+
+## Orders No. 3, job 5. AFTER on the 123rd
+
+`origin/join/candidate-123-batch` @ `c06888d3c977a4108dc9359ea08a414bb18f2911` (marked pre-walk by the Joiner, not yet Judge CLEAN when measured). It holds the 122nd, `21cecb69`, `ce1211c9` and `9f0486c2`; it does not hold 494xo, 494xs, 494xv or 494xk. Proof run: T4 string, its own page `index-cJVq2MKZ.js`. T4, 320x180, 16 wall torches, limit 2,400 s a job. MEASURED. Seconds per frame over 1 s:
+
+| Place | Controllers, run 1 | Controllers, run 2 | Controllers, use run 1 | Controllers, use run 2 | Tracked hands, run 1 | Tracked hands, run 2 | Desktop keys |
+|---|---|---|---|---|---|---|---|
+| Dig Camp | 3.3 | 3.4 | 3.2 | 3.2 | 3.2 + 3.8 | 3.3 + 3.8 | 1.6 + 2.0 + 1.3 + 3.8 |
+| Tomb Front | 2.2 | 3.0 | 2.0 | 2.1 | 3.5 | 3.6 | 2.1 |
+| Entry Ramp | 6.5 | 6.8 | 6.5 | 6.6 | none | none | none |
+| Hall of Pillars | 5.2 + 1.5 + 2.2 | 5.3 + 1.4 + 2.2 | 4.9 + 1.4 + 2.1 | 4.9 + 1.4 + 2.2 | 4.3 + 2.0 + 2.0 | 4.8 + 2.1 + 2.3 | 5.6 + 1.4 + 1.6 |
+| Blade Bridge | 5.1 + 1.2 + 2.5 + 3.3 | 5.2 + 1.3 + 2.3 + 3.4 | 4.7 + 1.1 + 2.2 + 3.2 | 4.8 + 1.2 + 2.4 + 3.5 | 4.7 + 1.1 + 2.2 + 3.2 | 5.1 + 1.1 + 2.3 + 3.4 | 3.5 |
+| Gallery of Kings | 2.3 | 2.3 | 2.3 | 2.2 | 2.2 | 2.3 | none |
+| Run out, Key Room | 1.1 | 1.1 | 1.1 | 1.0 | 1.1 | 1.1 | 1.0 |
+| Run out, Hall of Pillars | 1.9 | 1.9 | 1.8 | 1.8 | 1.8 | 1.9 | 1.7 |
+| Frames over 1 s, whole play | 13 | 13 | 13 | 13 | 13 | 13 | 11 |
+
+Second runs (two each where it is cheap): frames over 1 s are 13 ; 13 with controllers, 13 ; 13 in the use run, 13 ; 13 with tracked hands, 11 on desktop keys (1 run). The places and the seconds repeat to within 0.1 to 0.8 s.
+
+The remaining frames over 1 s by name (controllers, the use run):
+
+| Place | Page time | Frame | Game state | Programs built in the frame | Names (the first of them) |
+|---|---|---|---|---|---|
+| Dig Camp | 11.1 s | 3.2 s | `camp_arrival` | 25 | front_sand_drifts_lambert x2; camp_sunset_sky x2; camp_desert_haze x2; ramp_dust_mote x2; and 17 more names |
+| Tomb Front | 34.8 s | 2.0 s | `front_door_seal` | 26 | pillars_patinated_bronze x2; pillars_dust_mote x2; pillars_sandstone_wall_relief; pillars_debris_sandstone; and 20 more names |
+| Entry Ramp | 47.0 s | 6.5 s | `ramp_top` | 58 | pillars_patinated_bronze x2; bridge_cobweb x2; camp_sunset_sky x2; pillars_dust_mote x2; and 45 more names |
+| Hall of Pillars | 66.4 s | 4.9 s | `pillars_entry` | 17 | pillars_patinated_bronze x2; pillars_dust_mote x2; explorer_hands_mpfb_pbr; explorer_cuff_canvas_pbr; and 11 more names |
+| Hall of Pillars | 68.2 s | 1.4 s | `pillars_lit` | 5 | ramp_floor; ramp_wall; ramp_ceiling; ramp_sand; and 1 more names |
+| Hall of Pillars | 74.0 s | 2.1 s | `pillars_lit` | 16 | treasury_cobwebs_built_mat x2; treasury_dust_mote x2; treasury_flame_plume_baked x2; pillars_far_door_surround_mat; and 9 more names |
+| Blade Bridge | 96.6 s | 4.7 s | `pillars_mirrors_aligned` | 24 | ShaderMaterial x6; arch_cobweb_thread_mat x2; king7_mat; explorer_hands_mpfb_pbr; and 14 more names |
+| Blade Bridge | 98.4 s | 1.1 s | `pillars_mirrors_aligned` | 8 | hero_tool_torch_pbr; belt_prybar_loop_pbr; corridors_portals_major; arch_end_wall_south_mat; and 4 more names |
+| Blade Bridge | 100.6 s | 2.2 s | `pillars_mirrors_aligned` | 9 | scorpion_hero_chitin_pbr; scorpion_claw_chitin_pbr; scorpion_telson_chitin_pbr; scorpion_leg_chitin_pbr; and 5 more names |
+| Blade Bridge | 103.8 s | 3.2 s | `pillars_mirrors_aligned` | 12 | CubemapToCubeUV; PMREMGGXConvolution; arch_pillar_mat; arch_plinth_mat; and 8 more names |
+| Gallery of Kings | 132.0 s | 2.3 s | `gallery_approaching` | 11 | ShaderMaterial x3; king7_mat; arch_pillar_mat; arch_plinth_mat; and 5 more names |
+| Run out, Key Room | 219.0 s | 1.1 s | `escape_keyroom_start` | 7 | MeshBasicMaterial x4; MeshLambertMaterial x2; ShaderMaterial |
+| Run out, Hall of Pillars | 228.7 s | 1.8 s | `escape_pillars_run` | 8 | camp_flame_core; camp_sand_dunes_pbr; camp_metal_cans_baked; camp_tent_barrel_baked; and 4 more names |
+
+The use table of the use run, run 1 ; run 2: 658 ; 656 programs built; 353 ; 353 later drawn to the picture, 110 ; 111 later drawn only off-screen, 74 ; 73 drawn only in the second they were built, 121 ; 119 never drawn with.
+
+The seeded row (a fresh page seeded at the sarcophagus, the mask pressed at once, controllers, 1 run each):
+
+| Build | Link | Wait from the first press to the lift | Blank frames after the lift |
+|---|---|---|---|
+| 121st `95371ab5` | not throttled | 14.0 s | 0 |
+| 123rd `c06888d3` | not throttled | 15.2 s | 0 |
+| 121st `95371ab5` | 10 Mbit/s, 20 ms | 33.4 s | 0 |
+| 123rd `c06888d3` | 10 Mbit/s, 20 ms | 34.6 s | 0 |
+
+My 0 blank frames against Hands' 10 to 34. In every headset run of mine on the 123rd (5 whole plays, 2 seeded pages) the probe saw the mask's mesh in the hand in the same frame in which the game state said "mask in hand". Dig Camp's tool, which counts by its own rule, reads 0 blank hand frames of 21 in 3 runs (job 2 above). In my whole plays the mask files have finished about 280 s before the lift; on a seeded page the game refuses the press until the hero mask is loaded (that is the wait in the table) and then shows it at once. So a blank frame needs a lift that is accepted before the hero mask is ready, and none of my runs on the 121st, 122nd or 123rd made that case. Hands' 10 to 34 is STATED (the lead's figure for Hands); how it was counted was not mailed to me, so why the two differ is UNKNOWN. With desktop keys there is no hand; my probe finds no mask mesh there and that row is not a blank-frame figure.
+
+## Orders No. 3, job 6. AFTER on 494xo and 494xs alone
+
+One run c each (controllers, 16 torches, Treasury visit, set-back), each candidate on its own base, T4, 320x180, limit 2,400 s. MEASURED.
+
+| Place | 494xo `39681f05` alone (on its own base) | 494xs `857921dd` alone (on its own base) |
+|---|---|---|
+| Dig Camp | 3.2 | 3.2 |
+| Tomb Front | 2.0 + 6.9 | 2.1 |
+| Entry Ramp | none | 6.6 |
+| Hall of Pillars | 5.1 + 1.4 + 2.1 + 1.3 | 4.9 + 1.5 + 2.1 + 1.3 + 1.1 |
+| Treasury | 5.6 + 1.4 | 5.5 + 1.4 |
+| Blade Bridge | 4.8 + 1.1 + 2.2 + 3.2 | 4.7 + 1.0 + 2.2 + 3.2 |
+| Gallery of Kings | 2.2 + 1.8 | 2.2 + 27.1 |
+| Run out, Burial Chamber, the mask-lift frame | none | 14.4 |
+| Run out, Burial Chamber | none | 8.0 |
+| Run out, Key Room | 1.1 | none |
+| Run out, Hall of Pillars | 1.8 | 1.8 |
+| Run out, Tomb Front | 6.2 + 4.9 | none |
+| Frames over 1 s, whole play | 19 | 19 |
+
+| Build | Programs built | Later drawn to the picture | Later only off-screen | Drawn once | Never drawn with | Wall |
+|---|---|---|---|---|---|---|
+| 122nd, run 1 ; run 2 | 972 ; 971 | 654 ; 651 | 110 ; 111 | 84 ; 85 | 124 ; 124 | 335.1 ; 324.0 s |
+| 494xo `39681f05` alone | 764 | 454 | 111 | 80 | 119 | 284.0 s |
+| 494xs `857921dd` alone | 934 | 610 | 110 | 89 | 125 | 316.1 s |
+| 123rd, run 1 ; run 2 | 711 ; 712 | 406 ; 407 | 111 ; 111 | 73 ; 73 | 121 ; 121 | 268.8 ; 249.8 s |
+| 123rd + 494xo, run 1 ; run 2 | 723 ; 719 | 408 ; 401 | 107 ; 111 | 83 ; 76 | 125 ; 131 | 296.5 ; 246.3 s |
+| 123rd + 494xs, run 1 ; run 2 | 753 ; 718 | 402 ; 406 | 107 ; 111 | 97 ; 81 | 147 ; 120 | 294.9 ; 255.7 s |
+| 123rd + 494xz, run 1 ; run 2 | 728 ; 719 | 407 ; 411 | 105 ; 111 | 86 ; 75 | 130 ; 122 | 256.9 ; 307.9 s |
+
+- 494xo alone sits on `21cecb69`: the long Gallery frame, the mask-lift frame and the Burial frame are gone, the two Tomb Front frames on the run out stay. 494xs alone sits on `ce1211c9`: the reverse. Frames over 1 s: 19 and 19, against 21 ; 21 on the 122nd and 16 ; 16 on the 123rd.
+- Ruling 538vq (STATED by the lead): 494xo and 494xv are held out of the 124th on these figures.
+
+## Lead notes L134 and L143, job 9. Gallery Hall's light count (494xw) against the 123rd
+
+`origin/candidate/gallery-light-count-494xw` @ `f658e5039d4d347115a8fda7d9192e278763ac92`, parent the 123rd `c06888d3`. One line of `src/core/engine.ts`: in live play the point-light count handed to three.js is 14 from the first frame (STATED by Gallery Hall). Proof run first: T4 string, its own page `index-Cw1mS6iQ.js`. All rows: T4 hardware drawing, controllers unless said, link not throttled, 2 runs each, MEASURED. Not a real Quest 3.
+
+### Frames over 1 s and the freeze places
+
+Run c (16 wall torches, Treasury visit, set-back, use readings), 320x180, limit 2,400 s a job. Seconds per frame over 1 s:
+
+| Place | 123rd, run 1 | 123rd, run 2 | 494xw, run 1 | 494xw, run 2 |
+|---|---|---|---|---|
+| Dig Camp | 3.6 | 3.2 | 6.1 + 1.8 | 5.9 + 1.8 |
+| Tomb Front | 2.2 | 2.1 | 4.2 | 3.8 |
+| Entry Ramp | 6.6 | 6.6 | none | none |
+| Hall of Pillars | 5.1 + 1.4 + 2.3 + 1.3 | 5.0 + 1.4 + 2.2 + 1.3 | none | none |
+| Treasury | 5.8 + 1.4 | 5.5 + 1.3 | none | none |
+| Blade Bridge | 4.8 + 1.1 + 2.3 + 3.6 | 4.7 + 1.1 + 2.2 + 3.2 | 4.9 + 2.3 + 3.3 | 4.6 + 2.2 + 3.2 |
+| Gallery of Kings | 2.4 | 2.2 | 2.3 | 2.2 |
+| Run out, Key Room | 1.1 | 1.1 | 1.1 | 1.1 |
+| Run out, Hall of Pillars | 1.9 | 1.7 | none | none |
+| Frames over 1 s, whole play | 16 | 16 | 8 | 8 |
+
+The longest frame at each place the lead named, run 1 ; run 2, in seconds:
+
+| Place | 123rd | 494xw |
+|---|---|---|
+| Dig Camp arrival | 3.57 ; 3.17 | 6.06 ; 5.86 |
+| Top of the Entry Ramp | 6.55 ; 6.60 | 0.21 ; 0.15 |
+| Hall of Pillars | 5.06 ; 5.00 | 0.53 ; 0.48 |
+| Treasury first look | 5.75 ; 5.45 | 0.06 ; 0.06 |
+| Blade Bridge | 4.79 ; 4.74 | 4.94 ; 4.65 |
+
+- Frames over 1 s in the whole play: 16 ; 16 on the 123rd, 8 ; 8 on 494xw. Their sum falls from about 47 s to about 26 s (added from the rounded figures of run 1).
+- The frames at the top of the Entry Ramp, in the Hall of Pillars, in the Treasury and in the Hall on the run out are gone. The Blade Bridge loses one frame of four.
+- The Dig Camp and the Tomb Front get worse: the arrival frame grows from 3.6 ; 3.2 s to 6.1 ; 5.9 s and a second frame of 1.8 s is new; the Tomb Front frame grows from 2.2 ; 2.1 s to 4.2 ; 3.8 s.
+- Programs built in the whole play: 711 ; 712 on the 123rd, 494 ; 494 on 494xw. Second builds on the draw path: 338 ; 341 against 213 ; 213. The group in which no define differs: 135 ; 138 against 54 ; 54. The TONE_MAPPING and FLIP_SIDED groups stay. The split into warm-up path and draw path is read from outside the game, so it is STATED.
+
+The plain whole play (no use readings), controllers and tracked hands, 320x180:
+
+| Place | 123rd, controllers, run 1 | 123rd, controllers, run 2 | 494xw, controllers, run 1 | 494xw, controllers, run 2 | 123rd, tracked hands | 494xw, tracked hands |
+|---|---|---|---|---|---|---|
+| Dig Camp | 3.3 | 3.4 | 7.9 + 2.4 | 7.1 + 2.1 | 3.2 + 3.8 | 5.7 + 1.5 |
+| Tomb Front | 2.2 | 3.0 | 5.2 | 4.9 | 3.5 | 3.4 |
+| Entry Ramp | 6.5 | 6.8 | none | none | none | none |
+| Hall of Pillars | 5.2 + 1.5 + 2.2 | 5.3 + 1.4 + 2.2 | none | none | 4.3 + 2.0 + 2.0 | none |
+| Blade Bridge | 5.1 + 1.2 + 2.5 + 3.3 | 5.2 + 1.3 + 2.3 + 3.4 | 6.6 + 2.9 + 4.3 | 5.8 + 2.6 + 3.9 | 4.7 + 1.1 + 2.2 + 3.2 | 4.6 + 2.3 + 3.2 |
+| Gallery of Kings | 2.3 | 2.3 | 2.9 | 2.8 | 2.2 | 2.2 |
+| Run out, Key Room | 1.1 | 1.1 | 1.3 | 1.3 | 1.1 | 1.1 |
+| Run out, Hall of Pillars | 1.9 | 1.9 | none | none | 1.8 | none |
+| Frames over 1 s, whole play | 13 | 13 | 8 | 8 | 13 | 8 |
+
+- Both 494xw controller runs read about 1.25 times slow in places 494xw does not touch (Gallery of Kings 2.9 ; 2.8 s against 2.3 s), so they sat on slow machines (STATED) and the table above is the better pair for the seconds. The counts agree: 13 ; 13 against 8 ; 8.
+- Tracked hands, 1 run on 494xw against 2 on the 123rd: 13 ; 13 against 8. In this walk the two Dig Camp frames add up to about the same (3.2 + 3.8 against 5.7 + 1.5) and the Tomb Front frame does not grow (3.5 ; 3.6 against 3.4).
+
+### Steady frame time, carried torch not lit
+
+A fresh page placed at the spot and held for 20 s, 3360x1760 (both eyes), frame cap off, limit 1,800 s a job. The GPU time is read by timer query.
+
+| Run | Hold | Game state, carried torch | Frames in the hold | Seconds | fps (mean) | Frame gap ms, median / 95th | Script ms, median / 95th | GPU time by timer query ms, median / 95th | GPU busy share | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Dig Camp, 123rd, run 1 | view | `camp_arrival`, not lit (fresh page, placed at [24.795, 52.949]) | 3438 | 20.2 | 170.2 | 5.7 / 7.2 | 5.5 / 6.8 | 3.35 / 4.77 | 89 % (79 reads) | 182 | 377554 |
+| Dig Camp, 123rd, run 2 | view | `camp_arrival`, not lit (fresh page, placed at [24.795, 52.949]) | 2874 | 20.3 | 141.3 | 6 / 12.6 | 5.8 / 12.1 | 3.35 / 4.98 | 76 % (79 reads) | 182 | 377554 |
+| Dig Camp, 494xw, run 1 | view | `camp_arrival`, not lit (fresh page, placed at [24.795, 52.949]) | 2073 | 20.1 | 103.0 | 7.5 / 31.6 | 7.2 / 31.3 | 7.49 / 8.86 | 96 % (79 reads) | 182 | 377554 |
+| Dig Camp, 494xw, run 2 | view | `camp_arrival`, not lit (fresh page, placed at [24.795, 52.949]) | 2578 | 20.1 | 128.2 | 5.9 / 26 | 5.7 / 25.7 | 5.93 / 7.2 | 97 % (79 reads) | 182 | 377554 |
+| Tomb Front, 123rd, run 1 | view | `front_canyon_entry`, not lit (fresh page, placed at [0, 7]) | 3856 | 20.1 | 191.4 | 5 / 6.6 | 4.8 / 6.2 | 3.24 / 4.52 | 95 % (79 reads) | 148 | 326262 |
+| Tomb Front, 123rd, run 2 | view | `front_canyon_entry`, not lit (fresh page, placed at [0, 7]) | 3173 | 20.1 | 158.1 | 4.5 / 16.3 | 4.4 / 15.8 | 3.15 / 4.45 | 81 % (78 reads) | 148 | 326262 |
+| Tomb Front, 494xw, run 1 | view | `front_canyon_entry`, not lit (fresh page, placed at [0, 7]) | 2428 | 20.0 | 121.2 | 5.3 / 23.7 | 5.1 / 22.9 | 4.43 / 5.75 | 78 % (77 reads) | 148 | 326262 |
+| Tomb Front, 494xw, run 2 | view | `front_canyon_entry`, not lit (fresh page, placed at [0, 7]) | 3109 | 20.2 | 154.0 | 5 / 16.4 | 4.8 / 15 | 4.61 / 5.95 | 97 % (80 reads) | 148 | 326262 |
+| Entry Ramp top, 123rd, run 1 | view | `ramp_top`, not lit (fresh page, placed at [0, -1.2]) | 2534 | 20.1 | 126.1 | 6.2 / 17.8 | 5.9 / 17.4 | 3.39 / 5.17 | 70 % (78 reads) | 276 | 518836 |
+| Entry Ramp top, 123rd, run 2 | view | `ramp_top`, not lit (fresh page, placed at [0, -1.2]) | 2741 | 20.3 | 135.0 | 5.9 / 16.2 | 5.7 / 15.7 | 3.49 / 5.21 | 75 % (79 reads) | 276 | 518836 |
+| Entry Ramp top, 494xw, run 1 | view | `ramp_top`, not lit (fresh page, placed at [0, -1.2]) | 2318 | 20.3 | 114.4 | 8.6 / 9.8 | 8.2 / 9.2 | 5.74 / 7.43 | 88 % (79 reads) | 276 | 518836 |
+| Entry Ramp top, 494xw, run 2 | view | `ramp_top`, not lit (fresh page, placed at [0, -1.2]) | 2357 | 20.1 | 117.0 | 6.6 / 19.1 | 6.3 / 18.5 | 4.73 / 6.71 | 78 % (78 reads) | 276 | 518836 |
+
+### Steady frame time in the real walk, carried torch lit
+
+The whole play with four holds of 15 s, 3360x1760, frame cap off, limit 2,400 s a job. The first hold stands at the camp before the torch is lit; the other three have it lit.
+
+| Run | Hold | Game state, carried torch | Frames in the hold | Seconds | fps (mean) | Frame gap ms, median / 95th | Script ms, median / 95th | GPU time by timer query ms, median / 95th | GPU busy share | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 123rd, run 1 | camp_unlit | `camp_tools_taken`, not lit | 1958 | 15.0 | 130.1 | 5.3 / 15.5 | 5.1 / 14.4 | 3.13 / 4.48 | 68 % (59 reads) | 184 | 389154 |
+| 123rd, run 1 | camp_lit | `camp_torch_lit`, lit | 2426 | 15.1 | 160.5 | 5.3 / 11.3 | 5.1 / 11 | 3.25 / 4.42 | 81 % (59 reads) | 186 | 398130 |
+| 123rd, run 1 | tombfront_lit | `front_canyon_entry`, lit | 2155 | 15.0 | 143.4 | 5.1 / 17.4 | 4.9 / 17.1 | 2.25 / 3.67 | 63 % (59 reads) | 148 | 326262 |
+| 123rd, run 1 | ramptop_lit | `ramp_top`, lit | 2137 | 15.1 | 141.9 | 6.2 / 10.5 | 6 / 10.3 | 3.55 / 5.15 | 78 % (59 reads) | 290 | 547926 |
+| 123rd, run 2 | camp_unlit | `camp_tools_taken`, not lit | 1456 | 15.2 | 95.8 | 5.4 / 27.7 | 5.2 / 26.9 | 3.02 / 5.45 | 53 % (59 reads) | 184 | 389154 |
+| 123rd, run 2 | camp_lit | `camp_torch_lit`, lit | 2059 | 15.1 | 136.3 | 5.5 / 17.5 | 5.3 / 17.1 | 3.22 / 4.54 | 72 % (58 reads) | 186 | 398130 |
+| 123rd, run 2 | tombfront_lit | `front_canyon_entry`, lit | 2225 | 15.0 | 148.2 | 4.9 / 16.1 | 4.7 / 15.7 | 2.31 / 3.29 | 66 % (58 reads) | 148 | 326262 |
+| 123rd, run 2 | ramptop_lit | `ramp_top`, lit | 1711 | 15.2 | 112.6 | 6.5 / 22.6 | 6.3 / 21.7 | 3.46 / 5.54 | 64 % (58 reads) | 290 | 547926 |
+| 494xw, run 1 | camp_unlit | `camp_tools_taken`, not lit | 1936 | 15.1 | 128.3 | 5.9 / 26.2 | 5.7 / 25.9 | 5.69 / 6.94 | 96 % (59 reads) | 184 | 389154 |
+| 494xw, run 1 | camp_lit | `camp_torch_lit`, lit | 1939 | 15.2 | 127.4 | 6.3 / 21.9 | 6.1 / 21.5 | 5.7 / 7.05 | 96 % (60 reads) | 186 | 398130 |
+| 494xw, run 1 | tombfront_lit | `front_canyon_entry`, lit | 2915 | 15.0 | 194.1 | 4.9 / 5.6 | 4.7 / 5.4 | 3.15 / 4.19 | 96 % (59 reads) | 148 | 326262 |
+| 494xw, run 1 | ramptop_lit | `ramp_top`, lit | 1952 | 15.1 | 129.6 | 6.8 / 11.5 | 6.6 / 10.9 | 5.28 / 6.75 | 95 % (59 reads) | 290 | 547926 |
+| 494xw, run 2 | camp_unlit | `camp_tools_taken`, not lit | 1561 | 15.3 | 102.0 | 7 / 23.1 | 6.8 / 22.7 | 5.19 / 6.84 | 76 % (58 reads) | 184 | 389154 |
+| 494xw, run 2 | camp_lit | `camp_torch_lit`, lit | 1449 | 15.0 | 96.4 | 6.9 / 22.4 | 6.7 / 22 | 5.2 / 6.79 | 75 % (52 reads) | 186 | 398130 |
+| 494xw, run 2 | tombfront_lit | `front_canyon_entry`, lit | 1955 | 15.1 | 129.3 | 5 / 21.5 | 4.8 / 21.2 | 2.8 / 3.93 | 66 % (57 reads) | 148 | 326262 |
+| 494xw, run 2 | ramptop_lit | `ramp_top`, lit | 1430 | 15.4 | 92.9 | 7.3 / 27.7 | 6.8 / 24.7 | 4.64 / 7.27 | 64 % (60 reads) | 290 | 547926 |
+
+GPU time per frame, median, 123rd run 1 ; run 2 against 494xw run 1 ; run 2:
+
+| Place | Carried torch | 123rd | 494xw | Times the 123rd |
+|---|---|---|---|---|
+| Dig Camp | not lit, fresh page | 3.35 ; 3.35 ms | 7.49 ; 5.93 ms | 1.8 to 2.2 |
+| Dig Camp | not lit, in the walk | 3.13 ; 3.02 ms | 5.69 ; 5.19 ms | 1.7 to 1.9 |
+| Dig Camp | lit | 3.25 ; 3.22 ms | 5.70 ; 5.20 ms | 1.6 to 1.8 |
+| Tomb Front | not lit, fresh page | 3.24 ; 3.15 ms | 4.43 ; 4.61 ms | 1.4 to 1.5 |
+| Tomb Front | lit | 2.25 ; 2.31 ms | 3.15 ; 2.80 ms | 1.2 to 1.4 |
+| Top of the Entry Ramp | not lit, fresh page | 3.39 ; 3.49 ms | 5.74 ; 4.73 ms | 1.4 to 1.7 |
+| Top of the Entry Ramp | lit | 3.55 ; 3.46 ms | 5.28 ; 4.64 ms | 1.3 to 1.5 |
+
+- 494xw costs GPU time in steady play at every place measured, most at the Dig Camp. Draw calls and triangles are the same on both builds, so the cost is in the shaders (14 light slots where the 123rd runs fewer, STATED as the cause from Gallery Hall's account).
+- The fps column is with the frame cap off and is held by the script time of the page (5 to 7 ms a frame), which moves with the machine. It does not rank the builds; the timer-query figure does.
+- On a T4 at this size every figure is far under one 72 Hz frame (13.9 ms). What 1.2 to 2.2 times the GPU time does on the chip of a Quest 3 is UNKNOWN; a T4 is not that chip.
+- "Unlit and lit" is read here as the carried torch not lit and lit.
+
 ## What is UNKNOWN or open
 
 - Every figure for a real Quest 3: UNKNOWN. A T4 is not the chip of a Quest 3, a desktop Chrome is not the Quest browser, and the emulator is not the headset.
-- The 123rd merge: NOT MEASURED (not mailed to me).
 - Tracked hands on software drawing with the 16 wall torches lit: NOT MEASURED (the one software run with tracked hands lit no wall torch and took 9,491 s).
 - The 4 Gallery frames of 11.7 to 13.3 s in the first software desktop run with no wall torch: cause UNKNOWN; not seen again in 1 repeat.
 - Desktop keys on a link slower than 5 Mbit/s and controllers on a link slower than 10 Mbit/s: the drives stop before the end; no whole-walk figures.
-- The trial merge is my local merge, not the 123rd; the 123rd itself is NOT MEASURED.
+- The trial merges are my local merges, never pushed. The 123rd was measured while still marked pre-walk; if the Joiner re-cuts it, those rows are superseded.
+- What differs in the program text of a second build with the same define list: UNKNOWN.
+- Why my blank-frame count (0) differs from Hands' (10 to 34, STATED): UNKNOWN.
 - Most rows have 1 to 3 runs. The long frames differ from run to run on the T4: the long Gallery frame of the 121st read 27.5, 29.7 and 38.7 s in three controller runs.
 
 ## Tools pushed with this report
 
 All under `tools/measure-494xa/`. None of them changes the game.
 
-- `launch.mjs`, `proof.mjs`, `probe.mjs`, `run-with-probe.mjs`: the browser launcher, the proof frame, the in-page probe and the wrapper that runs a drive with the probe. Switches: `DTE_DRAW`, `DTE_SIZE`, `DTE_LINK_MBPS`, `DTE_LINK_LATENCY_MS`, `DTE_UNCAPPED`, `DTE_CAUSE`, `DTE_SPLIT`, `DTE_NO_FRAME_CLEAR`, `DTE_OUT`.
-- `walk-1to5-treasury.mjs`, `desktop-full-walk.mjs`, `make-torch-drive.mjs`, `seeded-mask-lift.mjs`, `seeded-view.mjs` (a standing view held still; `DTE_VIEW_S`, `DTE_VIEW_TORCHES`, `DTE_VIEW_AT`, `DTE_VIEW_TO`): the drives.
-- `modal_common.py`, `job_run.py`, `job_proof.py`, `wait.py`, `submit.sh`, `fetch.sh`, `build-overlay.sh`: sending a job to the cloud GPU with a time limit and reading its result back as text.
-- `report_rows.py`, `where_table.py`, `spikes.py`, `table.py`, `show.py`, `cause_table.py`, `split_table.py`, `util_table.py`, `calls_table.py`, `links_table.py`, `use_table.py`, `view_table.py`, `bridge_row.py`: the tables in this file.
+- `launch.mjs`, `proof.mjs`, `probe.mjs`, `run-with-probe.mjs`: the browser launcher, the proof frame, the in-page probe and the wrapper that runs a drive with the probe. Switches: `DTE_DRAW`, `DTE_SIZE`, `DTE_LINK_MBPS`, `DTE_LINK_LATENCY_MS`, `DTE_UNCAPPED`, `DTE_CAUSE`, `DTE_SPLIT`, `DTE_NO_FRAME_CLEAR`, `DTE_OUT`. The wrapper also prints the split per hold of a drive (`summary.holds`).
+- `walk-1to5-treasury.mjs`, `desktop-full-walk.mjs`, `make-torch-drive.mjs`, `seeded-mask-lift.mjs`, `seeded-view.mjs` (a standing view held still; `DTE_VIEW_S`, `DTE_VIEW_TORCHES`, `DTE_VIEW_AT`, `DTE_VIEW_TO`): the drives. `DTE_DRIVE_HOLDS=<seconds>` makes the wall-torch drive stand still at the camp (torch not lit, then lit), at the Tomb Front and at the top of the Entry Ramp. `make-torch-drive.mjs` writes the wall-torch headset drive from the repository's own drive; its switches are off unless set: `DTE_DRIVE_TREASURY`, `DTE_DRIVE_SETBACK`, `DTE_DRIVE_HOLDS`.
+- `modal_common.py`, `job_run.py`, `job_proof.py`, `wait.py`, `wait_many.py`, `submit.sh`, `fetch.sh`, `fetch-many.sh`, `build-overlay.sh`: sending a job to the cloud GPU with a time limit and reading its result back as text.
+- `report_rows.py`, `where_table.py`, `spikes.py`, `table.py`, `show.py`, `cause_table.py`, `split_table.py`, `util_table.py`, `calls_table.py`, `links_table.py`, `use_table.py`, `view_table.py`, `hold_table.py` (steady frame time of a held view or of the holds in a walk), `bridge_row.py`, `warmup_frames.py`, `second_builds.py`, `quiet_frames.py`: the tables in this file. `job_run.py` takes `DTE_OVERLAY` (a candidate's changed files laid over the 121st's build) and `DTE_CARRY` (another helper's tool carried into the job unchanged).
 
 The result files themselves stay under `out/work/494xa/`, which git ignores; they are not pushed.
