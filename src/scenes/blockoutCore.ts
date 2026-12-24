@@ -3072,7 +3072,8 @@ export class BlockoutSceneCore {
 
   /**
    * Job 494zb: the unfold out of the rest bay and the flinch at a hit, posed once for the state that asks for them.
-   * A pose only: no number of the game state is written. True when one was posed (that step walks no further).
+   * A pose only: no number of the game state is written. True when one was posed (the sync that posed it poses
+   * nothing else in that call).
    */
   private scorpionPoseEvent(m: MechanismState, rig: ScorpionRig): boolean {
     const ud = rig.root.userData;
@@ -3111,7 +3112,9 @@ export class BlockoutSceneCore {
   stepScorpionTick(m: MechanismState, scorpionWarded: boolean): void {
     const rig = this.scorpionRig;
     if (!rig || !this.refs.scorpionMesh || !m.scorpionEmerged || m.scorpionDefeated) return;
-    if (this.scorpionPoseEvent(m, rig)) return;
+    // The unfold or the flinch is a pose only and does not use up the tick: whether a draw's sync posed it before
+    // this tick or this tick poses it itself, the walk steps the same.
+    this.scorpionPoseEvent(m, rig);
     const action = scorpionWarded
       ? 'back_away'
       : Math.hypot(m.scorpionPosition[0] - SCORPION_FIGHT_POS[0], m.scorpionPosition[2] - SCORPION_FIGHT_POS[2]) >= 0.1

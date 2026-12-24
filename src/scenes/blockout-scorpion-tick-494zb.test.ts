@@ -76,6 +76,29 @@ describe('Job 494zb: the scorpion walks by game tick, never by a draw sync', () 
     expect(run(true)).toEqual(run(false));
   });
 
+  it('a sync before the first tick or none gives the same walk (the unfold and the flinch do not use up a tick)', () => {
+    const run = (syncFirst: boolean, hitAt: number): number[] => {
+      const scene = new BlockoutScene(1);
+      try {
+        const m = createInitialMechanismState(1);
+        m.scorpionEmerged = true;
+        m.scorpionPosition = [...SCORPION_FIGHT_POS];
+        if (syncFirst) scene.syncFromMechanisms(m, [], false, true);
+        for (let t = 0; t < 30; t++) {
+          if (t === hitAt) { m.scorpionHitsTaken += 1; if (syncFirst) scene.syncFromMechanisms(m, [], false, true); }
+          scene.stepScorpionTick(m, true);
+          if (syncFirst) scene.syncFromMechanisms(m, [], false, true);
+        }
+        return [...m.scorpionPosition];
+      } finally {
+        scene.dispose();
+      }
+    };
+    expect(run(true, -1)).toEqual(run(false, -1));
+    expect(run(true, 12)).toEqual(run(false, 12));
+    expect(run(false, -1)[2]).toBeLessThan(SCORPION_FIGHT_POS[2] - 0.2);
+  });
+
   it('keeps the ground speed: backing away settles at 0.0225 m a tick (1.35 m a game second at 60 ticks)', () => {
     const { scene, m } = emerged();
     try {
