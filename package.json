@@ -32,6 +32,7 @@
     "mix": "node tools/mix.mjs",
     "walk": "node tools/walk.mjs",
     "perform": "node tools/perform.mjs",
+    "film": "node tools/film-run.mjs",
     "emulator-walk": "node tools/emulator-walk.mjs",
     "emulator-hands": "node tools/emulator-hands.mjs",
     "emulator-messages": "node tools/emulator-messages.mjs",
