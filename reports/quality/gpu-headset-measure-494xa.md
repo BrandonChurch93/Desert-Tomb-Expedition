@@ -1,6 +1,6 @@
 # GPU and headset measurements, job 494xa
 
-Written 5:41 PM MST, Wednesday, December 23, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+Written 5:50 PM MST, Wednesday, December 23, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
 
 ## Read this first
 
@@ -26,9 +26,9 @@ Written 5:41 PM MST, Wednesday, December 23, 2026, by the GPU and headset measur
 | Picture size | 320x180 unless a row says 3360x1760 | MEASURED |
 | Link | not throttled unless a row gives a speed; throttled runs add 20 ms delay | MEASURED |
 
-What was sent to the GPU: 101 jobs came back with a result (88 with hardware drawing on a T4, 13 with drawing forced to software on the same machine type). Together they ran 24,400 s on the T4 with hardware drawing (longest single job 867 s) and 16,871 s with software drawing (longest 3,645 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
+What was sent to the GPU: 102 jobs came back with a result (88 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 24,400 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
 
-Still running when this was written: tracked hands on software drawing, no wall torch (limit 14,000 s, sent 3:11 PM MST). Its row is not in this file.
+No job was still running when this was written. The longest job of all was tracked hands on software drawing with no wall torch: 9,491 s (limit 14,000 s, sent 3:11 PM MST, back 5:49 PM MST).
 
 ## How it was measured
 
@@ -254,6 +254,27 @@ Software drawing (`ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x
 | Mask pickup | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after |
 | Run: finished / wall time | yes / 2858.4 s | yes / 3600.1 s | yes / 3880 s | yes / 3100.7 s |
 
+**SOFTWARE drawing, tracked hands on a cloud CPU, 320x180, 121st, no wall torch: 1 run**
+
+| Area | run 1 |
+|---|---|
+| Dig Camp | 284.5 / 530.6 / 4,498 (9) |
+| Tomb Front | 363.3 / 725.8 / 4,333 (5) |
+| Entry Ramp | 659.6 / 899.0 / 1,392 (49) |
+| Hall of Pillars | 442.1 / 1488.5 / 12,569 (546) |
+| Blade Bridge | 1137.0 / 1318.3 / 5,140 (1165) |
+| Key Room | 129.4 / 1029.1 / 1,441 (116) |
+| Gallery of Kings | 474.2 / 873.3 / 1,670 (8) |
+| Burial Chamber | 173.6 / 298.7 / 1,626 (2) |
+| Escape run, whole | 502.6 / 1336.6 / 10,973 (832) |
+| Gallery, first entry: frames over 1 s / longest frame | 8 / 1,670 ms |
+| Gallery, return: frames over 1 s / longest frame | 711 / 3,059 ms |
+| Frames over 1 s, whole run (1 to 3 s + over 3 s) | 2732 (2714 + 18) |
+| Of those, standing out 3x from the 40 frames around (1 to 3 s + over 3 s) | 35 (20 + 15) |
+| Standing out in the Gallery: entry / return (longest) | 0 / 0 (0 ms) |
+| Mask pickup | accepted at first press, 0 s; mesh drawn 0 ms after |
+| Run: finished / wall time | yes / 9491.2 s |
+
 **SOFTWARE drawing, desktop keys on a cloud CPU, 320x180, 121st: run 1 whole play, no wall torch; run 2 the same again; run 3 whole play, 16 torches**
 
 | Area | run 1 | run 2 | run 3 |
@@ -388,9 +409,11 @@ Desktop keys, T4, 320x180 (3 runs in the first column, 2 in the second, 1 in eac
 
 Software drawing, 121st, controllers, 320x180, 1 run each. MEASURED. Frames over 1 s that stand out: cloud CPU, no wall torch 35 (22 of 1 to 3 s, 13 over 3 s); cloud CPU, 16 torches 45 (26 + 19); own machine, 16 torches 32 (21 + 11); own machine, no wall torch 25 (17 + 8). In the Gallery on first entry with 16 torches: 6 standing out on each machine, longest 20.7 s (cloud CPU) and 13.4 s (own machine).
 
+Software drawing, 121st, tracked hands, 320x180, cloud CPU, no wall torch, 1 run of 9,491 s. MEASURED. 2,732 frames over 1 s, of which 35 stand out (20 of 1 to 3 s, 15 over 3 s): the same count as controllers on the same machine type (35). None stands out in the Gallery, on first entry or on the return (first entry: 8 frames over 1 s, longest 1.7 s, against a median of 474 ms there). The longest: 12.6 s in the Hall of Pillars on the way in, 9.8 s and 11.0 s in the Burial Chamber right after the mask lift, 5.9 s in the Burial Chamber on the run out, 4.1 to 5.1 s on the Blade Bridge, 3.3 and 3.9 s at Tomb Front on the run out. Tracked hands are slower than controllers in a steady frame on software drawing (Blade Bridge median 1,137 ms against 158 ms), which is why the run is 3.3 times as long.
+
 ## Row 4. Fresh-page mask-lift wait
 
-In a whole walk (cache off, fresh page at Dig Camp), 121st, T4: the mask pickup was accepted at the first press with a wait of 0 s in every finished run, in all three play modes, and with controllers and tracked hands the mask's mesh was drawn in the same frame (0 ms after). This held on a 10 Mbit/s link (controllers and tracked hands, 1 run each) and on a 5 Mbit/s link (desktop keys, 1 run). MEASURED. For information: Dig Camp's cold real walk agrees (wait 0 s, 0 blank frames; STATED by the lead).
+In a whole walk (cache off, fresh page at Dig Camp), 121st, T4: the mask pickup was accepted at the first press with a wait of 0 s in every finished run, in all three play modes, and with controllers and tracked hands the mask's mesh was drawn in the same frame (0 ms after). This held on a 10 Mbit/s link (controllers and tracked hands, 1 run each) and on a 5 Mbit/s link (desktop keys, 1 run). MEASURED. For information: Dig Camp's cold real walk agrees (wait 0 s, 0 blank frames; STATED by the lead). On software drawing it is the same in every finished whole walk: accepted at the first press, wait 0 s (controllers 4 runs, tracked hands 1 run, desktop keys 3 runs). MEASURED.
 
 On a fresh page seeded at the sarcophagus with the mask lifted at once (job 3 of Orders No. 2; `tools/measure-494xa/seeded-mask-lift.mjs`), cache off, T4, 320x180, 1 run per row. The wait is from the first press, which the game answers with "lift_mask_waiting", to the press it accepts. MEASURED.
 
@@ -610,7 +633,7 @@ The probe reads, at each program-link call, the material name three.js writes at
 
 - Every figure for a real Quest 3: UNKNOWN. A T4 is not the chip of a Quest 3, a desktop Chrome is not the Quest browser, and the emulator is not the headset.
 - The 123rd merge: NOT MEASURED (not mailed to me).
-- Tracked hands on software drawing, whole play: still running when this was written.
+- Tracked hands on software drawing with the 16 wall torches lit: NOT MEASURED (the one software run with tracked hands lit no wall torch and took 9,491 s).
 - The 4 Gallery frames of 11.7 to 13.3 s in the first software desktop run with no wall torch: cause UNKNOWN; not seen again in 1 repeat.
 - Desktop keys on a link slower than 5 Mbit/s and controllers on a link slower than 10 Mbit/s: the drives stop before the end; no whole-walk figures.
 - The harness on the T4 showed a difference of about 3 ms in steady work between `9d62580` and the live-only candidate in 1 run each; it was not repeated, so no claim is made either way.
