@@ -1,6 +1,6 @@
 # GPU and headset measurements, job 494xa
 
-Written 5:35 PM MST, Wednesday, December 23, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+Written 5:41 PM MST, Wednesday, December 23, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
 
 ## Read this first
 
@@ -26,9 +26,9 @@ Written 5:35 PM MST, Wednesday, December 23, 2026, by the GPU and headset measur
 | Picture size | 320x180 unless a row says 3360x1760 | MEASURED |
 | Link | not throttled unless a row gives a speed; throttled runs add 20 ms delay | MEASURED |
 
-What was sent to the GPU: 100 jobs came back with a result (88 with hardware drawing on a T4, 12 with drawing forced to software on the same machine type). Together they ran 24,400 s on the T4 with hardware drawing (longest single job 867 s) and 16,473 s with software drawing (longest 3,645 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
+What was sent to the GPU: 101 jobs came back with a result (88 with hardware drawing on a T4, 13 with drawing forced to software on the same machine type). Together they ran 24,400 s on the T4 with hardware drawing (longest single job 867 s) and 16,871 s with software drawing (longest 3,645 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
 
-Still running when this was written: tracked hands on software drawing, no wall torch (limit 14,000 s, sent 3:11 PM MST), and a repeat of desktop keys on software drawing with no wall torch (limit 3,000 s, sent 5:34 PM MST). Their rows are not in this file.
+Still running when this was written: tracked hands on software drawing, no wall torch (limit 14,000 s, sent 3:11 PM MST). Its row is not in this file.
 
 ## How it was measured
 
@@ -254,26 +254,26 @@ Software drawing (`ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x
 | Mask pickup | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after |
 | Run: finished / wall time | yes / 2858.4 s | yes / 3600.1 s | yes / 3880 s | yes / 3100.7 s |
 
-**SOFTWARE drawing, desktop keys on a cloud CPU, 320x180, 121st: run 1 whole play, no wall torch; run 2 whole play, 16 torches**
+**SOFTWARE drawing, desktop keys on a cloud CPU, 320x180, 121st: run 1 whole play, no wall torch; run 2 the same again; run 3 whole play, 16 torches**
 
-| Area | run 1 | run 2 |
-|---|---|---|
-| Dig Camp | 16.6 / 367.6 / 3,316 (8) | 18.2 / 451.7 / 3,438 (6) |
-| Tomb Front | 15.7 / 187.9 / 2,163 (3) | 16.1 / 242.2 / 2,117 (4) |
-| Entry Ramp | 14.4 / 77.7 / 468 (0) | 15.4 / 126.4 / 616 (0) |
-| Hall of Pillars | 15.0 / 220.2 / 3,237 (7) | 15.1 / 300.6 / 3,192 (7) |
-| Blade Bridge | 14.8 / 123.2 / 1,725 (3) | 15.1 / 199.9 / 2,170 (4) |
-| Key Room | 15.8 / 117.8 / 475 (0) | 14.9 / 199.3 / 819 (0) |
-| Gallery of Kings | 14.7 / 130.7 / 13,310 (4) | 14.6 / 269.4 / 9,924 (6) |
-| Burial Chamber | 14.6 / 64.2 / 532 (0) | 15.4 / 118.0 / 916 (0) |
-| Escape run, whole | 15.8 / 174.0 / 11,784 (13) | 15.5 / 274.2 / 12,148 (10) |
-| Gallery, first entry: frames over 1 s / longest frame | 4 / 13,310 ms | 6 / 9,924 ms |
-| Gallery, return: frames over 1 s / longest frame | 0 / 683 ms | 0 / 738 ms |
-| Frames over 1 s, whole run (1 to 3 s + over 3 s) | 38 (28 + 10) | 37 (25 + 12) |
-| Of those, standing out 3x from the 40 frames around (1 to 3 s + over 3 s) | 38 (28 + 10) | 37 (25 + 12) |
-| Standing out in the Gallery: entry / return (longest) | 4 / 0 (13,310 ms) | 6 / 0 (9,924 ms) |
-| Mask pickup | accepted at first press, 0 s; mesh flag not readable | accepted at first press, 0 s; mesh flag not readable |
-| Run: finished / wall time | yes / 468.2 s | yes / 626.0 s |
+| Area | run 1 | run 2 | run 3 |
+|---|---|---|---|
+| Dig Camp | 16.6 / 367.6 / 3,316 (8) | 16.2 / 363.0 / 2,936 (6) | 18.2 / 451.7 / 3,438 (6) |
+| Tomb Front | 15.7 / 187.9 / 2,163 (3) | 15.8 / 182.8 / 1,888 (2) | 16.1 / 242.2 / 2,117 (4) |
+| Entry Ramp | 14.4 / 77.7 / 468 (0) | 14.7 / 65.2 / 428 (0) | 15.4 / 126.4 / 616 (0) |
+| Hall of Pillars | 15.0 / 220.2 / 3,237 (7) | 15.0 / 229.0 / 2,979 (8) | 15.1 / 300.6 / 3,192 (7) |
+| Blade Bridge | 14.8 / 123.2 / 1,725 (3) | 15.1 / 124.9 / 1,621 (2) | 15.1 / 199.9 / 2,170 (4) |
+| Key Room | 15.8 / 117.8 / 475 (0) | 16.1 / 121.8 / 669 (0) | 14.9 / 199.3 / 819 (0) |
+| Gallery of Kings | 14.7 / 130.7 / 13,310 (4) | 14.3 / 122.5 / 467 (0) | 14.6 / 269.4 / 9,924 (6) |
+| Burial Chamber | 14.6 / 64.2 / 532 (0) | 15.6 / 77.6 / 885 (0) | 15.4 / 118.0 / 916 (0) |
+| Escape run, whole | 15.8 / 174.0 / 11,784 (13) | 14.9 / 157.9 / 11,283 (10) | 15.5 / 274.2 / 12,148 (10) |
+| Gallery, first entry: frames over 1 s / longest frame | 4 / 13,310 ms | 0 / 467 ms | 6 / 9,924 ms |
+| Gallery, return: frames over 1 s / longest frame | 0 / 683 ms | 1 / 1,117 ms | 0 / 738 ms |
+| Frames over 1 s, whole run (1 to 3 s + over 3 s) | 38 (28 + 10) | 28 (24 + 4) | 37 (25 + 12) |
+| Of those, standing out 3x from the 40 frames around (1 to 3 s + over 3 s) | 38 (28 + 10) | 28 (24 + 4) | 37 (25 + 12) |
+| Standing out in the Gallery: entry / return (longest) | 4 / 0 (13,310 ms) | 0 / 1 (1,117 ms) | 6 / 0 (9,924 ms) |
+| Mask pickup | accepted at first press, 0 s; mesh flag not readable | accepted at first press, 0 s; mesh flag not readable | accepted at first press, 0 s; mesh flag not readable |
+| Run: finished / wall time | yes / 468.2 s | yes / 398.6 s | yes / 626.0 s |
 
 **SOFTWARE drawing, Treasury walk on a cloud CPU, 320x180, 121st: run 1 controllers, run 2 tracked hands, run 3 desktop keys**
 
@@ -299,7 +299,7 @@ Notes on row 1:
 - The Treasury is not on the 494tc drive; its figures come from the Treasury walk (areas 1 to 5 with the Treasury), 1 run per play mode on the T4 and 1 per play mode on software drawing.
 - Desktop keys: the mask's mesh flag is not readable by the probe on a desktop page (the mesh is placed only during the draw), so "mesh flag not readable" is a limit of the probe. STATED from reading the code.
 - Fetched over a 5 Mbit/s link: desktop keys, whole play, 89.8 MB in 786 files (1 run); controllers, 63.9 MB in 777 files up to the stop of that run at 165 s (1 run). MEASURED.
-- Software drawing, desktop keys, no wall torch, 1 run on a cloud CPU: 4 frames of 11.7 to 13.3 s in the Gallery during the scorpion fight. The T4 desktop runs with no wall torch show none (3 runs, and a fourth with the cause probe: 0 torches lit, 18 links in the Gallery, longest frame 461 ms, 290.7 s, limit 1,800 s). The probe of that software run did not yet record the torch count or the link calls, so the cause of its 4 frames is UNKNOWN. A software repeat with the cause probe stopped at the far door of the Hall of Pillars after 235 s (the drive left one mirror unaligned on the slow frames; a stop of the drive, not a measured fault of the game); a repeat with the plain probe is running.
+- Software drawing, desktop keys, no wall torch, on a cloud CPU: the first run (468.2 s) has 4 frames of 11.7 to 13.3 s in the Gallery during the scorpion fight; the repeat (398.6 s, limit 3,000 s) has none there (0 torches lit, 8 links in the Gallery on the way in, longest frame 467 ms; 1 frame of 1.1 s on the return). The T4 shows none either (3 runs, and a fourth with the cause probe: 0 torches lit, 18 links in the Gallery, longest frame 461 ms, 290.7 s, limit 1,800 s). The probe of the first software run did not yet record the torch count or the link calls, so the cause of its 4 frames is UNKNOWN; it was not seen again in 1 repeat. In that run the fight took 17 loops of my drive against 7 in the repeat, and the 4 frames stand at one spot about 12 s apart, so my drive or the machine may be behind them rather than the game (STATED, a guess). A software run with the cause probe stopped at the far door of the Hall of Pillars after 235 s (the drive left one mirror unaligned on the slow frames; a stop of the drive, not a measured fault of the game).
 
 ## Row 2. Gallery freezes (frames longer than one second)
 
@@ -611,7 +611,7 @@ The probe reads, at each program-link call, the material name three.js writes at
 - Every figure for a real Quest 3: UNKNOWN. A T4 is not the chip of a Quest 3, a desktop Chrome is not the Quest browser, and the emulator is not the headset.
 - The 123rd merge: NOT MEASURED (not mailed to me).
 - Tracked hands on software drawing, whole play: still running when this was written.
-- The 4 Gallery frames of 11.7 to 13.3 s in the one software desktop run with no wall torch: cause UNKNOWN until the repeat sent at 5:34 PM MST is read.
+- The 4 Gallery frames of 11.7 to 13.3 s in the first software desktop run with no wall torch: cause UNKNOWN; not seen again in 1 repeat.
 - Desktop keys on a link slower than 5 Mbit/s and controllers on a link slower than 10 Mbit/s: the drives stop before the end; no whole-walk figures.
 - The harness on the T4 showed a difference of about 3 ms in steady work between `9d62580` and the live-only candidate in 1 run each; it was not repeated, so no claim is made either way.
 - Most rows have 1 to 3 runs. The long frames differ from run to run on the T4: the long Gallery frame of the 121st read 27.5, 29.7 and 38.7 s in three controller runs.
