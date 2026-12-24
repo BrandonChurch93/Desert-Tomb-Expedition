@@ -102,12 +102,14 @@ export function checkDist(dist, { forbidden = FORBIDDEN, allowed = ALLOWED_HOSTS
   return result;
 }
 
-/** True when the build record in a built site carries the machine that built it (a host name, a processor). */
+/** True when the shipped build record carries machine- or environment-dependent fields (Ruling 538yc). */
 export function machineNamedIn(dist) {
   const p = join(dist, 'build-record.json');
   if (!existsSync(p)) return false;
   const record = JSON.parse(readFileSync(p, 'utf8'));
-  return ['machine', 'hostname', 'cpuModel'].some((k) => Object.prototype.hasOwnProperty.call(record, k));
+  return ['machine', 'hostname', 'cpuModel', 'branch', 'madeAtMountainTime', 'buildSeconds', 'workingTreeClean'].some(
+    (k) => Object.prototype.hasOwnProperty.call(record, k),
+  );
 }
 
 function main() {

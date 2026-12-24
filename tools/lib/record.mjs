@@ -14,13 +14,14 @@ function git(args) {
 }
 export function sha256(buf) { return createHash('sha256').update(buf).digest('hex'); }
 
-function walk(dir, out) {
+function walk(dir, out, skipDirs = null) {
   for (const n of readdirSync(dir).sort()) {
     const p = join(dir, n);
-    if (statSync(p).isDirectory()) walk(p, out); else out.push(p);
+    if (skipDirs && skipDirs.has(p)) continue;
+    if (statSync(p).isDirectory()) walk(p, out, skipDirs); else out.push(p);
   }
 }
-/** Directories whose every file is an input to `npm run build` (`dist/`). */
+/** Directories whose every file is an input to `npm run build` (`dist/`), excluding git-ignored `public/audio/`. */
 export const BUILD_INPUT_DIRS = ['src', 'public', 'config', 'world', 'parts'];
 
 /** Individual root and build-pipeline files read by `npm run build` (`dist/`). */
@@ -30,16 +31,57 @@ export const BUILD_INPUT_FILES = [
   'package-lock.json',
   'tsconfig.json',
   'vite.config.ts',
+  'audio/packs.json',
   'tools/build.mjs',
   'tools/lib/config.mjs',
   'tools/lib/notices.mjs',
   'tools/lib/record.mjs',
 ];
 
-/** One hash over every file the build reads: src/, public/, config/, world/, parts/, index.html, configs, and build pipeline. */
+/** Fixed SHA-256 value for 0 sound packs (SHA-256 of empty bytes). */
+export const EMPTY_PACKS_SHA256 = sha256(Buffer.alloc(0));
+
+/**
+ * Digest of the sound packs (`pack_*.mp3`) available to the build: count, total bytes, and one
+ * SHA-256 over the packs in sorted filename order (Ruling 538yc). Checks `audio/private/packs/`
+ * first (the copy source in tools/build.mjs) and falls back to `public/audio/`.
+ */
+export function packsDigest(root = ROOT) {
+  const candidates = [join(root, 'audio', 'private', 'packs'), join(root, 'public', 'audio')];
+  let packDir = null;
+  let packFiles = [];
+  for (const dir of candidates) {
+    if (!existsSync(dir)) continue;
+    const found = readdirSync(dir).filter((f) => /^pack_.*\.mp3$/i.test(f)).sort();
+    if (found.length > 0) {
+      packDir = dir;
+      packFiles = found;
+      break;
+    }
+  }
+  if (!packDir || packFiles.length === 0) {
+    return { count: 0, bytes: 0, sha256: EMPTY_PACKS_SHA256 };
+  }
+  const h = createHash('sha256');
+  let bytes = 0;
+  for (const name of packFiles) {
+    const buf = readFileSync(join(packDir, name));
+    bytes += buf.length;
+    h.update(name);
+    h.update('\0');
+    h.update(String(buf.length));
+    h.update('\0');
+    h.update(buf);
+    h.update('\0');
+  }
+  return { count: packFiles.length, bytes, sha256: h.digest('hex') };
+}
+
+/** One hash over tracked build inputs: src/, public/ (excluding git-ignored public/audio/), config/, world/, parts/, index.html, audio/packs.json, configs, and build pipeline (Ruling 538yc). */
 export function codeHash(root = ROOT) {
   const seen = new Set();
   const files = [];
+  const skipDirs = new Set([join(root, 'public', 'audio')]);
   const add = (abs) => {
     if (!seen.has(abs)) {
       seen.add(abs);
@@ -50,7 +92,7 @@ export function codeHash(root = ROOT) {
     const abs = join(root, dir);
     if (existsSync(abs)) {
       const found = [];
-      walk(abs, found);
+      walk(abs, found, skipDirs);
       for (const f of found) add(f);
     }
   }

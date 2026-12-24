@@ -5,8 +5,8 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync, utimesSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { codeHash } from './lib/record.mjs';
-import { ensureBuilt, readDistCodeHash } from './lib/serve.mjs';
+import { codeHash, packsDigest, EMPTY_PACKS_SHA256 } from './lib/record.mjs';
+import { ensureBuilt, readDistCodeHash, readDistStamp } from './lib/serve.mjs';
 
 function makeTempProject() {
   const dir = mkdtempSync(join(tmpdir(), 'dte-still-rebuild-'));
@@ -28,6 +28,8 @@ function makeTempProject() {
   writeFileSync(join(dir, 'package-lock.json'), '{}\n');
   writeFileSync(join(dir, 'tsconfig.json'), '{}\n');
   writeFileSync(join(dir, 'vite.config.ts'), 'export default {};\n');
+  mkdirSync(join(dir, 'audio'), { recursive: true });
+  writeFileSync(join(dir, 'audio/packs.json'), '{"packs":{}}\n');
   writeFileSync(join(dir, 'tools/build.mjs'), '// build\n');
   return dir;
 }
@@ -35,7 +37,7 @@ function makeTempProject() {
 function fakeBuild(dir) {
   mkdirSync(join(dir, 'dist'), { recursive: true });
   writeFileSync(join(dir, 'dist/index.html'), '<!doctype html>\n');
-  writeFileSync(join(dir, 'dist/build-record.json'), JSON.stringify({ codeHash: codeHash(dir) }));
+  writeFileSync(join(dir, 'dist/build-record.json'), JSON.stringify({ codeHash: codeHash(dir), packs: packsDigest(dir) }));
 }
 
 describe('ensureBuilt + codeHash (dist freshness across all build inputs)', () => {
@@ -124,6 +126,45 @@ describe('ensureBuilt + codeHash (dist freshness across all build inputs)', () =
       mkdirSync(join(dir, 'docs'), { recursive: true });
       writeFileSync(join(dir, 'docs/notes.md'), 'hello\n');
       expect(ensureBuilt(codeHash(dir), { root: dir, runBuild })).toBe(false);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('keeps codeHash identical with and without packs, hashes audio/packs.json, and rebuilds when packs appear (Ruling 538yc)', () => {
+    const dir = makeTempProject();
+    try {
+      let builds = 0;
+      const runBuild = () => {
+        builds += 1;
+        fakeBuild(dir);
+      };
+
+      // 0-pack build
+      const code0 = codeHash(dir);
+      expect(packsDigest(dir)).toEqual({ count: 0, bytes: 0, sha256: EMPTY_PACKS_SHA256 });
+      expect(ensureBuilt(code0, { root: dir, runBuild })).toBe(true);
+      expect(builds).toBe(1);
+      expect(readDistStamp(dir)).toEqual({ codeHash: code0, packs: { count: 0, bytes: 0, sha256: EMPTY_PACKS_SHA256 } });
+      expect(ensureBuilt(code0, { root: dir, runBuild })).toBe(false);
+
+      // Packs appear in audio/private/packs/ (and public/audio/) -> codeHash MUST stay identical, but serve MUST rebuild
+      mkdirSync(join(dir, 'audio/private/packs'), { recursive: true });
+      mkdirSync(join(dir, 'public/audio'), { recursive: true });
+      writeFileSync(join(dir, 'audio/private/packs/pack_core.mp3'), Buffer.from([1, 2, 3, 4]));
+      writeFileSync(join(dir, 'public/audio/pack_core.mp3'), Buffer.from([1, 2, 3, 4]));
+      expect(codeHash(dir)).toBe(code0);
+      expect(packsDigest(dir).count).toBe(1);
+      expect(packsDigest(dir).bytes).toBe(4);
+      expect(ensureBuilt(codeHash(dir), { root: dir, runBuild })).toBe(true);
+      expect(builds).toBe(2);
+      expect(ensureBuilt(codeHash(dir), { root: dir, runBuild })).toBe(false);
+
+      // One-byte edit to tracked audio/packs.json -> codeHash MUST change and trigger rebuild
+      writeFileSync(join(dir, 'audio/packs.json'), '{"packs":{"a":1}}\n');
+      expect(codeHash(dir)).not.toBe(code0);
+      expect(ensureBuilt(codeHash(dir), { root: dir, runBuild })).toBe(true);
+      expect(builds).toBe(3);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

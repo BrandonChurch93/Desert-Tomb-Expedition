@@ -7,7 +7,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSyn
 import { basename, join } from 'node:path';
 import { loadConfig } from './lib/config.mjs';
 import { prunePlayOnlyDist } from './lib/play-only.mjs';
-import { ROOT, baseRecord, codeHash, writeJson } from './lib/record.mjs';
+import { ROOT, baseRecord, codeHash, packsDigest, writeJson } from './lib/record.mjs';
 
 const playOnly = process.argv.includes('--play-only');
 const started = process.hrtime.bigint();
@@ -27,6 +27,7 @@ if (existsSync(privatePacksDir)) {
 }
 
 const code = codeHash();
+const packs = packsDigest();
 const prevHashEnv = process.env.DTE_BUILD_CODE_HASH;
 const prevPlayOnlyEnv = process.env.DTE_PLAY_ONLY;
 process.env.DTE_BUILD_CODE_HASH = code;
@@ -48,12 +49,14 @@ const seconds = Number(process.hrtime.bigint() - started) / 1e9;
 const record = baseRecord({
   what: playOnly ? 'npm run build:play-only' : 'npm run build',
   codeHash: code,
+  packs,
   buildSeconds: Math.round(seconds * 10) / 10,
   ...(playOnlySummary ? { playOnly: playOnlySummary.manifest } : {}),
 });
-// What ships with the site names no machine: the record in dist/ leaves out the machine that built it.
-// The whole record, machine included, stays on that machine under out/work/build/, which git ignores.
-const { machine, ...shipped } = record;
+// Ruling 538yc: the shipped dist/build-record.json keeps only machine-independent fields so the
+// same tracked head produces byte-identical dist/ on every machine and under every branch name.
+// The five machine-dependent fields stay in the unshipped full record under out/work/build/.
+const { machine, branch, madeAtMountainTime, buildSeconds, workingTreeClean, ...shipped } = record;
 writeJson(join(ROOT, 'out', 'work', 'build', 'build-record.json'), record);
 writeJson(join(ROOT, 'dist', 'build-record.json'), shipped);
 if (playOnlySummary) {

@@ -4,32 +4,49 @@ import { readFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, normalize, extname } from 'node:path';
 import { execFileSync, spawn } from 'node:child_process';
-import { ROOT, codeHash } from './record.mjs';
+import { ROOT, codeHash, packsDigest } from './record.mjs';
 
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary', '.ktx2': 'image/ktx2', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8' };
 
-/** Reads the recorded build-input hash from dist/build-record.json, or null when missing/unreadable. */
-export function readDistCodeHash(root = ROOT) {
+/** Reads the recorded build-input hash and packs digest from dist/build-record.json, or null when missing/unreadable. */
+export function readDistStamp(root = ROOT) {
   const indexHtml = join(root, 'dist', 'index.html');
   const stamp = join(root, 'dist', 'build-record.json');
   if (!existsSync(indexHtml) || !existsSync(stamp)) return null;
   try {
     const parsed = JSON.parse(readFileSync(stamp, 'utf8'));
-    return typeof parsed?.codeHash === 'string' ? parsed.codeHash : null;
+    if (typeof parsed?.codeHash !== 'string') return null;
+    const p = parsed.packs;
+    const packs =
+      p && typeof p === 'object' && typeof p.count === 'number' && typeof p.bytes === 'number' && typeof p.sha256 === 'string'
+        ? { count: p.count, bytes: p.bytes, sha256: p.sha256 }
+        : null;
+    return { codeHash: parsed.codeHash, packs };
   } catch {
     return null;
   }
 }
 
+/** Reads the recorded build-input hash from dist/build-record.json, or null when missing/unreadable. */
+export function readDistCodeHash(root = ROOT) {
+  return readDistStamp(root)?.codeHash ?? null;
+}
+
+function packsMatch(a, b) {
+  if (!a || !b) return false;
+  return a.count === b.count && a.bytes === b.bytes && a.sha256 === b.sha256;
+}
+
 /**
  * Single freshness gate for dist/: rebuilds whenever dist/ is missing or its recorded
- * build-input hash (dist/build-record.json) differs from the current hash over all build inputs.
- * Never relies on file mtimes. Returns true when a rebuild ran, false when skipped.
+ * build-input hash OR sound-pack digest (dist/build-record.json) differs from the current
+ * workspace state (Ruling 538yc). Never relies on file mtimes. Returns true when a rebuild ran.
  */
-export function ensureBuilt(codeHashNow, { quiet = true, root = ROOT, runBuild } = {}) {
-  const want = codeHashNow ?? codeHash(root);
-  const have = readDistCodeHash(root);
-  if (have === want) return false;
+export function ensureBuilt(codeHashNow, { quiet = true, root = ROOT, runBuild, packsNow } = {}) {
+  const wantCode = codeHashNow ?? codeHash(root);
+  const wantPacks = packsNow ?? packsDigest(root);
+  const have = readDistStamp(root);
+  if (have && have.codeHash === wantCode && packsMatch(have.packs, wantPacks)) return false;
   if (runBuild) {
     runBuild();
   } else {
@@ -42,10 +59,11 @@ export function ensureBuilt(codeHashNow, { quiet = true, root = ROOT, runBuild }
  * Async version of ensureBuilt for test workers and async callers so the Node event loop
  * keeps answering RPC heartbeats while `tools/build.mjs` runs.
  */
-export async function ensureBuiltAsync(codeHashNow, { quiet = true, root = ROOT, runBuild } = {}) {
-  const want = codeHashNow ?? codeHash(root);
-  const have = readDistCodeHash(root);
-  if (have === want) return false;
+export async function ensureBuiltAsync(codeHashNow, { quiet = true, root = ROOT, runBuild, packsNow } = {}) {
+  const wantCode = codeHashNow ?? codeHash(root);
+  const wantPacks = packsNow ?? packsDigest(root);
+  const have = readDistStamp(root);
+  if (have && have.codeHash === wantCode && packsMatch(have.packs, wantPacks)) return false;
   if (runBuild) {
     await runBuild();
   } else {

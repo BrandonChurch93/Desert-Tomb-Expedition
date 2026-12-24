@@ -12,9 +12,17 @@ describe('the build record in a built site', () => {
     writeFileSync(join(dir, 'build-record.json'), JSON.stringify({ project: 'x', commit: 'abc', codeHash: 'def' }));
     expect(machineNamedIn(dir)).toBe(false);
   });
-  it('is caught when it carries the machine that built it', () => {
-    const dir = mkdtempSync(join(tmpdir(), 'dte-record-'));
-    writeFileSync(join(dir, 'build-record.json'), JSON.stringify({ project: 'x', machine: { hostname: 'h', cpuModel: 'c' } }));
-    expect(machineNamedIn(dir)).toBe(true);
+  it('is caught when it carries the machine or any machine-dependent field (Ruling 538yc)', () => {
+    for (const extra of [
+      { machine: { hostname: 'h', cpuModel: 'c' } },
+      { branch: 'main' },
+      { madeAtMountainTime: 'Dec 24, 2026, 7:00:00 AM MST' },
+      { buildSeconds: 24.7 },
+      { workingTreeClean: true },
+    ]) {
+      const dir = mkdtempSync(join(tmpdir(), 'dte-record-'));
+      writeFileSync(join(dir, 'build-record.json'), JSON.stringify({ project: 'x', commit: 'abc', codeHash: 'def', ...extra }));
+      expect(machineNamedIn(dir)).toBe(true);
+    }
   });
 });
