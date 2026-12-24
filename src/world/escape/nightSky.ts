@@ -991,6 +991,9 @@ interface SavedSceneState {
   background: THREE.Color | THREE.Texture | THREE.CubeTexture | null;
   fog: THREE.Fog | THREE.FogExp2 | null;
   sunLight: THREE.DirectionalLight | null;
+  sunColor: THREE.Color | null;
+  sunPosition: THREE.Vector3 | null;
+  sunTargetPosition: THREE.Vector3 | null;
   sunIntensity: number | null;
   sunVisible: boolean | null;
   sunCastShadow: boolean | null;
@@ -1052,6 +1055,18 @@ export class EscapeNightAtmosphereController {
 
   public isApplied(): boolean {
     return this.nightApplied;
+  }
+
+  /**
+   * Returns true when the ancestor scene already owns `camp_sunset_sun`
+   * (DirectionalLight), so Escape can reuse that single DirectionalLight for
+   * night moonlight without changing NUM_DIR_LIGHTS or recompiling shaders.
+   */
+  public hasSceneSunLight(anchor: THREE.Object3D): boolean {
+    if (this.saved) return this.saved.sunLight !== null;
+    const scene = findAncestorScene(anchor);
+    if (!scene) return false;
+    return scene.getObjectByName('camp_sunset_sun') instanceof THREE.DirectionalLight;
   }
 
   public setSkyDomeTexture(tex: THREE.Texture | null): void {
@@ -1264,6 +1279,9 @@ export class EscapeNightAtmosphereController {
         background: scene.background,
         fog: scene.fog,
         sunLight,
+        sunColor: sunLight ? sunLight.color.clone() : null,
+        sunPosition: sunLight ? sunLight.position.clone() : null,
+        sunTargetPosition: sunLight ? sunLight.target.position.clone() : null,
         sunIntensity: sunLight ? sunLight.intensity : null,
         sunVisible: sunLight ? sunLight.visible : null,
         sunCastShadow: sunLight ? sunLight.castShadow : null,
@@ -1355,26 +1373,21 @@ export class EscapeNightAtmosphereController {
     this.nightFog.far = dayFogFar + (ESCAPE_NIGHT_SPEC.fogFar - dayFogFar) * blend;
     scene.fog = this.nightFog;
 
-    const isMidFade = blend < 0.999;
-
     if (!this.skyDome) {
       this.skyDome = createNightSkyDome();
+      const initMat = this.skyDome.material as THREE.MeshBasicMaterial;
+      initMat.transparent = true;
       if (this.skyDomeBakedTex) {
-        const initMat = this.skyDome.material as THREE.MeshBasicMaterial;
         initMat.map?.dispose();
         initMat.map = this.skyDomeBakedTex;
-        initMat.needsUpdate = true;
       }
+      initMat.needsUpdate = true;
     }
     if (this.skyDome.parent !== scene) {
       scene.add(this.skyDome);
     }
     this.skyDome.visible = true;
     const skyMat = this.skyDome.material as THREE.MeshBasicMaterial;
-    if (skyMat.transparent !== isMidFade) {
-      skyMat.transparent = isMidFade;
-      skyMat.needsUpdate = true;
-    }
     skyMat.opacity = blend;
 
     if (!this.starfield) {
@@ -1389,6 +1402,15 @@ export class EscapeNightAtmosphereController {
 
     if (!this.framing) {
       this.framing = createExteriorNightFraming(this.seed);
+      this.framing.group.traverse((node) => {
+        if (!(node instanceof THREE.Mesh)) return;
+        const mat = node.material;
+        if (!(mat instanceof THREE.Material)) return;
+        if (node.name.includes('collapse_dust') || node.name.includes('mist') || node.name.includes('shadow')) {
+          return;
+        }
+        mat.transparent = true;
+      });
     }
     this.framing.update(t);
     if (this.framing.group.parent !== scene) {
@@ -1409,10 +1431,6 @@ export class EscapeNightAtmosphereController {
         }
         mat.opacity = (mat.userData.baseOpacity as number) * blend;
       } else {
-        if (mat.transparent !== isMidFade) {
-          mat.transparent = isMidFade;
-          mat.needsUpdate = true;
-        }
         mat.opacity = blend;
       }
     });
@@ -1444,15 +1462,53 @@ export class EscapeNightAtmosphereController {
       }
     }
 
+    // Job 494xg: Keep camp_sunset_sun visible and castShadow constant across the
+    // entire escape walk so NUM_DIR_LIGHTS and NUM_DIR_LIGHT_SHADOWS never change
+    // (avoiding a full-scene shader recompile at Tomb Front / Canyon Mouth).
+    // Crossfade the single DirectionalLight from afternoon sun (blend <= 0.5) to
+    // exterior night moonlight (blend > 0.5, confined outdoors by clampedOutdoor).
     if (s.sunLight && s.sunIntensity !== null) {
-      s.sunLight.intensity = s.sunIntensity * (1 - blend);
-      const sunOff =
-        !isMidFade && (escapeProgress === undefined || escapeProgress >= ESCAPE_NIGHT_BLEND_END);
       if (s.sunVisible !== null) {
-        s.sunLight.visible = sunOff ? false : s.sunVisible;
+        s.sunLight.visible = s.sunVisible;
       }
       if (s.sunCastShadow !== null) {
-        s.sunLight.castShadow = sunOff ? false : s.sunCastShadow;
+        s.sunLight.castShadow = s.sunCastShadow;
+      }
+      if (blend <= 0.5) {
+        const dayFade = Math.max(0, 1 - blend * 2);
+        s.sunLight.intensity = s.sunIntensity * dayFade;
+        if (s.sunColor) s.sunLight.color.copy(s.sunColor);
+        if (s.sunPosition) s.sunLight.position.copy(s.sunPosition);
+        if (s.sunTargetPosition) s.sunLight.target.position.copy(s.sunTargetPosition);
+      } else {
+        const moonFade = Math.min(1, (blend - 0.5) * 2);
+        const s13bSwing =
+          eyeZ !== null && eyeZ !== undefined
+            ? Math.max(0, Math.min(1, (eyeZ - 19.0) / 4.5))
+            : 0;
+        const moonColorHex =
+          s13bSwing > 0.5 ? ESCAPE_NIGHT_SPEC.s13bMoonColorHex : ESCAPE_NIGHT_SPEC.moonColorHex;
+        const moonIntensity =
+          ESCAPE_NIGHT_SPEC.moonIntensity +
+          (ESCAPE_NIGHT_SPEC.s13bMoonIntensity - ESCAPE_NIGHT_SPEC.moonIntensity) * s13bSwing;
+        s.sunLight.color.setHex(moonColorHex);
+        s.sunLight.intensity = moonIntensity * moonFade * clampedOutdoor;
+        s.sunLight.position.set(
+          ESCAPE_NIGHT_SPEC.moonPosition[0] +
+            (ESCAPE_NIGHT_SPEC.s13bMoonPosition[0] - ESCAPE_NIGHT_SPEC.moonPosition[0]) * s13bSwing,
+          ESCAPE_NIGHT_SPEC.moonPosition[1] +
+            (ESCAPE_NIGHT_SPEC.s13bMoonPosition[1] - ESCAPE_NIGHT_SPEC.moonPosition[1]) * s13bSwing,
+          ESCAPE_NIGHT_SPEC.moonPosition[2] +
+            (ESCAPE_NIGHT_SPEC.s13bMoonPosition[2] - ESCAPE_NIGHT_SPEC.moonPosition[2]) * s13bSwing,
+        );
+        s.sunLight.target.position.set(
+          ESCAPE_NIGHT_SPEC.moonTarget[0] +
+            (ESCAPE_NIGHT_SPEC.s13bMoonTarget[0] - ESCAPE_NIGHT_SPEC.moonTarget[0]) * s13bSwing,
+          ESCAPE_NIGHT_SPEC.moonTarget[1] +
+            (ESCAPE_NIGHT_SPEC.s13bMoonTarget[1] - ESCAPE_NIGHT_SPEC.moonTarget[1]) * s13bSwing,
+          ESCAPE_NIGHT_SPEC.moonTarget[2] +
+            (ESCAPE_NIGHT_SPEC.s13bMoonTarget[2] - ESCAPE_NIGHT_SPEC.moonTarget[2]) * s13bSwing,
+        );
       }
     }
     // Confine cool sky-blue hemisphere shift on scene-global `camp_open_sky` to outdoors
@@ -1534,6 +1590,9 @@ export class EscapeNightAtmosphereController {
     }
     if (s.sunLight && s.sunIntensity !== null) {
       s.sunLight.intensity = s.sunIntensity;
+      if (s.sunColor) s.sunLight.color.copy(s.sunColor);
+      if (s.sunPosition) s.sunLight.position.copy(s.sunPosition);
+      if (s.sunTargetPosition) s.sunLight.target.position.copy(s.sunTargetPosition);
       if (s.sunVisible !== null) s.sunLight.visible = s.sunVisible;
       if (s.sunCastShadow !== null) s.sunLight.castShadow = s.sunCastShadow;
     }
