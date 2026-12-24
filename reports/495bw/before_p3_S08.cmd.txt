@@ -1,0 +1,3 @@
+node tools/record-walk.mjs --from-tick 16341 --ticks 504 --size 320x180 --fps 5 --tier film --cuts 16341:walker,16821:S08 --frames-dir /home/user/workspace/escape_work/out/work/495bw/before_p3_S08
+# head: 0af05b5f3f0e0954d82a4c1c061efd099803e090
+# result: 42/42 frames, 173.487 s, page errors 0
