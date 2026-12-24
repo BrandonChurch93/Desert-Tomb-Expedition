@@ -2488,6 +2488,7 @@ export class Engine {
   farRoomCullEnabled = parseFarRoomCullSwitch(typeof window !== 'undefined' ? window.location.search : '');
   /** What the culler last applied (null before the first drawing). */
   lastRoomVisibility: RoomVisibility | null = null;
+  private readonly fixedLights = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('fixedLights') === '1'; // Ruling 538wf: `?fixedLights=1` holds live play at the fixed light count in every room; default off.
   private readonly cullEye = new THREE.Vector3();
   private readonly engineWarmup = new EngineWarmupQueue();
   private warmupFrameToken = 0;
@@ -2624,7 +2625,7 @@ export class Engine {
       !vis.standingIn.includes('ramp');
     const target =
       targetOverride ??
-      (pillarsPooled ? CONSTANT_POINT_LIGHT_TARGET : pointLightTargetForVisibility(vis, escapeActive));
+      (pillarsPooled || (this.mode === 'live' && this.fixedLights) ? CONSTANT_POINT_LIGHT_TARGET : pointLightTargetForVisibility(vis, escapeActive));
     if (target === null) {
       this.pointLightPool.restore();
       if (this.mode === 'live' && vis && vis.standingIn.length > 0) {
