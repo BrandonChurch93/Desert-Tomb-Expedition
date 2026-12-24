@@ -2523,7 +2523,10 @@ export class Engine {
   private readonly fixedLights = typeof window === 'undefined' || new URLSearchParams(window.location.search).get('fixedLights') !== '0'; // Ruling 538xh (Job 494zd): fixed K=14 is default on in live play; `?fixedLights=0` restores 125th per-room counts.
   private readonly cullEye = new THREE.Vector3();
   private readonly engineWarmup = new EngineWarmupQueue();
-  private readonly loggedWarmupSlots = new Set<string>();
+  private readonly warmupSlotMetrics = new Map<
+    string,
+    { areas: string; programs: number; ms: number; t0: number; p0: number; dirty: boolean }
+  >();
   private warmupFrameToken = 0;
   private xrSessionSupported = false;
   private xrSessionWarmed = false;
@@ -2625,6 +2628,7 @@ export class Engine {
       typeof window !== 'undefined' &&
       new URLSearchParams(window.location.search).get('sessionGrade') === '0';
     const passes = this.buildXrSessionWarmupPasses(true);
+    let framesToReady = 0;
     await warmSceneForXrSessionAsync(this.renderer, this.scene, this.camera, {
       gradeOff,
       passes,
@@ -2636,9 +2640,19 @@ export class Engine {
       },
       yieldFrame: () =>
         typeof requestAnimationFrame === 'function'
-          ? new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+          ? new Promise<void>((resolve) =>
+              requestAnimationFrame(() => {
+                framesToReady += 1;
+                resolve();
+              }),
+            )
           : Promise.resolve(),
     });
+    const timeToReadyMs = Math.round(typeof performance !== 'undefined' ? performance.now() : 0);
+    const progs = this.renderer.info.programs?.length ?? 0;
+    console.info(
+      `[495bs-ready] timeToReadyMs=${timeToReadyMs} framesToReady=${framesToReady} programs=${progs}`,
+    );
     this.xrSessionWarmed = true;
     this.xrSessionWarmedDeferredSig = this.currentDeferredReadySig();
   }
@@ -2703,6 +2717,24 @@ export class Engine {
       // Gallery's 6-face CubeCamera (NoToneMapping). Then warm every ahead interior area
       // (3..9, including area 3's ramp_night_lintel_seal_mat and hidden escape meshes, restored
       // in `finally`) via compileAsync, 1 mesh per frame.
+      const recordSlotBefore = (id: string, areas: string): void => {
+        let entry = this.warmupSlotMetrics.get(id);
+        if (!entry) {
+          entry = { areas, programs: 0, ms: 0, t0: 0, p0: 0, dirty: false };
+          this.warmupSlotMetrics.set(id, entry);
+        }
+        entry.t0 = typeof performance !== 'undefined' ? performance.now() : 0;
+        entry.p0 = this.renderer.info.programs?.length ?? 0;
+      };
+      const recordSlotAfter = (id: string): void => {
+        const entry = this.warmupSlotMetrics.get(id);
+        if (!entry) return;
+        const now = typeof performance !== 'undefined' ? performance.now() : 0;
+        const pNow = this.renderer.info.programs?.length ?? 0;
+        entry.ms += Math.max(0, now - entry.t0);
+        entry.programs += Math.max(0, pNow - entry.p0);
+        entry.dirty = true;
+      };
       slots.push({
         id: 'xrGalleryCubeNoToneK14',
         areaIds: ['7', '8', '9'],
@@ -2710,13 +2742,13 @@ export class Engine {
         includeHidden: true,
         offscreenTarget: true,
         onBeforeSlice: () => {
-          if (!this.loggedWarmupSlots.has('xrGalleryCubeNoToneK14')) {
-            this.loggedWarmupSlots.add('xrGalleryCubeNoToneK14');
-            console.info('[495bs-warmup] slot=xrGalleryCubeNoToneK14 areas=7,8,9 offscreen=true');
-          }
+          recordSlotBefore('xrGalleryCubeNoToneK14', '7,8,9');
           this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true);
         },
-        onAfterSlice: () => this.pointLightPool?.restore(),
+        onAfterSlice: () => {
+          this.pointLightPool?.restore();
+          recordSlotAfter('xrGalleryCubeNoToneK14');
+        },
       });
       slots.push({
         id: 'xrAheadAllRoomsK14',
@@ -2728,13 +2760,13 @@ export class Engine {
         ],
         includeHidden: true,
         onBeforeSlice: () => {
-          if (!this.loggedWarmupSlots.has('xrAheadAllRoomsK14')) {
-            this.loggedWarmupSlots.add('xrAheadAllRoomsK14');
-            console.info('[495bs-warmup] slot=xrAheadAllRoomsK14 areas=3,4,4a,5,6,7,8,9 offscreen=false');
-          }
+          recordSlotBefore('xrAheadAllRoomsK14', '3,4,4a,5,6,7,8,9');
           this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true);
         },
-        onAfterSlice: () => this.pointLightPool?.restore(),
+        onAfterSlice: () => {
+          this.pointLightPool?.restore();
+          recordSlotAfter('xrAheadAllRoomsK14');
+        },
       });
     }
 
@@ -2843,6 +2875,15 @@ export class Engine {
       xrDoorHoldChainPhaseB: doorHeld,
       xrDoorHoldBatchSize: doorHeld ? 16 : undefined,
     });
+    if (res.phase === 'idle') {
+      for (const [id, entry] of this.warmupSlotMetrics) {
+        if (!entry.dirty) continue;
+        entry.dirty = false;
+        console.info(
+          `[495bs-warmup] slot=${id} areas=${entry.areas} programs=${entry.programs} ms=${Math.round(entry.ms)}`,
+        );
+      }
+    }
     return res.phase === 'compile' || res.phase === 'jit';
   }
 
