@@ -36,13 +36,10 @@ import {
 import {
   CONSTANT_POINT_LIGHT_TARGET,
   ConstantPointLightPool,
-  isDeepInteriorWarmupObject,
   pointLightTargetForVisibility,
   PRE_BRIDGE_MASKED_LIGHT_AREAS,
 } from '../scene/lightCulling';
 import {
-  AREA_ARRIVAL_POINT_LIGHT_COUNTS,
-  arrivalPointLightCountForObject,
   BURIAL_K14_WARMUP_AREAS,
   EngineWarmupQueue,
   GALLERY_ENV_WARMUP_AREAS,
@@ -50,7 +47,6 @@ import {
   PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
   PILLARS_FAR_DOOR_WARMUP_AREAS,
   TREASURY_APPROACH_HIDDEN_WARMUP_NAMES,
-  TREASURY_APPROACH_WARMUP_AREAS,
   type EngineRoomWarmupSlotRequest,
   type EngineWarmupStats,
 } from '../scene/roomWarmup';
@@ -552,28 +548,22 @@ export class Engine {
                 }
                 return Promise.resolve();
               }
-              const arrivalLights =
-                arrivalPointLightCountForObject(obj) ??
-                (isDeepInteriorWarmupObject(obj) ? CONSTANT_POINT_LIGHT_TARGET : null);
-              // Ruling 538sn: pass desktop batch (4) and let stepFrame clamp XR to 1 while walking
-              // and lift to 4 while held at a closed door waiting on the next section.
+              // Ruling 538sn / 538xb (Job 494za): every deferred warm-up builds at fixed K=14
+              // (CONSTANT_POINT_LIGHT_TARGET) in small slices (desktop 4, XR 1 while walking / 4 at held door).
               const baseBatch = 4;
-              const passes =
-                arrivalLights !== null
-                  ? [
-                      {
-                        batchSize: baseBatch,
-                        onBeforeSlice: () => {
-                          if (roomCullStack.depth() === 0) {
-                            this.applyPointLightCullingFor(this.camera, arrivalLights, true);
-                          }
-                        },
-                        onAfterSlice: () => {
-                          if (roomCullStack.depth() === 0) this.pointLightPool?.restore();
-                        },
-                      },
-                    ]
-                  : [{ batchSize: baseBatch }];
+              const passes = [
+                {
+                  batchSize: baseBatch,
+                  onBeforeSlice: () => {
+                    if (roomCullStack.depth() === 0) {
+                      this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
+                    }
+                  },
+                  onAfterSlice: () => {
+                    if (roomCullStack.depth() === 0) this.pointLightPool?.restore();
+                  },
+                },
+              ];
               return this.engineWarmup.enqueueDeferredObject(obj, { passes });
             }
           : undefined,
@@ -2536,21 +2526,11 @@ export class Engine {
             hiddenNames: PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
             requiresMainTarget: true,
             onBeforeSlice: () =>
-              this.applyPointLightCullingFor(cam, AREA_ARRIVAL_POINT_LIGHT_COUNTS['5'], true),
+              this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
             onAfterSlice: () => this.pointLightPool?.restore(),
           });
         }
       } else if (inPillars) {
-        slots.push({
-          id: 'treasuryApproachK10',
-          areaIds: TREASURY_APPROACH_WARMUP_AREAS,
-          batchSize: roomBatch,
-          hiddenNames: TREASURY_APPROACH_HIDDEN_WARMUP_NAMES,
-          includeUntagged: true,
-          onBeforeSlice: () =>
-            this.applyPointLightCullingFor(cam, AREA_ARRIVAL_POINT_LIGHT_COUNTS['4a'], true),
-          onAfterSlice: () => this.pointLightPool?.restore(),
-        });
         if (m.pillarsOilLit && m.pillarsFarDoorOpenProgress <= 0 && cam.position.z > -30) {
           slots.push({
             id: 'pillarsFarDoor',
@@ -2558,15 +2538,17 @@ export class Engine {
             batchSize: roomBatch,
             hiddenNames: PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
             onBeforeSlice: () =>
-              this.applyPointLightCullingFor(cam, AREA_ARRIVAL_POINT_LIGHT_COUNTS['5'], true),
+              this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
             onAfterSlice: () => this.pointLightPool?.restore(),
           });
         }
-        if (m.pillarsOilLit && !(m.pillarsFarDoorOpenProgress > 0 && m.pillarsFarDoorOpenProgress < 0.99)) {
+        if (!(m.pillarsFarDoorOpenProgress > 0 && m.pillarsFarDoorOpenProgress < 0.99)) {
           slots.push({
             id: 'pillarsBridgeK14',
             areaIds: PILLARS_BRIDGE_K14_WARMUP_AREAS,
             batchSize: roomBatch,
+            hiddenNames: TREASURY_APPROACH_HIDDEN_WARMUP_NAMES,
+            includeUntagged: true,
             onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
             onAfterSlice: () => this.pointLightPool?.restore(),
           });
@@ -2616,6 +2598,14 @@ export class Engine {
     if (!this.pointLightPool) return;
     const vis = this.lastRoomVisibility;
     const escapeActive = this.walkSim?.state.mechanisms.escapeActive === true;
+    // Ruling 538xb (Job 494za): live play asks for fixed K=14 point lights at every draw
+    // (from first Dig Camp frame through Treasury and escape); stills and diagnostic views stay unchanged
+    // (keeping pillarsPooled at 14 for non-live capture/stills views as on ed9c8ad7).
+    const isLivePlay =
+      this.mode === 'live' &&
+      !this.activePhase3View &&
+      !this.readingTestView &&
+      !this.customCamera;
     const pillarsPooled =
       !escapeActive &&
       vis !== null &&
@@ -2625,7 +2615,9 @@ export class Engine {
       !vis.standingIn.includes('ramp');
     const target =
       targetOverride ??
-      (pillarsPooled || (this.mode === 'live' && this.fixedLights) ? CONSTANT_POINT_LIGHT_TARGET : pointLightTargetForVisibility(vis, escapeActive));
+      (pillarsPooled
+        ? CONSTANT_POINT_LIGHT_TARGET
+        : pointLightTargetForVisibility(vis, escapeActive, isLivePlay));
     if (target === null) {
       this.pointLightPool.restore();
       if (this.mode === 'live' && vis && vis.standingIn.length > 0) {

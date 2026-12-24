@@ -36,9 +36,10 @@ export const BURIAL_K14_WARMUP_AREAS: readonly string[] = ['8'];
 export const DEFAULT_WARMUP_BATCH_SIZE = 4;
 
 /**
- * Ruling 538vy (Job 494yf): per-area arrival `NUM_POINT_LIGHTS` table used in live play so
- * deferred and room warm-up build each area's shaders at the light count that area actually
- * draws with on arrival rather than the walker's current room count.
+ * Legacy Ruling 538vy (Job 494yf) per-area arrival `NUM_POINT_LIGHTS` table.
+ * Unreachable in live play under Ruling 538xb (Job 494za): `Engine` now builds every live
+ * draw and every warm-up pass at fixed `CONSTANT_POINT_LIGHT_TARGET` (14) and the
+ * `treasuryApproachK10` room-warmup slot has been removed from `src/core/engine.ts`.
  */
 export const AREA_ARRIVAL_POINT_LIGHT_COUNTS: Readonly<Record<string, number>> = Object.freeze({
   '1': 6,

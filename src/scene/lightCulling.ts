@@ -63,14 +63,23 @@ const DEEP_INTERIOR_NAME_PREFIXES = [
 ];
 
 /**
- * Choose the counted PointLight target for the current room visibility, or `null` when
- * the pool should pass through untouched (Camp, Front Door, Ramp, Hall of Pillars, Treasury).
+ * Choose the counted PointLight target for the current room visibility.
+ *
+ * In live play (`liveMode === true`, Ruling 538xb / Job 494za, reusing Gallery Hall's
+ * 494xw trial f658e503), every draw from the first Dig Camp frame through the Treasury
+ * and the escape uses the single fixed count `CONSTANT_POINT_LIGHT_TARGET` (14),
+ * eliminating shader program invalidations across room transitions.
+ *
+ * In non-live modes (`liveMode === false`: stills and diagnostic views), earlier rooms
+ * (Camp, Front Door, Ramp, Hall of Pillars, Treasury) pass through untouched (`null`)
+ * and deep interior / escape rooms use `CONSTANT_POINT_LIGHT_TARGET` (14).
  */
 export function pointLightTargetForVisibility(
   vis: RoomVisibility | null,
   escapeActive = false,
+  liveMode = false,
 ): number | null {
-  if (escapeActive) {
+  if (liveMode || escapeActive) {
     return CONSTANT_POINT_LIGHT_TARGET;
   }
   if (!vis || vis.zone === 'outdoor' || vis.zone === 'fallback' || vis.standingIn.length === 0) {
