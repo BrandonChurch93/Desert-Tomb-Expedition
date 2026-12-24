@@ -258,6 +258,7 @@ export type WarmupRendererLike = Pick<THREE.WebGLRenderer, 'compile' | 'compileA
   render?: (scene: THREE.Object3D, camera: THREE.Camera) => void;
   getRenderTarget?: () => THREE.WebGLRenderTarget | null;
   setRenderTarget?: (target: THREE.WebGLRenderTarget | null) => void;
+  toneMapping?: THREE.ToneMapping;
   shadowMap?: { autoUpdate: boolean };
   xr?: { enabled: boolean; isPresenting?: boolean };
 };
@@ -587,6 +588,10 @@ export interface EngineDeferredWarmupPass {
   onBeforeSlice?: () => void;
   /** Hook run in `finally` after compiling or JIT-drawing a slice (e.g. restore light pool). */
   onAfterSlice?: () => void;
+  /** Optional fog variant to temporarily bind during compile/JIT (restored in `finally`). */
+  fogVariant?: 'exp2';
+  /** When true, compile against the direct framebuffer (`setRenderTarget(null)`) for TONE_MAPPING XR shaders. */
+  directFramebuffer?: boolean;
 }
 
 export interface EngineDeferredWarmupOptions {
@@ -686,12 +691,16 @@ interface RoomSlotState {
   jitWarmedKeys: Set<string>;
 }
 
+const SCORPION_WARMUP_FOG_EXP2 = new THREE.FogExp2(0x140f0a, 0.015);
+
 interface PendingCompileSlice {
   slice: THREE.Object3D[];
   done: boolean;
   requiresMainTarget: boolean;
   revealRoot: THREE.Object3D | null;
   allowHiddenAncestors: boolean;
+  fogVariant?: 'exp2';
+  directFramebuffer?: boolean;
   onBeforeSlice?: () => void;
   onAfterSlice?: () => void;
   onComplete: (renderer: WarmupRendererLike) => void;
@@ -776,8 +785,19 @@ export class EngineWarmupQueue {
   ): Promise<void> {
     const meshes = collectUniqueMaterialMeshes(root);
     if (meshes.length === 0) return Promise.resolve();
-    const passes: readonly EngineDeferredWarmupPass[] =
+    const basePasses: readonly EngineDeferredWarmupPass[] =
       opts?.passes && opts.passes.length > 0 ? opts.passes : [{ batchSize: 1 }];
+    const passes: readonly EngineDeferredWarmupPass[] =
+      root.name === 'scorpion_root'
+        ? [
+            ...basePasses,
+            // Order 495by: warm the FogExp2 variant (desktop reading-test / FogExp2 views) and
+            // the direct-framebuffer CustomToneMapping variant (WebXR stereo presentation) for
+            // all 6 scorpion materials so the first visible scorpion frame links 0 new programs.
+            { ...basePasses[0], fogVariant: 'exp2' as const },
+            { ...basePasses[0], directFramebuffer: true },
+          ]
+        : basePasses;
     const priority = deferredJobWalkPriority(root);
     return new Promise<void>((resolve) => {
       const job: DeferredWarmupJob = {
@@ -932,7 +952,10 @@ export class EngineWarmupQueue {
       : [];
     const savedMasks: Array<{ obj: THREE.Object3D; mask: number }> = [];
     const inXr = ctx.renderer.xr?.isPresenting === true;
+    const prevFog = ctx.scene.fog;
+    const swappedFog = pending.fogVariant === 'exp2';
     try {
+      if (swappedFog) ctx.scene.fog = SCORPION_WARMUP_FOG_EXP2;
       pending.onBeforeSlice?.();
       for (const obj of pending.slice) {
         if (obj.layers.mask === 0) {
@@ -942,10 +965,11 @@ export class EngineWarmupQueue {
         initializeObjectTextures(ctx.renderer, obj);
       }
       // On desktop, Sampler renders into an offscreen WebGLRenderTarget matching `getWarmupTarget()`.
-      // In immersive XR, Three.js renders directly to the XR framebuffer (`renderTarget === null`),
-      // so Phase A `compileAsync` already compiled the exact XR shader variant; running an offscreen
-      // WebGLRenderTarget JIT draw in XR would compile a second unused shader variant on Phase B.
-      if (!inXr) {
+      // In immersive XR (or direct-framebuffer TONE_MAPPING warmup), Three.js renders directly to
+      // the main/XR framebuffer (`renderTarget === null`), so Phase A `compileAsync` already compiled
+      // the exact shader variant; skip the offscreen JIT draw to avoid compiling an unused variant
+      // or drawing into the live canvas.
+      if (!inXr && !pending.directFramebuffer) {
         runWarmupJitDraw(
           ctx.renderer,
           ctx.scene,
@@ -959,6 +983,7 @@ export class EngineWarmupQueue {
       // Ignore transient warmup errors; Three.js compiles/uploads on first draw.
     } finally {
       pending.onAfterSlice?.();
+      if (swappedFog) ctx.scene.fog = prevFog;
       for (const entry of savedMasks) {
         entry.obj.layers.mask = entry.mask;
       }
@@ -978,6 +1003,8 @@ export class EngineWarmupQueue {
     onAfterSlice: (() => void) | undefined,
     onComplete: (renderer: WarmupRendererLike) => void,
     ctx: EngineWarmupStepContext,
+    fogVariant?: 'exp2',
+    directFramebuffer?: boolean,
   ): void {
     const pending: PendingCompileSlice = {
       slice,
@@ -985,6 +1012,8 @@ export class EngineWarmupQueue {
       requiresMainTarget,
       revealRoot,
       allowHiddenAncestors,
+      fogVariant,
+      directFramebuffer,
       onBeforeSlice,
       onAfterSlice,
       onComplete,
@@ -1000,9 +1029,18 @@ export class EngineWarmupQueue {
         ? ctx.renderer.getRenderTarget()
         : null;
     const boundOffscreenTarget = !inXr && typeof ctx.renderer.setRenderTarget === 'function';
+    const prevFog = ctx.scene.fog;
+    const swappedFog = fogVariant === 'exp2';
+    const prevToneMapping = ctx.renderer.toneMapping;
+    const swappedToneMapping =
+      Boolean(directFramebuffer) && !inXr && prevToneMapping === THREE.NoToneMapping;
     try {
+      if (swappedFog) ctx.scene.fog = SCORPION_WARMUP_FOG_EXP2;
+      if (swappedToneMapping) ctx.renderer.toneMapping = THREE.CustomToneMapping;
       if (boundOffscreenTarget) {
-        ctx.renderer.setRenderTarget!(requiresMainTarget ? (ctx.warmupTarget ?? null) : getWarmupTarget());
+        ctx.renderer.setRenderTarget!(
+          directFramebuffer ? null : (requiresMainTarget ? (ctx.warmupTarget ?? null) : getWarmupTarget()),
+        );
       }
       onBeforeSlice?.();
       for (const obj of slice) {
@@ -1023,6 +1061,8 @@ export class EngineWarmupQueue {
       // Ignore transient compile errors; Three.js compiles on first draw.
     } finally {
       onAfterSlice?.();
+      if (swappedToneMapping) ctx.renderer.toneMapping = prevToneMapping;
+      if (swappedFog) ctx.scene.fog = prevFog;
       if (boundOffscreenTarget) {
         ctx.renderer.setRenderTarget!(prevTarget);
       }
@@ -1106,6 +1146,8 @@ export class EngineWarmupQueue {
             }
           },
           ctx,
+          pass.fogVariant,
+          pass.directFramebuffer,
         );
         return slice.length;
       }
