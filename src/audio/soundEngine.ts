@@ -10,6 +10,16 @@ import { SeededRandom } from '../core/random';
 import type { FullWalkState } from '../walk/simulation';
 import { cueGainLinear } from './cueGains';
 import { resolvePlaybackCue } from './cueAliases';
+import {
+  MIX_CONFIG,
+  buildRoomImpulse,
+  busForCue,
+  busGainLinear,
+  isBehindShutDoor,
+  roomAcousticsForUnit,
+  unitForArea,
+  type MixBusId,
+} from './mixBuses';
 import { SOUND_PACK_INDEX, hasPackCue } from './packs';
 import {
   SoundEventRouter,
@@ -17,6 +27,7 @@ import {
   type SoundLoopSpec,
   type SoundPlayEvent,
 } from './soundEvents';
+import type { Vec3 } from '../walk/state-table';
 
 interface ActiveLoop {
   cue: string;
@@ -32,6 +43,8 @@ export interface SoundEngineStatus {
   playedCount: number;
   activeLoops: string[];
   lastCue: string | null;
+  currentRoomUnit: string;
+  muffleHz: number;
 }
 
 const PITCH_CENTS: number = (showcaseConfig as { mix?: { variation?: { pitchCents?: number } } }).mix?.variation?.pitchCents ?? 100;
@@ -40,6 +53,12 @@ const LEVEL_DB: number = (showcaseConfig as { mix?: { variation?: { levelDb?: nu
 export class SoundEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
+  private buses: Record<MixBusId, GainNode> | null = null;
+  private muffledBuses: Record<MixBusId, BiquadFilterNode> | null = null;
+  private roomConvolver: ConvolverNode | null = null;
+  private roomWetGain: GainNode | null = null;
+  private currentRoomUnit = 'camp';
+  private readonly seed: number;
   private buffers = new Map<string, AudioBuffer>();
   private loading = new Set<string>();
   private failed = new Set<string>();
@@ -73,8 +92,9 @@ export class SoundEngine {
   };
 
   constructor(opts: { seed?: number; enabled?: boolean } = {}) {
-    this.router = new SoundEventRouter({ seed: opts.seed ?? showcaseConfig.seed, onlyPackCues: false });
-    this.rng = new SeededRandom((opts.seed ?? showcaseConfig.seed) ^ 0xa0d10);
+    this.seed = opts.seed ?? showcaseConfig.seed;
+    this.router = new SoundEventRouter({ seed: this.seed, onlyPackCues: false });
+    this.rng = new SeededRandom(this.seed ^ 0xa0d10);
     if (opts.enabled !== false && typeof window !== 'undefined') {
       window.addEventListener('pointerdown', this.unlockHandler, { passive: true });
       window.addEventListener('keydown', this.unlockHandler, { passive: true });
@@ -93,6 +113,47 @@ export class SoundEngine {
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = 0.85;
       this.masterGain.connect(this.ctx.destination);
+
+      const beds = this.ctx.createGain();
+      beds.gain.value = busGainLinear('beds');
+      beds.connect(this.masterGain);
+
+      const events = this.ctx.createGain();
+      events.gain.value = busGainLinear('events');
+      events.connect(this.masterGain);
+
+      const life = this.ctx.createGain();
+      life.gain.value = busGainLinear('life');
+      life.connect(this.masterGain);
+
+      this.buses = { beds, events, life };
+
+      if (typeof this.ctx.createBiquadFilter === 'function') {
+        const makeMuffle = (dest: GainNode) => {
+          const f = this.ctx!.createBiquadFilter();
+          f.type = 'lowpass';
+          f.frequency.value = MIX_CONFIG.muffle.shutDoorHz;
+          f.Q.value = 0.707;
+          f.connect(dest);
+          return f;
+        };
+        this.muffledBuses = {
+          beds: makeMuffle(beds),
+          events: makeMuffle(events),
+          life: makeMuffle(life),
+        };
+      }
+
+      if (typeof this.ctx.createConvolver === 'function') {
+        this.roomConvolver = this.ctx.createConvolver();
+        this.roomWetGain = this.ctx.createGain();
+        this.roomWetGain.gain.value = 0;
+        events.connect(this.roomConvolver);
+        life.connect(this.roomConvolver);
+        this.roomConvolver.connect(this.roomWetGain);
+        this.roomWetGain.connect(this.masterGain);
+        this.applyRoomUnit(this.currentRoomUnit);
+      }
     }
     if (this.ctx.state === 'suspended') {
       try { await this.ctx.resume(); } catch { /* autoplay policy */ }
@@ -178,7 +239,28 @@ export class SoundEngine {
     }
   }
 
-  private playShot(ev: SoundPlayEvent): void {
+  private applyRoomUnit(unit: string): void {
+    this.currentRoomUnit = unit;
+    if (!this.ctx || !this.roomConvolver || !this.roomWetGain) return;
+    const acoustics = roomAcousticsForUnit(unit);
+    this.roomWetGain.gain.value = acoustics.wetGain;
+    if (acoustics.wetGain > 0 && typeof this.ctx.createBuffer === 'function') {
+      const ir = buildRoomImpulse(this.ctx.sampleRate || 48000, acoustics, this.seed);
+      const buf = this.ctx.createBuffer(2, ir.left.length, this.ctx.sampleRate || 48000);
+      buf.getChannelData(0).set(ir.left);
+      buf.getChannelData(1).set(ir.right);
+      this.roomConvolver.buffer = buf;
+    }
+  }
+
+  private destinationFor(cue: string, kind: 'shot' | 'loop', muffled: boolean): AudioNode | null {
+    const bus = busForCue(cue, kind);
+    if (muffled && this.muffledBuses) return this.muffledBuses[bus];
+    if (this.buses) return this.buses[bus];
+    return this.masterGain;
+  }
+
+  private playShot(ev: SoundPlayEvent, listenerPos?: Vec3, state?: FullWalkState): void {
     if (!this.ctx || !this.masterGain || this.ctx.state !== 'running') return;
     if (ev.silent || !hasPackCue(ev.cue)) return;
     const resolvedCue = resolvePlaybackCue(ev.cue);
@@ -204,6 +286,9 @@ export class SoundEngine {
     const gainNode = this.ctx.createGain();
     gainNode.gain.value = (ev.gain ?? 0.85) * cueGainLinear(resolvedCue) * Math.pow(10, dbOffset / 20);
 
+    const muffled = Boolean(listenerPos && state && isBehindShutDoor(listenerPos, ev.position, state));
+    const dest = this.destinationFor(ev.cue, 'shot', muffled) ?? this.masterGain;
+
     if (ev.spatial) {
       const panner = this.ctx.createPanner();
       panner.panningModel = 'HRTF';
@@ -216,10 +301,10 @@ export class SoundEngine {
       panner.positionZ.setValueAtTime(ev.position[2], this.ctx.currentTime);
       src.connect(gainNode);
       gainNode.connect(panner);
-      panner.connect(this.masterGain);
+      panner.connect(dest);
     } else {
       src.connect(gainNode);
-      gainNode.connect(this.masterGain);
+      gainNode.connect(dest);
     }
 
     src.start(0, take.startS, take.durationS);
@@ -227,7 +312,7 @@ export class SoundEngine {
     this.lastCue = ev.cue;
   }
 
-  private syncLoops(desired: SoundLoopSpec[]): void {
+  private syncLoops(desired: SoundLoopSpec[], listenerPos?: Vec3, state?: FullWalkState): void {
     if (!this.ctx || !this.masterGain || this.ctx.state !== 'running') return;
     const keepIds = new Set(desired.map((d) => d.id));
     for (const [id, active] of this.activeLoops.entries()) {
@@ -273,6 +358,8 @@ export class SoundEngine {
 
       const gainNode = this.ctx.createGain();
       gainNode.gain.value = spec.gain * cueGainLinear(resolvedCue);
+      const muffled = Boolean(listenerPos && state && isBehindShutDoor(listenerPos, spec.position, state));
+      const dest = this.destinationFor(spec.cue, 'loop', muffled) ?? this.masterGain;
       let panner: PannerNode | null = null;
       if (spec.spatial) {
         panner = this.ctx.createPanner();
@@ -286,10 +373,10 @@ export class SoundEngine {
         panner.positionZ.setValueAtTime(spec.position[2], this.ctx.currentTime);
         src.connect(gainNode);
         gainNode.connect(panner);
-        panner.connect(this.masterGain);
+        panner.connect(dest);
       } else {
         src.connect(gainNode);
-        gainNode.connect(this.masterGain);
+        gainNode.connect(dest);
       }
       src.start(0, take.startS);
       this.activeLoops.set(spec.id, { cue: spec.cue, source: src, gain: gainNode, panner });
@@ -301,11 +388,16 @@ export class SoundEngine {
     if (prev && (next.tick < prev.tick || next.elapsedSeconds < prev.elapsedSeconds)) {
       this.pendingShots = [];
     }
+    const unit = unitForArea(String(next.areaId), next.walker.z, next.stateId);
+    if (unit !== this.currentRoomUnit) {
+      this.applyRoomUnit(unit);
+    }
     const { plays, loops } = this.router.step(prev, next);
     if (!this.ctx || this.ctx.state !== 'running') return;
     this.updateListener(camera);
-    for (const ev of plays) this.playShot(ev);
-    this.syncLoops(loops);
+    const listenerPos: Vec3 = [camera.position.x, camera.position.y, camera.position.z];
+    for (const ev of plays) this.playShot(ev, listenerPos, next);
+    this.syncLoops(loops, listenerPos, next);
   }
 
   getEventLog(): readonly SoundEventLogEntry[] {
@@ -320,6 +412,8 @@ export class SoundEngine {
       playedCount: this.playedCount,
       activeLoops: [...this.activeLoops.keys()].sort(),
       lastCue: this.lastCue,
+      currentRoomUnit: this.currentRoomUnit,
+      muffleHz: MIX_CONFIG.muffle.shutDoorHz,
     };
   }
 
