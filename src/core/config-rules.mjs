@@ -166,7 +166,12 @@ export function validateConfig(config, extra = {}) {
     else if (!Number.isInteger(fps) || fps <= 0) err('clock.captureFps', 'is not a whole number above zero');
     else if (hz % fps !== 0) err('clock.tickHz', `clock.captureFps (${fps}) does not divide it (${hz}) evenly`);
     if (has('film.fps') && val('film.fps') !== fps) err('film.fps', `is ${val('film.fps')}, not equal to clock.captureFps (${fps})`);
-    if (has('formats.preview.fps') && val('formats.preview.fps') !== fps) err('formats.preview.fps', `is ${val('formats.preview.fps')}, not equal to clock.captureFps (${fps})`);
+    if (has('formats.preview.fps')) {
+      const pfps = val('formats.preview.fps');
+      if (!Number.isInteger(pfps) || pfps <= 0 || pfps % fps !== 0 || hz % pfps !== 0) {
+        err('formats.preview.fps', `is ${pfps}, must be a positive multiple of clock.captureFps (${fps}) that divides clock.tickHz (${hz})`);
+      }
+    }
   }
   for (const k of ['clock.physicsSubsteps', 'clock.maxCatchUpTicks']) if (has(k) && !(Number.isInteger(val(k)) && val(k) > 0)) err(k, 'is not a whole number above zero');
   if (has('film.bodySeconds') && has('film.maxSeconds')) {

@@ -141,12 +141,13 @@ export function checkPartsZeroStandins(partsDoc, config) {
   };
 }
 
-/** Parses ffprobe JSON stream metadata for a whole-film preview against config.film.maxSeconds and config.film.fps. */
+/** Parses ffprobe JSON stream metadata for a whole-film preview against config.film.maxSeconds and config.formats.preview (falling back to config.film.fps). */
 export function evaluatePreviewProbe(probeJson, config) {
   const maxSeconds = config?.film?.maxSeconds;
-  const expectedFps = config?.film?.fps;
+  const preview = config?.formats?.preview;
+  const expectedFps = preview?.fps ?? config?.film?.fps;
   if (typeof maxSeconds !== 'number' || typeof expectedFps !== 'number') {
-    return { ok: false, reason: 'missing film.maxSeconds or film.fps in config/showcase.json' };
+    return { ok: false, reason: 'missing film.maxSeconds or formats.preview.fps / film.fps in config/showcase.json' };
   }
   const vStream = (probeJson?.streams ?? []).find((s) => s.codec_type === 'video');
   const duration = Number(vStream?.duration ?? probeJson?.format?.duration);
@@ -157,8 +158,11 @@ export function evaluatePreviewProbe(probeJson, config) {
   const expectedFrames = Math.round(duration * expectedFps);
   const withinMax = duration <= maxSeconds;
   const framesMatch = Number.isFinite(nbFrames) && Math.abs(nbFrames - expectedFrames) <= 1;
+  const hasDim = Number.isFinite(Number(vStream?.width)) && Number.isFinite(Number(vStream?.height));
+  const wantDim = typeof preview?.width === 'number' && typeof preview?.height === 'number';
+  const sizeMatch = !hasDim || !wantDim || (Number(vStream.width) === preview.width && Number(vStream.height) === preview.height);
   return {
-    ok: withinMax && framesMatch,
+    ok: withinMax && framesMatch && sizeMatch,
     duration,
     maxSeconds,
     nbFrames,
@@ -166,6 +170,7 @@ export function evaluatePreviewProbe(probeJson, config) {
     expectedFps,
     withinMax,
     framesMatch,
+    sizeMatch,
   };
 }
 

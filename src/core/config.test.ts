@@ -72,7 +72,7 @@ describe('startup fails loudly, naming the key', () => {
   it('a world/inventory.json whose sha256 is not world.inventory.sha256', () => { fails(() => {}, 'world.inventory.sha256', { disk: disk({ [real.world.inventory.path]: 'ef'.repeat(32) }) }); });
   it('a clock.tickHz that clock.captureFps does not divide evenly', () => { fails((c) => { c.clock.tickHz = 50; }, 'clock.tickHz'); });
   it('a film.fps that is not equal to clock.captureFps', () => { fails((c) => { c.film.fps = 24; }, 'film.fps'); });
-  it('a formats.preview.fps that is not equal to clock.captureFps', () => { fails((c) => { c.formats.preview.fps = 60; }, 'formats.preview.fps'); });
+  it('a formats.preview.fps that is not a valid multiple of clock.captureFps dividing clock.tickHz', () => { fails((c) => { c.formats.preview.fps = 45; }, 'formats.preview.fps'); });
   it('a film.bodySeconds over film.maxSeconds', () => { fails((c) => { c.film.bodySeconds = c.film.maxSeconds + 1; }, 'film.bodySeconds'); });
   it('a film.moments that does not hold nine', () => {
     fails((c) => { c.film.moments = c.film.moments.slice(0, 8); }, 'film.moments');

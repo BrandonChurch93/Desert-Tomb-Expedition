@@ -34,16 +34,28 @@ describe('tools/gates/phase-6.mjs helpers', () => {
     expect(res.standIns).toEqual(['camp.tent']);
   });
 
-  it('evaluates whole-film ffprobe output against config.film.maxSeconds and config.film.fps', () => {
-    const config = { film: { maxSeconds: 180, fps: 30 } };
+  it('evaluates whole-film ffprobe output against config.formats.preview (falling back to config.film.fps)', () => {
+    const config30 = { film: { maxSeconds: 180, fps: 30 } };
     expect(
-      evaluatePreviewProbe({ streams: [{ codec_type: 'video', duration: '165.0', nb_frames: '4950' }] }, config).ok,
+      evaluatePreviewProbe({ streams: [{ codec_type: 'video', duration: '165.0', nb_frames: '4950' }] }, config30).ok,
     ).toBe(true);
     expect(
-      evaluatePreviewProbe({ streams: [{ codec_type: 'video', duration: '185.0', nb_frames: '5550' }] }, config).ok,
+      evaluatePreviewProbe({ streams: [{ codec_type: 'video', duration: '185.0', nb_frames: '5550' }] }, config30).ok,
     ).toBe(false);
     expect(
-      evaluatePreviewProbe({ streams: [{ codec_type: 'video', duration: '165.0', nb_frames: '4000' }] }, config).ok,
+      evaluatePreviewProbe({ streams: [{ codec_type: 'video', duration: '165.0', nb_frames: '4000' }] }, config30).ok,
+    ).toBe(false);
+
+    // Order 495ce (Ruling 538zz): 1920x1080 at 60 fps preview format accepted while film.fps stays 30
+    const config1080p60 = { film: { maxSeconds: 180, fps: 30 }, formats: { preview: { width: 1920, height: 1080, fps: 60 } } };
+    expect(
+      evaluatePreviewProbe({ streams: [{ codec_type: 'video', width: 1920, height: 1080, duration: '164.0', nb_frames: '9840' }] }, config1080p60).ok,
+    ).toBe(true);
+    expect(
+      evaluatePreviewProbe({ streams: [{ codec_type: 'video', width: 1920, height: 1080, duration: '164.0', nb_frames: '4920' }] }, config1080p60).ok,
+    ).toBe(false);
+    expect(
+      evaluatePreviewProbe({ streams: [{ codec_type: 'video', width: 1280, height: 720, duration: '164.0', nb_frames: '9840' }] }, config1080p60).ok,
     ).toBe(false);
   });
 
