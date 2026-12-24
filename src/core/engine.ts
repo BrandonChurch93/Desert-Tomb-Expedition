@@ -862,7 +862,11 @@ export class Engine {
     if (!this.walkSim || !this.blockout) return;
     const steps = Math.max(0, Math.floor(ticks));
     const dt = 1 / this.config.clock.tickHz;
-    for (let i = 0; i < steps; i++) {
+    const sim = this.walkSim, b = this.blockout;
+    // Ruling 538xt / Job 494zu: the route's walker steps the giant scorpion once for each game tick, after the tick
+    // (also after a `continue`), by the same call a session's frame and the keys views make; never by the draw's sync.
+    const scorpionTick = (): void => b.stepScorpionTick(sim.state.mechanisms, isScorpionWardedByTorch(sim.state));
+    for (let i = 0; i < steps; i++, scorpionTick()) {
       if (this.autopilotWaitTicks > 0) {
         this.autopilotWaitTicks -= 1;
         this.walkSim.stepOneTick();
