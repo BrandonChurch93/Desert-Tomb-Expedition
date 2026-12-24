@@ -113,4 +113,29 @@ describe("the Entry Ramp's browser-backed runs are kept for another helper", () 
     expect(t).toMatch(/const LIFT_WAIT_S = Number\(process\.env\.RAMP_LIFT_WAIT_S \|\| \d+\);/);
     expect(t).toContain('//   RAMP_LIFT_WAIT_S=');
   });
+
+  it('the climb back out (job 494xp): RAMP_LIFT_ONLY=1 stops the run after the lift, before the walker is put at the hall doorway', () => {
+    const t = text(CLIMB_OUT);
+    expect(t).toContain("const LIFT_ONLY = process.env.RAMP_LIFT_ONLY === '1';");
+    expect(t).toContain('//   RAMP_LIFT_ONLY=1');
+    const lifted = t.indexOf('out.liftTries = liftTries; out.liftWait = liftWait;');
+    const stop = t.indexOf('  if (LIFT_ONLY) row(', lifted);
+    const put2 = t.indexOf('const okPut2 = ', lifted);
+    const climb = t.indexOf('// ---- the climb, by the way alone: nothing set from here on', lifted);
+    const shut = t.indexOf('\n  } // ---- RAMP_LIFT_ONLY: the climb is left out to here', climb);
+    const errors = t.indexOf('out.pageErrors = ', climb);
+    expect(lifted).toBeGreaterThan(0);
+    // the stop comes after the lift is recorded and before anything of the start or the climb; the page errors are still told
+    expect(stop).toBeGreaterThan(lifted);
+    expect(put2).toBeGreaterThan(stop);
+    expect(climb).toBeGreaterThan(put2);
+    expect(shut).toBeGreaterThan(climb);
+    expect(errors).toBeGreaterThan(shut);
+    const line = t.slice(stop, t.indexOf('\n', stop));
+    expect(line.endsWith(' else {')).toBe(true);
+    // it passes only if the hand itself lifted the mask, never by the patch
+    expect(line).toContain("liftTries.some((x) => x.actions.includes('lift_mask'))");
+    expect(line).toContain("s.mask === 'main_hand'");
+    for (const set of [/e\.mech\(/, /e\.place\(/, /\bput\(/, /sessionPlace/, /sessionMechanisms/]) expect(line, String(set)).not.toMatch(set);
+  });
 });
