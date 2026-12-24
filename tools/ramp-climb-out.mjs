@@ -27,6 +27,8 @@
 //   (job 494xd): a lift try that is told to wait ("Escape route settling") has started the group gallery_kings_far;
 //   the tool then only reads deferredLoadStatus() until the groups escape and gallery_kings_far are ready. On a
 //   64x36 page that took about 217 s on this machine (MEASURED Dec 23), far more than the 40 tries of before.
+//   RAMP_LIFT_ONLY=1 stops the run after the lift (job 494xp): the lift's rows and the page errors are told, the walker
+//   is not put at the hall doorway and no climb is made. For a lift proof inside a time limit (tracked hands).
 //
 // Machine note: one browser-backed run at a time; read MemAvailable first (about 3,000 MB wanted).
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -43,6 +45,7 @@ const SIZE = WAY_BY !== 'keys' && process.env.RAMP_SIZE ? process.env.RAMP_SIZE.
 const KIND = { keys: 'desktop keys', controller: 'controllers', hand: 'tracked hands' }[WAY_BY];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LIFT_WAIT_S = Number(process.env.RAMP_LIFT_WAIT_S || 420);
+const LIFT_ONLY = process.env.RAMP_LIFT_ONLY === '1';
 const f3 = (v) => Math.round(v * 1000) / 1000;
 const config = loadConfig({ quiet: true });
 const hz = config.clock.tickHz;
@@ -225,6 +228,7 @@ try {
       runs.map((r) => `${r.from === r.to ? `try ${r.from}` : `tries ${r.from} to ${r.to}`}: ${r.a} (tick ${r.tickFrom}${r.to > r.from ? ` to ${r.tickTo}` : ''}; ${r.wallFrom}${r.to > r.from ? ` to ${r.wallTo}` : ''} s of wall time after the first try began)`).join(' | ')
         + (liftWait ? ` | after try ${liftWait.afterTry} the tool waited ${liftWait.wallS} s of wall time (${liftWait.ticks} ticks, hand open, nothing set) for the escape's gate, read by deferredLoadStatus(): group escape ${liftWait.escapeReady ? 'ready' : 'NOT ready'}, group gallery_kings_far ${liftWait.kingsFarReady ? 'ready' : 'NOT ready'} at its end` : ' | no wait was needed'));
   }
+  if (LIFT_ONLY) row('the run stops after the lift (RAMP_LIFT_ONLY=1): the walker is not put at the hall doorway, no climb is made', liftTries.some((x) => x.actions.includes('lift_mask')) && s.escape === true && s.mask === 'main_hand', `lifted by the hand itself: ${liftTries.some((x) => x.actions.includes('lift_mask'))}; escapeActive ${s.escape}; mask ${s.mask}; tries ${liftTries.length}; set calls so far ${sets}`); else {
   const okPut2 = await put(START[0], START[1], Math.PI);
   await armsDown();
   await e.step(4, 4);
@@ -281,6 +285,7 @@ try {
     out.nights = nights;
   }
   row('the stops', null, stops.join(' | '));
+  } // ---- RAMP_LIFT_ONLY: the climb is left out to here
   out.pageErrors = e.consoleLines.filter((l) => l.startsWith('[pageerror]')).length;
   console.log(`CLIMB | page errors | - | ${out.pageErrors === 0 ? 'PASS' : 'FAIL'} | ${out.pageErrors}${out.pageErrors ? ' ' + e.consoleLines.filter((l) => l.startsWith('[pageerror]')).slice(0, 3).join(' / ').slice(0, 400) : ''}`);
 } catch (err) {
