@@ -1216,3 +1216,153 @@ export class EngineWarmupQueue {
     return slice.length;
   }
 }
+
+export interface XrSessionWarmupPass {
+  /** Root Object3D whose meshes/materials are compiled for this pass (e.g. `scene` or one area group). */
+  root: THREE.Object3D;
+  /** Target active point-light count for this pass (`14` for default fixedLights; per-room matrix for `?fixedLights=0`). */
+  lightCount: number;
+  /**
+   * When true, compiles against the offscreen `WebGLRenderTarget` (`LinearSRGBColorSpace`, `NoToneMapping`)
+   * so in-session offscreen passes such as Gallery `CubeCamera` reflections hit already-linked programs.
+   */
+  offscreenTarget?: boolean;
+}
+
+export interface XrSessionWarmupOptions {
+  /** True when `?sessionGrade=0` disables CustomToneMapping in XR. */
+  gradeOff: boolean;
+  /** Ordered compile passes; each pass sets its active point-light count and compiles `pass.root` against `scene`. */
+  passes: readonly XrSessionWarmupPass[];
+  /** When true, pre-compiles Three.js `PMREMGenerator` cubemap/GGX shaders (`CubemapToCubeUV`, `PMREMGGXConvolution`). */
+  precompilePmrem?: boolean;
+  /** Hook run before each pass to bind the pass's active point-light count. */
+  onBeforePass?: (lightCount: number) => void;
+  /** Hook run after each pass (even on error) to restore point-light state. */
+  onAfterPass?: (lightCount: number) => void;
+}
+
+export interface XrSessionWarmupResult {
+  passesRun: number;
+  lightCounts: number[];
+  toneMappingUsed: THREE.ToneMapping;
+}
+
+/**
+ * Job 494ze (Ruling 538xk): pre-compiles WebGL shader programs in the exact XR direct-framebuffer
+ * cache key (`renderTarget === null`, `outputColorSpace === SRGBColorSpace`, `toneMapping ===
+ * CustomToneMapping` unless `gradeOff`) before session frame 1 is drawn.
+ *
+ * Uses `renderer.compile(pass.root, camera, scene)` which traverses all renderables regardless of
+ * `visible`, compiles both `BackSide` (`FLIP_SIDED`) and `FrontSide` passes for transparent
+ * `DoubleSide` materials, and compiles every mesh/instancing/attribute variant.
+ */
+export function warmSceneForXrSession(
+  renderer: WarmupRendererLike & { toneMapping?: THREE.ToneMapping },
+  scene: THREE.Scene,
+  camera: THREE.Camera,
+  options: XrSessionWarmupOptions,
+): XrSessionWarmupResult {
+  const prevTarget =
+    typeof renderer.getRenderTarget === 'function' ? renderer.getRenderTarget() : null;
+  const hasToneMapping = typeof renderer.toneMapping === 'number';
+  const prevToneMapping = hasToneMapping ? renderer.toneMapping! : THREE.NoToneMapping;
+  const targetToneMapping = options.gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
+  const lightCounts: number[] = [];
+  const warmedPointsLightCounts = new Set<number>();
+  let dummyPointsGeo: THREE.BufferGeometry | null = null;
+  let dummyPointsMat: THREE.PointsMaterial | null = null;
+  let dummyPoints: THREE.Points | null = null;
+
+  try {
+    if (typeof renderer.setRenderTarget === 'function') {
+      renderer.setRenderTarget(null);
+    }
+    if (hasToneMapping) {
+      renderer.toneMapping = targetToneMapping;
+    }
+
+    for (const pass of options.passes) {
+      if (typeof renderer.setRenderTarget === 'function') {
+        renderer.setRenderTarget(pass.offscreenTarget ? getWarmupTarget() : null);
+      }
+      if (hasToneMapping) {
+        renderer.toneMapping = pass.offscreenTarget ? THREE.NoToneMapping : targetToneMapping;
+      }
+      const savedMasks: Array<{ obj: THREE.Object3D; mask: number }> = [];
+      pass.root.traverse((obj) => {
+        if (
+          ((obj as THREE.Mesh).isMesh ||
+            (obj as THREE.Points).isPoints ||
+            (obj as THREE.Line).isLine ||
+            (obj as THREE.Sprite).isSprite) &&
+          obj.layers.mask === 0
+        ) {
+          savedMasks.push({ obj, mask: obj.layers.mask });
+          obj.layers.mask = camera.layers.mask;
+        }
+      });
+
+      try {
+        options.onBeforePass?.(pass.lightCount);
+        if (typeof renderer.compile === 'function') {
+          renderer.compile(pass.root, camera, scene);
+          // Pre-compile the lazily created door-hold lintel dust PointsMaterial variant once per
+          // direct-framebuffer lightCount so its first appearance in-session links 0 programs.
+          if (!pass.offscreenTarget && !warmedPointsLightCounts.has(pass.lightCount)) {
+            warmedPointsLightCounts.add(pass.lightCount);
+            if (!dummyPoints) {
+              dummyPointsGeo = new THREE.BufferGeometry();
+              dummyPointsGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
+              dummyPointsMat = new THREE.PointsMaterial({
+                color: 0xd8bd8a,
+                size: 0.055,
+                sizeAttenuation: true,
+                transparent: true,
+                opacity: 0.78,
+                depthWrite: false,
+              });
+              dummyPoints = new THREE.Points(dummyPointsGeo, dummyPointsMat);
+            }
+            renderer.compile(dummyPoints, camera, scene);
+          }
+        }
+        lightCounts.push(pass.lightCount);
+      } finally {
+        options.onAfterPass?.(pass.lightCount);
+        for (const entry of savedMasks) {
+          entry.obj.layers.mask = entry.mask;
+        }
+      }
+    }
+
+    if (options.precompilePmrem && typeof THREE.PMREMGenerator === 'function') {
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer as unknown as THREE.WebGLRenderer);
+        const dummyCube = new THREE.WebGLCubeRenderTarget(16);
+        const envRt = pmrem.fromCubemap(dummyCube.texture);
+        envRt.dispose();
+        dummyCube.dispose();
+        pmrem.dispose();
+      } catch {
+        // Ignore on headless/mock renderers without WebGL context.
+      }
+    }
+  } finally {
+    dummyPointsGeo?.dispose();
+    dummyPointsMat?.dispose();
+    if (hasToneMapping) {
+      renderer.toneMapping = prevToneMapping;
+    }
+    if (typeof renderer.setRenderTarget === 'function') {
+      renderer.setRenderTarget(prevTarget);
+    }
+  }
+
+  return {
+    passesRun: lightCounts.length,
+    lightCounts,
+    toneMappingUsed: targetToneMapping,
+  };
+}
+

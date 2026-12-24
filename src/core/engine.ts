@@ -51,6 +51,7 @@ import {
   PILLARS_FAR_DOOR_WARMUP_AREAS,
   TREASURY_APPROACH_HIDDEN_WARMUP_NAMES,
   TREASURY_APPROACH_WARMUP_AREAS,
+  warmSceneForXrSession,
   type EngineRoomWarmupSlotRequest,
   type EngineWarmupStats,
 } from '../scene/roomWarmup';
@@ -533,6 +534,14 @@ export class Engine {
           new URLSearchParams(window.location.search).get('checkShaderErrors') === '1';
         r.debug.checkShaderErrors = forceCheckShaderErrors;
         installLiveParseSerializer();
+        const navXr =
+          typeof navigator !== 'undefined'
+            ? (navigator as Navigator & { xr?: { isSessionSupported?: (mode: string) => Promise<boolean> } }).xr
+            : undefined;
+        this.xrSessionSupported =
+          typeof navXr?.isSessionSupported === 'function'
+            ? await navXr.isSessionSupported('immersive-vr').catch(() => false)
+            : false;
       }
       const roomCullStack = createRoomCullStack<THREE.Camera>((camera) => this.cullRoomsFor(camera));
       this.blockout = new BlockoutScene(
@@ -547,6 +556,12 @@ export class Engine {
               // for a second frame. Every post-boot deferred unit (warmupFrameToken >= 2) goes
               // through the single serialized engine-loop warm-up queue.
               if (this.warmupFrameToken <= 1) {
+                // Job 494ze (Ruling 538xk): when a headset session is available under #loading on
+                // default fixed-14, skip the pre-session NoToneMapping compile so warmSceneForXrSessionNow
+                // compiles the whole scene once in the exact XR CustomToneMapping + K=14 cache key.
+                if (this.xrSessionSupported && this.fixedLights) {
+                  return Promise.resolve();
+                }
                 if (typeof r.compileAsync === 'function') {
                   return r.compileAsync(obj, this.camera, this.scene).then(() => undefined, () => undefined);
                 }
@@ -620,19 +635,27 @@ export class Engine {
       this.placeBlockoutCamera();
       this.camera.updateMatrixWorld(true);
       this.cullRoomsFor(this.camera);
-      const visibleAreaIds = new Set(
-        (this.lastRoomVisibility?.visible ?? []).map((roomId) => CULL_ROOM_AREA_ID[roomId]),
-      );
-      const detached: Array<{ group: THREE.Object3D; parent: THREE.Object3D }> = [];
-      for (const [areaId, area] of this.blockout.areas.entries()) {
-        if (!visibleAreaIds.has(areaId) && area.group.parent) {
-          detached.push({ group: area.group, parent: area.group.parent });
-          area.group.parent.remove(area.group);
+      if (this.xrSessionSupported && this.fixedLights) {
+        // Job 494ze (Ruling 538xk): headset session available — load interior sections and compile
+        // the entire scene once in the exact XR program cache key under the existing #loading view
+        // before Enter VR is enabled. Desktop play (xrSessionSupported === false) never enters here.
+        await this.waitForXrPreSessionLoads();
+        this.warmSceneForXrSessionNow();
+      } else {
+        const visibleAreaIds = new Set(
+          (this.lastRoomVisibility?.visible ?? []).map((roomId) => CULL_ROOM_AREA_ID[roomId]),
+        );
+        const detached: Array<{ group: THREE.Object3D; parent: THREE.Object3D }> = [];
+        for (const [areaId, area] of this.blockout.areas.entries()) {
+          if (!visibleAreaIds.has(areaId) && area.group.parent) {
+            detached.push({ group: area.group, parent: area.group.parent });
+            area.group.parent.remove(area.group);
+          }
         }
+        r.compile(this.scene, this.camera);
+        this.pointLightPool?.restore();
+        for (const { group, parent } of detached) parent.add(group);
       }
-      r.compile(this.scene, this.camera);
-      this.pointLightPool?.restore();
-      for (const { group, parent } of detached) parent.add(group);
     } else {
       if (this.blockout) {
         this.cullRoomsFor(this.camera);
@@ -1037,6 +1060,11 @@ export class Engine {
     // ?sessionGrade=0 switches the session's grade off; default on.
     const gradeOff = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('sessionGrade') === '0';
     this.renderer.toneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
+    // Job 494ze (Ruling 538xk): catch up any async sub-assets (e.g. iron holders / world props)
+    // that arrived between init() and Enter VR so frame 1 and all subsequent frames have 0 builds.
+    if (this.mode === 'live' && this.fixedLights) {
+      this.warmSceneForXrSessionNow();
+    }
     return true;
   }
 
@@ -2493,8 +2521,125 @@ export class Engine {
   private readonly cullEye = new THREE.Vector3();
   private readonly engineWarmup = new EngineWarmupQueue();
   private warmupFrameToken = 0;
+  private xrSessionSupported = false;
+  private xrSessionWarmed = false;
+  private xrSessionWarmedDeferredSig = '';
   private readonly galleryNorthScissor = createGalleryNorthDoorwayScissor();
   private pointLightPool: ConstantPointLightPool | null = null;
+
+  private currentDeferredReadySig(): string {
+    const list = this.blockout?.getDeferredLoadStatus() ?? [];
+    return list.map((g) => `${g.id}:${g.ready ? 1 : 0}`).join('|');
+  }
+
+  /**
+   * Job 494ze (Ruling 538xk): when immersive-vr is supported in live play, triggers and awaits
+   * all deferred room groups under the existing #loading screen so their shaders can be compiled
+   * once in the XR cache key before Enter VR is enabled. Exits promptly if any group fails/refuses
+   * so refused-file tests never deadlock.
+   */
+  private async waitForXrPreSessionLoads(): Promise<void> {
+    const blockout = this.blockout;
+    if (!blockout) return;
+    blockout.startPostFirstFrameAssets(this.walkSim?.state.walker.z ?? null);
+    try {
+      await blockout.firstCampReady;
+    } catch {
+      // Ignore camp boot error; continue with available scene objects.
+    }
+    for (let polls = 0; polls < 450; polls++) {
+      const list = blockout.getDeferredLoadStatus();
+      if (list.length === 0) break;
+      const anyFailed = list.some((g) => g.failed);
+      if (anyFailed) break;
+      const allReady = list.every((g) => g.ready);
+      if (allReady) break;
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    try {
+      await blockout.galleryUnit?.preloadAllLightLayers?.();
+    } catch {
+      // Ignore optional gallery light-layer preload error.
+    }
+    // Step Gallery envCapture across microtasks (lighting.ts resets spreadRanThisPass per microtask)
+    // at Gallery coordinates under NoToneMapping so all 6 cubemap faces and Gallery's own
+    // PMREMGenerator (CubemapToCubeUV + PMREMGGXConvolution) link before session frame 1.
+    if (blockout.galleryUnit) {
+      const prevTone = this.renderer.toneMapping;
+      const prevPos = this.camera.position.clone();
+      try {
+        this.renderer.toneMapping = THREE.NoToneMapping;
+        this.camera.position.set(0, 1.65, -88);
+        this.camera.updateMatrixWorld(true);
+        this.cullRoomsFor(this.camera);
+        this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
+        blockout.galleryUnit.markEnvDirty();
+        for (let step = 0; step < 12; step++) {
+          blockout.galleryUnit.prepareEnvCapture(this.renderer, this.scene, this.camera);
+          await Promise.resolve();
+        }
+      } catch {
+        // Ignore optional gallery pre-capture errors on headless/mock renderers.
+      } finally {
+        this.camera.position.copy(prevPos);
+        this.camera.updateMatrixWorld(true);
+        this.cullRoomsFor(this.camera);
+        this.pointLightPool?.restore();
+        this.renderer.toneMapping = prevTone;
+      }
+    }
+  }
+
+  /**
+   * Job 494ze (Ruling 538xk): compiles the loaded scene in the exact XR direct-framebuffer cache
+   * key (`renderTarget === null`, `CustomToneMapping` unless `?sessionGrade=0`, `K=14` on default
+   * fixedLights) before session frame 1 draws.
+   */
+  private warmSceneForXrSessionNow(): void {
+    const blockout = this.blockout;
+    if (!blockout) return;
+    const gradeOff =
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('sessionGrade') === '0';
+    const passes: Array<{ root: THREE.Object3D; lightCount: number; offscreenTarget?: boolean }> = [
+      { root: this.scene, lightCount: CONSTANT_POINT_LIGHT_TARGET },
+    ];
+    // Gallery CubeCamera reflection renders Gallery-visible geometry into an offscreen
+    // WebGLCubeRenderTarget (LinearSRGBColorSpace, NoToneMapping). Pre-compile Gallery,
+    // Scorpion, Hands, and non-area shared children of blockout.root (corridors, iron
+    // holders, world props) in the offscreen target at K=14.
+    const areaGroupSet = new Set<THREE.Object3D>();
+    for (const area of blockout.areas.values()) areaGroupSet.add(area.group);
+    const galleryOffscreenRoots: Array<THREE.Object3D | null | undefined> = [
+      blockout.areas.get('7')?.group,
+      blockout.galleryUnit?.group,
+      blockout.handsPair?.root,
+      blockout.scorpionRig?.root,
+      ...blockout.root.children.filter((child) => !areaGroupSet.has(child)),
+    ];
+    const seenOffscreen = new Set<THREE.Object3D>();
+    for (const root of galleryOffscreenRoots) {
+      if (root && !seenOffscreen.has(root)) {
+        seenOffscreen.add(root);
+        passes.push({ root, lightCount: CONSTANT_POINT_LIGHT_TARGET, offscreenTarget: true });
+      }
+    }
+    if (seenOffscreen.size === 0) {
+      passes.push({ root: this.scene, lightCount: CONSTANT_POINT_LIGHT_TARGET, offscreenTarget: true });
+    }
+    warmSceneForXrSession(this.renderer, this.scene, this.camera, {
+      gradeOff,
+      passes,
+      onBeforePass: (lightCount) => {
+        this.applyPointLightCullingFor(this.camera, lightCount, true);
+      },
+      onAfterPass: () => {
+        this.pointLightPool?.restore();
+      },
+    });
+    this.xrSessionWarmed = true;
+    this.xrSessionWarmedDeferredSig = this.currentDeferredReadySig();
+  }
 
   /** Read-only snapshot of the single engine-loop warm-up queue. */
   warmupQueueStats(): EngineWarmupStats {
@@ -2516,6 +2661,15 @@ export class Engine {
       !this.readingTestView &&
       !this.customCamera;
     const inXr = this.renderer.xr?.isPresenting === true;
+    if (
+      inXr &&
+      this.fixedLights &&
+      this.xrSessionWarmed &&
+      this.currentDeferredReadySig() === this.xrSessionWarmedDeferredSig &&
+      this.engineWarmup.getStats().pendingDeferredJobs === 0
+    ) {
+      return false;
+    }
     const doorHeld = blockout.isDoorHeld();
     const roomBatch = inXr && !doorHeld ? 1 : 2;
     const slots: EngineRoomWarmupSlotRequest[] = [];
