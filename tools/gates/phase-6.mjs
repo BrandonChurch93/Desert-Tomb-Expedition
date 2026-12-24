@@ -6,6 +6,8 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, relative } from 'node:path';
 import { exists, git, readText } from '../lib/checks.mjs';
+import { codeHash } from '../lib/record.mjs';
+import { DEFAULT_OUT_REL, evaluateFirstDrawStamp } from '../film-first-draw-check.mjs';
 import { validateBuiltParts } from './phase-3.mjs';
 
 const MB_DECIMAL = 1_000_000;
@@ -219,6 +221,25 @@ export function findRecordedPlayMinutes(progressText) {
     if (mins) return { found: true, minutes: Number(mins[1]), line: i + 1, raw: mins[0] };
   }
   return { found: false, minutes: null, line: 1, raw: null };
+}
+
+/** Reads the stamped out/work/film-first-draw-check.json (read-only, no browser) and evaluates PASS/FAIL/UNKNOWN. */
+export function checkFirstDrawIndependence(root, currentCodeHash = codeHash(root)) {
+  const rel = DEFAULT_OUT_REL;
+  const full = join(root, rel);
+  if (!existsSync(full)) {
+    return { rel, ...evaluateFirstDrawStamp(null, currentCodeHash) };
+  }
+  try {
+    const doc = JSON.parse(readFileSync(full, 'utf8'));
+    return { rel, ...evaluateFirstDrawStamp(doc, currentCodeHash) };
+  } catch (e) {
+    return {
+      rel,
+      status: 'UNKNOWN',
+      message: `film first-draw independence UNKNOWN (unreadable JSON: ${e?.message ?? e}; run npm run film-first-draw-check)`,
+    };
+  }
 }
 
 export default async function phase6({ root, config, L }) {
@@ -445,6 +466,13 @@ export default async function phase6({ root, config, L }) {
       `out/:1 Review stop 3 unit still(s) missing for ${missingStills.length}/${unitNames.length} unit(s): ${missingStills.join(', ')} [kit/08-BUILD-ORDER.md:218,230]`,
     );
   }
+
+  // 6b. Film first-draw independence (read-only stamped JSON check; Rulings 538ym/538zi, Order 495bq)
+  const firstDraw = checkFirstDrawIndependence(root);
+  const firstDrawLine = `${firstDraw.rel}:1 ${firstDraw.message} [Rulings 538ym/538zi; Order 495bq]`;
+  if (firstDraw.status === 'PASS') L.pass(firstDrawLine);
+  else if (firstDraw.status === 'FAIL') L.fail(firstDrawLine);
+  else emitUnknown(firstDrawLine);
 
   // 7. Read-only UNKNOWN checks: runtime commands, live address, headset feature, human review rounds (:212,219,238-255)
   emitUnknown(
