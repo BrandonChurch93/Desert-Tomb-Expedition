@@ -1432,12 +1432,13 @@ export function warmSceneForXrSession(
 function collectWarmupRenderables(root: THREE.Object3D): THREE.Object3D[] {
   const out: THREE.Object3D[] = [];
   root.traverse((obj) => {
-    if (
-      (obj as THREE.Mesh).isMesh ||
-      (obj as THREE.Points).isPoints ||
-      (obj as THREE.Line).isLine ||
-      (obj as THREE.Sprite).isSprite
-    ) {
+    if (obj.userData?.colliderHelper === true) return;
+    const meshLike = obj as THREE.Mesh & {
+      isPoints?: boolean;
+      isLine?: boolean;
+      isSprite?: boolean;
+    };
+    if (meshLike.isMesh || meshLike.isPoints || meshLike.isLine || meshLike.isSprite) {
       out.push(obj);
     }
   });
@@ -1469,7 +1470,7 @@ export async function warmSceneForXrSessionAsync(
   let dummySpriteTex: THREE.DataTexture | null = null;
   let dummySpriteMat: THREE.SpriteMaterial | null = null;
   let dummySprite: THREE.Sprite | null = null;
-  const CHUNK_SIZE = 10;
+  const CHUNK_SIZE = 8;
 
   try {
     for (const pass of options.passes) {
@@ -1483,15 +1484,28 @@ export async function warmSceneForXrSessionAsync(
           renderer.toneMapping = pass.offscreenTarget ? THREE.NoToneMapping : targetToneMapping;
         }
         const savedMasks: Array<{ obj: THREE.Object3D; mask: number }> = [];
+        const savedVis: THREE.Object3D[] = [];
         for (const obj of chunk) {
           if (obj.layers.mask === 0) {
             savedMasks.push({ obj, mask: obj.layers.mask });
             obj.layers.mask = camera.layers.mask;
           }
+          if (!obj.visible) {
+            savedVis.push(obj);
+            obj.visible = true;
+          }
         }
+        const compilePromises: Array<Promise<unknown>> = [];
         try {
           options.onBeforePass?.(pass.lightCount);
-          if (typeof renderer.compile === 'function') {
+          if (typeof renderer.compileAsync === 'function') {
+            for (const obj of chunk) {
+              const p = renderer.compileAsync(obj, camera, scene);
+              if (p && typeof (p as Promise<unknown>).then === 'function') {
+                compilePromises.push(p);
+              }
+            }
+          } else if (typeof renderer.compile === 'function') {
             for (const obj of chunk) {
               renderer.compile(obj, camera, scene);
             }
@@ -1501,6 +1515,12 @@ export async function warmSceneForXrSessionAsync(
           for (const entry of savedMasks) {
             entry.obj.layers.mask = entry.mask;
           }
+          for (const obj of savedVis) {
+            obj.visible = false;
+          }
+        }
+        if (compilePromises.length > 0) {
+          await Promise.allSettled(compilePromises);
         }
         if (options.yieldFrame) {
           await options.yieldFrame();

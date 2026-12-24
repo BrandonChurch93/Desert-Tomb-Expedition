@@ -1061,13 +1061,9 @@ export class Engine {
     // ?sessionGrade=0 switches the session's grade off; default on.
     const gradeOff = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('sessionGrade') === '0';
     this.renderer.toneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
-    // Job 494ze / 494zn (Rulings 538xk / 538xr): only run catch-up warm-up in beginSession()
-    // if init() did not already warm the current deferred-load set behind #loading.
-    if (
-      this.mode === 'live' &&
-      this.fixedLights &&
-      (!this.xrSessionWarmed || this.currentDeferredReadySig() !== this.xrSessionWarmedDeferredSig)
-    ) {
+    // Job 494ze / 494zn / 495ab: only run catch-up first-room warm-up in beginSession()
+    // if init() did not already warm the first room behind #loading.
+    if (this.mode === 'live' && this.fixedLights && !this.xrSessionWarmed) {
       this.warmSceneForXrSessionNow();
     }
     return true;
@@ -1342,7 +1338,9 @@ export class Engine {
     this.renderer.toneMappingExposure = this.sampler.exposure;
     this.renderer.render(this.scene, this.camera);
     this.warmupFrameToken += 1;
-    this.stepEngineWarmup(this.camera, null, true);
+    if (this.sessionCount.frames > 1) {
+      this.stepEngineWarmup(this.camera, null, true);
+    }
     if (this.sessionPace) {
       // The middle of the eye views as they were drawn, in the world: what the wearer's eye is carried by.
       const xr: any = this.renderer.xr;
@@ -2546,104 +2544,24 @@ export class Engine {
   private async waitForXrPreSessionLoads(): Promise<void> {
     const blockout = this.blockout;
     if (!blockout) return;
-    blockout.startPostFirstFrameAssets(this.walkSim?.state.walker.z ?? null);
-    try {
-      await blockout.firstCampReady;
-    } catch {
-      // Ignore camp boot error; continue with available scene objects.
-    }
-    for (let polls = 0; polls < 450; polls++) {
-      const list = blockout.getDeferredLoadStatus();
-      if (list.length === 0) break;
-      const anyFailed = list.some((g) => g.failed);
-      if (anyFailed) break;
-      const allReady = list.every((g) => g.ready);
-      if (allReady) break;
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
-    // Job 494zn (Ruling 538xr): await all blockout sub-asset promises (hands/tools, world props,
-    // corridors, mechanisms, horizon, room blender/hero assets) and let post-firstCampReady
-    // mounts (waist gear / cuffs, forged iron holders, door-hold dust) settle under #loading so
-    // session start -> frame 1 links 0 programs.
+    // Job 495ab (Ruling 538ya): under #loading, wait ONLY for what the first room (Camp + Front +
+    // hands/cuffs/tools + horizon) needs for session frame 1. Deep interior rooms (3..9) and
+    // Gallery envCapture load and warm incrementally via EngineWarmupQueue after #loading clears.
     await Promise.allSettled([
+      blockout.firstCampReady,
       blockout.heroToolsReady,
-      blockout.worldPropsReady,
-      blockout.corridorsReady,
-      blockout.mechanismsReady,
       blockout.exteriorHorizonReady,
       blockout.campUnit?.assetsReady,
       blockout.frontUnit?.assetsReady,
-      blockout.rampUnit?.bakedReady,
-      blockout.pillarsUnit?.blenderReady,
-      blockout.treasuryUnit?.blenderReady,
-      blockout.burialUnit?.maskReady,
-      blockout.scorpionRig?.heroReady,
     ]);
-    const countRenderables = (): number => {
-      let n = 0;
-      this.scene.traverse((o) => {
-        if (
-          (o as THREE.Mesh).isMesh ||
-          (o as THREE.Points).isPoints ||
-          (o as THREE.Line).isLine ||
-          (o as THREE.Sprite).isSprite
-        ) {
-          n += 1;
-        }
-      });
-      return n;
-    };
-    let lastCount = countRenderables();
-    let stableTicks = 0;
-    for (let settle = 0; settle < 20; settle++) {
-      await new Promise((resolve) => setTimeout(resolve, 150));
-      const curCount = countRenderables();
-      if (curCount === lastCount) {
-        stableTicks += 1;
-        if (stableTicks >= 3) break;
-      } else {
-        lastCount = curCount;
-        stableTicks = 0;
-      }
-    }
-    try {
-      await blockout.galleryUnit?.preloadAllLightLayers?.();
-    } catch {
-      // Ignore optional gallery light-layer preload error.
-    }
-    // Step Gallery envCapture across microtasks (lighting.ts resets spreadRanThisPass per microtask)
-    // at Gallery coordinates under NoToneMapping so all 6 cubemap faces and Gallery's own
-    // PMREMGenerator (CubemapToCubeUV + PMREMGGXConvolution) link before session frame 1.
-    if (blockout.galleryUnit) {
-      const prevTone = this.renderer.toneMapping;
-      const prevPos = this.camera.position.clone();
-      try {
-        this.renderer.toneMapping = THREE.NoToneMapping;
-        this.camera.position.set(0, 1.65, -88);
-        this.camera.updateMatrixWorld(true);
-        this.cullRoomsFor(this.camera);
-        this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
-        blockout.galleryUnit.markEnvDirty();
-        for (let step = 0; step < 12; step++) {
-          blockout.galleryUnit.prepareEnvCapture(this.renderer, this.scene, this.camera);
-          await Promise.resolve();
-        }
-      } catch {
-        // Ignore optional gallery pre-capture errors on headless/mock renderers.
-      } finally {
-        this.camera.position.copy(prevPos);
-        this.camera.updateMatrixWorld(true);
-        this.cullRoomsFor(this.camera);
-        this.pointLightPool?.restore();
-        this.renderer.toneMapping = prevTone;
-      }
-    }
   }
 
   /**
-   * Job 494ze (Ruling 538xk): compiles the loaded scene in the exact XR direct-framebuffer cache
-   * key (`renderTarget === null`, `CustomToneMapping` unless `?sessionGrade=0`, `K=14` on default
-   * fixedLights) before session frame 1 draws.
+   * Job 495ab (Ruling 538ya): compiles ONLY the first-room roots (Camp, Front, hands/cuffs,
+   * tools, waist gear, iron holders, horizon, world messages) in the exact XR direct-framebuffer
+   * cache key (`renderTarget === null`, `CustomToneMapping` unless `?sessionGrade=0`, `K=14`)
+   * before session frame 1 draws. Deep interior rooms (areas 3..9) warm incrementally in
+   * EngineWarmupQueue via `compileAsync` after `#loading` clears.
    */
   private buildXrSessionWarmupPasses(): Array<{
     root: THREE.Object3D;
@@ -2652,31 +2570,25 @@ export class Engine {
   }> {
     const blockout = this.blockout;
     if (!blockout) return [];
-    const passes: Array<{ root: THREE.Object3D; lightCount: number; offscreenTarget?: boolean }> = [
-      { root: this.scene, lightCount: CONSTANT_POINT_LIGHT_TARGET },
-    ];
-    // Gallery CubeCamera reflection renders Gallery-visible geometry into an offscreen
-    // WebGLCubeRenderTarget (LinearSRGBColorSpace, NoToneMapping). Pre-compile Gallery,
-    // Scorpion, Hands, and non-area shared children of blockout.root (corridors, iron
-    // holders, world props) in the offscreen target at K=14.
     const areaGroupSet = new Set<THREE.Object3D>();
     for (const area of blockout.areas.values()) areaGroupSet.add(area.group);
-    const galleryOffscreenRoots: Array<THREE.Object3D | null | undefined> = [
-      blockout.areas.get('7')?.group,
-      blockout.galleryUnit?.group,
+    const firstRoomRoots: Array<THREE.Object3D | null | undefined> = [
+      blockout.areas.get('1')?.group,
+      blockout.areas.get('2')?.group,
+      blockout.areas.get('3')?.group,
       blockout.handsPair?.root,
-      blockout.scorpionRig?.root,
       ...blockout.root.children.filter((child) => !areaGroupSet.has(child)),
     ];
-    const seenOffscreen = new Set<THREE.Object3D>();
-    for (const root of galleryOffscreenRoots) {
-      if (root && !seenOffscreen.has(root)) {
-        seenOffscreen.add(root);
-        passes.push({ root, lightCount: CONSTANT_POINT_LIGHT_TARGET, offscreenTarget: true });
+    const passes: Array<{ root: THREE.Object3D; lightCount: number; offscreenTarget?: boolean }> = [];
+    const seen = new Set<THREE.Object3D>();
+    for (const root of firstRoomRoots) {
+      if (root && !seen.has(root)) {
+        seen.add(root);
+        passes.push({ root, lightCount: CONSTANT_POINT_LIGHT_TARGET });
       }
     }
-    if (seenOffscreen.size === 0) {
-      passes.push({ root: this.scene, lightCount: CONSTANT_POINT_LIGHT_TARGET, offscreenTarget: true });
+    if (passes.length === 0) {
+      passes.push({ root: this.scene, lightCount: CONSTANT_POINT_LIGHT_TARGET });
     }
     return passes;
   }
@@ -2754,15 +2666,6 @@ export class Engine {
       !this.readingTestView &&
       !this.customCamera;
     const inXr = this.renderer.xr?.isPresenting === true;
-    if (
-      inXr &&
-      this.fixedLights &&
-      this.xrSessionWarmed &&
-      this.currentDeferredReadySig() === this.xrSessionWarmedDeferredSig &&
-      this.engineWarmup.getStats().pendingDeferredJobs === 0
-    ) {
-      return false;
-    }
     const doorHeld = blockout.isDoorHeld();
     const roomBatch = inXr && !doorHeld ? 1 : 2;
     const slots: EngineRoomWarmupSlotRequest[] = [];
@@ -2770,6 +2673,20 @@ export class Engine {
     if (livePlayerCam) {
       const standing = this.lastRoomVisibility?.standingIn ?? [];
       const inPillars = standing.includes('pillars') && !standing.includes('bridge');
+      if (inXr && this.fixedLights) {
+        slots.push({
+          id: 'xrAheadAllRoomsK14',
+          areaIds: ['3', '4', '4a', '5', '6', '7', '8', '9'],
+          batchSize: roomBatch,
+          hiddenNames: [
+            ...PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
+            ...TREASURY_APPROACH_HIDDEN_WARMUP_NAMES,
+          ],
+          includeUntagged: true,
+          onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
+          onAfterSlice: () => this.pointLightPool?.restore(),
+        });
+      }
       if (warmupTarget !== null) {
         if (
           m.pillarsOilLit &&
