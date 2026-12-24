@@ -155,10 +155,14 @@ function mulberry32(seed: number): () => number {
  * `depthTest: true`, `depthWrite: false`, `renderOrder: 890`), giving sharp
  * telephoto detail in s13b while staying L2-cache-friendly with zero extra draw calls.
  */
-export function createNightSkyDome(): THREE.Mesh {
+export function createNightSkyDome(existingTexture?: THREE.Texture | null): THREE.Mesh {
   const thetaMax = Math.PI * 0.56;
   const geo = new THREE.SphereGeometry(190, 20, 10, 0, Math.PI * 2, 0, thetaMax);
 
+  let tex: THREE.Texture;
+  if (existingTexture) {
+    tex = existingTexture;
+  } else {
   const W = 1024;
   const H = 256;
   const data = new Uint8Array(W * H * 4);
@@ -301,14 +305,16 @@ export function createNightSkyDome(): THREE.Mesh {
     }
   }
 
-  const tex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.minFilter = THREE.LinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  tex.generateMipmaps = false;
-  tex.needsUpdate = true;
+  const dataTex = new THREE.DataTexture(data, W, H, THREE.RGBAFormat);
+  dataTex.colorSpace = THREE.SRGBColorSpace;
+  dataTex.wrapS = THREE.RepeatWrapping;
+  dataTex.wrapT = THREE.ClampToEdgeWrapping;
+  dataTex.minFilter = THREE.LinearFilter;
+  dataTex.magFilter = THREE.LinearFilter;
+  dataTex.generateMipmaps = false;
+  dataTex.needsUpdate = true;
+  tex = dataTex;
+  }
 
   const mat = new THREE.MeshBasicMaterial({
     map: tex,
@@ -1089,6 +1095,116 @@ export class EscapeNightAtmosphereController {
     return this.currentBlend;
   }
 
+  private ensureNightObjects(): void {
+    if (!this.skyDome) {
+      this.skyDome = createNightSkyDome(this.skyDomeBakedTex);
+      const initMat = this.skyDome.material as THREE.MeshBasicMaterial;
+      initMat.transparent = true;
+      initMat.needsUpdate = true;
+      this.skyDome.visible = false;
+      this.skyDome.userData.warmupWhenHidden = true;
+      this.skyDome.userData.standin = false;
+      this.skyDome.userData.isStandIn = false;
+    }
+    if (!this.starfield) {
+      this.starfield = createNightStarfieldPoints(this.seed);
+      this.starfield.visible = false;
+      this.starfield.userData.warmupWhenHidden = true;
+      this.starfield.userData.standin = false;
+      this.starfield.userData.isStandIn = false;
+    }
+    if (!this.framing) {
+      this.framing = createExteriorNightFraming(this.seed);
+      this.framing.group.visible = false;
+      this.framing.group.userData.warmupWhenHidden = true;
+      this.framing.group.userData.standin = false;
+      this.framing.group.userData.isStandIn = false;
+      this.framing.group.traverse((node) => {
+        node.userData.warmupWhenHidden = true;
+        node.userData.standin = false;
+        node.userData.isStandIn = false;
+        if (!(node instanceof THREE.Mesh)) return;
+        const mat = node.material;
+        if (!(mat instanceof THREE.Material)) return;
+        if (node.name.includes('collapse_dust') || node.name.includes('mist') || node.name.includes('shadow')) {
+          return;
+        }
+        mat.transparent = true;
+      });
+    }
+  }
+
+  private collectNightRenderables(): THREE.Object3D[] {
+    const out: THREE.Object3D[] = [];
+    if (this.skyDome) out.push(this.skyDome);
+    if (this.starfield) out.push(this.starfield);
+    if (this.framing) {
+      this.framing.group.traverse((node) => {
+        if (node instanceof THREE.Mesh || node instanceof THREE.Points) {
+          out.push(node);
+        }
+      });
+    }
+    return out;
+  }
+
+  private isAttachedToScene(obj: THREE.Object3D, scene: THREE.Scene): boolean {
+    let cur: THREE.Object3D | null = obj.parent;
+    while (cur) {
+      if (cur === scene) return true;
+      cur = cur.parent;
+    }
+    return false;
+  }
+
+  /**
+   * Order 495bu Part B (Ruling 538zt): Pre-build skyDome, starfield, and exterior
+   * framing off the walking frame and attach them hidden (`visible = false`) under
+   * `hostGroup` (escapeUnit.group / area 9) so background warmup (`xrAheadAllRoomsK14`
+   * / `xrEscapeSunHemiK14` with `includeHidden: true`) compiles all 7 shaders 1 mesh/frame
+   * well before the Key Room run-out at z = -68.13.
+   */
+  public prebuild(hostGroup?: THREE.Object3D): THREE.Object3D[] {
+    this.ensureNightObjects();
+    if (hostGroup) {
+      if (this.skyDome && this.skyDome.parent !== hostGroup) {
+        this.skyDome.visible = false;
+        hostGroup.add(this.skyDome);
+      }
+      if (this.starfield && this.starfield.parent !== hostGroup) {
+        this.starfield.visible = false;
+        hostGroup.add(this.starfield);
+      }
+      if (this.framing && this.framing.group.parent !== hostGroup) {
+        this.framing.group.visible = false;
+        hostGroup.add(this.framing.group);
+      }
+    }
+    return this.collectNightRenderables();
+  }
+
+  /**
+   * Belt-and-suspenders warmup helper for desktop/lid-open warmup queues: ensures
+   * skyDome, starfield, and framing exist and are reachable from `scene` (kept hidden
+   * until `apply()` runs) and returns their renderable Mesh/Points objects.
+   */
+  public ensureHiddenWarmupMeshes(scene: THREE.Scene): THREE.Object3D[] {
+    this.ensureNightObjects();
+    if (this.skyDome && !this.isAttachedToScene(this.skyDome, scene)) {
+      this.skyDome.visible = false;
+      scene.add(this.skyDome);
+    }
+    if (this.starfield && !this.isAttachedToScene(this.starfield, scene)) {
+      this.starfield.visible = false;
+      scene.add(this.starfield);
+    }
+    if (this.framing && !this.isAttachedToScene(this.framing.group, scene)) {
+      this.framing.group.visible = false;
+      scene.add(this.framing.group);
+    }
+    return this.collectNightRenderables();
+  }
+
   public apply(
     anchor: THREE.Object3D,
     enableOrBlend: boolean | number,
@@ -1373,67 +1489,49 @@ export class EscapeNightAtmosphereController {
     this.nightFog.far = dayFogFar + (ESCAPE_NIGHT_SPEC.fogFar - dayFogFar) * blend;
     scene.fog = this.nightFog;
 
-    if (!this.skyDome) {
-      this.skyDome = createNightSkyDome();
-      const initMat = this.skyDome.material as THREE.MeshBasicMaterial;
-      initMat.transparent = true;
-      if (this.skyDomeBakedTex) {
-        initMat.map?.dispose();
-        initMat.map = this.skyDomeBakedTex;
+    this.ensureNightObjects();
+    if (this.skyDome) {
+      if (!this.isAttachedToScene(this.skyDome, scene)) {
+        scene.add(this.skyDome);
       }
-      initMat.needsUpdate = true;
+      this.skyDome.visible = true;
+      const skyMat = this.skyDome.material as THREE.MeshBasicMaterial;
+      skyMat.opacity = blend;
     }
-    if (this.skyDome.parent !== scene) {
-      scene.add(this.skyDome);
-    }
-    this.skyDome.visible = true;
-    const skyMat = this.skyDome.material as THREE.MeshBasicMaterial;
-    skyMat.opacity = blend;
 
-    if (!this.starfield) {
-      this.starfield = createNightStarfieldPoints(this.seed);
+    if (this.starfield) {
+      if (!this.isAttachedToScene(this.starfield, scene)) {
+        scene.add(this.starfield);
+      }
+      this.starfield.visible = true;
+      const starMat = this.starfield.material as THREE.PointsMaterial;
+      starMat.opacity = blend;
     }
-    if (this.starfield.parent !== scene) {
-      scene.add(this.starfield);
-    }
-    this.starfield.visible = true;
-    const starMat = this.starfield.material as THREE.PointsMaterial;
-    starMat.opacity = blend;
 
-    if (!this.framing) {
-      this.framing = createExteriorNightFraming(this.seed);
+    if (this.framing) {
+      this.framing.update(t);
+      if (!this.isAttachedToScene(this.framing.group, scene)) {
+        scene.add(this.framing.group);
+      }
+      this.framing.group.visible = true;
       this.framing.group.traverse((node) => {
         if (!(node instanceof THREE.Mesh)) return;
         const mat = node.material;
         if (!(mat instanceof THREE.Material)) return;
-        if (node.name.includes('collapse_dust') || node.name.includes('mist') || node.name.includes('shadow')) {
+        if (node.name.includes('collapse_dust')) {
+          // Opacity & transparency owned exclusively by setDoorwayCollapseProgress().
           return;
         }
-        mat.transparent = true;
+        if (node.name.includes('mist') || node.name.includes('shadow')) {
+          if (mat.userData.baseOpacity === undefined) {
+            mat.userData.baseOpacity = mat.opacity;
+          }
+          mat.opacity = (mat.userData.baseOpacity as number) * blend;
+        } else {
+          mat.opacity = blend;
+        }
       });
     }
-    this.framing.update(t);
-    if (this.framing.group.parent !== scene) {
-      scene.add(this.framing.group);
-    }
-    this.framing.group.visible = true;
-    this.framing.group.traverse((node) => {
-      if (!(node instanceof THREE.Mesh)) return;
-      const mat = node.material;
-      if (!(mat instanceof THREE.Material)) return;
-      if (node.name.includes('collapse_dust')) {
-        // Opacity & transparency owned exclusively by setDoorwayCollapseProgress().
-        return;
-      }
-      if (node.name.includes('mist') || node.name.includes('shadow')) {
-        if (mat.userData.baseOpacity === undefined) {
-          mat.userData.baseOpacity = mat.opacity;
-        }
-        mat.opacity = (mat.userData.baseOpacity as number) * blend;
-      } else {
-        mat.opacity = blend;
-      }
-    });
 
     for (const entry of s.savedGroundColors) {
       entry.mat.color.lerpColors(entry.color, this.tmpNightGroundColor, blend);
@@ -1556,14 +1654,23 @@ export class EscapeNightAtmosphereController {
     const s = this.saved;
     s.scene.background = s.background;
     s.scene.fog = s.fog;
-    if (this.skyDome && this.skyDome.parent === s.scene) {
-      s.scene.remove(this.skyDome);
+    if (this.skyDome) {
+      this.skyDome.visible = false;
+      if (this.skyDome.parent === s.scene) {
+        s.scene.remove(this.skyDome);
+      }
     }
-    if (this.starfield && this.starfield.parent === s.scene) {
-      s.scene.remove(this.starfield);
+    if (this.starfield) {
+      this.starfield.visible = false;
+      if (this.starfield.parent === s.scene) {
+        s.scene.remove(this.starfield);
+      }
     }
-    if (this.framing && this.framing.group.parent === s.scene) {
-      s.scene.remove(this.framing.group);
+    if (this.framing) {
+      this.framing.group.visible = false;
+      if (this.framing.group.parent === s.scene) {
+        s.scene.remove(this.framing.group);
+      }
     }
     for (const entry of s.savedGroundColors) {
       entry.mat.color.copy(entry.color);
@@ -1661,6 +1768,7 @@ export class EscapeNightAtmosphereController {
   public dispose(): void {
     this.restore();
     if (this.skyDome) {
+      this.skyDome.parent?.remove(this.skyDome);
       this.skyDome.geometry.dispose();
       const skyMat = this.skyDome.material as THREE.MeshBasicMaterial;
       if (skyMat.map && skyMat.map !== this.skyDomeBakedTex) {
@@ -1674,11 +1782,13 @@ export class EscapeNightAtmosphereController {
       this.skyDomeBakedTex = null;
     }
     if (this.starfield) {
+      this.starfield.parent?.remove(this.starfield);
       this.starfield.geometry.dispose();
       (this.starfield.material as THREE.Material).dispose();
       this.starfield = null;
     }
     if (this.framing) {
+      this.framing.group.parent?.remove(this.framing.group);
       this.framing.dispose();
       this.framing = null;
     }
