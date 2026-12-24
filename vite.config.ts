@@ -160,6 +160,20 @@ function pruneUnusedPublic() {
   };
 }
 
+const BROWSER_TEST_FILES = [
+  'tools/still-fresh.test.mjs',
+  'tools/live-shader-guard.test.mjs',
+  'tools/torch-collar-pixels.test.mjs',
+];
+
+const ALL_TEST_INCLUDES = [
+  'src/**/*.test.ts',
+  'parts/**/*.test.ts',
+  'tools/**/*.test.mjs',
+  'tests/**/*.test.mjs',
+  'tests/**/*.test.ts',
+];
+
 // Static site, relative paths, no page framework (kit/05-ARCHITECTURE.md, Hosting and the live address).
 export default defineConfig({
   base: './',
@@ -178,9 +192,59 @@ export default defineConfig({
   },
   server: { host: '127.0.0.1' },
   test: {
-    include: ['src/**/*.test.ts', 'parts/**/*.test.ts', 'tools/**/*.test.mjs', 'tests/**/*.test.mjs', 'tests/**/*.test.ts'],
     setupFiles: ['tools/lib/vitest-eventloop-probe.mjs'],
     environment: 'node',
     testTimeout: 120000,
+    pool: 'forks',
+    poolOptions: {
+      forks: {
+        // Leave one core for the Vitest main process (birpc onTaskUpdate IPC) and OS on 4-CPU hosts.
+        maxForks: 3,
+      },
+    },
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          include: ALL_TEST_INCLUDES,
+          exclude: ['**/node_modules/**', '**/dist/**', '**/.{idea,git,cache,output,temp}/**', ...BROWSER_TEST_FILES],
+          sequence: {
+            groupOrder: 0,
+          },
+        },
+      },
+      // Browser-backed tests run after unit tests, strictly one file (one Chromium) at a time via groupOrder.
+      {
+        extends: true,
+        test: {
+          name: 'browser-torch',
+          include: ['tools/torch-collar-pixels.test.mjs'],
+          sequence: {
+            groupOrder: 1,
+          },
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'browser-shaders',
+          include: ['tools/live-shader-guard.test.mjs'],
+          sequence: {
+            groupOrder: 2,
+          },
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'browser-still-fresh',
+          include: ['tools/still-fresh.test.mjs'],
+          sequence: {
+            groupOrder: 3,
+          },
+        },
+      },
+    ],
   },
 } as any);
