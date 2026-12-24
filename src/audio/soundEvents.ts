@@ -16,6 +16,7 @@ export interface SoundPlayEvent {
   spatial: boolean;
   gain?: number;
   reason: string;
+  silent?: boolean;
 }
 
 export interface SoundLoopSpec {
@@ -24,6 +25,19 @@ export interface SoundLoopSpec {
   position: Vec3;
   spatial: boolean;
   gain: number;
+  silent?: boolean;
+}
+
+export interface SoundEventLogEntry {
+  tick: number;
+  elapsedSeconds: number;
+  cue: string;
+  kind: 'shot' | 'loop';
+  position: Vec3;
+  spatial: boolean;
+  gain: number;
+  reason: string;
+  silent: boolean;
 }
 
 export interface SoundStepResult {
@@ -45,13 +59,29 @@ const KEYROOM_POS: Vec3 = [0, -3.5, -68];
 const SARCOPHAGUS_POS: Vec3 = [0, -3.0, -110.5];
 const TREASURY_EVENT_CUES: Readonly<Record<string, string>> = {
   treasury_pot_pickup: 'P07',
+  treasury_pot_set_down: 'P08',
   treasury_pot_smash: 'P09',
   treasury_pot_prybar_break: 'P10',
   treasury_shards_scatter: 'P11',
   treasury_jar_break: 'P12',
+  treasury_pot_roll: 'P13',
+  treasury_pot_sand_land: 'P14',
+  treasury_jar_lid_lift: 'P15',
   treasury_coins_drop: 'P17',
   treasury_coin_single_drop: 'P18',
+  treasury_gold_cup_pickup: 'P20',
+  treasury_gold_drop_stone: 'P21',
+  treasury_hand_heap: 'P22',
+  treasury_pile_slides: 'P23',
+  sun_disc_knock: 'P05',
 };
+
+const SHARDS_BREAK_EVENTS = new Set([
+  'treasury_pot_smash',
+  'treasury_pot_prybar_break',
+  'treasury_shards_scatter',
+  'treasury_jar_break',
+]);
 
 function isOutsideArea(area: string, z: number, stateId?: string): boolean {
   return stateId === 'escape_canyon_mouth' || area === '1' || (area === '9' && escapeRoomAtZ(z) === 'outside');
@@ -116,6 +146,11 @@ export class SoundEventRouter {
   private rng: SeededRandom;
   private rngSeq = 0;
   private nextLifeAtS: number;
+  private treasuryShardsOnFloor = false;
+  private prevLoopCues = new Map<string, string>();
+  private eventLog: SoundEventLogEntry[] = [];
+  private currentTick = 0;
+  private currentElapsedSeconds = 0;
   private readonly initialSeed: number;
   private readonly onlyPackCues: boolean;
 
@@ -135,24 +170,64 @@ export class SoundEventRouter {
     this.nextBladeGroanAtS = 0;
     this.prevBladeVelSign = 0;
     this.nextScorpionRestAtS = 0;
+    this.treasuryShardsOnFloor = false;
+    this.prevLoopCues.clear();
+    this.eventLog = [];
     this.rng = new SeededRandom(seed ^ 0x50a9d);
     this.rngSeq = 0;
     this.nextLifeAtS = LIFE_GAP_MIN_S + this.rng.at('life', this.rngSeq++) * (LIFE_GAP_MAX_S - LIFE_GAP_MIN_S);
   }
 
+  getEventLog(): readonly SoundEventLogEntry[] {
+    return this.eventLog;
+  }
+
+  clearEventLog(): void {
+    this.eventLog = [];
+  }
+
+  private recordLog(entry: SoundEventLogEntry): void {
+    this.eventLog.push(entry);
+    if (this.eventLog.length > 4000) {
+      this.eventLog.shift();
+    }
+  }
+
   private canEmit(cue: string): boolean {
-    if (!cue || cue === 'U01' || cue === 'U02') return false;
+    if (!cue || cue === 'U01' || cue === 'U02' || cue === 'H25') return false;
     return this.onlyPackCues ? hasPackCue(cue) : true;
   }
 
   private push(plays: SoundPlayEvent[], cue: string, position: Vec3, spatial: boolean, reason: string, gain?: number): void {
     if (!this.canEmit(cue)) return;
-    plays.push({ cue, position: [position[0], position[1], position[2]], spatial, reason, ...(gain !== undefined ? { gain } : {}) });
+    const silent = !hasPackCue(cue);
+    const pos: Vec3 = [position[0], position[1], position[2]];
+    plays.push({
+      cue,
+      position: pos,
+      spatial,
+      reason,
+      ...(gain !== undefined ? { gain } : {}),
+      ...(silent ? { silent: true } : {}),
+    });
+    this.recordLog({
+      tick: this.currentTick,
+      elapsedSeconds: this.currentElapsedSeconds,
+      cue,
+      kind: 'shot',
+      position: pos,
+      spatial,
+      gain: gain ?? 0.85,
+      reason,
+      silent,
+    });
   }
 
   step(prev: FullWalkState | null, next: FullWalkState): SoundStepResult {
     const plays: SoundPlayEvent[] = [];
     const loops: SoundLoopSpec[] = [];
+    this.currentTick = next.tick;
+    this.currentElapsedSeconds = next.elapsedSeconds;
     const wPos: Vec3 = [next.walker.x, next.walker.y, next.walker.z];
     const headPos: Vec3 = [next.walker.x, next.walker.y + 1.6, next.walker.z];
     const area = String(next.areaId);
@@ -182,6 +257,10 @@ export class SoundEventRouter {
         if (this.stepAccumM >= STEP_LENGTH_M || handStepFired) {
           this.stepAccumM = handStepFired ? 0 : this.stepAccumM % STEP_LENGTH_M;
           this.push(plays, footstepCueForState(next), wPos, true, 'footstep');
+          if (area === '4a' && this.treasuryShardsOnFloor) {
+            this.push(plays, 'F08', wPos, true, 'broken_pottery_underfoot');
+          }
+          this.push(plays, 'F11', wPos, false, 'clothes_and_kit', 0.35);
         }
       }
 
@@ -232,6 +311,22 @@ export class SoundEventRouter {
         }
         if (pi.disc.location === 'camp_crate' && ni.disc.location !== 'camp_crate') {
           this.push(plays, 'P04', headPos, true, 'pickup_disc');
+          this.push(plays, 'P03', wPos, true, 'packing_straw');
+        }
+        if (pi.disc.location !== 'ground' && ni.disc.location === 'ground') {
+          this.push(plays, isSandArea(area, next.walker.z) ? 'P28' : 'P06', wPos, true, isSandArea(area, next.walker.z) ? 'metal_dropped_sand' : 'bronze_dropped_stone');
+        }
+        if (pi.key.location !== 'ground' && ni.key.location === 'ground' && isSandArea(area, next.walker.z)) {
+          this.push(plays, 'P28', wPos, true, 'metal_dropped_sand');
+        }
+        if (
+          (pi.brush.location === 'rides_at' && isHeld(ni.brush.location)) ||
+          (isHeld(pi.brush.location) && ni.brush.location === 'rides_at')
+        ) {
+          this.push(plays, 'H29', headPos, true, isHeld(ni.brush.location) ? 'brush_from_belt' : 'brush_to_belt');
+        }
+        if (pi.brush.location !== 'ground' && ni.brush.location === 'ground') {
+          this.push(plays, 'H30', wPos, true, 'brush_dropped');
         }
         if (
           (pi.disc.location !== 'rides_at' && ni.disc.location === 'rides_at') ||
@@ -251,6 +346,7 @@ export class SoundEventRouter {
         if (nm.campClosedCratesOpened > pm.campClosedCratesOpened) {
           this.push(plays, 'H06', wPos, true, 'crate_pried_wood');
           this.push(plays, 'H09', wPos, true, 'crate_lid_levered');
+          this.push(plays, 'P03', wPos, true, 'packing_straw');
         }
         if (pi.prybar.location !== 'ground' && ni.prybar.location === 'ground') {
           this.push(plays, isSandArea(area, next.walker.z) ? 'H12' : 'H13', wPos, true, 'prybar_dropped');
@@ -260,9 +356,11 @@ export class SoundEventRouter {
       // 4. Doors, traps, fire & mechanisms
       if (!pm.doorSealBrushed && nm.doorSealBrushed) {
         this.push(plays, 'H26', TOMB_DOOR_POS, true, 'door_seal_brushed');
+        this.push(plays, 'H28', TOMB_DOOR_POS, true, 'swept_sand_runs_away');
       }
       if (!pm.doorSunDiscFitted && nm.doorSunDiscFitted) {
         this.push(plays, 'M01', TOMB_DOOR_POS, true, 'sun_disc_fitted');
+        this.push(plays, 'P05', TOMB_DOOR_POS, true, 'sun_disc_knocks');
       }
       if (!pm.doorSunDiscTurned && nm.doorSunDiscTurned) {
         this.push(plays, 'M02', TOMB_DOOR_POS, true, 'sun_disc_turned');
@@ -312,9 +410,13 @@ export class SoundEventRouter {
       if (!pm.treasuryJewelTaken && nm.treasuryJewelTaken) {
         this.push(plays, 'P19', headPos, true, 'treasury_jewel_taken');
         this.push(plays, 'P16', headPos, true, 'treasury_coins_handful');
+        this.push(plays, 'P22', headPos, true, 'treasury_hand_heap');
+        this.push(plays, 'P23', wPos, true, 'treasury_pile_slides');
       }
       if (!pm.treasuryWallBrushed && nm.treasuryWallBrushed) {
         this.push(plays, 'H26', headPos, true, 'treasury_wall_brushed');
+        this.push(plays, 'H27', headPos, true, 'treasury_painted_wall_brushed');
+        this.push(plays, 'H28', headPos, true, 'swept_sand_runs_away');
       }
       if (!pm.bridgeOilBasinLit && nm.bridgeOilBasinLit) {
         this.push(plays, 'M28', BRIDGE_POS, true, 'bridge_oil_lit');
@@ -497,9 +599,12 @@ export class SoundEventRouter {
           this.push(plays, 'H05', ev.position ?? headPos, true, 'prybar_stone_strike');
         }
       }
-      // 7b. Area 4a Treasury pot & coin WalkEvents (after 494rw: P07, P09, P10, P11, P12, P17, P18)
+      // 7b. Area 4a Treasury pot, coin & treasure WalkEvents
       for (let i = this.lastEventsLen; i < next.events.length; i++) {
         const ev = next.events[i] as { detail: string; position?: Vec3 };
+        if (SHARDS_BREAK_EVENTS.has(ev.detail)) {
+          this.treasuryShardsOnFloor = true;
+        }
         const treasuryCue = TREASURY_EVENT_CUES[ev.detail];
         if (treasuryCue) {
           this.push(plays, treasuryCue, ev.position ?? wPos, true, ev.detail);
@@ -513,13 +618,28 @@ export class SoundEventRouter {
         const hasFire = ni.torch.lit || nm.rampBrazierLit || nm.pillarsOilLit || nm.burialOilLit;
         const r = this.rng.at('life', this.rngSeq++);
         const endOutside = next.stateId === 'escape_canyon_mouth';
-        const lifeCue = hasFire && r < 0.45
-          ? 'L08'
-          : area === '2' && !endOutside && r > 0.82
-            ? 'L06'
-            : isOutsideArea(area, next.walker.z, next.stateId) || area === '2'
-              ? (this.rng.at('life', this.rngSeq++) < 0.5 ? 'L01' : 'L05')
-              : (this.rng.at('life', this.rngSeq++) < 0.5 ? 'L09' : 'L10');
+        let lifeCue: string;
+        if (this.onlyPackCues) {
+          lifeCue = hasFire && r < 0.45
+            ? 'L08'
+            : area === '2' && !endOutside && r > 0.82
+              ? 'L06'
+              : isOutsideArea(area, next.walker.z, next.stateId) || area === '2'
+                ? (this.rng.at('life', this.rngSeq++) < 0.5 ? 'L01' : 'L05')
+                : (this.rng.at('life', this.rngSeq++) < 0.5 ? 'L09' : 'L10');
+        } else {
+          const outsideNow = isOutsideArea(area, next.walker.z, next.stateId);
+          const pool = endOutside
+            ? ['L01', 'L05', 'L13']
+            : outsideNow && area === '1'
+              ? (nm.escapeActive ? ['L01', 'L02', 'L03', 'L04', 'L05', 'L07', 'L13'] : ['L01', 'L02', 'L03', 'L04', 'L05', 'L07'])
+              : area === '2'
+                ? ['L01', 'L02', 'L05', 'L06', 'L07']
+                : hasFire
+                  ? ['L08', 'L09', 'L10', 'L11', 'L12']
+                  : ['L09', 'L10', 'L11', 'L12'];
+          lifeCue = pool[Math.floor(r * pool.length) % pool.length] ?? 'L09';
+        }
         this.push(plays, lifeCue, wPos, true, 'ambient_life', 0.45);
       }
     } else {
@@ -530,9 +650,26 @@ export class SoundEventRouter {
     const nm = next.mechanisms;
     const endOutside = next.stateId === 'escape_canyon_mouth';
     const outside = isOutsideArea(area, next.walker.z, next.stateId);
+    const nextLoopCues = new Map<string, string>();
     const addLoop = (id: string, cue: string, position: Vec3, spatial: boolean, gain: number) => {
       if (!this.canEmit(cue)) return;
-      loops.push({ id, cue, position, spatial, gain });
+      const silent = !hasPackCue(cue);
+      const pos: Vec3 = [position[0], position[1], position[2]];
+      loops.push({ id, cue, position: pos, spatial, gain, ...(silent ? { silent: true } : {}) });
+      nextLoopCues.set(id, cue);
+      if (this.prevLoopCues.get(id) !== cue) {
+        this.recordLog({
+          tick: this.currentTick,
+          elapsedSeconds: this.currentElapsedSeconds,
+          cue,
+          kind: 'loop',
+          position: pos,
+          spatial,
+          gain,
+          reason: id,
+          silent,
+        });
+      }
     };
 
     if (outside) {
@@ -551,6 +688,9 @@ export class SoundEventRouter {
     }
     if (area === '3' || area === '4') {
       addLoop('bed_sand_trickle', 'A13', wPos, false, 0.12);
+    }
+    if (area === '4') {
+      addLoop('bed_pillars_tall_hall', 'A12', PILLARS_OIL_POS, false, 0.16);
     }
     if ((area === '3' && nm.rampBrazierLit) || (area === '5' && nm.bridgeOilBasinLit)) {
       addLoop('bed_brazier', 'A09', area === '3' ? RAMP_BRAZIER_POS : BRIDGE_POS, true, 0.2);
@@ -600,6 +740,7 @@ export class SoundEventRouter {
       }
     }
 
+    this.prevLoopCues = nextLoopCues;
     return { plays, loops };
   }
 }
