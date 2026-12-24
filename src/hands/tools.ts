@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { isPartStandIn } from '../parts/register';
+import { preloadMaskIfInBurialChamber } from './heroLoader';
 import {
   MESSAGE_FONT_FAMILY,
   MESSAGE_FONT_LICENSE,
@@ -465,6 +466,7 @@ export function restoreToolsAfterSetBack(
 /** Update world positions of held/riding tools to follow the walker. */
 export function syncCarriedPositions(sys: ToolSystemState, walkerPos: Vec3): void {
   sys.walkerPos = [walkerPos[0], walkerPos[1], walkerPos[2]];
+  preloadMaskIfInBurialChamber(walkerPos[2]);
   for (const id of ALL_TOOL_IDS) {
     const tool = sys.inventory[id];
     if (tool.location === 'main_hand') {

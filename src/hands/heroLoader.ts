@@ -250,6 +250,8 @@ export interface LoadedHeroTool {
 export interface LoadHeroToolsOptions {
   readonly baseUrl?: string;
   readonly toolIds?: readonly HeroToolId[];
+  /** Called if a live-retry download attempt fails (used to hide stand-ins on refused downloads only). */
+  readonly onAttemptFail?: (toolId: HeroToolId) => void;
 }
 
 async function loadPbrTexture(
@@ -1175,9 +1177,14 @@ export async function loadHeroTools(
   const results = await Promise.all(
     specs.map((spec) =>
       retryActive
-        ? loadSection(`hands.tool.${spec.id}`, () =>
-            loadHeroTool(spec, baseUrl, gltfLoader, texLoader),
-          )
+        ? loadSection(`hands.tool.${spec.id}`, async () => {
+            try {
+              return await loadHeroTool(spec, baseUrl, gltfLoader, texLoader);
+            } catch (err) {
+              options.onAttemptFail?.(spec.id);
+              throw err;
+            }
+          })
         : loadHeroTool(spec, baseUrl, gltfLoader, texLoader).catch((err) => {
             console.warn(`[hands.heroLoader] failed to load ${spec.id}:`, err);
             return null;
@@ -1285,9 +1292,52 @@ export function isHeroToolDrawn(toolRoot: THREE.Object3D | undefined): boolean {
   return hasDrawnMesh;
 }
 
+/** Burial Chamber Z entry threshold for early mask preload (matches blockoutCore.ts Burial Chamber z <= -103.5). */
+export const BURIAL_CHAMBER_PRELOAD_Z = -103.5;
+
+interface MaskPreloadTarget {
+  readonly root: THREE.Object3D;
+  readonly isDisposed: () => boolean;
+}
+
+const maskPreloadTargets = new Set<MaskPreloadTarget>();
+
+/**
+ * Registers a built gold mask root so entering the Burial Chamber can preload `mask.glb` + maps
+ * before the player lifts the mask (Ruling 538tx).
+ */
+export function registerMaskPreloadTarget(
+  toolRoot: THREE.Object3D,
+  isDisposed: () => boolean,
+): void {
+  for (const entry of maskPreloadTargets) {
+    if (entry.isDisposed() || entry.root === toolRoot) {
+      maskPreloadTargets.delete(entry);
+    }
+  }
+  maskPreloadTargets.add({ root: toolRoot, isDisposed });
+}
+
+/**
+ * Starts fetching the real burial mask model + PBR maps as soon as the walker enters the Burial Chamber
+ * (`walkerZ <= BURIAL_CHAMBER_PRELOAD_Z`), avoiding a cold-link blank hand after `lift_mask`.
+ */
+export function preloadMaskIfInBurialChamber(walkerZ: number): void {
+  if (!Number.isFinite(walkerZ) || walkerZ > BURIAL_CHAMBER_PRELOAD_Z) return;
+  for (const entry of maskPreloadTargets) {
+    if (entry.isDisposed()) {
+      maskPreloadTargets.delete(entry);
+      continue;
+    }
+    ensureHeroToolUpgradedInBrowser('mask', entry.root, entry.isDisposed);
+  }
+}
+
 /**
  * One-shot lazy browser upgrade triggered when a deferred carried tool (e.g. burial mask)
- * is first rendered in live mode, avoiding any pre-spawn download or blockout.ts coupling.
+ * is first rendered or preloaded in live mode, avoiding any pre-spawn download or blockout.ts coupling.
+ * Ruling 538tx: keeps the currently drawn mesh visible while a healthy download is in flight,
+ * hiding stand-ins only if a download attempt actually fails and enters live retry.
  */
 export function ensureHeroToolUpgradedInBrowser(
   toolId: HeroToolId,
@@ -1296,11 +1346,6 @@ export function ensureHeroToolUpgradedInBrowser(
 ): void {
   if (typeof window === 'undefined' || typeof fetch !== 'function') return;
   if (toolRoot.userData.heroToolUpgraded || toolRoot.userData.heroToolUpgradeStarted) return;
-  toolRoot.userData.heroToolUpgradeStarted = true;
-  if (sectionLoadRetry() !== null) {
-    const spec = HERO_TOOL_SPECS.find((s) => s.id === toolId);
-    if (spec) hideToolStandInsForLiveRetry(toolRoot, spec);
-  }
   void upgradeBlockoutToolsInBrowser(new Map<HeroToolId, THREE.Object3D>([[toolId, toolRoot]]), {
     toolIds: [toolId],
     isDisposed,
@@ -1337,33 +1382,73 @@ export async function upgradeBlockoutToolsInBrowser(
     return [];
   }
   const meshMap = toolMeshes as ReadonlyMap<HeroToolId, THREE.Object3D>;
-  if (sectionLoadRetry() !== null) {
-    const requestedIds = options.toolIds ?? HERO_TOOL_SPECS.map((s) => s.id);
-    for (const id of requestedIds) {
-      const targetRoot = meshMap.get(id);
-      const spec = HERO_TOOL_SPECS.find((s) => s.id === id);
-      if (targetRoot && spec) hideToolStandInsForLiveRetry(targetRoot, spec);
+  const requestedIds = options.toolIds ?? HERO_TOOL_SPECS.map((s) => s.id);
+  const existingPromises: Promise<LoadedHeroTool[]>[] = [];
+  const idsToFetch: HeroToolId[] = [];
+  for (const id of requestedIds) {
+    const targetRoot = meshMap.get(id);
+    if (targetRoot?.userData?.heroToolUpgraded) continue;
+    const inflight = targetRoot?.userData?.heroToolUpgradePromise as Promise<LoadedHeroTool[]> | undefined;
+    if (inflight) {
+      existingPromises.push(inflight);
+      continue;
     }
-  }
-  const [loaded] = await Promise.all([
-    loadHeroTools(options),
-    waitForSharedFlameMaps(),
-  ]);
-  if (options.isDisposed?.()) {
-    for (const item of loaded) item.dispose();
-    return [];
-  }
-  let upgradedAny = false;
-  for (const item of loaded) {
-    const targetRoot = meshMap.get(item.spec.id);
     if (targetRoot) {
-      upgradeToolRootWithHero(targetRoot, item);
-      upgradedAny = true;
+      targetRoot.userData.heroToolUpgradeStarted = true;
+    }
+    idsToFetch.push(id);
+  }
+  if (idsToFetch.length === 0) {
+    if (existingPromises.length === 0) return [];
+    const settled = await Promise.all(existingPromises);
+    return settled.flat();
+  }
+  const onAttemptFail = (failedId: HeroToolId): void => {
+    options.onAttemptFail?.(failedId);
+    if (sectionLoadRetry() === null) return;
+    const targetRoot = meshMap.get(failedId);
+    const spec = HERO_TOOL_SPECS.find((s) => s.id === failedId);
+    if (targetRoot && spec && !targetRoot.userData?.heroToolUpgraded) {
+      hideToolStandInsForLiveRetry(targetRoot, spec);
+    }
+  };
+  const fetchPromise = (async (): Promise<LoadedHeroTool[]> => {
+    const [loaded] = await Promise.all([
+      loadHeroTools({ ...options, toolIds: idsToFetch, onAttemptFail }),
+      waitForSharedFlameMaps(),
+    ]);
+    if (options.isDisposed?.()) {
+      for (const item of loaded) item.dispose();
+      return [];
+    }
+    let upgradedAny = false;
+    for (const item of loaded) {
+      const targetRoot = meshMap.get(item.spec.id);
+      if (targetRoot) {
+        upgradeToolRootWithHero(targetRoot, item);
+        upgradedAny = true;
+      }
+    }
+    if (upgradedAny) {
+      handsShaderWarmupSlicer.noteMountedProgram();
+    }
+    await handsShaderWarmupSlicer.waitUntilComplete();
+    return loaded;
+  })().finally(() => {
+    for (const id of idsToFetch) {
+      const targetRoot = meshMap.get(id);
+      if (targetRoot?.userData?.heroToolUpgradePromise === fetchPromise) {
+        delete targetRoot.userData.heroToolUpgradePromise;
+      }
+    }
+  });
+  for (const id of idsToFetch) {
+    const targetRoot = meshMap.get(id);
+    if (targetRoot) {
+      targetRoot.userData.heroToolUpgradePromise = fetchPromise;
     }
   }
-  if (upgradedAny) {
-    handsShaderWarmupSlicer.noteMountedProgram();
-  }
-  await handsShaderWarmupSlicer.waitUntilComplete();
-  return loaded;
+  if (existingPromises.length === 0) return fetchPromise;
+  const settled = await Promise.all([...existingPromises, fetchPromise]);
+  return settled.flat();
 }
