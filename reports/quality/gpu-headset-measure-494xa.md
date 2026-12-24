@@ -1,0 +1,628 @@
+# GPU and headset measurements, job 494xa
+
+Written 5:35 PM MST, Wednesday, December 23, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+
+## Read this first
+
+- Every headset figure here comes from a SOFTWARE HEADSET SESSION (the iwer package 2.9.2 emulating a Quest 3, both eyes) in a desktop Chrome. It is NOT a physical Quest.
+- Hardware drawing here means a Tesla T4 in a cloud machine. A T4 is not the chip of a Quest 3. Every figure for a real Quest 3 stays UNKNOWN.
+- Labels: MEASURED = I ran it and read the number. STATED = someone else's figure, or my reading or estimate. UNKNOWN = not known.
+- Unless a line says otherwise, every figure in this file is MEASURED by me.
+- Nothing ran on Brandon's own computers. Everything ran on my own cloud machine or on the cloud GPU. Nothing was published; no public link exists.
+
+## What ran, and where
+
+| Thing | Value | Label |
+|---|---|---|
+| GPU client on my machine | 1.7.0 (the guide needs 1.7.0) | MEASURED |
+| Cloud GPU machine type | T4 (Tesla T4, 15,360 MiB, driver 620.70.10), 4 cores | MEASURED |
+| Browser | Google Chrome for Testing 159.0.8154.6 | MEASURED |
+| Hardware renderer string | `ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)` | MEASURED |
+| Software renderer string | `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)` | MEASURED |
+| Measured commit (the 121st merge) | `95371ab5564098b7a8e602aaff377fbfc6963ba8`, page code `index-DgZPtPdS.js` | MEASURED |
+| Build | `npm install`, `npm run build`; `dist/` holds 1,002 files, 366 MB | MEASURED |
+| three.js / iwer | 0.185.0 / 2.9.2 | MEASURED |
+| Page address in every run | `?mode=live&tier=rough` | MEASURED |
+| Picture size | 320x180 unless a row says 3360x1760 | MEASURED |
+| Link | not throttled unless a row gives a speed; throttled runs add 20 ms delay | MEASURED |
+
+What was sent to the GPU: 100 jobs came back with a result (88 with hardware drawing on a T4, 12 with drawing forced to software on the same machine type). Together they ran 24,400 s on the T4 with hardware drawing (longest single job 867 s) and 16,473 s with software drawing (longest 3,645 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
+
+Still running when this was written: tracked hands on software drawing, no wall torch (limit 14,000 s, sent 3:11 PM MST), and a repeat of desktop keys on software drawing with no wall torch (limit 3,000 s, sent 5:34 PM MST). Their rows are not in this file.
+
+## How it was measured
+
+- The walk is driven by the repository's own drive `tools/emulator-full-playthrough-494tc.mjs` (controllers or tracked hands) and by my `tools/measure-494xa/desktop-full-walk.mjs` (desktop keys, whole play). The Treasury has its own walk, `tools/measure-494xa/walk-1to5-treasury.mjs`.
+- A probe in the page (`tools/measure-494xa/probe.mjs`) records every frame: the gap to the frame before, the script time, the area and game state, and in later runs the program-link calls, the time inside shader build calls and the number of wall torches lit.
+- Each frame-time cell reads: median / 95th percentile / worst, in ms, then in brackets the count of frames longer than one second.
+- "Standing out" means a frame over 1 s that is at least 3 times the median of the 40 frames around it. On a T4 every frame over 1 s stands out. On software drawing most frames are slow, so only the standing-out ones are freezes.
+- LIMIT OF THE DRIVE, found at 3:40 PM MST: the repository's 494tc drive lights NO wall torch in the Gallery of Kings. On the T4 the long Gallery frames only appear when the wall torches are lit. So there are two sets of rows: "no wall torch lit" (the drive as it is) and "16 wall torches lit" (the same drive with a torch pass added by `tools/measure-494xa/make-torch-drive.mjs`; desktop keys: `DTE_GALLERY_TORCHES=1`).
+
+## Row 1. Frame times per area
+
+All on the 121st merge `95371ab5`, link not throttled, hardware drawing on the T4 (`ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)`), 3 runs per play mode unless the heading says otherwise. MEASURED.
+
+**T4, controllers, no wall torch lit, 320x180, 121st**
+
+| Area | run 1 | run 2 | run 3 |
+|---|---|---|---|
+| Dig Camp | 17.0 / 78.2 / 3,328 (1) | 17.2 / 92.5 / 4,075 (1) | 16.9 / 64.7 / 3,360 (1) |
+| Tomb Front | 16.8 / 66.5 / 2,140 (1) | 16.7 / 79.8 / 2,671 (1) | 16.9 / 73.7 / 2,216 (1) |
+| Entry Ramp | 16.8 / 74.6 / 6,736 (1) | 16.5 / 69.6 / 8,191 (1) | 16.8 / 67.8 / 6,700 (1) |
+| Hall of Pillars | 16.8 / 60.3 / 5,251 (3) | 16.7 / 69.1 / 6,465 (3) | 16.9 / 51.1 / 5,238 (3) |
+| Blade Bridge | 16.8 / 41.6 / 5,158 (4) | 16.8 / 55.3 / 6,254 (4) | 16.9 / 53.8 / 5,389 (4) |
+| Key Room | 16.8 / 44.1 / 98 (0) | 16.8 / 54.6 / 137 (0) | 16.8 / 42.5 / 104 (0) |
+| Gallery of Kings | 16.8 / 258.7 / 543 (0) | 16.5 / 298.6 / 653 (0) | 16.9 / 271.2 / 585 (0) |
+| Burial Chamber | 16.9 / 268.0 / 702 (0) | 16.6 / 349.1 / 769 (0) | 16.9 / 290.2 / 690 (0) |
+| Escape run, whole | 16.8 / 51.4 / 15,565 (5) | 17.2 / 69.4 / 18,725 (6) | 16.8 / 52.3 / 16,320 (5) |
+| Gallery, first entry: frames over 1 s / longest frame | 0 / 543 ms | 0 / 653 ms | 0 / 585 ms |
+| Gallery, return: frames over 1 s / longest frame | 0 / 614 ms | 0 / 738 ms | 0 / 74 ms |
+| Frames over 1 s, whole run (1 to 3 s + over 3 s) | 15 (7 + 8) | 16 (8 + 8) | 15 (7 + 8) |
+| Of those, standing out 3x from the 40 frames around (1 to 3 s + over 3 s) | 15 (7 + 8) | 16 (8 + 8) | 15 (7 + 8) |
+| Standing out in the Gallery: entry / return (longest) | 0 / 0 (0 ms) | 0 / 0 (0 ms) | 0 / 0 (0 ms) |
+| Mask pickup | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after |
+| Run: finished / wall time | yes / 205.4 s | yes / 244.7 s | yes / 208.5 s |
+
+**T4, tracked hands, no wall torch lit, 320x180, 121st**
+
+| Area | run 1 | run 2 | run 3 |
+|---|---|---|---|
+| Dig Camp | 17.2 / 82.4 / 3,252 (3) | 16.9 / 70.9 / 3,937 (2) | 16.8 / 78.9 / 4,416 (2) |
+| Tomb Front | 17.1 / 71.4 / 3,198 (1) | 16.9 / 47.7 / 3,728 (1) | 16.9 / 64.5 / 4,182 (1) |
+| Entry Ramp | 17.5 / 44.1 / 131 (0) | 15.8 / 41.0 / 429 (0) | 14.0 / 40.4 / 490 (0) |
+| Hall of Pillars | 16.9 / 47.9 / 4,332 (3) | 16.7 / 45.8 / 4,862 (3) | 16.3 / 48.6 / 5,650 (3) |
+| Blade Bridge | 17.1 / 50.8 / 4,889 (4) | 17.0 / 49.1 / 5,452 (4) | 17.0 / 58.9 / 6,197 (4) |
+| Key Room | 16.6 / 50.3 / 129 (0) | 16.3 / 50.3 / 125 (0) | 16.1 / 61.1 / 152 (0) |
+| Gallery of Kings | 16.0 / 97.0 / 638 (0) | 14.9 / 88.2 / 728 (0) | 15.4 / 103.1 / 726 (0) |
+| Burial Chamber | 16.0 / 54.2 / 497 (0) | 15.2 / 57.7 / 350 (0) | 16.0 / 70.6 / 532 (0) |
+| Escape run, whole | 16.3 / 62.7 / 14,587 (5) | 17.2 / 68.1 / 16,512 (5) | 16.9 / 81.8 / 18,201 (5) |
+| Gallery, first entry: frames over 1 s / longest frame | 0 / 638 ms | 0 / 728 ms | 0 / 726 ms |
+| Gallery, return: frames over 1 s / longest frame | 0 / 566 ms | 0 / 637 ms | 0 / 682 ms |
+| Frames over 1 s, whole run (1 to 3 s + over 3 s) | 16 (8 + 8) | 15 (6 + 9) | 15 (6 + 9) |
+| Of those, standing out 3x from the 40 frames around (1 to 3 s + over 3 s) | 16 (8 + 8) | 15 (6 + 9) | 15 (6 + 9) |
+| Standing out in the Gallery: entry / return (longest) | 0 / 0 (0 ms) | 0 / 0 (0 ms) | 0 / 0 (0 ms) |
+| Mask pickup | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after |
+| Run: finished / wall time | yes / 441.3 s | yes / 442.5 s | yes / 480.9 s |
+
+**T4, desktop keys, no wall torch lit, 320x180, 121st**
+
+| Area | run 1 | run 2 | run 3 |
+|---|---|---|---|
+| Dig Camp | 16.7 / 91.2 / 3,948 (4) | 16.6 / 92.4 / 3,877 (4) | 16.6 / 115.9 / 4,790 (4) |
+| Tomb Front | 16.8 / 53.6 / 2,598 (1) | 16.8 / 50.9 / 2,562 (1) | 16.5 / 57.7 / 3,216 (2) |
+| Entry Ramp | 16.8 / 24.2 / 145 (0) | 16.9 / 23.3 / 158 (0) | 16.5 / 17.5 / 73 (0) |
+| Hall of Pillars | 16.8 / 30.8 / 5,729 (3) | 16.7 / 32.7 / 5,612 (3) | 16.5 / 24.4 / 7,156 (3) |
+| Blade Bridge | 16.8 / 20.4 / 3,612 (1) | 16.8 / 25.1 / 3,662 (1) | 16.5 / 17.6 / 4,341 (1) |
+| Key Room | 16.8 / 23.4 / 121 (0) | 16.8 / 23.7 / 162 (0) | 16.5 / 17.6 / 88 (0) |
+| Gallery of Kings | 16.8 / 33.2 / 350 (0) | 16.8 / 24.4 / 368 (0) | 16.5 / 17.6 / 408 (0) |
+| Burial Chamber | 16.8 / 45.8 / 215 (0) | 16.7 / 24.0 / 361 (0) | 16.5 / 17.7 / 358 (0) |
+| Escape run, whole | 16.8 / 34.4 / 17,091 (5) | 16.8 / 24.1 / 16,847 (4) | 16.5 / 17.7 / 20,950 (5) |
+| Gallery, first entry: frames over 1 s / longest frame | 0 / 350 ms | 0 / 368 ms | 0 / 408 ms |
+| Gallery, return: frames over 1 s / longest frame | 0 / 66 ms | 0 / 56 ms | 0 / 46 ms |
+| Frames over 1 s, whole run (1 to 3 s + over 3 s) | 14 (8 + 6) | 13 (7 + 6) | 15 (8 + 7) |
+| Of those, standing out 3x from the 40 frames around (1 to 3 s + over 3 s) | 14 (8 + 6) | 13 (7 + 6) | 15 (8 + 7) |
+| Standing out in the Gallery: entry / return (longest) | 0 / 0 (0 ms) | 0 / 0 (0 ms) | 0 / 0 (0 ms) |
+| Mask pickup | accepted at first press, 0 s; mesh flag not readable | accepted at first press, 0 s; mesh flag not readable | accepted at first press, 0 s; mesh flag not readable |
+| Run: finished / wall time | yes / 284.7 s | yes / 283.8 s | yes / 302.5 s |
+
+**T4, controllers, 16 wall torches lit, 320x180, 121st (BEFORE)**
+
+| Area | run 1 | run 2 | run 3 |
+|---|---|---|---|
+| Dig Camp | 17.4 / 92.4 / 4,044 (1) | 17.3 / 75.1 / 3,148 (1) | 16.9 / 70.2 / 3,381 (1) |
+| Tomb Front | 20.7 / 93.7 / 2,629 (1) | 17.1 / 75.7 / 1,990 (1) | 16.8 / 66.7 / 2,201 (1) |
+| Entry Ramp | 16.6 / 72.2 / 8,292 (1) | 17.0 / 64.3 / 6,375 (1) | 16.9 / 64.2 / 6,834 (1) |
+| Hall of Pillars | 17.2 / 74.7 / 6,599 (4) | 17.0 / 53.1 / 4,976 (3) | 16.9 / 55.1 / 5,374 (3) |
+| Blade Bridge | 17.3 / 54.4 / 6,582 (4) | 17.1 / 43.5 / 4,744 (4) | 16.9 / 47.6 / 5,351 (4) |
+| Key Room | 17.2 / 65.7 / 114 (0) | 16.9 / 41.6 / 142 (0) | 16.8 / 41.6 / 102 (0) |
+| Gallery of Kings | 17.0 / 74.8 / 38,739 (2) | 17.0 / 57.2 / 27,508 (2) | 16.8 / 55.4 / 29,724 (2) |
+| Burial Chamber | 16.4 / 78.2 / 545 (0) | 16.8 / 59.4 / 402 (0) | 16.8 / 61.3 / 347 (0) |
+| Escape run, whole | 17.9 / 88.0 / 18,972 (7) | 17.1 / 64.2 / 14,567 (6) | 16.8 / 65.4 / 15,532 (6) |
+| Gallery, first entry: frames over 1 s / longest frame | 2 / 38,739 ms | 2 / 27,508 ms | 2 / 29,724 ms |
+| Gallery, return: frames over 1 s / longest frame | 0 / 739 ms | 0 / 578 ms | 0 / 618 ms |
+| Frames over 1 s, whole run (1 to 3 s + over 3 s) | 20 (10 + 10) | 18 (8 + 10) | 18 (8 + 10) |
+| Of those, standing out 3x from the 40 frames around (1 to 3 s + over 3 s) | 20 (10 + 10) | 18 (8 + 10) | 18 (8 + 10) |
+| Standing out in the Gallery: entry / return (longest) | 2 / 0 (38,739 ms) | 2 / 0 (27,508 ms) | 2 / 0 (29,724 ms) |
+| Mask pickup | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after |
+| Run: finished / wall time | yes / 352.4 s | yes / 284.1 s | yes / 279.3 s |
+
+**T4, tracked hands and desktop keys, 16 wall torches lit, 320x180, 121st (BEFORE)**
+
+| Area | run 1 | run 2 | run 3 |
+|---|---|---|---|
+| Dig Camp | 17.0 / 78.6 / 4,589 (2) | 16.7 / 93.0 / 4,155 (4) | 16.6 / 110.9 / 4,978 (4) |
+| Tomb Front | 17.1 / 66.8 / 4,321 (1) | 16.8 / 54.5 / 2,723 (1) | 16.6 / 65.6 / 3,406 (2) |
+| Entry Ramp | 13.7 / 37.5 / 502 (0) | 16.9 / 19.1 / 107 (0) | 16.5 / 17.7 / 73 (0) |
+| Hall of Pillars | 16.4 / 49.8 / 5,845 (3) | 16.8 / 32.0 / 6,003 (3) | 16.5 / 23.7 / 7,498 (3) |
+| Blade Bridge | 16.6 / 57.8 / 6,440 (4) | 16.9 / 21.1 / 3,720 (1) | 16.5 / 19.9 / 4,589 (1) |
+| Key Room | 16.3 / 62.1 / 150 (0) | 16.8 / 19.4 / 111 (0) | 16.5 / 17.8 / 76 (0) |
+| Gallery of Kings | 15.1 / 83.1 / 38,289 (2) | 16.8 / 17.6 / 20,395 (4) | 16.5 / 18.4 / 29,941 (3) |
+| Burial Chamber | 16.0 / 86.9 / 604 (0) | 16.9 / 17.3 / 313 (0) | 16.5 / 24.1 / 384 (0) |
+| Escape run, whole | 16.7 / 103.3 / 18,510 (6) | 16.8 / 17.7 / 18,406 (5) | 16.6 / 18.6 / 22,684 (5) |
+| Gallery, first entry: frames over 1 s / longest frame | 2 / 38,289 ms | 4 / 20,395 ms | 3 / 29,941 ms |
+| Gallery, return: frames over 1 s / longest frame | 0 / 726 ms | 0 / 148 ms | 0 / 177 ms |
+| Frames over 1 s, whole run (1 to 3 s + over 3 s) | 18 (7 + 11) | 18 (8 + 10) | 18 (8 + 10) |
+| Of those, standing out 3x from the 40 frames around (1 to 3 s + over 3 s) | 18 (7 + 11) | 18 (8 + 10) | 18 (8 + 10) |
+| Standing out in the Gallery: entry / return (longest) | 2 / 0 (38,289 ms) | 4 / 0 (20,395 ms) | 3 / 0 (29,941 ms) |
+| Mask pickup | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh flag not readable | accepted at first press, 0 s; mesh flag not readable |
+| Run: finished / wall time | yes / 700.4 s | yes / 381.9 s | yes / 415.9 s |
+
+At 3360x1760 (one paced run, one unpaced), on a slow link, and on the Treasury walk. MEASURED. In the slow-link tables the runs are, in order, the speeds named in the heading. A throttled run that reads "not reached" stopped because the drive's own waiting time for a step ran out while the area's files were still coming down the link (controllers 5 Mbit/s: stopped at the Tomb Front door seal after 163 s; controllers 2 Mbit/s: the page did not finish loading inside the drive's 30 s; desktop keys 2 and 1 Mbit/s: stopped in the Hall of Pillars step). That is a limit of the drives, not a measured fault of the game.
+
+**T4, slow link (20 ms delay), controllers 10 / 5 / 2 Mbit/s, no wall torch lit, 320x180, 121st**
+
+| Area | run 1 | run 2 | run 3 |
+|---|---|---|---|
+| Dig Camp | 16.7 / 34.1 / 3,995 (1) | 16.7 / 50.1 / 3,395 (1) | not reached |
+| Tomb Front | 18.8 / 64.0 / 2,608 (1) | 16.7 / 45.1 / 3,613 (1) | not reached |
+| Entry Ramp | 16.7 / 84.0 / 299 (0) | not reached | not reached |
+| Hall of Pillars | 16.7 / 63.6 / 7,210 (3) | not reached | not reached |
+| Blade Bridge | 16.9 / 71.5 / 6,848 (4) | not reached | not reached |
+| Key Room | 17.1 / 56.3 / 130 (0) | not reached | not reached |
+| Gallery of Kings | 16.6 / 317.7 / 622 (0) | not reached | not reached |
+| Burial Chamber | 16.6 / 327.5 / 759 (0) | not reached | not reached |
+| Escape run, whole | 16.8 / 68.4 / 18,406 (5) | not reached | not reached |
+| Gallery, first entry: frames over 1 s / longest frame | 0 / 622 ms | not reached | not reached |
+| Gallery, return: frames over 1 s / longest frame | 0 / 749 ms | not reached | not reached |
+| Frames over 1 s, whole run (1 to 3 s + over 3 s) | 14 (7 + 7) | 2 (0 + 2) | 0 (0 + 0) |
+| Of those, standing out 3x from the 40 frames around (1 to 3 s + over 3 s) | 14 (7 + 7) | 2 (0 + 2) | 0 (0 + 0) |
+| Standing out in the Gallery: entry / return (longest) | 0 / 0 (0 ms) | 0 / 0 (0 ms) | 0 / 0 (0 ms) |
+| Mask pickup | accepted at first press, 0 s; mesh drawn 0 ms after | not reached | not reached |
+| Run: finished / wall time | yes / 237.6 s | no / 165.2 s | no / 32.2 s |
+
+**T4, slow link (20 ms delay), tracked hands 10 Mbit/s; desktop keys 5 / 2 / 1 Mbit/s, no wall torch lit, 320x180, 121st**
+
+| Area | run 1 | run 2 | run 3 | run 4 |
+|---|---|---|---|---|
+| Dig Camp | 16.9 / 59.7 / 4,085 (1) | 16.6 / 19.6 / 2,019 (3) | 16.9 / 17.3 / 1,881 (2) | 16.6 / 19.8 / 2,204 (3) |
+| Tomb Front | 17.0 / 76.6 / 4,318 (2) | 16.6 / 28.3 / 1,150 (1) | 16.9 / 17.6 / 5,535 (2) | not reached |
+| Entry Ramp | 16.0 / 54.2 / 577 (0) | 16.6 / 27.9 / 455 (0) | not reached | not reached |
+| Hall of Pillars | 17.3 / 57.7 / 6,020 (3) | 16.6 / 46.8 / 6,113 (3) | not reached | not reached |
+| Blade Bridge | 21.2 / 65.7 / 6,812 (4) | 16.6 / 23.7 / 239 (0) | not reached | not reached |
+| Key Room | 18.4 / 67.2 / 145 (0) | 16.6 / 65.1 / 2,485 (1) | not reached | not reached |
+| Gallery of Kings | 18.8 / 114.5 / 881 (0) | 16.8 / 31.1 / 342 (0) | not reached | not reached |
+| Burial Chamber | 16.7 / 78.4 / 548 (0) | 16.7 / 32.8 / 384 (0) | not reached | not reached |
+| Escape run, whole | 22.1 / 89.4 / 20,212 (6) | 16.8 / 27.7 / 22,964 (5) | not reached | not reached |
+| Gallery, first entry: frames over 1 s / longest frame | 0 / 881 ms | 0 / 342 ms | not reached | not reached |
+| Gallery, return: frames over 1 s / longest frame | 0 / 779 ms | 0 / 74 ms | not reached | not reached |
+| Frames over 1 s, whole run (1 to 3 s + over 3 s) | 16 (7 + 9) | 13 (9 + 4) | 4 (3 + 1) | 3 (3 + 0) |
+| Of those, standing out 3x from the 40 frames around (1 to 3 s + over 3 s) | 16 (7 + 9) | 13 (9 + 4) | 4 (3 + 1) | 3 (3 + 0) |
+| Standing out in the Gallery: entry / return (longest) | 0 / 0 (0 ms) | 0 / 0 (0 ms) | 0 / 0 (0 ms) | 0 / 0 (0 ms) |
+| Mask pickup | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh flag not readable | not reached | not reached |
+| Run: finished / wall time | yes / 572.0 s | yes / 297.9 s | no / 261.7 s | no / 471.5 s |
+
+**T4, controllers, 3360x1760 (paced, then unpaced), no wall torch lit, 121st**
+
+| Area | run 1 | run 2 |
+|---|---|---|
+| Dig Camp | 20.9 / 85.4 / 3,212 (1) | 27.3 / 104.5 / 3,240 (1) |
+| Tomb Front | 21.6 / 86.6 / 6,863 (2) | 21.2 / 78.1 / 7,206 (2) |
+| Entry Ramp | 18.9 / 62.6 / 168 (0) | 19.0 / 57.3 / 147 (0) |
+| Hall of Pillars | 22.1 / 65.9 / 5,093 (3) | 19.5 / 50.0 / 4,996 (3) |
+| Blade Bridge | 20.6 / 51.1 / 4,970 (4) | 18.6 / 43.9 / 4,657 (4) |
+| Key Room | 17.9 / 50.3 / 112 (0) | 18.0 / 46.0 / 109 (0) |
+| Gallery of Kings | 22.2 / 234.5 / 511 (0) | 20.2 / 226.1 / 492 (0) |
+| Burial Chamber | 23.3 / 269.0 / 762 (0) | 21.8 / 263.9 / 663 (0) |
+| Escape run, whole | 22.5 / 61.2 / 15,021 (5) | 22.1 / 57.9 / 14,937 (5) |
+| Gallery, first entry: frames over 1 s / longest frame | 0 / 511 ms | 0 / 492 ms |
+| Gallery, return: frames over 1 s / longest frame | 0 / 609 ms | 0 / 575 ms |
+| Frames over 1 s, whole run (1 to 3 s + over 3 s) | 15 (7 + 8) | 15 (7 + 8) |
+| Of those, standing out 3x from the 40 frames around (1 to 3 s + over 3 s) | 15 (7 + 8) | 15 (7 + 8) |
+| Standing out in the Gallery: entry / return (longest) | 0 / 0 (0 ms) | 0 / 0 (0 ms) |
+| Mask pickup | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after |
+| Run: finished / wall time | yes / 245.4 s | yes / 240.3 s |
+
+**T4, Treasury walk (areas 1 to 5 with the Treasury): controllers, tracked hands, desktop keys, 320x180, 121st**
+
+| Area | run 1 | run 2 | run 3 |
+|---|---|---|---|
+| Dig Camp | 17.0 / 87.2 / 3,953 (1) | 16.9 / 71.8 / 4,367 (2) | 16.7 / 88.6 / 4,136 (4) |
+| Tomb Front | 16.7 / 82.8 / 1,505 (2) | 17.0 / 57.5 / 2,660 (2) | 16.7 / 49.0 / 3,029 (1) |
+| Entry Ramp | 16.5 / 70.1 / 8,038 (1) | 17.0 / 65.1 / 469 (0) | 16.7 / 18.4 / 87 (0) |
+| Hall of Pillars | 16.7 / 66.0 / 8,890 (3) | 16.8 / 31.9 / 8,466 (3) | 16.7 / 19.8 / 5,915 (3) |
+| Treasury | 16.6 / 66.1 / 989 (0) | 16.8 / 20.9 / 831 (0) | 16.8 / 18.2 / 6,325 (2) |
+| Blade Bridge | 16.2 / 871.1 / 2,618 (1) | 16.8 / 2134.2 / 5,306 (5) | 16.8 / 65.9 / 3,700 (1) |
+| Escape run, whole | not reached | not reached | not reached |
+| Gallery, first entry: frames over 1 s / longest frame | not reached | not reached | not reached |
+| Gallery, return: frames over 1 s / longest frame | not reached | not reached | not reached |
+| Frames over 1 s, whole run (1 to 3 s + over 3 s) | 8 (4 + 4) | 12 (6 + 6) | 11 (6 + 5) |
+| Of those, standing out 3x from the 40 frames around (1 to 3 s + over 3 s) | 8 (4 + 4) | 12 (6 + 6) | 11 (6 + 5) |
+| Standing out in the Gallery: entry / return (longest) | 0 / 0 (0 ms) | 0 / 0 (0 ms) | 0 / 0 (0 ms) |
+| Mask pickup | not reached | not reached | not reached |
+| Run: finished / wall time | yes / 118.9 s | yes / 166.4 s | yes / 160.9 s |
+
+Software drawing (`ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)`), the like-for-like baseline. MEASURED.
+
+**SOFTWARE drawing, controllers, 320x180, 121st: run 1 cloud CPU, no wall torch; run 2 cloud CPU, 16 torches; run 3 own machine, 16 torches; run 4 own machine, no wall torch**
+
+| Area | run 1 | run 2 | run 3 | run 4 |
+|---|---|---|---|---|
+| Dig Camp | 300.2 / 477.0 / 2,346 (5) | 304.7 / 456.4 / 2,983 (5) | 330.9 / 531.5 / 1,887 (4) | 329.8 / 526.2 / 1,849 (5) |
+| Tomb Front | 345.9 / 705.0 / 4,021 (6) | 362.7 / 712.3 / 4,893 (8) | 400.8 / 847.7 / 4,072 (14) | 402.0 / 748.9 / 4,092 (6) |
+| Entry Ramp | 562.6 / 645.4 / 957 (0) | 560.5 / 702.6 / 1,128 (1) | 567.2 / 716.0 / 1,308 (3) | 570.5 / 722.8 / 1,288 (2) |
+| Hall of Pillars | 300.6 / 1515.9 / 11,586 (129) | 301.6 / 1495.8 / 10,994 (135) | 411.9 / 1422.1 / 7,399 (131) | 404.1 / 1482.4 / 7,302 (133) |
+| Blade Bridge | 158.4 / 1352.5 / 5,300 (340) | 177.2 / 1294.0 / 5,097 (340) | 251.3 / 1403.0 / 4,614 (337) | 265.9 / 1437.4 / 4,822 (338) |
+| Key Room | 148.4 / 1068.6 / 1,446 (38) | 145.6 / 1030.0 / 1,426 (39) | 201.1 / 1163.8 / 1,721 (48) | 198.2 / 1193.5 / 1,637 (52) |
+| Gallery of Kings | 453.6 / 870.9 / 1,104 (3) | 264.1 / 866.1 / 20,658 (88) | 378.9 / 967.6 / 13,358 (101) | 573.0 / 989.3 / 1,181 (22) |
+| Burial Chamber | 277.4 / 523.4 / 1,403 (3) | 308.5 / 569.2 / 1,612 (3) | 287.8 / 490.0 / 1,087 (2) | 383.8 / 555.2 / 1,318 (2) |
+| Escape run, whole | 600.7 / 1459.8 / 9,860 (280) | 546.5 / 2261.5 / 13,246 (324) | 646.2 / 1738.3 / 7,178 (366) | 641.1 / 1573.9 / 7,122 (320) |
+| Gallery, first entry: frames over 1 s / longest frame | 3 / 1,104 ms | 88 / 20,658 ms | 101 / 13,358 ms | 22 / 1,181 ms |
+| Gallery, return: frames over 1 s / longest frame | 242 / 5,613 ms | 267 / 13,246 ms | 304 / 7,178 ms | 262 / 4,564 ms |
+| Frames over 1 s, whole run (1 to 3 s + over 3 s) | 804 (788 + 16) | 943 (914 + 29) | 1006 (991 + 15) | 881 (868 + 13) |
+| Of those, standing out 3x from the 40 frames around (1 to 3 s + over 3 s) | 35 (22 + 13) | 45 (26 + 19) | 32 (21 + 11) | 25 (17 + 8) |
+| Standing out in the Gallery: entry / return (longest) | 0 / 1 (5,613 ms) | 6 / 2 (20,658 ms) | 6 / 1 (13,358 ms) | 0 / 0 (0 ms) |
+| Mask pickup | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after |
+| Run: finished / wall time | yes / 2858.4 s | yes / 3600.1 s | yes / 3880 s | yes / 3100.7 s |
+
+**SOFTWARE drawing, desktop keys on a cloud CPU, 320x180, 121st: run 1 whole play, no wall torch; run 2 whole play, 16 torches**
+
+| Area | run 1 | run 2 |
+|---|---|---|
+| Dig Camp | 16.6 / 367.6 / 3,316 (8) | 18.2 / 451.7 / 3,438 (6) |
+| Tomb Front | 15.7 / 187.9 / 2,163 (3) | 16.1 / 242.2 / 2,117 (4) |
+| Entry Ramp | 14.4 / 77.7 / 468 (0) | 15.4 / 126.4 / 616 (0) |
+| Hall of Pillars | 15.0 / 220.2 / 3,237 (7) | 15.1 / 300.6 / 3,192 (7) |
+| Blade Bridge | 14.8 / 123.2 / 1,725 (3) | 15.1 / 199.9 / 2,170 (4) |
+| Key Room | 15.8 / 117.8 / 475 (0) | 14.9 / 199.3 / 819 (0) |
+| Gallery of Kings | 14.7 / 130.7 / 13,310 (4) | 14.6 / 269.4 / 9,924 (6) |
+| Burial Chamber | 14.6 / 64.2 / 532 (0) | 15.4 / 118.0 / 916 (0) |
+| Escape run, whole | 15.8 / 174.0 / 11,784 (13) | 15.5 / 274.2 / 12,148 (10) |
+| Gallery, first entry: frames over 1 s / longest frame | 4 / 13,310 ms | 6 / 9,924 ms |
+| Gallery, return: frames over 1 s / longest frame | 0 / 683 ms | 0 / 738 ms |
+| Frames over 1 s, whole run (1 to 3 s + over 3 s) | 38 (28 + 10) | 37 (25 + 12) |
+| Of those, standing out 3x from the 40 frames around (1 to 3 s + over 3 s) | 38 (28 + 10) | 37 (25 + 12) |
+| Standing out in the Gallery: entry / return (longest) | 4 / 0 (13,310 ms) | 6 / 0 (9,924 ms) |
+| Mask pickup | accepted at first press, 0 s; mesh flag not readable | accepted at first press, 0 s; mesh flag not readable |
+| Run: finished / wall time | yes / 468.2 s | yes / 626.0 s |
+
+**SOFTWARE drawing, Treasury walk on a cloud CPU, 320x180, 121st: run 1 controllers, run 2 tracked hands, run 3 desktop keys**
+
+| Area | run 1 | run 2 | run 3 |
+|---|---|---|---|
+| Dig Camp | 400.9 / 528.3 / 4,239 (7) | 354.9 / 472.4 / 3,498 (7) | 16.6 / 400.2 / 3,082 (7) |
+| Tomb Front | 503.0 / 804.2 / 4,503 (8) | 384.4 / 676.6 / 4,787 (7) | 16.0 / 198.1 / 1,956 (2) |
+| Entry Ramp | 705.2 / 827.9 / 1,491 (1) | 593.1 / 673.8 / 1,442 (3) | 15.3 / 69.9 / 403 (0) |
+| Hall of Pillars | 450.4 / 1760.0 / 14,296 (112) | 431.4 / 1377.6 / 11,582 (322) | 14.7 / 147.2 / 3,003 (7) |
+| Treasury | 253.9 / 609.6 / 1,848 (1) | 169.5 / 497.5 / 1,456 (1) | 15.5 / 73.7 / 4,572 (4) |
+| Blade Bridge | 1640.9 / 5030.6 / 6,427 (32) | 653.3 / 3604.7 / 5,132 (39) | 21.3 / 1499.7 / 1,676 (4) |
+| Escape run, whole | not reached | not reached | not reached |
+| Gallery, first entry: frames over 1 s / longest frame | not reached | not reached | not reached |
+| Gallery, return: frames over 1 s / longest frame | not reached | not reached | not reached |
+| Frames over 1 s, whole run (1 to 3 s + over 3 s) | 161 (141 + 20) | 379 (366 + 13) | 24 (21 + 3) |
+| Of those, standing out 3x from the 40 frames around (1 to 3 s + over 3 s) | 23 (11 + 12) | 23 (13 + 10) | 24 (21 + 3) |
+| Standing out in the Gallery: entry / return (longest) | 0 / 0 (0 ms) | 0 / 0 (0 ms) | 0 / 0 (0 ms) |
+| Mask pickup | not reached | not reached | not reached |
+| Run: finished / wall time | yes / 1841.2 s | yes / 3644.8 s | yes / 208.4 s |
+
+Notes on row 1:
+
+- The Treasury is not on the 494tc drive; its figures come from the Treasury walk (areas 1 to 5 with the Treasury), 1 run per play mode on the T4 and 1 per play mode on software drawing.
+- Desktop keys: the mask's mesh flag is not readable by the probe on a desktop page (the mesh is placed only during the draw), so "mesh flag not readable" is a limit of the probe. STATED from reading the code.
+- Fetched over a 5 Mbit/s link: desktop keys, whole play, 89.8 MB in 786 files (1 run); controllers, 63.9 MB in 777 files up to the stop of that run at 165 s (1 run). MEASURED.
+- Software drawing, desktop keys, no wall torch, 1 run on a cloud CPU: 4 frames of 11.7 to 13.3 s in the Gallery during the scorpion fight. The T4 desktop runs with no wall torch show none (3 runs, and a fourth with the cause probe: 0 torches lit, 18 links in the Gallery, longest frame 461 ms, 290.7 s, limit 1,800 s). The probe of that software run did not yet record the torch count or the link calls, so the cause of its 4 frames is UNKNOWN. A software repeat with the cause probe stopped at the far door of the Hall of Pillars after 235 s (the drive left one mirror unaligned on the slow frames; a stop of the drive, not a measured fault of the game); a repeat with the plain probe is running.
+
+## Row 2. Gallery freezes (frames longer than one second)
+
+The software record to compare against (STATED by the lead and Gallery Hall): 45 over one second, longest 16.6 s, on entry; 18 on the return, longest 13.9 s; taken with the harness `tools/measure-gallery-freezes-494wh.mjs`, desktop keys, software drawing.
+
+With my own drives on the 121st, T4, 320x180. MEASURED.
+
+| Play mode | Wall torches | Runs | First entry: frames over 1 s / longest | Return: frames over 1 s / longest |
+|---|---|---|---|---|
+| Controllers | none lit | 3 | 0 / 543 to 653 ms | 0 / 74 to 738 ms |
+| Tracked hands | none lit | 3 | 0 / 638 to 728 ms | 0 / 566 to 682 ms |
+| Desktop keys | none lit | 3 | 0 / 350 to 408 ms | 0 / 46 to 66 ms |
+| Controllers | 16 lit | 3 | 2 / 38.7 s, 27.5 s, 29.7 s | 0 / 578 to 739 ms |
+| Tracked hands | 16 lit | 1 | 2 / 38.3 s | 0 / 726 ms |
+| Desktop keys | 16 lit | 2 | 4 / 20.4 s and 3 / 29.9 s | 0 / 148 to 177 ms |
+
+With the 494wh harness itself, like for like (job 4 of Orders No. 2). The harness file is byte for byte the one at `agent/measure-494wh @ b8b23a1`; it is not mine and is not pushed with this report. Desktop keys, cold from Dig Camp, 320x180, 1 run per cell. MEASURED.
+
+| Build | Drawing | 7 legs: frames over 1 s / longest gap | return leg | while lighting | cold walk before the Gallery | program links, whole run | wall time |
+|---|---|---|---|---|---|---|---|
+| 121st 95371ab5 | T4 | 23 / 36,530 ms | 10 / 44,643 ms | 0 / 472 ms | 6 / 9,006 ms | 1,625 | 867.1 s |
+| 9d62580 | T4 | 0 / 54 ms | 0 / 58 ms | 0 / 360 ms | 5 / 6,795 ms | 547 | 287.6 s |
+| 21cecb69 | T4 | 0 / 84 ms | 0 / 45 ms | 0 / 415 ms | 6 / 8,009 ms | 547 | 305.3 s |
+| 121st 95371ab5 | software, cloud CPU | 54 / 25,271 ms | 18 / 24,249 ms | 0 / 987 ms | 25 / 4,468 ms | 1,578 | 1500.4 s |
+| 9d62580 | software, cloud CPU | 0 / 344 ms | 2 / 1,271 ms | 0 / 674 ms | 15 / 3,734 ms | 534 | 498.3 s |
+| 21cecb69 | software, cloud CPU | 0 / 327 ms | 1 / 1,285 ms | 0 / 678 ms | 14 / 3,440 ms | 534 | 483.5 s |
+
+- On the T4 the 121st still freezes with the harness: 23 frames over 1 s on the 7 legs (longest 36.5 s) and 10 on the return leg (longest 44.6 s). So a fast GPU does not remove the Gallery freezes; they are shader builds, done on the CPU side.
+- On both candidates that hold the light count the Gallery freezes are gone on the T4 (0 and 0) and nearly gone on software drawing (0 on the 7 legs; 1 to 2 on the return leg, 1.3 s).
+- Gallery Hall's own figures with the same harness on the 121st, software drawing (STATED by Gallery Hall): 7 legs 45, longest 14,562 ms; return leg 21, longest 14,168 ms.
+
+## Row 3. First-sight freezes, and where every frame over one second falls
+
+The software record to compare against (STATED by the lead): 11 freezes of one to three seconds.
+
+On the T4, 121st, no wall torch lit: 15 to 16 frames over 1 s per play with controllers (7 to 8 of them between 1 and 3 s), 15 to 16 with tracked hands (6 to 8 between 1 and 3 s), 13 to 15 with desktop keys (7 to 8 between 1 and 3 s). 3 runs each. MEASURED. They fall at the same places in every run, when a new section is prepared. The tables give the length of each such frame in seconds; runs are separated by a semicolon.
+
+Controllers, T4, 320x180, 3 runs per column (the last three columns are the candidates of job 6, all with 16 wall torches lit). MEASURED.
+
+| Place | 121st, no wall torch | 121st, 16 torches (BEFORE) | 9d62580 | 21cecb69 | ce1211c9 |
+|---|---|---|---|---|---|
+| Dig Camp | 3.3 ; 4.1 ; 3.4 | 4.0 ; 3.1 ; 3.4 | 3.2 ; 3.4 ; 4.0 + 1.0 | 3.2 ; 3.3 ; 3.3 | 3.3 ; 4.0 ; 4.1 |
+| Tomb Front | 2.1 ; 2.7 ; 2.2 | 2.6 ; 2.0 ; 2.2 | 2.1 ; 2.3 ; 2.9 | 2.0 ; 2.1 ; 2.1 | 2.2 ; 2.4 ; 2.7 |
+| Entry Ramp | 6.7 ; 8.2 ; 6.7 | 8.3 ; 6.4 ; 6.8 | 6.3 ; 7.0 ; 8.9 | 6.5 ; 6.5 ; 6.6 | 6.7 ; 7.9 ; 8.3 |
+| Hall of Pillars | 5.3 + 1.5 + 2.3 ; 6.5 + 1.7 + 2.8 ; 5.2 + 1.4 + 2.2 | 6.6 + 1.8 + 2.7 + 1.1 ; 5.0 + 1.4 + 2.2 ; 5.4 + 1.5 + 2.2 | 5.1 + 1.4 + 2.1 ; 5.3 + 1.5 + 2.4 ; 7.4 + 1.9 + 2.5 | 5.2 + 1.4 + 2.1 ; 5.4 + 1.5 + 2.2 ; 5.4 + 1.5 + 2.3 | 5.3 + 1.4 + 2.3 ; 6.0 + 1.6 + 2.6 ; 6.6 + 1.9 + 2.6 |
+| Blade Bridge | 5.2 + 1.1 + 2.7 + 3.4 ; 6.3 + 1.3 + 2.7 + 4.0 ; 5.4 + 1.2 + 2.3 + 3.4 | 6.6 + 1.4 + 2.8 + 4.1 ; 4.7 + 1.4 + 2.3 + 3.5 ; 5.4 + 1.3 + 2.3 + 3.4 | 5.1 + 1.3 + 2.2 + 3.2 ; 4.8 + 1.1 + 2.3 + 3.2 ; 6.2 + 1.3 + 2.6 + 3.9 | 4.7 + 1.1 + 2.1 + 3.1 ; 5.4 + 1.3 + 2.4 + 3.4 ; 5.7 + 1.4 + 2.4 + 3.5 | 5.0 + 1.1 + 2.3 + 3.3 ; 5.9 + 1.3 + 3.0 + 3.8 ; 6.4 + 1.4 + 2.8 + 4.1 |
+| Gallery of Kings | none ; none ; none | 2.9 + 38.7 ; 2.2 + 27.5 ; 2.3 + 29.7 | 2.2 ; 2.4 ; 2.7 | 2.2 ; 2.3 ; 2.7 | 2.3 + 30.5 ; 2.6 + 39.2 ; 2.9 + 38.1 |
+| Run out, Burial Chamber, the mask-lift frame | 15.6 ; 18.7 ; 16.3 | 19.0 ; 14.6 ; 15.5 | none ; none ; none | none ; none ; none | 15.7 ; 18.7 ; 19.6 |
+| Run out, Burial Chamber | none ; none ; none | 10.6 ; 8.0 ; 8.4 | none ; none ; none | none ; none ; none | 8.5 ; 10.5 ; 10.7 |
+| Run out, Key Room | 1.1 ; 1.3 ; 1.1 | 1.3 ; 1.0 ; 1.1 | 1.1 ; 1.1 ; 1.3 | 1.0 ; 1.1 ; 1.1 | 1.1 ; 1.3 ; 1.4 |
+| Run out, Blade Bridge | none ; 1.0 ; none | 1.0 ; none ; none | none ; none ; none | none ; none ; none | none ; 1.0 ; 1.0 |
+| Run out, Hall of Pillars | 1.9 ; 2.2 ; 1.9 | 2.2 ; 1.8 ; 1.9 | 1.8 ; 1.8 ; 2.2 | 1.7 ; 1.9 ; 2.0 | 1.9 ; 2.3 ; 2.2 |
+| Run out, Tomb Front | 6.5 + 5.2 ; 7.9 + 6.4 ; 6.8 + 5.3 | 8.4 + 6.6 ; 6.2 + 4.9 ; 6.5 + 5.2 | 6.3 + 5.1 ; 6.3 + 4.9 ; 7.8 + 6.2 | 6.0 + 4.7 ; 6.7 + 5.2 ; 6.7 + 5.3 | none ; none ; none |
+| Frames over 1 s, whole play | 15 ; 16 ; 15 | 20 ; 18 ; 18 | 15 ; 15 ; 16 | 15 ; 15 ; 15 | 16 ; 17 ; 17 |
+
+Tracked hands, T4, 320x180 (3 runs in the first column, 1 run in each other). MEASURED.
+
+| Place | 121st hands, no torch | 121st hands, 16 torches | 9d62580 hands | 21cecb69 hands | ce1211c9 hands |
+|---|---|---|---|---|---|
+| Dig Camp | 3.3 + 2.2 + 2.4 ; 3.4 + 3.9 ; 4.0 + 4.4 | 4.0 + 4.6 | 3.3 + 4.2 | 3.1 + 3.9 | 3.3 + 4.0 |
+| Tomb Front | 3.2 ; 3.7 ; 4.2 | 4.3 | 3.4 | 3.3 | 3.3 |
+| Hall of Pillars | 4.3 + 1.9 + 2.0 ; 4.9 + 2.2 + 2.2 ; 5.6 + 2.5 + 2.4 | 5.8 + 2.6 + 2.6 | 4.5 + 2.1 + 2.0 | 4.3 + 2.0 + 2.0 | 4.5 + 1.9 + 2.0 |
+| Blade Bridge | 4.9 + 1.1 + 2.2 + 3.2 ; 5.5 + 1.2 + 2.4 + 3.5 ; 6.2 + 1.3 + 2.6 + 3.9 | 6.4 + 1.4 + 2.8 + 4.2 | 4.9 + 1.1 + 2.3 + 3.4 | 5.0 + 1.1 + 2.2 + 3.2 | 5.0 + 1.2 + 2.4 + 3.4 |
+| Gallery of Kings | none ; none ; none | 2.9 + 38.3 | 2.3 | 2.2 | 2.3 + 1.8 + 28.9 |
+| Run out, Burial Chamber, the mask-lift frame | 14.6 ; 16.5 ; 18.2 | 18.5 | none | none | 15.4 |
+| Run out, Burial Chamber | none ; none ; none | 10.0 | none | none | 8.7 |
+| Run out, Key Room | 1.1 ; 1.1 ; 1.2 | 1.2 | 1.1 | 1.0 | 1.2 |
+| Run out, Hall of Pillars | 1.8 ; 2.0 ; 2.1 | 2.3 | 1.9 | 1.8 | 1.8 |
+| Run out, Tomb Front | 6.1 + 4.9 ; 6.9 + 5.6 ; 7.8 + 6.2 | 8.1 + 6.5 | 6.9 + 5.5 | 6.0 + 4.8 | none |
+| Frames over 1 s, whole play | 16 ; 15 ; 15 | 18 | 15 | 15 | 17 |
+
+Desktop keys, T4, 320x180 (3 runs in the first column, 2 in the second, 1 in each other). On a desktop page the mask-lift frame is counted under "Run out, Burial Chamber". MEASURED.
+
+| Place | 121st desktop, no torch | 121st desktop, 16 torches | 9d62580 desktop | 21cecb69 desktop | ce1211c9 desktop |
+|---|---|---|---|---|---|
+| Dig Camp | 1.7 + 2.1 + 1.3 + 3.9 ; 1.7 + 2.2 + 1.3 + 3.9 ; 1.9 + 2.3 + 1.6 + 4.8 | 1.7 + 2.0 + 1.4 + 4.2 ; 2.1 + 2.5 + 1.6 + 5.0 | 1.7 + 2.1 + 2.1 + 1.1 + 4.1 | 1.6 + 2.1 + 1.4 + 4.1 | 2.0 + 2.4 + 1.7 + 4.9 |
+| Tomb Front | 2.6 ; 2.6 ; 3.2 + 1.1 | 2.7 ; 3.4 + 1.1 | 2.7 | 2.7 | 3.2 + 1.1 |
+| Hall of Pillars | 5.7 + 1.1 + 1.6 ; 5.6 + 1.3 + 1.5 ; 7.2 + 1.7 + 1.9 | 6.0 + 1.5 + 1.7 ; 7.5 + 1.8 + 2.1 | 6.1 + 1.5 + 1.7 | 5.9 + 1.4 + 1.6 | 7.3 |
+| Blade Bridge | 3.6 ; 3.7 ; 4.3 | 3.7 ; 4.6 | 3.7 | 3.6 | 4.3 |
+| Gallery of Kings | none ; none ; none | 20.4 + 8.2 + 16.0 + 7.5 ; 29.9 + 10.3 + 23.7 | none | none | 32.2 + 18.9 + 23.9 + 6.7 |
+| Run out, Burial Chamber | 17.1 ; 16.8 ; 21.0 | 18.4 ; 22.7 | none | none | 13.9 |
+| Run out, Key Room | 1.1 ; none ; 1.2 | 1.1 ; 1.3 | 1.0 | 1.0 | 1.3 |
+| Run out, Hall of Pillars | 1.9 ; 1.8 ; 2.1 | 1.9 ; 2.3 | 1.8 | 1.8 | 2.2 |
+| Run out, Tomb Front | 7.2 + 5.8 ; 7.1 + 5.7 ; 8.8 + 7.4 | 7.5 + 6.2 ; 9.6 + 8.0 | 7.5 + 6.2 | 7.6 + 6.2 | none |
+| Frames over 1 s, whole play | 14 ; 13 ; 15 | 18 ; 18 | 14 | 13 | 15 |
+
+Software drawing, 121st, controllers, 320x180, 1 run each. MEASURED. Frames over 1 s that stand out: cloud CPU, no wall torch 35 (22 of 1 to 3 s, 13 over 3 s); cloud CPU, 16 torches 45 (26 + 19); own machine, 16 torches 32 (21 + 11); own machine, no wall torch 25 (17 + 8). In the Gallery on first entry with 16 torches: 6 standing out on each machine, longest 20.7 s (cloud CPU) and 13.4 s (own machine).
+
+## Row 4. Fresh-page mask-lift wait
+
+In a whole walk (cache off, fresh page at Dig Camp), 121st, T4: the mask pickup was accepted at the first press with a wait of 0 s in every finished run, in all three play modes, and with controllers and tracked hands the mask's mesh was drawn in the same frame (0 ms after). This held on a 10 Mbit/s link (controllers and tracked hands, 1 run each) and on a 5 Mbit/s link (desktop keys, 1 run). MEASURED. For information: Dig Camp's cold real walk agrees (wait 0 s, 0 blank frames; STATED by the lead).
+
+On a fresh page seeded at the sarcophagus with the mask lifted at once (job 3 of Orders No. 2; `tools/measure-494xa/seeded-mask-lift.mjs`), cache off, T4, 320x180, 1 run per row. The wait is from the first press, which the game answers with "lift_mask_waiting", to the press it accepts. MEASURED.
+
+| Commit | Play mode | Link | Wait | Sections still pending at the first press |
+|---|---|---|---|---|
+| 121st `95371ab5` | Controllers | not throttled | 14.0 s | ramp_corridors, pillars_treasury |
+| 121st `95371ab5` | Tracked hands | not throttled | 15.4 s | ramp_corridors, pillars_treasury |
+| 121st `95371ab5` | Controllers | 10 Mbit/s | 33.4 s | ramp_corridors, pillars_treasury, escape |
+| 121st `95371ab5` | Controllers | 5 Mbit/s | 59.4 s | ramp_corridors, pillars_treasury, escape |
+| 121st `95371ab5` | Controllers | 2 Mbit/s | 91.8 s | ramp_corridors, pillars_treasury, escape |
+| live-only candidate `21cecb69` | Controllers | not throttled | 14.8 s | ramp_corridors, pillars_treasury |
+
+In every seeded run the mask's mesh showed in the same frame as the accepted press. The wait on a seeded page is the time the sections behind the walker need to arrive and be prepared; a player who walks in from Dig Camp has them already, which is why the whole walk reads 0 s.
+
+## Job 1 and job 6. BEFORE and AFTER on the candidates
+
+BEFORE is the 121st `95371ab5` with 16 wall torches lit. All on the T4, 320x180, link not throttled. MEASURED. The tables under Row 3 give every frame in every play mode; this is the summary, and its ranges are over the 3 controller runs of each build.
+
+| Commit | What it is | Page code | Runs | Gallery, first entry | Mask-lift frame | Burial Chamber on the run out | Tomb Front on the run out (the canyon mouth) | Frames over 1 s, whole play (controllers) |
+|---|---|---|---|---|---|---|---|---|
+| `95371ab5` | the 121st, BEFORE | `index-DgZPtPdS.js` | 3 controllers, 1 hands, 2 desktop | 2.2 to 2.9 s and 27.5 to 38.7 s | 14.6 to 19.0 s | 8.0 to 10.6 s | 6.2 to 8.4 s and 4.9 to 6.6 s | 18 to 20 |
+| `9d6258047885e00c5d5ea6bb215d39cc0ecc6ba2` | Gallery Hall's proof, light count held | `index-BuIpsdN0.js` | 3 controllers, 1 hands, 1 desktop | 2.2 to 2.7 s only | gone | gone | 6.3 to 7.8 s and 4.9 to 6.2 s, unchanged | 15 to 16 |
+| `21cecb6983b203755ba16bb74065f6dd90036a84` | Gallery Hall's live-only cap | `index-fwdvQT-p.js` | 3 controllers, 1 hands, 1 desktop | 2.2 to 2.7 s only | gone | gone | 6.0 to 6.7 s and 4.7 to 5.3 s, unchanged | 15 |
+| `ce1211c9985edc49e3d4c43aaa7c195514c37a30` | Escape's 494xg | `index-D9TM5TQO.js` | 3 controllers, 1 hands, 1 desktop | 2.3 to 2.9 s and 30.5 to 39.2 s, unchanged | 15.7 to 19.6 s, unchanged | 8.5 to 10.7 s, unchanged | gone | 16 to 17 |
+
+Answers to the lead's questions on `9d62580`:
+
+- The 38.7 s Gallery frame goes. The 2.2 to 2.9 s Gallery frame stays (it is on the approach, at one torch lit).
+- The 10.6 s Burial Chamber frame on the run out goes.
+- The mask-lift frame goes (14.6 to 19.0 s before, no frame over 1 s after).
+- Hall of Pillars, Blade Bridge and the canyon-mouth frames do not change.
+- Tracked hands and desktop keys show the same change (1 run each).
+- The live-only candidate `21cecb69` reads the same as `9d62580` in all three play modes and with the harness.
+- Escape's `ce1211c9` removes the two Tomb Front frames on the run out in 5 of 5 runs (3 controllers, 1 tracked hands, 1 desktop keys). With controllers and tracked hands nothing else changes. In its one desktop run the Hall of Pillars shows 1 frame over 1 s on the way in instead of 3 (83 links there against 91 to 95 on the other two candidates); 1 run, not explained.
+- The two kinds of candidate remove different frames; neither removes the other's.
+- The 123rd merge was not mailed to me; it is NOT MEASURED.
+
+## Job 2. The cause table for each frame over one second
+
+One cause run per build (`DTE_CAUSE=1`): the probe counts GPU objects at the WebGL calls, reads the scene's mesh count once a second and takes a browser trace for garbage collection and script compile. "a>b" is before>after the frame. T4, 320x180, 16 wall torches lit. MEASURED. Rows before the Tomb Front include page-load frames before the headset session starts.
+
+The 121st `95371ab5`, controllers, 1 run (299.4 s):
+
+| # | Where | Game state | Frame | Links | In shader build calls | Programs | Textures | Buffers | Vertex arrays | Draw calls (before > frame > after) | Triangles (before > frame > after) | Scene meshes | GC | Script compile | Torches lit | Scorpion |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Dig Camp | camp_arrival | 1,742 ms | 24 | 0 ms | 0>24 | 4>4 | 0>0 | 0>0 | 0>0>17 | 0>0>810 | ?>34 | 23 ms | 61 ms | 0 | asleep |
+| 2 | Dig Camp | camp_arrival | 2,171 ms | 12 | 1,901 ms | 52>64 | 14>81 | 15>117 | 10>33 | 0>41>0 | 0>69,678>0 | 34>34 | 0 ms | 2 ms | 0 | asleep |
+| 3 | Dig Camp | camp_arrival | 3,258 ms | 25 | 3,072 ms | 64>89 | 81>97 | 117>172 | 33>71 | 0>76>76 | 0>230,314>230,314 | 34>56 | 0 ms | 7 ms | 0 | asleep |
+| 4 | Tomb Front | front_door_seal | 1,985 ms | 26 | 1,905 ms | 208>234 | 338>341 | 408>674 | 132>204 | 140>298>298 | 314,390>554,538>554,538 | 151>151 | 2 ms | 0 ms | 0 | asleep |
+| 5 | Tomb Front | front_door_open | 6,800 ms | 64 | 6,639 ms | 255>319 | 347>347 | 674>674 | 204>321 | 296>296>296 | 553,930>553,930>553,930 | 151>151 | 4 ms | 0 ms | 0 | asleep |
+| 6 | Hall of Pillars | pillars_entry | 4,836 ms | 18 | 4,773 ms | 363>381 | 419>419 | 679>679 | 324>357 | 92>84>84 | 249,574>229,268>229,268 | 152>152 | 2 ms | 0 ms | 0 | asleep |
+| 7 | Hall of Pillars | pillars_lit | 1,356 ms | 5 | 1,325 ms | 384>389 | 420>420 | 689>689 | 361>366 | 78>92>94 | 203,336>226,844>227,612 | 152>151 | 0 ms | 0 ms | 0 | asleep |
+| 8 | Hall of Pillars | pillars_lit | 2,083 ms | 15 | 2,043 ms | 392>407 | 424>424 | 689>689 | 366>419 | 84>212>212 | 200,460>405,008>405,008 | 151>152 | 0 ms | 0 ms | 0 | asleep |
+| 9 | Blade Bridge | pillars_mirrors_aligned | 5,001 ms | 24 | 4,926 ms | 450>474 | 564>566 | 1,412>1,416 | 558>598 | 428>476>477 | 746,292>895,319>905,781 | 178>179 | 0 ms | 0 ms | 0 | asleep |
+| 10 | Blade Bridge | pillars_mirrors_aligned | 1,110 ms | 8 | 1,065 ms | 478>486 | 566>566 | 1,416>1,416 | 607>622 | 473>493>530 | 893,107>926,574>959,934 | 179>179 | 0 ms | 0 ms | 0 | asleep |
+| 11 | Blade Bridge | pillars_mirrors_aligned | 2,166 ms | 9 | 2,114 ms | 486>495 | 566>566 | 1,416>1,416 | 622>648 | 493>530>451 | 926,574>959,934>746,548 | 179>179 | 0 ms | 0 ms | 0 | asleep |
+| 12 | Blade Bridge | pillars_mirrors_aligned | 3,147 ms | 12 | 3,088 ms | 495>507 | 566>568 | 1,416>1,449 | 648>679 | 530>451>426 | 959,934>746,548>741,526 | 179>179 | 2 ms | 0 ms | 0 | asleep |
+| 13 | Gallery | gallery_approaching | 2,156 ms | 11 | 2,106 ms | 513>524 | 574>574 | 1,458>1,470 | 690>735 | 108>195>192 | 351,080>501,247>511,839 | 179>178 | 3 ms | 0 ms | 1 | asleep |
+| 14 | Gallery | gallery_scorpion_fight | 27,081 ms | 85 | 26,875 ms | 535>620 | 579>579 | 1,534>1,544 | 843>1,043 | 130>584>584 | 482,980>847,564>847,564 | 178>178 | 12 ms | 0 ms | 12 | awake |
+| 15 | escape, Burial Chamber (mask lift) | escape_burial_start | 14,726 ms | 68 | 14,568 ms | 719>787 | 597>598 | 1,643>1,653 | 1,195>1,358 | 90>506>506 | 233,956>862,194>862,194 | 178>178 | 7 ms | 0 ms | 16 | dead |
+| 16 | escape, Burial Chamber | escape_burial_run | 7,999 ms | 52 | 7,873 ms | 787>839 | 598>599 | 1,653>1,657 | 1,366>1,474 | 464>708>708 | 753,762>1,037,994>1,037,994 | 178>178 | 4 ms | 0 ms | 16 | dead |
+| 17 | escape, Key Room | escape_keyroom_start | 1,075 ms | 7 | 328 ms | 844>851 | 592>599 | 1,665>1,712 | 1,509>1,520 | 318>308>308 | 506,664>476,078>476,078 | 179>179 | 11 ms | 10 ms | 16 | dead |
+| 18 | escape, Hall of Pillars | escape_pillars_run | 1,790 ms | 8 | 1,740 ms | 867>875 | 599>599 | 1,718>1,719 | 1,541>1,563 | 186>228>220 | 422,356>501,846>500,566 | 178>178 | 0 ms | 0 ms | 16 | dead |
+| 19 | escape, Tomb Front | escape_tomb_front | 6,025 ms | 27 | 5,942 ms | 875>902 | 599>599 | 1,719>1,725 | 1,563>1,611 | 112>116>116 | 295,322>309,606>309,606 | 178>178 | 2 ms | 0 ms | 16 | dead |
+| 20 | escape, Tomb Front | escape_tomb_front | 4,757 ms | 17 | 4,706 ms | 902>919 | 564>564 | 1,725>1,725 | 1,611>1,644 | 82>82>82 | 239,700>239,700>239,700 | 178>178 | 0 ms | 0 ms | 16 | dead |
+
+The 121st `95371ab5`, desktop keys, 1 run (386.3 s):
+
+| # | Where | Game state | Frame | Links | In shader build calls | Programs | Textures | Buffers | Vertex arrays | Draw calls (before > frame > after) | Triangles (before > frame > after) | Scene meshes | GC | Script compile | Torches lit | Scorpion |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Dig Camp | camp_arrival | 1,525 ms | 12 | 553 ms | 24>35 | 4>14 | 0>15 | 0>10 | 0>17>0 | 0>810>0 | ?>21 | 0 ms | 14 ms | 0 | asleep |
+| 2 | Dig Camp | camp_arrival | 2,050 ms | 12 | 1,752 ms | 52>64 | 14>81 | 15>117 | 10>33 | 0>41>0 | 0>69,678>0 | 34>57 | 0 ms | 1 ms | 0 | asleep |
+| 3 | Dig Camp | camp_arrival | 1,384 ms | 3 | 1,285 ms | 89>92 | 129>138 | 251>273 | 65>68 | 0>32>32 | 0>81,811>81,811 | 57>89 | 0 ms | 2 ms | 0 | asleep |
+| 4 | Dig Camp | camp_torch_lit | 4,108 ms | 37 | 4,017 ms | 199>236 | 338>338 | 748>748 | 241>294 | 88>83>0 | 186,665>183,340>0 | 151>151 | 2 ms | 0 ms | 0 | asleep |
+| 5 | Tomb Front | front_door_open | 2,679 ms | 21 | 2,620 ms | 362>383 | 541>541 | 1,311>1,341 | 482>528 | 82>135>135 | 180,000>259,801>259,801 | 179>179 | 1 ms | 0 ms | 0 | asleep |
+| 6 | Hall of Pillars | pillars_entry | 5,779 ms | 20 | 5,713 ms | 389>409 | 543>543 | 1,353>1,353 | 553>597 | 90>85>0 | 177,684>167,503>0 | 179>179 | 0 ms | 0 ms | 0 | asleep |
+| 7 | Hall of Pillars | pillars_entry | 1,399 ms | 5 | 1,379 ms | 409>414 | 543>543 | 1,353>1,353 | 597>602 | 85>63>63 | 167,503>119,973>119,973 | 179>179 | 0 ms | 0 ms | 0 | asleep |
+| 8 | Hall of Pillars | pillars_lit | 1,584 ms | 11 | 1,558 ms | 416>427 | 547>547 | 1,371>1,371 | 609>635 | 0>108>104 | 0>192,319>192,255 | 179>179 | 0 ms | 0 ms | 0 | asleep |
+| 9 | Blade Bridge | pillars_mirrors_aligned | 3,639 ms | 13 | 3,590 ms | 491>504 | 563>566 | 1,496>1,529 | 770>801 | 0>241>0 | 0>389,456>0 | 179>179 | 1 ms | 0 ms | 0 | asleep |
+| 10 | Gallery | gallery_scorpion_defeated | 22,164 ms | 45 | 22,029 ms | 525>570 | 578>578 | 1,630>1,630 | 911>980 | 0>160>0 | 0>490,615>0 | 178>178 | 4 ms | 0 ms | 12 | dead |
+| 11 | Gallery | gallery_scorpion_defeated | 7,843 ms | 23 | 7,765 ms | 570>593 | 578>578 | 1,630>1,630 | 980>1,020 | 157>84>0 | 490,435>385,810>0 | 178>178 | 3 ms | 0 ms | 12 | dead |
+| 12 | Gallery | gallery_scorpion_defeated | 17,395 ms | 35 | 17,289 ms | 594>629 | 578>578 | 1,630>1,630 | 1,032>1,088 | 0>133>0 | 0>550,999>0 | 178>178 | 3 ms | 0 ms | 12 | dead |
+| 13 | Gallery | gallery_scorpion_defeated | 7,230 ms | 23 | 7,156 ms | 629>652 | 578>578 | 1,630>1,630 | 1,088>1,128 | 0>83>0 | 0>391,118>0 | 178>178 | 2 ms | 0 ms | 12 | dead |
+| 14 | escape, Burial Chamber | escape_burial_start | 17,001 ms | 68 | 16,806 ms | 659>727 | 595>596 | 1,671>1,686 | 1,139>1,280 | 0>377>376 | 0>634,766>634,046 | 179>178 | 10 ms | 0 ms | 14 | dead |
+| 15 | escape, Key Room | escape_keyroom_start | 1,085 ms | 9 | 323 ms | 735>744 | 589>596 | 1,694>1,741 | 1,310>1,325 | 151>161>160 | 249,058>258,192>258,168 | 178>179 | 8 ms | 12 ms | 14 | dead |
+| 16 | escape, Hall of Pillars | escape_pillars_run | 1,819 ms | 8 | 1,792 ms | 759>767 | 596>596 | 1,747>1,748 | 1,343>1,365 | 0>122>122 | 0>275,300>275,300 | 178>178 | 0 ms | 0 ms | 14 | dead |
+| 17 | escape, Tomb Front | escape_tomb_front | 7,439 ms | 29 | 7,346 ms | 767>796 | 596>596 | 1,748>1,754 | 1,365>1,414 | 64>66>66 | 169,274>176,416>176,416 | 178>178 | 2 ms | 0 ms | 14 | dead |
+| 18 | escape, Tomb Front | escape_tomb_front | 6,159 ms | 19 | 6,101 ms | 796>815 | 561>561 | 1,754>1,754 | 1,414>1,442 | 41>41>41 | 136,665>136,665>136,665 | 178>178 | 1 ms | 0 ms | 14 | dead |
+
+`9d62580`, controllers, 1 run (230.0 s):
+
+| # | Where | Game state | Frame | Links | In shader build calls | Programs | Textures | Buffers | Vertex arrays | Draw calls (before > frame > after) | Triangles (before > frame > after) | Scene meshes | GC | Script compile | Torches lit | Scorpion |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Dig Camp | camp_arrival | 1,715 ms | 24 | 0 ms | 0>24 | 4>4 | 0>0 | 0>0 | 0>0>17 | 0>0>810 | ?>22 | 18 ms | 62 ms | 0 | asleep |
+| 2 | Dig Camp | camp_arrival | 2,057 ms | 12 | 1,771 ms | 52>64 | 14>81 | 15>117 | 10>33 | 0>41>0 | 0>69,678>0 | 34>34 | 0 ms | 1 ms | 0 | asleep |
+| 3 | Dig Camp | camp_arrival | 3,314 ms | 25 | 3,149 ms | 64>89 | 81>97 | 117>172 | 33>71 | 0>76>76 | 0>230,314>230,314 | 34>56 | 0 ms | 8 ms | 0 | asleep |
+| 4 | Tomb Front | front_door_seal | 2,222 ms | 26 | 2,115 ms | 184>210 | 294>297 | 408>595 | 132>180 | 140>236>236 | 314,390>468,364>468,364 | 151>151 | 1 ms | 0 ms | 0 | asleep |
+| 5 | Entry Ramp | ramp_top | 6,713 ms | 57 | 6,583 ms | 250>307 | 348>348 | 674>674 | 204>313 | 276>276>276 | 491,222>491,222>491,222 | 152>152 | 4 ms | 0 ms | 0 | asleep |
+| 6 | Hall of Pillars | pillars_entry | 5,216 ms | 17 | 5,157 ms | 335>352 | 378>378 | 679>679 | 316>349 | 92>84>84 | 249,574>229,268>229,268 | 152>152 | 0 ms | 0 ms | 0 | asleep |
+| 7 | Hall of Pillars | pillars_lit | 1,439 ms | 5 | 1,418 ms | 353>358 | 379>379 | 689>689 | 353>358 | 78>92>92 | 203,336>226,844>226,844 | 152>151 | 0 ms | 0 ms | 0 | asleep |
+| 8 | Hall of Pillars | pillars_lit | 2,197 ms | 15 | 2,155 ms | 363>378 | 382>382 | 689>689 | 358>411 | 84>212>212 | 200,460>405,008>405,008 | 151>151 | 1 ms | 0 ms | 0 | asleep |
+| 9 | Blade Bridge | pillars_mirrors_aligned | 5,158 ms | 26 | 5,066 ms | 414>440 | 521>526 | 1,286>1,290 | 515>557 | 380>428>429 | 698,560>847,587>858,049 | 172>173 | 0 ms | 0 ms | 0 | asleep |
+| 10 | Blade Bridge | pillars_mirrors_aligned | 1,258 ms | 8 | 1,220 ms | 445>453 | 526>526 | 1,290>1,290 | 566>581 | 425>445>482 | 845,375>878,842>912,202 | 173>173 | 0 ms | 0 ms | 0 | asleep |
+| 11 | Blade Bridge | pillars_mirrors_aligned | 2,335 ms | 9 | 2,288 ms | 453>462 | 526>526 | 1,290>1,290 | 581>607 | 445>482>403 | 878,842>912,202>698,816 | 173>173 | 0 ms | 0 ms | 0 | asleep |
+| 12 | Blade Bridge | pillars_mirrors_aligned | 3,384 ms | 12 | 3,332 ms | 462>474 | 526>528 | 1,290>1,323 | 607>638 | 482>403>378 | 912,202>698,816>693,794 | 173>179 | 2 ms | 0 ms | 0 | asleep |
+| 13 | Gallery | gallery_approaching | 2,322 ms | 11 | 2,278 ms | 503>514 | 574>574 | 1,458>1,470 | 682>727 | 108>195>192 | 351,080>501,247>511,839 | 179>178 | 0 ms | 0 ms | 1 | asleep |
+| 14 | escape, Key Room | escape_keyroom_start | 1,103 ms | 7 | 335 ms | 626>633 | 592>599 | 1,665>1,712 | 1,030>1,041 | 318>308>308 | 506,664>476,078>476,078 | 178>178 | 9 ms | 11 ms | 16 | dead |
+| 15 | escape, Hall of Pillars | escape_pillars_run | 1,861 ms | 8 | 1,830 ms | 644>652 | 599>599 | 1,718>1,719 | 1,057>1,079 | 186>228>220 | 422,356>501,846>500,566 | 178>178 | 0 ms | 0 ms | 16 | dead |
+| 16 | escape, Tomb Front | escape_tomb_front | 6,997 ms | 27 | 6,915 ms | 652>679 | 599>599 | 1,719>1,725 | 1,079>1,127 | 112>116>116 | 295,322>309,606>309,606 | 178>178 | 0 ms | 0 ms | 16 | dead |
+| 17 | escape, Tomb Front | escape_tomb_front | 5,133 ms | 17 | 5,072 ms | 679>696 | 564>564 | 1,725>1,725 | 1,127>1,160 | 82>82>82 | 239,700>239,700>239,700 | 178>178 | 2 ms | 0 ms | 16 | dead |
+
+Live-only candidate `21cecb69`, controllers, 1 run (234.2 s):
+
+| # | Where | Game state | Frame | Links | In shader build calls | Programs | Textures | Buffers | Vertex arrays | Draw calls (before > frame > after) | Triangles (before > frame > after) | Scene meshes | GC | Script compile | Torches lit | Scorpion |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Dig Camp | camp_arrival | 2,119 ms | 12 | 703 ms | 24>35 | 4>14 | 0>15 | 0>10 | 0>17>0 | 0>810>0 | 22>21 | 0 ms | 19 ms | 0 | asleep |
+| 2 | Dig Camp | camp_arrival | 2,002 ms | 12 | 1,708 ms | 52>64 | 14>81 | 15>117 | 10>33 | 0>41>0 | 0>69,678>0 | 34>56 | 0 ms | 1 ms | 0 | asleep |
+| 3 | Dig Camp | camp_arrival | 3,318 ms | 25 | 3,163 ms | 64>89 | 81>97 | 117>172 | 33>71 | 0>76>76 | 0>230,314>230,314 | 34>57 | 0 ms | 7 ms | 0 | asleep |
+| 4 | Tomb Front | front_door_seal | 2,080 ms | 26 | 2,006 ms | 180>206 | 294>297 | 408>595 | 132>180 | 140>236>236 | 314,390>468,364>468,364 | 151>151 | 1 ms | 0 ms | 0 | asleep |
+| 5 | Entry Ramp | ramp_past_trap | 6,611 ms | 55 | 6,488 ms | 250>305 | 351>351 | 679>679 | 205>313 | 270>270>270 | 469,922>469,922>469,922 | 152>151 | 4 ms | 0 ms | 0 | asleep |
+| 6 | Hall of Pillars | pillars_entry | 5,379 ms | 17 | 5,321 ms | 332>349 | 361>361 | 679>679 | 315>348 | 92>84>84 | 249,574>229,268>229,268 | 152>151 | 0 ms | 0 ms | 0 | asleep |
+| 7 | Hall of Pillars | pillars_lit | 1,533 ms | 5 | 1,499 ms | 349>354 | 362>362 | 689>689 | 352>357 | 78>92>92 | 203,336>226,844>226,844 | 152>151 | 0 ms | 0 ms | 0 | asleep |
+| 8 | Hall of Pillars | pillars_lit | 2,288 ms | 15 | 2,246 ms | 360>375 | 379>379 | 689>689 | 357>410 | 84>212>212 | 200,460>405,008>405,008 | 151>152 | 1 ms | 0 ms | 0 | asleep |
+| 9 | Blade Bridge | pillars_mirrors_aligned | 5,721 ms | 26 | 5,646 ms | 402>428 | 492>494 | 1,286>1,290 | 514>556 | 380>428>429 | 698,560>847,587>858,049 | 172>173 | 2 ms | 0 ms | 0 | asleep |
+| 10 | Blade Bridge | pillars_mirrors_aligned | 1,392 ms | 8 | 1,341 ms | 433>441 | 497>497 | 1,290>1,290 | 565>580 | 425>445>482 | 845,375>878,842>912,202 | 173>173 | 0 ms | 0 ms | 0 | asleep |
+| 11 | Blade Bridge | pillars_mirrors_aligned | 2,404 ms | 9 | 2,352 ms | 441>450 | 497>498 | 1,290>1,290 | 580>606 | 445>482>403 | 878,842>912,202>698,816 | 173>173 | 3 ms | 0 ms | 0 | asleep |
+| 12 | Blade Bridge | pillars_mirrors_aligned | 3,507 ms | 12 | 3,445 ms | 450>462 | 498>500 | 1,290>1,323 | 606>637 | 482>403>378 | 912,202>698,816>693,794 | 173>173 | 2 ms | 0 ms | 0 | asleep |
+| 13 | Gallery | gallery_approaching | 2,658 ms | 11 | 2,596 ms | 501>512 | 574>574 | 1,458>1,470 | 681>726 | 108>195>192 | 351,080>501,247>511,839 | 179>178 | 0 ms | 0 ms | 1 | asleep |
+| 14 | escape, Key Room | escape_keyroom_start | 1,103 ms | 7 | 332 ms | 624>631 | 592>599 | 1,665>1,712 | 1,029>1,040 | 318>308>308 | 506,664>476,078>476,078 | 178>178 | 10 ms | 11 ms | 16 | dead |
+| 15 | escape, Hall of Pillars | escape_pillars_run | 2,000 ms | 8 | 1,959 ms | 642>650 | 599>599 | 1,718>1,719 | 1,056>1,078 | 186>228>220 | 422,356>501,846>500,566 | 178>178 | 2 ms | 0 ms | 16 | dead |
+| 16 | escape, Tomb Front | escape_tomb_front | 6,659 ms | 27 | 6,575 ms | 650>677 | 599>599 | 1,719>1,725 | 1,078>1,126 | 112>116>116 | 295,322>309,606>309,606 | 178>178 | 6 ms | 0 ms | 16 | dead |
+| 17 | escape, Tomb Front | escape_tomb_front | 5,319 ms | 17 | 5,256 ms | 677>694 | 564>564 | 1,725>1,725 | 1,126>1,159 | 82>82>82 | 239,700>239,700>239,700 | 178>178 | 2 ms | 0 ms | 16 | dead |
+
+Escape's `ce1211c9`, controllers, 1 run (350.2 s):
+
+| # | Where | Game state | Frame | Links | In shader build calls | Programs | Textures | Buffers | Vertex arrays | Draw calls (before > frame > after) | Triangles (before > frame > after) | Scene meshes | GC | Script compile | Torches lit | Scorpion |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | Dig Camp | camp_arrival | 2,114 ms | 12 | 710 ms | 24>35 | 4>14 | 0>15 | 0>10 | 0>17>0 | 0>810>0 | 22>34 | 0 ms | 20 ms | 0 | asleep |
+| 2 | Dig Camp | camp_arrival | 2,501 ms | 12 | 2,105 ms | 52>64 | 14>81 | 15>117 | 10>33 | 0>41>0 | 0>69,678>0 | 34>34 | 4 ms | 2 ms | 0 | asleep |
+| 3 | Dig Camp | camp_arrival | 4,149 ms | 25 | 3,931 ms | 64>89 | 81>97 | 117>172 | 33>71 | 0>76>76 | 0>230,314>230,314 | 34>56 | 0 ms | 10 ms | 0 | asleep |
+| 4 | Tomb Front | front_door_seal | 2,733 ms | 26 | 2,494 ms | 193>219 | 300>303 | 408>674 | 132>204 | 140>298>298 | 314,390>554,538>554,538 | 151>151 | 2 ms | 0 ms | 0 | asleep |
+| 5 | Entry Ramp | ramp_top | 8,270 ms | 57 | 8,099 ms | 256>313 | 348>348 | 674>674 | 204>314 | 282>280>280 | 498,466>496,978>496,978 | 152>152 | 5 ms | 0 ms | 0 | asleep |
+| 6 | Hall of Pillars | pillars_entry | 6,635 ms | 17 | 6,565 ms | 344>361 | 381>381 | 679>679 | 317>350 | 92>84>84 | 249,574>229,268>229,268 | 152>151 | 0 ms | 0 ms | 0 | asleep |
+| 7 | Hall of Pillars | pillars_lit | 1,854 ms | 5 | 1,691 ms | 362>367 | 382>382 | 689>689 | 354>359 | 78>92>92 | 203,336>226,844>226,844 | 152>151 | 0 ms | 0 ms | 0 | asleep |
+| 8 | Hall of Pillars | pillars_lit | 2,626 ms | 15 | 2,572 ms | 380>395 | 420>420 | 689>689 | 359>412 | 84>212>212 | 200,460>405,008>405,008 | 151>151 | 0 ms | 0 ms | 0 | asleep |
+| 9 | Blade Bridge | pillars_mirrors_aligned | 6,355 ms | 24 | 6,224 ms | 443>467 | 551>553 | 1,412>1,416 | 551>591 | 428>476>477 | 746,292>895,319>905,781 | 178>179 | 2 ms | 0 ms | 0 | asleep |
+| 10 | Blade Bridge | pillars_mirrors_aligned | 1,413 ms | 8 | 1,366 ms | 471>479 | 555>555 | 1,416>1,416 | 600>615 | 473>493>530 | 893,107>926,574>959,934 | 179>179 | 0 ms | 0 ms | 0 | asleep |
+| 11 | Blade Bridge | pillars_mirrors_aligned | 2,810 ms | 9 | 2,731 ms | 479>488 | 555>556 | 1,416>1,416 | 615>641 | 493>530>451 | 926,574>959,934>746,548 | 179>179 | 5 ms | 0 ms | 0 | asleep |
+| 12 | Blade Bridge | pillars_mirrors_aligned | 4,058 ms | 12 | 3,986 ms | 488>500 | 556>558 | 1,416>1,449 | 641>672 | 530>451>426 | 959,934>746,548>741,526 | 179>179 | 3 ms | 0 ms | 0 | asleep |
+| 13 | Gallery | gallery_approaching | 2,895 ms | 11 | 2,828 ms | 506>517 | 574>574 | 1,458>1,470 | 683>728 | 108>195>192 | 351,080>501,247>511,839 | 179>178 | 4 ms | 0 ms | 1 | asleep |
+| 14 | Gallery | gallery_scorpion_fight | 38,056 ms | 85 | 37,784 ms | 528>613 | 579>579 | 1,534>1,544 | 836>1,036 | 130>584>584 | 482,980>847,564>847,564 | 178>178 | 19 ms | 0 ms | 12 | awake |
+| 15 | escape, Burial Chamber (mask lift) | escape_burial_start | 19,606 ms | 68 | 19,357 ms | 712>780 | 597>598 | 1,643>1,653 | 1,188>1,351 | 90>506>506 | 233,956>862,194>862,194 | 178>178 | 20 ms | 0 ms | 16 | dead |
+| 16 | escape, Burial Chamber | escape_burial_run | 10,687 ms | 52 | 10,511 ms | 780>832 | 598>599 | 1,653>1,657 | 1,359>1,467 | 464>708>708 | 753,762>1,037,994>1,037,994 | 178>178 | 9 ms | 0 ms | 16 | dead |
+| 17 | escape, Key Room | escape_keyroom_start | 1,402 ms | 7 | 439 ms | 837>844 | 592>599 | 1,665>1,712 | 1,502>1,513 | 318>308>308 | 506,664>476,078>476,078 | 179>179 | 14 ms | 17 ms | 16 | dead |
+| 18 | escape, Blade Bridge | escape_bridge_span_run | 1,012 ms | 8 | 926 ms | 849>857 | 599>599 | 1,712>1,712 | 1,518>1,527 | 214>280>276 | 362,862>542,724>539,788 | 178>178 | 0 ms | 1 ms | 16 | dead |
+| 19 | escape, Hall of Pillars | escape_pillars_run | 2,231 ms | 8 | 2,183 ms | 857>865 | 599>599 | 1,718>1,719 | 1,530>1,552 | 186>228>220 | 422,356>501,846>500,566 | 178>178 | 0 ms | 0 ms | 16 | dead |
+
+What the tables say:
+
+- Every frame over one second is a shader-build frame. The time inside the shader build calls is 84 % or more of the frame in every row but two kinds, and 99 % in the long Gallery and mask-lift frames. The two kinds are the first page-load frame (0 to 36 %) and the Key Room frame on the run out (30 to 31 %, about 0.33 s of 1.1 s; that frame also adds 7 textures and 47 buffers).
+- Garbage collection is 0 to 23 ms and script compile 0 to 62 ms in every such frame. Neither is a cause.
+- In the long Gallery, mask-lift and Burial frames of the 121st the textures rise by 0 to 1, the buffers by 4 to 10 and the scene meshes not at all. Programs do rise: 85 links in the long Gallery frame, 68 in the mask-lift frame, 52 in the Burial frame.
+- The long Gallery frame falls when the torch count reaches 12 (controllers); on the desktop walk it is split into four frames at 12 torches.
+- Programs built in a whole play (cause runs, controllers, 1 each): 919 on the 121st, 696 on `9d62580`, 694 on the live-only candidate, 865 on `ce1211c9`.
+
+## What each long frame builds, and whether it is ever drawn with
+
+The probe reads, at each program-link call, the material name three.js writes at the head of the shader text, then counts every draw call made with that program by the framebuffer it goes to (0 = the page's canvas = the headset's picture). T4, controllers, 320x180, 16 wall torches lit; names: 2 runs per build; use: 1 run per build (121st 285.1 s, live-only candidate 281.8 s). MEASURED unless marked.
+
+| Programs built in a whole play | 121st `95371ab5` | Live-only candidate `21cecb69` |
+|---|---|---|
+| Built | 913 | 703 |
+| Later drawn to the picture | 593 | 394 |
+| Later drawn only off-screen | 110 | 111 |
+| Drawn once, in the second they were built, never again | 87 | 79 |
+| Never drawn with | 123 | 119 |
+
+- The long Gallery frame of the 121st (29.3 s in this run, 85 programs): 84 of the 85 were later drawn to the picture (pillars 16, bridge 12, ramp 11 to 12, arch 10, keyroom 8 and others). It is the tomb behind the walker rebuilt at once when the torch count passes a light step. The cap removes the frame because the rebuild is no longer asked for.
+- The mask-lift frame of the 121st (15.3 s, 68 links: burial 18, arch 10, escape 10, scorpion 6 and others) and the Burial frame on the run out (8.5 s, 52 links: ramp 15, pillars 12, bridge 11, keyroom 8) are gone on the candidate (2 links and 1 link there).
+- The short stalls in the Gallery on the way in are a different thing and are in every build: on the live-only candidate 40 frames of 0.25 s or more, 18.1 s together, 54 links; on the 121st 30 frames, 12.5 s, 44 links. They build one program a frame, about every 0.3 s, during and after the scorpion fight, for materials of OTHER rooms (escape_hero, burial, keyroom, bridge, pillars and hall, ramp), and only programs that are never drawn to the picture afterwards.
+- Of the 114 programs built in the Gallery on the way in on the candidate: 60 were drawn only in the frame they were built, into one off-screen framebuffer; 38 later, but only off-screen; 6 never; 10 to the picture.
+- Each of them differs from the last program of the same material in one switch: tone mapping is off. In the whole play 112 programs were built that way and 1 of them reached the picture (121st: 114 and 2).
+- STATED, my reading of the code and not a measurement: three.js 0.185 puts tone mapping into a program only when it draws to the screen or to the headset's target (`WebGLPrograms.js` line 182); the engine's warm-up draws into its own 4x4 off-screen target (`getWarmupTarget`, `src/scene/roomWarmup.ts` line 143). So a material warmed there gets a program the picture cannot use. Which queue entry asks for those rooms while the walker is in the Gallery I did not trace.
+- Whether removing those builds brings a build back somewhere else is NOT MEASURED.
+
+## Job 5. The split of a steady frame at 3360x1760, unpaced
+
+121st `95371ab5`, controllers, 16 wall torches lit, T4, 3360x1760, unpaced, 2 runs (237.5 s and 279.3 s). A steady frame is one under 250 ms in which no shader is built. GPU time is the browser's timer query summed over the frame; the busy share is the GPU's own figure read four times a second. MEASURED.
+
+| Area | Script median ms (run 1 / run 2) | GPU time by timer query, median ms (run 1 / run 2) | Mean frame gap ms (run 1 / run 2) | GPU busy share of the time (run 1 / run 2) | Draw calls, median | Triangles, median |
+|---|---|---|---|---|---|---|
+| Walk in, Dig Camp | 3.6 / 4.1 | 2.4 / 2.9 | 7.5 / 7.9 | 41 / 51 % | 90 | 276,798 |
+| Walk in, Tomb Front | 3.7 / 4.2 | 1.8 / 2.1 | 7.4 / 5.9 | 45 / 71 % | 144 | 316,166 |
+| Walk in, Entry Ramp | 4.4 / 4.7 | 3.7 / 5.0 | 12.6 / 12.8 | 42 / 51 % | 160 | 304,562 |
+| Walk in, Hall of Pillars | 4.9 / 5.6 | 8.3 / 10.2 | 12.2 / 12.5 | 67 / 77 % | 130 | 294,192 |
+| Walk in, Blade Bridge | 4.2 / 5.0 | 7.3 / 9.3 | 10.8 / 12.8 | 77 / 86 % | 126 | 249,916 |
+| Walk in, Key Room | 3.7 / 5.0 | 3.2 / 3.9 | 10.0 / 14.8 | 56 / 48 % | 88 | 182,660 |
+| Walk in, Gallery of Kings | 7.0 / 8.6 | 7.2 / 8.8 | 14.5 / 17.4 | 68 / 66 % | 176 | 504,090 |
+| Walk in, Burial Chamber | 5.2 / 6.3 | 8.2 / 10.8 | 12.7 / 16.3 | 65 / 70 % | 104 | 258,944 |
+| Run out, Burial Chamber | 14.2 / 15.8 | 11.9 / 13.8 | 23.9 / 27.0 | 85 / 74 % (3 and 4 reads only) | 484 | 814,854 |
+| Run out, Gallery of Kings | 14.3 / 16.9 | 12.2 / 14.3 | 23.1 / 26.9 | 65 / 57 % | 558-562 | 904,796 |
+| Run out, Key Room | 10.4 / 13.3 | 8.0 / 11.4 | 17.1 / 23.8 | 49 / 39 % (3 and 4 reads) | 304 | 472,378 |
+| Run out, Blade Bridge | 9.1 / 11.0 | 8.3 / 10.6 | 16.5 / 20.3 | 47 / 53 % | 232 | 387,050 |
+| Run out, Hall of Pillars | 9.8 / 11.1 | 8.7 / 11.6 | 14.5 / 16.7 | 77 / 67 % | 214 | 451,092 |
+| Run out, Entry Ramp | 7.9 / 10.0 | 6.2 / 7.7 | 11.7 / 13.8 | 62 / 73 % | 182 | 425,024 |
+| Run out, Tomb Front | 5.3 / 6.6 | 2.4 / 2.4 | 10.1 / 12.4 | 64 / 51 % | 88 | 256,976 |
+| Run out, Dig Camp | 3.0 / 4.0 | 3.0 / 3.4 | 13.9 / 19.8 | 1-2 reads, too few | 90 | 260,496 |
+
+- These runs have the emulator's own per-frame clear switched off (its documented switch `frameClearEnabled`, set by my launcher; the game is untouched). With the clear on, the emulator reads three clear values back from the GPU before each frame and so waits for the frame before: at one standing view in the Burial Chamber the frame gap was 23.4 ms with the clear on and 1.5 ms with it off. A real Quest browser has no such read (STATED: it is emulator code, iwer `XRSession.js` lines 184 to 186). My first split table (mail 26) had the clear on and is replaced by this one.
+- The run out at night costs about twice the walk in, on both sides: Gallery script 7.0 to 8.6 ms in and 14.3 to 16.9 ms out; GPU 7.2 to 8.8 ms in and 12.2 to 14.3 ms out; draw calls 176 in and 558 to 562 out; triangles 504,090 in and 904,796 out.
+- Script time does not depend on the picture size: at 320x180 (1 run) the Gallery reads 6.6 ms in and 12.8 ms out. GPU time does: the GPU is busy 13 to 26 % of the time on the walk in at 320x180 against 41 to 86 % at 3360x1760.
+- With every drawing call timed (1 run; only the shares count): the time inside the browser's drawing calls is 2.4 ms a frame in the Gallery on the way in (2,926 calls a frame) and 5.7 ms on the run out (7,046 calls a frame).
+- The Treasury is not on this drive and has no split row.
+- These script times are for a desktop-class cloud core. A Quest 3's core is slower (STATED); I have no factor and give none.
+
+## What is UNKNOWN or open
+
+- Every figure for a real Quest 3: UNKNOWN. A T4 is not the chip of a Quest 3, a desktop Chrome is not the Quest browser, and the emulator is not the headset.
+- The 123rd merge: NOT MEASURED (not mailed to me).
+- Tracked hands on software drawing, whole play: still running when this was written.
+- The 4 Gallery frames of 11.7 to 13.3 s in the one software desktop run with no wall torch: cause UNKNOWN until the repeat sent at 5:34 PM MST is read.
+- Desktop keys on a link slower than 5 Mbit/s and controllers on a link slower than 10 Mbit/s: the drives stop before the end; no whole-walk figures.
+- The harness on the T4 showed a difference of about 3 ms in steady work between `9d62580` and the live-only candidate in 1 run each; it was not repeated, so no claim is made either way.
+- Most rows have 1 to 3 runs. The long frames differ from run to run on the T4: the long Gallery frame of the 121st read 27.5, 29.7 and 38.7 s in three controller runs.
+
+## Tools pushed with this report
+
+All under `tools/measure-494xa/`. None of them changes the game.
+
+- `launch.mjs`, `proof.mjs`, `probe.mjs`, `run-with-probe.mjs`: the browser launcher, the proof frame, the in-page probe and the wrapper that runs a drive with the probe. Switches: `DTE_DRAW`, `DTE_SIZE`, `DTE_LINK_MBPS`, `DTE_LINK_LATENCY_MS`, `DTE_UNCAPPED`, `DTE_CAUSE`, `DTE_SPLIT`, `DTE_NO_FRAME_CLEAR`, `DTE_OUT`.
+- `walk-1to5-treasury.mjs`, `desktop-full-walk.mjs`, `make-torch-drive.mjs`, `seeded-mask-lift.mjs`: the drives.
+- `modal_common.py`, `job_run.py`, `job_proof.py`, `wait.py`, `submit.sh`, `fetch.sh`, `build-overlay.sh`: sending a job to the cloud GPU with a time limit and reading its result back as text.
+- `report_rows.py`, `where_table.py`, `spikes.py`, `table.py`, `show.py`, `cause_table.py`, `split_table.py`, `util_table.py`, `calls_table.py`, `links_table.py`, `use_table.py`: the tables in this file.
+
+The result files themselves stay under `out/work/494xa/`, which git ignores; they are not pushed.
