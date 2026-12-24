@@ -243,6 +243,12 @@ describe('Job 494tk (Ruling 538rs): Blade Bridge oil-basin tracked-hand reach fr
           1,
         );
       }
+      const chain = BRIDGE_SOLIDS.pullChain.centre;
+      const chainLocal: [number, number, number] = [
+        chain[0] - sim.state.walker.x,
+        chain[1] - sim.state.walker.y,
+        chain[2] - sim.state.walker.z,
+      ];
       stepSessionFrame(
         sim,
         colliders,
@@ -252,7 +258,7 @@ describe('Job 494tk (Ruling 538rs): Blade Bridge oil-basin tracked-hand reach fr
         {
           head: { position: [0, 1.6, 0], quaternion: eastQ },
           left: makeTrackedHand([0.15, 1.15, -0.25], 0),
-          right: makeTrackedHand([0.35, 1.35, 0.0], 1),
+          right: makeTrackedHand(chainLocal, 1),
         },
         1,
       );

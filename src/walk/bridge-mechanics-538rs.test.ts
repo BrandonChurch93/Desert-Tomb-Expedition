@@ -280,9 +280,13 @@ describe('Blade Bridge mechanics audit (Rulings 538rs & 538rv, SEEDED)', () => {
       return stepSessionFrame(sim, colliders, live, sn, st, act, 1).actions.map((a) => a.action).join('+') || 'none';
     };
 
-    for (const kind of ['desktop', 'controller', 'hand'] as const) {
-      expect(testReach(3.45, kind)).toBe('pull_bridge_chain');
+    expect(testReach(3.45, 'desktop')).toBe('pull_bridge_chain');
+    expect(testReach(3.55, 'desktop')).toBe('none');
+    // Job 494yd: in headset (controllers & tracked hands), a press at range does nothing; the hand must be at the chain.
+    for (const kind of ['controller', 'hand'] as const) {
+      expect(testReach(3.45, kind)).toBe('none');
       expect(testReach(3.55, kind)).toBe('none');
+      expect(testReach(0.1, kind)).toBe('pull_bridge_chain');
     }
 
     const { sim, colliders } = makeBridgeSim(7);

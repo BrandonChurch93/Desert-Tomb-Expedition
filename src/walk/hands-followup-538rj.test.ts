@@ -196,7 +196,8 @@ describe('Ruling 538rj / 494rl: gear-jam bolster, Burial mask reach, and hand-on
 
     const bHand = makeWaistTorchSim('5', -1.5, -3.5, -55.2);
     bHand.state.tools.inventory.torch.location = 'main_hand';
-    interactLive(bHand, live, { hand: 'main', at: [-1.5, -2.5, -55.2], useOnly: false });
+    // Job 494yd: held lit torch itself must be within reach of the Bridge oil basin.
+    interactLive(bHand, live, { hand: 'main', at: [-2.1, -3.1, -55.2], useOnly: false });
     expect(bHand.state.mechanisms.bridgeOilBasinLit).toBe(true);
 
     const uHand = makeWaistTorchSim('8', -0.25, -3.5, -105.5);

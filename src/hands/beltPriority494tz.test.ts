@@ -448,6 +448,9 @@ const CASES: ActionCase[] = [
     id: 'light_bridge_oil',
     area: '5',
     expectedAction: 'light_bridge_oil',
+    // Job 494yd: in a headset the lit torch itself (not an empty other hand) must be at the basin;
+    // the empty-hand press gives nothing and the belt still takes nothing from it.
+    headsetExpectedAction: 'none',
     kind: 'press',
     controllerMode: 'use',
     setup: (sim) => {
@@ -466,8 +469,9 @@ const CASES: ActionCase[] = [
     kind: 'press',
     controllerMode: 'use',
     setup: (sim) => {
-      const targetPos: Vec3 = [1.8, -2.3, -55.4];
-      standAt(sim, '5', 1.4, -55.4, targetPos);
+      // Job 494yd: pull chain touch uses the real chain solid at [2.2, -2.0, -55.6] within HAND_REACH_M.
+      const targetPos: Vec3 = [2.2, -2.3, -55.6];
+      standAt(sim, '5', 1.8, -55.6, targetPos);
       sim.state.mechanisms.bridgeOilBasinLit = true;
       pickUpTool(sim.state.tools, 'torch', 'other');
       sim.state.tools.inventory.torch.lit = true;
