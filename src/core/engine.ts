@@ -552,11 +552,12 @@ export class Engine {
                 }
                 return Promise.resolve();
               }
-              const arrivalLights =
-                arrivalPointLightCountForObject(obj) ??
-                (isDeepInteriorWarmupObject(obj) ? CONSTANT_POINT_LIGHT_TARGET : null);
-              // Ruling 538sn: pass desktop batch (4) and let stepFrame clamp XR to 1 while walking
-              // and lift to 4 while held at a closed door waiting on the next section.
+              // Ruling 538xh (Job 494zd): default fixed K=14 builds every deferred warm-up at 14;
+              // setting the fixedLights URL param to 0 restores the 125th per-room arrival light counts.
+              const arrivalLights = this.fixedLights
+                ? CONSTANT_POINT_LIGHT_TARGET
+                : arrivalPointLightCountForObject(obj) ??
+                  (isDeepInteriorWarmupObject(obj) ? CONSTANT_POINT_LIGHT_TARGET : null);
               const baseBatch = 4;
               const passes =
                 arrivalLights !== null
@@ -2488,7 +2489,7 @@ export class Engine {
   farRoomCullEnabled = parseFarRoomCullSwitch(typeof window !== 'undefined' ? window.location.search : '');
   /** What the culler last applied (null before the first drawing). */
   lastRoomVisibility: RoomVisibility | null = null;
-  private readonly fixedLights = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('fixedLights') === '1'; // Ruling 538wf: `?fixedLights=1` holds live play at the fixed light count in every room; default off.
+  private readonly fixedLights = typeof window === 'undefined' || new URLSearchParams(window.location.search).get('fixedLights') !== '0'; // Ruling 538xh (Job 494zd): fixed K=14 is default on in live play; `?fixedLights=0` restores 125th per-room counts.
   private readonly cullEye = new THREE.Vector3();
   private readonly engineWarmup = new EngineWarmupQueue();
   private warmupFrameToken = 0;
@@ -2536,21 +2537,27 @@ export class Engine {
             hiddenNames: PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
             requiresMainTarget: true,
             onBeforeSlice: () =>
-              this.applyPointLightCullingFor(cam, AREA_ARRIVAL_POINT_LIGHT_COUNTS['5'], true),
+              this.applyPointLightCullingFor(
+                cam,
+                this.fixedLights ? CONSTANT_POINT_LIGHT_TARGET : AREA_ARRIVAL_POINT_LIGHT_COUNTS['5'],
+                true,
+              ),
             onAfterSlice: () => this.pointLightPool?.restore(),
           });
         }
       } else if (inPillars) {
-        slots.push({
-          id: 'treasuryApproachK10',
-          areaIds: TREASURY_APPROACH_WARMUP_AREAS,
-          batchSize: roomBatch,
-          hiddenNames: TREASURY_APPROACH_HIDDEN_WARMUP_NAMES,
-          includeUntagged: true,
-          onBeforeSlice: () =>
-            this.applyPointLightCullingFor(cam, AREA_ARRIVAL_POINT_LIGHT_COUNTS['4a'], true),
-          onAfterSlice: () => this.pointLightPool?.restore(),
-        });
+        if (!this.fixedLights) {
+          slots.push({
+            id: 'treasuryApproachK10',
+            areaIds: TREASURY_APPROACH_WARMUP_AREAS,
+            batchSize: roomBatch,
+            hiddenNames: TREASURY_APPROACH_HIDDEN_WARMUP_NAMES,
+            includeUntagged: true,
+            onBeforeSlice: () =>
+              this.applyPointLightCullingFor(cam, AREA_ARRIVAL_POINT_LIGHT_COUNTS['4a'], true),
+            onAfterSlice: () => this.pointLightPool?.restore(),
+          });
+        }
         if (m.pillarsOilLit && m.pillarsFarDoorOpenProgress <= 0 && cam.position.z > -30) {
           slots.push({
             id: 'pillarsFarDoor',
@@ -2558,15 +2565,24 @@ export class Engine {
             batchSize: roomBatch,
             hiddenNames: PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
             onBeforeSlice: () =>
-              this.applyPointLightCullingFor(cam, AREA_ARRIVAL_POINT_LIGHT_COUNTS['5'], true),
+              this.applyPointLightCullingFor(
+                cam,
+                this.fixedLights ? CONSTANT_POINT_LIGHT_TARGET : AREA_ARRIVAL_POINT_LIGHT_COUNTS['5'],
+                true,
+              ),
             onAfterSlice: () => this.pointLightPool?.restore(),
           });
         }
-        if (m.pillarsOilLit && !(m.pillarsFarDoorOpenProgress > 0 && m.pillarsFarDoorOpenProgress < 0.99)) {
+        if (
+          (this.fixedLights || m.pillarsOilLit) &&
+          !(m.pillarsFarDoorOpenProgress > 0 && m.pillarsFarDoorOpenProgress < 0.99)
+        ) {
           slots.push({
             id: 'pillarsBridgeK14',
             areaIds: PILLARS_BRIDGE_K14_WARMUP_AREAS,
             batchSize: roomBatch,
+            hiddenNames: this.fixedLights ? TREASURY_APPROACH_HIDDEN_WARMUP_NAMES : undefined,
+            includeUntagged: this.fixedLights ? true : undefined,
             onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
             onAfterSlice: () => this.pointLightPool?.restore(),
           });
@@ -2616,6 +2632,13 @@ export class Engine {
     if (!this.pointLightPool) return;
     const vis = this.lastRoomVisibility;
     const escapeActive = this.walkSim?.state.mechanisms.escapeActive === true;
+    // Ruling 538xh (Job 494zd): fixed K=14 is default on in live play; setting the fixedLights URL param
+    // to 0 restores the 125th per-room counts. Stills and diagnostic views stay unchanged.
+    const isLivePlay =
+      this.mode === 'live' &&
+      !this.activePhase3View &&
+      !this.readingTestView &&
+      !this.customCamera;
     const pillarsPooled =
       !escapeActive &&
       vis !== null &&
@@ -2625,7 +2648,11 @@ export class Engine {
       !vis.standingIn.includes('ramp');
     const target =
       targetOverride ??
-      (pillarsPooled || (this.mode === 'live' && this.fixedLights) ? CONSTANT_POINT_LIGHT_TARGET : pointLightTargetForVisibility(vis, escapeActive));
+      (pillarsPooled || (this.mode === 'live' && this.fixedLights)
+        ? isLivePlay || pillarsPooled
+          ? CONSTANT_POINT_LIGHT_TARGET
+          : pointLightTargetForVisibility(vis, escapeActive)
+        : pointLightTargetForVisibility(vis, escapeActive));
     if (target === null) {
       this.pointLightPool.restore();
       if (this.mode === 'live' && vis && vis.standingIn.length > 0) {
