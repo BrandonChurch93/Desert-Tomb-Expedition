@@ -1,6 +1,6 @@
 # GPU and headset measurements, job 494xa
 
-Written 8:06 PM MST, Wednesday, December 23, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+Written 12:38 AM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
 
 ## Read this first
 
@@ -26,7 +26,7 @@ Written 8:06 PM MST, Wednesday, December 23, 2026, by the GPU and headset measur
 | Picture size | 320x180 unless a row says 3360x1760 | MEASURED |
 | Link | not throttled unless a row gives a speed; throttled runs add 20 ms delay | MEASURED |
 
-What was sent to the GPU: 202 jobs came back with a result (188 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 50,235 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
+What was sent to the GPU: 207 jobs came back with a result (193 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 50,802 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
 
 No job was still running when this was written. The longest job of all was tracked hands on software drawing with no wall torch: 9,491 s (limit 14,000 s, sent 3:11 PM MST, back 5:49 PM MST).
 
@@ -1158,10 +1158,170 @@ GPU time per frame, median, 123rd run 1 ; run 2 against 494xw run 1 ; run 2:
 - On a T4 at this size every figure is far under one 72 Hz frame (13.9 ms). What 1.2 to 2.2 times the GPU time does on the chip of a Quest 3 is UNKNOWN; a T4 is not that chip.
 - "Unlit and lit" is read here as the carried torch not lit and lit.
 
+## Lead notes L147 and L149, jobs 494ye, 494yh, 494yp, 494yq. The Treasury crossing
+
+Asked: the Treasury crossing (Hall of Pillars doorway, Treasury approach, first Treasury entry, jewel pickup, back out) in headset modes, on the 123rd, on the hold `21cecb69`, on Gallery Hall's fixed light count (494xw) and on Hands' warm-up at each area's own light count (494yf). For each: frames over 1 s, programs built in the worst frame, the point-light count before and after.
+
+Every row is a software headset session (iwer 2.9.2, Quest 3 emulated, both eyes), 320x180, link not throttled. Not a physical Quest. A real Quest 3: UNKNOWN.
+
+### The drive and its marks
+
+`make-torch-drive.mjs` with `DTE_DRIVE_TREASURY=1 DTE_DRIVE_JEWEL=1 DTE_DRIVE_END_AFTER_TREASURY=1`: the 16 wall torches are lit on the way, the walker turns off the Hall's aisle into the Treasury, looks round, pries the hero chest and takes the jewel (the game's own actions `pry_treasury_chest` and `take_treasury_jewel`), walks back out to the aisle, and the drive ends there by its own switch. The drive writes a mark at each step, so the legs are cut by the drive and not by eye. The probe reads the point-light count from each program's own text (`uniform PointLight pointLights[ N ]`).
+
+### Which commit carries what (my git check)
+
+- The hold `21cecb69` sits on the 121st `95371ab5`. It is not in the 122nd `33642a3d`; it is in the 123rd `c06888d3`.
+- 494xw `f658e503` and 494yf `ed9c8ad7` both sit on the 123rd.
+- An early mail of mine said the 122nd has the hold. That was wrong and was withdrawn the same evening.
+
+### Jobs 494yp and 494yq, rulings 538wq and 538wt. Hands' 494yf and Gallery Hall's 494xw against the 123rd, on the T4 and in software drawing
+
+A = the 123rd `c06888d3c977a4108dc9359ea08a414bb18f2911`, built to code `101e23486051` (the gated code). B = `origin/candidate/hands-area-light-warmup-494yf` @ `ed9c8ad7c1e65513ad6e4c61276f4b790dbf4f23`, built to code `f1f3799ebdd9`. Both built beside the clone with the private sound store at `8929a36d` (4 of 4 packs, 5,892,176 bytes). 494xw = the 123rd + `f658e503` (a reference only; it stays out of every merge), the silent build, code `ef423e6997e2`. Controllers. The T4 rows are hardware drawing on a cloud Tesla T4 (2 runs each of A and B, 1 of 494xw; limit 2,400 s a run, 1,800 s for 494xw). The software rows ran on my own 4-core cloud machine, one after the other, each once. MEASURED.
+
+| Run | Drawing | Wall, s | Frames over 1 s in the crossing | Frames over 1 s in the whole run | Worst frame on the two entry legs, s | Programs built in it | Seconds inside shader build calls in it | Point lights its programs are written for | Jewel step |
+|---|---|---|---|---|---|---|---|---|---|
+| 494xw, T4 | T4 | 109 | 0 (none) | 6 | 0.06 | 0 | 0.00 |  | PASS |
+| A, T4, run 1 | T4 | 130 | 3 (1.65, 6.84, 1.56) | 11 | 6.84 | 35 | 6.71 | 27 for 10, 8 none | PASS |
+| A, T4, run 2 | T4 | 109 | 3 (1.33, 6.03, 1.55) | 11 | 6.03 | 35 | 5.94 | 27 for 10, 8 none | PASS |
+| B, T4, run 1 | T4 | 112 | 1 (1.34) | 10 | 0.41 | 2 | 0.39 | 2 for 10 | PASS |
+| B, T4, run 2 | T4 | 108 | 1 (1.41) | 10 | 0.37 | 2 | 0.35 | 2 for 10 | PASS |
+| 494xw, software | software | 1,436 | 0 (none) | 36 | 0.76 | 0 | 0.00 |  | PASS |
+| A, software | software | 1,204 | 4 (1.93, 2.53, 2.33, 1.13) | 22 | 2.53 | 35 | 2.18 | 27 for 10, 8 none | PASS |
+| B, software | software | 1,213 | 4 (1.95, 3.02, 1.26, 1.11) | 22 | 3.02 | 0 | 0.00 |  | PASS |
+
+| Leg | Programs built | Most in one frame | Seconds inside shader build calls | Longest frame, s | Frames over 1 s |
+|---|---|---|---|---|---|
+| Hall of Pillars, aisle to the Treasury turn | 0 ; 20 ; 13 ; 18 ; 18 ; 0 ; 13 ; 19 | 0 ; 13 ; 13 ; 13 ; 13 ; 0 ; 13 ; 13 | 0.00 ; 1.60 ; 1.29 ; 1.30 ; 1.33 ; 0.00 ; 0.64 ; 0.66 | 0.07 ; 1.65 ; 1.33 ; 1.34 ; 1.41 ; 0.75 ; 1.93 ; 1.95 | 0 ; 1 ; 1 ; 1 ; 1 ; 0 ; 1 ; 1 |
+| Hall of Pillars doorway (aisle to the gap in the trough) | 0 ; 3 ; 2 ; 4 ; 4 ; 0 ; 0 ; 11 | 0 ; 1 ; 1 ; 1 ; 1 ; 0 ; 0 ; 2 | 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 | 0.05 ; 0.16 ; 0.07 ; 0.11 ; 0.15 ; 0.61 ; 0.52 ; 0.53 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 |
+| Treasury approach (trough gap to the door) | 0 ; 2 ; 3 ; 8 ; 9 ; 0 ; 0 ; 0 | 0 ; 1 ; 1 ; 2 ; 2 ; 0 ; 0 ; 0 | 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 | 0.05 ; 0.51 ; 0.20 ; 0.09 ; 0.09 ; 0.51 ; 0.55 ; 0.65 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 |
+| First Treasury entry (door to the chests) | 0 ; 60 ; 44 ; 1 ; 2 ; 0 ; 36 ; 1 | 0 ; 35 ; 35 ; 1 ; 1 ; 0 ; 35 ; 1 | 0.00 ; 7.61 ; 5.95 ; 0.01 ; 0.00 ; 0.00 ; 2.18 ; 0.08 | 0.06 ; 6.84 ; 6.03 ; 0.12 ; 0.05 ; 0.58 ; 2.53 ; 3.02 | 0 ; 1 ; 1 ; 0 ; 0 ; 0 ; 2 ; 1 |
+| First Treasury entry (looking round) | 0 ; 15 ; 31 ; 2 ; 2 ; 0 ; 15 ; 1 | 0 ; 10 ; 10 ; 2 ; 2 ; 0 ; 10 ; 1 | 0.00 ; 3.15 ; 3.24 ; 0.39 ; 0.35 ; 0.00 ; 1.04 ; 0.12 | 0.06 ; 1.56 ; 1.55 ; 0.41 ; 0.37 ; 0.76 ; 1.13 ; 1.26 | 0 ; 1 ; 1 ; 0 ; 0 ; 0 ; 1 ; 2 |
+| Jewel pickup (to the chest, lid pried) | 0 ; 0 ; 24 ; 0 ; 0 ; 0 ; 0 ; 0 | 0 ; 0 ; 6 ; 0 ; 0 ; 0 ; 0 ; 0 | 0.00 ; 0.00 ; 0.65 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 | 0.19 ; 0.14 ; 0.45 ; 0.21 ; 0.19 ; 0.74 ; 0.80 ; 0.81 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 |
+| Jewel pickup (jewel taken) | 1 ; 1 ; 1 ; 0 ; 0 ; 1 ; 1 ; 0 | 1 ; 1 ; 1 ; 0 ; 0 ; 1 ; 1 ; 0 | 0.67 ; 0.55 ; 0.49 ; 0.00 ; 0.00 ; 0.02 ; 0.02 ; 0.00 | 0.69 ; 0.56 ; 0.51 ; 0.05 ; 0.04 ; 0.66 ; 0.80 ; 0.59 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 |
+| Inside, after the pickup | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 | 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 | 0.05 ; 0.07 ; 0.06 ; 0.06 ; 0.06 ; 0.82 ; 0.83 ; 0.78 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 |
+| Back out (to the door) | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 | 0.00 ; 0.01 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 | 0.05 ; 0.07 ; 0.07 ; 0.07 ; 0.06 ; 0.75 ; 0.67 ; 0.60 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 |
+| Back out (door to the aisle) | 0 ; 0 ; 0 ; 3 ; 3 ; 0 ; 0 ; 0 | 0 ; 0 ; 0 ; 1 ; 1 ; 0 ; 0 ; 0 | 0.00 ; 0.01 ; 0.01 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 | 0.05 ; 0.06 ; 0.04 ; 0.07 ; 0.05 ; 0.43 ; 0.74 ; 0.44 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 |
+
+The runs in the second table, in order: 494xw on the T4 ; A on the T4, run 1 ; run 2 ; B on the T4, run 1 ; run 2 ; 494xw in software ; A in software ; B in software.
+
+- On the T4 the first Treasury entry of A is a 6.84 ; 6.03 s frame (35 programs, 6.71 ; 5.94 s inside shader build calls), then a 10-program frame of 1.56 ; 1.55 s. On B neither is there: no frame over 0.41 ; 0.37 s on the two entry legs. On 494xw no frame over 0.06 s.
+- The 35 programs of A's frame: 27 written for 10 point lights, 8 with no light text. At their build before, the same materials were written for 14 (20), 4 (3), 5 (1) and 10 (1); 2 had no earlier build. The count drops from 14 in the Hall to 10 in the Treasury and everything in sight is built again.
+- On B the programs for 10 lights are built ahead: 59 ; 57 (T4) and 68 (software) of them before the crossing starts, none on A.
+- The one frame over 1 s left in the crossing on B is a 13-program frame in the Hall, on the aisle toward the Treasury turn: Tomb Front and Entry Ramp materials rewritten from 6 or 4 point lights to 14. It is in A too (1.65 ; 1.33 s on A, 1.34 ; 1.41 s on B). 494yf does not touch it. It is not in 494xw.
+- 494xw builds 1 program in the whole crossing (the jewel's own material when it is taken, written for 14, a 0.69 s frame on the T4). In its whole walk: 315 programs, 131 written for 14 point lights, 31 for 5, 18 for 4, 135 with no light text. Its 6 frames over 1 s on the T4 (23.1 s together) all fall at the Dig Camp arrival (1.00, 3.18, 4.13, 7.69, 2.19 s) and the Tomb Front door seal (4.90 s).
+- Earlier in the walk, on the T4, B has one more frame over 1 s than A at the Dig Camp arrival (1.01 ; 1.02 s, 18 programs) and a longer one at the Tomb Front door seal (3.31 ; 3.25 s, 35 programs, against 2.49 ; 2.20 s, 26 programs). The frame at the Tomb door or ramp top (55 to 57 programs) reads 6.20 ; 6.10 s on B against 8.20 ; 6.68 s on A, and the Hall entry 3.60 ; 3.30 s (6 programs) against 6.42 ; 5.23 s (17 programs). Frames over 1 s in the whole walk, their sum: A 39.8 ; 33.8 s, B 26.5 ; 25.9 s.
+- In software drawing the worst frame of B does not fall (A 2.53 s ; B 3.02 s). On B that frame builds no program and creates no GPU object. On A a frame of the same kind (2.33 s, no program built) follows the build frame. On the T4 neither exists, and in software it is not there on 494xw (0.58 s). STATED, my reading: the software drawer pays at the first real draw with new programs. On 494xw the programs for 14 lights have been drawn with before the door; on B the programs for 10 lights are built ahead but first drawn with at the door. So software drawing can show that the builds are gone, not that the stall is gone.
+- The 494xw software run reads 36 frames over 1 s in the whole run against 22 ; 22 on the pair. Not like for like: I ran table scripts on the same machine during that run.
+- A's run 2 on the T4 also built 24 programs (at most 6 in a frame, longest frame 0.45 s) on the walk to the chest; run 1 built none there. Cause UNKNOWN.
+
+The pair is kept as `tools/measure-494xa/pair-494yp.sh` (`build`, `local`, `t4`, `table`); a send of up to four T4 runs of the same drive is `t4-send.sh`.
+
+### Ruling 538ww item 3. The 10 frames over 1 s of B, run 2, on the T4
+
+Hands' 494yf `ed9c8ad7`, the run `gpu-yp-494yf-controller-320-2`, read from its result file (`frames_over.py`). Times are seconds of page time; the headset session starts at 8.02 s. The probe keeps the game's tick only at each change of state, so a frame gets the two ticks it lies between; the tick of the frame itself the logs cannot tell, except where both are the same. MEASURED.
+
+| No. | Began ; ended, s of page time | Length, s | Area and state | In the headset session | Tick (between) | Walker x, z at the end of the state before ; of this state | Programs built | Seconds inside shader build calls | Rest of the frame, s | Textures ; buffers ; vertex arrays created | Draw calls, frame before ; this | Triangles, frame before ; this | Meshes in the scene, before ; after | Garbage collection ; script compile, ms | Light counts (programs) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1.31 ; 3.00 | 1.69 | 1 camp_arrival (since 3.00) | no, before it starts | 0 (exact) | not known ; 25.56, 55.01 | 24 | 0.00 | 1.69 | 0 ; 0 ; 0 | 0 ; 0 | 0 ; 0 | not known ; 34 | 13 ; 119 | 9 for 4, 15 none |
+| 2 | 5.34 ; 7.30 | 1.96 | 1 camp_arrival (since 3.00) | no, before it starts | 0 (exact) | not known ; 25.56, 55.01 | 12 | 1.69 | 0.27 | 67 ; 102 ; 23 | 0 ; 41 | 0 ; 69678 | 34 ; 34 | 0 ; 2 | 10 for 4, 2 none |
+| 3 | 8.02 ; 11.44 | 3.42 | 1 camp_arrival (since 11.44) | yes | 0 to 327 | 25.56, 55.01 ; 22.81, 54.34 | 23 | 3.19 | 0.23 | 16 ; 55 ; 38 | 0 ; 76 | 0 ; 230314 | 34 ; 55 | 3 ; 12 | 15 for 4, 8 none |
+| 4 | 15.97 ; 16.99 | 1.02 | 1 camp_arrival (since 11.44) | yes | 0 to 327 | 25.56, 55.01 ; 22.81, 54.34 | 18 | 0.95 | 0.07 | 3 ; 75 ; 18 | 90 ; 116 | 290782 ; 268104 | 90 ; 90 | 1 ; 0 | 8 for 4, 10 none |
+| 5 | 34.09 ; 37.34 | 3.25 | 2 front_door_seal (since 33.34) | yes | 1821 to 1912 | 0, 4.17 ; 0, 0.94 | 35 | 3.14 | 0.11 | 3 ; 266 ; 72 | 140 ; 298 | 314390 ; 554538 | 151 ; 151 | 2 ; 0 | 28 for 4, 7 none |
+| 6 | 40.05 ; 46.14 | 6.10 | 2 front_door_open (since 38.17) | yes | 1912 to 2366 | 0, 0.94 ; 0.04, 0.25 | 55 | 5.93 | 0.17 | 0 ; 0 ; 117 | 296 ; 296 | 553930 ; 553930 | 151 ; 151 | 8 ; 0 | 1 for 14, 43 for 6, 11 none |
+| 7 | 59.62 ; 62.92 | 3.30 | 4 pillars_entry (since 58.68) | yes | 3660 to 3782 | 0, -27.48 ; -1.25, -29.38 | 6 | 3.25 | 0.05 | 0 ; 0 ; 33 | 92 ; 84 | 249574 ; 229268 | 152 ; 173 | 0 ; 0 | 6 for 14 |
+| 8 | 63.66 ; 65.21 | 1.55 | 4 pillars_lit (since 63.14) | yes | 3782 to 5182 | -1.25, -29.38 ; 1.32, -44.68 | 5 | 1.52 | 0.02 | 0 ; 0 ; 5 | 78 ; 92 | 203336 ; 226844 | 152 ; 172 | 1 ; 0 | 5 for 14 |
+| 9 | 68.41 ; 70.65 | 2.24 | 4 pillars_lit (since 63.14) | yes | 3782 to 5182 | -1.25, -29.38 ; 1.32, -44.68 | 15 | 2.17 | 0.07 | 3 ; 4 ; 56 | 84 ; 216 | 200460 ; 415104 | 172 ; 172 | 2 ; 0 | 9 for 14, 6 none |
+| 10 | 86.68 ; 88.09 | 1.41 | 4 pillars_mirrors_aligned (since 84.49) | yes | 5182 to 5863 | 1.32, -44.68 ; 4.91, -39.76 | 13 | 1.33 | 0.07 | 0 ; 10 ; 26 | 90 ; 208 | 219296 ; 407490 | 178 ; 178 | 0 ; 0 | 10 for 14, 3 none |
+
+What the programs are (written for X point lights; the same material was at Y at its build before):
+
+1. 9 for 4 lights (first builds: hands metals, a warm-up material, front sand wisp), 15 with no light text. Nothing is drawn in this frame. 0.00 s in build calls; the main-thread trace shows 0.68 s in script calls and 0.12 s script compile; the other 0.9 s the logs cannot tell.
+2. 10 for 4 lights (7 Dig Camp materials that were at 5, the torch, 2 first builds), 2 with no light text.
+3. 15 for 4 lights (10 already at 4, 1 from 5, 4 first builds: the explorer's hands and cuffs, the disc), 8 with no light text.
+4. 8 for 4 lights: 7 Entry Ramp materials that were at 6 and the corridor portals (first build); 10 Entry Ramp materials with no light text. A has no such frame.
+5. 28 for 4 lights: 17 Hall and Blade Bridge materials that were at 14, 8 Treasury materials that were at 10, 1 that was at 4, 2 Blade Bridge first builds; 7 with no light text. On A the frame at the same place builds 26: 19 Hall and Treasury materials from 5 to 4.
+6. 43 for 6 lights (40 that were at 4, 3 already at 6), the key for 14 (first build), 11 with no light text. 40 or 41 of the 55 are the same material with the same counts as in A's 56 to 57-program frame.
+7. 6 for 14 lights, all from 6: corridor portals (2), hands, 2 cuffs, the torch.
+8. 5 for 14 lights, all from 4: Entry Ramp ceiling, floor, sand, stone, wall.
+9. 9 for 14 lights: 7 Treasury materials from 6, 2 first builds; 6 Treasury materials with no light text.
+10. 10 for 14 lights: 5 Tomb Front materials from 6, 2 Tomb Front already at 14, 3 Entry Ramp from 4; 3 with no light text.
+
+Was the walker held at a shut door:
+
+- Frames 1 to 4: no door. The walker is at or within 2.8 m of the start point, 31.6 m from the canyon gap.
+- Frame 5: yes. The walker is in front of the tomb doorway (z 4.17 to 0.94; the doorway is at z 0 in `world/layout.json`) and the state turns to door open 0.83 s after the frame ends.
+- Frame 6: the walker is still in front of the doorway (z 0.94 to 0.25) until 2.88 s after the frame ends. How far the slab had opened during the frame: the logs cannot tell. On A the frame of the same materials falls later, in state `ramp_top`, with the walker past the doorway.
+- Frame 7: no. The walker is at the foot of the ramp (z -27.48 to -29.38), an opening with no door slab in the layout.
+- Frame 8: no (STATED): 0.52 s before it the walker was 12.3 m from the Treasury door and 23.7 m from the far door.
+- Frame 9: the logs cannot tell (no position inside this state).
+- Frame 10: no. It begins 0.08 s after the drive sets off toward the Treasury; the drive reaches the trough gap 2.73 s and the Treasury door 3.68 s after the frame ends.
+
+In frames 2 to 10 the shader build calls are 86 to 99% of the frame. B run 1 builds the same materials with the same counts in frames 5, 6 and 10, program for program.
+
+### Job 494ye part a. The crossing in the T4 runs already held
+
+Read from runs made earlier in the day for other rows (an older drive without the marks; the same Treasury visit). T4, controllers, 2 runs each unless said. MEASURED.
+
+| Build | Frames over 1 s at the crossing, s | Programs built in them |
+|---|---|---|
+| 122nd `33642a3d` (no hold), run 1 ; run 2 | 1.39 + 5.61 + 1.39 ; 1.39 + 5.56 + 1.32 | 13, 35, 10 |
+| 123rd `c06888d3` (hold), run 1 ; run 2 | 1.33 + 5.75 + 1.45 ; 1.25 + 5.45 + 1.34 | 13, 35, 10 |
+| First trial merge (121st + `ce1211c9` + hold), 1 run | 1.80 + 8.19 + 2.02 | 13, 35, 10 |
+| 123rd + 494xw `f658e503`, run 1 ; run 2 | none (longest frame 0.53 ; 0.48 s) | at most 4 in a frame |
+
+- The 13-program frame falls 5 to 6 s before the area turns to the Treasury, the 35-program frame about 6 s after, the 10-program frame about 9 s after.
+- The 122nd has no hold and the 123rd has it, and the three frames are the same. The hold does not bring them.
+- The 123rd and the 122nd also have a 15-program frame (2.1 to 2.3 s) about 18 s before the door, while the mirrors are set: the Treasury's own 8 lit materials and the far door's two, rewritten from 6 point lights to 14.
+- The point-light counts of these older runs were worked out from the length of each program text (three.js writes 731 characters per point light) against a 494xw run: 14 to 10 at the 35-program frame. That figure was STATED when mailed; the later runs read it directly and agree.
+- The two 121st T4 rows of an earlier table (0.99 s controllers, 0.83 s tracked hands) came from another walk with no wall torch lit. They are not like for like and are no evidence that the 121st is free of the frame; see the next table.
+
+### Job 494ye part b and job 494yq. The other builds in software drawing
+
+Software drawing on my own 4-core cloud machine, one row a run. Limits: 1,800 s for the 121st rows and the 494yf row, 3,600 s for the 123rd with controllers, 9,000 s for the 123rd with tracked hands. The frame seconds are software seconds, not T4 seconds, and they move with what else the machine is doing; the program counts and the light counts do not. MEASURED.
+
+| Run | Drawing | Wall, s | Frames over 1 s in the crossing | Frames over 1 s in the whole run | Worst frame on the two entry legs, s | Programs built in it | Seconds inside shader build calls in it | Point lights its programs are written for | Jewel step |
+|---|---|---|---|---|---|---|---|---|---|
+| 121st, controllers | software | 1,800 (limit, before the end of the crossing) | 6 (2.20, 1.06, 3.04, 2.55, 1.35, 1.02) | 399 | 3.04 | 35 | 2.62 | 27 for 10, 8 none | PASS |
+| 121st + hold, controllers | software | 1,800 (limit, before the end of the crossing) | 38 (the 3 longest: 4.07, 3.17, 3.07) | 401 | 3.17 | 35 | 2.53 | 27 for 10, 8 none | not reached |
+| 123rd (silent build), controllers | software | 1,821 | 44 (the 3 longest: 3.40, 3.35, 3.15) | 285 | 3.35 | 35 | 2.56 | not recorded | PASS |
+| 123rd (silent build), tracked hands | software | 5,437 | 75 (the 3 longest: 3.72, 3.50, 3.16) | 838 | 3.72 | 0 | 0.00 |  | PASS |
+| 494yf (silent build), controllers | software | 1,213 | 4 (2.03, 1.02, 2.92, 1.18) | 22 | 2.92 | 0 | 0.00 |  | PASS |
+
+| Leg | Programs built | Most in one frame | Seconds inside shader build calls | Longest frame, s | Frames over 1 s |
+|---|---|---|---|---|---|
+| Hall of Pillars, aisle to the Treasury turn | 13 ; 13 ; 13 ; 13 ; 17 | 13 ; 13 ; 13 ; 13 ; 13 | 0.66 ; 1.25 ; 1.05 ; 0.78 ; 0.68 | 2.20 ; 4.07 ; 3.40 ; 3.16 ; 2.03 | 2 ; 16 ; 15 ; 28 ; 2 |
+| Hall of Pillars doorway (aisle to the gap in the trough) | 0 ; 0 ; 0 ; 0 ; 10 | 0 ; 0 ; 0 ; 0 ; 2 | 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 | 0.50 ; 1.58 ; 1.51 ; 1.13 ; 0.54 | 0 ; 2 ; 2 ; 1 ; 0 |
+| Treasury approach (trough gap to the door) | 0 ; 0 ; 0 ; 0 ; 3 | 0 ; 0 ; 0 ; 0 ; 1 | 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 | 0.56 ; 0.92 ; 0.83 ; 1.06 ; 0.65 | 0 ; 0 ; 0 ; 4 ; 0 |
+| First Treasury entry (door to the chests) | 36 ; 36 ; 36 ; 36 ; 1 | 35 ; 35 ; 35 ; 35 ; 1 | 2.62 ; 2.53 ; 2.56 ; 2.92 ; 0.09 | 3.04 ; 3.17 ; 3.35 ; 3.72 ; 2.92 | 2 ; 5 ; 5 ; 6 ; 1 |
+| First Treasury entry (looking round) | 15 ; 15 ; 15 ; 15 ; 1 | 10 ; 10 ; 10 ; 10 ; 1 | 0.98 ; 1.31 ; 1.15 ; 1.03 ; 0.12 | 1.35 ; 1.94 ; 2.25 ; 1.99 ; 1.18 | 2 ; 16 ; 10 ; 6 ; 1 |
+| Jewel pickup (to the chest, lid pried) | 0 ; not reached ; 0 ; 0 ; 0 | 0 ; not reached ; 0 ; 0 ; 0 | 0.00 ; not reached ; 0.00 ; 0.00 ; 0.00 | 0.87 ; not reached ; 1.69 ; 1.83 ; 0.95 | 0 ; not reached ; 2 ; 1 ; 0 |
+| Jewel pickup (jewel taken) | 1 ; not reached ; 1 ; 1 ; 0 | 1 ; not reached ; 1 ; 1 ; 0 | 0.02 ; not reached ; 0.04 ; 0.02 ; 0.00 | 0.69 ; not reached ; 1.32 ; 1.04 ; 0.51 | 0 ; not reached ; 1 ; 1 ; 0 |
+| Inside, after the pickup | 0 ; not reached ; 0 ; 0 ; 0 | 0 ; not reached ; 0 ; 0 ; 0 | 0.00 ; not reached ; 0.00 ; 0.00 ; 0.00 | 0.72 ; not reached ; 1.40 ; 1.42 ; 0.76 | 0 ; not reached ; 7 ; 26 ; 0 |
+| Back out (to the door) | 0 ; not reached ; 0 ; 1 ; 0 | 0 ; not reached ; 0 ; 1 ; 0 | 0.00 ; not reached ; 0.00 ; 0.00 ; 0.00 | 0.71 ; not reached ; 1.41 ; 1.09 ; 0.57 | 0 ; not reached ; 2 ; 3 ; 0 |
+| Back out (door to the aisle) | not reached ; not reached ; 0 ; 0 ; 0 | not reached ; not reached ; 0 ; 0 ; 0 | not reached ; not reached ; 0.00 ; 0.00 ; 0.00 | not reached ; not reached ; 0.85 ; 0.90 ; 0.46 | not reached ; not reached ; 0 ; 0 ; 0 |
+
+The runs in the second table, in order: the 121st, controllers ; the 121st + hold, controllers ; the 123rd, controllers ; the 123rd, tracked hands ; 494yf, controllers (the silent builds of the 123rd and of 494yf, codes not the gated ones).
+
+- The 121st alone builds the same 13, 35 and 10 programs at the same places as the 121st + hold, with the same materials and the same counts line for line (14 to 10 at the 35-program frame). The frame is already in the 121st when the 16 wall torches are lit.
+- Tracked hands build the same programs at the same places as controllers (36 on the door-to-chests leg, 35 in one frame). The first table shows 0 programs in the worst frame of that run because its worst frame (3.72 s) is the frame after the build frame (3.50 s).
+- The 123rd controller row was made before the probe read the light count; its count is in the T4 rows above.
+- The first four runs shared the machine with another run of this table; that is why they count hundreds of frames over 1 s in the whole run. The 121st and the 121st + hold ran into their 1,800 s limit near the end of the crossing and were not repeated. The tracked-hands run took 5,437 s.
+- In software the build frame and the longest frame are often two frames 2 to 3 s apart (the build frame, then a frame with no program built). On the 121st: 13 programs 0.87 s then 2.20 s ; 35 programs 3.04 s then 2.55 s ; 10 programs 0.81 s then 1.35 s.
+
+### Job 494yh and ruling 538wq. What the GPU answered
+
+- 8:44 PM: `pplx gpu run` refused, word for word: `{"error":{"code":"UNKNOWN_ERROR","message":"Managed GPU unavailable: bootstrap returned \"brokered_sandbox_required\". Tell the user and start no GPU work.","command":"gpu.run"}}`.
+- 9:31 PM, the one try through the brokered sandbox path (`pplx gpu sandbox create --gpu T4 --timeout 1800`), refused, word for word: `{"error":{"code":"UNKNOWN_ERROR","message":"Managed GPU sandbox request failed: credential resolution denied (503)","command":"gpu.sandbox.create"}}`. Nothing was created, so nothing had to be closed.
+- 11:37 PM, the one try the lead ordered (ruling 538wq): `pair-494yp.sh t4` was accepted. 2 runs of 129.5 s and 112.0 s of tool time on a T4 each, limit 2,400 s each, and 1 short call to read the results back. Spend as the platform states it (it lags): 102,332 credits before, 102,510 after, of a 500,000 cap.
+- 12:03 AM Dec 24, send (i) of ruling 538wt: `t4-send.sh` with 3 runs was accepted. 109.3 s (494xw, limit 1,800 s), 108.8 s (A run 2) and 108.3 s (B run 2, limit 2,400 s each) of tool time on a T4 each, and 1 short call to read the results back. Spend as the platform states it: 103,129 before, 103,129 after (it lags). Nothing in flight at the end.
+- Steady GPU time per frame inside the Treasury at 3360x1760: NOT MEASURED. The jobs for it were refused at 8:44 PM and were not ordered again.
+
 ## What is UNKNOWN or open
 
 - Every figure for a real Quest 3: UNKNOWN. A T4 is not the chip of a Quest 3, a desktop Chrome is not the Quest browser, and the emulator is not the headset.
-- Tracked hands on software drawing with the 16 wall torches lit: NOT MEASURED (the one software run with tracked hands lit no wall torch and took 9,491 s).
+- Tracked hands on software drawing with the 16 wall torches lit: measured for the Treasury crossing only (1 run, 5,437 s); the rest of the walk NOT MEASURED.
+- The 125th merge: not on the remote when this was written; not measured.
+- Steady GPU time per frame inside the Treasury at 3360x1760: NOT MEASURED.
 - The 4 Gallery frames of 11.7 to 13.3 s in the first software desktop run with no wall torch: cause UNKNOWN; not seen again in 1 repeat.
 - Desktop keys on a link slower than 5 Mbit/s and controllers on a link slower than 10 Mbit/s: the drives stop before the end; no whole-walk figures.
 - The trial merges are my local merges, never pushed. The 123rd was measured while still marked pre-walk; if the Joiner re-cuts it, those rows are superseded.
@@ -1175,7 +1335,7 @@ All under `tools/measure-494xa/`. None of them changes the game.
 
 - `launch.mjs`, `proof.mjs`, `probe.mjs`, `run-with-probe.mjs`: the browser launcher, the proof frame, the in-page probe and the wrapper that runs a drive with the probe. Switches: `DTE_DRAW`, `DTE_SIZE`, `DTE_LINK_MBPS`, `DTE_LINK_LATENCY_MS`, `DTE_UNCAPPED`, `DTE_CAUSE`, `DTE_SPLIT`, `DTE_NO_FRAME_CLEAR`, `DTE_OUT`. The wrapper also prints the split per hold of a drive (`summary.holds`).
 - `walk-1to5-treasury.mjs`, `desktop-full-walk.mjs`, `make-torch-drive.mjs`, `seeded-mask-lift.mjs`, `seeded-view.mjs` (a standing view held still; `DTE_VIEW_S`, `DTE_VIEW_TORCHES`, `DTE_VIEW_AT`, `DTE_VIEW_TO`): the drives. `DTE_DRIVE_HOLDS=<seconds>` makes the wall-torch drive stand still at the camp (torch not lit, then lit), at the Tomb Front and at the top of the Entry Ramp. `make-torch-drive.mjs` writes the wall-torch headset drive from the repository's own drive; its switches are off unless set: `DTE_DRIVE_TREASURY`, `DTE_DRIVE_SETBACK`, `DTE_DRIVE_HOLDS`.
-- `modal_common.py`, `job_run.py`, `job_proof.py`, `wait.py`, `wait_many.py`, `submit.sh`, `fetch.sh`, `fetch-many.sh`, `build-overlay.sh`: sending a job to the cloud GPU with a time limit and reading its result back as text.
-- `report_rows.py`, `where_table.py`, `spikes.py`, `table.py`, `show.py`, `cause_table.py`, `split_table.py`, `util_table.py`, `calls_table.py`, `links_table.py`, `use_table.py`, `view_table.py`, `hold_table.py` (steady frame time of a held view or of the holds in a walk), `bridge_row.py`, `warmup_frames.py`, `second_builds.py`, `quiet_frames.py`: the tables in this file. `job_run.py` takes `DTE_OVERLAY` (a candidate's changed files laid over the 121st's build) and `DTE_CARRY` (another helper's tool carried into the job unchanged).
+- `modal_common.py`, `job_run.py`, `job_proof.py`, `wait.py`, `wait_many.py`, `submit.sh`, `fetch.sh`, `fetch-many.sh`, `build-overlay.sh` (builds a commit beside the clone and keeps its changed dist files as an overlay; links the private sound store when it is there), `local-overlay.sh` (lays an overlay on the local dist, or the 121st back), `pair-494yp.sh`, `t4-send.sh`: sending a job to the cloud GPU with a time limit and reading its result back as text.
+- `report_rows.py`, `where_table.py`, `spikes.py`, `table.py`, `show.py`, `cause_table.py`, `split_table.py`, `util_table.py`, `calls_table.py`, `links_table.py`, `use_table.py`, `view_table.py`, `hold_table.py` (steady frame time of a held view or of the holds in a walk), `bridge_row.py`, `warmup_frames.py`, `second_builds.py`, `quiet_frames.py`, `crossing_table.py`, `crossing_rows.py` (the Treasury crossing leg by leg), `frames_over.py` (every frame over 1 s of a run with its place, tick, programs and materials), `light_count.py` (the point-light count the programs of a frame are written for): the tables in this file. `job_run.py` takes `DTE_OVERLAY` (a candidate's changed files laid over the 121st's build) and `DTE_CARRY` (another helper's tool carried into the job unchanged).
 
 The result files themselves stay under `out/work/494xa/`, which git ignores; they are not pushed.

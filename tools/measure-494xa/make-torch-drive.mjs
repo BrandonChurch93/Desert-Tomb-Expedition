@@ -42,18 +42,66 @@ put("    if (!s.m.scorpionDefeated) throw new Error('STOP at Area 7 scorpion_def
 //   DTE_DRIVE_TREASURY=1  after the far door of the Hall of Pillars opens, the wearer walks the path of area 4a in
 //                         world/layout.json (aisle, trough gap, door, chest, carved wall, door, aisle), looks round the
 //                         room for 8 s and goes on.
+//                         Marks tr:start, tr:aisle, tr:gap, tr:door, tr:chest, tr:looked, tr:wall, tr:out_door,
+//                         tr:out_aisle are set as each point of that path is reached (job 494ye).
+//   DTE_DRIVE_JEWEL=1     in the Treasury the wearer also stands west of the lower chest, reaches to the rim of the
+//                         chest with the gold piece and closes the hand twice: the first pries the chest open, the
+//                         second takes the gold scorpion jewel (marks tr:pried, tr:jewel).
+//   DTE_DRIVE_TREASURY_HOLD=<s>  at the carved wall the wearer stands still for <s> seconds, looking level towards
+//                         the chest stack (marks hold_start:treasury_lit, hold_end:treasury_lit, tr:held).
+//   DTE_DRIVE_END_AFTER_TREASURY=1  the drive ends when the wearer is back in the aisle of the Hall of Pillars
+//                         (mark tr:end). For runs in software drawing, where a whole play takes about an hour.
 //   DTE_DRIVE_SETBACK=1   on the Blade Bridge the wearer first stands in the swing of blade 1 until the game sets him
 //                         back to the near ledge (one set-back), then crosses as before.
 put("  await go([0, -44.69], { stop: 0.25 });\n  await goThroughDoor([0, -52.0], { stop: 0.25 });", `  if (process.env.DTE_DRIVE_TREASURY === '1') {
-    const P4A_494XA = JSON.parse(readFileSync(join(ROOT, 'world', 'layout.json'), 'utf8')).areas.find((a) => String(a.id) === '4a').path.map((p) => [p.p[0], p.p[2]]);
+    const A4A_494XA = JSON.parse(readFileSync(join(ROOT, 'world', 'layout.json'), 'utf8')).areas.find((a) => String(a.id) === '4a');
+    const P4A_494XA = A4A_494XA.path.map((p) => [p.p[0], p.p[2]]);
+    const mk494xa = (l) => e.page.evaluate((x) => window.__P494__ && window.__P494__.mark(x), 'tr:' + l);
     await go([0, -44.69], { stop: 0.25 });
-    for (const pt of P4A_494XA.slice(0, 4)) await go(pt, { stop: 0.4, maxS: 30 });
+    await mk494xa('start');
+    for (const [i, n] of ['aisle', 'gap', 'door', 'chest'].entries()) { await go(P4A_494XA[i], { stop: 0.4, maxS: 30 }); await mk494xa(n); }
     for (let i = 0; i < 30; i++) { await w.setHead([0, 1.6, 0], (i / 30) * 2 * Math.PI, 0); await e.step(16, 4); }
     await upright();
+    await mk494xa('looked');
     s = await state();
     const in4a494xa = s.areaId === '4a';
     logStep('4a', 'treasury_visit_494xa', in4a494xa, 'pos=[' + f3(s.walker.x) + ', ' + f3(s.walker.z) + '] area=' + s.areaId + ' state=' + s.stateId, { walker: s.walker });
-    for (const pt of P4A_494XA.slice(4)) await go(pt, { stop: 0.4, maxS: 30 });
+    if (process.env.DTE_DRIVE_JEWEL === '1') {
+      // The chest with the gold piece and the chest in front of it, both from world/layout.json. The wearer stands
+      // west of the lower chest on the hero chest's centre line and reaches east to the rim, as a player would.
+      const CH = A4A_494XA.solids.find((q) => /gold piece/.test(q.name));
+      const LOW = A4A_494XA.solids.find((q) => /lower left/.test(q.name));
+      const rimY = CH.centre[1] + CH.size[1] / 2;
+      await go([LOW.centre[0] - LOW.size[0] / 2 - 0.22, CH.centre[2]], { stop: 0.08, maxS: 20 });
+      s = await state();
+      const pt = [Math.min(CH.centre[0] - CH.size[0] / 2, s.walker.x + 0.85), rimY, CH.centre[2]];
+      const x1 = await reach('right', pt);
+      const a1 = one(await gripOrUse('right'));
+      s = await state();
+      const opened494xa = s.m.treasuryChestOpened === true;
+      await mk494xa('pried');
+      await e.step(60, 4);
+      const x2 = await reach('right', pt);
+      const a2 = one(await gripOrUse('right'));
+      await mk494xa('jewel');
+      await e.step(120, 4);
+      s = await state();
+      await upright();
+      logStep('4a', 'treasury_jewel_494xa', opened494xa && s.m.treasuryJewelTaken === true && x1.far <= ARM_M && x2.far <= ARM_M, 'acts=' + a1 + ' / ' + a2 + ' opened=' + s.m.treasuryChestOpened + ' taken=' + s.m.treasuryJewelTaken + ' far=' + f3(x1.far) + ' / ' + f3(x2.far) + ' bent=' + x1.bent + ' hand=[' + pt.map(f3).join(', ') + '] pos=[' + f3(s.walker.x) + ', ' + f3(s.walker.z) + '] state=' + s.stateId, { walker: s.walker });
+    }
+    const TRH_494XA = Number(process.env.DTE_DRIVE_TREASURY_HOLD || 0);
+    for (const [i, n] of ['wall', 'out_door', 'out_aisle'].entries()) {
+      await go(P4A_494XA[4 + i], { stop: 0.4, maxS: 30 });
+      await mk494xa(n);
+      if (i === 0 && TRH_494XA > 0) { const CH2 = A4A_494XA.solids.find((q) => /gold piece/.test(q.name)); await hold494xa('treasury_lit', [CH2.centre[0], CH2.centre[2]], TRH_494XA); await mk494xa('held'); }
+    }
+    if (process.env.DTE_DRIVE_END_AFTER_TREASURY === '1') {
+      await e.step(120, 4);
+      await mk494xa('end');
+      s = await state();
+      logStep('4a', 'end_after_treasury_494xa', true, 'the drive ends here by its own switch; pos=[' + f3(s.walker.x) + ', ' + f3(s.walker.z) + '] area=' + s.areaId + ' state=' + s.stateId, { walker: s.walker });
+      throw new Error('END after the Treasury crossing (switch DTE_DRIVE_END_AFTER_TREASURY of job 494xa; not a fault)');
+    }
   }
 `, true);
 put("    const sb0 = (await state()).d.setBackCount;\n    await go(SPAN_START, { stop: 0.1 });\n    for (let i = 0; i < 4; i++) {", `    if (process.env.DTE_DRIVE_SETBACK === '1') {
@@ -75,8 +123,8 @@ put("    const sb0 = (await state()).d.setBackCount;\n    await go(SPAN_START, {
 //                         hold_end:<name>; run-with-probe.mjs prints the split of the steady frames per hold
 //                         (summary.holds). Before a hold the drive waits (at most 60 s) until no deferred load is going.
 put("try {\n  // Wait for initial loading overlay to clear naturally", `const HOLD_S_494XA = Number(process.env.DTE_DRIVE_HOLDS || 0);
-const hold494xa = async (name, to) => {
-  if (!(HOLD_S_494XA > 0)) return;
+const hold494xa = async (name, to, secs = HOLD_S_494XA) => {
+  if (!(secs > 0)) return;
   const pg = e.page; const nowP = () => pg.evaluate(() => performance.now());
   const pend = () => pg.evaluate(() => (window.__DTE__.deferredLoadStatus() || []).filter((d) => d.triggered && !d.ready).length);
   await upright();
@@ -87,7 +135,7 @@ const hold494xa = async (name, to) => {
   for (let i = 0; i < 4; i++) await e.step(120, 4);
   await pg.evaluate((l) => window.__P494__ && window.__P494__.mark(l), 'hold_start:' + name);
   const h0 = await nowP();
-  while ((await nowP()) - h0 < HOLD_S_494XA * 1000) await e.step(120, 4);
+  while ((await nowP()) - h0 < secs * 1000) await e.step(120, 4);
   await pg.evaluate((l) => window.__P494__ && window.__P494__.mark(l), 'hold_end:' + name);
   const q = await state();
   logStep(String(q.areaId), 'hold_494xa_' + name, true, 'held=' + f3(((await nowP()) - h0) / 1000) + ' s waitLoads=' + f3((h0 - t0) / 1000) + ' s pos=[' + f3(q.walker.x) + ', ' + f3(q.walker.z) + '] state=' + q.stateId + ' torchLit=' + (await e.report()).tools.torch.lit, { walker: q.walker });

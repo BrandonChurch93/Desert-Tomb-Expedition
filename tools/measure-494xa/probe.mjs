@@ -63,6 +63,8 @@ export const PROBE_SCRIPT = `(() => {
   // WebGL (shaderSource, attachShader, linkProgram are passed on unchanged). Per link: page time, SHADER_NAME, the
   // switches that differ from the last program built under the same name (added, removed), and a short hash of the
   // two texts, so a program with the same switches but another body shows too.
+  // Job 494yh: also the count of point lights the program is written for (link row [8]), read from the size of the
+  // pointLights array in the fragment text (three.js writes the count into the text, not into a #define); 0 = none.
   const linkList = [];
   // Cause run only: is a built program ever drawn with afterwards? Per program: [link number, link time, draw calls
   // in all, first draw, last draw, {framebuffer number: draw calls within one second of the link},
@@ -88,9 +90,9 @@ export const PROBE_SCRIPT = `(() => {
       C.prototype.bindFramebuffer = function (target, fb) { if (target !== 0x8CA8) { if (!fb) curFb = 0; else { let id = fbIds.get(fb); if (!id) { id = ++fbN; fbIds.set(fb, id); } curFb = id; } } return bf0.call(this, target, fb); };
       C.prototype.linkProgram = function (pr) {
         try {
-          const defs = new Set(); let sname = ''; let stype = '?'; const hs = [];
+          const defs = new Set(); let sname = ''; let stype = '?'; const hs = []; let nPoint = null;
           for (const sh of shadersOf.get(pr) || []) {
-            const text = srcOf.get(sh) || ''; const side = text.includes('gl_Position') ? 'v' : 'f'; hs.push(side + hash(text));
+            const text = srcOf.get(sh) || ''; const side = text.includes('gl_Position') ? 'v' : 'f'; hs.push(side + hash(text)); if (side === 'f') { const pl = /uniform\\s+PointLight\\s+pointLights\\[\\s*(\\d+)\\s*\\]/.exec(text); nPoint = pl ? Number(pl[1]) : 0; }
             const lines = text.split('\\n', 260);
             for (const ln of lines) { const m = /^\\s*#define\\s+(\\S+)\\s*(.*)$/.exec(ln); if (!m) continue; if (m[1] === 'SHADER_NAME') sname = m[2].trim(); else if (m[1] === 'SHADER_TYPE') stype = m[2].trim(); else defs.add(side + ' ' + m[1] + (m[2] ? ' ' + m[2].trim() : '')); }
           }
@@ -98,7 +100,7 @@ export const PROBE_SCRIPT = `(() => {
           const prev = lastDefs[name]; const added = []; const removed = [];
           if (prev) { for (const d of defs) if (!prev.has(d)) added.push(d); for (const d of prev) if (!defs.has(d)) removed.push(d); }
           lastDefs[name] = defs;
-          linkList.push([Math.round(performance.now()), ++nth, name, prev ? 0 : 1, defs.size, added.slice(0, 24), removed.slice(0, 24), hs.join(' ')]);
+          linkList.push([Math.round(performance.now()), ++nth, name, prev ? 0 : 1, defs.size, added.slice(0, 24), removed.slice(0, 24), hs.join(' '), nPoint]);
           const u = [nth, Math.round(performance.now()), 0, 0, 0, {}, {}]; useOf.set(pr, u); useAll.push(u);
         } catch { /* the count above still holds */ }
         return lk0.call(this, pr);
