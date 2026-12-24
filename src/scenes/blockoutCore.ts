@@ -3070,6 +3070,65 @@ export class BlockoutSceneCore {
     this.step(state.tick, 1 / (state.tickHz || 60));
   }
 
+  /**
+   * Job 494zb: the unfold out of the rest bay and the flinch at a hit, posed once for the state that asks for them.
+   * A pose only: no number of the game state is written. True when one was posed (the sync that posed it poses
+   * nothing else in that call).
+   */
+  private scorpionPoseEvent(m: MechanismState, rig: ScorpionRig): boolean {
+    const ud = rig.root.userData;
+    if (ud.syncDefeatedFall) {
+      rig.resetToRest();
+      ud.syncDefeatedFall = false;
+      ud.syncEmerged = false;
+      ud.syncAction = 'rest';
+      ud.syncHitsTaken = 0;
+    }
+    if (!ud.syncEmerged) {
+      rig.setAction({ action: 'emerge', targetXZ: [m.scorpionPosition[0], m.scorpionPosition[2]] });
+      for (let i = 0; i < 240; i++) rig.advancePose();
+      ud.syncEmerged = true;
+      ud.syncAction = 'emerge';
+      ud.syncHitsTaken = m.scorpionHitsTaken;
+      return true;
+    }
+    if (m.scorpionHitsTaken > ((ud.syncHitsTaken as number | undefined) ?? 0)) {
+      rig.setAction({ action: 'flinch' });
+      for (let i = 0; i < 12; i++) rig.advancePose();
+      ud.syncHitsTaken = m.scorpionHitsTaken;
+      ud.syncAction = 'flinch';
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Job 494zb: the giant scorpion's own walk, one step for one game tick. Called by the tick loop of a session
+   * (the desktop keys have `DesktopEncounter.stepCreature` for the same), never by a draw: `syncFromMechanisms`
+   * only shows the state. Warded by a lit torch it backs away (Ruling 538na); with the ward over it walks back to
+   * `SCORPION_FIGHT_POS` (Ruling 538sh / 494tp). The rig's own speeds are kept: one pose a tick, as before at one
+   * sync a tick. So the same ticks leave the scorpion at the same place however the drawn frames fall.
+   */
+  stepScorpionTick(m: MechanismState, scorpionWarded: boolean): void {
+    const rig = this.scorpionRig;
+    if (!rig || !this.refs.scorpionMesh || !m.scorpionEmerged || m.scorpionDefeated) return;
+    // The unfold or the flinch is a pose only and does not use up the tick: whether a draw's sync posed it before
+    // this tick or this tick poses it itself, the walk steps the same.
+    this.scorpionPoseEvent(m, rig);
+    const action = scorpionWarded
+      ? 'back_away'
+      : Math.hypot(m.scorpionPosition[0] - SCORPION_FIGHT_POS[0], m.scorpionPosition[2] - SCORPION_FIGHT_POS[2]) >= 0.1
+        ? 'walk'
+        : null;
+    if (!action) return;
+    if (rig.root.userData.syncAction !== action) {
+      rig.setAction({ action });
+      rig.root.userData.syncAction = action;
+    }
+    rig.advancePose();
+    m.scorpionPosition = [rig.bodyGroup.position.x, rig.bodyGroup.position.y, rig.bodyGroup.position.z];
+  }
+
   /** Sync every mechanism mesh, collider, and floating world-space message from deterministic simulation state. */
   syncFromMechanisms(
     m: MechanismState,
@@ -3239,44 +3298,15 @@ export class BlockoutSceneCore {
         this.refs.scorpionMesh.position.z = m.scorpionPosition[2];
         syncShadow();
       } else if (m.scorpionEmerged && rig) {
-        if (rig.root.userData.syncDefeatedFall) {
-          rig.resetToRest();
-          rig.root.userData.syncDefeatedFall = false;
-          rig.root.userData.syncEmerged = false;
-          rig.root.userData.syncAction = 'rest';
-          rig.root.userData.syncHitsTaken = 0;
-        }
-        if (!rig.root.userData.syncEmerged) {
-          rig.setAction({ action: 'emerge', targetXZ: [m.scorpionPosition[0], m.scorpionPosition[2]] });
-          for (let i = 0; i < 240; i++) rig.advancePose();
-          rig.root.userData.syncEmerged = true;
-          rig.root.userData.syncAction = 'emerge';
-          rig.root.userData.syncHitsTaken = m.scorpionHitsTaken;
-        } else if (m.scorpionHitsTaken > ((rig.root.userData.syncHitsTaken as number | undefined) ?? 0)) {
-          rig.setAction({ action: 'flinch' });
-          for (let i = 0; i < 12; i++) rig.advancePose();
-          rig.root.userData.syncHitsTaken = m.scorpionHitsTaken;
-          rig.root.userData.syncAction = 'flinch';
-        } else if (scorpionWarded) {
-          if (rig.root.userData.syncAction !== 'back_away') {
-            rig.setAction({ action: 'back_away' });
-            rig.root.userData.syncAction = 'back_away';
-          }
-          rig.advancePose();
-          m.scorpionPosition = [rig.bodyGroup.position.x, rig.bodyGroup.position.y, rig.bodyGroup.position.z];
+        if (this.scorpionPoseEvent(m, rig)) {
+          // the unfold or the flinch was posed for this state
         } else if (
-          Math.hypot(
-            rig.bodyGroup.position.x - SCORPION_FIGHT_POS[0],
-            rig.bodyGroup.position.z - SCORPION_FIGHT_POS[2],
-          ) >= 0.1
+          scorpionWarded ||
+          Math.hypot(m.scorpionPosition[0] - SCORPION_FIGHT_POS[0], m.scorpionPosition[2] - SCORPION_FIGHT_POS[2]) >= 0.1
         ) {
-          // Ruling 538sh (494tp): once no lit torch is held within ward reach, walk back to SCORPION_FIGHT_POS (no teleport).
-          if (rig.root.userData.syncAction !== 'walk') {
-            rig.setAction({ action: 'walk' });
-            rig.root.userData.syncAction = 'walk';
-          }
-          rig.advancePose();
-          m.scorpionPosition = [rig.bodyGroup.position.x, rig.bodyGroup.position.y, rig.bodyGroup.position.z];
+          // Job 494zb: backing away from a lit torch and walking back to the fight spot (Ruling 538sh / 494tp) are
+          // game state. They step once for each game tick in `stepScorpionTick`, never here: a sync draws the state
+          // it is given and writes nothing into it.
         } else if (m.scorpionTailRaised && rig.root.userData.syncAction !== 'hiss') {
           rig.setAction({ action: 'hiss' });
           for (let i = 0; i < 30; i++) rig.advancePose();

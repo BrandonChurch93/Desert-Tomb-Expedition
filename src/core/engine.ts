@@ -841,7 +841,11 @@ export class Engine {
       if (!bar) { this.desktopEncounter.cancelSwing(); return; }
       this.placeBlockoutCamera();
       withDesktopPrybar(this.camera, b.handsPair, bar, () => this.desktopEncounter.testMounted(s,b.scorpionRig,bar), this.desktopEncounter.age(s));
-    } : undefined);
+    } : this.inSession ? undefined : () => {
+      // Job 494zb: a keys view that is not the ordinary desktop (a set camera, tools mounted in the hands) has no
+      // desktop encounter: the scorpion's walk steps here once for each tick, never by the draw's sync.
+      b.stepScorpionTick(sim.state.mechanisms, isScorpionWardedByTorch(sim.state));
+    });
     if (this.mode === 'live' && stepped > 0) {
       const dtMs = (stepped / this.config.clock.tickHz) * 1000;
       const clampedZ = b.clampWalkerZForDoorHolds(prevZ, sim.state.walker.z, dtMs);
@@ -859,7 +863,11 @@ export class Engine {
     if (!this.walkSim || !this.blockout) return;
     const steps = Math.max(0, Math.floor(ticks));
     const dt = 1 / this.config.clock.tickHz;
-    for (let i = 0; i < steps; i++) {
+    const sim = this.walkSim, b = this.blockout;
+    // Ruling 538xt / Job 494zu: the route's walker steps the giant scorpion once for each game tick, after the tick
+    // (also after a `continue`), by the same call a session's frame and the keys views make; never by the draw's sync.
+    const scorpionTick = (): void => b.stepScorpionTick(sim.state.mechanisms, isScorpionWardedByTorch(sim.state));
+    for (let i = 0; i < steps; i++, scorpionTick()) {
       if (this.autopilotWaitTicks > 0) {
         this.autopilotWaitTicks -= 1;
         this.walkSim.stepOneTick();
@@ -1177,6 +1185,11 @@ export class Engine {
     this.clock.advance(r.ticks);
     this.sessionCount.steppedFrames++;
     this.sessionCount.ticks += r.ticks;
+    // Job 494zb: the giant scorpion's walk (away from a lit torch, back to the fight spot) is game state: it steps
+    // once for each game tick of this frame, here, and never by a draw's sync. The ward is read anew for each tick.
+    for (let i = 0; i < r.ticks; i++) {
+      this.blockout.stepScorpionTick(this.walkSim.state.mechanisms, isScorpionWardedByTorch(this.walkSim.state));
+    }
     this.syncBlockoutVisuals();
     if (this.clock.stepped) {
       this.sessionTrace.push(JSON.stringify({ ticks: r.ticks, sample }));
