@@ -1,0 +1,4 @@
+BJ_WARM=15046 node tools/_bo_diag_record.mjs --from-tick 16821 --ticks 24 --size 320x180 --fps 5 --tier film --camera S08 --kings-schedule tools/film-kings-schedule.json --frames-dir /home/user/workspace/escape_work/out/work/495bw/after_p2_S08
+# head: 5018f17cc0b73adb62417f188cb7a1b094998628
+# tools/_bo_diag_record.mjs sha256: 2ddbdfa4a86cf05dd0edf3c354443aebc8815f5e1cdafa533436d1c8ccd0078c
+# result: 2/2 frames, 104.918 s, page errors 0

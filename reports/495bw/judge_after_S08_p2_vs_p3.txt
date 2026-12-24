@@ -1,0 +1,1 @@
+film-run: join rule 538ym: 2 shared ticks; 2 with the same bytes; 2 pass; worst frame tick 16821: 0 pixels differ (allowed 0 at 320x180), largest difference 0 of 255 (allowed 8)
