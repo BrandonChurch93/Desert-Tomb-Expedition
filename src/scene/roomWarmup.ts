@@ -1236,10 +1236,14 @@ export interface XrSessionWarmupOptions {
   passes: readonly XrSessionWarmupPass[];
   /** When true, pre-compiles Three.js `PMREMGenerator` cubemap/GGX shaders (`CubemapToCubeUV`, `PMREMGGXConvolution`). */
   precompilePmrem?: boolean;
+  /** When true, skips the `WebGLBackground` pre-render pass (used by intermediate slices of `warmSceneForXrSessionAsync`). */
+  skipBackground?: boolean;
   /** Hook run before each pass to bind the pass's active point-light count. */
   onBeforePass?: (lightCount: number) => void;
   /** Hook run after each pass (even on error) to restore point-light state. */
   onAfterPass?: (lightCount: number) => void;
+  /** Optional yield callback between async warmup chunks (supplied by Engine under `#loading`). */
+  yieldFrame?: () => Promise<void>;
 }
 
 export interface XrSessionWarmupResult {
@@ -1273,6 +1277,9 @@ export function warmSceneForXrSession(
   let dummyPointsGeo: THREE.BufferGeometry | null = null;
   let dummyPointsMat: THREE.PointsMaterial | null = null;
   let dummyPoints: THREE.Points | null = null;
+  let dummySpriteTex: THREE.DataTexture | null = null;
+  let dummySpriteMat: THREE.SpriteMaterial | null = null;
+  let dummySprite: THREE.Sprite | null = null;
 
   try {
     if (typeof renderer.setRenderTarget === 'function') {
@@ -1307,8 +1314,9 @@ export function warmSceneForXrSession(
         options.onBeforePass?.(pass.lightCount);
         if (typeof renderer.compile === 'function') {
           renderer.compile(pass.root, camera, scene);
-          // Pre-compile the lazily created door-hold lintel dust PointsMaterial variant once per
-          // direct-framebuffer lightCount so its first appearance in-session links 0 programs.
+          // Pre-compile the lazily created door-hold lintel dust PointsMaterial and world-message
+          // SpriteMaterial (src/hands/tools.ts:727) once per direct-framebuffer lightCount so their
+          // first appearance in-session links 0 programs.
           if (!pass.offscreenTarget && !warmedPointsLightCounts.has(pass.lightCount)) {
             warmedPointsLightCounts.add(pass.lightCount);
             if (!dummyPoints) {
@@ -1325,6 +1333,18 @@ export function warmSceneForXrSession(
               dummyPoints = new THREE.Points(dummyPointsGeo, dummyPointsMat);
             }
             renderer.compile(dummyPoints, camera, scene);
+            if (!dummySprite) {
+              dummySpriteTex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, THREE.RGBAFormat);
+              dummySpriteTex.needsUpdate = true;
+              dummySpriteMat = new THREE.SpriteMaterial({
+                map: dummySpriteTex,
+                transparent: true,
+                depthTest: true,
+                depthWrite: false,
+              });
+              dummySprite = new THREE.Sprite(dummySpriteMat);
+            }
+            renderer.compile(dummySprite, camera, scene);
           }
         }
         lightCounts.push(pass.lightCount);
@@ -1333,6 +1353,47 @@ export function warmSceneForXrSession(
         for (const entry of savedMasks) {
           entry.obj.layers.mask = entry.mask;
         }
+      }
+    }
+
+    // Job 494zn (Ruling 538xr): renderer.compile() skips WebGLBackground (BackgroundCubeMaterial /
+    // BackgroundMaterial). Three.js keys BackgroundCubeMaterial on the real scene's active lights,
+    // fog, and shadowMap (collected during projectObject on camera.layers), so temporarily hide
+    // scene renderables (keeping lights and camera.layers intact) and render `scene` once under
+    // the direct pass's lightCount so 0 meshes draw while BackgroundCubeMaterial compiles with the
+    // exact XR session frame 1 program cache key.
+    if (!options.skipBackground && scene.background && typeof renderer.render === 'function') {
+      const directPass = options.passes.find((p) => !p.offscreenTarget) ?? options.passes[0];
+      const bgLightCount = directPass?.lightCount ?? 14;
+      const hiddenRenderables: THREE.Object3D[] = [];
+      scene.traverse((obj) => {
+        if (
+          obj.visible &&
+          ((obj as THREE.Mesh).isMesh ||
+            (obj as THREE.Points).isPoints ||
+            (obj as THREE.Line).isLine ||
+            (obj as THREE.Sprite).isSprite)
+        ) {
+          hiddenRenderables.push(obj);
+          obj.visible = false;
+        }
+      });
+      try {
+        if (typeof renderer.setRenderTarget === 'function') {
+          renderer.setRenderTarget(null);
+        }
+        if (hasToneMapping) {
+          renderer.toneMapping = targetToneMapping;
+        }
+        options.onBeforePass?.(bgLightCount);
+        renderer.render(scene, camera);
+      } catch {
+        // Ignore on headless/mock renderers without WebGL context.
+      } finally {
+        for (const obj of hiddenRenderables) {
+          obj.visible = true;
+        }
+        options.onAfterPass?.(bgLightCount);
       }
     }
 
@@ -1351,6 +1412,185 @@ export function warmSceneForXrSession(
   } finally {
     dummyPointsGeo?.dispose();
     dummyPointsMat?.dispose();
+    dummySpriteTex?.dispose();
+    dummySpriteMat?.dispose();
+    if (hasToneMapping) {
+      renderer.toneMapping = prevToneMapping;
+    }
+    if (typeof renderer.setRenderTarget === 'function') {
+      renderer.setRenderTarget(prevTarget);
+    }
+  }
+
+  return {
+    passesRun: lightCounts.length,
+    lightCounts,
+    toneMappingUsed: targetToneMapping,
+  };
+}
+
+function collectWarmupRenderables(root: THREE.Object3D): THREE.Object3D[] {
+  const out: THREE.Object3D[] = [];
+  root.traverse((obj) => {
+    if (
+      (obj as THREE.Mesh).isMesh ||
+      (obj as THREE.Points).isPoints ||
+      (obj as THREE.Line).isLine ||
+      (obj as THREE.Sprite).isSprite
+    ) {
+      out.push(obj);
+    }
+  });
+  return out;
+}
+
+/**
+ * Job 494zn / Ruling 538xu: async yielding variant of `warmSceneForXrSession` for pre-session
+ * warm-up under `#loading`. Compiles individual renderables in small chunks (10 per animation
+ * frame) against `scene` so Three.js never double-counts lights inside sub-groups and the
+ * loading-view progress bar stays continuously animated.
+ */
+export async function warmSceneForXrSessionAsync(
+  renderer: WarmupRendererLike & { toneMapping?: THREE.ToneMapping },
+  scene: THREE.Scene,
+  camera: THREE.Camera,
+  options: XrSessionWarmupOptions,
+): Promise<XrSessionWarmupResult> {
+  const prevTarget =
+    typeof renderer.getRenderTarget === 'function' ? renderer.getRenderTarget() : null;
+  const hasToneMapping = typeof renderer.toneMapping === 'number';
+  const prevToneMapping = hasToneMapping ? renderer.toneMapping! : THREE.NoToneMapping;
+  const targetToneMapping = options.gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
+  const lightCounts: number[] = [];
+  const warmedAuxLightCounts = new Set<number>();
+  let dummyPointsGeo: THREE.BufferGeometry | null = null;
+  let dummyPointsMat: THREE.PointsMaterial | null = null;
+  let dummyPoints: THREE.Points | null = null;
+  let dummySpriteTex: THREE.DataTexture | null = null;
+  let dummySpriteMat: THREE.SpriteMaterial | null = null;
+  let dummySprite: THREE.Sprite | null = null;
+  const CHUNK_SIZE = 10;
+
+  try {
+    for (const pass of options.passes) {
+      const renderables = collectWarmupRenderables(pass.root);
+      for (let i = 0; i < renderables.length; i += CHUNK_SIZE) {
+        const chunk = renderables.slice(i, i + CHUNK_SIZE);
+        if (typeof renderer.setRenderTarget === 'function') {
+          renderer.setRenderTarget(pass.offscreenTarget ? getWarmupTarget() : null);
+        }
+        if (hasToneMapping) {
+          renderer.toneMapping = pass.offscreenTarget ? THREE.NoToneMapping : targetToneMapping;
+        }
+        const savedMasks: Array<{ obj: THREE.Object3D; mask: number }> = [];
+        for (const obj of chunk) {
+          if (obj.layers.mask === 0) {
+            savedMasks.push({ obj, mask: obj.layers.mask });
+            obj.layers.mask = camera.layers.mask;
+          }
+        }
+        try {
+          options.onBeforePass?.(pass.lightCount);
+          if (typeof renderer.compile === 'function') {
+            for (const obj of chunk) {
+              renderer.compile(obj, camera, scene);
+            }
+          }
+        } finally {
+          options.onAfterPass?.(pass.lightCount);
+          for (const entry of savedMasks) {
+            entry.obj.layers.mask = entry.mask;
+          }
+        }
+        if (options.yieldFrame) {
+          await options.yieldFrame();
+        }
+      }
+
+      if (!pass.offscreenTarget && !warmedAuxLightCounts.has(pass.lightCount)) {
+        warmedAuxLightCounts.add(pass.lightCount);
+        if (typeof renderer.setRenderTarget === 'function') {
+          renderer.setRenderTarget(null);
+        }
+        if (hasToneMapping) {
+          renderer.toneMapping = targetToneMapping;
+        }
+        try {
+          options.onBeforePass?.(pass.lightCount);
+          if (typeof renderer.compile === 'function') {
+            if (!dummyPoints) {
+              dummyPointsGeo = new THREE.BufferGeometry();
+              dummyPointsGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(3), 3));
+              dummyPointsMat = new THREE.PointsMaterial({
+                color: 0xd8bd8a,
+                size: 0.055,
+                sizeAttenuation: true,
+                transparent: true,
+                opacity: 0.78,
+                depthWrite: false,
+              });
+              dummyPoints = new THREE.Points(dummyPointsGeo, dummyPointsMat);
+            }
+            renderer.compile(dummyPoints, camera, scene);
+            if (!dummySprite) {
+              dummySpriteTex = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1, THREE.RGBAFormat);
+              dummySpriteTex.needsUpdate = true;
+              dummySpriteMat = new THREE.SpriteMaterial({
+                map: dummySpriteTex,
+                transparent: true,
+                depthTest: true,
+                depthWrite: false,
+              });
+              dummySprite = new THREE.Sprite(dummySpriteMat);
+            }
+            renderer.compile(dummySprite, camera, scene);
+          }
+        } finally {
+          options.onAfterPass?.(pass.lightCount);
+        }
+      }
+      lightCounts.push(pass.lightCount);
+    }
+
+    if (!options.skipBackground && scene.background && typeof renderer.render === 'function') {
+      const directPass = options.passes.find((p) => !p.offscreenTarget) ?? options.passes[0];
+      const bgLightCount = directPass?.lightCount ?? 14;
+      const hiddenRenderables: THREE.Object3D[] = [];
+      scene.traverse((obj) => {
+        if (
+          obj.visible &&
+          ((obj as THREE.Mesh).isMesh ||
+            (obj as THREE.Points).isPoints ||
+            (obj as THREE.Line).isLine ||
+            (obj as THREE.Sprite).isSprite)
+        ) {
+          hiddenRenderables.push(obj);
+          obj.visible = false;
+        }
+      });
+      try {
+        if (typeof renderer.setRenderTarget === 'function') {
+          renderer.setRenderTarget(null);
+        }
+        if (hasToneMapping) {
+          renderer.toneMapping = targetToneMapping;
+        }
+        options.onBeforePass?.(bgLightCount);
+        renderer.render(scene, camera);
+      } catch {
+        // Ignore on headless/mock renderers without WebGL context.
+      } finally {
+        for (const obj of hiddenRenderables) {
+          obj.visible = true;
+        }
+        options.onAfterPass?.(bgLightCount);
+      }
+    }
+  } finally {
+    dummyPointsGeo?.dispose();
+    dummyPointsMat?.dispose();
+    dummySpriteTex?.dispose();
+    dummySpriteMat?.dispose();
     if (hasToneMapping) {
       renderer.toneMapping = prevToneMapping;
     }

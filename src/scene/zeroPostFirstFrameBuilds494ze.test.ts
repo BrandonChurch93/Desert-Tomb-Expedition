@@ -32,7 +32,7 @@ describe('Job 494ze (Ruling 538xk) — XR pre-session warm-up', () => {
         currentTarget = t;
       },
       compile: (obj: THREE.Object3D) => {
-        if ((obj as THREE.Points).isPoints) return new Set<THREE.Material>();
+        if ((obj as THREE.Points).isPoints || (obj as THREE.Sprite).isSprite) return new Set<THREE.Material>();
         let mask = -1;
         obj.traverse((o) => {
           if (o === mesh) mask = o.layers.mask;
@@ -110,11 +110,45 @@ describe('Job 494ze (Ruling 538xk) — XR pre-session warm-up', () => {
     expect(seenTone).toBe(THREE.NoToneMapping);
   });
 
+  it('pre-warms scene.background into the direct framebuffer so session frame 1 links 0 BackgroundCubeMaterial programs (Job 494zn)', () => {
+    const scene = new THREE.Scene();
+    scene.background = new THREE.CubeTexture();
+    const camera = new THREE.PerspectiveCamera();
+    let bgRenders = 0;
+    let seenBg: THREE.Scene['background'] = null;
+    let seenTarget: THREE.WebGLRenderTarget | null = new THREE.WebGLRenderTarget(8, 8);
+    let currentTarget: THREE.WebGLRenderTarget | null = seenTarget;
+    const fakeRenderer: WarmupRendererLike & { toneMapping: THREE.ToneMapping } = {
+      toneMapping: THREE.NoToneMapping,
+      getRenderTarget: () => currentTarget,
+      setRenderTarget: (t: THREE.WebGLRenderTarget | null) => {
+        currentTarget = t;
+      },
+      compile: () => new Set<THREE.Material>(),
+      compileAsync: async (obj: THREE.Object3D) => obj,
+      render: (s: THREE.Object3D) => {
+        bgRenders += 1;
+        seenBg = (s as THREE.Scene).background;
+        seenTarget = currentTarget;
+      },
+    };
+
+    warmSceneForXrSession(fakeRenderer, scene, camera, {
+      gradeOff: false,
+      passes: [{ root: scene, lightCount: 14 }],
+    });
+
+    expect(bgRenders).toBe(1);
+    expect(seenBg).toBe(scene.background);
+    expect(seenTarget).toBeNull();
+    (scene.background as THREE.CubeTexture).dispose();
+  });
+
   it('gates headset pre-session warm-up behind xrSessionSupported in engine.ts so desktop play never pays for it', () => {
     const src = readFileSync(join(__dirname, '..', 'core', 'engine.ts'), 'utf8');
     expect(src).toContain('isSessionSupported(\'immersive-vr\')');
     expect(src).toContain('if (this.xrSessionSupported && this.fixedLights)');
     expect(src).toContain('await this.waitForXrPreSessionLoads();');
-    expect(src).toContain('this.warmSceneForXrSessionNow();');
+    expect(src).toContain('await this.warmSceneForXrSessionAsyncNow();');
   });
 });

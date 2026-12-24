@@ -52,6 +52,7 @@ import {
   TREASURY_APPROACH_HIDDEN_WARMUP_NAMES,
   TREASURY_APPROACH_WARMUP_AREAS,
   warmSceneForXrSession,
+  warmSceneForXrSessionAsync,
   type EngineRoomWarmupSlotRequest,
   type EngineWarmupStats,
 } from '../scene/roomWarmup';
@@ -640,7 +641,7 @@ export class Engine {
         // the entire scene once in the exact XR program cache key under the existing #loading view
         // before Enter VR is enabled. Desktop play (xrSessionSupported === false) never enters here.
         await this.waitForXrPreSessionLoads();
-        this.warmSceneForXrSessionNow();
+        await this.warmSceneForXrSessionAsyncNow();
       } else {
         const visibleAreaIds = new Set(
           (this.lastRoomVisibility?.visible ?? []).map((roomId) => CULL_ROOM_AREA_ID[roomId]),
@@ -1060,9 +1061,13 @@ export class Engine {
     // ?sessionGrade=0 switches the session's grade off; default on.
     const gradeOff = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('sessionGrade') === '0';
     this.renderer.toneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
-    // Job 494ze (Ruling 538xk): catch up any async sub-assets (e.g. iron holders / world props)
-    // that arrived between init() and Enter VR so frame 1 and all subsequent frames have 0 builds.
-    if (this.mode === 'live' && this.fixedLights) {
+    // Job 494ze / 494zn (Rulings 538xk / 538xr): only run catch-up warm-up in beginSession()
+    // if init() did not already warm the current deferred-load set behind #loading.
+    if (
+      this.mode === 'live' &&
+      this.fixedLights &&
+      (!this.xrSessionWarmed || this.currentDeferredReadySig() !== this.xrSessionWarmedDeferredSig)
+    ) {
       this.warmSceneForXrSessionNow();
     }
     return true;
@@ -2556,6 +2561,51 @@ export class Engine {
       if (allReady) break;
       await new Promise((resolve) => setTimeout(resolve, 100));
     }
+    // Job 494zn (Ruling 538xr): await all blockout sub-asset promises (hands/tools, world props,
+    // corridors, mechanisms, horizon, room blender/hero assets) and let post-firstCampReady
+    // mounts (waist gear / cuffs, forged iron holders, door-hold dust) settle under #loading so
+    // session start -> frame 1 links 0 programs.
+    await Promise.allSettled([
+      blockout.heroToolsReady,
+      blockout.worldPropsReady,
+      blockout.corridorsReady,
+      blockout.mechanismsReady,
+      blockout.exteriorHorizonReady,
+      blockout.campUnit?.assetsReady,
+      blockout.frontUnit?.assetsReady,
+      blockout.rampUnit?.bakedReady,
+      blockout.pillarsUnit?.blenderReady,
+      blockout.treasuryUnit?.blenderReady,
+      blockout.burialUnit?.maskReady,
+      blockout.scorpionRig?.heroReady,
+    ]);
+    const countRenderables = (): number => {
+      let n = 0;
+      this.scene.traverse((o) => {
+        if (
+          (o as THREE.Mesh).isMesh ||
+          (o as THREE.Points).isPoints ||
+          (o as THREE.Line).isLine ||
+          (o as THREE.Sprite).isSprite
+        ) {
+          n += 1;
+        }
+      });
+      return n;
+    };
+    let lastCount = countRenderables();
+    let stableTicks = 0;
+    for (let settle = 0; settle < 20; settle++) {
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      const curCount = countRenderables();
+      if (curCount === lastCount) {
+        stableTicks += 1;
+        if (stableTicks >= 3) break;
+      } else {
+        lastCount = curCount;
+        stableTicks = 0;
+      }
+    }
     try {
       await blockout.galleryUnit?.preloadAllLightLayers?.();
     } catch {
@@ -2595,12 +2645,13 @@ export class Engine {
    * key (`renderTarget === null`, `CustomToneMapping` unless `?sessionGrade=0`, `K=14` on default
    * fixedLights) before session frame 1 draws.
    */
-  private warmSceneForXrSessionNow(): void {
+  private buildXrSessionWarmupPasses(): Array<{
+    root: THREE.Object3D;
+    lightCount: number;
+    offscreenTarget?: boolean;
+  }> {
     const blockout = this.blockout;
-    if (!blockout) return;
-    const gradeOff =
-      typeof window !== 'undefined' &&
-      new URLSearchParams(window.location.search).get('sessionGrade') === '0';
+    if (!blockout) return [];
     const passes: Array<{ root: THREE.Object3D; lightCount: number; offscreenTarget?: boolean }> = [
       { root: this.scene, lightCount: CONSTANT_POINT_LIGHT_TARGET },
     ];
@@ -2627,6 +2678,48 @@ export class Engine {
     if (seenOffscreen.size === 0) {
       passes.push({ root: this.scene, lightCount: CONSTANT_POINT_LIGHT_TARGET, offscreenTarget: true });
     }
+    return passes;
+  }
+
+  /**
+   * Job 494ze / 494zn (Rulings 538xk / 538xr / 538xu): compiles the loaded scene slice-by-slice in
+   * the exact XR direct-framebuffer cache key under `#loading`, yielding an animation frame between
+   * slices so the loading view keeps moving the whole way.
+   */
+  private async warmSceneForXrSessionAsyncNow(): Promise<void> {
+    if (!this.blockout) return;
+    const gradeOff =
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('sessionGrade') === '0';
+    const passes = this.buildXrSessionWarmupPasses();
+    await warmSceneForXrSessionAsync(this.renderer, this.scene, this.camera, {
+      gradeOff,
+      passes,
+      onBeforePass: (lightCount) => {
+        this.applyPointLightCullingFor(this.camera, lightCount, true);
+      },
+      onAfterPass: () => {
+        this.pointLightPool?.restore();
+      },
+      yieldFrame: () =>
+        typeof requestAnimationFrame === 'function'
+          ? new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+          : Promise.resolve(),
+    });
+    this.xrSessionWarmed = true;
+    this.xrSessionWarmedDeferredSig = this.currentDeferredReadySig();
+  }
+
+  /**
+   * Job 494ze (Ruling 538xk): synchronous catch-up warm-up if Enter VR is invoked before async
+   * pre-session warm-up finished or after a new deferred group becomes ready.
+   */
+  private warmSceneForXrSessionNow(): void {
+    if (!this.blockout) return;
+    const gradeOff =
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('sessionGrade') === '0';
+    const passes = this.buildXrSessionWarmupPasses();
     warmSceneForXrSession(this.renderer, this.scene, this.camera, {
       gradeOff,
       passes,
