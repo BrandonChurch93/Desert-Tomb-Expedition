@@ -15,6 +15,23 @@ import type { CullBounds, CullRoomId, RoomVisibility } from './roomCulling';
 export const CONSTANT_POINT_LIGHT_TARGET = 14;
 
 /**
+ * Ruling 538ug (Job 494ws B). In live play the engine asks for the cap on every draw (Ruling 538uo,
+ * src/core/engine.ts), so the count of point lights handed to the shading programs is held at the target:
+ * padded up to it when fewer real lights are in view, cut down to it when more are (the lights of least
+ * effect at the camera are left out).
+ *
+ * The margin: a light kept in a camera's last capped draw counts this many times its score when the list
+ * is next cut for that camera, so that lights of near-equal effect never trade places from one frame to
+ * the next. It is used only when the caller asks for it (`keepMargin`, the fifth argument of `apply`;
+ * the engine hands in `this.mode === 'live'`, Ruling 538uv) and only in a capped draw: with the argument
+ * false, or with the cap off, the pool does exactly what it did before (no memory of the frame before),
+ * so the fixed film and gate views cannot move. The wall torches flicker between 0.79 and 1.21 of their
+ * strength, so two equal torches at equal distance (left and right of the aisle) differ by up to
+ * 1.21 / 0.79 = 1.53; the margin must stand above that.
+ */
+export const KEPT_LIGHT_SCORE_MARGIN = 1.6;
+
+/**
  * Distant interior area IDs (Gallery '7', Burial '8', Escape '9' — all behind Key Room
  * Door 4, > 20 m beyond Hall of Pillars) whose PointLights contribute zero illumination
  * to pre-Bridge rooms (Camp, Front Door, Ramp, Pillars, Treasury). Masking them via
@@ -148,7 +165,8 @@ function sphereIntersectsAnyBox(
  *
  * Zero-intensity pad PointLights (`visible = true` always; gated solely by `layers.mask`) fill
  * `max(0, targetCount - activeReal)` slots so `NUM_POINT_LIGHTS` stays constant at `targetCount`
- * (never dropping a real active light if `activeReal > targetCount`).
+ * (never dropping a real active light if `activeReal > targetCount`, unless the caller asks for the cap;
+ * for the margin used in a capped draw of live play see `KEPT_LIGHT_SCORE_MARGIN`).
  */
 export class ConstantPointLightPool {
   readonly targetCount: number;
@@ -164,6 +182,8 @@ export class ConstantPointLightPool {
   private readonly camPos = new THREE.Vector3();
   private readonly lightPos = new THREE.Vector3();
   private readonly candidates: Array<{ light: THREE.PointLight; origMask: number; shadow: boolean; score: number; order: number }> = [];
+  /** Per camera: the real lights kept in its last capped draw with `keepMargin`. Never written or read without it. */
+  private readonly keptByCamera = new WeakMap<THREE.Camera, Set<THREE.PointLight>>();
   lastStats: PointLightCullStats = { activeReal: 0, activePads: 0, totalCounted: 0 };
 
   constructor(scene: THREE.Scene, targetCount = CONSTANT_POINT_LIGHT_TARGET) {
@@ -190,6 +210,7 @@ export class ConstantPointLightPool {
     drawnRoomBounds?: readonly CullBounds[] | null,
     targetOverride?: number,
     capToTarget = false,
+    keepMargin = false,
   ): PointLightCullStats {
     camera.updateMatrixWorld();
     this.invMat.copy(camera.matrixWorld).invert();
@@ -200,6 +221,7 @@ export class ConstantPointLightPool {
     }
 
     const camMask = camera.layers.mask;
+    const keptBefore = keepMargin && capToTarget ? this.keptByCamera.get(camera) : undefined;
     const useRoomBounds = Boolean(drawnRoomBounds && drawnRoomBounds.length > 0);
     const desiredTarget = targetOverride === undefined
       ? this.targetCount
@@ -248,7 +270,9 @@ export class ConstantPointLightPool {
           light,
           origMask,
           shadow: light.castShadow,
-          score: light.intensity / (1 + distSq),
+          score:
+            (light.intensity / (1 + distSq)) *
+            (keptBefore !== undefined && keptBefore.has(light) ? KEPT_LIGHT_SCORE_MARGIN : 1),
           order: this.candidates.length,
         });
       } else {
@@ -272,6 +296,15 @@ export class ConstantPointLightPool {
         entry.light.layers.mask = i < desiredTarget ? entry.origMask : 0;
       }
       activeReal = Math.min(this.candidates.length, desiredTarget);
+      if (keepMargin) {
+        let kept = this.keptByCamera.get(camera);
+        if (!kept) {
+          kept = new Set<THREE.PointLight>();
+          this.keptByCamera.set(camera, kept);
+        }
+        kept.clear();
+        for (let i = 0; i < activeReal; i++) kept.add(this.candidates[i]!.light);
+      }
     }
 
     const activePads = Math.max(0, desiredTarget - activeReal);

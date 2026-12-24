@@ -2607,7 +2607,7 @@ export class Engine {
     if (this.roomCullingEnabled && !escapeActive && vis && vis.standingIn.length > 0) {
       drawnBounds = vis.visible.map((id) => CULL_ROOM_BOUNDS[id]);
     }
-    this.pointLightPool.apply(camera, drawnBounds, target, capToTarget || this.mode === 'live');
+    this.pointLightPool.apply(camera, drawnBounds, target, capToTarget || this.mode === 'live', this.mode === 'live');
   }
 
   private cullRoomsFor(camera: THREE.Camera): void {
