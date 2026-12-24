@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PNG } from 'pngjs';
 import { ROOT, readConfig } from './lib/checks.mjs';
-import { composeSideBySideFiles, resolveKeyViewMap } from './compare-keys.mjs';
+import { composeSideBySideFiles, readImageDimensions, resolveKeyViewMap } from './compare-keys.mjs';
 
 function writeSolidPng(filePath, width, height, rgba) {
   const png = new PNG({ width, height });
@@ -18,7 +18,7 @@ function writeSolidPng(filePath, width, height, rgba) {
 }
 
 describe('tools/compare-keys.mjs', () => {
-  it('maps every key in config/showcase.json to a valid view and Phase-4-discoverable filename', () => {
+  it('maps every key in config/showcase.json to a valid view, lowercase filename, and readable picture dimensions', () => {
     const config = readConfig(ROOT);
     const entries = resolveKeyViewMap(config);
     const allKeyIds = [...Object.keys(config.keys ?? {}), ...Object.keys(config.keysPending ?? {})];
@@ -26,25 +26,38 @@ describe('tools/compare-keys.mjs', () => {
     const seenFiles = new Set();
     for (const e of entries) {
       expect(config.views[e.viewId]).toBeDefined();
-      expect(e.filename.toLowerCase()).toContain(e.keyId.toLowerCase());
+      expect(e.filename).toBe(e.filename.toLowerCase());
+      expect(e.filename).toContain(e.keyId.toLowerCase());
+      expect(e.filename.endsWith('.jpg')).toBe(true);
       expect(seenFiles.has(e.filename)).toBe(false);
       seenFiles.add(e.filename);
+      const dim = readImageDimensions(join(ROOT, e.refFile));
+      expect(dim.width).toBeGreaterThan(0);
+      expect(dim.height).toBeGreaterThan(0);
     }
   });
 
-  it('composes an unmarked side-by-side PNG with exact 2*width x height dimensions', () => {
+  it('composes an unmarked side-by-side PNG and JPEG (quality 88) with exact 2*width x height dimensions', () => {
     const dir = mkdtempSync(join(tmpdir(), 'compare-keys-test-'));
     try {
       const left = join(dir, 'left.png');
       const right = join(dir, 'right.png');
-      const out = join(dir, 'out.png');
+      const outPng = join(dir, 'out.png');
+      const outJpg = join(dir, 'out.jpg');
       writeSolidPng(left, 80, 45, [200, 120, 40, 255]);
       writeSolidPng(right, 80, 45, [40, 100, 200, 255]);
-      const bytes = composeSideBySideFiles(left, right, out, 64, 36);
-      expect(bytes).toBeGreaterThan(0);
-      const parsed = PNG.sync.read(readFileSync(out));
+
+      const pngBytes = composeSideBySideFiles(left, right, outPng, 64, 36);
+      expect(pngBytes).toBeGreaterThan(0);
+      const parsed = PNG.sync.read(readFileSync(outPng));
       expect(parsed.width).toBe(128);
       expect(parsed.height).toBe(36);
+
+      const jpgBytes = composeSideBySideFiles(left, right, outJpg, 64, 36, { quality: 88 });
+      expect(jpgBytes).toBeGreaterThan(0);
+      const jpgDim = readImageDimensions(outJpg);
+      expect(jpgDim.width).toBe(128);
+      expect(jpgDim.height).toBe(36);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
