@@ -37,6 +37,14 @@ if modal.is_local():
         # The 23 approved key pictures that tools/lib/config.mjs checks by sha256 before any tool starts (read only by that check).
     .add_local_file(str(WORK / "app-refs.tar"), "/tmp/app-refs.tar", copy=True)
     .run_commands("tar -C /app -xf /tmp/app-refs.tar && rm /tmp/app-refs.tar")
+    )
+    # Job 494zz (ruling 538xy) only: the recorder tools/record-walk.mjs pipes its frames to ffmpeg with libx264. The
+    # Debian ffmpeg package is added as one more layer ONLY when the job is sent with DTE_IMAGE_FFMPEG=1 in the
+    # sender's environment (job_record.py), so the image of every other run, the gate walks among them, stays as it was.
+    if os.environ.get("DTE_IMAGE_FFMPEG") == "1":
+        image = image.apt_install("ffmpeg")
+    image = (
+        image
     # The repository's own drive scripts (tools/*.mjs at the measured commit), one small archive, unpacked at start.
     .add_local_file(str(WORK / "app-tools.tar"), "/mnt/app-tools.tar")
     # The measuring scripts of this job only: few files, mounted at start, so a change needs no new image.
