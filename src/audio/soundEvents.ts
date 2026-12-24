@@ -53,8 +53,8 @@ const TREASURY_EVENT_CUES: Readonly<Record<string, string>> = {
   treasury_coin_single_drop: 'P18',
 };
 
-function isOutsideArea(area: string, z: number): boolean {
-  return area === '1' || (area === '9' && escapeRoomAtZ(z) === 'outside');
+function isOutsideArea(area: string, z: number, stateId?: string): boolean {
+  return stateId === 'escape_canyon_mouth' || area === '1' || (area === '9' && escapeRoomAtZ(z) === 'outside');
 }
 
 function isSandArea(area: string, z: number): boolean {
@@ -68,7 +68,7 @@ function isHeld(loc: string): boolean {
 /** Pick footstep cue by current area and surface (kit/12-SOUND.md §8). */
 export function footstepCueForState(s: FullWalkState): string {
   const area = String(s.areaId);
-  const outside = isOutsideArea(area, s.walker.z);
+  const outside = isOutsideArea(area, s.walker.z, s.stateId);
   if (s.mechanisms.escapeActive) {
     if (area === '3' || (area === '9' && escapeRoomAtZ(s.walker.z) === 'ramp')) return 'F10';
     if (!outside && area !== '2') return 'F09';
@@ -512,11 +512,12 @@ export class SoundEventRouter {
         this.nextLifeAtS = next.elapsedSeconds + LIFE_GAP_MIN_S + this.rng.at('life', this.rngSeq++) * (LIFE_GAP_MAX_S - LIFE_GAP_MIN_S);
         const hasFire = ni.torch.lit || nm.rampBrazierLit || nm.pillarsOilLit || nm.burialOilLit;
         const r = this.rng.at('life', this.rngSeq++);
+        const endOutside = next.stateId === 'escape_canyon_mouth';
         const lifeCue = hasFire && r < 0.45
           ? 'L08'
-          : area === '2' && r > 0.82
+          : area === '2' && !endOutside && r > 0.82
             ? 'L06'
-            : isOutsideArea(area, next.walker.z) || area === '2'
+            : isOutsideArea(area, next.walker.z, next.stateId) || area === '2'
               ? (this.rng.at('life', this.rngSeq++) < 0.5 ? 'L01' : 'L05')
               : (this.rng.at('life', this.rngSeq++) < 0.5 ? 'L09' : 'L10');
         this.push(plays, lifeCue, wPos, true, 'ambient_life', 0.45);
@@ -527,7 +528,8 @@ export class SoundEventRouter {
 
     // 9. Active continuous beds & moving-mechanism loops
     const nm = next.mechanisms;
-    const outside = isOutsideArea(area, next.walker.z);
+    const endOutside = next.stateId === 'escape_canyon_mouth';
+    const outside = isOutsideArea(area, next.walker.z, next.stateId);
     const addLoop = (id: string, cue: string, position: Vec3, spatial: boolean, gain: number) => {
       if (!this.canEmit(cue)) return;
       loops.push({ id, cue, position, spatial, gain });
@@ -540,7 +542,7 @@ export class SoundEventRouter {
         addLoop('bed_camp_lamp', 'A05', CAMP_LAMP_POS, true, 0.18);
       }
     }
-    if (area === '2') {
+    if (area === '2' && !endOutside) {
       addLoop('bed_canyon_wind', 'A03', [0, 1.0, 22], false, 0.2);
       addLoop('bed_front_sand', 'A04', [0, 0, 12], false, 0.22);
     }
