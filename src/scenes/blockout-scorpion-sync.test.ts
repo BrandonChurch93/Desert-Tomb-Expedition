@@ -95,8 +95,10 @@ describe('Ruling 538dl: non-desktop/headset scorpion encounter sync', () => {
       scene.syncFromMechanisms(m, [], false, false);
       expect(body.position.z).toBeCloseTo(-98.8, 3);
 
-      // Step headset sync frames while warded by a lit torch in either hand
+      // Step headset ticks while warded by a lit torch in either hand. Job 494zb: the walk steps once for each
+      // game tick (`stepScorpionTick`); the sync only draws the state and writes nothing into it.
       for (let i = 0; i < 90; i++) {
+        scene.stepScorpionTick(m, true);
         scene.syncFromMechanisms(m, [], false, true);
       }
       expect(scene.scorpionRig!.root.userData.syncAction).toBe('back_away');
