@@ -100,7 +100,7 @@ export function collectWarmupMeshesForAreas(
         for (const m of mats) {
           if (!m) continue;
           if (envMapOnly && !(m as THREE.MeshStandardMaterial).envMap) continue;
-          const key = `${m.uuid}:${meshLike.isInstancedMesh ? 1 : 0}:${meshLike.isSkinnedMesh ? 1 : 0}:${obj.receiveShadow ? 1 : 0}`;
+          const key = materialVariantKey(obj, m);
           if (!seenKeys.has(key)) {
             seenKeys.add(key);
             hasNewKey = true;
@@ -219,12 +219,19 @@ export type WarmupRendererLike = Pick<THREE.WebGLRenderer, 'compile' | 'compileA
   xr?: { enabled: boolean; isPresenting?: boolean };
 };
 
-function meshVariantKey(obj: THREE.Object3D): string {
+function materialVariantKey(obj: THREE.Object3D, mat: THREE.Material): string {
   const meshLike = obj as THREE.Mesh & { isInstancedMesh?: boolean; isSkinnedMesh?: boolean };
+  return (
+    `${mat.uuid}:${meshLike.isInstancedMesh ? 1 : 0}:${meshLike.isSkinnedMesh ? 1 : 0}:` +
+    `${obj.receiveShadow ? 1 : 0}:${mat.side}:${mat.transparent ? 1 : 0}:${mat.forceSinglePass ? 1 : 0}`
+  );
+}
+
+function meshVariantKey(obj: THREE.Object3D): string {
+  const meshLike = obj as THREE.Mesh;
   const matField = meshLike.material;
   const mats = Array.isArray(matField) ? matField : matField ? [matField] : [];
-  const flags = `${meshLike.isInstancedMesh ? 1 : 0}:${meshLike.isSkinnedMesh ? 1 : 0}:${obj.receiveShadow ? 1 : 0}`;
-  return mats.map((m) => (m ? `${m.uuid}:${flags}` : '')).join('|');
+  return mats.map((m) => (m ? materialVariantKey(obj, m) : '')).join('|');
 }
 
 function objectMaterialStateKey(obj: THREE.Object3D): string {
@@ -233,7 +240,11 @@ function objectMaterialStateKey(obj: THREE.Object3D): string {
   let key = '';
   for (const mat of mats) {
     if (!mat) continue;
-    key += `${mat.uuid}@${mat.version}`;
+    const envTex = (mat as THREE.MeshStandardMaterial).envMap;
+    key +=
+      `${mat.uuid}@${mat.version}` +
+      `:s${mat.side}:t${mat.transparent ? 1 : 0}:f${mat.forceSinglePass ? 1 : 0}` +
+      `:a${mat.alphaTest}:e${envTex ? envTex.uuid : ''}`;
     const rec = mat as unknown as Record<string, unknown>;
     for (const slot of TEXTURE_SLOTS) {
       const tex = rec[slot];
@@ -610,7 +621,7 @@ export interface EngineWarmupStats {
 
 interface DeferredWarmupJob {
   root: THREE.Object3D;
-  meshes: THREE.Mesh[];
+  meshes: THREE.Object3D[];
   passes: readonly EngineDeferredWarmupPass[];
   passIndex: number;
   cursor: number;
@@ -663,9 +674,9 @@ interface PendingCompileSlice {
   onComplete: (renderer: WarmupRendererLike) => void;
 }
 
-function collectUniqueMaterialMeshes(root: THREE.Object3D): THREE.Mesh[] {
-  const seen = new Set<THREE.Material>();
-  const meshes: THREE.Mesh[] = [];
+function collectUniqueMaterialMeshes(root: THREE.Object3D): THREE.Object3D[] {
+  const seen = new Set<string>();
+  const meshes: THREE.Object3D[] = [];
   const visit = (obj: THREE.Object3D): void => {
     if (obj.userData?.colliderHelper === true) return;
     if (
@@ -674,17 +685,19 @@ function collectUniqueMaterialMeshes(root: THREE.Object3D): THREE.Mesh[] {
       obj.userData?.warmupShownLater !== true &&
       obj.userData?.warmupWhenHidden !== true
     ) return;
-    const mesh = obj as THREE.Mesh;
-    if (mesh.isMesh && mesh.material) {
-      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    const renderable = obj as THREE.Mesh & { isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
+    if ((renderable.isMesh || renderable.isPoints || renderable.isLine || renderable.isSprite) && renderable.material) {
+      const mats = Array.isArray(renderable.material) ? renderable.material : [renderable.material];
       let hasNew = false;
       for (const mat of mats) {
-        if (mat && !seen.has(mat)) {
-          seen.add(mat);
+        if (!mat) continue;
+        const key = materialVariantKey(obj, mat);
+        if (!seen.has(key)) {
+          seen.add(key);
           hasNew = true;
         }
       }
-      if (hasNew) meshes.push(mesh);
+      if (hasNew) meshes.push(obj);
     }
     for (const child of obj.children) {
       visit(child);
