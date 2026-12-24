@@ -9,6 +9,7 @@ import {
   evaluatePreviewProbe,
   evaluateRoughTierBudgetNote,
   findFreezeRecord,
+  findRecordedPlayMinutes,
 } from './gates/phase-6.mjs';
 
 describe('tools/gates/phase-6.mjs helpers', () => {
@@ -86,5 +87,40 @@ describe('tools/gates/phase-6.mjs helpers', () => {
     const res = evaluateDistBudgetTotals(399_999_999, { rel: 'a.bin', bytes: 7_703_277 }, 315, cfg);
     expect(res.ok).toBe(true);
     expect(res.errors).toEqual([]);
+  });
+
+  it('reads a play length only beside a play-length phrase and never from a clock stamp', () => {
+    // kit/PROGRESS.md:703 as the gate met it: a status stamp on a line that only says "performer".
+    const statusLine =
+      '- Dec 6, 2026, 4:59 AM MT (Status 167): the performer grips before lifting; haze stays narrow.';
+    expect(findRecordedPlayMinutes(statusLine).found).toBe(false);
+    // The word "performer" alone is no play-length phrase, even with a bare mm:ss beside it.
+    expect(findRecordedPlayMinutes('- performer camp clip 0:16, deterministic').found).toBe(false);
+    // A rule line with the phrase but only clock stamps holds no length.
+    const ruleLine =
+      "- Dec 2, 2026, 12:33 AM MT, changed Dec 2, 2026, 6:40 AM MT: a short play holds no gate. The performer's whole play is measured against `walk.minPlayMinutes`.";
+    expect(findRecordedPlayMinutes(ruleLine).found).toBe(false);
+    // Every named stamp tail is skipped, in either case and with or without a space.
+    for (const tail of ['AM', 'PM', 'MT', 'MST', 'MDT', 'UTC', 'am', 'pm']) {
+      expect(findRecordedPlayMinutes(`- performer whole play length read at 9:01 ${tail}`).found).toBe(false);
+      expect(findRecordedPlayMinutes(`- performer whole play length read at 9:01${tail}`).found).toBe(false);
+    }
+    // A stamped line with a true record: the stamp is skipped and the length after it is read.
+    const record = [
+      '# Progress',
+      statusLine,
+      '- Dec 24, 2026, 9:01 AM MST: performer whole play length 8:09 on the first pass, 11:03 with the named fallback.',
+    ].join('\n');
+    const short = findRecordedPlayMinutes(record);
+    expect(short.found).toBe(true);
+    expect(short.line).toBe(3);
+    expect(short.raw).toBe('8:09');
+    expect(short.minutes).toBeCloseTo(8.15, 5);
+    // The other phrases and the minutes form still read.
+    const long = findRecordedPlayMinutes('- 10:12 PM MT: the length of the play with the fallback is 11.05 min');
+    expect(long.found).toBe(true);
+    expect(long.raw).toBe('11.05 min');
+    expect(long.minutes).toBeCloseTo(11.05, 5);
+    expect(findRecordedPlayMinutes('- Whole play: 11:03').minutes).toBeCloseTo(11.05, 5);
   });
 });
