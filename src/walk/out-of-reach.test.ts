@@ -60,7 +60,7 @@ describe('the shaft under the blade bridge (kit/02-SUBJECT.md lines 344 and 292;
 
   it('has a deck only once the bridge is level, only as wide as the bridge, and not where a piece broke away', () => {
     expect(onBridgeDeck(0, -60, 0)).toBe(false);
-    expect(onBridgeDeck(0, -60, 0.99)).toBe(false);
+    expect(onBridgeDeck(0, -60, 0.989)).toBe(false);
     expect(onBridgeDeck(0, -60, 1)).toBe(true);
     expect(onBridgeDeck(0.81, -60, 1)).toBe(false);
     expect(fallsIntoBridgeShaft(0.81, -60, 1)).toBe(true);

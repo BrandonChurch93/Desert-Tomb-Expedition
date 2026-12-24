@@ -261,12 +261,12 @@ export function overBridgeShaft(x: number, z: number): boolean {
 }
 
 /**
- * True where (x, z) has the bridge's deck under it: the bridge swung level (bridgeSwingProgress 1), within its width,
+ * True where (x, z) has the bridge's deck under it: the bridge swung level (bridgeSwingProgress >= 0.99), within its width,
  * and in the escape not on a piece that has broken away (they go from the far-ledge end, the low z end).
  */
 export function onBridgeDeck(x: number, z: number, swingProgress: number, segmentsBroken = 0): boolean {
   if (!overBridgeShaft(x, z)) return false;
-  if (swingProgress < 1) return false;
+  if (swingProgress < 0.99) return false;
   if (Math.abs(x) > BRIDGE_SHAFT.deckHalfWidthM) return false;
   const pieceM = (BRIDGE_SHAFT.maxZ - BRIDGE_SHAFT.minZ) / BRIDGE_SHAFT.deckSegments;
   return z >= BRIDGE_SHAFT.minZ + Math.max(0, segmentsBroken) * pieceM;
