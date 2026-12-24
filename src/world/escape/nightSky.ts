@@ -1089,6 +1089,97 @@ export class EscapeNightAtmosphereController {
     return this.currentBlend;
   }
 
+  private ensureNightObjects(): void {
+    if (!this.skyDome) {
+      this.skyDome = createNightSkyDome();
+      const initMat = this.skyDome.material as THREE.MeshBasicMaterial;
+      initMat.transparent = true;
+      if (this.skyDomeBakedTex) {
+        initMat.map?.dispose();
+        initMat.map = this.skyDomeBakedTex;
+      }
+      initMat.needsUpdate = true;
+    }
+    if (!this.starfield) {
+      this.starfield = createNightStarfieldPoints(this.seed);
+    }
+    if (!this.framing) {
+      this.framing = createExteriorNightFraming(this.seed);
+      this.framing.group.traverse((node) => {
+        if (!(node instanceof THREE.Mesh)) return;
+        const mat = node.material;
+        if (!(mat instanceof THREE.Material)) return;
+        if (node.name.includes('collapse_dust') || node.name.includes('mist') || node.name.includes('shadow')) {
+          return;
+        }
+        mat.transparent = true;
+      });
+    }
+  }
+
+  /**
+   * Job 494xs: Eagerly build the night sky dome, starfield, and exterior night
+   * framing during the deferred escape load so crossing into night blend at the
+   * Key Room never constructs geometries or canvas textures on a live frame.
+   */
+  public prebuild(): void {
+    this.ensureNightObjects();
+  }
+
+  /**
+   * Job 494xs: Attach the prebuilt night sky dome, starfield, and exterior night
+   * framing to `scene` hidden (`visible = false`) and return one object per unique
+   * material for lid-open warmup before escape starts. Zero visual change while
+   * `nightBlend === 0`.
+   */
+  public ensureHiddenWarmupMeshes(scene: THREE.Scene): THREE.Object3D[] {
+    this.ensureNightObjects();
+    const out: THREE.Object3D[] = [];
+    const seenMats = new Set<THREE.Material>();
+
+    if (this.skyDome) {
+      if (!this.skyDome.parent) {
+        this.skyDome.visible = false;
+        scene.add(this.skyDome);
+      }
+      const mat = this.skyDome.material;
+      if (mat instanceof THREE.Material && !seenMats.has(mat)) {
+        seenMats.add(mat);
+        out.push(this.skyDome);
+      }
+    }
+    if (this.starfield) {
+      if (!this.starfield.parent) {
+        this.starfield.visible = false;
+        scene.add(this.starfield);
+      }
+      const mat = this.starfield.material;
+      if (mat instanceof THREE.Material && !seenMats.has(mat)) {
+        seenMats.add(mat);
+        out.push(this.starfield);
+      }
+    }
+    if (this.framing) {
+      if (!this.framing.group.parent) {
+        this.framing.group.visible = false;
+        scene.add(this.framing.group);
+      }
+      this.framing.group.traverse((node) => {
+        if (!(node instanceof THREE.Mesh || node instanceof THREE.Points)) return;
+        const mats = Array.isArray(node.material) ? node.material : [node.material];
+        let hasNew = false;
+        for (const m of mats) {
+          if (m instanceof THREE.Material && !seenMats.has(m)) {
+            seenMats.add(m);
+            hasNew = true;
+          }
+        }
+        if (hasNew) out.push(node);
+      });
+    }
+    return out;
+  }
+
   public apply(
     anchor: THREE.Object3D,
     enableOrBlend: boolean | number,
@@ -1373,51 +1464,30 @@ export class EscapeNightAtmosphereController {
     this.nightFog.far = dayFogFar + (ESCAPE_NIGHT_SPEC.fogFar - dayFogFar) * blend;
     scene.fog = this.nightFog;
 
-    if (!this.skyDome) {
-      this.skyDome = createNightSkyDome();
-      const initMat = this.skyDome.material as THREE.MeshBasicMaterial;
-      initMat.transparent = true;
-      if (this.skyDomeBakedTex) {
-        initMat.map?.dispose();
-        initMat.map = this.skyDomeBakedTex;
-      }
-      initMat.needsUpdate = true;
+    this.ensureNightObjects();
+    const skyDome = this.skyDome!;
+    if (skyDome.parent !== scene) {
+      scene.add(skyDome);
     }
-    if (this.skyDome.parent !== scene) {
-      scene.add(this.skyDome);
-    }
-    this.skyDome.visible = true;
-    const skyMat = this.skyDome.material as THREE.MeshBasicMaterial;
+    skyDome.visible = true;
+    const skyMat = skyDome.material as THREE.MeshBasicMaterial;
     skyMat.opacity = blend;
 
-    if (!this.starfield) {
-      this.starfield = createNightStarfieldPoints(this.seed);
+    const starfield = this.starfield!;
+    if (starfield.parent !== scene) {
+      scene.add(starfield);
     }
-    if (this.starfield.parent !== scene) {
-      scene.add(this.starfield);
-    }
-    this.starfield.visible = true;
-    const starMat = this.starfield.material as THREE.PointsMaterial;
+    starfield.visible = true;
+    const starMat = starfield.material as THREE.PointsMaterial;
     starMat.opacity = blend;
 
-    if (!this.framing) {
-      this.framing = createExteriorNightFraming(this.seed);
-      this.framing.group.traverse((node) => {
-        if (!(node instanceof THREE.Mesh)) return;
-        const mat = node.material;
-        if (!(mat instanceof THREE.Material)) return;
-        if (node.name.includes('collapse_dust') || node.name.includes('mist') || node.name.includes('shadow')) {
-          return;
-        }
-        mat.transparent = true;
-      });
+    const framing = this.framing!;
+    framing.update(t);
+    if (framing.group.parent !== scene) {
+      scene.add(framing.group);
     }
-    this.framing.update(t);
-    if (this.framing.group.parent !== scene) {
-      scene.add(this.framing.group);
-    }
-    this.framing.group.visible = true;
-    this.framing.group.traverse((node) => {
+    framing.group.visible = true;
+    framing.group.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return;
       const mat = node.material;
       if (!(mat instanceof THREE.Material)) return;

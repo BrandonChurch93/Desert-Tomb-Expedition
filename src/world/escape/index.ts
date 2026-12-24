@@ -282,6 +282,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   const lights: THREE.Light[] = [facadeFillLight, moonLight];
   const nightAtmosphere = new EscapeNightAtmosphereController(seed);
+  nightAtmosphere.prebuild();
   const galleryCollapseFx = new EscapeGalleryCollapseController(seed);
   const pointLightBudget = new EscapePointLightBudgetController();
 
@@ -1045,6 +1046,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
           geom.sandFloodInteriorMesh,
           geom.sandCurtainsMesh,
           geom.dustSheetsMesh,
+          ...nightAtmosphere.ensureHiddenWarmupMeshes(scene),
         ],
         ...warmupOptions,
       });
