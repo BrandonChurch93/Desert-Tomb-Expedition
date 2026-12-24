@@ -1,0 +1,208 @@
+{
+ "what": "The shot map of the film runner (Order 495aw, Ruling 538ys): for each shot of cut/cut-list.json, the eye it is drawn through and the first tick of the walk it shows. Read by tools/film-run.mjs.",
+ "status": "A draft. The eyes are the cut list's pictures; the nine cameras of the camera file are candidate data (Ruling 538yn); the first ticks are CHOSEN by Gallery Hall from the ticks MEASURED on the walk (Jobs 495ak and 495ar). The final pick is made at the film preview after Review stop 1.",
+ "rules": "A row holds no length: the last tick follows from the shot's bars in the cut list. eye is walker (the walker's own eye), a film camera of src/capture/filmShots.ts, or a camera of cameraFile. The rows stand in film order, one for each shot.",
+ "cutList": "cut/cut-list.json",
+ "cameraFile": "tools/proposals/film-cameras-495ar.json",
+ "kingsSchedule": "tools/film-kings-schedule.json",
+ "pictureNames": {
+  "S13": "S13a"
+ },
+ "walkLastMovingTick": 24533,
+ "held": "ending-s1",
+ "darkGallery": "Ruling 538yo: shots m7-s2, m7-s3 and m7-s4 fall before the walk lights any wall torch of the Gallery (all 16 unlit until tick 18,573; six lit at 18,580, MEASURED) and are very dark through any eye. The walk is not changed and no light is added. Two remedies, both made here by changing a row and nothing else: (a) eye walker, which carries the lit torch; (b) a first tick of 18,580 or later, where about 242 lit ticks lie before the fight at 18,822. Remedy (b) shows ticks the next shots also show, and the scorpion is out from 18,574. The rows below keep the dark ticks until the pick at the film preview.",
+ "shots": [
+  {
+   "shot": "m1-s1",
+   "eye": "S01",
+   "firstTick": 0,
+   "why": "The camp from frame 0; the walk to the map table is 100 ticks, the shot holds on through the next 140."
+  },
+  {
+   "shot": "m1-s2",
+   "eye": "T-A",
+   "firstTick": 500,
+   "why": "Proposal T-A (495ar): the crate before the torch is taken at tick 679."
+  },
+  {
+   "shot": "m1-s3",
+   "eye": "T-B",
+   "firstTick": 780,
+   "why": "Proposal T-B: the pry bar is taken at tick 860."
+  },
+  {
+   "shot": "m1-s4",
+   "eye": "T-C",
+   "firstTick": 960,
+   "why": "Proposal T-C: the sun disc is taken at tick 1,041."
+  },
+  {
+   "shot": "m1-s5",
+   "eye": "S01",
+   "firstTick": 1200,
+   "why": "The torch catches at tick 1,348, 148 ticks into the shot."
+  },
+  {
+   "shot": "m2-s1",
+   "eye": "S02",
+   "firstTick": 3051,
+   "why": "The canyon is entered at tick 3,051."
+  },
+  {
+   "shot": "m2-s2",
+   "eye": "S02",
+   "firstTick": 4400,
+   "why": "Torch into the holder 4,388, seal brushed 4,390; the disc is seated and turned at 4,751, inside the shot."
+  },
+  {
+   "shot": "m2-s3",
+   "eye": "S02",
+   "firstTick": 4760,
+   "why": "The slab starts down after the disc is turned; fully down at 5,231 (past the shot)."
+  },
+  {
+   "shot": "m3-s1",
+   "eye": "S03",
+   "firstTick": 5584,
+   "why": "The ramp is entered at 5,584; the brazier is lit at 5,819."
+  },
+  {
+   "shot": "m3-s2",
+   "eye": "S03",
+   "firstTick": 6100,
+   "why": "The stone is pressed and the darts fire at 6,138."
+  },
+  {
+   "shot": "m4-s1",
+   "eye": "S04",
+   "firstTick": 7560,
+   "why": "Ends on the tick before the oil is lit (7,920); the hall is entered at 7,804."
+  },
+  {
+   "shot": "m4-s2",
+   "eye": "S04",
+   "firstTick": 7920,
+   "why": "Oil lit at 7,920; the fire run is complete at 8,280."
+  },
+  {
+   "shot": "m5-s1",
+   "eye": "S04",
+   "firstTick": 12806,
+   "why": "Ends on the tick before all four mirrors read aligned (13,286)."
+  },
+  {
+   "shot": "m5-s2",
+   "eye": "S04",
+   "firstTick": 13286,
+   "why": "Beam on the seal at 13,286; far door open at 13,466."
+  },
+  {
+   "shot": "m6-s1",
+   "eye": "S06",
+   "firstTick": 14298,
+   "why": "Chain pulled at 14,298; the bridge has swung in at 14,658."
+  },
+  {
+   "shot": "m6-s2",
+   "eye": "S06",
+   "firstTick": 15046,
+   "why": "On the bridge from 15,046; crossing from 15,185."
+  },
+  {
+   "shot": "m6-s3",
+   "eye": "S06",
+   "firstTick": 15406,
+   "why": "Far ledge at 15,513. The tick the last blade passes behind the walker is UNKNOWN."
+  },
+  {
+   "shot": "m7-s1",
+   "eye": "S08",
+   "firstTick": 16581,
+   "why": "The Gallery is entered at 16,581. No wall torch is lit yet."
+  },
+  {
+   "shot": "m7-s2",
+   "eye": "T-D",
+   "firstTick": 16900,
+   "why": "Proposal T-D. Dark: see darkGallery."
+  },
+  {
+   "shot": "m7-s3",
+   "eye": "T-E",
+   "firstTick": 18180,
+   "why": "Proposal T-E. Dark: see darkGallery."
+  },
+  {
+   "shot": "m7-s4",
+   "eye": "LOOK",
+   "firstTick": 18330,
+   "why": "Proposal LOOK. Dark: see darkGallery."
+  },
+  {
+   "shot": "m7-s5",
+   "eye": "S09",
+   "firstTick": 18573,
+   "why": "Six wall torches are lit after 18,573; the scorpion is out at 18,574."
+  },
+  {
+   "shot": "m7-s6",
+   "eye": "T-H",
+   "firstTick": 18822,
+   "why": "Proposal T-H: hits at 18,821 (one tick before), 18,942 and, one tick after the shot, 19,063."
+  },
+  {
+   "shot": "m7-s7",
+   "eye": "T-G",
+   "firstTick": 19063,
+   "why": "Proposal T-G: third hit at 19,063, fourth hit and defeat at 19,184; 240 ticks (Ruling 538yn)."
+  },
+  {
+   "shot": "m8-s1",
+   "eye": "S10",
+   "firstTick": 19383,
+   "why": "Ends on the tick before the oil is lit (19,623); the chamber is entered at 19,579."
+  },
+  {
+   "shot": "m8-s2",
+   "eye": "S10",
+   "firstTick": 19623,
+   "why": "Oil lit at 19,623; the fire run is complete at 19,923."
+  },
+  {
+   "shot": "m8-s3",
+   "eye": "S11",
+   "firstTick": 20510,
+   "why": "Torch into the holder at 20,593; ends on the tick before proposal T-F starts. The lid is fully aside at 20,951, in the next shot."
+  },
+  {
+   "shot": "m8-s4",
+   "eye": "T-F",
+   "firstTick": 20870,
+   "why": "Proposal T-F: lid aside 20,951, mask lifted 20,997."
+  },
+  {
+   "shot": "m9-s1",
+   "eye": "S12",
+   "firstTick": 21216,
+   "why": "The Gallery in collapse; kings fall at 21,216 and 21,288."
+  },
+  {
+   "shot": "m9-s2",
+   "eye": "S12",
+   "firstTick": 22151,
+   "why": "The cut list gives this shot picture S12, a Gallery camera, but its text is the bridge, the pillars and the ramp (ticks 22,151 to 23,653). Open: through S12 the walker is not in the picture on these ticks; the walker's eye is the other choice."
+  },
+  {
+   "shot": "m9-s3",
+   "eye": "S13a",
+   "firstTick": 23654,
+   "why": "Outside at 23,654; the front is fully down at 23,844. The cut list writes the picture as S13; the film camera is S13a."
+  },
+  {
+   "shot": "ending-s1",
+   "eye": "S13b",
+   "firstTick": 24174,
+   "why": "Ends on tick 24,533, the tick the walker stops; the picture holds there."
+  }
+ ]
+}

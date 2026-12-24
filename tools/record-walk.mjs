@@ -2,6 +2,7 @@
 // node tools/record-walk.mjs --ticks 300 --size 1920x1080 --fps 60 --tier rough --out <file.mp4>
 //                            [--from-tick N] [--frames-dir <dir>] [--seed N]
 //                            [--camera <name> | --cuts <tick:name,...>] [--camera-file <file.json>]
+//                            [--kings-schedule <file.json>]
 //
 // Records the first-person walk of the built page as a silent clip, one frame at a time, so no frame is dropped
 // (Job 494zx, Ruling 538xy). The page is opened in capture mode (scene blockout): its full-route performer stands at
@@ -28,6 +29,13 @@
 //   --camera-file a JSON file of proposed cameras ({ "cameras": [{ "id", "startPos", "endPos", "startLookAt",
 //                "endLookAt", "vfovDeg" }] }), sampled by the same rule as the film cameras; a name found there wins
 //
+//   --kings-schedule the piece-start rule (Order 495aw): a schedule written by tools/film-kings-scout.mjs. On the way
+//                to the first tick (and to the tick of a page opened afresh) the walk is drawn, unrecorded and through
+//                the walker's eye, at the ticks the schedule gives, so every Gallery king wears the model a run that
+//                draws every tick has there; the kings' table of the page is then read, and the piece is refused if a
+//                king wears another model (tools/lib/film-kings.mjs). Without this flag the run-up draws nothing, as
+//                it always did
+//
 // The way back to the walker's eye: the page has no call that takes a set camera off again, so when a stretch at the
 // walker's eye follows a film camera the page is opened afresh and the walk is stepped, undrawn, to that tick. The
 // walk is the same at every tick however it was reached, so those frames are the ones a run at the walker's eye
@@ -51,6 +59,7 @@ import { serveDist, ensureBuiltAsync } from './lib/serve.mjs';
 import { loadConfig } from './lib/config.mjs';
 import { baseRecord, checkDisk, codeHash, writeJson } from './lib/record.mjs';
 import { args, nowS, parseSize, writePng } from './lib/session.mjs';
+import { kingsAt, kingsMismatch, readKingsSchedule } from './lib/film-kings.mjs';
 
 /** The tick each frame shows: frame k shows fromTick + round(k * tickHz / fps); frames = round(ticks * fps / tickHz). */
 export function planFrames({ ticks, fps, tickHz, fromTick = 0 }) {
@@ -185,6 +194,8 @@ export async function main(argv = process.argv.slice(2)) {
   const cameraFile = a['camera-file'] ? resolve(String(a['camera-file'])) : null;
   const fileCameras = cameraFile ? readCameraFile(cameraFile) : new Map();
   const anyCamera = cuts.some((c) => c.name !== WALKER_EYE);
+  const kingsSchedule = a['kings-schedule'] ? readKingsSchedule(resolve(String(a['kings-schedule']))) : null;
+  const pieceStarts = [];
   if (outPath) mkdirSync(dirname(outPath), { recursive: true });
   if (framesDir) mkdirSync(framesDir, { recursive: true });
 
@@ -234,7 +245,25 @@ export async function main(argv = process.argv.slice(2)) {
     if (tick !== 0) throw new Error(`record-walk: the walk opens at tick ${tick}, not 0`);
     // To a tick, undrawn.
     const stepTo = async (target) => { while (tick < target) { const n = Math.min(600, target - tick); await call('step', n); tick += n; } };
-    await stepTo(plan[0]);
+    // The piece-start rule: with a kings' schedule, the way to a first tick draws (unrecorded, at the walker's eye)
+    // where the schedule says, then checks the kings' table. Without one it is the undrawn run-up, unchanged.
+    const runUpTo = async (target) => {
+      if (!kingsSchedule) { await stepTo(target); return; }
+      const want = kingsAt(kingsSchedule, target);
+      for (const w of want.warmTicks) { await stepTo(w); await call('draw'); }
+      await stepTo(target);
+      const start = { tick: target, covered: want.covered, warmTicks: want.warmTicks };
+      if (!want.covered) start.why = want.why;
+      else {
+        const table = await page.evaluate(() => (typeof window.__DTE_KING_LOD_STATE__ === 'function' ? window.__DTE_KING_LOD_STATE__() : []));
+        start.kings = table.length; start.onLighterModel = table.filter((k) => k.isLow).length; start.tableTier = [...new Set(table.map((k) => k.tier))];
+        start.wrong = kingsMismatch(want.isLow, table);
+      }
+      pieceStarts.push(start);
+      console.log(`record-walk: piece start at tick ${target}: ${want.warmTicks.length} warm-up draws${want.covered ? `; ${start.kings} kings, ${start.onLighterModel} on the lighter model; ${start.wrong.length ? 'NOT as the schedule has them' : 'as the schedule has them'}` : `; ${want.why}`}`);
+      if (want.covered && start.wrong.length) throw new Error(`record-walk: at tick ${target} these kings do not wear the model the continuous run has: ${start.wrong.map((x) => `${x.id} (schedule ${x.expected}, page ${x.read})`).join(', ')}`);
+    };
+    await runUpTo(plan[0]);
     // The eyes of this run. The film cameras are asked of the page only when one is named, so a run at the walker's
     // eye makes the calls it always made.
     if (anyCamera) {
@@ -262,7 +291,7 @@ export async function main(argv = process.argv.slice(2)) {
           await openWalk();
           tick = (await call('state')).tick;
           if (tick !== 0) throw new Error(`record-walk: the walk opens at tick ${tick}, not 0`);
-          await stepTo(plan[k]);
+          await runUpTo(plan[k]);
           cameraSet = false; cut.pageOpenedAfresh = true;
         }
       }
@@ -310,6 +339,7 @@ export async function main(argv = process.argv.slice(2)) {
     lastFrameTick: plan[plan.length - 1],
     startState, endState,
     eyes: cuts.map((c) => ({ name: c.name, source: c.source ?? 'the walker\'s eye', firstTick: c.firstTick, lastTick: c.lastTick, frames: c.frames, firstCamera: c.firstCamera ?? null, lastCamera: c.lastCamera ?? null, pageOpenedAfresh: c.pageOpenedAfresh === true })),
+    pieceStart: kingsSchedule ? { rule: 'tools/lib/film-kings.mjs', schedule: { file: kingsSchedule.file, sha256: kingsSchedule.sha256, fromTick: kingsSchedule.fromTick, toTick: kingsSchedule.toTick, changes: kingsSchedule.flips.length }, starts: pieceStarts } : null,
     cameraFile: cameraFile ? { file: cameraFile.slice(cameraFile.lastIndexOf('/') + 1), sha256: await sha256File(cameraFile) } : null,
     secondsPerFrame: seconds.length
       ? { mean: r3(seconds.reduce((x, y) => x + y, 0) / seconds.length), median: r3(sorted[Math.floor(sorted.length / 2)]), min: r3(sorted[0]), max: r3(sorted[sorted.length - 1]), first: r3(seconds[0]) }

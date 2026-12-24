@@ -1,0 +1,279 @@
+#!/usr/bin/env node
+// node tools/film-run.mjs --plan
+// node tools/film-run.mjs --draw <all | send:N | 18,19,...> --take <folder> [--size 1920x1080] [--tier film] [--redo]
+// node tools/film-run.mjs --join --take <folder> [--pieces 18,19] [--review-stop-1-released]
+// node tools/film-run.mjs --judge <pieceFolderA> <pieceFolderB>
+//
+// The film runner (Order 495aw, Ruling 538ys; design: tools/reports/film-runner-design-495ar.md).
+//
+// The cut list governs the film (Ruling 538yf): cut/cut-list.json gives the shots and their bars; config/showcase.json
+// gives film.fps, film.maxSeconds and clock.tickHz. Every length and count is computed from those two files on each
+// run; none is kept here as a number. tools/film-shot-map.json adds, for each shot, the eye it is drawn through and
+// the first tick of the walk it shows. The last tick follows from the shot's length, so the map cannot disagree with
+// the cut list.
+//
+//   --plan    prints the pieces and runs every check that needs no picture. No browser is opened. Exit 1 if a check fails.
+//   --draw    draws pieces, one call of tools/record-walk.mjs each, one after the other, as raw frames under
+//             <take>/pieces/<nn>-<shot>. A send is 4 pieces (Ruling 538wt): send:1 is pieces 1 to 4. A piece whose
+//             record already passes is left alone unless --redo. Each piece starts by the piece-start rule
+//             (tools/lib/film-kings.mjs) when the shot map names a kings' schedule.
+//   --join    checks every piece's record, numbers the frames on into one row in film order (<take>/row), writes the
+//             manifest and encodes the row once. With all pieces and --review-stop-1-released the file is the film
+//             body; without the flag, or with --pieces, it is a test clip and is named so. No film take is kept
+//             before Review stop 1 is released (Ruling 538yf).
+//   --judge   Ruling 538ym, the join rule: two piece folders are compared at every tick both hold. At a joint no
+//             pixel may differ by more than 8 of 255 and at most 16 pixels may differ in a 1920x1080 frame (for
+//             another size, the same share of its pixels, rounded down). Exit 1 if a frame fails.
+import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, linkSync, copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { PNG } from 'pngjs';
+import { kingsAt, readKingsSchedule } from './lib/film-kings.mjs';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+export const WALKER_EYE = 'walker';
+export const PIECES_A_SEND = 4;
+export const JOIN_RULE = { maxChannelDifference: 8, differingPixels: 16, perPixels: 1920 * 1080 };
+
+const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
+const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+const pad2 = (n) => String(n).padStart(2, '0');
+
+/** The ids of the film cameras, read from the text of src/capture/filmShots.ts (the runner opens no page to plan). */
+export function filmCameraIds(text) {
+  return [...String(text).matchAll(/\bid:\s*'([A-Za-z0-9_.-]+)'/g)].map((m) => m[1]);
+}
+
+/**
+ * The pieces of the film and the checks that need no picture. Pure: everything it uses is handed in.
+ * A check is { name, ok, detail }; a note is the same and never fails the plan.
+ */
+export function planFilm({ cutList, config, shotMap, cameraIds = [], fileCameraIds = [], kingsSchedule = null, size = '1920x1080', tier = 'film', takeDir = '<take>' }) {
+  const checks = []; const notes = [];
+  const check = (name, ok, detail) => checks.push({ name, ok: Boolean(ok), detail });
+  const fps = config.film.fps; const tickHz = config.clock.tickHz; const maxSeconds = config.film.maxSeconds;
+  const barS = cutList.grid.secondsPerBar; const shots = cutList.shots; const rows = shotMap.shots;
+  const pictureNames = shotMap.pictureNames ?? {};
+
+  check('the clock fits the film', Number.isInteger(tickHz / fps) && cutList.grid.fps === fps, `clock.tickHz ${tickHz}, film.fps ${fps}, the cut list's grid ${cutList.grid.fps} frames a second`);
+  const ids = shots.map((s) => s.id); const mapIds = rows.map((r) => r.shot);
+  check('every shot has exactly one row in the shot map, in film order, and the map has no other row', ids.length === mapIds.length && ids.every((id, i) => id === mapIds[i]), `cut list ${ids.length} shots, shot map ${mapIds.length} rows${ids.every((id, i) => id === mapIds[i]) ? '' : `; first difference at row ${ids.findIndex((id, i) => id !== mapIds[i]) + 1}`}`);
+
+  const known = new Set([WALKER_EYE, ...cameraIds, ...fileCameraIds]);
+  const pieces = []; const badEye = []; const badPicture = []; const badTick = []; const pastEnd = []; const short = [];
+  rows.forEach((row, i) => {
+    const shot = shots.find((s) => s.id === row.shot); if (!shot) return;
+    const seconds = shot.bars * barS; const ticks = seconds * tickHz; const frames = seconds * fps;
+    const picture = pictureNames[shot.picture] ?? shot.picture;
+    if (!known.has(row.eye)) badEye.push(`${row.shot}: ${row.eye}`);
+    if (row.eye !== WALKER_EYE && row.eye !== picture) badPicture.push(`${row.shot}: eye ${row.eye}, the cut list's picture ${shot.picture}`);
+    if (!Number.isInteger(row.firstTick) || row.firstTick < 0 || !Number.isInteger(ticks) || !Number.isInteger(frames)) badTick.push(`${row.shot}: first tick ${row.firstTick}, ${ticks} ticks, ${frames} frames`);
+    const lastTick = row.firstTick + ticks - 1; const lastFrameTick = row.firstTick + Math.round(((frames - 1) * tickHz) / fps);
+    if (lastTick > shotMap.walkLastMovingTick && row.shot !== shotMap.held) pastEnd.push(`${row.shot}: last tick ${lastTick}`);
+    if (seconds < cutList.limits.minShotSeconds) short.push(`${row.shot}: ${seconds} s`);
+    const n = i + 1; const folder = `${pad2(n)}-${row.shot}`;
+    const kings = kingsSchedule ? kingsAt(kingsSchedule, row.firstTick) : null;
+    const command = ['tools/record-walk.mjs', '--from-tick', String(row.firstTick), '--ticks', String(ticks), '--fps', String(fps), '--size', size, '--tier', tier, '--camera', row.eye];
+    if (fileCameraIds.includes(row.eye)) command.push('--camera-file', shotMap.cameraFile);
+    if (kingsSchedule) command.push('--kings-schedule', shotMap.kingsSchedule);
+    command.push('--frames-dir', `${takeDir}/pieces/${folder}`);
+    pieces.push({ n, shot: row.shot, picture: shot.picture, eye: row.eye, bars: shot.bars, seconds, firstTick: row.firstTick, ticks, lastTick, frames, lastFrameTick, send: Math.ceil(n / PIECES_A_SEND), folder, warmTicks: kings ? kings.warmTicks : [], kingsCovered: kings ? kings.covered : false, command });
+  });
+  check('every eye named exists', badEye.length === 0, badEye.length ? badEye.join('; ') : `${pieces.length} eyes; film cameras ${cameraIds.length}, camera-file cameras ${fileCameraIds.length}, and the walker's eye`);
+  check('every eye is the cut list\'s picture for its shot, or the walker\'s eye', badPicture.length === 0, badPicture.length ? badPicture.join('; ') : 'all rows');
+  check('every first tick is a whole number and every shot is a whole number of ticks and frames', badTick.length === 0, badTick.length ? badTick.join('; ') : 'all rows');
+  check('no shot runs past the walk\'s last moving tick, except the held one', pastEnd.length === 0, pastEnd.length ? `${pastEnd.join('; ')}; the walk's last moving tick is ${shotMap.walkLastMovingTick}` : `last moving tick ${shotMap.walkLastMovingTick}; held shot ${shotMap.held ?? 'none'}`);
+  check('no shot is shorter than the cut list allows', short.length === 0, short.length ? short.join('; ') : `at least ${cutList.limits.minShotSeconds} s each`);
+
+  const seconds = pieces.reduce((x, p) => x + p.seconds, 0); const frames = pieces.reduce((x, p) => x + p.frames, 0);
+  const bars = shots.reduce((x, s) => x + s.bars, 0);
+  check('the shots add up to the cut list\'s own totals', pieces.length === cutList.totals.shots && bars === cutList.totals.bars && seconds === cutList.totals.seconds && frames === cutList.totals.frames, `${pieces.length} pieces, ${bars} bars, ${seconds} s, ${frames} frames; the cut list says ${cutList.totals.shots} shots, ${cutList.totals.bars} bars, ${cutList.totals.seconds} s, ${cutList.totals.frames} frames`);
+  check('frame count = length x film.fps', frames === seconds * fps, `${seconds} s x ${fps} = ${seconds * fps}; pieces hold ${frames}`);
+  check('the film is at most film.maxSeconds, the prompt opening included', seconds <= maxSeconds && seconds + cutList.limits.maxPromptOpeningSeconds <= maxSeconds, `${seconds} s; with an opening of at most ${cutList.limits.maxPromptOpeningSeconds} s, ${seconds + cutList.limits.maxPromptOpeningSeconds} s; the cap is ${maxSeconds} s`);
+  check('the kings\' schedule is there for the piece-start rule', Boolean(kingsSchedule), kingsSchedule ? `${shotMap.kingsSchedule}: ticks ${kingsSchedule.fromTick} to ${kingsSchedule.toTick}, ${kingsSchedule.flips.length} changes; ${pieces.filter((p) => p.kingsCovered).length} pieces start inside or after it` : 'none named in the shot map: pieces would start as a fresh page has the kings');
+
+  const back = []; const twice = [];
+  for (let i = 1; i < pieces.length; i++) {
+    if (pieces[i].firstTick < pieces[i - 1].firstTick) back.push(`${pieces[i].shot} (tick ${pieces[i].firstTick}) after ${pieces[i - 1].shot} (tick ${pieces[i - 1].firstTick})`);
+    for (let j = 0; j < i; j++) if (pieces[i].firstTick <= pieces[j].lastTick && pieces[j].firstTick <= pieces[i].lastTick) twice.push(`${pieces[j].shot} and ${pieces[i].shot}`);
+  }
+  notes.push({ name: 'the walk runs forward through the film', ok: back.length === 0, detail: back.length ? back.join('; ') : 'every shot starts later on the walk than the shot before it' });
+  notes.push({ name: 'no tick of the walk is shown twice', ok: twice.length === 0, detail: twice.length ? twice.join('; ') : 'no two shots share a tick' });
+
+  const sends = Math.ceil(pieces.length / PIECES_A_SEND);
+  return { fps, tickHz, maxSeconds, size, tier, pieces, totals: { pieces: pieces.length, bars, seconds, frames, sends }, checks, notes, ok: checks.every((c) => c.ok) };
+}
+
+/** After a piece is drawn: its record against the plan. Returns the list of what is wrong (empty when it passes). */
+export function checkPieceRecord(piece, record, plan, { kingsExpected = false } = {}) {
+  const wrong = [];
+  const want = (ok, text) => { if (!ok) wrong.push(text); };
+  want(record.framesAsked === piece.frames && record.framesWritten === piece.frames, `frames asked ${record.framesAsked}, written ${record.framesWritten}, the shot needs ${piece.frames}`);
+  want(Array.isArray(record.pageErrors) && record.pageErrors.length === 0, `page errors ${Array.isArray(record.pageErrors) ? record.pageErrors.length : 'not told'}`);
+  want(record.firstFrameTick === piece.firstTick && record.lastFrameTick === piece.lastFrameTick, `frame ticks ${record.firstFrameTick} to ${record.lastFrameTick}, planned ${piece.firstTick} to ${piece.lastFrameTick}`);
+  want(Array.isArray(record.eyes) && record.eyes.length === 1 && record.eyes[0].name === piece.eye, `eye ${Array.isArray(record.eyes) ? record.eyes.map((e) => e.name).join(', ') : 'not told'}, planned ${piece.eye}`);
+  want(record.fps === plan.fps && record.tickHz === plan.tickHz && record.size === plan.size && record.tier === plan.tier, `${record.size}, ${record.fps} frames a second, tier ${record.tier}; planned ${plan.size}, ${plan.fps}, tier ${plan.tier}`);
+  if (kingsExpected) {
+    const ps = record.pieceStart;
+    want(ps && Array.isArray(ps.starts) && ps.starts.length >= 1 && ps.starts.every((s) => !s.wrong || s.wrong.length === 0), 'the piece-start rule was not applied, or a king wore the wrong model at the start');
+  }
+  return wrong;
+}
+
+/** What must be the same in every piece of one take. Returns the list of what differs. */
+export function checkSameAcross(records) {
+  const wrong = []; if (records.length === 0) return wrong;
+  for (const key of ['codeHash', 'tier', 'size', 'fps', 'seed', 'renderer']) {
+    const seen = new Set(records.map((r) => JSON.stringify(r[key] ?? null)));
+    if (seen.size > 1) wrong.push(`${key} is not the same in every piece: ${[...seen].join(' / ')}`);
+  }
+  return wrong;
+}
+
+/** Ruling 538ym on two frames of raw RGBA of one size. */
+export function judgeFrames(a, b, width, height) {
+  if (a.length !== b.length || a.length !== width * height * 4) throw new Error(`film-run: the two frames are not both ${width}x${height}`);
+  let maxDifference = 0; let differing = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    const d = Math.max(Math.abs(a[i] - b[i]), Math.abs(a[i + 1] - b[i + 1]), Math.abs(a[i + 2] - b[i + 2]), Math.abs(a[i + 3] - b[i + 3]));
+    if (d > 0) { differing += 1; if (d > maxDifference) maxDifference = d; }
+  }
+  const allowedPixels = Math.floor((JOIN_RULE.differingPixels * width * height) / JOIN_RULE.perPixels);
+  return { maxDifference, differing, allowedPixels, ok: maxDifference <= JOIN_RULE.maxChannelDifference && differing <= allowedPixels };
+}
+
+/** The tick of each frame of a drawn piece, from its record. */
+export function frameTicks(record) {
+  return Array.from({ length: record.framesWritten }, (_, k) => record.fromTick + Math.round((k * record.tickHz) / record.fps));
+}
+
+const frameName = (k) => `frame-${String(k).padStart(6, '0')}.png`;
+const readPng = (p) => { const png = PNG.sync.read(readFileSync(p)); return { width: png.width, height: png.height, data: png.data }; };
+
+function judgeFolders(dirA, dirB) {
+  const ra = readJson(join(dirA, 'record.json')); const rb = readJson(join(dirB, 'record.json'));
+  const ta = frameTicks(ra); const tb = new Map(frameTicks(rb).map((t, k) => [t, k]));
+  const rows = [];
+  ta.forEach((tick, ka) => {
+    if (!tb.has(tick)) return;
+    const a = readPng(join(dirA, frameName(ka))); const b = readPng(join(dirB, frameName(tb.get(tick))));
+    if (a.width !== b.width || a.height !== b.height) throw new Error(`film-run: the frames at tick ${tick} are ${a.width}x${a.height} and ${b.width}x${b.height}`);
+    const sameBytes = sha256(readFileSync(join(dirA, frameName(ka)))) === sha256(readFileSync(join(dirB, frameName(tb.get(tick)))));
+    rows.push({ tick, frameA: ka, frameB: tb.get(tick), sameBytes, ...judgeFrames(a.data, b.data, a.width, a.height), size: `${a.width}x${a.height}` });
+  });
+  return { rule: JOIN_RULE, a: { folder: dirA, eye: ra.eyes?.map((e) => e.name), tier: ra.tier, renderer: ra.renderer }, b: { folder: dirB, eye: rb.eyes?.map((e) => e.name), tier: rb.tier, renderer: rb.renderer }, sharedTicks: rows.length, sameBytes: rows.filter((r) => r.sameBytes).length, passing: rows.filter((r) => r.ok).length, worst: rows.reduce((w, r) => (!w || r.differing > w.differing || (r.differing === w.differing && r.maxDifference > w.maxDifference) ? r : w), null), rows };
+}
+
+function args(argv) {
+  const out = { _: [] };
+  for (let i = 0; i < argv.length; i++) {
+    const x = argv[i];
+    if (x.startsWith('--')) { const k = x.slice(2); if (i + 1 < argv.length && !argv[i + 1].startsWith('--')) out[k] = argv[++i]; else out[k] = true; } else out._.push(x);
+  }
+  return out;
+}
+
+/** Reads the four files the runner plans from. */
+export function loadPlan({ root = ROOT, size = '1920x1080', tier = 'film', takeDir = '<take>' } = {}) {
+  const shotMap = readJson(join(root, 'tools/film-shot-map.json'));
+  const cutList = readJson(join(root, shotMap.cutList));
+  const config = readJson(join(root, 'config/showcase.json'));
+  const cameraIds = filmCameraIds(readFileSync(join(root, 'src/capture/filmShots.ts'), 'utf8'));
+  const fileCameraIds = shotMap.cameraFile ? readJson(join(root, shotMap.cameraFile)).cameras.map((c) => c.id) : [];
+  const kingsSchedule = shotMap.kingsSchedule && existsSync(join(root, shotMap.kingsSchedule)) ? readKingsSchedule(join(root, shotMap.kingsSchedule)) : null;
+  return planFilm({ cutList, config, shotMap, cameraIds, fileCameraIds, kingsSchedule, size, tier, takeDir });
+}
+
+function printPlan(plan) {
+  console.log(`film-run: ${plan.totals.pieces} pieces, ${plan.totals.bars} bars, ${plan.totals.seconds} s, ${plan.totals.frames} frames at ${plan.fps} a second; cap ${plan.maxSeconds} s; ${plan.totals.sends} sends of at most ${PIECES_A_SEND}; ${plan.size}, tier ${plan.tier}`);
+  for (const p of plan.pieces) console.log(`  ${pad2(p.n)} ${p.shot.padEnd(10)} send ${p.send}  eye ${p.eye.padEnd(6)} ticks ${String(p.firstTick).padStart(5)} to ${String(p.lastTick).padStart(5)}  ${String(p.seconds).padStart(2)} s  ${String(p.frames).padStart(3)} frames  warm-up draws ${p.warmTicks.length}`);
+  for (const c of plan.checks) console.log(`  ${c.ok ? 'PASS' : 'FAIL'}  ${c.name}: ${c.detail}`);
+  for (const c of plan.notes) console.log(`  NOTE  ${c.name}: ${c.ok ? 'yes' : 'no'} (${c.detail})`);
+  console.log(`film-run: plan ${plan.ok ? 'holds' : 'DOES NOT HOLD'}`);
+}
+
+function pickPieces(plan, what) {
+  if (what === true || what === undefined || what === 'all') return plan.pieces;
+  const m = /^send:(\d+)$/.exec(String(what));
+  if (m) { const got = plan.pieces.filter((p) => p.send === Number(m[1])); if (!got.length) throw new Error(`film-run: there is no send ${m[1]} (1 to ${plan.totals.sends})`); return got; }
+  return String(what).split(',').map((x) => { const p = plan.pieces.find((q) => q.n === Number(x) || q.shot === x.trim()); if (!p) throw new Error(`film-run: no piece "${x}"`); return p; });
+}
+
+const runNode = (argv) => new Promise((done) => { const c = spawn(process.execPath, argv, { cwd: ROOT, stdio: 'inherit' }); c.on('close', (code) => done(code ?? 1)); });
+
+export async function main(argv = process.argv.slice(2)) {
+  const a = args(argv);
+  if (a.judge) {
+    const [dirA, dirB] = [resolve(String(a.judge)), resolve(String(a._[0] ?? ''))];
+    const r = judgeFolders(dirA, dirB);
+    console.log(`film-run: join rule 538ym: ${r.sharedTicks} shared ticks; ${r.sameBytes} with the same bytes; ${r.passing} pass${r.worst ? `; worst frame tick ${r.worst.tick}: ${r.worst.differing} pixels differ (allowed ${r.worst.allowedPixels} at ${r.worst.size}), largest difference ${r.worst.maxDifference} of 255 (allowed ${JOIN_RULE.maxChannelDifference})` : ''}`);
+    if (a.out) { mkdirSync(dirname(resolve(String(a.out))), { recursive: true }); writeFileSync(resolve(String(a.out)), JSON.stringify(r, null, 1) + '\n'); }
+    if (r.sharedTicks === 0 || r.passing !== r.sharedTicks) process.exitCode = 1;
+    return r;
+  }
+  const takeDir = a.take ? resolve(String(a.take)) : null;
+  const plan = loadPlan({ size: String(a.size || '1920x1080'), tier: String(a.tier || 'film'), takeDir: takeDir ?? '<take>' });
+  if (!a.draw && !a.join) { printPlan(plan); if (!plan.ok) process.exitCode = 1; return plan; }
+  if (!plan.ok) { printPlan(plan); throw new Error('film-run: the plan does not hold; nothing is drawn or joined'); }
+  if (!takeDir) throw new Error('film-run: --take <folder> is needed');
+  const kingsExpected = plan.pieces.some((p) => p.command.includes('--kings-schedule'));
+
+  if (a.draw) {
+    for (const p of pickPieces(plan, a.draw)) {
+      const dir = join(takeDir, 'pieces', p.folder); const rec = join(dir, 'record.json');
+      if (!a.redo && existsSync(rec) && checkPieceRecord(p, readJson(rec), plan, { kingsExpected: kingsExpected && p.kingsCovered }).length === 0) { console.log(`film-run: piece ${pad2(p.n)} ${p.shot} is drawn and passes; left alone`); continue; }
+      if (existsSync(dir)) rmSync(dir, { recursive: true });
+      console.log(`film-run: piece ${pad2(p.n)} ${p.shot}: node ${p.command.join(' ')}`);
+      const code = await runNode(p.command);
+      const wrong = existsSync(rec) ? checkPieceRecord(p, readJson(rec), plan, { kingsExpected: kingsExpected && p.kingsCovered }) : ['no record was written'];
+      if (code !== 0 || wrong.length) { console.error(`film-run: piece ${pad2(p.n)} ${p.shot} FAILS (recorder exit ${code}): ${wrong.join('; ') || 'see the recorder\'s lines above'}`); process.exitCode = 1; return plan; }
+      console.log(`film-run: piece ${pad2(p.n)} ${p.shot} passes: ${p.frames} frames`);
+    }
+  }
+
+  if (a.join) {
+    const chosen = pickPieces(plan, a.pieces); const whole = chosen.length === plan.pieces.length;
+    const film = whole && a['review-stop-1-released'] === true;
+    const records = []; const manifest = [];
+    for (const p of chosen) {
+      const dir = join(takeDir, 'pieces', p.folder); const rec = join(dir, 'record.json');
+      if (!existsSync(rec)) throw new Error(`film-run: piece ${pad2(p.n)} ${p.shot} is not drawn`);
+      const record = readJson(rec); const wrong = checkPieceRecord(p, record, plan, { kingsExpected: kingsExpected && p.kingsCovered });
+      if (wrong.length) throw new Error(`film-run: piece ${pad2(p.n)} ${p.shot} fails: ${wrong.join('; ')}`);
+      records.push(record);
+    }
+    const differs = checkSameAcross(records);
+    if (differs.length) throw new Error(`film-run: the pieces were not drawn alike: ${differs.join('; ')}`);
+    const row = join(takeDir, whole ? 'row' : 'row-test'); if (existsSync(row)) rmSync(row, { recursive: true }); mkdirSync(row, { recursive: true });
+    let n = 0;
+    for (const p of chosen) {
+      const dir = join(takeDir, 'pieces', p.folder); const frames = [];
+      for (let k = 0; k < p.frames; k++) {
+        const from = join(dir, frameName(k)); const to = join(row, frameName(n));
+        try { linkSync(from, to); } catch { copyFileSync(from, to); }
+        frames.push(sha256(readFileSync(from))); n += 1;
+      }
+      manifest.push({ piece: p.n, shot: p.shot, eye: p.eye, firstTick: p.firstTick, lastFrameTick: p.lastFrameTick, frames: p.frames, firstFrameInRow: n - p.frames, frameSha256: frames });
+    }
+    const wantFrames = chosen.reduce((x, p) => x + p.frames, 0);
+    if (n !== wantFrames || readdirSync(row).length !== wantFrames) throw new Error(`film-run: the row holds ${n} frames, the pieces ask ${wantFrames}`);
+    const name = film ? 'film-body.mp4' : `test-${chosen[0].shot}-to-${chosen[chosen.length - 1].shot}.mp4`; const out = join(takeDir, name);
+    const enc = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(plan.fps), '-i', join(row, 'frame-%06d.png'), '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { encoding: 'utf8' });
+    if (enc.status !== 0) throw new Error(`film-run: ffmpeg failed: ${String(enc.stderr || enc.error).slice(0, 400)}`);
+    const probe = spawnSync('ffprobe', ['-v', 'error', '-count_frames', '-show_entries', 'stream=codec_type,nb_read_frames,r_frame_rate', '-of', 'json', out], { encoding: 'utf8' });
+    const streams = probe.status === 0 ? JSON.parse(probe.stdout).streams : [];
+    const video = streams.filter((s) => s.codec_type === 'video'); const sound = streams.filter((s) => s.codec_type === 'audio');
+    const gotFrames = video.length === 1 ? Number(video[0].nb_read_frames) : -1; const rate = video.length === 1 ? video[0].r_frame_rate : 'none';
+    const okFile = gotFrames === wantFrames && rate === `${plan.fps}/1` && sound.length === 0;
+    writeFileSync(join(takeDir, film ? 'manifest.json' : 'manifest-test.json'), JSON.stringify({ what: film ? 'the film body' : 'a test clip, not a film take', file: name, sha256: sha256(readFileSync(out)), frames: wantFrames, framesInFile: gotFrames, framesASecond: rate, soundStreams: sound.length, seconds: wantFrames / plan.fps, whole, cutListFrames: plan.totals.frames, pieces: manifest }, null, 1) + '\n');
+    console.log(`film-run: ${film ? 'film body' : 'test clip (not a film take)'} ${out}: ${gotFrames} frames in the file, ${wantFrames} asked, at ${rate}; sound streams ${sound.length}; ${okFile ? 'passes' : 'FAILS'}`);
+    if (!okFile || (whole && wantFrames !== plan.totals.frames)) process.exitCode = 1;
+  }
+  return plan;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  await main();
+}

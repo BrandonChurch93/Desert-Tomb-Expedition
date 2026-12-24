@@ -1,0 +1,721 @@
+{
+ "project": "Desert Tomb Expedition",
+ "madeAtMountainTime": "Dec 24, 2026, 10:38:15 AM MST",
+ "commit": "e515e06e565c3a74866511124ffdf3be29b3cc6f",
+ "branch": "candidate/film-runner-495aw",
+ "workingTreeClean": false,
+ "codeHash": "2c755729698dff25d7036cb4a58eebaca0341ca55eb6ed22b3774a755f96c70c",
+ "machine": {
+  "hostname": "space-sandbox",
+  "platform": "linux",
+  "arch": "x64",
+  "release": "6.1.155",
+  "cpus": 4,
+  "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+  "memGb": 7.8,
+  "node": "v20.20.2"
+ },
+ "what": "tools/film-kings-scout.mjs",
+ "command": "node tools/film-kings-scout.mjs --from-tick 15046 --to-tick 22450 --out /dev/shm/q3/tmp/aw_schedule.json",
+ "whatThisIs": "Which model each Gallery king wears, tick by tick, in a run that draws every tick through the walker's eye. Read by tools/lib/film-kings.mjs for the piece-start rule of the film recorder.",
+ "label": "MEASURED by this run (software drawing on a CPU unless the renderer line says otherwise).",
+ "tier": "rough",
+ "size": "96x54",
+ "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+ "fromTick": 15046,
+ "toTick": 22450,
+ "everyTick": 1,
+ "draws": 7405,
+ "lastTickRead": 22450,
+ "pageErrors": 0,
+ "tableTierRead": [
+  "rough"
+ ],
+ "kings": [
+  {
+   "id": "escape_fallen_king",
+   "switchToFullM": 13,
+   "switchToLowM": 14.5
+  },
+  {
+   "id": "king2",
+   "switchToFullM": 10,
+   "switchToLowM": 11.5
+  },
+  {
+   "id": "king2_right6",
+   "switchToFullM": 10,
+   "switchToLowM": 11.5
+  },
+  {
+   "id": "king3",
+   "switchToFullM": 10,
+   "switchToLowM": 11.5
+  },
+  {
+   "id": "king3_left7",
+   "switchToFullM": 10,
+   "switchToLowM": 11.5
+  },
+  {
+   "id": "king3_right8",
+   "switchToFullM": 10,
+   "switchToLowM": 11.5
+  },
+  {
+   "id": "king4",
+   "switchToFullM": 10,
+   "switchToLowM": 11.5
+  },
+  {
+   "id": "king4_left8",
+   "switchToFullM": 10,
+   "switchToLowM": 11.5
+  },
+  {
+   "id": "king5",
+   "switchToFullM": 10,
+   "switchToLowM": 11.5
+  },
+  {
+   "id": "king5_left6",
+   "switchToFullM": 10,
+   "switchToLowM": 11.5
+  },
+  {
+   "id": "king6",
+   "switchToFullM": 10,
+   "switchToLowM": 11.5
+  },
+  {
+   "id": "king6_left5",
+   "switchToFullM": 10,
+   "switchToLowM": 11.5
+  },
+  {
+   "id": "king7",
+   "switchToFullM": 10,
+   "switchToLowM": 11.5
+  },
+  {
+   "id": "king7_right5",
+   "switchToFullM": 10,
+   "switchToLowM": 11.5
+  },
+  {
+   "id": "king8",
+   "switchToFullM": 10,
+   "switchToLowM": 11.5
+  },
+  {
+   "id": "king8_right7",
+   "switchToFullM": 10,
+   "switchToLowM": 11.5
+  },
+  {
+   "id": "king_left1",
+   "switchToFullM": 10,
+   "switchToLowM": 11.5
+  }
+ ],
+ "beforeFirstDraw": {
+  "escape_fallen_king": false,
+  "king2": false,
+  "king2_right6": false,
+  "king3": false,
+  "king3_left7": false,
+  "king3_right8": false,
+  "king4": false,
+  "king4_left8": false,
+  "king5": false,
+  "king5_left6": false,
+  "king6": false,
+  "king6_left5": false,
+  "king7": false,
+  "king7_right5": false,
+  "king8": false,
+  "king8_right7": false,
+  "king_left1": false
+ },
+ "atFirstDraw": [
+  {
+   "id": "escape_fallen_king",
+   "isLow": true,
+   "distM": 45.161
+  },
+  {
+   "id": "king2",
+   "isLow": true,
+   "distM": 23.211
+  },
+  {
+   "id": "king2_right6",
+   "isLow": true,
+   "distM": 37.094
+  },
+  {
+   "id": "king3",
+   "isLow": true,
+   "distM": 26.522
+  },
+  {
+   "id": "king3_left7",
+   "isLow": true,
+   "distM": 40.577
+  },
+  {
+   "id": "king3_right8",
+   "isLow": true,
+   "distM": 44.063
+  },
+  {
+   "id": "king4",
+   "isLow": true,
+   "distM": 30.139
+  },
+  {
+   "id": "king4_left8",
+   "isLow": true,
+   "distM": 44.063
+  },
+  {
+   "id": "king5",
+   "isLow": true,
+   "distM": 30.139
+  },
+  {
+   "id": "king5_left6",
+   "isLow": true,
+   "distM": 37.094
+  },
+  {
+   "id": "king6",
+   "isLow": true,
+   "distM": 23.211
+  },
+  {
+   "id": "king6_left5",
+   "isLow": true,
+   "distM": 33.614
+  },
+  {
+   "id": "king7",
+   "isLow": true,
+   "distM": 19.766
+  },
+  {
+   "id": "king7_right5",
+   "isLow": true,
+   "distM": 33.614
+  },
+  {
+   "id": "king8",
+   "isLow": true,
+   "distM": 26.67
+  },
+  {
+   "id": "king8_right7",
+   "isLow": true,
+   "distM": 40.577
+  },
+  {
+   "id": "king_left1",
+   "isLow": true,
+   "distM": 19.795
+  }
+ ],
+ "atLastDraw": [
+  {
+   "id": "escape_fallen_king",
+   "isLow": true,
+   "distM": 47.12
+  },
+  {
+   "id": "king2",
+   "isLow": true,
+   "distM": 25.147
+  },
+  {
+   "id": "king2_right6",
+   "isLow": true,
+   "distM": 39.044
+  },
+  {
+   "id": "king3",
+   "isLow": true,
+   "distM": 28.463
+  },
+  {
+   "id": "king3_left7",
+   "isLow": true,
+   "distM": 42.529
+  },
+  {
+   "id": "king3_right8",
+   "isLow": true,
+   "distM": 46.016
+  },
+  {
+   "id": "king4",
+   "isLow": true,
+   "distM": 32.084
+  },
+  {
+   "id": "king4_left8",
+   "isLow": true,
+   "distM": 46.016
+  },
+  {
+   "id": "king5",
+   "isLow": true,
+   "distM": 32.084
+  },
+  {
+   "id": "king5_left6",
+   "isLow": true,
+   "distM": 39.044
+  },
+  {
+   "id": "king6",
+   "isLow": true,
+   "distM": 25.147
+  },
+  {
+   "id": "king6_left5",
+   "isLow": true,
+   "distM": 35.562
+  },
+  {
+   "id": "king7",
+   "isLow": true,
+   "distM": 21.693
+  },
+  {
+   "id": "king7_right5",
+   "isLow": true,
+   "distM": 35.562
+  },
+  {
+   "id": "king8",
+   "isLow": true,
+   "distM": 28.612
+  },
+  {
+   "id": "king8_right7",
+   "isLow": true,
+   "distM": 42.529
+  },
+  {
+   "id": "king_left1",
+   "isLow": true,
+   "distM": 21.719
+  }
+ ],
+ "flips": [
+  {
+   "tick": 15046,
+   "id": "king6",
+   "isLow": true
+  },
+  {
+   "tick": 15046,
+   "id": "king7",
+   "isLow": true
+  },
+  {
+   "tick": 15046,
+   "id": "king4",
+   "isLow": true
+  },
+  {
+   "tick": 15046,
+   "id": "king3",
+   "isLow": true
+  },
+  {
+   "tick": 15046,
+   "id": "king8",
+   "isLow": true
+  },
+  {
+   "tick": 15046,
+   "id": "king5",
+   "isLow": true
+  },
+  {
+   "tick": 15046,
+   "id": "king2",
+   "isLow": true
+  },
+  {
+   "tick": 15046,
+   "id": "king6_left5",
+   "isLow": true
+  },
+  {
+   "tick": 15046,
+   "id": "king5_left6",
+   "isLow": true
+  },
+  {
+   "tick": 15046,
+   "id": "king3_left7",
+   "isLow": true
+  },
+  {
+   "tick": 15046,
+   "id": "king4_left8",
+   "isLow": true
+  },
+  {
+   "tick": 15046,
+   "id": "king7_right5",
+   "isLow": true
+  },
+  {
+   "tick": 15046,
+   "id": "king2_right6",
+   "isLow": true
+  },
+  {
+   "tick": 15046,
+   "id": "king8_right7",
+   "isLow": true
+  },
+  {
+   "tick": 15046,
+   "id": "king3_right8",
+   "isLow": true
+  },
+  {
+   "tick": 15046,
+   "id": "escape_fallen_king",
+   "isLow": true
+  },
+  {
+   "tick": 15046,
+   "id": "king_left1",
+   "isLow": true
+  },
+  {
+   "tick": 15640,
+   "id": "king7",
+   "isLow": false
+  },
+  {
+   "tick": 15640,
+   "id": "king_left1",
+   "isLow": false
+  },
+  {
+   "tick": 16555,
+   "id": "king6",
+   "isLow": false
+  },
+  {
+   "tick": 16555,
+   "id": "king2",
+   "isLow": false
+  },
+  {
+   "tick": 16703,
+   "id": "king3",
+   "isLow": false
+  },
+  {
+   "tick": 16757,
+   "id": "king8",
+   "isLow": false
+  },
+  {
+   "tick": 16869,
+   "id": "king4",
+   "isLow": false
+  },
+  {
+   "tick": 17086,
+   "id": "king5",
+   "isLow": false
+  },
+  {
+   "tick": 17256,
+   "id": "king7_right5",
+   "isLow": false
+  },
+  {
+   "tick": 17496,
+   "id": "king6_left5",
+   "isLow": false
+  },
+  {
+   "tick": 17666,
+   "id": "king5_left6",
+   "isLow": false
+  },
+  {
+   "tick": 17906,
+   "id": "king2_right6",
+   "isLow": false
+  },
+  {
+   "tick": 18024,
+   "id": "king_left1",
+   "isLow": true
+  },
+  {
+   "tick": 18043,
+   "id": "king7",
+   "isLow": true
+  },
+  {
+   "tick": 18076,
+   "id": "king8_right7",
+   "isLow": false
+  },
+  {
+   "tick": 18316,
+   "id": "king3_left7",
+   "isLow": false
+  },
+  {
+   "tick": 18318,
+   "id": "escape_fallen_king",
+   "isLow": false
+  },
+  {
+   "tick": 18437,
+   "id": "king2",
+   "isLow": true
+  },
+  {
+   "tick": 18453,
+   "id": "king6",
+   "isLow": true
+  },
+  {
+   "tick": 18486,
+   "id": "king4_left8",
+   "isLow": false
+  },
+  {
+   "tick": 18605,
+   "id": "king3_right8",
+   "isLow": false
+  },
+  {
+   "tick": 18626,
+   "id": "king8",
+   "isLow": true
+  },
+  {
+   "tick": 18688,
+   "id": "king3",
+   "isLow": true
+  },
+  {
+   "tick": 19220,
+   "id": "king4",
+   "isLow": true
+  },
+  {
+   "tick": 19220,
+   "id": "king5",
+   "isLow": true
+  },
+  {
+   "tick": 19381,
+   "id": "king6_left5",
+   "isLow": true
+  },
+  {
+   "tick": 19381,
+   "id": "king7_right5",
+   "isLow": true
+  },
+  {
+   "tick": 19544,
+   "id": "king5_left6",
+   "isLow": true
+  },
+  {
+   "tick": 19544,
+   "id": "king2_right6",
+   "isLow": true
+  },
+  {
+   "tick": 20191,
+   "id": "king3_left7",
+   "isLow": true
+  },
+  {
+   "tick": 20191,
+   "id": "king8_right7",
+   "isLow": true
+  },
+  {
+   "tick": 20592,
+   "id": "king3_right8",
+   "isLow": true
+  },
+  {
+   "tick": 21111,
+   "id": "king3_right8",
+   "isLow": false
+  },
+  {
+   "tick": 21189,
+   "id": "king3_left7",
+   "isLow": false
+  },
+  {
+   "tick": 21189,
+   "id": "king8_right7",
+   "isLow": false
+  },
+  {
+   "tick": 21272,
+   "id": "king5_left6",
+   "isLow": false
+  },
+  {
+   "tick": 21303,
+   "id": "king2_right6",
+   "isLow": false
+  },
+  {
+   "tick": 21356,
+   "id": "king6_left5",
+   "isLow": false
+  },
+  {
+   "tick": 21380,
+   "id": "king7_right5",
+   "isLow": false
+  },
+  {
+   "tick": 21450,
+   "id": "king4",
+   "isLow": false
+  },
+  {
+   "tick": 21456,
+   "id": "king5",
+   "isLow": false
+  },
+  {
+   "tick": 21535,
+   "id": "king3",
+   "isLow": false
+  },
+  {
+   "tick": 21536,
+   "id": "king8",
+   "isLow": false
+  },
+  {
+   "tick": 21592,
+   "id": "king3_right8",
+   "isLow": true
+  },
+  {
+   "tick": 21596,
+   "id": "king4_left8",
+   "isLow": true
+  },
+  {
+   "tick": 21613,
+   "id": "king6",
+   "isLow": false
+  },
+  {
+   "tick": 21617,
+   "id": "king2",
+   "isLow": false
+  },
+  {
+   "tick": 21648,
+   "id": "escape_fallen_king",
+   "isLow": true
+  },
+  {
+   "tick": 21673,
+   "id": "king8_right7",
+   "isLow": true
+  },
+  {
+   "tick": 21676,
+   "id": "king3_left7",
+   "isLow": true
+  },
+  {
+   "tick": 21695,
+   "id": "king_left1",
+   "isLow": false
+  },
+  {
+   "tick": 21697,
+   "id": "king7",
+   "isLow": false
+  },
+  {
+   "tick": 21755,
+   "id": "king2_right6",
+   "isLow": true
+  },
+  {
+   "tick": 21757,
+   "id": "king5_left6",
+   "isLow": true
+  },
+  {
+   "tick": 21836,
+   "id": "king7_right5",
+   "isLow": true
+  },
+  {
+   "tick": 21837,
+   "id": "king6_left5",
+   "isLow": true
+  },
+  {
+   "tick": 21917,
+   "id": "king5",
+   "isLow": true
+  },
+  {
+   "tick": 21918,
+   "id": "king4",
+   "isLow": true
+  },
+  {
+   "tick": 21998,
+   "id": "king8",
+   "isLow": true
+  },
+  {
+   "tick": 22002,
+   "id": "king3",
+   "isLow": true
+  },
+  {
+   "tick": 22080,
+   "id": "king6",
+   "isLow": true
+  },
+  {
+   "tick": 22080,
+   "id": "king2",
+   "isLow": true
+  },
+  {
+   "tick": 22161,
+   "id": "king_left1",
+   "isLow": true
+  },
+  {
+   "tick": 22162,
+   "id": "king7",
+   "isLow": true
+  }
+ ]
+}
