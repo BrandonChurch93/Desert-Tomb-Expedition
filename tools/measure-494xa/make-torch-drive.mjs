@@ -38,6 +38,35 @@ put("    if (!s.m.scorpionDefeated) throw new Error('STOP at Area 7 scorpion_def
     s = await state();
     logStep('7', 'wall_torches_494xa', true, 'lit=' + s.m.galleryTorchesLit.filter(Boolean).length + ' of ' + s.m.galleryTorchesLit.length + ' presses=' + JSON.stringify(torchLog494xa).slice(0, 1500), { walker: s.walker });
 `, false);
+// Two more blocks, both OFF unless a switch is set, so the drive is the same walk as before without them:
+//   DTE_DRIVE_TREASURY=1  after the far door of the Hall of Pillars opens, the wearer walks the path of area 4a in
+//                         world/layout.json (aisle, trough gap, door, chest, carved wall, door, aisle), looks round the
+//                         room for 8 s and goes on.
+//   DTE_DRIVE_SETBACK=1   on the Blade Bridge the wearer first stands in the swing of blade 1 until the game sets him
+//                         back to the near ledge (one set-back), then crosses as before.
+put("  await go([0, -44.69], { stop: 0.25 });\n  await goThroughDoor([0, -52.0], { stop: 0.25 });", `  if (process.env.DTE_DRIVE_TREASURY === '1') {
+    const P4A_494XA = JSON.parse(readFileSync(join(ROOT, 'world', 'layout.json'), 'utf8')).areas.find((a) => String(a.id) === '4a').path.map((p) => [p.p[0], p.p[2]]);
+    await go([0, -44.69], { stop: 0.25 });
+    for (const pt of P4A_494XA.slice(0, 4)) await go(pt, { stop: 0.4, maxS: 30 });
+    for (let i = 0; i < 30; i++) { await w.setHead([0, 1.6, 0], (i / 30) * 2 * Math.PI, 0); await e.step(16, 4); }
+    await upright();
+    s = await state();
+    const in4a494xa = s.areaId === '4a';
+    logStep('4a', 'treasury_visit_494xa', in4a494xa, 'pos=[' + f3(s.walker.x) + ', ' + f3(s.walker.z) + '] area=' + s.areaId + ' state=' + s.stateId, { walker: s.walker });
+    for (const pt of P4A_494XA.slice(4)) await go(pt, { stop: 0.4, maxS: 30 });
+  }
+`, true);
+put("    const sb0 = (await state()).d.setBackCount;\n    await go(SPAN_START, { stop: 0.1 });\n    for (let i = 0; i < 4; i++) {", `    if (process.env.DTE_DRIVE_SETBACK === '1') {
+      const c0494xa = (await state()).d.setBackCount;
+      await go(SPAN_START, { stop: 0.1 });
+      await go([0, BLADES[0].centre[2]], { stop: 0.08, maxS: 20 });
+      let waited494xa = 0;
+      while ((await state()).d.setBackCount === c0494xa && waited494xa < 900) { await e.step(4, 4); waited494xa += 4; }
+      await e.step(120, 4);
+      s = await state();
+      logStep('5', 'set_back_494xa', s.d.setBackCount > c0494xa, 'setBacks=' + s.d.setBackCount + ' last=' + (s.d.lastSetBack && s.d.lastSetBack.id) + ' waitedTicks=' + waited494xa + ' pos=[' + f3(s.walker.x) + ', ' + f3(s.walker.z) + '] state=' + s.stateId, { walker: s.walker });
+    }
+`, true);
 const outPath = join(TOOLS, 'emulator-full-playthrough-494tc-walltorches.generated.mjs');
 writeFileSync(outPath, src);
 console.log('494XA | wrote ' + outPath);

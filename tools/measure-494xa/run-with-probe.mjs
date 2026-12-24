@@ -65,6 +65,8 @@ const writeSummary = (final) => {
     presenting: summarise(rowsAll, samples, { onlyPresenting: true }),
     notPresenting: summarise(rowsAll, samples, { onlyPresenting: false }),
     samples, marks,
+    // A held view (seeded-view.mjs): the same split, only for the frames between the marks view_start and view_end.
+    ...(SPLIT && marks.some((m) => m.label === 'view_start') ? { view: (() => { const t0 = marks.find((m) => m.label === 'view_start').t; const e1 = marks.find((m) => m.label === 'view_end'); const t1 = e1 ? e1.t : Infinity; return splitTable(rowsAll.filter((r) => r[0] >= t0 && r[0] <= t1), samples, gpuAll, { onlyPresenting: true }); })() } : {}),
     ...(SPLIT ? { split: { presenting: splitTable(rowsAll, samples, gpuAll, { onlyPresenting: true }), notPresenting: splitTable(rowsAll, samples, gpuAll, { onlyPresenting: false }) }, gpuAnswers: gpuAll.length } : {}),
     ...(CAUSE ? { linkList: linkAll, causeTable: causeTable(rowsAll, samples, inv, trace), traceEvents: trace ? trace.length : null, traceError: meta.traceError || null, meshReadCostMs: inv.length ? inv.map((v) => v[2]).sort((x, y) => x - y)[Math.floor(inv.length / 2)] : null, meshReads: inv.length } : {}),
   };

@@ -1,6 +1,6 @@
 # GPU and headset measurements, job 494xa
 
-Written 5:50 PM MST, Wednesday, December 23, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+Written 6:33 PM MST, Wednesday, December 23, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
 
 ## Read this first
 
@@ -26,7 +26,7 @@ Written 5:50 PM MST, Wednesday, December 23, 2026, by the GPU and headset measur
 | Picture size | 320x180 unless a row says 3360x1760 | MEASURED |
 | Link | not throttled unless a row gives a speed; throttled runs add 20 ms delay | MEASURED |
 
-What was sent to the GPU: 102 jobs came back with a result (88 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 24,400 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
+What was sent to the GPU: 128 jobs came back with a result (114 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 30,197 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
 
 No job was still running when this was written. The longest job of all was tracked hands on software drawing with no wall torch: 9,491 s (limit 14,000 s, sent 3:11 PM MST, back 5:49 PM MST).
 
@@ -629,6 +629,172 @@ The probe reads, at each program-link call, the material name three.js writes at
 - The Treasury is not on this drive and has no split row.
 - These script times are for a desktop-class cloud core. A Quest 3's core is slower (STATED); I have no factor and give none.
 
+## Orders No. 3, job 1. The trial merge of `ce1211c9` + `21cecb69` on the 121st
+
+A merge of the two candidate commits on the 121st `95371ab5`, made on my machine only (no conflict; they touch different files), on no branch and never pushed; page code `index-6z4GeQ5q.js`. T4, renderer "ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)", 320x180, link not throttled, the wall-torch drive with all 16 torches lit in every run. A seeded proof run first (32.8 s; seeded mask wait 12.4 s, 1 run), then 5 runs, limit 2,400 s each. Cells: median / 95th percentile / worst frame in ms (frames over 1 s). MEASURED.
+
+**TRIAL MERGE ce1211c9 + 21cecb69 on the 121st (local, never pushed), T4, 320x180, 16 wall torches: run 1 and 2 controllers, run 3 controllers with the cause probe, run 4 tracked hands, run 5 desktop keys**
+
+| Area | run 1 | run 2 | run 3 | run 4 | run 5 |
+|---|---|---|---|---|---|
+| Dig Camp | 18.2 / 94.3 / 4,102 (1) | 20.7 / 101.2 / 3,521 (1) | 21.0 / 93.9 / 3,390 (1) | 17.0 / 73.7 / 4,536 (2) | 16.8 / 85.7 / 4,058 (4) |
+| Tomb Front | 17.2 / 81.0 / 2,650 (1) | 18.2 / 89.9 / 7,030 (2) | 17.2 / 67.8 / 6,858 (2) | 17.1 / 74.7 / 4,115 (1) | 16.8 / 38.6 / 2,646 (1) |
+| Entry Ramp | 17.7 / 79.5 / 8,581 (1) | 17.0 / 65.9 / 158 (0) | 17.1 / 59.5 / 125 (0) | 14.5 / 34.8 / 473 (0) | 16.8 / 17.2 / 83 (0) |
+| Hall of Pillars | 18.0 / 87.9 / 6,802 (3) | 17.5 / 72.5 / 5,099 (3) | 18.0 / 63.5 / 5,051 (3) | 16.0 / 45.6 / 5,259 (3) | 16.8 / 22.0 / 5,741 (3) |
+| Blade Bridge | 19.0 / 57.5 / 6,806 (4) | 20.1 / 56.9 / 4,941 (4) | 17.2 / 46.7 / 4,842 (4) | 16.4 / 53.8 / 5,747 (4) | 16.8 / 17.3 / 3,607 (1) |
+| Key Room | 17.4 / 59.0 / 126 (0) | 20.0 / 58.2 / 234 (0) | 16.9 / 50.1 / 136 (0) | 15.7 / 58.5 / 166 (0) | 16.8 / 17.5 / 84 (0) |
+| Gallery of Kings | 17.2 / 75.6 / 2,864 (1) | 19.8 / 70.5 / 2,449 (1) | 17.1 / 57.9 / 2,316 (1) | 14.8 / 79.3 / 2,556 (1) | 16.8 / 17.7 / 363 (0) |
+| Burial Chamber | 16.4 / 79.3 / 434 (0) | 17.2 / 78.5 / 683 (0) | 16.9 / 67.1 / 427 (0) | 16.0 / 84.8 / 473 (0) | 16.8 / 17.4 / 305 (0) |
+| Escape run, whole | 20.7 / 90.3 / 2,299 (3) | 24.1 / 72.9 / 2,048 (2) | 19.8 / 66.3 / 1,842 (2) | 17.4 / 100.0 / 2,161 (2) | 16.8 / 17.4 / 1,793 (2) |
+| Gallery, first entry: frames over 1 s / longest frame | 1 / 2,864 ms | 1 / 2,449 ms | 1 / 2,316 ms | 1 / 2,556 ms | 0 / 363 ms |
+| Gallery, return: frames over 1 s / longest frame | 0 / 158 ms | 0 / 126 ms | 0 / 99 ms | 0 / 139 ms | 0 / 97 ms |
+| Frames over 1 s, whole run (1 to 3 s + over 3 s) | 14 (9 + 5) | 13 (8 + 5) | 13 (8 + 5) | 13 (7 + 6) | 11 (8 + 3) |
+| Of those, standing out 3x from the 40 frames around (1 to 3 s + over 3 s) | 14 (9 + 5) | 13 (8 + 5) | 13 (8 + 5) | 13 (7 + 6) | 11 (8 + 3) |
+| Standing out in the Gallery: entry / return (longest) | 1 / 0 (2,864 ms) | 1 / 0 (2,449 ms) | 1 / 0 (2,316 ms) | 1 / 0 (2,556 ms) | 0 / 0 (0 ms) |
+| Mask pickup | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh drawn 0 ms after | accepted at first press, 0 s; mesh flag not readable |
+| Run: finished / wall time | yes / 276.9 s | yes / 268.5 s | yes / 246.0 s | yes / 594.6 s | yes / 300.9 s |
+
+Where every frame over 1 s falls, seconds, runs separated by a semicolon:
+
+| Place | 121st BEFORE (3 runs) | trial merge (3 runs) |
+|---|---|---|
+| Dig Camp | 4.0 ; 3.1 ; 3.4 | 4.1 ; 3.5 ; 3.4 |
+| Tomb Front | 2.6 ; 2.0 ; 2.2 | 2.7 ; 2.3 + 7.0 ; 2.2 + 6.9 |
+| Entry Ramp | 8.3 ; 6.4 ; 6.8 | 8.6 ; none ; none |
+| Hall of Pillars | 6.6 + 1.8 + 2.7 + 1.1 ; 5.0 + 1.4 + 2.2 ; 5.4 + 1.5 + 2.2 | 6.8 + 1.8 + 2.8 ; 5.1 + 1.6 + 2.2 ; 5.1 + 1.5 + 2.2 |
+| Blade Bridge | 6.6 + 1.4 + 2.8 + 4.1 ; 4.7 + 1.4 + 2.3 + 3.5 ; 5.4 + 1.3 + 2.3 + 3.4 | 6.8 + 1.4 + 2.9 + 4.3 ; 4.9 + 1.2 + 2.3 + 3.5 ; 4.8 + 1.1 + 2.2 + 3.3 |
+| Gallery of Kings | 2.9 + 38.7 ; 2.2 + 27.5 ; 2.3 + 29.7 | 2.9 ; 2.4 ; 2.3 |
+| Run out, Burial Chamber, the mask-lift frame | 19.0 ; 14.6 ; 15.5 | none ; none ; none |
+| Run out, Burial Chamber | 10.6 ; 8.0 ; 8.4 | none ; none ; none |
+| Run out, Key Room | 1.3 ; 1.0 ; 1.1 | 1.3 ; 1.1 ; 1.2 |
+| Run out, Blade Bridge | 1.0 ; none ; none | 1.0 ; none ; none |
+| Run out, Hall of Pillars | 2.2 ; 1.8 ; 1.9 | 2.3 ; 2.0 ; 1.8 |
+| Run out, Tomb Front | 8.4 + 6.6 ; 6.2 + 4.9 ; 6.5 + 5.2 | none ; none ; none |
+| Frames over 1 s, whole play | 20 ; 18 ; 18 | 14 ; 13 ; 13 |
+
+| Place | 121st hands | trial hands | 121st desktop (2 runs) | trial desktop |
+|---|---|---|---|---|
+| Dig Camp | 4.0 + 4.6 | 3.8 + 4.5 | 1.7 + 2.0 + 1.4 + 4.2 ; 2.1 + 2.5 + 1.6 + 5.0 | 1.6 + 2.1 + 1.4 + 4.1 |
+| Tomb Front | 4.3 | 4.1 | 2.7 ; 3.4 + 1.1 | 2.6 |
+| Hall of Pillars | 5.8 + 2.6 + 2.6 | 5.3 + 2.3 + 2.3 | 6.0 + 1.5 + 1.7 ; 7.5 + 1.8 + 2.1 | 5.7 + 1.4 + 1.6 |
+| Blade Bridge | 6.4 + 1.4 + 2.8 + 4.2 | 5.7 + 1.2 + 2.5 + 3.7 | 3.7 ; 4.6 | 3.6 |
+| Gallery of Kings | 2.9 + 38.3 | 2.6 | 20.4 + 8.2 + 16.0 + 7.5 ; 29.9 + 10.3 + 23.7 | none |
+| Run out, Burial Chamber, the mask-lift frame | 18.5 | none | none ; none | none |
+| Run out, Burial Chamber | 10.0 | none | 18.4 ; 22.7 | none |
+| Run out, Key Room | 1.2 | 1.2 | 1.1 ; 1.3 | 1.0 |
+| Run out, Hall of Pillars | 2.3 | 2.2 | 1.9 ; 2.3 | 1.8 |
+| Run out, Tomb Front | 8.1 + 6.5 | none | 7.5 + 6.2 ; 9.6 + 8.0 | none |
+| Frames over 1 s, whole play | 18 | 13 | 18 ; 18 | 11 |
+
+- Both fixes hold together: the second Gallery frame, the mask-lift frame, the Burial Chamber frame on the run out and the two Tomb Front frames on the run out are gone in all 5 runs. Frames over 1 s in a whole play: controllers 20, 18, 18 -> 14, 13, 13; tracked hands 18 -> 13; desktop keys 18, 18 -> 11.
+- What stays is the same as on the 121st: Dig Camp arrival, the Tomb Front door seal, the top of the Entry Ramp (the walker stands on the line between Tomb Front and the ramp, so the tables book that frame to either), Hall of Pillars, Blade Bridge, the first Gallery frame of 2.3 to 2.9 s, and three short ones on the run out.
+- Programs built in the whole play with the cause probe on (1 run each): 121st 913, live-only candidate alone 703, trial merge 661. Of the 661: 357 later drawn to the picture, 111 later only off-screen, 75 drawn once in the second they were built, 118 never drawn with.
+- Still there on the trial merge: the short stalls in the Gallery on the way in that build only programs never drawn to the picture: 29 frames of 0.25 s or more, 11.9 s together, 42 links (1 run). On the Blade Bridge 4 such frames, 8.7 s, 44 links.
+
+## Orders No. 3, job 1 (low item). The harness again: the 3 ms
+
+Scorpion's harness `tools/measure-gallery-freezes-494wh.mjs` on the T4, desktop keys, 320x180, one more run of each build, limit 2,400 s. MEASURED.
+
+| Build | Run | Return leg: work per frame, median / 95th ms | 7 legs: work per frame, median / 95th ms | Frames over 1 s: 7 legs / return leg / while lighting / cold walk before the Gallery | Wall time |
+|---|---|---|---|---|---|
+| 9d62580 | first | 10.2 / 11.5 | 8.7 / 11.2 | 0 / 0 / 0 / 5 | 287.6 s |
+| 9d62580 | repeat | 11.3 / 12.6 | 8.5 / 11.5 | 0 / 0 / 0 / 5 | 290.4 s |
+| 21cecb69 (live-only) | first | 13.8 / 16.3 | 11.3 / 14.2 | 0 / 0 / 0 / 6 | 305.3 s |
+| 21cecb69 (live-only) | repeat | 9.5 / 12.6 | 8.2 / 11.2 | 0 / 0 / 0 / 5 | 287.8 s |
+
+- In the repeat the live-only candidate is the lower one. The difference of about 3 ms in the first pair was the spread between two runs, not a difference between the builds (2 runs each).
+
+## Orders No. 3, job 4. The Gallery entry-door view at 3360x1760
+
+A fresh page; the wearer is set at [0, -71.0] on the Gallery floor (y -3.5), 0.8 m inside the door from the Key Room (door centre z -70.2 in `world/layout.json`), looking straight down the hall at the Burial doorway [0, -104.5]. The tool `seeded-view.mjs` waits until the deferred loads are done, then holds the view still for 20 s; only the frames of the hold are counted. T4, renderer "ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)", 3360x1760 (both eyes), link not throttled, 1 run per row, limit 1,800 s each. MEASURED.
+
+| Run | Play mode | Wall torches lit | Pacing | Steady frames in the hold | Frame gap ms, median / 95th | Script ms, median / 95th | GPU time by timer query ms, median / 95th | GPU busy share | Draw calls | Triangles | Wait for the deferred loads | Wall |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 121st, proof (10 s hold) | controller | 0 | unpaced, emulator clear off | 782 | 10 / 34.5 | 9.6 / 34.1 | 10.5 / 12.22 | 93 % (40 reads) | 296 | 551,482 | 91.5 s | 123.9 s |
+| 121st | controller | 0 | unpaced, emulator clear off | 1741 | 7.8 / 34.9 | 7.6 / 34.6 | 9.11 / 10.57 | 94 % (80 reads) | 296 | 551,482 | 83.3 s | 122.2 s |
+| 121st | hand | 0 | unpaced, emulator clear off | 1600 | 10.7 / 26.6 | 10.3 / 25.9 | 10.13 / 11.79 | 95 % (79 reads) | 296 | 551,482 | 72.8 s | 115.8 s |
+| 121st | controller | 16 | unpaced, emulator clear off | 1000 | 18.2 / 31.2 | 17.6 / 30.5 | 16.42 / 18.48 | 91 % (79 reads) | 478 | 721,354 | 121.1 s | 164.3 s |
+| 121st | controller | 0 | paced by the browser, emulator clear on | 900 | 19.4 / 39.5 | 19.1 / 39.3 | 7.66 / 8.33 | 57 % (79 reads) | 296 | 551,482 | 59.3 s | 96.6 s |
+| 121st | controller | 16 | paced by the browser, emulator clear on | 804 | 23.9 / 32.8 | 23.5 / 32.1 | 12.04 / 13.23 | 67 % (78 reads) | 478 | 721,354 | 76.1 s | 113.6 s |
+| trial merge | controller | 0 | unpaced, emulator clear off | 1807 | 7.4 / 35.8 | 7.2 / 35.4 | 8.85 / 10.32 | 95 % (81 reads) | 296 | 551,482 | 78.2 s | 118.4 s |
+| trial merge | controller | 16 | unpaced, emulator clear off | 1193 | 14.3 / 32.7 | 13.9 / 32.1 | 13.14 / 15.51 | 89 % (79 reads) | 478 | 721,354 | 90.6 s | 133.5 s |
+| trial merge | controller | 0 | paced by the browser, emulator clear on | 804 | 23.6 / 36.2 | 23.1 / 34.5 | 8.79 / 12.93 | 47 % (79 reads) | 296 | 551,482 | 68.5 s | 110.3 s |
+| trial merge | controller | 16 | paced by the browser, emulator clear on | 739 | 26.6 / 35.1 | 26.1 / 34.5 | 10.66 / 12.3 | 50 % (80 reads) | 478 | 721,354 | 74.4 s | 116.5 s |
+
+- With all 16 wall torches lit the view costs the T4 about 1.5 to 1.8 times the GPU time of the unlit view (unpaced: 9.1 -> 16.4 ms on the 121st, 8.9 -> 13.1 ms on the trial merge).
+- With the torches lit the trial merge reads lower than the 121st in both pairs (16.4 -> 13.1 ms unpaced, 12.0 -> 10.7 ms paced), 1 run each. With no torch lit the two builds read the same within the run spread (the 121st alone: 9.1, 10.1 and 10.5 ms).
+- Limit: setting the 16 torches on a seeded page moves the game state to the scorpion fight (`gallery_scorpion_fight`), so the torch rows include what that state adds. The rows with no torch are in the state `front_canyon_entry`.
+- The paced rows carry the emulator's own frame clear, which makes the page wait for the frame before; only their GPU time is of use.
+- Whether a Quest 3 holds its frame rate on this view: UNKNOWN. A T4 figure does not carry over.
+
+## Orders No. 3, job 7. Second use runs, a Treasury visit with a set-back, and the bridge row
+
+T4, renderer "ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)", 320x180, limit 2,400 s each, 1 run per cell unless it says otherwise. MEASURED.
+
+A second use run per build (controllers, 16 wall torches, cause probe on):
+
+| What | 121st `95371ab5`, first / second run | Live-only `21cecb69`, first / second | Trial merge, first / second |
+|---|---|---|---|
+| Programs built in the whole play | 913 / 916 | 703 / 710 | 661 / 651 |
+| Later drawn to the picture | 593 / 596 | 394 / 399 | 357 / 352 |
+| Later drawn only off-screen | 110 / 111 | 111 / 111 | 111 / 111 |
+| Drawn once, in the second they were built | 87 / 83 | 79 / 81 | 75 / 73 |
+| Never drawn with | 123 / 126 | 119 / 119 | 118 / 115 |
+| Gallery on the way in: frames of 0.25 s or more that build only programs never drawn to the picture | 30 frames, 12.5 s / 38 frames, 17.0 s | 40 frames, 18.1 s / 29 frames, 11.8 s | 29 frames, 11.9 s / 32 frames, 12.9 s |
+| Frames over 1 s, whole play | 18 / 18 | 15 / 15 | 13 / 13 |
+| Wall time | 285.1 / 344.9 s | 281.8 / 274.2 s | 246.0 / 217.4 s |
+
+- The use table repeats. The count of short Gallery stalls moves between 29 and 40 from run to run on one build; it does not separate the builds.
+
+One use run with a Treasury visit and a set-back (trial merge, controllers, 16 torches, 329.3 s). The torch drive got two switches, off unless set: `DTE_DRIVE_TREASURY=1` walks the path of area 4a in `world/layout.json` after the Hall far door opens and looks round for 8 s; `DTE_DRIVE_SETBACK=1` stands the wearer in the swing of blade 1 until the game sets him back (`sb_bridge_blade`, 1 counted), then he crosses. Seconds per frame over 1 s:
+
+| Place | trial merge, plain use runs (2 runs) | trial merge, with the Treasury visit and one set-back |
+|---|---|---|
+| Dig Camp | 3.4 ; 3.4 | 4.1 |
+| Tomb Front | 2.2 + 6.9 ; 2.2 | 2.7 |
+| Entry Ramp | none ; 6.7 | 8.4 |
+| Hall of Pillars | 5.1 + 1.5 + 2.2 ; 5.2 + 1.5 + 2.2 | 6.8 + 1.9 + 2.9 + 1.8 |
+| Treasury | none ; none | 8.2 + 2.0 |
+| Blade Bridge | 4.8 + 1.1 + 2.2 + 3.3 ; 5.2 + 1.3 + 2.3 + 3.4 | 6.6 + 1.5 + 3.0 + 4.4 |
+| Gallery of Kings | 2.3 ; 2.3 | 2.9 |
+| Run out, Key Room | 1.2 ; 1.1 | 1.4 |
+| Run out, Hall of Pillars | 1.8 ; 1.9 | 2.3 |
+| Frames over 1 s, whole play | 13 ; 13 | 16 |
+
+- The Treasury: 5 frames of 0.25 s or more, 12.1 s together, 50 links; all 51 programs built there were later drawn to the picture. It is a first-sight freeze of 8.2 s that the plain walk never shows.
+- The set-back: no frame of 250 ms or more at the set-back or in the 10 s after it. The four Blade Bridge frames all fall before the wearer steps on the span.
+- Programs built: 708 (406 picture, 111 off-screen, 73 once, 118 never).
+- The machine ran slow in this run: every long frame is about 1.3 times that of the other trial runs. STATED, my estimate: this happens in roughly one T4 job in three or four.
+
+The bridge row in the measures of the Treasury helper's recipe (job 494wy, Part B): a cold page, cache off, 10 Mbit/s with 20 ms delay; the frame gaps in the Blade Bridge on the way in. These walks light no wall torch.
+
+| Run | Play mode | Link | Frames in the area | Gap ms: median / 95th / 99th / worst | Gaps of 250 ms or more | Gaps of 500 ms or more | Gaps over 1 s (seconds) | Time in the area | Play finished / wall |
+|---|---|---|---|---|---|---|---|---|---|
+| 121st | controller | 10 Mbit/s, 20 ms, cache off | 644 | 16.9 / 71.5 / 493.7 / 6,848 | 8 | 6 | 6.8 + 1.4 + 2.7 + 3.9 | 34.2 s | yes / 237.6 s |
+| 121st | hand | 10 Mbit/s, 20 ms, cache off | 1,876 | 21.2 / 65.7 / 83.1 / 6,812 | 5 | 5 | 6.8 + 1.5 + 2.8 + 4.1 | 67.0 s | yes / 572.0 s |
+| 121st | desktop keys | 10 Mbit/s, 20 ms, cache off | 1,545 | 16.8 / 17.5 / 35.9 / 3,539 | 1 | 1 | 3.5 | 29.6 s | yes / 297.2 s |
+| trial merge | controller | 10 Mbit/s, 20 ms, cache off | 594 | 16.8 / 57.0 / 437.1 / 5,711 | 6 | 4 | 5.7 + 1.2 + 2.3 + 3.4 | 27.5 s | yes / 177.3 s |
+| trial merge | hand | 10 Mbit/s, 20 ms, cache off | 1,697 | 15.9 / 45.6 / 63.3 / 5,125 | 5 | 5 | 5.1 + 1.2 + 2.3 + 3.4 | 47.3 s | yes / 377.6 s |
+| trial merge | desktop keys | 10 Mbit/s, 20 ms, cache off | 1,526 | 16.8 / 17.3 / 29.8 / 3,651 | 1 | 1 | 3.7 | 29.4 s | yes / 265.9 s |
+
+The whole of those plays, seconds per frame over 1 s:
+
+| Place | 121st, controllers | trial merge, controllers | 121st, tracked hands | trial merge, tracked hands | 121st, desktop keys | trial merge, desktop keys |
+|---|---|---|---|---|---|---|
+| Dig Camp | 4.0 | 3.4 | 4.1 | 3.4 | 1.8 + 2.0 + 1.4 | 1.7 + 2.0 + 1.4 |
+| Tomb Front | 2.6 | 2.2 | 4.3 + 4.2 | 2.2 + 7.5 | 4.1 + 2.8 | 4.4 + 2.8 + 1.0 |
+| Hall of Pillars | 7.2 + 1.9 + 2.6 | 5.7 + 1.6 + 2.3 | 6.0 + 2.5 + 2.5 | 4.8 + 2.2 + 2.2 | 5.8 + 1.4 + 1.6 | 5.9 + 1.5 + 1.6 |
+| Blade Bridge | 6.8 + 1.4 + 2.7 + 3.9 | 5.7 + 1.2 + 2.3 + 3.4 | 6.8 + 1.5 + 2.8 + 4.1 | 5.1 + 1.2 + 2.3 + 3.4 | 3.5 | 3.7 |
+| Run out, Burial Chamber, the mask-lift frame | 18.4 | none | 20.2 | none | none | none |
+| Run out, Burial Chamber | none | none | none | none | 17.4 | none |
+| Run out, Key Room | 1.3 | 1.1 | 1.3 | 1.1 | 1.0 | 1.1 |
+| Run out, Blade Bridge | none | none | 1.1 | none | none | none |
+| Run out, Hall of Pillars | 2.2 | 1.9 | 2.3 | 1.9 | 1.8 | 1.8 |
+| Run out, Tomb Front | 8.1 + 6.5 | none | 8.6 + 7.0 | none | 7.4 + 6.6 | none |
+| Frames over 1 s, whole play | 14 | 11 | 16 | 12 | 14 | 12 |
+
+- The bridge freezes are the same four in a headset session on both builds (one on desktop keys); neither candidate touches them and the slow link adds none.
+
 ## What is UNKNOWN or open
 
 - Every figure for a real Quest 3: UNKNOWN. A T4 is not the chip of a Quest 3, a desktop Chrome is not the Quest browser, and the emulator is not the headset.
@@ -636,7 +802,7 @@ The probe reads, at each program-link call, the material name three.js writes at
 - Tracked hands on software drawing with the 16 wall torches lit: NOT MEASURED (the one software run with tracked hands lit no wall torch and took 9,491 s).
 - The 4 Gallery frames of 11.7 to 13.3 s in the first software desktop run with no wall torch: cause UNKNOWN; not seen again in 1 repeat.
 - Desktop keys on a link slower than 5 Mbit/s and controllers on a link slower than 10 Mbit/s: the drives stop before the end; no whole-walk figures.
-- The harness on the T4 showed a difference of about 3 ms in steady work between `9d62580` and the live-only candidate in 1 run each; it was not repeated, so no claim is made either way.
+- The trial merge is my local merge, not the 123rd; the 123rd itself is NOT MEASURED.
 - Most rows have 1 to 3 runs. The long frames differ from run to run on the T4: the long Gallery frame of the 121st read 27.5, 29.7 and 38.7 s in three controller runs.
 
 ## Tools pushed with this report
@@ -644,8 +810,8 @@ The probe reads, at each program-link call, the material name three.js writes at
 All under `tools/measure-494xa/`. None of them changes the game.
 
 - `launch.mjs`, `proof.mjs`, `probe.mjs`, `run-with-probe.mjs`: the browser launcher, the proof frame, the in-page probe and the wrapper that runs a drive with the probe. Switches: `DTE_DRAW`, `DTE_SIZE`, `DTE_LINK_MBPS`, `DTE_LINK_LATENCY_MS`, `DTE_UNCAPPED`, `DTE_CAUSE`, `DTE_SPLIT`, `DTE_NO_FRAME_CLEAR`, `DTE_OUT`.
-- `walk-1to5-treasury.mjs`, `desktop-full-walk.mjs`, `make-torch-drive.mjs`, `seeded-mask-lift.mjs`: the drives.
+- `walk-1to5-treasury.mjs`, `desktop-full-walk.mjs`, `make-torch-drive.mjs`, `seeded-mask-lift.mjs`, `seeded-view.mjs` (a standing view held still; `DTE_VIEW_S`, `DTE_VIEW_TORCHES`, `DTE_VIEW_AT`, `DTE_VIEW_TO`): the drives.
 - `modal_common.py`, `job_run.py`, `job_proof.py`, `wait.py`, `submit.sh`, `fetch.sh`, `build-overlay.sh`: sending a job to the cloud GPU with a time limit and reading its result back as text.
-- `report_rows.py`, `where_table.py`, `spikes.py`, `table.py`, `show.py`, `cause_table.py`, `split_table.py`, `util_table.py`, `calls_table.py`, `links_table.py`, `use_table.py`: the tables in this file.
+- `report_rows.py`, `where_table.py`, `spikes.py`, `table.py`, `show.py`, `cause_table.py`, `split_table.py`, `util_table.py`, `calls_table.py`, `links_table.py`, `use_table.py`, `view_table.py`, `bridge_row.py`: the tables in this file.
 
 The result files themselves stay under `out/work/494xa/`, which git ignores; they are not pushed.
