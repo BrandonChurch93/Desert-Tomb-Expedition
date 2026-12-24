@@ -6,6 +6,8 @@ import {
   PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
   RoomWarmupQueue,
   visibleLightSignature,
+  XR_GALLERY_CUBE_NO_TONE_HIDDEN_WARMUP_NAMES,
+  XR_GALLERY_CUBE_NO_TONE_WARMUP_AREAS,
 } from './roomWarmup';
 import { ScorpionRig } from '../creatures/scorpion';
 
@@ -378,5 +380,34 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     expect(shadowVisibleDuringJitDraw).toBe(true);
     expect(shadow.visible).toBe(false);
     rig.dispose();
+  });
+
+  it('collects area 6 and corridors_built portals for XR_GALLERY_CUBE_NO_TONE_WARMUP_AREAS (Order 495cd commit a)', () => {
+    const world = new THREE.Group();
+    const area6 = new THREE.Group();
+    area6.userData = { areaId: '6' };
+    const krMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
+    krMesh.name = 'keyroom_wall_test';
+    area6.add(krMesh);
+    world.add(area6);
+
+    const corridors = new THREE.Group();
+    corridors.name = 'corridors_built';
+    const portalMajor = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
+    portalMajor.name = 'corridors_portals_major';
+    corridors.add(portalMajor);
+    world.add(corridors);
+
+    const collected = collectWarmupMeshesForAreas(
+      world,
+      XR_GALLERY_CUBE_NO_TONE_WARMUP_AREAS,
+      XR_GALLERY_CUBE_NO_TONE_HIDDEN_WARMUP_NAMES,
+      false,
+      false,
+      true,
+    );
+    const names = collected.map((o) => o.name);
+    expect(names).toContain('keyroom_wall_test');
+    expect(names).toContain('corridors_portals_major');
   });
 });

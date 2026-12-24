@@ -51,6 +51,8 @@ import {
   PILLARS_FAR_DOOR_WARMUP_AREAS,
   TREASURY_APPROACH_HIDDEN_WARMUP_NAMES,
   TREASURY_APPROACH_WARMUP_AREAS,
+  XR_GALLERY_CUBE_NO_TONE_HIDDEN_WARMUP_NAMES,
+  XR_GALLERY_CUBE_NO_TONE_WARMUP_AREAS,
   warmSceneForXrSession,
   warmSceneForXrSessionAsync,
   type EngineRoomWarmupSlotRequest,
@@ -2737,12 +2739,13 @@ export class Engine {
       };
       slots.push({
         id: 'xrGalleryCubeNoToneK14',
-        areaIds: ['7', '8', '9'],
+        areaIds: XR_GALLERY_CUBE_NO_TONE_WARMUP_AREAS,
+        hiddenNames: XR_GALLERY_CUBE_NO_TONE_HIDDEN_WARMUP_NAMES,
         batchSize: roomBatch,
         includeHidden: true,
         offscreenTarget: true,
         onBeforeSlice: () => {
-          recordSlotBefore('xrGalleryCubeNoToneK14', '7,8,9');
+          recordSlotBefore('xrGalleryCubeNoToneK14', '6,7,8,9,corridors_built');
           this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true);
         },
         onAfterSlice: () => {

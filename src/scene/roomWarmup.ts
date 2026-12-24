@@ -32,6 +32,8 @@ export const TREASURY_APPROACH_HIDDEN_WARMUP_NAMES: readonly string[] = [
   'corridors_built',
 ];
 export const GALLERY_ENV_WARMUP_AREAS: readonly string[] = ['7'];
+export const XR_GALLERY_CUBE_NO_TONE_WARMUP_AREAS: readonly string[] = ['6', '7', '8', '9'];
+export const XR_GALLERY_CUBE_NO_TONE_HIDDEN_WARMUP_NAMES: readonly string[] = ['corridors_built'];
 export const BURIAL_K14_WARMUP_AREAS: readonly string[] = ['8'];
 export const DEFAULT_WARMUP_BATCH_SIZE = 4;
 
