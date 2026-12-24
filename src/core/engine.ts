@@ -2523,6 +2523,7 @@ export class Engine {
   private readonly fixedLights = typeof window === 'undefined' || new URLSearchParams(window.location.search).get('fixedLights') !== '0'; // Ruling 538xh (Job 494zd): fixed K=14 is default on in live play; `?fixedLights=0` restores 125th per-room counts.
   private readonly cullEye = new THREE.Vector3();
   private readonly engineWarmup = new EngineWarmupQueue();
+  private readonly loggedWarmupSlots = new Set<string>();
   private warmupFrameToken = 0;
   private xrSessionSupported = false;
   private xrSessionWarmed = false;
@@ -2708,7 +2709,13 @@ export class Engine {
         batchSize: roomBatch,
         includeHidden: true,
         offscreenTarget: true,
-        onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
+        onBeforeSlice: () => {
+          if (!this.loggedWarmupSlots.has('xrGalleryCubeNoToneK14')) {
+            this.loggedWarmupSlots.add('xrGalleryCubeNoToneK14');
+            console.info('[495bs-warmup] slot=xrGalleryCubeNoToneK14 areas=7,8,9 offscreen=true');
+          }
+          this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true);
+        },
         onAfterSlice: () => this.pointLightPool?.restore(),
       });
       slots.push({
@@ -2720,7 +2727,13 @@ export class Engine {
           ...TREASURY_APPROACH_HIDDEN_WARMUP_NAMES,
         ],
         includeHidden: true,
-        onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
+        onBeforeSlice: () => {
+          if (!this.loggedWarmupSlots.has('xrAheadAllRoomsK14')) {
+            this.loggedWarmupSlots.add('xrAheadAllRoomsK14');
+            console.info('[495bs-warmup] slot=xrAheadAllRoomsK14 areas=3,4,4a,5,6,7,8,9 offscreen=false');
+          }
+          this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true);
+        },
         onAfterSlice: () => this.pointLightPool?.restore(),
       });
     }

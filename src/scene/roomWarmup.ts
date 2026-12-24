@@ -1034,6 +1034,29 @@ export class EngineWarmupQueue {
         } else if (typeof ctx.renderer.compile === 'function') {
           ctx.renderer.compile(obj, ctx.camera, ctx.scene);
         }
+        // Order 495bu: transparent DoubleSide materials (!forceSinglePass) draw a BackSide
+        // (FLIP_SIDED) pass before FrontSide; compileAsync only warms the current side.
+        const rawMat = (obj as { material?: THREE.Material | THREE.Material[] }).material;
+        const mats = rawMat ? (Array.isArray(rawMat) ? rawMat : [rawMat]) : [];
+        const doubleSideTrans = mats.filter(
+          (m): m is THREE.Material =>
+            Boolean(m && m.transparent && m.side === THREE.DoubleSide && !m.forceSinglePass),
+        );
+        if (doubleSideTrans.length > 0) {
+          for (const m of doubleSideTrans) m.side = THREE.BackSide;
+          try {
+            if (typeof ctx.renderer.compileAsync === 'function') {
+              const pBack = ctx.renderer.compileAsync(obj, ctx.camera, ctx.scene);
+              if (pBack && typeof (pBack as Promise<unknown>).then === 'function') {
+                promises.push(pBack);
+              }
+            } else if (typeof ctx.renderer.compile === 'function') {
+              ctx.renderer.compile(obj, ctx.camera, ctx.scene);
+            }
+          } finally {
+            for (const m of doubleSideTrans) m.side = THREE.DoubleSide;
+          }
+        }
       }
     } catch {
       // Ignore transient compile errors; Three.js compiles on first draw.
