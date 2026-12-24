@@ -624,6 +624,11 @@ export function createEscapeInPassWarmupDriver(
     }
     const frame = renderer.info?.render?.frame ?? -1;
     if (frame >= 0 && frame === lastRenderFrame) return;
+    // Ruling 538ve / Job 494xu: while WebXR is presenting, drawing into a plain 4x4
+    // WebGLRenderTarget lacks isXRRenderTarget and strips TONE_MAPPING, compiling unused
+    // tone-mapping-off shader twins in Gallery/Burial. Keep renderer.compile() against the
+    // active XR target and skip the off-screen 4x4 draw while XR is presenting.
+    const xrPresenting = Boolean(renderer.xr?.enabled && renderer.xr?.isPresenting);
 
     camera.getWorldPosition(tmpCamPos);
 
@@ -657,7 +662,7 @@ export function createEscapeInPassWarmupDriver(
         }
       }
 
-      if (jitOffscreen && batch.length > 0) {
+      if (jitOffscreen && !xrPresenting && batch.length > 0) {
         if (!warmupTarget) {
           warmupTarget = new THREE.WebGLRenderTarget(4, 4, {
             type: THREE.HalfFloatType,
@@ -730,21 +735,23 @@ export function createEscapeInPassWarmupDriver(
           } catch {
             // Fallback to first-draw compile if a transient mesh cannot compile yet.
           }
-          if (!warmupTarget) {
-            warmupTarget = new THREE.WebGLRenderTarget(4, 4, {
-              type: THREE.HalfFloatType,
-              depthBuffer: true,
-              stencilBuffer: false,
-            });
-          }
-          if (!warmupCam) {
-            warmupCam = new THREE.PerspectiveCamera();
-          }
-          inWarmupRender = true;
-          try {
-            jitWarmupSingleObjectOffscreen(renderer, scene, camera, targetMesh, warmupTarget, warmupCam);
-          } finally {
-            inWarmupRender = false;
+          if (!xrPresenting) {
+            if (!warmupTarget) {
+              warmupTarget = new THREE.WebGLRenderTarget(4, 4, {
+                type: THREE.HalfFloatType,
+                depthBuffer: true,
+                stencilBuffer: false,
+              });
+            }
+            if (!warmupCam) {
+              warmupCam = new THREE.PerspectiveCamera();
+            }
+            inWarmupRender = true;
+            try {
+              jitWarmupSingleObjectOffscreen(renderer, scene, camera, targetMesh, warmupTarget, warmupCam);
+            } finally {
+              inWarmupRender = false;
+            }
           }
 
           if (isAllDone()) {
