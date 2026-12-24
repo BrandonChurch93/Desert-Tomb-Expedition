@@ -1,0 +1,366 @@
+#!/usr/bin/env node
+/**
+ * Job 494yd (lead, 9:24 PM MT Dec 23), measure only: in headset the Blade Bridge's oil basin and its pull chain must
+ * NOT answer a press at range (3 m), with controllers and with tracked hands; a touch must still work.
+ * On the built page in the emulated Quest 3 session (iwer; a software headset, NOT a real Quest 3).
+ * MODE=hand: tracked hands (pinch, Dig Camp's shared arm swing). MODE=controller: squeeze takes, trigger uses, left stick walks.
+ * HAND=right (default): the RIGHT hand is empty and presses, the LEFT keeps the lit torch. HAND=left: mirrored.
+ * Set by the TEST (said in the output, SEEDED): after the camp's tools are taken by hand the walker is put on the
+ * Bridge's near ledge [0, -54.6]; the four sound packs are answered with silence when SILENT_PACK=1.
+ * No picture is saved or opened. Nothing is drawn over a picture. No file of the game is edited.
+ * The camp set-up and the helpers are those of out/work/keyroom_r56/jam_rows.mjs (jobs 494tn, 494ug, 494vh, 494vs).
+ *
+ *   MODE=controller node out/work/keyroom_r58/bridge_rows.mjs
+ */
+import { readFileSync } from 'node:fs';
+import { openEmulator, wearer, ARM_M, BENT_HEAD_M } from '../../../tools/lib/emulator.mjs';
+import { loadConfig } from '../../../tools/lib/config.mjs';
+import { armSwinger } from '../../../tools/arm-swing.mjs'; // Dig Camp's shared arm-swing walk (538rh item 5), tracked in the tree since the 98th
+
+const config = loadConfig({ quiet: true });
+const layout = JSON.parse(readFileSync(new URL('../../../world/layout.json', import.meta.url), 'utf8'));
+const areaOf = (id) => layout.areas.find((x) => String(x.id) === String(id));
+const pathOf = (id) => areaOf(id).path.map((s) => s.p);
+const HZ = config.clock.tickHz;
+const FLOOR_Y = -3.5;
+const KEY = [-0.6, -2.46, -68];
+const GEARS = [-2.875, -2.1, -69];
+const TORCH_RIGHT = [1.2, -1.34, -67.4];
+const TORCH_FAR = [-1.49, -1.52, -69.82];
+const LAMP_FLAME = [24.36, -0.2, 52.154];
+const RIDE_UP = 0.9;
+const STEPS = process.env.STEPS ? process.env.STEPS.split(',') : null;
+const MODE = process.env.MODE === 'controller' ? 'controller' : 'hand'; // 'hand': tracked hands (pinch, arm swing); 'controller': two controllers (squeeze takes, trigger uses, left stick walks)
+let handOff = (process.env.HAND_OFF ?? (MODE === 'controller' ? '0,0,0' : '0.13,0,0.015')).split(',').map(Number);
+const p3 = (p) => `[${p.map((v) => Number(v).toFixed(2)).join(', ')}]`;
+
+const t0 = Date.now();
+const f2 = (v) => (v === null || v === undefined ? String(v) : Number(v).toFixed(2));
+const f3 = (v) => (v === null || v === undefined ? String(v) : Number(v).toFixed(3));
+const say = (label, shown) => console.log(`[${((Date.now() - t0) / 1000).toFixed(0)}s] ${label} | ${shown}`);
+const one = (actions) => (actions.length ? actions.map((x) => `${x.hand ?? '?'} ${x.kind ?? '?'}@${x.tick}:${x.action}(${x.detail ?? ''})`).join('; ') : 'none');
+import { instrument, soundRead, soundLine, m35Verdict, wedgeRead, pullWords, JAM_STAND, drainPullWords, inLiftWords, stampLine, packLoadLine, wallTorchPoints, SILENT } from '../keyroom_r55/pull_lib.mjs';
+// Round 53 (job 494ug): HAND=left runs the whole thing mirrored: the pry bar, the key, the jam and the pull by the LEFT
+// hand (the page's "other" hand), the lit torch kept shut in the RIGHT (the page's "main" hand).
+const PULL = process.env.HAND === 'left' ? 'left' : 'right';
+const HOLD_SIDE = PULL === 'left' ? 'right' : 'left';
+const PULL_LOC = PULL === 'left' ? 'other_hand' : 'main_hand';
+const HOLD_LOC = PULL === 'left' ? 'main_hand' : 'other_hand';
+const WT = wallTorchPoints();
+
+const heldRoutes = []; const notFound = [];
+const e = await openEmulator({ tier: 'rough', onPage: (page) => {
+  page.on('response', (r) => { if (r.status() === 404) notFound.push(r.url().replace(/^https?:\/\/[^/]+/, '')); });
+  instrument(page).catch((err) => console.log(`instrument failed: ${err}`));
+} });
+const call = (n, ...aa) => e.page.evaluate(([nn, x]) => window.__DTE__[nn](...x), [n, aa]);
+const w = wearer(e, config);
+const SW = armSwinger(e, w, config, { roomM: 0, coastM: Number(process.env.COAST_M ?? 0.05) }); // no real steps: the reaches below take the head over the middle of the floor space
+const state = () => call('state');
+
+const MECH_RE = /bridge/i;
+const mechOf = (r) => Object.fromEntries(Object.entries(r.mechanisms ?? {}).filter(([k]) => MECH_RE.test(k)));
+const fullMech = async () => { const m = (await state()).mechanisms; return Object.fromEntries(Object.entries(m).filter(([k]) => MECH_RE.test(k))); };
+const short = (v) => (typeof v === 'number' ? f3(v) : Array.isArray(v) ? `[${v.map((x) => (typeof x === 'number' ? f2(x) : String(x))).join(',')}]` : JSON.stringify(v));
+const mechLine = (m) => Object.entries(m).map(([k, v]) => `${k}=${short(v)}`).join(' ');
+const mechDiff = (a, b) => { const out = []; for (const k of Object.keys(b)) if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) out.push(`${k}: ${short(a[k])} -> ${short(b[k])}`); return out.length ? out.join('; ') : 'no change'; };
+const msgsOnly = (r) => { const live = (r.messages ?? []).filter((m) => (m.opacity ?? 1) > 0.02); return live.length ? live.map((m) => `"${m.text}"(${m.thing}/${m.kind}, opacity ${f2(m.opacity)}, in view ${m.inEyes.some((v) => Math.abs(v[0]) <= 1 && Math.abs(v[1]) <= 1 && v[2] < 1)})`).join(' ') : 'no messages'; };
+const spritesOf = (r) => { const vis = (r.words ?? []).filter((x) => x.visible && (x.opacity ?? 1) > 0.02); return vis.length ? vis.map((x) => `[${x.position.map((v) => Number(v).toFixed(2)).join(', ')}]`).join(' ') : 'none'; };
+const msgs = (r) => `${msgsOnly(r)}; word sprites showing at ${spritesOf(r)}`;
+const wordsShown = (r) => (r.words ?? []).filter((x) => x.visible && x.opacity > 0.02).length;
+const toolsLine = (r) => ['torch', 'prybar', 'key'].map((id) => `${id}:${r.tools[id]?.location}${id === 'torch' ? (r.tools.torch.lit ? ',lit' : ',unlit') : ''}`).join(' ');
+const where = (r) => `[${f2(r.walker.x)}, ${f2(r.walker.z)}] area ${r.areaId} tick ${r.tick}`;
+let unitName = null;
+const rows = async () => {
+  const inv = await call('meshInventory');
+  if (!unitName) {
+    const units = {}; for (const r of inv) units[r.unit] = (units[r.unit] ?? 0) + 1;
+    unitName = 'bridge';
+    say('units', `rows by unit: ${JSON.stringify(units)}; the Bridge's unit: ${unitName}`);
+  }
+  const mine = inv.filter((r) => r.unit === unitName);
+  const sum = (k) => mine.reduce((n, r) => n + (r[k] ?? 0), 0);
+  const by = {}; for (const r of mine) by[r.resolvedPartId ?? r.rawLabel] = (by[r.resolvedPartId ?? r.rawLabel] ?? 0) + (r.visibleCount ?? 0);
+  return { drawn: sum('visibleCount'), flagged: sum('visibleStandInCount'), named: mine.filter((r) => (r.visibleStandInCount ?? 0) > 0).map((r) => r.resolvedPartId ?? r.rawLabel), by };
+};
+const rowsDiff = (a, b) => { const out = []; for (const k of new Set([...Object.keys(a.by), ...Object.keys(b.by)])) if ((a.by[k] ?? 0) !== (b.by[k] ?? 0)) out.push(`${k} ${a.by[k] ?? 0}->${b.by[k] ?? 0}`); return `drawn ${a.drawn}->${b.drawn}, flagged drawn ${b.flagged}${out.length ? `; rows: ${out.slice(0, 14).join(', ')}${out.length > 14 ? ` (+${out.length - 14})` : ''}` : '; no row changed'}`; };
+
+// ---- the arm swing ---------------------------------------------------------------------------------------------
+const AMP = 0.24;
+const COAST_M = Number(process.env.COAST_M ?? 0.42);
+const NEAR_MPS = Number(process.env.NEAR_MPS ?? 0.4);
+/* notFound: declared before the page is opened */ // the walk holds 0.35 s after the last swing: about 0.45 m at walking speed
+const speed = {};
+let phase = 0; let dir = 1;
+const handsAt = async () => { await e.set({ left: { p: SW.posed('left') }, right: { p: SW.posed('right') } }); };
+/** Controllers: the left stick pushed forward, the head turned toward the point (the wearer's own walkTo). */
+const stickTo = async (point, { stop = 0.15, run = false } = {}) => {
+  const t = await w.walkTo(point, { stop, run, perFrame: 2 });
+  return { ticks: t.ticks, held: t.left > stop + 0.1, reached: t.left <= stop + 0.1, left: t.left };
+};
+/** Walks by Dig Camp's shared arm swing to within `stop` m of [x, z]. */
+const swingTo = async (point, { stop = 0.15 } = {}) => {
+  const r0 = await e.report();
+  const from = [r0.walker.x, r0.walker.z];
+  const t = MODE === 'controller' ? await stickTo(point, { stop }) : await SW.swingTo(point, { stop });
+  const r = await e.report();
+  return { ticks: r.tick - r0.tick, held: t.held, reached: t.reached, from, walker: r.walker, left: Math.hypot(point[0] - r.walker.x, point[1] - r.walker.z), areaId: r.areaId };
+};
+const walked = (x) => `${x.ticks} ticks of the shared arm swing from [${f2(x.from[0])}, ${f2(x.from[1])}] to [${f2(x.walker.x)}, ${f2(x.walker.z)}] (${f2(x.left)} m from the point${x.held ? ', HELD: no nearer for 1.5 s of swinging' : ''})`;
+const pinch = async (side, v) => w.grip(side, v);
+const reachTo = async (side, point, bend = false) => {
+  const r = await e.report();
+  await w.lookAt(point);
+  await w.setHead([0, bend ? BENT_HEAD_M : 1.6, 0]);
+  await e.step(1);
+  const far = await w.hand(side, point);
+  await e.step(2, 2);
+  return far;
+};
+let wordsSeen = 0;
+const resultW = async (step, verdict, shown) => {
+  let extra = '';
+  try {
+    const r = await e.report();
+    const drawn = await e.page.evaluate(() => (window.__WORDS_LOG__ ?? []).splice(0));
+    wordsSeen += drawn.length;
+    const vis = (r.words ?? []).filter((x) => x.visible && (x.opacity ?? 1) > 0.02).map((x) => `[${x.position.map((v) => Number(v).toFixed(2)).join(', ')}] ${Number(x.size[0]).toFixed(2)}x${Number(x.size[1]).toFixed(2)} m opacity ${Number(x.opacity).toFixed(2)}`);
+    extra = `; WORDS: texts drawn since the last step: ${drawn.length ? [...new Set(drawn)].map((t) => JSON.stringify(t)).join(' ') : 'none'}; word sprites showing now: ${vis.length ? vis.join(' ; ') : 'none'}`;
+  } catch (err) { extra = `; WORDS: not read (${String(err).slice(0, 120)})`; }
+  result(step, verdict, shown + extra);
+};
+const want = (name) => !STEPS || STEPS.includes(name);
+const out = [];
+const result = (step, verdict, shown) => { out.push(`${step} | ${verdict} | ${shown}`); say(`RESULT ${step}`, `${verdict} | ${shown}`); };
+
+try {
+  for (let round = 0; round < 6; round++) {
+    for (const z of [40, 20, -20, -40, -52, -60, -66, -72]) await call('ensureDeferredForZ', z);
+    await call('waitForDeferredLoads');
+    const st = await call('deferredLoadStatus');
+    if (round === 0 || round === 5) say('sections', st.map((x) => `${x.id}:${x.ready ? 'ready' : 'not'}`).join(' '));
+    if (st.every((x) => x.ready)) break;
+  }
+  const r0 = await e.enter();
+  say('session', `presenting ${r0.presenting}, ${r0.eyes} eye views, tick ${r0.tick}; emulator iwer ${e.version}; walker ${where(r0)}`);
+  await w.setHead([0, 1.6, 0], 0);
+  await w.setMode(MODE);
+  say('mode', MODE === 'controller' ? 'CONTROLLERS: in every line below "pinch" is the SQUEEZE of that controller, "the shared arm swing" is the LEFT STICK pushed forward (the head turned toward the point), a use is the TRIGGER or the held thing touched to its place' : 'TRACKED HANDS: pinch of the index finger, the shared arm swing');
+  await handsAt(); await e.step(2, 2);
+
+  // ---- the camp, by tracked hands -------------------------------------------------------------------------------
+  {
+    let r = await e.report();
+    say('camp', `start ${where(r)}; ${toolsLine(r)}; pry bar at [${r.tools.prybar.position.map(f2).join(', ')}], torch at [${r.tools.torch.position.map(f2).join(', ')}]`);
+    // the pry bar: the pulling hand's pinch, then let go at the place where it rides
+    let p = r.tools.prybar.position; let point = [p[0], p[1] + 0.03, p[2]];
+    let wk = await swingTo([point[0], point[2]], { stop: 0.45 });
+    let far = await reachTo(PULL, point, point[1] - (await e.report()).walker.y < 0.7);
+    let a = await pinch(PULL, 1);
+    r = await e.report();
+    say('camp pry bar', `${walked(wk)}; ${PULL} hand ${f2(far)} m from the head (arm ${ARM_M}); pinch: ${one(a)}; ${toolsLine(r)}`);
+    await w.setHead([0, 1.6, 0]); await e.step(1);
+    const rideCmd = [r.walker.x, r.walker.y + RIDE_UP, r.walker.z];
+    far = await w.hand(PULL, rideCmd); await e.step(2, 2);
+    a = await pinch(PULL, 0);
+    r = await e.report();
+    if (a.length && a[0].at) {
+      const off = [a[0].at[0] - rideCmd[0], a[0].at[1] - rideCmd[1], a[0].at[2] - rideCmd[2]];
+      say('hand point', `the game's own hand point at this let-go ${p3(a[0].at)}; the place given to the emulator ${p3(rideCmd)}; apart [${off.map(f3).join(', ')}] m (rig yaw ${f2(r.rig.yaw)}); the tool ${(MODE === 'controller' || PULL === 'left') && !process.env.HAND_OFF ? 'takes this as its hand offset from here on' : `keeps its offset [${handOff.join(', ')}]`}`);
+      if ((MODE === 'controller' || PULL === 'left') && !process.env.HAND_OFF) handOff = off;
+    }
+    say('camp pry bar', `let go at the ride point (${f2(far)} m from the head): ${one(a)}; ${toolsLine(r)}`);
+    // the torch: the other hand's pinch, kept shut from here on
+    p = r.tools.torch.position; point = [p[0], p[1] + 0.03, p[2]];
+    wk = await swingTo([point[0], point[2]], { stop: 0.45 });
+    far = await reachTo(HOLD_SIDE, point, point[1] - (await e.report()).walker.y < 0.7);
+    a = await pinch(HOLD_SIDE, 1);
+    r = await e.report();
+    say('camp torch', `${walked(wk)}; ${HOLD_SIDE} hand ${f2(far)} m from the head; pinch: ${one(a)}; ${toolsLine(r)}`);
+    await w.setHead([0, 1.6, 0]); await e.step(1);
+    // the lamp: the held torch touched to the flame
+    const table = pathOf(1)[3];
+    wk = await swingTo([table[0], table[2]], { stop: 0.15 });
+    const n0 = (await e.report()).actions.length;
+    far = await reachTo(HOLD_SIDE, [LAMP_FLAME[0], LAMP_FLAME[1] + 0.07, LAMP_FLAME[2]]);
+    await e.step(6, 2);
+    r = await e.report();
+    if (!r.tools.torch.lit && MODE === 'controller') { const u = await w.use(HOLD_SIDE); r = await e.report(); say('camp lamp', `the touch did not light it; ${HOLD_SIDE} trigger: ${one(u)}`); }
+    say('camp lamp', `${walked(wk)}; ${HOLD_SIDE} hand at the flame, ${f2(far)} m from the head; actions: ${one(r.actions.slice(n0))}; ${toolsLine(r)}`);
+    await resultW('0 camp set-up by tracked hands', r.tools.torch.lit && r.tools.torch.location === HOLD_LOC && r.tools.prybar.location === 'rides_at' ? 'works' : 'does not work', `the pulling hand of this run is the ${PULL.toUpperCase()} (the page's place for it: "${PULL_LOC}"), the torch is kept in the ${HOLD_SIDE} ("${HOLD_LOC}"); ${toolsLine(r)} at tick ${r.tick}`);
+  }
+  // ---- the room ---------------------------------------------------------------------------------------------------
+  await e.place(0, -54.6, 0);
+  await w.setHead([0, 1.6, 0], 0); await handsAt();
+  {
+    let ticks = 0;
+    for (;;) {
+      const st = await call('deferredLoadStatus');
+      const need = st.filter((x) => /pillars_treasury|bridge_keyroom/.test(x.id));
+      if (need.every((x) => x.ready) && (await rows()).drawn > 0) break;
+      if (ticks >= 2400) { say('settle', `NOT settled after ${ticks} ticks: ${need.map((x) => `${x.id}:${x.ready}`).join(' ')}`); break; }
+      await e.step(8, 4); ticks += 8;
+    }
+    const r = await e.report(); const s = await state(); const h = await rows();
+    say('room start', `the test put the walker at ${where(r)} after ${ticks} tick(s) of settling; state id ${s.stateId}; set-backs ${s.danger.setBackCount}; ${toolsLine(r)}; ${h.drawn} meshes of ${unitName} drawn, flagged drawn ${h.flagged} ${JSON.stringify(h.named)}`);
+    say('room start', `mechanisms: ${mechLine(await fullMech())}`);
+  }
+  let flaggedWorst = 0;
+  const read = async () => { const h = await rows(); if (h.flagged > flaggedWorst) flaggedWorst = h.flagged; return h; };
+  const SW_SLOW = MODE === 'controller' ? { swingTo: (pt, o) => stickTo(pt, { ...o, run: false }) } : armSwinger(e, w, config, { roomM: 0, coastM: 0.05, walkMps: 0.5, slowMps: 0.5 });
+  const SW_QUICK = MODE === 'controller' ? { swingTo: (pt, o) => stickTo(pt, { ...o, run: true }) } : armSwinger(e, w, config, { roomM: 0, coastM: 0.05, walkMps: 2.4, slowMps: 2.4, slowWithinM: 0 });
+  const at3 = (p) => `[${p.map(f2).join(', ')}]`;
+  const dist3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+  const keySlot = (r) => { const c = Math.cos(r.walker.yaw), s = Math.sin(r.walker.yaw); return [r.walker.x + c * -0.16 - s * 0.08, r.walker.y + RIDE_UP, r.walker.z - s * -0.16 - c * 0.08]; };
+  const ridePoint = (r) => [r.walker.x, r.walker.y + RIDE_UP, r.walker.z];
+  // The game takes a tracked hand's place from the emulator's hand, which is not the place the tool gives it: read from
+  // the actions' own `at` (run A: a1 and a4, both +0.13 m in x, +0.01..0.02 m in z, the rig not turned). The tool
+  // subtracts it, so that the hand's own point comes to the place meant; each action's `at` is printed.
+  const handTo = async (side, p) => { const far = await w.hand(side, [p[0] - handOff[0], p[1] - handOff[1], p[2] - handOff[2]]); return far; };
+  const atOf = (actions) => (actions.length && actions[0].at ? at3(actions[0].at) : 'none given');
+  const keyLine = (r) => `key ${r.tools.key.location} at ${at3(r.tools.key.position)}`;
+  const setBacks = async () => (await state()).danger.setBackCount;
+  const door4 = async () => { const h = (await call('doorHoldStats')).find((x) => x.id === 'door4_gallery_south'); return h ? `door 4 hold ticks ${h.holdTicks}, ${h.holdMs} ms` : 'door 4: no record'; };
+  const section = async (name, fn) => {
+    try { await fn(); } catch (err) {
+      result(name, 'NOT RUN', `broke off: ${String(err && err.stack ? err.stack : err).slice(0, 500)}`);
+      try { await w.setHead([0, 1.6, 0]); { const o = { left: { stick: [0, 0], click: false }, right: {} }; Object.assign(o[HOLD_SIDE], { pinch: 1, squeeze: 1 }); Object.assign(o[PULL], { pinch: 0, squeeze: 0, trigger: 0 }); await e.set(o); } await handsAt(); await e.step(2, 2); } catch { /* the next section says */ }
+    }
+  };
+
+
+  // ================= job 494yd: the Bridge's oil basin and pull chain, presses at 3 m and touches ====================
+  const CLOSE = MODE === 'controller' ? 'squeeze' : 'pinch';
+  const solid5 = (re) => areaOf(5).solids.find((s) => re.test(s.name));
+  const BASIN_SOLID = solid5(/^Small oil basin/); const CHAIN_SOLID = solid5(/^Pull chain/);
+  const BASIN_RANGE = [-1.75, -55.2]; const CHAIN_RANGE = [1.8, -55.4];       // the range points of src/walk/live-step.ts (READ on the 123rd: lines 878 and 1221-1226, reach 3.5 m)
+  const BASIN_LIP = [-2.3, -3.1, -55.2]; const CHAIN_TOUCH = [1.8, -2.3, -55.4]; // the touch points of the same file (READ on the 123rd: lines 202 and 833, reach 0.65 m)
+  const BASIN_STAND = [pathOf(5)[2][0], pathOf(5)[2][2]]; const CHAIN_STAND = [pathOf(5)[3][0], pathOf(5)[3][2]];
+  const SPOT_B = (process.env.SPOT_B ?? '1.2,-54.3').split(',').map(Number);   // about 3.08 m from the basin's range point on the floor plan (the stick stops a few cm short)
+  const SPOT_C = (process.env.SPOT_C ?? '-1.08,-54.3').split(',').map(Number);  // about 3.08 m from the chain's range point on the floor plan
+  const d2 = (r, p) => Math.hypot(r.walker.x - p[0], r.walker.z - p[1]);
+  const bm = async () => { const m = (await state()).mechanisms; return { oil: m.bridgeOilBasinLit, chain: m.bridgeChainPulled, fire: m.bridgeGutterFireProgress, swing: m.bridgeSwingProgress }; };
+  const bmLine = (b) => `oil basin lit ${b.oil}, chain pulled ${b.chain}, gutter fire ${f3(b.fire)}, bridge swing ${f3(b.swing)}`;
+  const same = (a, b) => a.oil === b.oil && a.chain === b.chain;
+  const go = async (pt, stop) => {
+    const r0 = await e.report();
+    if (MODE === 'controller') await stickTo(pt, { stop }); else await SW_QUICK.swingTo(pt, { stop });
+    const r = await e.report();
+    return `${r.tick - r0.tick} ticks from [${f2(r0.walker.x)}, ${f2(r0.walker.z)}] to [${f3(r.walker.x)}, ${f3(r.walker.z)}] (${f2(Math.hypot(pt[0] - r.walker.x, pt[1] - r.walker.z))} m from the spot meant)`;
+  };
+  const torchPt = (r) => r.tools.torch.position;
+  const distsLine = (r) => `the walker ${f3(d2(r, BASIN_RANGE))} m from the basin's range point [${BASIN_RANGE}] and ${f3(d2(r, CHAIN_RANGE))} m from the chain's [${CHAIN_RANGE}] on the floor plan (the code's reach 3.5 m); the torch's own point ${at3(torchPt(r))}, ${f2(dist3(torchPt(r), BASIN_LIP))} m from the basin's lip (touch reach 0.65 m)`;
+  const sb0 = await setBacks();
+  const fired = { oil: null, chain: null };
+  const note = (b0, b1, how) => { if (!b0.oil && b1.oil && !fired.oil) fired.oil = how; if (!b0.chain && b1.chain && !fired.chain) fired.chain = how; };
+
+  /** A press at a spot about 3 m from `thing`: the empty hand in front of the chest, clear of the belt and of both touch points. */
+  const pressAt = async (label, spot, thing3) => {
+    const b00 = await bm(); const t00 = toolsLine(await e.report());
+    const wkLine = await go(spot, 0.06);
+    const bW = await bm(); note(b00, bW, `ON THE WALK to the spot of row ${label}, before any press`);
+    await w.lookAt(thing3); await w.setHead([0, 1.6, 0]); await e.step(1);
+    let r = await e.report();
+    const yaw = Math.atan2(-(thing3[0] - r.walker.x), -(thing3[2] - r.walker.z));
+    const fwd = [-Math.sin(yaw), -Math.cos(yaw)]; const rgt = [Math.cos(yaw), -Math.sin(yaw)]; const sgn = PULL === 'right' ? 1 : -1;
+    const hp = [r.walker.x + fwd[0] * 0.38 + rgt[0] * 0.25 * sgn, r.walker.y + 1.2, r.walker.z + fwd[1] * 0.38 + rgt[1] * 0.25 * sgn];
+    const far = await handTo(PULL, hp); await e.step(2, 2);
+    r = await e.report();
+    const clear = `the empty ${PULL} hand held in front of the chest at ${at3(hp)} (${f2(far)} m from the head; ${f2(dist3(hp, ridePoint(r)))} m from the bar's riding point; ${f2(dist3(hp, CHAIN_TOUCH))} m from the chain's touch point and ${f2(dist3(hp, BASIN_LIP))} m from the basin's lip, touch reach 0.65 m each)`;
+    const before = `${toolsLine(r)}; ${bmLine(bW)}; set-backs ${await setBacks()}; ${distsLine(r)}`;
+    const trials = [];
+    const trial = async (what, fn) => {
+      const b0 = await bm(); const a = await fn(); const b1 = await bm(); const rr = await e.report();
+      note(b0, b1, `${what} at the spot of row ${label} (${f3(d2(rr, BASIN_RANGE))} m from the basin, ${f3(d2(rr, CHAIN_RANGE))} m from the chain on the floor plan)`);
+      trials.push({ what, a, b0, b1, tick: rr.tick, tools: toolsLine(rr) });
+    };
+    if (MODE === 'controller') {
+      await trial(`the ${PULL} (empty hand's) TRIGGER pulled and let go`, () => w.use(PULL));
+      await trial(`the ${PULL} (empty hand's) SQUEEZE closed and opened`, async () => { const a = await pinch(PULL, 1); const b = await pinch(PULL, 0); return [...a, ...b]; });
+      await trial(`the ${HOLD_SIDE} (torch hand's) TRIGGER pulled and let go`, () => w.use(HOLD_SIDE));
+    } else {
+      await trial(`the ${PULL} (empty hand's) PINCH closed and opened`, async () => { const a = await pinch(PULL, 1); const b = await pinch(PULL, 0); return [...a, ...b]; });
+      await trial(`the ${PULL} (empty hand's) PINCH closed and opened, a second time`, async () => { const a = await pinch(PULL, 1); const b = await pinch(PULL, 0); return [...a, ...b]; });
+    }
+    await e.step(4, 2);
+    r = await e.report(); const bE = await bm();
+    const nothing = same(b00, bE) && toolsLine(r) === t00;
+    const what = [!b00.oil && bE.oil ? 'the OIL BASIN LIT' : null, !b00.chain && bE.chain ? 'the CHAIN PULLED' : null, toolsLine(r) !== t00 ? `the things held changed (${t00} -> ${toolsLine(r)})` : null].filter(Boolean).join(' and ');
+    await resultW(label, nothing ? 'NOTHING (as 494yd asks)' : `FIRED AT RANGE: ${what}`, `${wkLine}; ${clear}; before: ${before} || ${trials.map((x) => `${x.what}: ${one(x.a)}; the hand's own point by the action ${atOf(x.a)}; after it (tick ${x.tick}): ${same(x.b0, x.b1) ? 'no change' : `${bmLine(x.b0)} -> ${bmLine(x.b1)}`}; ${x.tools}`).join(' || ')} || after: ${toolsLine(r)}; ${bmLine(bE)}; set-backs ${await setBacks()} (were ${sb0}); words: ${msgs(r)}`);
+    return nothing;
+  };
+  /** The hand sent to a point, bent down to it when the arm does not reach from standing. */
+  const touchReach = async (side, point) => {
+    await w.lookAt(point); await w.setHead([0, 1.6, 0]); await e.step(1);
+    let far = await handTo(side, point); let bent = false;
+    if (far > ARM_M) { bent = true; await w.setHead([0, BENT_HEAD_M, 0]); far = await handTo(side, point); }
+    await e.step(2, 2);
+    return { far, bent };
+  };
+  const upright = async () => { await w.setHead([0, 1.6, 0]); await handsAt(); await e.step(2, 2); };
+
+  {
+    const r = await e.report();
+    say('494yd', `${MODE === 'controller' ? 'controllers' : 'tracked hands'}; the ${PULL} hand is empty and presses, the ${HOLD_SIDE} keeps the lit torch; ${toolsLine(r)}; ${bmLine(await bm())}; ${distsLine(r)}; the basin of world/layout.json: centre ${at3(BASIN_SOLID.centre)} size ${at3(BASIN_SOLID.size)}; the chain: centre ${at3(CHAIN_SOLID.centre)} size ${at3(CHAIN_SOLID.size)}; stands [${BASIN_STAND}] and [${CHAIN_STAND}]; NOTE: the touch points named in these lines were READ on the 123rd; on fix/494yd-bridge-headset-reach the chain's touch is taken from the chain's own box (READ in its diff of src/walk/live-step.ts), and the hand is sent onto that box; press spots [${SPOT_B}] (${f3(Math.hypot(SPOT_B[0] - BASIN_RANGE[0], SPOT_B[1] - BASIN_RANGE[1]))} m from the basin's range point, ${f3(Math.hypot(SPOT_B[0] - CHAIN_RANGE[0], SPOT_B[1] - CHAIN_RANGE[1]))} m from the chain's) and [${SPOT_C}] (${f3(Math.hypot(SPOT_C[0] - CHAIN_RANGE[0], SPOT_C[1] - CHAIN_RANGE[1]))} m from the chain's, ${f3(Math.hypot(SPOT_C[0] - BASIN_RANGE[0], SPOT_C[1] - BASIN_RANGE[1]))} m from the basin's)`);
+  }
+  const pressRows = async () => {
+  await section(`B ${MODE} press 3 m from the oil basin`, async () => { await pressAt(`B ${MODE} press 3 m from the oil basin`, SPOT_B, [BASIN_LIP[0], BASIN_LIP[1], BASIN_LIP[2]]); });
+  await section(`C ${MODE} press 3 m from the pull chain`, async () => { await pressAt(`C ${MODE} press 3 m from the pull chain`, SPOT_C, CHAIN_TOUCH); });
+
+  };
+  const touchRows = async () => {
+  await section(`T1 ${MODE} touch: the lit torch touched to the oil basin`, async () => {
+    const label = `T1 ${MODE} touch: the lit torch touched to the oil basin`;
+    const b0 = await bm();
+    if (b0.oil) { await resultW(label, 'NOT MEASURABLE IN THIS RUN', `the oil basin was lit before the touch: ${fired.oil ?? 'UNKNOWN how'}; ${bmLine(b0)}`); return; }
+    const wkLine = await go(BASIN_STAND, 0.1);
+    let r = await e.report(); const bW = await bm(); const n0 = r.actions.length;
+    const lipTop = [BASIN_SOLID.centre[0], BASIN_SOLID.centre[1] + BASIN_SOLID.size[1] / 2 + 0.03, BASIN_SOLID.centre[2]];
+    const t = await touchReach(HOLD_SIDE, lipTop); await e.step(6, 2);
+    r = await e.report(); const bT = await bm(); let how = bW.oil ? 'ON THE WALK to the stand (the torch came within the touch reach by itself)' : (bT.oil ? 'BY THE TOUCH, no press' : null); let trig = '';
+    if (!bT.oil && MODE === 'controller') { const u = await w.use(HOLD_SIDE); const bU = await bm(); trig = `; the touch alone lit nothing; then the ${HOLD_SIDE} (torch hand's) TRIGGER with the torch at the basin: ${one(u)}; ${bmLine(bU)}`; if (bU.oil) how = 'BY THE TRIGGER WITH THE TORCH AT THE BASIN'; }
+    if (!(await bm()).oil && MODE !== 'controller') { const a = await pinch(PULL, 1); const b = await pinch(PULL, 0); const bU = await bm(); trig = `; the touch alone lit nothing; then the ${PULL} (empty hand's) PINCH with the torch at the basin: ${one([...a, ...b])}; ${bmLine(bU)}`; if (bU.oil) how = 'BY THE EMPTY HAND\'S PINCH WITH THE TORCH AT THE BASIN'; }
+    r = await e.report(); const bE = await bm(); const acts = r.actions.slice(n0);
+    await resultW(label, bE.oil ? `LIT ${how}` : 'NOT LIT', `${wkLine}; ${distsLine(r)}; the ${HOLD_SIDE} hand with the torch sent to the top of the basin ${at3(lipTop)} (${f2(t.far)} m from the head${t.bent ? ', bent down to it' : ''}); actions since the stand: ${one(acts)}${acts.length && acts[0].at ? `; the first action's own point ${at3(acts[0].at)}, ${f2(dist3(acts[0].at, BASIN_LIP))} m from the lip` : ''}${trig}; ${toolsLine(r)}; ${bmLine(bE)}; set-backs ${await setBacks()} (were ${sb0})`);
+    await upright();
+  });
+  await section(`T2 ${MODE} touch: the chain pulled by the hand at the chain`, async () => {
+    const label = `T2 ${MODE} touch: the chain pulled by the hand at the chain`;
+    const b0 = await bm();
+    if (b0.chain) { await resultW(label, 'NOT MEASURABLE IN THIS RUN', `the chain was pulled before the touch: ${fired.chain ?? 'UNKNOWN how'}; ${bmLine(b0)}`); return; }
+    const wkLine = await go(CHAIN_STAND, 0.1);
+    let r = await e.report(); const bW = await bm(); const n0 = r.actions.length;
+    const onChain = [CHAIN_SOLID.centre[0], CHAIN_TOUCH[1], CHAIN_SOLID.centre[2]];
+    const t = await touchReach(PULL, onChain);
+    const bR = await bm(); const steps = [];
+    if (!bR.chain) { const a = await pinch(PULL, 1); const b = await pinch(PULL, 0); steps.push(`the ${PULL} ${CLOSE} closed and opened at the chain: ${one([...a, ...b])}; the hand's own point by the action ${atOf(a)}${a.length && a[0].at ? `, ${f2(dist3(a[0].at, CHAIN_TOUCH))} m from the chain's touch point` : ''}; ${bmLine(await bm())}`); }
+    if (!(await bm()).chain && MODE === 'controller') { const u = await w.use(PULL); steps.push(`the ${PULL} TRIGGER at the chain: ${one(u)}; the hand's own point by the action ${atOf(u)}${u.length && u[0].at ? `, ${f2(dist3(u[0].at, CHAIN_TOUCH))} m from the chain's touch point` : ''}; ${bmLine(await bm())}`); }
+    await e.step(4, 2);
+    r = await e.report(); const bE = await bm(); const acts = r.actions.slice(n0);
+    const how = bW.chain ? 'ON THE WALK to the stand' : bR.chain ? 'BY THE REACH ALONE, no press' : (steps.length === 1 ? `BY THE ${CLOSE.toUpperCase()} AT THE CHAIN` : 'BY THE TRIGGER AT THE CHAIN');
+    await resultW(label, bE.chain ? `PULLED ${how}` : 'NOT PULLED', `${wkLine}; ${distsLine(r)}; the empty ${PULL} hand sent to the chain at ${at3(onChain)} (${f2(t.far)} m from the head${t.bent ? ', bent down to it' : ''}; ${f2(dist3(onChain, CHAIN_TOUCH))} m from the code's touch point ${at3(CHAIN_TOUCH)}); ${steps.join(' || ') || 'no press made'}; actions since the stand: ${one(acts)}; ${toolsLine(r)}; ${bmLine(bE)}; set-backs ${await setBacks()} (were ${sb0})`);
+    await upright();
+  });
+  };
+  // TOUCH_FIRST=1: the touch rows before the press rows (a shake-down of the touch rows on code where a press at range still fires)
+  if (process.env.TOUCH_FIRST === '1') { say('order', 'TOUCH_FIRST=1: the touch rows T1, T2 run BEFORE the press rows; the press rows then find both things already done and prove nothing'); await touchRows(); await pressRows(); } else { await pressRows(); await touchRows(); }
+
+  {
+    await e.step(60, 10);
+    const r = await e.report(); const s = await state(); const bE = await bm();
+    await resultW('F how each thing came to fire in this run', 'MEASURED', `oil basin: ${bE.oil ? (fired.oil ?? 'at a touch row (see T1)') : 'never lit'}; chain: ${bE.chain ? (fired.chain ?? 'at a touch row (see T2)') : 'never pulled'}`);
+    await resultW('P the sound packs as the page got them', 'MEASURED', packLoadLine());
+    await resultW('9 at the end', 'read', `${where(r)}; ${toolsLine(r)}; state id ${s.stateId}; set-backs ${s.danger.setBackCount}; ${mechLine(await fullMech())}`);
+  }
+  say('not found', `${notFound.length} request(s) answered 404: ${notFound.join(' , ') || 'none'}`);
+  const errs = e.consoleLines.filter((l) => /error|exception|uncaught/i.test(typeof l === 'string' ? l : JSON.stringify(l)));
+  result('10 console', errs.length === 0 ? 'clean' : 'errors', `${e.consoleLines.length} console line(s), ${errs.length} with error words${errs.length ? `: ${errs.slice(0, 4).map((l) => (typeof l === 'string' ? l : JSON.stringify(l)).slice(0, 200)).join(' || ')}` : ''}; worst flagged drawn in ${unitName} at any reading: ${flaggedWorst}`);
+} catch (err) {
+  say('STOPPED', String(err && err.stack ? err.stack : err).slice(0, 1200));
+  process.exitCode = 1;
+} finally {
+  console.log('\n==== RESULTS ====');
+  for (const l of out) console.log(l);
+  try { for (const rt of heldRoutes) rt.continue().catch(() => {}); } catch { /* closing */ }
+  await e.close();
+}

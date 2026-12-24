@@ -1,0 +1,18 @@
+#!/bin/sh
+# Job 494yd (lead, 9:24 PM MT Dec 23): the Bridge rows one after another, never two browsers at once; memory read before each;
+# a limit of 30 minutes on a run. Also the one key row of ruling 538wg (key:hand:right). Git-ignored helper.
+# usage: chain.sh <tag> <what[:left]> [...]   what = controller | hand (Bridge rows) | keyhand (the Key Room key row, tracked hands)
+TAG="$1"; shift
+D=out/work/keyroom_r58
+n=$(ls $D/br*-$TAG.log 2>/dev/null | wc -l)
+for mp in "$@"; do
+  mode=${mp%%:*}; hand=right; case "$mp" in *:left) hand=left;; esac; n=$((n+1))
+  log=$D/br$n-$mode-$hand-$TAG.log
+  while [ "$(ps aux | grep -c '[c]hrom')" != "0" ]; do sleep 5; done
+  while [ "$(free -m | awk '/^Mem:/{print $7}')" -lt 3000 ]; do sleep 20; done
+  echo "chain: $(TZ=America/Denver date '+%H:%M:%S MST') start $mode hand $hand; HEAD $(git rev-parse HEAD); browsers running before the start: $(ps aux | grep -c '[c]hrom'); memory available $(free -m | awk '/^Mem:/{print $7}') MB" > $log
+  if [ "$mode" = "keyhand" ]; then MODE=hand PART=A HAND=$hand timeout 1800 node out/work/keyroom_r55/key_rows.mjs >> $log 2>&1; rc=$?
+  else MODE=$mode HAND=$hand timeout 1800 node $D/bridge_rows.mjs >> $log 2>&1; rc=$?; fi
+  echo "chain: $(TZ=America/Denver date '+%H:%M:%S MST') end $mode; exit code $rc" >> $log
+done
+echo "chain done $(TZ=America/Denver date '+%H:%M:%S MST')" >> $D/chain-$TAG.done
