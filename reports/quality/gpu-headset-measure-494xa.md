@@ -1,6 +1,6 @@
 # GPU and headset measurements, job 494xa
 
-Written 9:16 AM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+Written 9:34 AM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
 
 ## Read this first
 
@@ -26,7 +26,7 @@ Written 9:16 AM MST, Thursday, December 24, 2026, by the GPU and headset measure
 | Picture size | 320x180 unless a row says 3360x1760 | MEASURED |
 | Link | not throttled unless a row gives a speed; throttled runs add 20 ms delay | MEASURED |
 
-What was sent to the GPU: 235 jobs came back with a result (221 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 58,155 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,600 s for a run with hardware drawing (12,000 s for the one walk of job 494zs; 1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
+What was sent to the GPU: 239 jobs came back with a result (225 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 58,858 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,600 s for a run with hardware drawing (12,000 s for the one walk of job 494zs; 1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
 
 No job was still running when this was written. The longest job of all was tracked hands on software drawing with no wall torch: 9,491 s (limit 14,000 s, sent 3:11 PM MST, back 5:49 PM MST).
 
@@ -1897,6 +1897,64 @@ Orders of 8:55 AM Dec 24. Head: `join/candidate-129-batch` @ `9a9efdc14b276e9fd6
 - Tools: `tools/measure-494xa/walk_report.py`, `tools/measure-494xa/loading_view.py`, `tools/measure-494xa/long_frames_ticks.py` (new). Files: `out/work/494xa/zw129/`.
 - A real Quest 3 stays UNKNOWN.
 
+### Order 495aq task 3. Do pieces cut at a shot boundary join clean on a T4 (tick 16,581)
+
+Orders of 8:55 AM Dec 24. Page drawing on a cloud Tesla T4 with the recorder `tools/record-walk.mjs` of `candidate/record-walk-494zx` @ `a0bb2eec`, film detail, 1920x1080, 60 fps, every frame written as PNG; dist of a real checkout, laid and hashed on the T4 (1,006 of 1,006). Not a headset session and not a physical Quest; a T4 is not the chip of a Quest 3; real Quest 3 UNKNOWN. Test clips only, no film take kept. Tools: `tools/measure-494xa/job_join.py` (the job), `submit-join.sh`, `join_unpack.py`, `compare-frames.mjs` (the compare on the T4), `frame_compare.py`. Renderer in all four runs: `ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)`. All figures MEASURED; exit 0 and 0 page errors in every piece.
+
+| run | piece | ticks | frames written of asked | s a frame mean / median / first | wall s |
+|---|---|---|---|---|---|
+| a | A, before the cut (Key Room) | 16,521 to 16,580 | 60 of 60 | 1.614 / 1.131 / 23.945 | 118.5 |
+| b | B, after the cut (Gallery entry) | 16,581 to 16,640 | 60 of 60 | 1.614 / 1.143 / 29.061 | 118.8 |
+| c | C, continuous | 16,521 to 16,640 | 120 of 120 | 1.113 / 0.916 / 19.664 | 151.8 |
+| d | A, B and C one after another on one T4, a fresh page each | as above | 60, 60 and 120, all | A 1.278 / 0.899 / 19.278; B 1.077 / 0.930 / 9.443; C 0.988 / 0.925 / 8.414 | 94.3, 76.3, 130.3 |
+
+| pair | what it tests | same bytes | differing frames | size of the difference |
+|---|---|---|---|---|
+| B (run b) against C frames 60 to 119 (run c), two T4s | the join | 60 of 60 | none | 0 |
+| B against C frames 60 to 119, both of run d, one T4 | the join | 60 of 60 | none | 0 |
+| A (run a) against C frames 0 to 59 (run c), two T4s | a repeat from the same start, no join | 52 of 60 | 32, 36, 41, 43, 47, 48, 58, 59 | frame 59: 2 pixels, by 1 of 255 |
+| A against C frames 0 to 59, both of run d, one T4 | a repeat, no join | 38 of 60 | 22 frames, the first is frame 30 (tick 16,551) | 1 to 3 pixels a frame, largest 2 of 255, 0 over 8 |
+| B (run b) against B (run d) | a repeat, no join | 30 of 60 | 30 frames, from frame 0 | frame 0: 2 pixels by 1; frame 1: 1 pixel by 2; frame 59: 0 |
+| A (run d) against C frames 0 to 59 (run c) | a repeat | 60 of 60 | none | 0 |
+
+- Answer: yes. A piece that starts fresh at tick 16,581 has the same bytes as the continuous piece in 60 of 60 frames at and after the cut, on two separate T4s and again on one T4.
+- New: the T4 has a small run-to-run noise that is not a join effect. Two recordings of the same ticks from the same start do not always have the same bytes: 1 to 3 pixels of 2,073,600 differ, by 1 of 255 (largest 2), none over 8. They lie near x 957 to 962, y 427 to 430 and x 1252 to 1281, y 482 to 486 (one at x 1845, y 500). Across the four recordings of each tick: ticks 16,521 to 16,580 show 1 byte version in 38 ticks, 2 in 17 and 3 in 5; ticks 16,581 to 16,640 show 1 version in 30 ticks and 2 in 30. Cause UNKNOWN. So "same bytes" is not a safe pass rule for pieces recorded on T4s; "no pixel over 8 of 255" would be.
+- Read with job 495ai: fresh at 16,581 joins clean and fresh at 16,821 did not. The cause is named in task 1 below (MEASURED there): two values of king4 that are set at the first drawn frame and then kept.
+- Spend as the platform states it: 120,829 before the send, 121,006 at 9:22 AM. Nothing in flight, no refusal.
+
+### Order 495aq task 1. The objects behind the seam of job 495ai at tick 16,821, named by code
+
+Orders of 8:55 AM Dec 24. CPU only, software drawing (SwiftShader) on the measuring machine, no GPU call; page drawing with the page of `candidate/record-walk-494zx` @ `a0bb2eec` opened as `tools/record-walk.mjs` opens it. Not a headset session and not a physical Quest; real Quest 3 UNKNOWN. Measure only, nothing changed. Tools: `tools/measure-494xa/seam-objects.mjs` (the scene and the camera read through the listener three.js offers to developer tools; each object behind a place hidden in turn and the place drawn again) and `tools/measure-494xa/seam-history.mjs` (the same tick drawn on a fresh page and on pages that drew an earlier tick first).
+
+Objects (MEASURED; tick 16,821, camera [-1.777, -1.85, -75.087], 1920x1080; hide tests at rough detail):
+
+| place | object (path in the scene) | material | owner file | pixels of the place that change when it is hidden |
+|---|---|---|---|---|
+| strip x 1194 to 1201, y 71 to 132 | `king4` (area_7_gallery > gallery_in_work_kings > gallery_built_king4 > king4) | `king4_mat`, MeshStandardMaterial | `src/world/gallery/kings/loader.ts` (spec id king4, slot left_4) | 299 of 496 |
+| same strip | `arch_pillar` (gallery_architecture; instances 3, 4 and 5 cross the strip) | `arch_pillar_mat`, MeshStandardMaterial | `src/world/gallery/architecture/loader.ts` | 169 of 496 |
+| same strip | `king3_form` (gallery_built_king3) | `king3_mat` | `kings/loader.ts` | 28 of 496 |
+| patch x 1206 to 1224, y 511 to 525 | `king4`, his foot | `king4_mat` | `kings/loader.ts` | 100 of 285 (largest change 61 of 255) |
+| same patch | `arch_plinth` (gallery_architecture; instances 2 and 3) | `arch_plinth_mat`, MeshStandardMaterial | `architecture/loader.ts` | 101 of 285 |
+| same patch | `arch_pillar` | `arch_pillar_mat` | `architecture/loader.ts` | 33 of 285 |
+
+The dust, haze, motes, sparks and embers that cross the two places change 0 pixels there when hidden. A second draw at the same tick changes 0 pixels in both places (film detail).
+
+State of king4 at tick 16,821, film detail (MEASURED, three fresh pages):
+
+| page | king4 model | king4 mirror picture | kings' model table for king4 |
+|---|---|---|---|
+| fresh, drawn only at 16,821 (viewer 11.012 m from him) | full, 39,160 vertices | his own, strength 1.45 | not light |
+| drawn at 16,820, then at 16,821 | full, 39,160 | his own, 1.45; the same picture at both draws | not light |
+| drawn at 16,581 (viewer 16.15 m from him), then at 16,821 | lighter, 3,557 vertices, at both draws | the room's, strength 1.05; the same picture at both draws | light at both draws |
+
+- The picture at 16,821, fresh against "drawn at 16,581 first": 3,378 pixels differ, 261 over 8 of 255, largest 33; strip 348 differ and 248 over 8; patch 127 differ and 13 over 8. That is the T4 seam of job 495ai (3,514 / 254 / 34; strip 347 / 243; patch 127 / 11). Fresh against "drawn at 16,820 first": 1 pixel, by 1.
+- State 1, the model switch (a held value): `src/world/gallery/kings/lod.ts`, `entry.isLow`, changed in `updateKingLods(camera)`, which runs once per drawn picture (`src/world/gallery/index.ts`, `prepareEnvCapture`). A king goes to his lighter model at 11.5 m or more and back to the full one at 10.0 m or less; between the two he keeps what he had. At tick 16,821 the viewer is 11.012 m from king4, inside that band. On this film-detail page the table reads tier "rough", so the switch is at work although the file's header says film always keeps the full model; why it reads "rough" is UNKNOWN.
+- State 2, the mirror picture (taken once, then kept): `src/world/gallery/lighting.ts`, `createGalleryEnvCapture` (`zoneDirty`, `perGoldDirty`, `perGoldEnvTargets`). At the first drawn frame each gold king within 14 m of the viewer (`filmPerGoldCaptureNearM`) gets a mirror picture taken where he stands (strength 1.45); a king farther away gets the room's picture (1.05). No king's mirror picture changed between two drawn frames, neither 1 tick nor 240 ticks apart (same texture ids, all 16 kings). Why it is not taken again on a new tick (STATED, read in code, not tested): `src/scenes/blockoutCore.ts` hands the Gallery a made-light time of 0 while the live scene time is on (Ruling 538nr), so `mirrorRetakeOnTick` sees no new tick.
+- No counter and no noise seed is involved; the fire points in the mirror are a pure function of tick and seed.
+- Which state makes which part (STATED, read from the T4 frames of job 495ai): R3 (first drawn at about 12.3 m: lighter model but his own mirror) is 24 pixels over 8 from the fresh frame in the strip and 250 from the continuous one, so the mirror picture makes most of the strip and the model switch the smaller part and the foot.
+- For pieces (STATED): a piece joins clean when its first drawn frame leaves every king as the continuous run has him. Tick 16,581 does (task 3). A cut where a king is between 10.0 and 11.5 m from the viewer, or has crossed 14 m since the last mirror picture, does not.
+- Correction on file: the first pass of `seam-objects.mjs` (9:03 AM) read a mirror camera instead of the view's; its object lists were not used. The tool now takes the camera that draws at the picture's size.
+
 ### Ruling 538ww item 3. The 10 frames over 1 s of B, run 2, on the T4
 
 Hands' 494yf `ed9c8ad7`, the run `gpu-yp-494yf-controller-320-2`, read from its result file (`frames_over.py`). Times are seconds of page time; the headset session starts at 8.02 s. The probe keeps the game's tick only at each change of state, so a frame gets the two ticks it lies between; the tick of the frame itself the logs cannot tell, except where both are the same. MEASURED.
@@ -2007,6 +2065,7 @@ The runs in the second table, in order: the 121st, controllers ; the 121st + hol
 - 8:17 AM Dec 24, job 495ai: one script with 4 runs, each accepted in one try. 337.5 s, 41.4 s, 94.6 s and 38.9 s of tool time on a T4 each (limit 3,300 s each), and 1 call to wait for all four. Spend as the platform states it: 118,777 before (it had risen from 118,432 with nothing of mine running), 119,114 after (it lags). Nothing in flight at the end. Job apps by my log: 249.
 - 8:34 AM Dec 24, job 495ao: one script with 2 runs, each accepted in one try. 397.7 s and 163.7 s of tool time on a T4 each (limit 3,600 s each), and 1 call to wait for both. Spend as the platform states it: 119,448 before, 119,651 after (it lags). Nothing in flight at the end. Job apps by my log: 252.
 - 9:00 AM Dec 24, order 495aq task 2 (the 129th): one script with 2 runs, each accepted in one try. 431.4 s and 140.0 s of tool time on a T4 each (limit 3,600 s each), and 1 call to wait for both. Spend as the platform states it: 120,348 before, 120,695 after (it lags). Nothing in flight at the end. Job apps by my log: 255. No refusal.
+- 9:14 AM Dec 24, order 495aq task 3 (join test at tick 16,581): one script with 4 runs, each accepted in one try. 118.8 s, 119.2 s, 152.4 s and 312.7 s of tool time on a T4 each (limit 3,300 s in the tool, 3,600 s on the job), and 1 call to wait for all four. Spend as the platform states it: 120,829 before, 121,006 after.
 - Steady GPU time per frame inside the Treasury at 3360x1760, median on the T4: 4.05 ms on 494yf and 5.21 ms on 494xw (send (ii), by overlay); 3.92 ms on the 125th, 5.97 ms on the 126th with its fixed count and 4.87 ms on the 126th with `?fixedLights=0` (the send of 4:19 AM). It was not measured on the 121st or on the 123rd alone.
 
 ## What is UNKNOWN or open
