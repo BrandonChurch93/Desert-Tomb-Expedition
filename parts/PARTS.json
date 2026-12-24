@@ -4303,7 +4303,7 @@
             "pipeline/blender/gallery_hall/remake_floor_albedo.py",
             "pipeline/gallery/build_ceiling_crack_opening.py"
           ],
-          "scriptNotes": "Dec 14, 2026 remake scripts (candidate/kings-stack-489 @ 0f7d8599, 2-run SHA-256 verified, Judge FULL LOOK PASS) now cover the lightmaps and/or ceiling_crack/floor_normal/floor_orm maps in this row; row stays stand-in until remaining map(s) pass Judge look. make_lit_air_dust.py (Blender 4.5.17, Cycles) writes maps/sand_mound_dust.png (196 x 104, grey), the dust the falling sand throws up round the mound (mesh gallery_sand_mound_dust, drawn by src/world/gallery/polish.ts with that map; no model file of its own). Run again twice on Dec 14 2026: the map came out byte for byte as it stands here. The Judge passed the look at gallery.look and gallery.test, playable and film (1:27 PM MST Dec 14 2026), and Dig Camp's paired timing against join/candidate-488 at e226ab1c1f6cc5b40dfef787c0b7ab96abaefeec cleared (2:08 PM MST), both on candidate/gallery-dust-maps-490 at 5bc267dcb8fc03b0af64e16f5be4e9507cf7b334. make_sand_stream.py (Blender 4.5.17) writes sand_stream.glb (2 triangles, 1.8 m by 6.2 m), the card the falling sand stream is drawn on (mesh gallery_sand_stream, hung by src/world/gallery/polish.ts where the model has it; the sand on it is the shared falling-sand maps'; no plane of the page's own). Run twice on Dec 15 2026: the file came out byte for byte as it stands here. ceiling_crack.glb (3,636 B, 28 triangles) and its three maps (134 B, 77 B, 75 B) are kept here and are no longer fetched by the page (Dec 15 2026, Ruling 505l item 4): the crack on screen is the opening shaped by src/world/gallery/polish.ts, hung from the crack's place in placement.json, and the made crack line was fetched, built and hidden on every load. pipeline/gallery/build_ceiling_crack_opening.py (pure Python/NumPy/Pillow, 2-run SHA-256 identical) writes public/assets/gallery/air/ceiling_opening.glb (199,292 B, 6 meshes: gallery_ceiling_opening_stone, gallery_ceiling_opening_lip, gallery_sand_mound, gallery_sand_mound_core, gallery_ceiling_opening_sand, gallery_sand_mound_dust) and public/assets/gallery/air/maps/ceiling_opening_grain.png (4,257 B, 64x64 RGB), loaded via readGalleryAirMade in src/world/gallery/polish.ts; floor_albedo.png (1,956,908 B) is covered by kept pipeline/blender/gallery_hall/remake_floor_albedo.py (landed in 5633a34f).",
+          "scriptNotes": "Dec 14, 2026 remake scripts (candidate/kings-stack-489 @ 0f7d8599, 2-run SHA-256 verified, Judge FULL LOOK PASS) cover the lightmaps and ceiling_crack/floor_normal/floor_orm maps in this row; floor_albedo.png is covered by remake_floor_albedo.py (5633a34f), and all maps in this built row are covered by kept scripts. make_lit_air_dust.py (Blender 4.5.17, Cycles) writes maps/sand_mound_dust.png (196 x 104, grey), the dust the falling sand throws up round the mound (mesh gallery_sand_mound_dust, drawn by src/world/gallery/polish.ts with that map; no model file of its own). Run again twice on Dec 14 2026: the map came out byte for byte as it stands here. The Judge passed the look at gallery.look and gallery.test, playable and film (1:27 PM MST Dec 14 2026), and Dig Camp's paired timing against join/candidate-488 at e226ab1c1f6cc5b40dfef787c0b7ab96abaefeec cleared (2:08 PM MST), both on candidate/gallery-dust-maps-490 at 5bc267dcb8fc03b0af64e16f5be4e9507cf7b334. make_sand_stream.py (Blender 4.5.17) writes sand_stream.glb (2 triangles, 1.8 m by 6.2 m), the card the falling sand stream is drawn on (mesh gallery_sand_stream, hung by src/world/gallery/polish.ts where the model has it; the sand on it is the shared falling-sand maps'; no plane of the page's own). Run twice on Dec 15 2026: the file came out byte for byte as it stands here. ceiling_crack.glb (3,636 B, 28 triangles) and its three maps (134 B, 77 B, 75 B) are kept here and are no longer fetched by the page (Dec 15 2026, Ruling 505l item 4): the crack on screen is the opening shaped by src/world/gallery/polish.ts, hung from the crack's place in placement.json, and the made crack line was fetched, built and hidden on every load. pipeline/gallery/build_ceiling_crack_opening.py (pure Python/NumPy/Pillow, 2-run SHA-256 identical) writes public/assets/gallery/air/ceiling_opening.glb (199,292 B, 6 meshes: gallery_ceiling_opening_stone, gallery_ceiling_opening_lip, gallery_sand_mound, gallery_sand_mound_core, gallery_ceiling_opening_sand, gallery_sand_mound_dust) and public/assets/gallery/air/maps/ceiling_opening_grain.png (4,257 B, 64x64 RGB), loaded via readGalleryAirMade in src/world/gallery/polish.ts; floor_albedo.png (1,956,908 B) is covered by kept pipeline/blender/gallery_hall/remake_floor_albedo.py (landed in 5633a34f).",
           "standInSha256": {
             "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
             "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
@@ -4791,22 +4791,19 @@
               "path": "public/assets/gallery/architecture/maps/plinth_albedo.png",
               "sha256": "6bcd3848ebcb4e4779fd95274839054d99fa3884cb702c50af2dc82f3c2b345d",
               "bytes": 648998,
-              "script": "pipeline/blender/gallery_hall/chip_plinth_upper_bevels.py",
-              "scriptStatus": "last step only; the step before it (t37_plinth_faces.py) is marked in its own header: does not reproduce: seed not saved - remake differs from the asset of record"
+              "script": "pipeline/blender/gallery_hall/remake_plinth_albedo.py"
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_normal.png",
               "sha256": "bf94017c3e5b68f68955474f2901440637b7d80dbfe83b7937e09808c53dfd7d",
               "bytes": 1044000,
-              "script": "pipeline/blender/gallery_hall/chip_plinth_upper_bevels.py",
-              "scriptStatus": "last step only; the step before it (t37_plinth_faces.py) is marked in its own header: does not reproduce: seed not saved - remake differs from the asset of record"
+              "script": "pipeline/blender/gallery_hall/remake_plinth_normal.py"
             },
             {
               "path": "public/assets/gallery/architecture/maps/plinth_orm.png",
               "sha256": "a03e22e3a82d78d0c2f9bc8cf5b8b5744140ef2c28e912abb99e9fb5c19bb3c4",
               "bytes": 603080,
-              "script": "pipeline/blender/gallery_hall/t37_plinth_faces.py",
-              "scriptStatus": "script's own header: does not reproduce: seed not saved - remake differs from the asset of record"
+              "script": "pipeline/blender/gallery_hall/remake_plinth_orm.py"
             },
             {
               "path": "public/assets/gallery/architecture/lightmaps/pack_0.webp",
@@ -4834,14 +4831,16 @@
             }
           ],
           "keptScripts": [
-            "pipeline/blender/gallery_hall/t37_plinth_faces.py",
-            "pipeline/blender/gallery_hall/chip_plinth_upper_bevels.py",
+            "pipeline/blender/gallery_hall/remake_plinth_core.py",
+            "pipeline/blender/gallery_hall/remake_plinth_albedo.py",
+            "pipeline/blender/gallery_hall/remake_plinth_normal.py",
+            "pipeline/blender/gallery_hall/remake_plinth_orm.py",
             "pipeline/blender/gallery_hall/remake_lightmap_pack_0.py",
             "pipeline/blender/gallery_hall/remake_lightmap_pack_1.py",
             "pipeline/blender/gallery_hall/remake_lightmap_pack_2.py",
             "pipeline/blender/gallery_hall/remake_lightmap_pack_3.py"
           ],
-          "scriptNotes": "Dec 14, 2026 remake scripts (candidate/kings-stack-489 @ 0f7d8599, 2-run SHA-256 verified, Judge FULL LOOK PASS) now cover the lightmaps and/or ceiling_crack/floor_normal/floor_orm maps in this row; row stays stand-in until remaining map(s) pass Judge look.",
+          "scriptNotes": "Dec 14, 2026 deterministic remake scripts cover all lightmaps (remake_lightmap_pack_0..3.py, candidate/kings-stack-489 @ 0f7d8599, 2-run SHA-256 verified, Judge FULL LOOK PASS) and all three plinth PBR maps (remake_plinth_{core,albedo,normal,orm}.py, candidate/kings-plinth-490 @ 383144c2, landed via candidate/kings-plinth-498 @ 0ec7554b, 2-run SHA-256 verified); row marked built under Ruling 510f (94723f09c).",
           "standInSha256": {
             "src/world/gallery/architecture.ts": "45a8eb640c1b56ce891f4217d18ed6e1bd80bc168cbc53840875772834862997",
             "src/world/gallery/geometry.ts": "d0923ea3b8691444f40729de4f13ec2f01ad14bff4d44a51961678841f4e5529",
@@ -4856,7 +4855,6 @@
             "escape"
           ],
           "note": "Built in Blender 4.5.17 (plinth.glb + PBR maps + Cycles packed lightmaps), loaded by src/world/gallery/architecture/loader.ts",
-          "standInReason": "Stand-in by Ruling 489 item 1 (Dec 14 2026): lightmaps/pack_0..3.png now have kept Dec 14 remake scripts (Judge FULL LOOK PASS at 0f7d8599); remaining maps awaiting Judge look pass: maps/plinth_albedo.png, maps/plinth_normal.png, maps/plinth_orm.png (remade on candidate/kings-plinth-490 @ 383144c2).",
           "builtRecord": {
             "sourceBranch": "agent/gallery-architecture",
             "sourceCommit": "1f4563c3",
@@ -5375,8 +5373,7 @@
             "public/assets/gallery/air/void_curtain.glb": "fa2976ddc283e0c4c3b4e07bafdbf338299d5e5098d2b0dd8543e0cd33a423d3",
             "public/assets/gallery/air/maps/void_curtain_albedo.png": "8aac58dfe24f8ab73c721508281de119979ba59c1ad95e541aeaae09cc958b65"
           },
-          "note": "Light blocker, not a surface (lead's Ruling 490ad item 4b, Dec 14 2026): void_curtain.glb (2 triangles, one four-cornered cloth 9.6 m by 6.6 m across the hall's far end) with its one-colour map, made in Blender 4.5.17 by the script named on each file and hung by src/world/gallery/polish.ts. Made model and map: candidate/gallery-curtain-484b at 1fca48d284f293ff61acc4b708d26ae608bdf68d. The Judge read it at gallery.look and gallery.test, playable and film, on join/candidate-488 at e226ab1c1f6cc5b40dfef787c0b7ab96abaefeec (1:27 PM MT Dec 14 2026): darkness beyond the doorway, no visible flat surface, edge or sheen.",
-          "standInReason": "Class light blocker, counted as built under the lead's Ruling 538r (Dec 15 2026), the Judge deciding: a plain black curtain, its one-colour map flat by intent."
+          "note": "Light blocker, not a surface (lead's Ruling 490ad item 4b, Dec 14 2026): void_curtain.glb (2 triangles, one four-cornered cloth 9.6 m by 6.6 m across the hall's far end) with its one-colour map, made in Blender 4.5.17 by the script named on each file and hung by src/world/gallery/polish.ts. Made model and map: candidate/gallery-curtain-484b at 1fca48d284f293ff61acc4b708d26ae608bdf68d. The Judge read it at gallery.look and gallery.test, playable and film, on join/candidate-488 at e226ab1c1f6cc5b40dfef787c0b7ab96abaefeec (1:27 PM MT Dec 14 2026): darkness beyond the doorway, no visible flat surface, edge or sheen. Counted as built as a class light blocker under Lead's Ruling 538r (Dec 15 2026): plain black curtain, one-colour map flat by intent."
         },
         {
           "unit": "gallery",
