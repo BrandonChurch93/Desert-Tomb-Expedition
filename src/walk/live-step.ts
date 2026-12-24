@@ -185,6 +185,8 @@ export interface LiveHand {
   handKind?: 'hand' | 'controller';
   /** World-space forward unit vector of the pressing hand/controller (Ruling 538rw). */
   forward?: Vec3;
+  /** Ruling 538uw (494xq): a session's tracked head, its height over the floor under the walker; the riding height is taken from it. */
+  headHeightM?: number;
 }
 
 /**
@@ -192,8 +194,21 @@ export interface LiveHand {
  * It has no key in `config/showcase.json`: the builder's number, as the desktop's 3.2 m below is.
  */
 export const HAND_REACH_M = 0.35;
-/** Where the things that ride on the walker ride, above the floor under him (src/hands/tools.ts, syncCarriedPositions). */
+/** Where the things that ride on the walker ride, above the floor under him (src/hands/tools.ts, syncCarriedPositions): never above this. */
 const RIDE_HEIGHT_M = 0.9;
+/** Ruling 538uw (494xq): the head's height at which they ride at RIDE_HEIGHT_M; how far they come down for each metre the head comes down; their lowest. */
+export const RIDE_HEAD_HEIGHT_M = 1.6;
+export const RIDE_DROP_PER_HEAD_M = 0.75;
+export const RIDE_HEIGHT_MIN_M = 0.3;
+/**
+ * Ruling 538uw (494xq): the riding height, taken from the head's height over the floor under the walker. Head at
+ * 1.6 m or higher, or no head given (the desktop): 0.9 m. Head at 1.2 m: 0.6 m. Head at 0.9 m: 0.375 m.
+ */
+export function rideHeightM(headHeightM?: number): number {
+  if (headHeightM === undefined || !Number.isFinite(headHeightM)) return RIDE_HEIGHT_M;
+  const lowerM = Math.max(0, RIDE_HEAD_HEIGHT_M - headHeightM) * RIDE_DROP_PER_HEAD_M;
+  return Math.max(RIDE_HEIGHT_MIN_M, RIDE_HEIGHT_M - lowerM);
+}
 /** Reach, on the floor plan, from the walker to a hall-of-pillars mirror on its stand (centres from world/layout.json area 4). */
 export const PILLARS_MIRROR_REACH_M = 2.2;
 
@@ -215,6 +230,7 @@ export function ridingToolWorldPosition(
   walker: { x: number; y: number; z: number; yaw: number },
   id: ToolId,
   fallback: Vec3,
+  rideM: number = RIDE_HEIGHT_M,
 ): Vec3 {
   const off = RIDING_SLOT_OFFSETS[id];
   if (off) {
@@ -222,7 +238,7 @@ export function ridingToolWorldPosition(
     const sinY = Math.sin(walker.yaw);
     return [
       walker.x + cosY * off.right - sinY * off.forward,
-      walker.y + RIDE_HEIGHT_M,
+      walker.y + rideM,
       walker.z - sinY * off.right - cosY * off.forward,
     ];
   }
@@ -953,7 +969,9 @@ function pressLive(
       if (id === 'key' && t.location === 'pedestal' && keyRoomSide(pos[2]) !== 1) continue;
       const rawTp = s.tools.positions[id];
       const isBelt = riding && t.location === 'rides_at' && !(id === 'torch' && s.tools.torchHolderId);
-      const tp = isBelt ? ridingToolWorldPosition(s.walker, id, rawTp) : rawTp;
+      // Ruling 538uw (494xq): the riding place is as high as the hand's head has it (0.9 m with the head at 1.6 m, lower under that).
+      const rideM = rideHeightM(by?.headHeightM);
+      const tp = isBelt ? ridingToolWorldPosition(s.walker, id, rideM < RIDE_HEIGHT_M ? [rawTp[0], rawTp[1] - (RIDE_HEIGHT_M - rideM), rawTp[2]] : rawTp, rideM) : rawTp;
       // Ruling 538rj 4b (494rl): golden mask inside the open sarcophagus uses Burial's pure
       // burialMaskHandReach (1.10 m) and beats waist belt pickups when reaching toward the sarcophagus.
       if (by && id === 'mask') {
@@ -1769,9 +1787,10 @@ export function dropHeldLive(
     const holder = held === 'torch'
       ? IRON_TORCH_HOLDERS.find((h) => Math.hypot(h.position[0] - at[0], h.position[1] - at[1], h.position[2] - at[2]) < HAND_REACH_M)
       : undefined;
-    const rideSlot = ridingToolWorldPosition(s.walker, held, [s.walker.x, s.walker.y + RIDE_HEIGHT_M, s.walker.z]);
+    const rideM = rideHeightM(by.headHeightM); // Ruling 538uw (494xq)
+    const rideSlot = ridingToolWorldPosition(s.walker, held, [s.walker.x, s.walker.y + rideM, s.walker.z], rideM);
     const atRide =
-      Math.hypot(s.walker.x - at[0], s.walker.y + RIDE_HEIGHT_M - at[1], s.walker.z - at[2]) < HAND_REACH_M ||
+      Math.hypot(s.walker.x - at[0], s.walker.y + rideM - at[1], s.walker.z - at[2]) < HAND_REACH_M ||
       Math.hypot(rideSlot[0] - at[0], rideSlot[1] - at[1], rideSlot[2] - at[2]) < HAND_REACH_M;
     const bodyRadius = n.bodyWidthM * 0.5;
     // Is the hand inside a solid at the hand's own height (a wall, a slab, a shut crate)? The walker's own
