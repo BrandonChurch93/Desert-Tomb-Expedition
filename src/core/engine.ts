@@ -2563,7 +2563,7 @@ export class Engine {
    * before session frame 1 draws. Deep interior rooms (areas 3..9) warm incrementally in
    * EngineWarmupQueue via `compileAsync` after `#loading` clears.
    */
-  private buildXrSessionWarmupPasses(): Array<{
+  private buildXrSessionWarmupPasses(includeDesktopFirstRoom = false): Array<{
     root: THREE.Object3D;
     lightCount: number;
     offscreenTarget?: boolean;
@@ -2572,12 +2572,13 @@ export class Engine {
     if (!blockout) return [];
     const areaGroupSet = new Set<THREE.Object3D>();
     for (const area of blockout.areas.values()) areaGroupSet.add(area.group);
+    const untaggedChildren = blockout.root.children.filter((child) => !areaGroupSet.has(child));
     const firstRoomRoots: Array<THREE.Object3D | null | undefined> = [
       blockout.areas.get('1')?.group,
       blockout.areas.get('2')?.group,
       blockout.areas.get('3')?.group,
       blockout.handsPair?.root,
-      ...blockout.root.children.filter((child) => !areaGroupSet.has(child)),
+      ...untaggedChildren,
     ];
     const passes: Array<{ root: THREE.Object3D; lightCount: number; offscreenTarget?: boolean }> = [];
     const seen = new Set<THREE.Object3D>();
@@ -2587,6 +2588,24 @@ export class Engine {
         passes.push({ root, lightCount: CONSTANT_POINT_LIGHT_TARGET });
       }
     }
+    if (includeDesktopFirstRoom) {
+      // Job 495at (Ruling 538yg): pre-compile the desktop offscreen (NoToneMapping) shaders for
+      // Camp + Tomb Front + hands/untagged via compileAsync under `#loading` so the first live
+      // desktop frame after `ready` (before Enter VR) links 0 programs instead of stalling > 4 s.
+      const desktopRoots: Array<THREE.Object3D | null | undefined> = [
+        blockout.areas.get('1')?.group,
+        blockout.areas.get('2')?.group,
+        blockout.handsPair?.root,
+        ...untaggedChildren,
+      ];
+      const seenDesktop = new Set<THREE.Object3D>();
+      for (const root of desktopRoots) {
+        if (root && !seenDesktop.has(root)) {
+          seenDesktop.add(root);
+          passes.push({ root, lightCount: CONSTANT_POINT_LIGHT_TARGET, offscreenTarget: true });
+        }
+      }
+    }
     if (passes.length === 0) {
       passes.push({ root: this.scene, lightCount: CONSTANT_POINT_LIGHT_TARGET });
     }
@@ -2594,16 +2613,17 @@ export class Engine {
   }
 
   /**
-   * Job 494ze / 494zn (Rulings 538xk / 538xr / 538xu): compiles the loaded scene slice-by-slice in
-   * the exact XR direct-framebuffer cache key under `#loading`, yielding an animation frame between
-   * slices so the loading view keeps moving the whole way.
+   * Job 494ze / 494zn / 495at (Rulings 538xk / 538xr / 538xu / 538yg): compiles the loaded first-room
+   * scene slice-by-slice in the exact XR direct-framebuffer cache key (plus Camp/Front desktop
+   * offscreen NoToneMapping shaders) under `#loading`, yielding an animation frame between slices
+   * so the loading view keeps moving the whole way.
    */
   private async warmSceneForXrSessionAsyncNow(): Promise<void> {
     if (!this.blockout) return;
     const gradeOff =
       typeof window !== 'undefined' &&
       new URLSearchParams(window.location.search).get('sessionGrade') === '0';
-    const passes = this.buildXrSessionWarmupPasses();
+    const passes = this.buildXrSessionWarmupPasses(true);
     await warmSceneForXrSessionAsync(this.renderer, this.scene, this.camera, {
       gradeOff,
       passes,
@@ -2670,23 +2690,41 @@ export class Engine {
     const roomBatch = inXr && !doorHeld ? 1 : 2;
     const slots: EngineRoomWarmupSlotRequest[] = [];
 
+    const liveXrWarmup =
+      m !== undefined &&
+      !this.activePhase3View &&
+      !this.readingTestView &&
+      !this.customCamera;
+    if (liveXrWarmup && inXr && this.fixedLights && warmupTarget === null) {
+      // Job 495at (Ruling 538yg): warm Gallery's offscreen NoToneMapping CubeCamera shader variants
+      // (area 7) first as soon as Gallery mounts, then every ahead interior area (4..9, including
+      // hidden escape/run-out meshes, restored in `finally`) via compileAsync, 1 mesh per frame.
+      slots.push({
+        id: 'xrGalleryCubeNoToneK14',
+        areaIds: ['7'],
+        batchSize: roomBatch,
+        includeHidden: true,
+        offscreenTarget: true,
+        onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
+        onAfterSlice: () => this.pointLightPool?.restore(),
+      });
+      slots.push({
+        id: 'xrAheadAllRoomsK14',
+        areaIds: ['4', '4a', '5', '6', '7', '8', '9'],
+        batchSize: roomBatch,
+        hiddenNames: [
+          ...PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
+          ...TREASURY_APPROACH_HIDDEN_WARMUP_NAMES,
+        ],
+        includeHidden: true,
+        onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
+        onAfterSlice: () => this.pointLightPool?.restore(),
+      });
+    }
+
     if (livePlayerCam) {
       const standing = this.lastRoomVisibility?.standingIn ?? [];
       const inPillars = standing.includes('pillars') && !standing.includes('bridge');
-      if (inXr && this.fixedLights) {
-        slots.push({
-          id: 'xrAheadAllRoomsK14',
-          areaIds: ['3', '4', '4a', '5', '6', '7', '8', '9'],
-          batchSize: roomBatch,
-          hiddenNames: [
-            ...PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
-            ...TREASURY_APPROACH_HIDDEN_WARMUP_NAMES,
-          ],
-          includeUntagged: true,
-          onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
-          onAfterSlice: () => this.pointLightPool?.restore(),
-        });
-      }
       if (warmupTarget !== null) {
         if (
           m.pillarsOilLit &&

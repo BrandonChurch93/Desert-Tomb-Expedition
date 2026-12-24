@@ -144,6 +144,7 @@ export function collectWarmupMeshesForAreas(
   hiddenNames: readonly string[] = [],
   envMapOnly = false,
   includeUntagged = false,
+  includeHidden = false,
 ): THREE.Object3D[] {
   const targetSet = new Set(areaIds);
   const hiddenNameSet = hiddenNames.length > 0 ? new Set(hiddenNames) : null;
@@ -161,7 +162,9 @@ export function collectWarmupMeshesForAreas(
     const matchesHiddenName = hiddenNameSet !== null && hiddenNameSet.has(obj.name);
     const inNamedSubtree = insideNamedSubtree || matchesHiddenName;
     const shownLater =
-      obj.userData?.warmupShownLater === true || obj.userData?.warmupWhenHidden === true;
+      includeHidden ||
+      obj.userData?.warmupShownLater === true ||
+      obj.userData?.warmupWhenHidden === true;
     if (nowHidden && !inNamedSubtree && !shownLater && hiddenNameSet === null) return;
 
     const ownArea = typeof obj.userData?.areaId === 'string' ? obj.userData.areaId : undefined;
@@ -258,6 +261,7 @@ export type WarmupRendererLike = Pick<THREE.WebGLRenderer, 'compile' | 'compileA
   render?: (scene: THREE.Object3D, camera: THREE.Camera) => void;
   getRenderTarget?: () => THREE.WebGLRenderTarget | null;
   setRenderTarget?: (target: THREE.WebGLRenderTarget | null) => void;
+  toneMapping?: THREE.ToneMapping;
   shadowMap?: { autoUpdate: boolean };
   xr?: { enabled: boolean; isPresenting?: boolean };
 };
@@ -601,6 +605,10 @@ export interface EngineRoomWarmupSlotRequest {
   hiddenNames?: readonly string[];
   envMapOnly?: boolean;
   includeUntagged?: boolean;
+  /** When true, also collect and temporarily reveal hidden meshes/subtrees (restored in `finally`). */
+  includeHidden?: boolean;
+  /** When true, compile against the offscreen `NoToneMapping` target even during XR (e.g. Gallery CubeCamera). */
+  offscreenTarget?: boolean;
   requiresMainTarget?: boolean;
   onBeforeSlice?: () => void;
   onAfterSlice?: () => void;
@@ -978,6 +986,7 @@ export class EngineWarmupQueue {
     onAfterSlice: (() => void) | undefined,
     onComplete: (renderer: WarmupRendererLike) => void,
     ctx: EngineWarmupStepContext,
+    offscreenTarget = false,
   ): void {
     const pending: PendingCompileSlice = {
       slice,
@@ -995,14 +1004,21 @@ export class EngineWarmupQueue {
     const savedMasks: Array<{ obj: THREE.Object3D; mask: number }> = [];
     const promises: Array<Promise<unknown>> = [];
     const inXr = ctx.renderer.xr?.isPresenting === true;
+    const forceOffscreen = offscreenTarget && typeof ctx.renderer.setRenderTarget === 'function';
+    const boundOffscreenTarget =
+      forceOffscreen || (!inXr && typeof ctx.renderer.setRenderTarget === 'function');
     const prevTarget =
-      !inXr && typeof ctx.renderer.getRenderTarget === 'function'
+      boundOffscreenTarget && typeof ctx.renderer.getRenderTarget === 'function'
         ? ctx.renderer.getRenderTarget()
         : null;
-    const boundOffscreenTarget = !inXr && typeof ctx.renderer.setRenderTarget === 'function';
+    const hasToneMapping = forceOffscreen && typeof ctx.renderer.toneMapping === 'number';
+    const prevToneMapping = hasToneMapping ? ctx.renderer.toneMapping! : THREE.NoToneMapping;
     try {
       if (boundOffscreenTarget) {
         ctx.renderer.setRenderTarget!(requiresMainTarget ? (ctx.warmupTarget ?? null) : getWarmupTarget());
+      }
+      if (hasToneMapping) {
+        ctx.renderer.toneMapping = THREE.NoToneMapping;
       }
       onBeforeSlice?.();
       for (const obj of slice) {
@@ -1023,6 +1039,9 @@ export class EngineWarmupQueue {
       // Ignore transient compile errors; Three.js compiles on first draw.
     } finally {
       onAfterSlice?.();
+      if (hasToneMapping) {
+        ctx.renderer.toneMapping = prevToneMapping;
+      }
       if (boundOffscreenTarget) {
         ctx.renderer.setRenderTarget!(prevTarget);
       }
@@ -1150,6 +1169,8 @@ export class EngineWarmupQueue {
       req.onAfterSlice?.();
     }
 
+    const includeHidden = Boolean(req.includeHidden);
+    const offscreenTarget = Boolean(req.offscreenTarget);
     if (state.warmedLightSig !== sig) {
       state.queue = collectWarmupMeshesForAreas(
         ctx.worldRoot,
@@ -1157,6 +1178,7 @@ export class EngineWarmupQueue {
         hiddenNames,
         envMapOnly,
         includeUntagged,
+        includeHidden,
       );
       state.cursor = 0;
       state.warmedLightSig = sig;
@@ -1169,6 +1191,7 @@ export class EngineWarmupQueue {
         hiddenNames,
         envMapOnly,
         includeUntagged,
+        includeHidden,
       ).filter((obj) => {
         const prevKey = state.warmedObjectKeys.get(obj);
         return prevKey === undefined || prevKey !== objectMaterialStateKey(obj);
@@ -1188,19 +1211,23 @@ export class EngineWarmupQueue {
       const obj = state.queue[state.cursor];
       state.cursor += 1;
       const isNamedHidden = hiddenNameSet !== null && hiddenNameSet.has(obj.name);
-      if (!obj.visible && !isNamedHidden) {
+      const shownLater =
+        includeHidden ||
+        obj.userData?.warmupShownLater === true ||
+        obj.userData?.warmupWhenHidden === true;
+      if (!obj.visible && !isNamedHidden && !shownLater) {
         state.warmedObjectKeys.set(obj, objectMaterialStateKey(obj));
         continue;
       }
       slice.push(obj);
-      if (isNamedHidden) needsHidden = true;
+      if (isNamedHidden || !obj.visible || includeHidden) needsHidden = true;
     }
 
     if (slice.length === 0) return 0;
 
     this.dispatchCompileAsync(
       slice,
-      null,
+      needsHidden ? ctx.worldRoot : null,
       needsHidden,
       Boolean(req.requiresMainTarget),
       req.onBeforeSlice,
@@ -1212,6 +1239,7 @@ export class EngineWarmupQueue {
         }
       },
       ctx,
+      offscreenTarget,
     );
     return slice.length;
   }
@@ -1387,6 +1415,16 @@ export function warmSceneForXrSession(
         }
         options.onBeforePass?.(bgLightCount);
         renderer.render(scene, camera);
+        if (
+          options.passes.some((p) => p.offscreenTarget) &&
+          typeof renderer.setRenderTarget === 'function'
+        ) {
+          renderer.setRenderTarget(getWarmupTarget());
+          if (hasToneMapping) {
+            renderer.toneMapping = THREE.NoToneMapping;
+          }
+          renderer.render(scene, camera);
+        }
       } catch {
         // Ignore on headless/mock renderers without WebGL context.
       } finally {
@@ -1597,6 +1635,16 @@ export async function warmSceneForXrSessionAsync(
         }
         options.onBeforePass?.(bgLightCount);
         renderer.render(scene, camera);
+        if (
+          options.passes.some((p) => p.offscreenTarget) &&
+          typeof renderer.setRenderTarget === 'function'
+        ) {
+          renderer.setRenderTarget(getWarmupTarget());
+          if (hasToneMapping) {
+            renderer.toneMapping = THREE.NoToneMapping;
+          }
+          renderer.render(scene, camera);
+        }
       } catch {
         // Ignore on headless/mock renderers without WebGL context.
       } finally {
