@@ -69,6 +69,8 @@ export function frameInterface(engine: Engine) {
     interact: () => engine.interactBlockout(),
     /** A headset session (the emulator's runs): the test takes the clock and the session's frames step its ticks. */
     sessionTestStart: () => { engine.clock.takeOver(); engine.reset(); return engine.sessionReport(); },
+    /** Capture use only (Ruling 538ua): a test gives the clock it took back to the page, once no session is on, so real keys step a seeded state. */
+    sessionTestRelease: () => { if (engine.inSession || !engine.clock.stepped) return false; engine.clock.release(); return true; },
     sessionStep: (ticks: number, perFrame?: number) => engine.queueSessionTicks(ticks, perFrame),
     sessionPace: (frames: number, hz: number, blend?: boolean) => engine.queueSessionFrames(frames, hz, blend),
     sessionPlace: (x: number, z: number, yaw?: number) => engine.placeWalkerInSession(x, z, yaw),
