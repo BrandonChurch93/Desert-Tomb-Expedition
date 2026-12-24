@@ -1,6 +1,6 @@
 # GPU and headset measurements, job 494xa
 
-Written 8:01 AM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+Written 8:26 AM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
 
 ## Read this first
 
@@ -26,7 +26,7 @@ Written 8:01 AM MST, Thursday, December 24, 2026, by the GPU and headset measure
 | Picture size | 320x180 unless a row says 3360x1760 | MEASURED |
 | Link | not throttled unless a row gives a speed; throttled runs add 20 ms delay | MEASURED |
 
-What was sent to the GPU: 227 jobs came back with a result (213 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 56,494 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,600 s for a run with hardware drawing (12,000 s for the one walk of job 494zs; 1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
+What was sent to the GPU: 231 jobs came back with a result (217 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 57,015 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,600 s for a run with hardware drawing (12,000 s for the one walk of job 494zs; 1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
 
 No job was still running when this was written. The longest job of all was tracked hands on software drawing with no wall torch: 9,491 s (limit 14,000 s, sent 3:11 PM MST, back 5:49 PM MST).
 
@@ -1804,6 +1804,39 @@ Orders of 7:27 AM Dec 24. Branch `candidate/record-walk-494zx` @ `a0bb2eec55dcc9
 - Files: `out/work/494xa/zz/film300/`, `zz/gallery480/`, `zz/phase3-film/`, `zz/phase3-default/` (clips, records, `full.log`, `record-report.txt`; the phase 3 folders also hold the four stills and two side-by-side pictures of each run).
 - A real Quest 3 stays UNKNOWN.
 
+### Job 495ai, orders 24. Does a piece that starts fresh at a tick draw the same picture as a run that has drawn all along
+
+Orders of 8:15 AM Dec 24. The same branch and commit as job 494zz (`candidate/record-walk-494zx` @ `a0bb2eec`); dist of a real checkout, laid and hashed on the T4 (1,006 of 1,006). `tools/record-walk.mjs`, film detail, 1920x1080, with the tool's own `--frames-dir`: each frame is the read-back pixels written as PNG, with no encoder in the path; the wrapper brought back only the last frame of each run. The tool steps to its first tick without drawing. One send of four runs at 8:17 to 8:19 AM, one T4 each, limit 3,300 s each, one try each, all accepted, exit 0, page errors 0; renderer `ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)` in all four. Page drawing on a cloud T4 with no headset session; not a physical Quest. MEASURED unless marked.
+
+| Run | From tick | Frames asked / written | Last tick | Seconds a frame: mean / median / first frame | Wall seconds | sha256 of the PNG of tick 16,821 |
+|---|---|---|---|---|---|---|
+| R1, drawing all along | 16,581 | 241 / 241 | 16,821 | 1.320 / 1.196 / 30.52 | 337.5 | `8b38dc7e4db656e6845a366b6e6d17eba716d8dce9b61be76fa1515116df9867` |
+| R2, fresh, no run-up | 16,821 | 1 / 1 | 16,821 | 23.92 (the one frame) | 41.4 | `32424e2ecca89c9d915c52f09d11887ee74dc08745f89a97f3a8a27837d84ee9` |
+| R3, fresh, 60 frames of run-up | 16,761 | 61 / 61 | 16,821 | 1.291 / 0.910 / 23.50 | 94.6 | `8328771634a5cf514e495bb5009bf9d0b466ec0731ec19d95b6c49dc67a7f7a1` |
+| R4, as R2 on its own machine and page | 16,821 | 1 / 1 | 16,821 | 23.42 (the one frame) | 38.9 | the same as R2, byte for byte |
+
+The seconds a frame hold the writing of each PNG, so they are above the 0.52 s of the runs that encode. Walker and state at tick 16,821 are the same in all four (`gallery_entry`, area 7).
+
+Comparison at tick 16,821, 2,073,600 pixels, three channels (`tools/measure-494xa/frame_compare.py`); the alpha channel is the same in all:
+
+| Pair | Pixels that differ | Share | Share over 8 of 255 in any channel | Largest | Mean absolute difference | Box that holds 95 % of the changed pixels (x, y, width, height) |
+|---|---|---|---|---|---|---|
+| R2 against R4 (the noise floor) | 0 | 0 % | 0 % | 0 | 0 | none |
+| R2 against R1 | 3,514 | 0.169 % | 0.0122 % (254 pixels) | 34 | 0.00193 | 90, 17, 1625, 999 (holds 95.3 %) |
+| R3 against R1 | 3,463 | 0.167 % | 0.0128 % (265 pixels) | 27 | 0.00177 | 90, 17, 1509, 999 (holds 95.3 %) |
+| R2 against R3 (added by me) | 490 | 0.024 % | 0.0017 % (35 pixels) | 35 | 0.00052 | 544, 72, 815, 731 (holds 96.1 %) |
+
+- Answer: neither. A fresh start does not draw the picture of the continuous run, and 60 frames of run-up do not close the gap. The noise floor is zero, so every difference is real.
+- Place 1: an upright strip 8 pixels wide and 62 tall at x 1194 to 1201, y 71 to 132, in the dark behind the spear statue; about 345 pixels, up to 27 of 255.
+- Place 2: a patch of 19 by 15 pixels at x 1206 to 1224, y 511 to 525, at the foot of the spear statue; 114 to 127 pixels, up to 34.
+- The two places also differ between R2 and R3, so they follow the number of frames drawn and not the tick. What the two objects are: UNKNOWN from the picture.
+- The rest: about 2,150 lone pixels and 350 specks of 2 to 9 pixels over the whole picture, nearly all off by 1 of 255; the fresh frame is the darker one in about 70 % of them. R3 has as many as R2, while R2 and R3 differ from each other in only 41 lone pixels. Cause UNKNOWN.
+- R2 equals R4 exactly, so the cause is not the wall clock.
+- A hint (STATED): frame 241 of the lossy Gallery clip of job 494zz, a separate continuous run, lies near R1 at the 254 strong pixels (mean difference 1.8, against 9.4 to R2).
+- Fresh first frames cost 23.4 to 30.5 s at these ticks (four points, with 24.32 s in job 494zz a fifth). This replaces the straight-line guess of about 1.2 ms a tick in the section above.
+- Files: `out/work/494xa/ai/r1/` to `r4/` (the PNG, `record.json`, `full.log`, `record-report.txt`), `ai/cmp/` (`compare.txt`, the difference picture of R2 against R1 at 4x gain).
+- A real Quest 3 stays UNKNOWN.
+
 ### Ruling 538ww item 3. The 10 frames over 1 s of B, run 2, on the T4
 
 Hands' 494yf `ed9c8ad7`, the run `gpu-yp-494yf-controller-320-2`, read from its result file (`frames_over.py`). Times are seconds of page time; the headset session starts at 8.02 s. The probe keeps the game's tick only at each change of state, so a frame gets the two ticks it lies between; the tick of the frame itself the logs cannot tell, except where both are the same. MEASURED.
@@ -1911,6 +1944,7 @@ The runs in the second table, in order: the 121st, controllers ; the 121st + hol
 - 7:35 AM Dec 24, the two gate walks on the 128th (ruling 538xv): `submit.sh` twice, 1 run each, each accepted in one try. 493.5 s (tracked hands) and 171.9 s (controllers) of tool time on a T4 each (limit 3,600 s each), and 1 call to wait for both. Spend as the platform states it: 117,710 before, 118,022 after. Nothing in flight at the end.
 - 7:43 AM Dec 24, job 494zz, run 1: `submit-record.sh` with 1 run was accepted in one try. 180.8 s of tool time on a T4 (limit 3,300 s), and 1 call to wait for the result. Spend as the platform states it: 118,022 before, 118,149 after.
 - 7:49 AM Dec 24, job 494zz, the second send: one script with 3 runs, each accepted in one try. 292.8 s, 234.5 s and 209.7 s of tool time on a T4 each (limit 3,300 s each), and 1 call to wait for all three. Spend as the platform states it: 118,149 before, 118,267 after (it lags), of a 500,000 cap. Nothing in flight at the end. Read again at 7:59 AM with nothing of mine running: 118,432. Job apps by my log: 244. None of the nine runs from 7:21 AM on was refused.
+- 8:17 AM Dec 24, job 495ai: one script with 4 runs, each accepted in one try. 337.5 s, 41.4 s, 94.6 s and 38.9 s of tool time on a T4 each (limit 3,300 s each), and 1 call to wait for all four. Spend as the platform states it: 118,777 before (it had risen from 118,432 with nothing of mine running), 119,114 after (it lags). Nothing in flight at the end. Job apps by my log: 249.
 - Steady GPU time per frame inside the Treasury at 3360x1760, median on the T4: 4.05 ms on 494yf and 5.21 ms on 494xw (send (ii), by overlay); 3.92 ms on the 125th, 5.97 ms on the 126th with its fixed count and 4.87 ms on the 126th with `?fixedLights=0` (the send of 4:19 AM). It was not measured on the 121st or on the 123rd alone.
 
 ## What is UNKNOWN or open

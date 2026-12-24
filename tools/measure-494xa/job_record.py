@@ -79,6 +79,11 @@ def _record(label: str, tree: str, args: str, limit_s: int, return_mb: int, tool
             frames_dir = Path("/app/out/work/preview") / (label + "-frames")
             a[i:i + 2] = ["--frames-dir", str(frames_dir.relative_to("/app"))]
             out["fallback"] = "no libx264 on the machine: --out replaced by --frames-dir"
+    asked_frames = False
+    if frames_dir is None and "--frames-dir" in a:  # job 495ai: the tool's own lossless frames, asked for by name
+        frames_dir = Path("/app") / a[a.index("--frames-dir") + 1]
+        asked_frames = True
+        subprocess.run(["rm", "-rf", str(frames_dir)])
     e = dict(os.environ)
     e["DTE_CHROMIUM_DROP_ARGS"] = DROP
     e["DTE_CHROMIUM_ARGS"] = ADD
@@ -143,8 +148,12 @@ def _record(label: str, tree: str, args: str, limit_s: int, return_mb: int, tool
     if frames_dir is not None and frames_dir.is_dir():
         files = sorted(frames_dir.glob("frame-*.png"))
         out["raw_frames"] = {"files": len(files), "bytes": sum(f.stat().st_size for f in files)}
-        pick = [files[i] for i in sorted({0, len(files) // 2, len(files) - 1})] if files else []
+        # asked by name (job 495ai): only the last frame comes back; in the fallback: first, middle and last
+        pick = ([files[-1]] if asked_frames else [files[i] for i in sorted({0, len(files) // 2, len(files) - 1})]) if files else []
+        out["raw_frames_sha256"] = {f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in pick}
         out["raw_frames_b64"] = {f.name: base64.b64encode(f.read_bytes()).decode() for f in pick if f.stat().st_size < 12 * 1024 * 1024}
+        for f in pick:
+            Path(f"/results/{label}/{f.name}").write_bytes(f.read_bytes())
     if not walk and phase3.is_dir():
         files = {}
         back = {}

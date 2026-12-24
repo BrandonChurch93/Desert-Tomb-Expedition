@@ -36,8 +36,8 @@ open(os.path.join(out, "full.log"), "w").write(j.get("log", ""))
 rec = j.get("record")
 if rec:
     c = j.get("clip") or {}
-    name = (c.get("name") or "frames") + ".record.json"
-    json.dump(rec, open(os.path.join(out, name), "w"), indent=2)
+    if c.get("name"):
+        json.dump(rec, open(os.path.join(out, c["name"] + ".record.json"), "w"), indent=2)
     each = rec.get("secondsOfEachFrame") or []
     print(f"RECORD frames asked {rec.get('framesAsked')} | written {rec.get('framesWritten')} | ticks {rec.get('firstFrameTick')} to {rec.get('lastFrameTick')} | tier {rec.get('tier')} | size {rec.get('size')} | fps {rec.get('fps')} | wall {rec.get('wallSeconds')} s | page errors {len(rec.get('pageErrors') or [])}")
     print(f"seconds a frame {rec.get('secondsPerFrame')} | frames over 2 s {[(i + 1, x) for i, x in enumerate(each) if x > 2]}")
@@ -51,6 +51,15 @@ if "clip_b64" in j:
     print(f"CLIP {j['clip']['name']} | {len(b):,} B | sha256 {h} | same as on the T4 {h == j['clip']['sha256']} | same as in the record {h == ((rec or {}).get('clip') or {}).get('sha256')} | {probe(p)}")
 elif j.get("clip"):
     print(f"CLIP not returned: {j.get('clip_not_returned')} | {j['clip']}")
+if j.get("raw_frames"):
+    print(f"RAW FRAMES on the T4: {j['raw_frames']}")
+    if rec and not j.get("clip"):
+        json.dump(rec, open(os.path.join(out, "record.json"), "w"), indent=2)
+for name, b64 in (j.get("raw_frames_b64") or {}).items():
+    b = base64.b64decode(b64)
+    open(os.path.join(out, name), "wb").write(b)
+    h = hashlib.sha256(b).hexdigest()
+    print(f"FRAME {name} | {len(b):,} B | sha256 {h} | same as on the T4 {h == (j.get('raw_frames_sha256') or {}).get(name)}")
 for name, meta in (j.get("phase3_files") or {}).items():
     line = f"FILE {name} | {meta['bytes']:,} B | sha256 {meta['sha256']}"
     if name in (j.get("phase3_b64") or {}):
