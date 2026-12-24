@@ -61,6 +61,21 @@ export function kingsAt(schedule, tick) {
   return { covered: true, pastEnd: tick > schedule.toTick + 1, warmTicks, isLow };
 }
 
+/**
+ * The piece-start rule for the tier the page's kings' table reads when the page opens (Order 495bc: a film or a
+ * preview page keeps every king on the full model at every distance). A table that reads rough switches by distance,
+ * so the schedule decides, as before. A table that reads another tier has nothing to warm: the piece must start with
+ * every king on the full model, whatever the schedule, which was scouted on a table that switches. A table that
+ * reads both is refused.
+ */
+export function kingsStartRule(schedule, tick, tableTiers = []) {
+  const tiers = [...new Set(tableTiers.map(String))].sort();
+  if (tiers.every((t) => t === 'rough')) return { ...kingsAt(schedule, tick), by: 'schedule', tableTier: 'rough' };
+  if (tiers.includes('rough')) throw new Error(`film-kings: the page's kings' table reads more than one tier (${tiers.join(', ')}); the piece-start rule needs one`);
+  if (!Number.isInteger(tick) || tick < 0) throw new Error(`film-kings: a piece starts at a whole tick, 0 or more (got ${tick})`);
+  return { covered: true, pastEnd: false, warmTicks: [], isLow: Object.fromEntries(schedule.kings.map((k) => [k.id, false])), by: 'tier', tableTier: tiers.join(', ') };
+}
+
 /** The kings whose model in the page's table is not the expected one (or who are missing from either side). */
 export function kingsMismatch(isLow, table) {
   const out = []; const seen = new Set();
