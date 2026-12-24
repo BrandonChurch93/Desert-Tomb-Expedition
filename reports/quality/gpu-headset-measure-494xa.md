@@ -1,6 +1,6 @@
 # GPU and headset measurements, job 494xa
 
-Written 6:33 PM MST, Wednesday, December 23, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+Written 6:34 PM MST, Wednesday, December 23, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
 
 ## Read this first
 
@@ -741,7 +741,7 @@ A second use run per build (controllers, 16 wall torches, cause probe on):
 | Drawn once, in the second they were built | 87 / 83 | 79 / 81 | 75 / 73 |
 | Never drawn with | 123 / 126 | 119 / 119 | 118 / 115 |
 | Gallery on the way in: frames of 0.25 s or more that build only programs never drawn to the picture | 30 frames, 12.5 s / 38 frames, 17.0 s | 40 frames, 18.1 s / 29 frames, 11.8 s | 29 frames, 11.9 s / 32 frames, 12.9 s |
-| Frames over 1 s, whole play | 18 / 18 | 15 / 15 | 13 / 13 |
+| Frames over 1 s, whole play | 18 / 18 | 16 / 15 | 13 / 13 |
 | Wall time | 285.1 / 344.9 s | 281.8 / 274.2 s | 246.0 / 217.4 s |
 
 - The use table repeats. The count of short Gallery stalls moves between 29 and 40 from run to run on one build; it does not separate the builds.
