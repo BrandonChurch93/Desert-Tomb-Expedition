@@ -464,7 +464,24 @@ async function runDesktopMode() {
       standInsByArea[s.area] = summarizeStandIns(inv);
     }
 
-    // Check desktop live end-of-game prompt & KeyR restart at canyon mouth
+    // Check desktop live end-of-game prompt & the KeyR hold (119 ticks: nothing; 120 ticks: restart) at canyon mouth
+    // The page is first brought to its end state by the walk's own script, from a fresh load. (1) A placed walker
+    // alone leaves the state at camp_arrival, where no restart can be asked (the hold counts only at
+    // escape_canyon_mouth). (2) The page above took the clock before its loading screen went, so its key listeners
+    // are still shut (src/main.ts: the camp gate opens in the page's own frames); the fresh load is left to open
+    // its gate, then the test takes the clock.
+    await e.page.reload();
+    await e.page.evaluate(() => window.__DTE__.ready);
+    for (let i = 0; i < 240 && (await e.page.evaluate(() => !!document.getElementById('loading'))); i++) await new Promise((res) => setTimeout(res, 500));
+    await e.page.evaluate(() => window.__DTE__.sessionTestStart());
+    for (let i = 0, same = 0, last = ''; i < 3000; i++) {
+      const waits = same >= 3 && last === 'burial_lid_open';
+      const sid = await e.page.evaluate(([k, w]) => { window.__DTE__.step(k); const st = window.__DTE__.state(); if (w) { window.__DTE__.ensureDeferredForZ(st.walker.z); window.__DTE__.draw(); } return st.stateId; }, [waits ? 30 : 150, waits]);
+      if (sid === 'escape_canyon_mouth') break;
+      same = sid === last ? same + 1 : 0;
+      last = sid;
+      await new Promise((res) => setTimeout(res, waits ? 100 : 15));
+    }
     await e.place(4.5, 29.0, 0);
     await e.page.evaluate(() => {
       window.__DTE__.step(4);
@@ -472,15 +489,25 @@ async function runDesktopMode() {
     });
     const atMouthSnap = await e.page.evaluate(() => window.__DTE__.state());
     const atMouthMetrics = await e.page.evaluate(() => window.__DTE__.messageMetrics());
-    // Dispatch real KeyR event
-    await e.page.keyboard.press('KeyR');
-    await new Promise((res) => setTimeout(res, 150));
+    // Real KeyR events through the page's own listeners (Rulings 538tq, 538tr): the restart is asked only by R held
+    // 120 ticks without a break. The test holds the page's clock, so the ticks of the hold are stepped.
+    // Held 119 ticks and let go: no restart.
+    await e.page.keyboard.down('KeyR');
+    await e.page.evaluate(() => { window.__DTE__.step(119); });
+    await e.page.keyboard.up('KeyR');
+    await e.page.evaluate(() => { window.__DTE__.step(1); });
+    const afterHeld119Snap = await e.page.evaluate(() => window.__DTE__.state());
+    // A fresh hold of 120 ticks: the restart.
+    await e.page.keyboard.down('KeyR');
+    await e.page.evaluate(() => { window.__DTE__.step(120); window.__DTE__.draw(); });
+    await e.page.keyboard.up('KeyR');
     const afterRestartSnap = await e.page.evaluate(() => window.__DTE__.state());
     desktopLiveEndCheck = {
       distCode: e.code,
       atMouthStateId: atMouthSnap?.stateId ?? null,
       atMouthAreaId: atMouthSnap?.areaId ?? null,
       atMouthPrompts: (atMouthMetrics || []).map((m) => m.text),
+      afterKeyRHeld119StateId: afterHeld119Snap?.stateId ?? null,
       afterKeyRStateId: afterRestartSnap?.stateId ?? null,
       afterKeyRAreaId: afterRestartSnap?.areaId ?? null,
       afterKeyREscapeActive: afterRestartSnap?.mechanisms?.escapeActive ?? null,
@@ -722,21 +749,23 @@ async function runHeadsetPaceAndEnd(mode) {
     const endMaskVisible = r.things?.mask?.visible ?? null;
     const tombFrontCollapseProgress = Number((snap.mechanisms?.escapeTombFrontCollapseProgress ?? 0).toFixed(3));
 
-    // Real restart in headset session:
-    // Controller: pull right trigger (action: 'none' at end state)
-    // Tracked hands: pinch empty left hand (action: 'none' at end state) while right holds mask
-    if (isHand) {
-      await e.set({ left: { p: [-0.22, 1.25, -0.25], q: [0, 0, 0, 1], pinch: 0 } });
+    // Real restart in headset session (Rulings 538tq, 538tr): asked only by an unbroken hold of 120 ticks of a fresh
+    // press by the hand that holds nothing (the left). The right hand holds the mask and never counts.
+    // Controller: left trigger pulled and held. Tracked hands: empty left hand pinched in the air and held.
+    // First a hold of 119 ticks, let go: no restart. Then a fresh hold of 120 ticks: the restart.
+    const holdLeftAtEnd = async (ticks) => {
+      const at = { p: [-0.22, 1.25, -0.25], q: [0, 0, 0, 1] };
+      await e.set({ left: isHand ? { ...at, pinch: 0 } : { ...at, squeeze: 0, trigger: 0 } });
       await e.step(4, 4);
-      await e.set({ left: { p: [-0.22, 1.25, -0.25], q: [0, 0, 0, 1], pinch: 1 } });
-      await e.step(4, 4);
-    } else {
-      await e.set({ right: { p: [0.25, 1.25, -0.35], q: [0, 0, 0, 1], squeeze: 1, trigger: 0 } });
-      await e.step(4, 4);
-      await e.set({ right: { p: [0.25, 1.25, -0.35], q: [0, 0, 0, 1], squeeze: 1, trigger: 1 } });
-      await e.step(4, 4);
-    }
-    const postRestartSnap = await readSnap();
+      await e.set({ left: isHand ? { ...at, pinch: 1 } : { ...at, squeeze: 0, trigger: 1 } });
+      await e.step(ticks, 1);
+      const heldSnap = await readSnap();
+      await e.set({ left: isHand ? { ...at, pinch: 0 } : { ...at, squeeze: 0, trigger: 0 } });
+      await e.step(1, 1);
+      return heldSnap;
+    };
+    const held119Snap = await holdLeftAtEnd(119);
+    const postRestartSnap = await holdLeftAtEnd(120);
 
     const promptsList = [...promptsSeen];
     const flaggedKeys = promptsList.filter((t) => DESKTOP_KEY_PATTERN.test(t));
@@ -754,7 +783,9 @@ async function runHeadsetPaceAndEnd(mode) {
         endWords,
         endPrompts,
         endMaskVisible,
-        restartWorked: postRestartSnap.stateId === 'camp_arrival' && postRestartSnap.areaId === '1' && postRestartSnap.mechanisms.escapeActive === false,
+        restartWorked: postRestartSnap.stateId === 'camp_arrival' && postRestartSnap.areaId === '1' && postRestartSnap.mechanisms.escapeActive === false && held119Snap.stateId === 'escape_canyon_mouth',
+        held119TicksStateId: held119Snap.stateId,
+        held119TicksOtherHandHolds: Object.entries(held119Snap.tools?.inventory ?? {}).filter(([, t]) => t.location === 'other_hand').map(([id]) => id),
         postRestartStateId: postRestartSnap.stateId,
         postRestartAreaId: postRestartSnap.areaId,
         postRestartTick: postRestartSnap.tick,

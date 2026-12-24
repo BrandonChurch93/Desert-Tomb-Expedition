@@ -295,14 +295,32 @@ describe('Job 494ud: escape end-of-game, human pace, prompts, and stand-ins', ()
       const desktopKeyPrompts = [...promptsSeen].filter((t) => DESKTOP_KEY_PATTERN.test(t));
       expect(desktopKeyPrompts).toEqual([]);
 
-      // Restart via fresh press at end state (controller trigger or empty left-hand pinch)
-      const wasAtEnd = atWalkEnd(st);
-      const res = stepSessionFrame(sim, colliders, NUMS, SESSION_NUMS, rig, {
-        head: { position: [0, 1.6, 0], quaternion: yawQuat(0) },
-        left: { kind: mode, position: [-0.22, 1.25, -0.25], quaternion: [0, 0, 0, 1], squeeze: 0, pinch: isHand ? 1 : 0, stick: [0, 0], stickPressed: false },
-        right: { kind: mode, position: [0.22, 1.25, -0.25], quaternion: [0, 0, 0, 1], squeeze: isHand ? 0 : 1, pinch: isHand ? 1 : 1, stick: [0, 0], stickPressed: false },
-      }, 4);
-      expect(sessionAsksRestart(wasAtEnd, st, res.actions)).toBe(true);
+      // Restart at the end state (Rulings 538tq, 538tr): only by an unbroken hold of 120 ticks of a fresh press by the hand
+      // that holds nothing (controller trigger, or tracked-hand pinch in the air; the left hand here). The hand that holds
+      // the mask (the right) never counts.
+      const restartHold: Parameters<typeof sessionAsksRestart>[0] = { ticks: 0, stale: false, by: null };
+      const heldAsks = (leftDown: boolean, maskHandTrigger: boolean, ticks: number): number => {
+        let asked = 0;
+        for (let k = 0; k < ticks; k++) {
+          const wasAtEnd = atWalkEnd(st);
+          const res = stepSessionFrame(sim, colliders, NUMS, SESSION_NUMS, rig, {
+            head: { position: [0, 1.6, 0], quaternion: yawQuat(0) },
+            left: { kind: mode, position: [-0.22, 1.25, -0.25], quaternion: [0, 0, 0, 1], squeeze: 0, pinch: leftDown ? 1 : 0, stick: [0, 0], stickPressed: false },
+            right: { kind: mode, position: [0.22, 1.25, -0.25], quaternion: [0, 0, 0, 1], squeeze: isHand ? 0 : 1, pinch: isHand || maskHandTrigger ? 1 : 0, stick: [0, 0], stickPressed: false },
+          }, 1);
+          if (sessionAsksRestart(restartHold, wasAtEnd, st, res.actions, rig, 1)) asked++;
+        }
+        return asked;
+      };
+      expect(heldAsks(false, true, 150)).toBe(0); // the mask hand's trigger (controllers), held
+      expect(heldAsks(false, false, 1)).toBe(0);
+      expect(heldAsks(true, false, 119)).toBe(0); // 119 ticks held: nothing
+      expect(heldAsks(false, false, 1)).toBe(0); // let go: the count is back at zero
+      expect(heldAsks(true, false, 60)).toBe(0);
+      expect(heldAsks(false, false, 1)).toBe(0);
+      expect(heldAsks(true, false, 119)).toBe(0);
+      expect(heldAsks(true, false, 1)).toBe(1); // the 120th tick of the unbroken hold
+      expect(st.stateId).toBe('escape_canyon_mouth');
     });
   }
 });

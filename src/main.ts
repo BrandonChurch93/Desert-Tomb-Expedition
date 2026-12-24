@@ -305,19 +305,20 @@ async function start() {
       },
       drop: () => { if (campGateOpen) engine.dropHeldBlockout(); },
       satchelKey: () => { if (campGateOpen) engine.toggleSatchelKeyBlockout(); },
-      restart: () => {
-        if (!campGateOpen || !engine.restartAtEnd()) return;
-        // The page's own start lines come back with the game, as a fresh load has them.
-        if (!stats) { noteUp = true; say(startNote); }
-        whyDismissed = false;
-        if (whyText) showWhyNoEnterVr(whyText);
-      },
+      // The restart at the end is a hold of R (Ruling 538tq): the engine counts it in the walk's ticks.
+      restart: (down) => { engine.restartKeyDown = down && campGateOpen; },
       look: (dx, dy) => {
         if (!campGateOpen) return;
         yawDelta -= dx * 0.0025;
         pitchDelta -= dy * 0.0025;
       },
     });
+    engine.onKeyRestart = () => {
+      // The page's own start lines come back with the game, as a fresh load has them.
+      if (!stats) { noteUp = true; say(startNote); }
+      whyDismissed = false;
+      if (whyText) showWhyNoEnterVr(whyText);
+    };
   }
 
   let drawn = 0, shownAt = 0;
