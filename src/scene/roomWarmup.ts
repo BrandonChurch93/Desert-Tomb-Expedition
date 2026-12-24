@@ -177,6 +177,7 @@ const WARMUP_LAYER_BIT = 1 << 30;
 const NOOP_RENDER_HOOK = (): void => {};
 
 let sharedWarmupTarget: THREE.WebGLRenderTarget | null = null;
+let sharedXrWarmupTarget: (THREE.WebGLRenderTarget & { isXRRenderTarget?: boolean }) | null = null;
 let sharedWarmupCamera: THREE.PerspectiveCamera | null = null;
 
 function getWarmupTarget(): THREE.WebGLRenderTarget {
@@ -195,6 +196,48 @@ function getWarmupTarget(): THREE.WebGLRenderTarget {
   return sharedWarmupTarget;
 }
 
+/**
+ * 4x4 offscreen warm-up target matching the live direct/XR framebuffer's Three.js program key
+ * (`isXRRenderTarget = true` preserves `renderer.toneMapping` and `renderer.outputColorSpace`
+ * in `WebGLPrograms.getParameters`, avoiding unusable `TONE_MAPPING`-off twins in XR).
+ */
+function getXrWarmupTarget(outputColorSpace?: string): THREE.WebGLRenderTarget {
+  if (!sharedXrWarmupTarget) {
+    sharedXrWarmupTarget = new THREE.WebGLRenderTarget(4, 4, {
+      minFilter: THREE.NearestFilter,
+      magFilter: THREE.NearestFilter,
+      generateMipmaps: false,
+      samples: 0,
+      stencilBuffer: false,
+      type: THREE.UnsignedByteType,
+      format: THREE.RGBAFormat,
+      depthBuffer: true,
+    }) as THREE.WebGLRenderTarget & { isXRRenderTarget?: boolean };
+    sharedXrWarmupTarget.isXRRenderTarget = true;
+  }
+  sharedXrWarmupTarget.texture.colorSpace = outputColorSpace ?? THREE.SRGBColorSpace;
+  return sharedXrWarmupTarget;
+}
+
+function isXrMarkedTarget(target: THREE.WebGLRenderTarget | null | undefined): boolean {
+  return (
+    target !== null &&
+    target !== undefined &&
+    (target as THREE.WebGLRenderTarget & { isXRRenderTarget?: boolean }).isXRRenderTarget === true
+  );
+}
+
+function needsDirectOutputWarmupTarget(renderer: WarmupRendererLike): boolean {
+  if (renderer.xr?.isPresenting === true) return true;
+  return renderer.toneMapping !== undefined && renderer.toneMapping !== THREE.NoToneMapping;
+}
+
+function getWarmupTargetFor(renderer: WarmupRendererLike): THREE.WebGLRenderTarget {
+  return needsDirectOutputWarmupTarget(renderer)
+    ? getXrWarmupTarget(renderer.outputColorSpace)
+    : getWarmupTarget();
+}
+
 function getWarmupCamera(): THREE.PerspectiveCamera {
   if (!sharedWarmupCamera) {
     sharedWarmupCamera = new THREE.PerspectiveCamera();
@@ -209,6 +252,8 @@ export type WarmupRendererLike = Pick<THREE.WebGLRenderer, 'compile' | 'compileA
   render?: (scene: THREE.Object3D, camera: THREE.Camera) => void;
   getRenderTarget?: () => THREE.WebGLRenderTarget | null;
   setRenderTarget?: (target: THREE.WebGLRenderTarget | null) => void;
+  outputColorSpace?: string;
+  toneMapping?: THREE.ToneMapping;
   shadowMap?: { autoUpdate: boolean };
   xr?: { enabled: boolean; isPresenting?: boolean };
 };
@@ -290,7 +335,8 @@ export function runWarmupJitDraw(
     return;
   }
 
-  const useMainTarget = Boolean(warmupTarget);
+  const directOutput = needsDirectOutputWarmupTarget(renderer);
+  const useMainTarget = Boolean(warmupTarget) && (!directOutput || isXrMarkedTarget(warmupTarget));
   const prevCamMask = camera.layers.mask;
   let drawCam: THREE.Camera;
   if (useMainTarget) {
@@ -346,7 +392,7 @@ export function runWarmupJitDraw(
     scene.userData.skipEnvCapture = true;
     scene.onBeforeRender = NOOP_RENDER_HOOK;
     scene.onAfterRender = NOOP_RENDER_HOOK;
-    renderer.setRenderTarget(useMainTarget ? warmupTarget! : getWarmupTarget());
+    renderer.setRenderTarget(useMainTarget ? warmupTarget! : getWarmupTargetFor(renderer));
     renderer.render(scene, drawCam);
   } catch {
     // Ignore transient offscreen warmup errors.
@@ -454,54 +500,73 @@ export class RoomWarmupQueue {
     let scanned = 0;
     const jitBatch: THREE.Object3D[] = [];
     let jitNeedsHidden = false;
-    while (
-      this.cursor < this.queue.length &&
-      scanned < maxScan &&
-      (trackPrograms
-        ? newProgramsThisFrame < this.batchSize &&
-          jitBatch.length < this.batchSize &&
-          texturesInitThisFrame < maxTexturesPerFrame
-        : compiledThisFrame < this.batchSize)
-    ) {
-      const obj = this.queue[this.cursor];
-      this.cursor += 1;
-      scanned += 1;
-      const isNamedHidden = this.hiddenNameSet.has(obj.name);
-      if (!obj.visible && !isNamedHidden) {
-        this.warmedObjectKeys.set(obj, objectMaterialStateKey(obj));
-        continue;
+    const directOutput = needsDirectOutputWarmupTarget(renderer);
+    const prevTarget =
+      typeof renderer.getRenderTarget === 'function' ? renderer.getRenderTarget() : null;
+    const needsCompileTargetSwap =
+      typeof renderer.setRenderTarget === 'function' &&
+      (!directOutput || (prevTarget !== null && !isXrMarkedTarget(prevTarget)));
+    try {
+      if (needsCompileTargetSwap) {
+        const useMainCompileTarget =
+          Boolean(warmupTarget) && (!directOutput || isXrMarkedTarget(warmupTarget));
+        renderer.setRenderTarget!(
+          useMainCompileTarget ? warmupTarget! : getWarmupTargetFor(renderer),
+        );
       }
-      const prevMask = obj.layers.mask;
-      const progsBefore = trackPrograms ? renderer.info!.programs!.length : 0;
-      try {
-        if (prevMask === 0) {
-          obj.layers.mask = camera.layers.mask;
+      while (
+        this.cursor < this.queue.length &&
+        scanned < maxScan &&
+        (trackPrograms
+          ? newProgramsThisFrame < this.batchSize &&
+            jitBatch.length < this.batchSize &&
+            texturesInitThisFrame < maxTexturesPerFrame
+          : compiledThisFrame < this.batchSize)
+      ) {
+        const obj = this.queue[this.cursor];
+        this.cursor += 1;
+        scanned += 1;
+        const isNamedHidden = this.hiddenNameSet.has(obj.name);
+        if (!obj.visible && !isNamedHidden) {
+          this.warmedObjectKeys.set(obj, objectMaterialStateKey(obj));
+          continue;
         }
-        if (typeof renderer.compileAsync === 'function') {
-          void renderer.compileAsync(obj, camera, scene).catch(() => {});
-        } else if (typeof renderer.compile === 'function') {
-          renderer.compile(obj, camera, scene);
-        }
-        texturesInitThisFrame += initializeObjectTextures(renderer, obj);
-        this.warmedObjectKeys.set(obj, objectMaterialStateKey(obj));
-        compiledThisFrame += 1;
-        if (trackPrograms) {
-          const progsAfter = renderer.info!.programs!.length;
-          const vKey = meshVariantKey(obj);
-          const needsJit = progsAfter > progsBefore || !this.jitWarmedKeys.has(vKey);
-          if (progsAfter > progsBefore) {
-            newProgramsThisFrame += progsAfter - progsBefore;
+        const prevMask = obj.layers.mask;
+        const progsBefore = trackPrograms ? renderer.info!.programs!.length : 0;
+        try {
+          if (prevMask === 0) {
+            obj.layers.mask = camera.layers.mask;
           }
-          if (needsJit) {
-            this.jitWarmedKeys.add(vKey);
-            jitBatch.push(obj);
-            if (isNamedHidden) jitNeedsHidden = true;
+          if (typeof renderer.compileAsync === 'function') {
+            void renderer.compileAsync(obj, camera, scene).catch(() => {});
+          } else if (typeof renderer.compile === 'function') {
+            renderer.compile(obj, camera, scene);
           }
+          texturesInitThisFrame += initializeObjectTextures(renderer, obj);
+          this.warmedObjectKeys.set(obj, objectMaterialStateKey(obj));
+          compiledThisFrame += 1;
+          if (trackPrograms) {
+            const progsAfter = renderer.info!.programs!.length;
+            const vKey = meshVariantKey(obj);
+            const needsJit = progsAfter > progsBefore || !this.jitWarmedKeys.has(vKey);
+            if (progsAfter > progsBefore) {
+              newProgramsThisFrame += progsAfter - progsBefore;
+            }
+            if (needsJit) {
+              this.jitWarmedKeys.add(vKey);
+              jitBatch.push(obj);
+              if (isNamedHidden) jitNeedsHidden = true;
+            }
+          }
+        } catch {
+          // Ignore transient compile errors; Three.js compiles on first draw.
+        } finally {
+          obj.layers.mask = prevMask;
         }
-      } catch {
-        // Ignore transient compile errors; Three.js compiles on first draw.
-      } finally {
-        obj.layers.mask = prevMask;
+      }
+    } finally {
+      if (needsCompileTargetSwap) {
+        renderer.setRenderTarget!(prevTarget);
       }
     }
 
@@ -955,15 +1020,21 @@ export class EngineWarmupQueue {
     const savedVis = revealRoot ? revealHiddenAncestors(revealRoot, slice) : [];
     const savedMasks: Array<{ obj: THREE.Object3D; mask: number }> = [];
     const promises: Array<Promise<unknown>> = [];
-    const inXr = ctx.renderer.xr?.isPresenting === true;
+    const directOutput = needsDirectOutputWarmupTarget(ctx.renderer);
     const prevTarget =
-      !inXr && typeof ctx.renderer.getRenderTarget === 'function'
+      typeof ctx.renderer.getRenderTarget === 'function'
         ? ctx.renderer.getRenderTarget()
         : null;
-    const boundOffscreenTarget = !inXr && typeof ctx.renderer.setRenderTarget === 'function';
+    const boundOffscreenTarget =
+      typeof ctx.renderer.setRenderTarget === 'function' &&
+      (!directOutput || (prevTarget !== null && !isXrMarkedTarget(prevTarget)));
     try {
       if (boundOffscreenTarget) {
-        ctx.renderer.setRenderTarget!(requiresMainTarget ? (ctx.warmupTarget ?? null) : getWarmupTarget());
+        const useMainCompileTarget =
+          requiresMainTarget && (!directOutput || isXrMarkedTarget(ctx.warmupTarget));
+        ctx.renderer.setRenderTarget!(
+          useMainCompileTarget ? (ctx.warmupTarget ?? null) : getWarmupTargetFor(ctx.renderer),
+        );
       }
       onBeforeSlice?.();
       for (const obj of slice) {
