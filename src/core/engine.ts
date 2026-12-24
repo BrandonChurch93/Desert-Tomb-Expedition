@@ -2616,7 +2616,7 @@ export class Engine {
       !vis.standingIn.includes('ramp');
     const target =
       targetOverride ??
-      (pillarsPooled ? CONSTANT_POINT_LIGHT_TARGET : pointLightTargetForVisibility(vis, escapeActive));
+      (pillarsPooled || this.mode === 'live' ? CONSTANT_POINT_LIGHT_TARGET : pointLightTargetForVisibility(vis, escapeActive));
     if (target === null) {
       this.pointLightPool.restore();
       if (this.mode === 'live' && vis && vis.standingIn.length > 0) {
