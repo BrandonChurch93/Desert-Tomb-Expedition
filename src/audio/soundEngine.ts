@@ -10,8 +10,13 @@ import { SeededRandom } from '../core/random';
 import type { FullWalkState } from '../walk/simulation';
 import { cueGainLinear } from './cueGains';
 import { resolvePlaybackCue } from './cueAliases';
-import { SOUND_PACK_INDEX } from './packs';
-import { SoundEventRouter, type SoundLoopSpec, type SoundPlayEvent } from './soundEvents';
+import { SOUND_PACK_INDEX, hasPackCue } from './packs';
+import {
+  SoundEventRouter,
+  type SoundEventLogEntry,
+  type SoundLoopSpec,
+  type SoundPlayEvent,
+} from './soundEvents';
 
 interface ActiveLoop {
   cue: string;
@@ -68,7 +73,7 @@ export class SoundEngine {
   };
 
   constructor(opts: { seed?: number; enabled?: boolean } = {}) {
-    this.router = new SoundEventRouter({ seed: opts.seed ?? showcaseConfig.seed, onlyPackCues: true });
+    this.router = new SoundEventRouter({ seed: opts.seed ?? showcaseConfig.seed, onlyPackCues: false });
     this.rng = new SeededRandom((opts.seed ?? showcaseConfig.seed) ^ 0xa0d10);
     if (opts.enabled !== false && typeof window !== 'undefined') {
       window.addEventListener('pointerdown', this.unlockHandler, { passive: true });
@@ -175,6 +180,7 @@ export class SoundEngine {
 
   private playShot(ev: SoundPlayEvent): void {
     if (!this.ctx || !this.masterGain || this.ctx.state !== 'running') return;
+    if (ev.silent || !hasPackCue(ev.cue)) return;
     const resolvedCue = resolvePlaybackCue(ev.cue);
     const entry = SOUND_PACK_INDEX.cues[resolvedCue];
     if (!entry || entry.takes.length === 0) return;
@@ -234,6 +240,7 @@ export class SoundEngine {
       }
     }
     for (const spec of desired) {
+      if (spec.silent || !hasPackCue(spec.cue)) continue;
       const existing = this.activeLoops.get(spec.id);
       if (existing) {
         if (existing.cue === spec.cue) {
@@ -299,6 +306,10 @@ export class SoundEngine {
     this.updateListener(camera);
     for (const ev of plays) this.playShot(ev);
     this.syncLoops(loops);
+  }
+
+  getEventLog(): readonly SoundEventLogEntry[] {
+    return this.router.getEventLog();
   }
 
   status(): SoundEngineStatus {
