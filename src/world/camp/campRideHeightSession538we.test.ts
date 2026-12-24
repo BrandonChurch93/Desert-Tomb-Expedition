@@ -12,6 +12,8 @@ import { buildLayoutColliders, type BoxCollider } from '../../scenes/colliders';
 import { WalkSimulation, buildFullRouteScript } from '../../walk/simulation';
 import { interactLive, dropHeldLive, liveNumbers, rideHeightM, type LiveHand } from '../../walk/live-step';
 import { newSessionRigState, sessionNumbers, stepSessionFrame, type SessionHandSample, type SessionSample } from '../../walk/session-input';
+import { createToolSystemState, holsterTool, pickUpTool, syncCarriedPositions } from '../../hands/tools';
+import { WAIST_HEIGHT_M, resolveWaistRideHeightM } from '../../hands/waistGear';
 
 const live = liveNumbers(config);
 const session = sessionNumbers(config);
@@ -125,8 +127,31 @@ describe('Rulings 538vw, 538we: a session at the end, the record of the riding t
   }
 });
 
-describe('Rulings 538va, 538vw: one scale, though it is written in more than one file', () => {
-  it('the tool system\'s own copy of the scale (src/hands/tools.ts) puts the record where rideHeightM has the grab, head 0.2 m to 2.0 m', () => {
+describe('Rulings 538va, 538vw, 538wi: one source of the scale (src/walk/live-step.ts) and two pinned copies', () => {
+  // Ruling 538wi: the three scale figures have their source in src/walk/live-step.ts (`rideHeightM`); src/hands/tools.ts
+  // and src/hands/waistGear.ts each carry a copy, because an import of the live step there closed an import ring
+  // (538wh). These tests go red when a copy drifts from the source. A later change to a figure edits all three
+  // places in one commit and names 538wi.
+  const heads: Array<number | undefined> = [undefined, Number.NaN];
+  for (let i = 0; i <= 250; i++) heads.push(i / 100); // 0.00 m to 2.50 m by the centimetre
+
+  it('copy 1, src/hands/waistGear.ts (where the belt is drawn): resolveWaistRideHeightM answers as rideHeightM, head 0 m to 2.5 m by the centimetre', () => {
+    expect(WAIST_HEIGHT_M).toBe(rideHeightM());
+    for (const h of heads) expect(resolveWaistRideHeightM(h), `head ${h}`).toBeCloseTo(rideHeightM(h), 9);
+  });
+
+  it('copy 2, src/hands/tools.ts (the walk\'s record of the riding things): syncCarriedPositions puts a riding thing at rideHeightM, head 0 m to 2.5 m by the centimetre', () => {
+    for (const h of heads) {
+      const sys = createToolSystemState(); // a fresh one each time: the system keeps the last head height given
+      pickUpTool(sys, 'prybar');
+      holsterTool(sys, 'prybar');
+      syncCarriedPositions(sys, [3, -2, 7], h);
+      expect(sys.inventory.prybar.location).toBe('rides_at');
+      expect(sys.positions.prybar[1] - -2, `head ${h}`).toBeCloseTo(rideHeightM(h), 9);
+    }
+  });
+
+  it('source and copy 2 through the live step: a hand takes the key where rideHeightM has the belt, and the record then stands there, head 0.2 m to 2.0 m', () => {
     const colliders = buildLayoutColliders() as BoxCollider[];
     const sim = atEnd();
     const w = sim.state.walker;
