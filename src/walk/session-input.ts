@@ -10,6 +10,7 @@ import { campTouchUses } from '../world/camp/campTouchUse';
 import { footstepCueForState } from '../audio/soundEvents';
 import { tryTouchLightPillarsOil } from '../world/pillars/oilTroughTouchUse';
 import { tryTouchLightBurialOil } from '../world/burial/oilTouchLight';
+import { tryFirePendingSessionMaskLift } from '../world/burial/pendingMaskLift';
 
 export type Quat = readonly [number, number, number, number];
 
@@ -664,6 +665,15 @@ export function stepSessionFrame(
   }
   // Game-wide wrong-tool words (Ruling 538rh / 494rb): touching a target with the wrong held tool shows "Pick up the ...".
   wrongToolTouchUses(sim, live, handWorldAt);
+  // Ruling 538ui (Job 494ww): fire a remembered mask lift on the first tick the escape gate opens.
+  const handForwardAt = (slot: HandSlot) => {
+    const h = sample[slot === 'main' ? MAIN_SIDE : OTHER_SIDE];
+    return h ? sessionForwardToWorld(st, sample, w, h.quaternion) : undefined;
+  };
+  const pendingLift = tryFirePendingSessionMaskLift(sim, live.eyeHeightM, st.closed, handWorldAt, handForwardAt, interactOpts);
+  if (pendingLift) {
+    out.actions.push(pendingLift);
+  }
   for (const e of events) {
     const at = sessionToWorld(st, sample, w, e.local);
     const handSample = sample[e.hand === 'main' ? MAIN_SIDE : OTHER_SIDE];

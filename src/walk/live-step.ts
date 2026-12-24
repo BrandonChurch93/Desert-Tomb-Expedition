@@ -10,6 +10,7 @@ import { BRIDGE_SOLIDS } from '../world/bridge/spec';
 import { BURIAL_FIRE_TROUGHS, BURIAL_MASK, BURIAL_SARCOPHAGUS } from '../world/burial/spec';
 import { distanceToBurialOilTrough, BURIAL_OIL_TOUCH_M } from '../world/burial/oilTouchLight';
 import { burialMaskHandReach } from '../world/burial/maskGrabReach';
+import { clearPendingMaskLift, rememberPendingMaskLift, tryFirePendingDesktopMaskLift } from '../world/burial/pendingMaskLift';
 import { chooseDesktopGalleryTarget, isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AMPHORAE, TREASURY_AREA_ID, TREASURY_CHESTS, TREASURY_GOLD_HEAP } from '../world/treasury/spec';
 import { keepOnCampSand } from '../world/camp/campSandEdge';
@@ -637,6 +638,7 @@ export function stepLiveTicks(
   }
   for (let i = 0; i < steps; i++) {
     tidyPressWords(s, n.doorSealReachM); // words of a blocked press go when the walker has the thing or has left the place
+    tryFirePendingDesktopMaskLift(sim, n.eyeHeightM);
     if (
       s.tools.doorSealMessages.some((msg) => msg.text === GEARS_LIFT_WAIT_TEXT) &&
       (s.mechanisms.keyRoomDoorDropProgress <= 0 ||
@@ -1014,8 +1016,10 @@ function pressLive(
             walkerDistanceM: 0.9,
             opacity: 1,
           }];
+          rememberPendingMaskLift(sim, by, opts, 'hand');
           return { action: 'lift_mask_waiting', detail: 'Waiting for escape assets before starting collapse' };
         } else {
+          clearPendingMaskLift(sim);
           sim.performAction({ kind: 'action', action: 'lift_mask', targetStateId: 'escape_burial_start' });
           s.tools.doorSealMessages = [];
           stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
@@ -1348,8 +1352,10 @@ function pressLive(
             walkerDistanceM: 0.9,
             opacity: 1,
           }];
+          rememberPendingMaskLift(sim, by, opts, 'walker');
           return { action: 'lift_mask_waiting', detail: 'Waiting for escape assets before starting collapse' };
         }
+        clearPendingMaskLift(sim);
         sim.performAction({ kind: 'action', action: 'lift_mask', targetStateId: 'escape_burial_start' });
         s.tools.doorSealMessages = [];
         stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
