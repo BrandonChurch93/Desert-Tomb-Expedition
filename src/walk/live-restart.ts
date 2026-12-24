@@ -14,6 +14,12 @@ export const RESTART_WORDS_DESKTOP = 'Hold R to start again';
 export const RESTART_WORDS_CONTROLLER = 'Squeeze and hold to start again';
 export const RESTART_WORDS_HAND = 'Pinch the air and hold to start again';
 export const RESTART_WORDS_SESSION = RESTART_WORDS_CONTROLLER;
+/**
+ * The same words when no hand is empty (Ruling 538uq, job 494xk): the mask in one hand and a thing in the other.
+ * Only a hand that holds nothing can ask the restart, so the line says what to do first.
+ */
+export const RESTART_WORDS_CONTROLLER_HANDS_FULL = 'Open one hand, then squeeze and hold to start again';
+export const RESTART_WORDS_HAND_HANDS_FULL = 'Open one hand, then pinch the air and hold to start again';
 /** How far ahead of the walker the words stand, m: inside the one-prompt reach of the world's words. */
 export const RESTART_WORDS_AHEAD_M = 2.0;
 /** The unbroken hold that starts the game again, in ticks (Ruling 538tq): 2.0 s at the walk's 60 ticks a second. */
@@ -110,11 +116,14 @@ export function liveRestartPrompts(
   // Forward is (-sin(yaw), -cos(yaw)), as the live step has it.
   const x = w.x - Math.sin(w.yaw) * RESTART_WORDS_AHEAD_M;
   const z = w.z - Math.cos(w.yaw) * RESTART_WORDS_AHEAD_M;
+  // Both hands full (the mask and a torch, a pry bar, the key off the belt): no hand can ask until one is opened.
+  const held = Object.values(state.tools.inventory);
+  const noHandEmpty = held.some((t) => t.location === 'main_hand') && held.some((t) => t.location === 'other_hand');
   const text = !inSession
     ? RESTART_WORDS_DESKTOP
     : inputKind === 'hand'
-      ? RESTART_WORDS_HAND
-      : RESTART_WORDS_CONTROLLER;
+      ? (noHandEmpty ? RESTART_WORDS_HAND_HANDS_FULL : RESTART_WORDS_HAND)
+      : (noHandEmpty ? RESTART_WORDS_CONTROLLER_HANDS_FULL : RESTART_WORDS_CONTROLLER);
   return [{
     thing: 'mask',
     kind: 'take',
