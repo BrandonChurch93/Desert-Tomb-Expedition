@@ -864,8 +864,8 @@
           "files": [
             {
               "path": "public/assets/exterior/desert_horizon.glb",
-              "sha256": "7ea6550c856ec0a18e42b8c99249582da0022ca7e69e73ac9a90b16fea72024e",
-              "bytes": 258868
+              "sha256": "4b1f3a0ddb03ee2ae9d99cb81a4924e8a040c74680eac1862982893d654787a9",
+              "bytes": 258884
             },
             {
               "path": "public/assets/exterior/maps/desert_horizon_albedo.png",
@@ -1528,7 +1528,7 @@
             },
             {
               "path": "src/world/ramp/brazierLoader.ts",
-              "sha256": "6de88bdb5a7d53ba86df8defb9ae3499c8d7fa1ca596c88264c88b760caed908"
+              "sha256": "9545c2bd9a063e441ec418dc9b3dfd075e68bbc3b29bcc633aa53a6092233569"
             },
             {
               "path": "src/world/ramp/flame.ts",
@@ -1536,11 +1536,11 @@
             },
             {
               "path": "src/world/ramp/loader.ts",
-              "sha256": "ea019feac962eea712b6afb851bf713548b58c39d3625839e623abff4d4fd159"
+              "sha256": "bc7468ea808b729b08c612e1cced427b986cf85a93895e000dcdb315dadffd9b"
             },
             {
               "path": "src/world/ramp/index.ts",
-              "sha256": "32cde5a086fd24d5f1c3e7ee0d729f6247841a0ccdcdb32b4eb9d5d992fd1a6d"
+              "sha256": "55d317c0ffa6dacb19cc727a27b2d9e8640cfe88971dd669b31a0dce3dca3035"
             }
           ],
           "standInSha256": {
@@ -1591,19 +1591,19 @@
             },
             {
               "path": "src/world/ramp/wallTorchLoader.ts",
-              "sha256": "019f24c8dbbbae28ac57885841b2c96b7b1a70236faf4a6845dfce6e086ec996"
+              "sha256": "6c19a121f9127b372b18c87f1dd9e3f1c55e3d6759321d7c082cfb1a710ac6a2"
             },
             {
               "path": "src/world/ramp/loader.ts",
-              "sha256": "ea019feac962eea712b6afb851bf713548b58c39d3625839e623abff4d4fd159"
+              "sha256": "bc7468ea808b729b08c612e1cced427b986cf85a93895e000dcdb315dadffd9b"
             },
             {
               "path": "src/world/ramp/index.ts",
-              "sha256": "b75be547f11922fe8ba11df25840b565cc36924ba20d5e9056b42f550ee892ff"
+              "sha256": "55d317c0ffa6dacb19cc727a27b2d9e8640cfe88971dd669b31a0dce3dca3035"
             },
             {
               "path": "src/world/corridors/corridorsLoader.ts",
-              "sha256": "896ab0e71184d36b22695b1952b71f92f8c8c65b2834a2b794109919809dc778"
+              "sha256": "deb4ac48978f8c53c5f8756d91dd2fb35375e0a2d92d087d0234c72d85befd72"
             },
             {
               "path": "src/hands/keyroomWallTorches.ts",
@@ -2388,11 +2388,11 @@
             },
             {
               "path": "src/world/pillarsTreasury/blenderAssets.ts",
-              "sha256": "723e5e4e410690cb55c9b5fd3a4d3f43f57207388776d048a79bbdd78ea29b31"
+              "sha256": "dc22509bce1ec0055d337853e0714338eaa5a0dfc907524f8e3d428078a7782d"
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
+              "sha256": "ae4d340f4d7db82b0bf866241a034750af71e71eda77e855770583c5fb613ed1"
             }
           ],
           "standInSha256": {
@@ -2488,7 +2488,7 @@
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
+              "sha256": "ae4d340f4d7db82b0bf866241a034750af71e71eda77e855770583c5fb613ed1"
             }
           ],
           "standInSha256": {
@@ -2540,11 +2540,11 @@
             },
             {
               "path": "src/world/pillarsTreasury/blenderAssets.ts",
-              "sha256": "723e5e4e410690cb55c9b5fd3a4d3f43f57207388776d048a79bbdd78ea29b31"
+              "sha256": "dc22509bce1ec0055d337853e0714338eaa5a0dfc907524f8e3d428078a7782d"
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
+              "sha256": "ae4d340f4d7db82b0bf866241a034750af71e71eda77e855770583c5fb613ed1"
             }
           ],
           "standInSha256": {
@@ -2588,7 +2588,7 @@
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
+              "sha256": "ae4d340f4d7db82b0bf866241a034750af71e71eda77e855770583c5fb613ed1"
             }
           ],
           "standInSha256": {
@@ -2635,7 +2635,7 @@
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
+              "sha256": "ae4d340f4d7db82b0bf866241a034750af71e71eda77e855770583c5fb613ed1"
             }
           ],
           "standInSha256": {
@@ -2694,7 +2694,7 @@
             },
             {
               "path": "src/world/treasury/bronzeArtifactsAsset.ts",
-              "sha256": "3ed3fdcd1e962482c67d6648d29b9a4908f8dc78341f6da94dc0393f4a00db29"
+              "sha256": "fa0def58e0a350c5650b1ad985e51440d10f6dc8635be0d5aabb7a6779298bab"
             },
             {
               "path": "src/world/treasury/scorpionJewelAsset.ts",
@@ -2702,7 +2702,7 @@
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
+              "sha256": "ae4d340f4d7db82b0bf866241a034750af71e71eda77e855770583c5fb613ed1"
             }
           ],
           "standInSha256": {
@@ -2749,7 +2749,7 @@
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
+              "sha256": "ae4d340f4d7db82b0bf866241a034750af71e71eda77e855770583c5fb613ed1"
             }
           ],
           "standInSha256": {
@@ -2796,7 +2796,7 @@
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
+              "sha256": "ae4d340f4d7db82b0bf866241a034750af71e71eda77e855770583c5fb613ed1"
             }
           ],
           "standInSha256": {
@@ -2836,11 +2836,11 @@
             },
             {
               "path": "src/world/treasury/smallScorpionsAsset.ts",
-              "sha256": "53aba73a60a1596762fe90e5c50f31432d5bcf3c6fec872c444166b7901e7b30"
+              "sha256": "0d18cca37b7fc4fc7144dd8754fb9b361f6e782ee4e578b437aefe66bfa3ba21"
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
+              "sha256": "ae4d340f4d7db82b0bf866241a034750af71e71eda77e855770583c5fb613ed1"
             }
           ],
           "standInSha256": {
@@ -2880,11 +2880,11 @@
             },
             {
               "path": "src/world/treasury/scarabsAsset.ts",
-              "sha256": "4fe016a16530623a64bc92a7caf08ba2d131c7355d5c7f3c0cc455eb73c5189b"
+              "sha256": "9a15ae7ffaed5fbea8802c1cfe6f905b54f2e703aff488bdfd8af96da68eb5e3"
             },
             {
               "path": "src/world/treasury/index.ts",
-              "sha256": "934f75c82ac752bf9c29826230b7fa92a27f15b2f7407da1fb7784e396a19761"
+              "sha256": "ae4d340f4d7db82b0bf866241a034750af71e71eda77e855770583c5fb613ed1"
             }
           ],
           "standInSha256": {
@@ -2952,7 +2952,7 @@
             },
             {
               "path": "src/world/treasury/wallDustVeilAsset.ts",
-              "sha256": "b4c8bae673c10db76086057508b3d5d735e757ad8bef7aa2efd8c7111c645cf2"
+              "sha256": "0841c9b6008adb622d6d8ed72a2b29c81ed7952f55487dc369ce1629f8511a24"
             }
           ],
           "standInSha256": {
@@ -3181,11 +3181,11 @@
             },
             {
               "path": "src/world/bridge/farDoorGildedLoader.ts",
-              "sha256": "8e86ff332cddb13d4116fbae18eaaf2d27e87e668465062430529cc9a00e7fc6"
+              "sha256": "826b0762e58de987594c476b1cac21403b260d64229f2e9742d72bd7c9ef2251"
             },
             {
               "path": "src/world/bridge/index.ts",
-              "sha256": "756ca2c05f0d2c16976d05374abd98c786aedd5ca34aad39aecefa5d104a52fa"
+              "sha256": "0d0d579bf6649c708e46598bf893eebb9876fbd9487e67e21a7f81e3cce15f00"
             }
           ],
           "standInSha256": {
@@ -3313,7 +3313,7 @@
             },
             {
               "path": "src/world/bridge/index.ts",
-              "sha256": "82d5eabbe30bf56308a1d750b572bb97ddd408e80bb6cdb0fc4c4550c0407bb7"
+              "sha256": "0d0d579bf6649c708e46598bf893eebb9876fbd9487e67e21a7f81e3cce15f00"
             }
           ],
           "standInSha256": {
@@ -3353,11 +3353,11 @@
             },
             {
               "path": "src/world/bridge/ironChainsLoader.ts",
-              "sha256": "59ab63a5f50f17fe77fbaf476d837f6277451507bc3bf1f7c778e8ba170f8a12"
+              "sha256": "10e84f7661cb5ef8841e2346a2494c98d6d9eff7302475fed41f10197b25c828"
             },
             {
               "path": "src/world/bridge/index.ts",
-              "sha256": "db97ccda2b63f689bcd45daa83728acfa8aeab6ddcc334844b630ff20c38f046"
+              "sha256": "0d0d579bf6649c708e46598bf893eebb9876fbd9487e67e21a7f81e3cce15f00"
             }
           ],
           "standInSha256": {
@@ -3400,11 +3400,11 @@
             },
             {
               "path": "src/world/bridge/oilBasinGutterLoader.ts",
-              "sha256": "053ebdc8a6c1a5c9048c7619037b832b62675eceb5b41171839faad1d23d756d"
+              "sha256": "6b326f3c406a0f1ec75612d3a4526e3a4284b19f0c330053dc5419a5180d88f2"
             },
             {
               "path": "src/world/bridge/index.ts",
-              "sha256": "1e54aeb852adef179ef19cc95bb9f77ff4d3301ac60a655403fd8ad708ce9c26"
+              "sha256": "0d0d579bf6649c708e46598bf893eebb9876fbd9487e67e21a7f81e3cce15f00"
             }
           ],
           "standInSha256": {
@@ -3535,8 +3535,8 @@
           "files": [
             {
               "path": "public/assets/mechanisms/keyroom_gears.glb",
-              "bytes": 1864296,
-              "sha256": "4792c4bd5076db0170baa9a34458bf4e0806091ccecfad4cf1b6855b4cf4d2e5"
+              "bytes": 1075184,
+              "sha256": "eeddc2a5552d4b04885b57a0e1dabf70897c627e4acb719dee0f0550441f8b82"
             },
             {
               "path": "public/assets/keyroom/recess_grease.glb",
@@ -3789,8 +3789,8 @@
             },
             {
               "path": "public/assets/keyroom/right_sand_mound_albedo.webp",
-              "sha256": "4715c562e21c8490c2bab0e8c154416f02c4c82a3cf0174719ceeefce0412e2e",
-              "bytes": 96838,
+              "sha256": "22be61cfda11b5d76cca2101e2bb215de0a9f2d4d1191a8d52d95f41bdebd7b2",
+              "bytes": 94284,
               "script": "pipeline/keyroom/build_right_sand_mound.py"
             }
           ],
@@ -4227,13 +4227,13 @@
             {
               "path": "public/assets/gallery/architecture/maps/floor_normal.png",
               "sha256": "0b34db99adbfe94f3e84ae1623dc1635a27886992058abf73f093810722367ae",
-              "bytes": 3148708,
+              "bytes": 3152904,
               "script": "pipeline/blender/gallery_hall/remake_floor_normal.py"
             },
             {
               "path": "public/assets/gallery/architecture/maps/floor_orm.png",
               "sha256": "fbb2459aca474358beb0ae5c7315a347fc3a891ad7920b73dff337916f8e7af5",
-              "bytes": 860421,
+              "bytes": 861322,
               "script": "pipeline/blender/gallery_hall/remake_floor_orm.py"
             },
             {
@@ -5777,7 +5777,7 @@
             },
             {
               "path": "src/world/gallery/smallScorpions.ts",
-              "sha256": "1966e2ac8b480ef4e5a804d0adf21acd55735f25fad04f836a59fd0e847ce666"
+              "sha256": "ed7c00dc6a6ad08a07143dfd41552f37c33c85c4fd7cdb0f515af6532771afb5"
             }
           ],
           "standInSha256": {
@@ -7278,11 +7278,11 @@
             },
             {
               "path": "src/hands/heroLoader.ts",
-              "sha256": "40ee60a923a261c838bd31efa69e66030e9aa52113eb5e4b6ba24748c9ee7c07"
+              "sha256": "389ef7d50fe230f80fd09a48b60ea80dce361a19e51f34c088dc54f6e36954cf"
             },
             {
               "path": "src/hands/assetManifest.ts",
-              "sha256": "cafc54edd19212ded08834cf751cbf29f8c386c4467655347ad545207f180acc"
+              "sha256": "3a4157b41a8c6eb37ed96f3fcfbbae06beda49b9240fe481ba9c669b6067eda0"
             }
           ],
           "standInSha256": {
@@ -7427,13 +7427,13 @@
           "files": [
             {
               "path": "src/hands/tools.ts",
-              "bytes": 27135,
-              "sha256": "e7ad3a27e3de105ed0f7720f9a24fe6dd9e49669df1e1821138af275a390e024"
+              "bytes": 28384,
+              "sha256": "f1353b4d6340ec5a00642abf236b8f478c557931ac25f66d5c0bddb258000014"
             },
             {
               "path": "src/hands/font.ts",
-              "bytes": 3706,
-              "sha256": "fc9710289ca7520eae9eb390f2ed5a9b2cd6df050c5c551d9a73df2b3230e6ce"
+              "bytes": 3787,
+              "sha256": "2279f225679de59d58747d0e3a19f2164a3f63d1e7241a8c440938c6df5fbb7e"
             }
           ],
           "standInSha256": {
@@ -7483,11 +7483,11 @@
             },
             {
               "path": "src/hands/torchHolderLoader.ts",
-              "sha256": "f0f9d03a1b8da81fdbef7aebaf4548fc3ad86f73af1fbdf523032c7cfc18efcc"
+              "sha256": "13d117b686a20dc6382cece29c61f4738fc6fed643c3e47a880e47f83541aabb"
             },
             {
               "path": "src/hands/assetManifest.ts",
-              "sha256": "47f2cbd647708450c0c46894d8c31c4287a5da7c6153e6e5a9f7d16c87840e70"
+              "sha256": "3a4157b41a8c6eb37ed96f3fcfbbae06beda49b9240fe481ba9c669b6067eda0"
             }
           ],
           "usedBy": [
