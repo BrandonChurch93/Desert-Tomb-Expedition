@@ -1,0 +1,222 @@
+{
+  "project": "Desert Tomb Expedition",
+  "madeAtMountainTime": "Dec 24, 2026, 3:42:02 PM MST",
+  "commit": "5018f17cc0b73adb62417f188cb7a1b094998628",
+  "branch": "HEAD",
+  "workingTreeClean": true,
+  "codeHash": "b5ecb800cb93f77cfcf1a23be90eb98f5d77bfe17965cbde0873a8da24e3cfb5",
+  "machine": {
+    "hostname": "space-sandbox",
+    "platform": "linux",
+    "arch": "x64",
+    "release": "6.1.155",
+    "cpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+    "memGb": 7.8,
+    "node": "v20.20.2"
+  },
+  "what": "tools/record-walk.mjs",
+  "command": "node tools/record-walk.mjs --from-tick 16341 --ticks 504 --size 320x180 --fps 5 --tier film --cuts 16341:walker,16821:S08 --kings-schedule tools/film-kings-schedule.json --frames-dir /home/user/workspace/escape_work/out/work/495bw/after_p3_S08",
+  "tier": "film",
+  "seed": null,
+  "size": "320x180",
+  "fps": 5,
+  "tickHz": 60,
+  "fromTick": 16341,
+  "ticks": 504,
+  "framesAsked": 42,
+  "framesWritten": 42,
+  "firstFrameTick": 16341,
+  "lastFrameTick": 16833,
+  "startState": {
+    "tick": 16341,
+    "stateId": "keyroom_trap_active",
+    "areaId": "6",
+    "walker": [
+      -0.5378385754204525,
+      -3.5,
+      -69.3018489458978
+    ]
+  },
+  "endState": {
+    "tick": 16833,
+    "stateId": "gallery_entry",
+    "areaId": "7",
+    "walker": [
+      -1.8659171244533945,
+      -3.5,
+      -75.33127209224678
+    ]
+  },
+  "eyes": [
+    {
+      "name": "walker",
+      "source": "the walker's eye",
+      "firstTick": 16341,
+      "lastTick": 16809,
+      "frames": 40,
+      "firstCamera": null,
+      "lastCamera": null,
+      "pageOpenedAfresh": false
+    },
+    {
+      "name": "S08",
+      "source": "src/capture/filmShots.ts",
+      "firstTick": 16821,
+      "lastTick": 16833,
+      "frames": 2,
+      "firstCamera": {
+        "pos": [
+          0,
+          -1.75,
+          -71
+        ],
+        "lookAt": [
+          0,
+          -1.55,
+          -86
+        ],
+        "vfovDeg": 57.59
+      },
+      "lastCamera": {
+        "pos": [
+          0,
+          -1.75,
+          -76.5
+        ],
+        "lookAt": [
+          0,
+          -1.55,
+          -92
+        ],
+        "vfovDeg": 57.59
+      },
+      "pageOpenedAfresh": false
+    }
+  ],
+  "pieceStart": {
+    "rule": "tools/lib/film-kings.mjs",
+    "schedule": {
+      "file": "film-kings-schedule.json",
+      "sha256": "009fb4e1eff3fe990970ca6d67cc102fd54464bb8fa292f2d60b818ed68cd830",
+      "fromTick": 15046,
+      "toTick": 22450,
+      "changes": 81
+    },
+    "starts": [
+      {
+        "tick": 16341,
+        "covered": true,
+        "warmTicks": [],
+        "by": "tier",
+        "tableTierAtOpen": "film",
+        "kings": 17,
+        "onLighterModel": 0,
+        "tableTier": [
+          "film"
+        ],
+        "wrong": []
+      }
+    ]
+  },
+  "cameraFile": null,
+  "secondsPerFrame": {
+    "mean": 22.87,
+    "median": 22.597,
+    "min": 18.536,
+    "max": 37.254,
+    "first": 37.254
+  },
+  "secondsOfEachFrame": [
+    37.254,
+    19.305,
+    18.971,
+    18.857,
+    18.867,
+    18.822,
+    18.702,
+    18.922,
+    18.595,
+    18.805,
+    18.784,
+    19.085,
+    18.64,
+    18.67,
+    18.629,
+    18.909,
+    18.536,
+    18.617,
+    26.535,
+    23.163,
+    23.617,
+    22.626,
+    22.982,
+    22.597,
+    22.565,
+    22.405,
+    22.287,
+    22.631,
+    22.57,
+    24.852,
+    24.747,
+    27.753,
+    27.231,
+    27.284,
+    27.405,
+    26.946,
+    27.398,
+    27.062,
+    26.967,
+    26.856,
+    23.096,
+    32.015
+  ],
+  "wallSeconds": 983.383,
+  "pageErrors": [],
+  "chromium": {
+    "executablePath": "/home/user/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
+    "revision": "1255",
+    "kind": "chromium headless shell",
+    "version": "Google Chrome for Testing 159.0.8154.6",
+    "browserVersion": "159.0.8154.6",
+    "flags": [
+      "--use-angle=swiftshader",
+      "--use-gl=angle",
+      "--enable-unsafe-swiftshader",
+      "--ignore-gpu-blocklist",
+      "--force-color-profile=srgb",
+      "--force-device-scale-factor=1",
+      "--disable-gpu-vsync",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows",
+      "--hide-scrollbars",
+      "--mute-audio"
+    ]
+  },
+  "outsideLaunchFlags": [],
+  "droppedLaunchFlags": [],
+  "launchFlags": [
+    "--use-angle=swiftshader",
+    "--use-gl=angle",
+    "--enable-unsafe-swiftshader",
+    "--ignore-gpu-blocklist",
+    "--force-color-profile=srgb",
+    "--force-device-scale-factor=1",
+    "--disable-gpu-vsync",
+    "--disable-background-timer-throttling",
+    "--disable-renderer-backgrounding",
+    "--disable-backgrounding-occluded-windows",
+    "--hide-scrollbars",
+    "--mute-audio"
+  ],
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sound": "none: the clip has no sound stream",
+  "clip": null,
+  "rawFrames": {
+    "folder": "after_p3_S08",
+    "files": 42,
+    "name": "frame-%06d.png",
+    "encodeLater": "ffmpeg -framerate 5 -i frame-%06d.png -an -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart <out.mp4>"
+  }
+}
