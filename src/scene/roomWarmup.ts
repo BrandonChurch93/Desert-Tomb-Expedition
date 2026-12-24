@@ -1544,6 +1544,7 @@ export async function warmSceneForXrSessionAsync(
   let dummySpriteMat: THREE.SpriteMaterial | null = null;
   let dummySprite: THREE.Sprite | null = null;
   const CHUNK_SIZE = 8;
+  const allCompilePromises: Array<Promise<unknown>> = [];
 
   try {
     for (const pass of options.passes) {
@@ -1564,14 +1565,13 @@ export async function warmSceneForXrSessionAsync(
             obj.layers.mask = camera.layers.mask;
           }
         }
-        const compilePromises: Array<Promise<unknown>> = [];
         try {
           options.onBeforePass?.(pass.lightCount);
           if (typeof renderer.compileAsync === 'function') {
             for (const obj of chunk) {
               const p = renderer.compileAsync(obj, camera, scene);
               if (p && typeof (p as Promise<unknown>).then === 'function') {
-                compilePromises.push(p);
+                allCompilePromises.push(p);
               }
             }
           } else if (typeof renderer.compile === 'function') {
@@ -1587,9 +1587,6 @@ export async function warmSceneForXrSessionAsync(
           for (const entry of savedVis) {
             entry.obj.visible = entry.visible;
           }
-        }
-        if (compilePromises.length > 0) {
-          await Promise.allSettled(compilePromises);
         }
         if (options.yieldFrame) {
           await options.yieldFrame();
@@ -1684,6 +1681,9 @@ export async function warmSceneForXrSessionAsync(
         }
         options.onAfterPass?.(bgLightCount);
       }
+    }
+    if (allCompilePromises.length > 0) {
+      await Promise.allSettled(allCompilePromises);
     }
   } finally {
     dummyPointsGeo?.dispose();

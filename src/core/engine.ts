@@ -2696,12 +2696,15 @@ export class Engine {
       !this.readingTestView &&
       !this.customCamera;
     if (liveXrWarmup && inXr && this.fixedLights && warmupTarget === null) {
-      // Job 495at (Ruling 538yg): warm Gallery's offscreen NoToneMapping CubeCamera shader variants
-      // (area 7) first as soon as Gallery mounts, then every ahead interior area (4..9, including
-      // hidden escape/run-out meshes, restored in `finally`) via compileAsync, 1 mesh per frame.
+      // Order 495bs (Ruling 538zp): warm Gallery's offscreen NoToneMapping CubeCamera shader
+      // variants for Gallery (area 7) plus Burial/Escape (areas 8, 9) — T4 cause run 495br
+      // proved 9 of 10 Burial run-out programs (1,040 ms) were escape materials drawn into
+      // Gallery's 6-face CubeCamera (NoToneMapping). Then warm every ahead interior area
+      // (3..9, including area 3's ramp_night_lintel_seal_mat and hidden escape meshes, restored
+      // in `finally`) via compileAsync, 1 mesh per frame.
       slots.push({
         id: 'xrGalleryCubeNoToneK14',
-        areaIds: ['7'],
+        areaIds: ['7', '8', '9'],
         batchSize: roomBatch,
         includeHidden: true,
         offscreenTarget: true,
@@ -2710,7 +2713,7 @@ export class Engine {
       });
       slots.push({
         id: 'xrAheadAllRoomsK14',
-        areaIds: ['4', '4a', '5', '6', '7', '8', '9'],
+        areaIds: ['3', '4', '4a', '5', '6', '7', '8', '9'],
         batchSize: roomBatch,
         hiddenNames: [
           ...PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
@@ -2719,34 +2722,6 @@ export class Engine {
         includeHidden: true,
         onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
         onAfterSlice: () => this.pointLightPool?.restore(),
-      });
-      // Order 495bf (Ruling 538zd): camp_sunset_sun (DirectionalLight, castShadow) and camp_open_sky
-      // (HemisphereLight) live under camp.group (area 1), which room culling hides during the walk in
-      // (dir=0, dirShadow=0, hemi=0). On the escape run-out facing +Z (Burial -> Gallery at z=-104.9
-      // and Key Room at z=-68.13), camp.group becomes visible again, flipping dir=1, dirShadow=1,
-      // hemi=1 and forcing 10 + 7 synchronous shader links. Pre-warm those sun+hemi K=14 variants
-      // ahead in background (1 mesh/frame), restoring camp.group.visible in onAfterSlice (`finally`).
-      let savedEscapeWarmupCampVisible = false;
-      slots.push({
-        id: 'xrEscapeSunHemiK14',
-        areaIds: ['9', '8', '7', '6', '5'],
-        batchSize: roomBatch,
-        includeHidden: true,
-        onBeforeSlice: () => {
-          const campGroup = blockout.campUnit?.group;
-          if (campGroup) {
-            savedEscapeWarmupCampVisible = campGroup.visible;
-            campGroup.visible = true;
-          }
-          this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true);
-        },
-        onAfterSlice: () => {
-          this.pointLightPool?.restore();
-          const campGroup = blockout.campUnit?.group;
-          if (campGroup) {
-            campGroup.visible = savedEscapeWarmupCampVisible;
-          }
-        },
       });
     }
 
