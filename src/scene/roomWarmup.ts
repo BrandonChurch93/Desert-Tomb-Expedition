@@ -26,6 +26,34 @@ export const GALLERY_ENV_WARMUP_AREAS: readonly string[] = ['7'];
 export const BURIAL_K14_WARMUP_AREAS: readonly string[] = ['8'];
 export const DEFAULT_WARMUP_BATCH_SIZE = 4;
 
+export interface PreDoorWarmupSlotPlan {
+  readonly id: string;
+  readonly areaIds: readonly string[];
+  readonly useConstantLightPool: boolean;
+}
+
+/**
+ * Job 494xo / Ruling 538uy — Selects the immediate next area(s) behind the next door so each
+ * area's visible meshes pre-compile through the single engine warm-up queue before its door opens,
+ * matching the light-pool policy the picture will use (`false` for pre-Bridge rooms, `true` for
+ * deep-interior K=14 rooms) and leaving out hidden or distant/unvisited areas.
+ */
+export function selectPreDoorWarmupSlot(standing: readonly string[]): PreDoorWarmupSlotPlan | null {
+  if (standing.includes('camp') || standing.includes('front')) {
+    return { id: 'preDoorRamp', areaIds: ['3'], useConstantLightPool: false };
+  }
+  if (standing.includes('ramp')) {
+    return { id: 'preDoorPillars', areaIds: ['4', '4a'], useConstantLightPool: false };
+  }
+  if (standing.includes('pillars') && !standing.includes('bridge')) {
+    return { id: 'preDoorBridgeKeyroom', areaIds: ['5', '6'], useConstantLightPool: true };
+  }
+  if (standing.includes('bridge') || standing.includes('keyroom')) {
+    return { id: 'preDoorGallery', areaIds: ['7'], useConstantLightPool: true };
+  }
+  return null;
+}
+
 const NON_FAR_DOOR_AREAS = new Set(['1', '2', '3', '4', '4a']);
 
 export interface RoomWarmupStepResult {
@@ -71,6 +99,7 @@ export function collectWarmupMeshesForAreas(
   areaIds: readonly string[],
   hiddenNames: readonly string[] = [],
   envMapOnly = false,
+  strictAreaMatch = false,
 ): THREE.Object3D[] {
   const targetSet = new Set(areaIds);
   const hiddenNameSet = hiddenNames.length > 0 ? new Set(hiddenNames) : null;
@@ -90,7 +119,9 @@ export function collectWarmupMeshesForAreas(
       matchesHiddenName ||
       (!nowHidden &&
         ((effectiveArea !== undefined && targetSet.has(effectiveArea)) ||
-          (obj.layers.mask === 0 && (effectiveArea === undefined || !NON_FAR_DOOR_AREAS.has(effectiveArea)))));
+          (!strictAreaMatch &&
+            obj.layers.mask === 0 &&
+            (effectiveArea === undefined || !NON_FAR_DOOR_AREAS.has(effectiveArea)))));
 
     if (matchesTargetArea) {
       const meshLike = obj as THREE.Mesh & { isInstancedMesh?: boolean; isSkinnedMesh?: boolean };
@@ -501,6 +532,7 @@ export interface EngineRoomWarmupSlotRequest {
   batchSize: number;
   hiddenNames?: readonly string[];
   envMapOnly?: boolean;
+  strictAreaMatch?: boolean;
   requiresMainTarget?: boolean;
   onBeforeSlice?: () => void;
   onAfterSlice?: () => void;
@@ -711,6 +743,29 @@ export class EngineWarmupQueue {
       totalCompileSlices: this.totalCompileSlices,
       totalJitSlices: this.totalJitSlices,
       idle: this.deferredJobs.length === 0 && this.pendingCompile === null,
+    };
+  }
+
+  /**
+   * Job 494xo / Ruling 538uy — Builds the single pre-door next-area slot request for the room
+   * the walker currently stands in, or `null` when no next-area pre-door slot applies.
+   */
+  createPreDoorSlotRequest(
+    standing: readonly string[],
+    batchSize: number,
+    onBeforePreBridge: () => void,
+    onBeforeDeepK14: () => void,
+    onAfter: () => void,
+  ): EngineRoomWarmupSlotRequest | null {
+    const plan = selectPreDoorWarmupSlot(standing);
+    if (!plan) return null;
+    return {
+      id: plan.id,
+      areaIds: plan.areaIds,
+      batchSize,
+      strictAreaMatch: true,
+      onBeforeSlice: plan.useConstantLightPool ? onBeforeDeepK14 : onBeforePreBridge,
+      onAfterSlice: onAfter,
     };
   }
 
@@ -1038,6 +1093,7 @@ export class EngineWarmupQueue {
     const hiddenNames = req.hiddenNames ?? [];
     const hiddenNameSet = hiddenNames.length > 0 ? new Set(hiddenNames) : null;
     const envMapOnly = req.envMapOnly === true;
+    const strictAreaMatch = req.strictAreaMatch === true;
 
     let sig = '';
     try {
@@ -1048,7 +1104,13 @@ export class EngineWarmupQueue {
     }
 
     if (state.warmedLightSig !== sig) {
-      state.queue = collectWarmupMeshesForAreas(ctx.worldRoot, req.areaIds, hiddenNames, envMapOnly);
+      state.queue = collectWarmupMeshesForAreas(
+        ctx.worldRoot,
+        req.areaIds,
+        hiddenNames,
+        envMapOnly,
+        strictAreaMatch,
+      );
       state.cursor = 0;
       state.warmedLightSig = sig;
       state.warmedObjectKeys = new WeakMap<THREE.Object3D, string>();
@@ -1059,6 +1121,7 @@ export class EngineWarmupQueue {
         req.areaIds,
         hiddenNames,
         envMapOnly,
+        strictAreaMatch,
       ).filter((obj) => {
         const prevKey = state.warmedObjectKeys.get(obj);
         return prevKey === undefined || prevKey !== objectMaterialStateKey(obj);

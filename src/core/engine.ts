@@ -2556,6 +2556,14 @@ export class Engine {
             onAfterSlice: () => this.pointLightPool?.restore(),
           });
         }
+        const preDoorDeep = this.engineWarmup.createPreDoorSlotRequest(
+          standing,
+          roomBatch,
+          () => this.applyPointLightCullingFor(cam),
+          () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
+          () => this.pointLightPool?.restore(),
+        );
+        if (preDoorDeep) slots.push(preDoorDeep);
         slots.push({
           id: 'burialK14',
           areaIds: BURIAL_K14_WARMUP_AREAS,
@@ -2563,6 +2571,15 @@ export class Engine {
           onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
           onAfterSlice: () => this.pointLightPool?.restore(),
         });
+      } else {
+        const preDoor = this.engineWarmup.createPreDoorSlotRequest(
+          standing,
+          roomBatch,
+          () => this.applyPointLightCullingFor(cam),
+          () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
+          () => this.pointLightPool?.restore(),
+        );
+        if (preDoor) slots.push(preDoor);
       }
     }
 
