@@ -4,6 +4,7 @@
 // Deterministic: no wall clock, no Math.random. Works both headlessly and with Three.js.
 
 import * as THREE from 'three';
+import * as liveStep from '../walk/live-step';
 import { isPartStandIn } from '../parts/register';
 import { preloadMaskIfInBurialChamber } from './heroLoader';
 import {
@@ -229,6 +230,8 @@ export interface ToolSystemState {
   activeMessages: WorldMessagePlacement[];
   doorSealMessages: WorldMessagePlacement[];
   walkerPos?: Vec3;
+  /** Last tracked head height (m) supplied by headset calls so per-tick 5-arg steps do not snap riding tools back to 0.90 m (Ruling 538vw). */
+  lastHeadHeightM?: number;
 }
 
 export function createToolSystemState(): ToolSystemState {
@@ -463,10 +466,37 @@ export function restoreToolsAfterSetBack(
   syncCarriedPositions(sys, opts.walkerPos);
 }
 
+const DEFAULT_RIDE_HEIGHT_M = 0.9;
+const FALLBACK_RIDE_HEAD_HEIGHT_M = 1.6;
+const FALLBACK_RIDE_DROP_PER_HEAD_M = 0.75;
+const FALLBACK_RIDE_HEIGHT_MIN_M = 0.3;
+
+function resolveRideHeightM(headHeightM?: number): number {
+  const fn = (liveStep as { rideHeightM?: (h?: number) => number }).rideHeightM;
+  if (typeof fn === 'function') return fn(headHeightM);
+  if (typeof headHeightM !== 'number' || !Number.isFinite(headHeightM) || headHeightM >= FALLBACK_RIDE_HEAD_HEIGHT_M) {
+    return DEFAULT_RIDE_HEIGHT_M;
+  }
+  return Math.max(
+    FALLBACK_RIDE_HEIGHT_MIN_M,
+    DEFAULT_RIDE_HEIGHT_M - (FALLBACK_RIDE_HEAD_HEIGHT_M - headHeightM) * FALLBACK_RIDE_DROP_PER_HEAD_M,
+  );
+}
+
 /** Update world positions of held/riding tools to follow the walker. */
-export function syncCarriedPositions(sys: ToolSystemState, walkerPos: Vec3): void {
+export function syncCarriedPositions(
+  sys: ToolSystemState,
+  walkerPos: Vec3,
+  headHeightM?: number,
+): void {
   sys.walkerPos = [walkerPos[0], walkerPos[1], walkerPos[2]];
   preloadMaskIfInBurialChamber(walkerPos[2]);
+  if (typeof headHeightM === 'number' && Number.isFinite(headHeightM)) {
+    sys.lastHeadHeightM = headHeightM;
+  }
+  const rideM = resolveRideHeightM(
+    typeof headHeightM === 'number' && Number.isFinite(headHeightM) ? headHeightM : sys.lastHeadHeightM,
+  );
   for (const id of ALL_TOOL_IDS) {
     const tool = sys.inventory[id];
     if (tool.location === 'main_hand') {
@@ -478,7 +508,7 @@ export function syncCarriedPositions(sys: ToolSystemState, walkerPos: Vec3): voi
         const holder = IRON_TORCH_HOLDERS.find((h) => h.id === sys.torchHolderId);
         if (holder) sys.positions.torch = [...holder.position];
       } else {
-        sys.positions[id] = [walkerPos[0], walkerPos[1] + 0.9, walkerPos[2]];
+        sys.positions[id] = [walkerPos[0], walkerPos[1] + rideM, walkerPos[2]];
       }
     } else if (tool.location === 'door_seal_holder') {
       const doorHolder = IRON_TORCH_HOLDERS.find((h) => h.isDoorSealHolder)!;
@@ -575,8 +605,9 @@ export function stepToolSystem(
   walkerPos: Vec3,
   eyeHeightM: number = WALK_STATE_TABLE.timing.eyeHeightM,
   brightBackground = false,
+  headHeightM?: number,
 ): WorldMessagePlacement[] {
-  syncCarriedPositions(sys, walkerPos);
+  syncCarriedPositions(sys, walkerPos, headHeightM);
   const walkerEye: Vec3 = [walkerPos[0], walkerPos[1] + eyeHeightM, walkerPos[2]];
 
   for (const id of ALL_TOOL_IDS) {
@@ -590,7 +621,7 @@ export function stepToolSystem(
 
   const rawMessages = stepToolsAndMessages(sys.inventory, dtSeconds, WALK_STATE_TABLE);
   // If an unreachable tool returned, sync its position right away.
-  syncCarriedPositions(sys, walkerPos);
+  syncCarriedPositions(sys, walkerPos, headHeightM);
 
   sys.activeMessages = rawMessages.map((m, idx) => ({
     thing: m.thing,
