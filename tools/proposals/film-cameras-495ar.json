@@ -1,0 +1,323 @@
+{
+  "what": "Order 495ar, item 2: one camera proposal for each of the 9 cut-list shots whose picture (T-A to T-H, LOOK) has no camera in src/capture/filmShots.ts. Proposals only: nothing here is in filmShots.ts, and nothing here is a ruling.",
+  "use": "node tools/record-walk.mjs --camera-file tools/proposals/film-cameras-495ar.json --camera <id> --from-tick <firstTick> --ticks <ticks> ...",
+  "units": "metres and degrees in the world of world/layout.json; ticks of the walk the recorder draws (60 a second)",
+  "measuredOn": "candidate/film-cameras-495ar on join/candidate-129-batch 9a9efdc14b276e9fd60f6eea1a89bb949cc71cbd, page code 2c755729698d: state and event ticks of the walk, the same on that head as on a0bb2eec55dcc901e8582912dbd48c599b8b99ef",
+  "labels": "Ticks and places of the walk: MEASURED. Places of things: read from world/layout.json. Every camera place, target, lens and move: CHOSEN by Gallery Hall, to be ruled on.",
+  "cameras": [
+    {
+      "id": "T-A",
+      "shot": "m1-s2",
+      "room": "Dig Camp, the open crate (area 1)",
+      "shows": "The open crate from the walker's side, a slow push in; the torch leaves the crate at tick 679.",
+      "startPos": [
+        23.075,
+        -0.25,
+        55.03
+      ],
+      "endPos": [
+        22.9,
+        -0.35,
+        54.9
+      ],
+      "startLookAt": [
+        22.225,
+        -0.95,
+        54.381
+      ],
+      "endLookAt": [
+        22.225,
+        -0.95,
+        54.381
+      ],
+      "vfovDeg": 40.0,
+      "move": "one straight move from start to end, eased in and out (the rule of sampleFilmShotCamera)",
+      "moveLengthM": 0.24,
+      "firstTick": 500,
+      "lastTick": 739,
+      "ticks": 240,
+      "stillTick": 660,
+      "basis": "Crate centre 22.225, -1.05, 54.381 (world/layout.json). The walker stands at 22.987, 54.946 from tick 700; torch taken at tick 679 (MEASURED on the walk)."
+    },
+    {
+      "id": "T-B",
+      "shot": "m1-s3",
+      "room": "Dig Camp, the open crate (area 1)",
+      "shows": "The crate low and close from its far side; the pry bar leaves it at tick 860.",
+      "startPos": [
+        21.925,
+        -0.5,
+        55.38
+      ],
+      "endPos": [
+        21.985,
+        -0.55,
+        55.18
+      ],
+      "startLookAt": [
+        22.225,
+        -0.95,
+        54.381
+      ],
+      "endLookAt": [
+        22.225,
+        -0.95,
+        54.381
+      ],
+      "vfovDeg": 35.0,
+      "move": "one straight move from start to end, eased in and out (the rule of sampleFilmShotCamera)",
+      "moveLengthM": 0.215,
+      "firstTick": 780,
+      "lastTick": 899,
+      "ticks": 120,
+      "stillTick": 840,
+      "basis": "Same crate; pry bar taken at tick 860 (MEASURED)."
+    },
+    {
+      "id": "T-C",
+      "shot": "m1-s4",
+      "room": "Dig Camp, the open crate (area 1)",
+      "shows": "The crate from above, sinking a little; the sun disc leaves it at tick 1,041.",
+      "startPos": [
+        22.525,
+        0.75,
+        54.741
+      ],
+      "endPos": [
+        22.475,
+        0.55,
+        54.681
+      ],
+      "startLookAt": [
+        22.225,
+        -0.95,
+        54.381
+      ],
+      "endLookAt": [
+        22.225,
+        -0.95,
+        54.381
+      ],
+      "vfovDeg": 50.0,
+      "move": "one straight move from start to end, eased in and out (the rule of sampleFilmShotCamera)",
+      "moveLengthM": 0.215,
+      "firstTick": 960,
+      "lastTick": 1079,
+      "ticks": 120,
+      "stillTick": 1020,
+      "basis": "Same crate; sun disc taken at tick 1,041 (MEASURED)."
+    },
+    {
+      "id": "T-D",
+      "shot": "m7-s2",
+      "room": "Gallery of Kings (area 7)",
+      "shows": "A low move down the aisle along the left row, looking up at the near kings (left 1 to left 2) as the first pillar torch is lit.",
+      "startPos": [
+        -1.2,
+        -2.3,
+        -74.2
+      ],
+      "endPos": [
+        -1.2,
+        -2.3,
+        -79.5
+      ],
+      "startLookAt": [
+        -3.85,
+        0.0,
+        -75.4
+      ],
+      "endLookAt": [
+        -3.85,
+        0.0,
+        -80.6
+      ],
+      "vfovDeg": 50.0,
+      "move": "one straight move from start to end, eased in and out (the rule of sampleFilmShotCamera)",
+      "moveLengthM": 5.3,
+      "firstTick": 16900,
+      "lastTick": 17139,
+      "ticks": 240,
+      "stillTick": 17020,
+      "basis": "Kings stand at x -3.85, z -75.4 and -78.9, 3.5 high from y -2.8 (world/layout.json); the walker reaches the first pillar torch (left 2, z -77.35) at about tick 16,920 (MEASURED place).",
+      "light": "MEASURED at the walker's eye and under this camera (ticks 17,020, 18,240, 18,450): all 16 wall torches of the Gallery are unlit (galleryTorchesLit all false) and the hall is very dark, the kings read as black shapes. The walk lights six wall torches in one step after tick 18,573 and two more after the fight (src/walk/simulation.ts, read only). No camera choice changes this; a brighter hall on these shots is a choice about the walk, not about the camera."
+    },
+    {
+      "id": "T-E",
+      "shot": "m7-s3",
+      "room": "Gallery of Kings (area 7)",
+      "shows": "From the left of the aisle past the middle pillars, across to the further kings of the right row (right 6 to right 7).",
+      "startPos": [
+        -1.0,
+        -1.9,
+        -88.0
+      ],
+      "endPos": [
+        -1.0,
+        -1.9,
+        -90.0
+      ],
+      "startLookAt": [
+        3.85,
+        -0.4,
+        -92.9
+      ],
+      "endLookAt": [
+        3.85,
+        -0.4,
+        -96.4
+      ],
+      "vfovDeg": 55.0,
+      "move": "one straight move from start to end, eased in and out (the rule of sampleFilmShotCamera)",
+      "moveLengthM": 2.0,
+      "firstTick": 18180,
+      "lastTick": 18299,
+      "ticks": 120,
+      "stillTick": 18240,
+      "basis": "Right-row kings at x 3.85, z -92.9 and -96.4 (world/layout.json); the walker is at z -87.85 at tick 18,180 (MEASURED).",
+      "light": "MEASURED at the walker's eye and under this camera (ticks 17,020, 18,240, 18,450): all 16 wall torches of the Gallery are unlit (galleryTorchesLit all false) and the hall is very dark, the kings read as black shapes. The walk lights six wall torches in one step after tick 18,573 and two more after the fight (src/walk/simulation.ts, read only). No camera choice changes this; a brighter hall on these shots is a choice about the walk, not about the camera."
+    },
+    {
+      "id": "LOOK",
+      "shot": "m7-s4",
+      "room": "Gallery of Kings (area 7)",
+      "shows": "Mid-aisle at eye height, a slow creep, looking down the lit gallery under the star ceiling to the dark end bay.",
+      "startPos": [
+        0.0,
+        -1.85,
+        -84.0
+      ],
+      "endPos": [
+        0.0,
+        -1.85,
+        -84.6
+      ],
+      "startLookAt": [
+        0.0,
+        -1.2,
+        -104.0
+      ],
+      "endLookAt": [
+        0.0,
+        -1.2,
+        -104.0
+      ],
+      "vfovDeg": 57.59,
+      "move": "one straight move from start to end, eased in and out (the rule of sampleFilmShotCamera)",
+      "moveLengthM": 0.6,
+      "firstTick": 18330,
+      "lastTick": 18569,
+      "ticks": 240,
+      "stillTick": 18450,
+      "basis": "Eye height -1.85 (MEASURED on the walk); lens 57.59 is the lens of the Gallery picture P08 (world/layout.json). Ends 4 ticks before the scorpion comes out (18,574).",
+      "light": "MEASURED at the walker's eye and under this camera (ticks 17,020, 18,240, 18,450): all 16 wall torches of the Gallery are unlit (galleryTorchesLit all false) and the hall is very dark, the kings read as black shapes. The walk lights six wall torches in one step after tick 18,573 and two more after the fight (src/walk/simulation.ts, read only). No camera choice changes this; a brighter hall on these shots is a choice about the walk, not about the camera."
+    },
+    {
+      "id": "T-H",
+      "shot": "m7-s6",
+      "room": "Gallery, end bay (area 7)",
+      "shows": "Low and head-on to the scorpion from just in front of the walker, closing in.",
+      "startPos": [
+        0.5,
+        -2.5,
+        -95.6
+      ],
+      "endPos": [
+        0.3,
+        -2.6,
+        -96.4
+      ],
+      "startLookAt": [
+        0.0,
+        -2.6,
+        -99.2
+      ],
+      "endLookAt": [
+        0.0,
+        -2.6,
+        -99.2
+      ],
+      "vfovDeg": 45.0,
+      "move": "one straight move from start to end, eased in and out (the rule of sampleFilmShotCamera)",
+      "moveLengthM": 0.831,
+      "firstTick": 18822,
+      "lastTick": 19061,
+      "ticks": 240,
+      "stillTick": 18940,
+      "basis": "In the fight the scorpion's middle is at 0, -2.87, -99.8 and the walker at 0, -96 (MEASURED); hits at ticks 18,821, 18,942, 19,063."
+    },
+    {
+      "id": "T-G",
+      "shot": "m7-s7",
+      "room": "Gallery, end bay (area 7)",
+      "shows": "From high over the aisle, looking down on the scorpion as the last blows land and it drops.",
+      "startPos": [
+        0.0,
+        1.8,
+        -97.6
+      ],
+      "endPos": [
+        0.0,
+        1.4,
+        -98.2
+      ],
+      "startLookAt": [
+        0.0,
+        -2.9,
+        -99.6
+      ],
+      "endLookAt": [
+        0.0,
+        -2.9,
+        -99.6
+      ],
+      "vfovDeg": 45.0,
+      "move": "one straight move from start to end, eased in and out (the rule of sampleFilmShotCamera)",
+      "moveLengthM": 0.721,
+      "firstTick": 19063,
+      "lastTick": 19302,
+      "ticks": 240,
+      "stillTick": 19182,
+      "basis": "Ceiling underside 3.0 between the beams (world/layout.json); last hits at ticks 19,063 and 19,184 (MEASURED). Ticks moved after the first still so that no tick is drawn twice: T-H ends at 19,061, this shot starts at the third hit (19,063), holds the fourth hit and the defeat (19,184) and runs 118 ticks on, as the cut list's 240 ticks ask (the action itself is 122 ticks)."
+    },
+    {
+      "id": "T-F",
+      "shot": "m8-s4",
+      "room": "Burial Chamber (area 8)",
+      "shows": "Over the open sarcophagus from the walker's side at its head end, down onto the gold mask; the mask is lifted at tick 20,997.",
+      "startPos": [
+        -0.8,
+        -1.4,
+        -111.5
+      ],
+      "endPos": [
+        -0.6,
+        -1.6,
+        -111.4
+      ],
+      "startLookAt": [
+        0.0,
+        -2.475,
+        -111.188
+      ],
+      "endLookAt": [
+        0.0,
+        -2.475,
+        -111.188
+      ],
+      "vfovDeg": 40.0,
+      "move": "one straight move from start to end, eased in and out (the rule of sampleFilmShotCamera)",
+      "moveLengthM": 0.3,
+      "firstTick": 20870,
+      "lastTick": 21109,
+      "ticks": 240,
+      "stillTick": 20980,
+      "basis": "Mask at 0, -2.475, -111.188 (world/layout.json); lid fully aside at tick 20,951, mask lifted at 20,997, the walker at -1.312, -110.25 to -111.125 (MEASURED)."
+    }
+  ],
+  "findings": [
+    "The hand, the carried tools and the performer are not drawn under a set camera: a tool simply leaves the crate on its tick (seen on the stills of T-B and T-C).",
+    "Shots m7-s2, m7-s3 and m7-s4 fall before the walk lights any wall torch of the Gallery; see the 'light' line of T-D, T-E and LOOK.",
+    "No two proposals share a tick. Each first tick is later than the last tick of the shot before it in the cut list."
+  ]
+}
