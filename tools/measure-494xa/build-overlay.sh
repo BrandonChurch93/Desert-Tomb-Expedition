@@ -24,7 +24,8 @@ for t in out/work/494xa/overlays/*.tar; do [ -e "$t" ] && tar -tf "$t"; done | s
 comm -23 <(sort /tmp/ov-new.md5) <(sort /tmp/ov-old.md5) | awk '{print $2}' > /tmp/ov-changed.txt
 # in the 121st's build only
 comm -23 <(awk '{print $2}' /tmp/ov-old.md5 | sort) <(awk '{print $2}' /tmp/ov-new.md5 | sort) > "out/work/494xa/overlays/$name.remove.txt"
-tar -C "$tmp" -cf "out/work/494xa/overlays/$name.tar" -T /tmp/ov-changed.txt
+# A full disk once cut this pack short in its last file (job 494yq, 1:41 AM Dec 24): stop loudly, then read it back.
+tar -C "$tmp" -cf "out/work/494xa/overlays/$name.tar" -T /tmp/ov-changed.txt && tar -tf "out/work/494xa/overlays/$name.tar" > /dev/null || { echo "PACK FAILED: out/work/494xa/overlays/$name.tar is not whole; do not use it"; rm -rf "$tmp"; exit 1; }
 echo "files in the candidate's dist: $(wc -l < /tmp/ov-new.md5); changed or new: $(wc -l < /tmp/ov-changed.txt); only in the 121st: $(wc -l < out/work/494xa/overlays/$name.remove.txt)"
 cat /tmp/ov-changed.txt
 grep -o '"codeHash"[^,]*' "$tmp/dist/build-record.json" | head -1

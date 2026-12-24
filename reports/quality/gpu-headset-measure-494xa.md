@@ -1,6 +1,6 @@
 # GPU and headset measurements, job 494xa
 
-Written 12:38 AM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+Written 2:25 AM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
 
 ## Read this first
 
@@ -26,7 +26,7 @@ Written 12:38 AM MST, Thursday, December 24, 2026, by the GPU and headset measur
 | Picture size | 320x180 unless a row says 3360x1760 | MEASURED |
 | Link | not throttled unless a row gives a speed; throttled runs add 20 ms delay | MEASURED |
 
-What was sent to the GPU: 207 jobs came back with a result (193 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 50,802 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
+What was sent to the GPU: 211 jobs came back with a result (197 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 51,479 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
 
 No job was still running when this was written. The longest job of all was tracked hands on software drawing with no wall torch: 9,491 s (limit 14,000 s, sent 3:11 PM MST, back 5:49 PM MST).
 
@@ -1216,6 +1216,80 @@ The runs in the second table, in order: 494xw on the T4 ; A on the T4, run 1 ; r
 
 The pair is kept as `tools/measure-494xa/pair-494yp.sh` (`build`, `local`, `t4`, `table`); a send of up to four T4 runs of the same drive is `t4-send.sh`.
 
+### Ruling 538wz. The 125th merge against the 123rd, and the steady cost of a fixed light count of 14
+
+The 125th = `origin/join/candidate-125-batch` @ `f877eea538845d6b6bc510be12cf24590f57540a`, built beside the clone to code `cd69bad4bf8b` (the code the Joiner states) with the sound store at `8929a36d`. By my git check it holds `66258c8c`, `d213dac4`, `ed9c8ad7` (Hands' 494yf), `bb3b5577`, `8dca95b5` and the 123rd; it does not hold 494xw `f658e503`. Same drive as before: controllers, both eyes, 320x180, 16 wall torches lit, Treasury visit with the jewel, link not throttled, the drive ends after the crossing. T4 rows: one send of four runs at 2:17 AM MST on December 24 (the 125th, a third run of the 123rd, and the two steady-cost runs below), limits 1,800 and 2,400 s, 676 s of tool time together. Software row: my own 4-core cloud machine, one run, limit 1,800 s, wall 1,205.7 s. MEASURED.
+
+| Run | Drawing | Wall, s | Frames over 1 s in the crossing | Frames over 1 s in the whole run | Worst frame on the two entry legs, s | Programs built in it | Seconds inside shader build calls in it | Point lights its programs are written for | Jewel step |
+|---|---|---|---|---|---|---|---|---|---|
+| 125th, T4 | T4 | 115 | 1 (1.43) | 10 | 0.41 | 2 | 0.40 | 2 for 10 | PASS |
+| 123rd, T4, run 3 | T4 | 108 | 3 (1.34, 6.04, 1.60) | 11 | 6.04 | 35 | 5.95 | 27 for 10, 8 none | PASS |
+| 123rd, T4, run 1 | T4 | 130 | 3 (1.65, 6.84, 1.56) | 11 | 6.84 | 35 | 6.71 | 27 for 10, 8 none | PASS |
+| 123rd, T4, run 2 | T4 | 109 | 3 (1.33, 6.03, 1.55) | 11 | 6.03 | 35 | 5.94 | 27 for 10, 8 none | PASS |
+| 125th, software | software | 1,211 | 4 (2.11, 2.98, 1.37, 1.09) | 23 | 2.98 | 0 | 0.00 |  | PASS |
+| 494yf, software | software | 1,213 | 4 (1.95, 3.02, 1.26, 1.11) | 22 | 3.02 | 0 | 0.00 |  | PASS |
+| 123rd, software | software | 1,204 | 4 (1.93, 2.53, 2.33, 1.13) | 22 | 2.53 | 35 | 2.18 | 27 for 10, 8 none | PASS |
+
+| Leg | Programs built | Most in one frame | Seconds inside shader build calls | Longest frame, s | Frames over 1 s |
+|---|---|---|---|---|---|
+| Hall of Pillars, aisle to the Treasury turn | 18 ; 13 ; 20 ; 13 ; 17 ; 19 ; 13 | 13 ; 13 ; 13 ; 13 ; 13 ; 13 ; 13 | 1.38 ; 1.29 ; 1.60 ; 1.29 ; 0.65 ; 0.66 ; 0.64 | 1.43 ; 1.34 ; 1.65 ; 1.33 ; 2.11 ; 1.95 ; 1.93 | 1 ; 1 ; 1 ; 1 ; 1 ; 1 ; 1 |
+| Hall of Pillars doorway (aisle to the gap in the trough) | 8 ; 0 ; 3 ; 2 ; 9 ; 11 ; 0 | 2 ; 0 ; 1 ; 1 ; 2 ; 2 ; 0 | 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 | 0.06 ; 0.19 ; 0.16 ; 0.07 ; 0.50 ; 0.53 ; 0.52 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 |
+| Treasury approach (trough gap to the door) | 2 ; 2 ; 2 ; 3 ; 4 ; 0 ; 0 | 1 ; 1 ; 1 ; 1 ; 1 ; 0 ; 0 | 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 | 0.09 ; 0.20 ; 0.51 ; 0.20 ; 0.59 ; 0.65 ; 0.55 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 |
+| First Treasury entry (door to the chests) | 1 ; 44 ; 60 ; 44 ; 1 ; 1 ; 36 | 1 ; 35 ; 35 ; 35 ; 1 ; 1 ; 35 | 0.00 ; 5.95 ; 7.61 ; 5.95 ; 0.08 ; 0.08 ; 2.18 | 0.08 ; 6.04 ; 6.84 ; 6.03 ; 2.98 ; 3.02 ; 2.53 | 0 ; 1 ; 1 ; 1 ; 1 ; 1 ; 2 |
+| First Treasury entry (looking round) | 2 ; 29 ; 15 ; 31 ; 1 ; 1 ; 15 | 2 ; 10 ; 10 ; 10 ; 1 ; 1 ; 10 | 0.40 ; 3.20 ; 3.15 ; 3.24 ; 0.12 ; 0.12 ; 1.04 | 0.41 ; 1.60 ; 1.56 ; 1.55 ; 1.37 ; 1.26 ; 1.13 | 0 ; 1 ; 1 ; 1 ; 1 ; 2 ; 1 |
+| Jewel pickup (to the chest, lid pried) | 0 ; 4 ; 0 ; 24 ; 0 ; 0 ; 0 | 0 ; 1 ; 0 ; 6 ; 0 ; 0 ; 0 | 0.00 ; 0.00 ; 0.00 ; 0.65 ; 0.00 ; 0.00 ; 0.00 | 0.12 ; 0.15 ; 0.14 ; 0.45 ; 0.93 ; 0.81 ; 0.80 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 |
+| Jewel pickup (jewel taken) | 0 ; 26 ; 1 ; 1 ; 0 ; 0 ; 1 | 0 ; 6 ; 1 ; 1 ; 0 ; 0 ; 1 | 0.00 ; 1.08 ; 0.55 ; 0.49 ; 0.00 ; 0.00 ; 0.02 | 0.06 ; 0.54 ; 0.56 ; 0.51 ; 0.54 ; 0.59 ; 0.80 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 |
+| Inside, after the pickup | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 | 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 ; 0.00 | 0.06 ; 0.06 ; 0.07 ; 0.06 ; 0.74 ; 0.78 ; 0.83 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 |
+| Back out (to the door) | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 | 0.00 ; 0.00 ; 0.01 ; 0.00 ; 0.00 ; 0.00 ; 0.00 | 0.08 ; 0.05 ; 0.07 ; 0.07 ; 1.09 ; 0.60 ; 0.67 | 0 ; 0 ; 0 ; 0 ; 1 ; 0 ; 0 |
+| Back out (door to the aisle) | 3 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 | 1 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 | 0.00 ; 0.00 ; 0.01 ; 0.01 ; 0.00 ; 0.00 ; 0.00 | 0.09 ; 0.04 ; 0.06 ; 0.04 ; 0.39 ; 0.44 ; 0.74 | 0 ; 0 ; 0 ; 0 ; 0 ; 0 ; 0 |
+
+The runs in the second table, in order: the 125th on the T4 ; the 123rd on the T4, run 3 ; run 1 ; run 2 ; the 125th in software ; 494yf in software ; the 123rd in software.
+
+- On the T4 the first Treasury entry of the 125th builds 1 program (a sprite material with no light text) in a 0.08 s frame, and 2 programs written for 10 point lights while looking round (0.41 s). On the 123rd the same legs hold the 35-program frame of 6.04 ; 6.84 ; 6.03 s and the 10-program frame of 1.60 ; 1.56 ; 1.55 s. The jewel step is PASS in every run.
+- Frames over 1 s in the crossing on the T4: 1 on the 125th (1.43 s, the 13-program frame in the Hall aisle: 10 programs written for 14 lights, 3 with none) against 3 in each run of the 123rd. In the whole run: 10 (27.6 s together) against 11 (33.2 s in run 3).
+- The 125th reads as Hands' 494yf alone did (entry worst 0.41 ; 0.37 s, 1 frame over 1 s in the crossing, 10 in the whole run).
+- In software drawing the 125th builds 1 program on the door-to-chests leg; its worst frame there is 2.98 s with no program built in it (494yf alone 3.02 s, the 123rd 2.53 s). As said above, software drawing shows that the builds are gone, not that the stall is gone.
+
+The 10 frames over 1 s of the 125th on the T4, read from its result file (`frames_over.py`); the headset session starts at 8.47 s of page time:
+
+| No. | Began ; ended, s of page time | Length, s | Area and state | In the headset session | Tick (between) | Walker x, z at the end of the state before ; of this state | Programs built | Seconds inside shader build calls | Rest of the frame, s | Textures ; buffers ; vertex arrays created | Draw calls, frame before ; this | Triangles, frame before ; this | Meshes in the scene, before ; after | Garbage collection ; script compile, ms | Light counts (programs) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1.20 ; 3.10 | 1.90 | 1 camp_arrival (since 3.10) | no, before it starts | 0 (exact) | not known ; 25.56, 55.01 | 24 | 0.00 | 1.90 | 0 ; 0 ; 0 | 0 ; 0 | 0 ; 0 | not known ; 22 | 26 ; 133 | 9 for 4, 15 none |
+| 2 | 5.53 ; 7.80 | 2.27 | 1 camp_arrival (since 3.10) | no, before it starts | 0 (exact) | not known ; 25.56, 55.01 | 12 | 1.97 | 0.30 | 67 ; 102 ; 23 | 0 ; 41 | 0 ; 69678 | 34 ; 34 | 0 ; 2 | 10 for 4, 2 none |
+| 3 | 8.48 ; 11.93 | 3.45 | 1 camp_arrival (since 11.93) | yes | 0 to 327 | 25.56, 55.01 ; 22.81, 54.34 | 23 | 3.23 | 0.22 | 19 ; 55 ; 38 | 0 ; 76 | 0 ; 230314 | 34 ; 38 | 9 ; 15 | 15 for 4, 8 none |
+| 4 | 16.97 ; 18.02 | 1.05 | 1 camp_arrival (since 11.93) | yes | 0 to 327 | 25.56, 55.01 ; 22.81, 54.34 | 18 | 0.97 | 0.07 | 3 ; 75 ; 18 | 86 ; 122 | 287690 ; 297336 | 90 ; 90 | 2 ; 0 | 8 for 4, 10 none |
+| 5 | 37.45 ; 40.82 | 3.37 | 2 front_door_seal (since 36.72) | yes | 1821 to 1911 | 0, 4.17 ; 0, 0.94 | 35 | 3.23 | 0.14 | 6 ; 266 ; 72 | 140 ; 298 | 314390 ; 554538 | 151 ; 151 | 2 ; 0 | 28 for 4, 7 none |
+| 6 | 43.72 ; 50.17 | 6.45 | 2 front_door_open (since 41.70) | yes | 1911 to 2370 | 0, 0.94 ; 0.05, 0.16 | 54 | 6.25 | 0.21 | 0 ; 0 ; 117 | 296 ; 296 | 553930 ; 553930 | 151 ; 151 | 9 ; 2 | 1 for 14, 42 for 6, 11 none |
+| 7 | 66.22 ; 69.93 | 3.71 | 4 pillars_entry (since 64.34) | yes | 3676 to 3786 | 0, -27.83 ; -1.33, -29.43 | 6 | 3.62 | 0.09 | 0 ; 0 ; 33 | 92 ; 84 | 249574 ; 229268 | 174 ; 173 | 0 ; 0 | 6 for 14 |
+| 8 | 70.64 ; 72.27 | 1.63 | 4 pillars_lit (since 70.37) | yes | 3786 to 5182 | -1.33, -29.43 ; 1.32, -44.68 | 5 | 1.60 | 0.02 | 0 ; 0 ; 5 | 78 ; 92 | 203336 ; 226844 | 173 ; 172 | 0 ; 0 | 5 for 14 |
+| 9 | 75.61 ; 77.97 | 2.36 | 4 pillars_lit (since 70.37) | yes | 3786 to 5182 | -1.33, -29.43 ; 1.32, -44.68 | 15 | 2.31 | 0.05 | 0 ; 0 ; 56 | 84 ; 216 | 200460 ; 415104 | 172 ; 172 | 0 ; 0 | 9 for 14, 6 none |
+| 10 | 93.13 ; 94.55 | 1.43 | 4 pillars_mirrors_aligned (since 90.79) | yes | 5182 to 5863 | 1.32, -44.68 ; 4.91, -39.76 | 13 | 1.38 | 0.05 | 0 ; 10 ; 26 | 90 ; 208 | 219296 ; 407490 | 178 ; 178 | 2 ; 0 | 10 for 14, 3 none |
+
+Two are before the session starts, one is its first frame, one is at the Dig Camp, two are at the tomb door (the walker stands at the shut door in the first), three are in the Hall of Pillars and one is before the Treasury. From the second on, 87 to 98% of each is time inside shader build calls.
+
+**MY ERROR, 1:41 AM MST.** My disk filled while the 125th's changed files were packed, and the pack was cut short in its last file (a sound file). Laying it on my local page failed, I did not read that failure, and I started a software run on a page that the run tool had rebuilt from the checked-out source (the 121st). The lead let me stop that one run (ruling 538xf): stopped at 1:51 AM after 578 s, not a row, kept as `sw-MISSTART-121page-controller-320`. The pack was mended with the identical sound file from the store and then checked against a fresh build of `f877eea5`: 42 of 43 files identical, the 43rd (the build record) differing only in the time of the build and the build seconds (`check-overlay.sh`). `build-overlay.sh` now stops when the pack is not whole, and `local-run.sh` starts a local run only when the files on disk are the pack's.
+
+**Steady cost, ruling 538wz item 3.** Hands' 494yf `ed9c8ad7` (light counts 4, 6 and 10 by room, STATED by the lead) against 494xw `f658e503` (one fixed count of 14), both silent builds on the 123rd's base, one run each on a T4 at 3360x1760 (the session took the full size), frame cap off, GPU time by timer query. The walker stands still for 15 s at each station; a hold starts when no deferred load is pending and 480 more steps have passed, so the programs are built. Stations: at the camp lamp in the Dig Camp after the tools are taken (24.73, 53.00), torch not lit and lit; in the Tomb Front court at (0, 7.29) facing the tomb door; at the top of the Entry Ramp (0, -0.9); inside the Treasury at (7.88, -41.17) with the jewel taken, facing the chest stack. MEASURED.
+
+| Run | Hold | Game state, carried torch | Frames in the hold | Seconds | fps (mean) | Frame gap ms, median / 95th | Script ms, median / 95th | GPU time by timer query ms, median / 95th | GPU busy share | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 494yf ed9c8ad7 | camp_unlit | `camp_tools_taken`, not lit | 2472 | 15.2 | 162.9 | 5.4 / 10.3 | 5.2 / 9.9 | 3.25 / 4.53 | 83 % (59 reads) | 184 | 389154 |
+| 494yf ed9c8ad7 | camp_lit | `camp_torch_lit`, lit | 2450 | 15.1 | 162.5 | 5.3 / 11.1 | 5.1 / 10.7 | 3.27 / 4.57 | 84 % (59 reads) | 186 | 398130 |
+| 494yf ed9c8ad7 | tombfront_lit | `front_canyon_entry`, lit | 2911 | 15.0 | 193.6 | 4.5 / 9.8 | 4.3 / 9.6 | 2.35 / 3.19 | 82 % (58 reads) | 148 | 326262 |
+| 494yf ed9c8ad7 | ramptop_lit | `ramp_top`, lit | 2071 | 15.1 | 136.9 | 6.3 / 12.4 | 6.1 / 12.1 | 3.61 / 5.31 | 77 % (59 reads) | 290 | 547926 |
+| 494yf ed9c8ad7 | treasury_lit | `treasury_chest_opened`, lit | 2380 | 15.2 | 156.3 | 4.3 / 18.8 | 4.1 / 18.5 | 4.05 / 5.02 | 91 % (60 reads) | 96 | 251096 |
+| 494xw f658e503 | camp_unlit | `camp_tools_taken`, not lit | 1618 | 15.1 | 107.4 | 5.8 / 27.5 | 5.6 / 27 | 5.55 / 6.93 | 82 % (59 reads) | 184 | 389154 |
+| 494xw f658e503 | camp_lit | `camp_torch_lit`, lit | 1642 | 15.1 | 108.6 | 5.9 / 28.2 | 5.7 / 28 | 5.56 / 6.95 | 82 % (58 reads) | 186 | 398130 |
+| 494xw f658e503 | tombfront_lit | `front_canyon_entry`, lit | 2288 | 15.2 | 150.5 | 4.6 / 17.4 | 4.4 / 17.1 | 3.07 / 3.99 | 76 % (59 reads) | 148 | 326262 |
+| 494xw f658e503 | ramptop_lit | `ramp_top`, lit | 1557 | 15.3 | 102.0 | 7 / 26.6 | 6.8 / 23.7 | 5.09 / 6.77 | 74 % (60 reads) | 290 | 547926 |
+| 494xw f658e503 | treasury_lit | `treasury_chest_opened`, lit | 1988 | 15.1 | 131.5 | 4.4 / 25.5 | 4.2 / 25.1 | 5.21 / 6.1 | 91 % (59 reads) | 96 | 251096 |
+
+- Median GPU time per frame, fixed 14 against 4/6/10: Dig Camp 5.55 against 3.25 ms (+2.30 ms, +71%), Tomb Front 3.07 against 2.35 ms (+0.72 ms, +31%), top of the Entry Ramp 5.09 against 3.61 ms (+1.48 ms, +41%), Treasury 5.21 against 4.05 ms (+1.16 ms, +29%). Draw calls and triangles are the same in both builds.
+- The frame gap is taken with the cap off on a cloud CPU and its 95th percentile moves with the machine; the GPU column is the one to compare. It agrees with the holds of job 9 above (the 123rd 3.13 ; 3.02 ms against 494xw 5.69 ; 5.19 ms at the camp).
+- One run each. Every hold holds 1,557 to 2,911 frames, more than the 300 asked. What the same light counts cost on the chip of a Quest 3 is UNKNOWN.
+
+**Hands' quote of the 494xw T4 run, checked (ruling 538wz item 4).** Confirmed: 0 frames over 1 s in the Treasury crossing, and 6 in the whole walk (23.1 s together) against 11 ; 11 on the 123rd (39.8 ; 33.8 s). Corrected: "worst 0.06 s, 0 programs" holds for the two entry legs only; the whole crossing builds 1 program (the jewel's material) in a 0.69 s frame. Corrected: they are not all first builds. Of the 116 programs in the six long frames, 34 are first builds, 47 are a material built again at the same light count and 35 a material built again at another count. Three of the six (1.00, 3.18, 4.13 s) come before the headset session starts, one (7.69 s) is the first frame of the session, and two are mid-walk: 2.19 s at the Dig Camp 5 s into the session, and 4.90 s at the Tomb Front with the walker at the shut tomb door.
+
 ### Ruling 538ww item 3. The 10 frames over 1 s of B, run 2, on the T4
 
 Hands' 494yf `ed9c8ad7`, the run `gpu-yp-494yf-controller-320-2`, read from its result file (`frames_over.py`). Times are seconds of page time; the headset session starts at 8.02 s. The probe keeps the game's tick only at each change of state, so a frame gets the two ticks it lies between; the tick of the frame itself the logs cannot tell, except where both are the same. MEASURED.
@@ -1314,7 +1388,8 @@ The runs in the second table, in order: the 121st, controllers ; the 121st + hol
 - 9:31 PM, the one try through the brokered sandbox path (`pplx gpu sandbox create --gpu T4 --timeout 1800`), refused, word for word: `{"error":{"code":"UNKNOWN_ERROR","message":"Managed GPU sandbox request failed: credential resolution denied (503)","command":"gpu.sandbox.create"}}`. Nothing was created, so nothing had to be closed.
 - 11:37 PM, the one try the lead ordered (ruling 538wq): `pair-494yp.sh t4` was accepted. 2 runs of 129.5 s and 112.0 s of tool time on a T4 each, limit 2,400 s each, and 1 short call to read the results back. Spend as the platform states it (it lags): 102,332 credits before, 102,510 after, of a 500,000 cap.
 - 12:03 AM Dec 24, send (i) of ruling 538wt: `t4-send.sh` with 3 runs was accepted. 109.3 s (494xw, limit 1,800 s), 108.8 s (A run 2) and 108.3 s (B run 2, limit 2,400 s each) of tool time on a T4 each, and 1 short call to read the results back. Spend as the platform states it: 103,129 before, 103,129 after (it lags). Nothing in flight at the end.
-- Steady GPU time per frame inside the Treasury at 3360x1760: NOT MEASURED. The jobs for it were refused at 8:44 PM and were not ordered again.
+- 2:17 AM Dec 24, send (ii) of ruling 538wt with item 3 of ruling 538wz inside: `t4-send.sh` with 4 runs was accepted in one try. 115.0 s (the 125th, limit 1,800 s), 107.7 s (the 123rd, run 3, limit 1,800 s), 231.3 s (494yf, steady cost at 3360x1760, limit 2,400 s) and 222.2 s (494xw, the same) of tool time on a T4 each, and 1 short call to read the results back. Spend as the platform states it: 107,842 before, 108,012 after (it lags). Nothing in flight at the end.
+- Steady GPU time per frame inside the Treasury at 3360x1760: MEASURED on 494yf and 494xw in that send (the table under ruling 538wz above): 4.05 and 5.21 ms median on the T4. It was not measured on the 121st, the 123rd alone or the 125th.
 
 ## What is UNKNOWN or open
 
@@ -1335,7 +1410,7 @@ All under `tools/measure-494xa/`. None of them changes the game.
 
 - `launch.mjs`, `proof.mjs`, `probe.mjs`, `run-with-probe.mjs`: the browser launcher, the proof frame, the in-page probe and the wrapper that runs a drive with the probe. Switches: `DTE_DRAW`, `DTE_SIZE`, `DTE_LINK_MBPS`, `DTE_LINK_LATENCY_MS`, `DTE_UNCAPPED`, `DTE_CAUSE`, `DTE_SPLIT`, `DTE_NO_FRAME_CLEAR`, `DTE_OUT`. The wrapper also prints the split per hold of a drive (`summary.holds`).
 - `walk-1to5-treasury.mjs`, `desktop-full-walk.mjs`, `make-torch-drive.mjs`, `seeded-mask-lift.mjs`, `seeded-view.mjs` (a standing view held still; `DTE_VIEW_S`, `DTE_VIEW_TORCHES`, `DTE_VIEW_AT`, `DTE_VIEW_TO`): the drives. `DTE_DRIVE_HOLDS=<seconds>` makes the wall-torch drive stand still at the camp (torch not lit, then lit), at the Tomb Front and at the top of the Entry Ramp. `make-torch-drive.mjs` writes the wall-torch headset drive from the repository's own drive; its switches are off unless set: `DTE_DRIVE_TREASURY`, `DTE_DRIVE_SETBACK`, `DTE_DRIVE_HOLDS`.
-- `modal_common.py`, `job_run.py`, `job_proof.py`, `wait.py`, `wait_many.py`, `submit.sh`, `fetch.sh`, `fetch-many.sh`, `build-overlay.sh` (builds a commit beside the clone and keeps its changed dist files as an overlay; links the private sound store when it is there), `local-overlay.sh` (lays an overlay on the local dist, or the 121st back), `pair-494yp.sh`, `t4-send.sh`: sending a job to the cloud GPU with a time limit and reading its result back as text.
+- `modal_common.py`, `job_run.py`, `job_proof.py`, `wait.py`, `wait_many.py`, `submit.sh`, `fetch.sh`, `fetch-many.sh`, `build-overlay.sh` (builds a commit beside the clone and keeps its changed dist files as an overlay; links the private sound store when it is there), `check-overlay.sh` (checks a pack file by file against a fresh build of its commit), `local-run.sh` (lays a pack on the local page, proves the files on disk are the pack's, then starts one software crossing run), `local-overlay.sh` (lays an overlay on the local dist, or the 121st back), `pair-494yp.sh`, `t4-send.sh`: sending a job to the cloud GPU with a time limit and reading its result back as text.
 - `report_rows.py`, `where_table.py`, `spikes.py`, `table.py`, `show.py`, `cause_table.py`, `split_table.py`, `util_table.py`, `calls_table.py`, `links_table.py`, `use_table.py`, `view_table.py`, `hold_table.py` (steady frame time of a held view or of the holds in a walk), `bridge_row.py`, `warmup_frames.py`, `second_builds.py`, `quiet_frames.py`, `crossing_table.py`, `crossing_rows.py` (the Treasury crossing leg by leg), `frames_over.py` (every frame over 1 s of a run with its place, tick, programs and materials), `light_count.py` (the point-light count the programs of a frame are written for): the tables in this file. `job_run.py` takes `DTE_OVERLAY` (a candidate's changed files laid over the 121st's build) and `DTE_CARRY` (another helper's tool carried into the job unchanged).
 
 The result files themselves stay under `out/work/494xa/`, which git ignores; they are not pushed.
