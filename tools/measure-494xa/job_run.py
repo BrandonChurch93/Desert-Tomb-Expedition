@@ -97,6 +97,12 @@ def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
             # If the exact laying fails, the same pack is laid as a plain overlay (the files of the checkout over the
             # 121st's tree, old chunks left in place), so that the run still measures the right build; the result says so.
             out["tree"] = {"name": tree, "error": str(ex), "fallback": "laid as a plain overlay: " + subprocess.run(["tar", "-C", "/app", "-xvf", f"/mnt/overlays/{tree}.tar"], capture_output=True, text=True, timeout=120).stdout.replace("\n", " ").strip()[-300:]}
+    # The sha256 of the drive and of the files it imports, as they lie in the container when the run starts (for the Judge).
+    try:
+        import hashlib as _hl
+        out["driver_files"] = {p: _hl.sha256((Path("/app") / p).read_bytes()).hexdigest() for p in [tool, "tools/lib/emulator.mjs", "tools/lib/browser.mjs", "tools/lib/serve.mjs", "tools/lib/config.mjs", "tools/measure-494xa/run-with-probe.mjs", "tools/measure-494xa/probe.mjs"] if (Path("/app") / p).is_file()}
+    except Exception as ex:
+        out["driver_files"] = {"error": str(ex)}
     import re
     out["page_code"] = re.findall(r"assets/index-[\w-]+\.js", (Path("/app/dist") / "index.html").read_text())
     # The image carries dist/ as built at the measured commit but not the 360 MB of build inputs (public/), so the
