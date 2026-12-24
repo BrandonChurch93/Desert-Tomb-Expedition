@@ -69,3 +69,68 @@ describe('tools/gates/phase-5.mjs helpers', () => {
     expect(hasSoundCreditsLine('## Visuals\n- Poly Haven CC0').found).toBe(false);
   });
 });
+
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import phase4 from './gates/phase-4.mjs';
+
+function makeCollector() {
+  const entries = [];
+  return {
+    entries,
+    pass: (m) => entries.push({ status: 'PASS', message: m }),
+    fail: (m) => entries.push({ status: 'FAIL', message: m }),
+    look: (m) => entries.push({ status: 'LOOK', message: m }),
+    unknown: (m) => entries.push({ status: 'UNKNOWN', message: m }),
+    note: (m) => entries.push({ status: 'NOTE', message: m }),
+    add: (s, m) => entries.push({ status: s, message: m }),
+  };
+}
+
+describe('Ruling 538xj: phase-4 gate validates built rows in parts/PARTS.json (rule 56)', () => {
+  it('fails rule-56 check when a built row violates rule 56 (fails on old 2-arg validateBuiltParts(root, config))', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'phase4-r56-'));
+    try {
+      mkdirSync(join(dir, 'parts'), { recursive: true });
+      const partsDoc = {
+        units: {
+          keyroom: {
+            parts: [
+              { id: 'keyroom.broken-built', unit: 'keyroom', state: 'built', files: [] },
+            ],
+          },
+        },
+      };
+      writeFileSync(join(dir, 'parts', 'PARTS.json'), JSON.stringify(partsDoc, null, 2));
+      const config = { units: { keyroom: {} }, keys: {}, keysPending: {}, views: {}, quality: { hours: 36 } };
+      const L = makeCollector();
+      await phase4({ root: dir, config, L });
+
+      const r56Entries = L.entries.filter((e) => e.message.includes('rule-56 built-parts validation'));
+      expect(r56Entries).toHaveLength(1);
+      expect(r56Entries[0].status).toBe('FAIL');
+      expect(r56Entries[0].message).toContain('keyroom.broken-built');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('checks all built rows from repo parts/PARTS.json (not 0 built rows)', async () => {
+    const root = process.cwd();
+    const config = JSON.parse(readFileSync(join(root, 'config/showcase.json'), 'utf8'));
+    const partsDoc = JSON.parse(readFileSync(join(root, 'parts/PARTS.json'), 'utf8'));
+    const expectedBuilt = Object.values(partsDoc.units ?? {})
+      .flatMap((u) => (Array.isArray(u?.parts) ? u.parts : []))
+      .filter((p) => p && p.state === 'built').length;
+    expect(expectedBuilt).toBeGreaterThan(0);
+
+    const L = makeCollector();
+    await phase4({ root, config, L });
+
+    const r56Entries = L.entries.filter((e) => e.message.includes('rule-56 built-parts validation'));
+    expect(r56Entries).toHaveLength(1);
+    expect(r56Entries[0].status).toBe('PASS');
+    expect(r56Entries[0].message).toContain(`(${expectedBuilt} built row(s))`);
+  });
+});

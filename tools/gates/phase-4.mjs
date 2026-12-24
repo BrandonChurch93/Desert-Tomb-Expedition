@@ -125,7 +125,7 @@ export default async function phase4({ root, config, L }) {
         if (standinRes.standIns.length) parts.push(`${standinRes.standIns.length}/${standinRes.totalParts} stand-in part(s) remain`);
         L.fail(`parts/PARTS.json:1 ${parts.join('; ')} [kit/08-BUILD-ORDER.md:176]`);
       }
-      const r56 = validateBuiltParts(root, config);
+      const r56 = validateBuiltParts(root, partsDoc, { config });
       if (r56.ok) {
         L.pass(`parts/PARTS.json:1 rule-56 built-parts validation green (${r56.checked} built row(s)) [kit/08-BUILD-ORDER.md:176]`);
       } else {
