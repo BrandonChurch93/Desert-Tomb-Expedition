@@ -734,6 +734,8 @@ export class Engine {
     if (this.mode === 'live') this.blockout.ensureUnitsForZ(s.walker.z);
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
+      : this.mode === 'live' && atWalkEnd(s)
+        ? liveRestartPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.sessionInputKind) // Ruling 538ux: at the end the end line outranks every other line
       : [
           ...s.tools.activeMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)),
           ...s.tools.doorSealMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)),
