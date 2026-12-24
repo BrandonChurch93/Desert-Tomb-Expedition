@@ -1,6 +1,6 @@
 # GPU and headset measurements, job 494xa
 
-Written 1:27 PM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+Written 1:54 PM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
 
 ## Read this first
 
@@ -26,7 +26,7 @@ Written 1:27 PM MST, Thursday, December 24, 2026, by the GPU and headset measure
 | Picture size | 320x180 unless a row says 3360x1760 | MEASURED |
 | Link | not throttled unless a row gives a speed; throttled runs add 20 ms delay | MEASURED |
 
-What was sent to the GPU: 252 jobs came back with a result (238 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 62,983 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,600 s for a run with hardware drawing (12,000 s for the one walk of job 494zs; 1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
+What was sent to the GPU: 254 jobs came back with a result (240 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 63,526 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,600 s for a run with hardware drawing (12,000 s for the one walk of job 494zs; 1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
 
 No job was still running when this was written. The longest job of all was tracked hands on software drawing with no wall torch: 9,491 s (limit 14,000 s, sent 3:11 PM MST, back 5:49 PM MST).
 
@@ -2092,6 +2092,46 @@ Order of 1:15 PM Dec 24. Head: `candidate/loading-warmup-495at` @ `144060dd5ea73
 - Tools: `tools/measure-494xa/walk_report.py`, `loading_view.py`, `long_frames_ticks.py`, `programs_after_first.py`, `first_sight.py` (new: the frames around the first sight of one area on the way in). Files: `out/work/494xa/bh495/`.
 - A real Quest 3 stays UNKNOWN.
 
+### Order 495br, ruling 538zp. Cause run on `144060dd`: which programs are built in the two run-out frames on the T4
+
+Order of 1:38 PM Dec 24. A cause run with the program list on (`DTE_CAUSE=1`), not an acceptance pair: it admits nothing, and its frame times are not acceptance rows (ruling 538zs). Head, dist, drive, page, size and limits as in the 495bh pair above: `candidate/loading-warmup-495at` @ `144060dd5ea735f0f21e9315c34eff9f736abcc5`; dist of a real checkout, laid and hashed on the T4 (1,006 of 1,006); page code `8a442130575bb6f3a57b99aba3a4ef7bcd4c5f5965b5c1552cff6e3ec5ca7be4`; drive `tools/emulator-full-playthrough-494tc.mjs` (sha256 `07f1897e…a47f`), 23 steps, `?mode=live&tier=rough`, 320x180, one Tesla T4 a walk, limit 3,600 s each, one try each, no retry. No step of the walk was changed. One tool file differs from the 495bh pair: `tools/measure-494xa/launch.mjs` (sha256 `a96d8258c7e13f59c35bd5d60ecbe98191e5b22ebec23ba79d5ebdb5896281c9`; for 495bh `4f782f25fa5fcad8c4b6060e930c88be1874df3eade5213e57348d4ba99515be`): its `glProbe` also returns `gl.getSupportedExtensions()` from the probe's own canvas. The lead accepted it for this cause run (ruling 538zs); acceptance pairs keep the 495bh file until the Judge rules.
+
+| What | Tracked hands | Controllers |
+|---|---|---|
+| Steps passed; set-backs / page errors / forbidden calls | 23 of 23; 0 / 0 / 0 | 23 of 23; 0 / 0 / 0 |
+| Game ticks | 14,847 | 12,913 |
+| Wall seconds by the walk tool / whole job step | 358.8 s / 370.5 s | 163.7 s / 171.8 s |
+| Page open to ready; to session start (list on, not rows) | 16.18 s; 17.38 s | 18.97 s; 20.36 s |
+| Programs: before ready / ready to session start / session frame 1 / after frame 1 / whole run | 83 / 8 / 0 / 283 / 374 | 83 / 3 / 0 / 286 / 372 |
+| Point lights of the programs before ready | 14 lights: 50; none: 33 | 14 lights: 50; none: 33 |
+| After frame 1: built through the warm-up path (`compileAsync`) / on the draw path | 215 / 68 | 219 / 67 |
+| Last program through the warm-up path | 97.6 s, between ticks 4,244 and 4,378 (Entry Ramp to Hall) | 129.7 s, between ticks 9,552 and 9,644 (Burial Chamber, 1.1 s before the run-out frame began) |
+| Frames over 1 s in the session | 2 | 2 |
+| Burial Chamber run-out frame [495bh, list off] | 1,132 ms, 10 programs, 1,069 ms in shader calls, ticks 11,232 to 11,240 [1,148 ms, 10, 1,099 ms] | 1,295 ms, 10 programs, 1,240 ms, ticks 9,704 to 9,712 [1,115 ms, 10, 1,066 ms] |
+| Key Room run-out frame [495bh, list off] | 1,108 ms, 7 programs, 328 ms in shader calls, ticks 12,394 to 12,454 [1,077 ms, 7, 336 ms] | 1,331 ms, 7 programs, 402 ms, ticks 10,625 to 10,685 [1,077 ms, 7, 352 ms] |
+| Blade Bridge first sight, longest frame | 546 ms, 2 programs | 613 ms, 2 programs |
+| Frames in the session; median frame | 14,612; 16.7 ms | 5,368; 16.8 ms |
+| GPU memory, highest | 1,964 MiB | 1,891 MiB |
+| WebGL extension names on the T4; `KHR_parallel_shader_compile` | 34; present | 34; present |
+
+- The 10 of the Burial Chamber run-out frame, the same in both runs (same names, same two shader texts by hash and length), all built on the draw path:
+  - `ramp_night_lintel_seal_mat` (MeshBasicMaterial, 0 point lights, 42 switches): the first program under that name in the run, drawn on the page's canvas from then on. On `4765b45e` the same texts were built before ready.
+  - Nine programs of escape materials: `escape_desert_sand_flood`, `escape_hero_falling_blocks_pbr`, `escape_hero_sand_mounds_pbr` (MeshStandardMaterial, 14 point lights; fragment text 85,136, 89,377 and 90,759 characters), `escape_sand_curtain` twice (MeshLambertMaterial, 14 point lights; with and without `FLIP_SIDED`), `escape_dust_haze_sheet` twice and `escape_debris_spark` twice (MeshBasicMaterial, 0 point lights).
+  - Against the earlier program of the same name the list shows for these nine: the switch `TONE_MAPPING` removed, `inverseTransformDirection transformDirectionByInverseViewMatrix` added, the fragment text 3,688 characters shorter, the vertex text the same.
+  - The nine are drawn only into six off-screen framebuffers (numbered 30 or 31 to 35 by the probe), 1 or 2 draws a framebuffer, all inside about 1.3 s, and never on the canvas. A tenth program of this kind (`escape_hero_toppling_column_pbr`) is built one frame later.
+  - The tone-mapped programs of the same materials were built earlier through the warm-up path (62.6 s and 96.1 to 97.6 s; controllers 71.8 s and 117.9 to 118.6 s) and are the ones drawn on the canvas thousands of times in the run-out.
+  - Where the shader time goes (from one link to the next): sand flood 257 and 298 ms, falling blocks 309 and 361 ms, sand mounds 340 and 389 ms; together 906 of 1,069 ms and 1,048 of 1,240 ms. Draw calls in the frame: 585, against 288 and 284 in the frame before.
+  - STATED (my reading): the same six framebuffers are drawn at Blade Bridge first sight, followed by `CubemapToCubeUV` and `PMREMGGXConvolution`, and again here; so a six-face capture of the surroundings is drawn again when the run-out begins, with the escape meshes in it for the first time.
+- The 7 of the Key Room run-out frame, the same in both runs, built on the draw path and drawn on the canvas from that frame to the end of the run. Their materials carry no name, so the list gives the three.js type only: MeshLambertMaterial twice (14 point lights; vertex and fragment text 27,020 and 57,631, and 22,467 and 59,055 characters; `USE_MAP` and `HAS_NORMAL` added, `FLAT_SHADED` removed), MeshBasicMaterial four times (0 point lights), ShaderMaterial once (1,796 and 6,013 characters). Which objects they are: UNKNOWN from the list.
+  - Only 328 and 402 ms of this frame are in shader calls. The first link comes 762 and 907 ms after the frame began, and the frame also makes 47 buffers, 7 textures and 11 vertex arrays.
+- Beside the cause run of job 494zt on `4765b45e` (tracked hands, from that run's list): the 7 Key Room programs are the same 7, text for text. Of the Burial 10, six were built before the session there (the lintel before ready; sand flood, sand curtain twice and dust haze sheet twice between ready and session start), and 4 in its run-out frame (709 ms). On `144060dd` none of the 10 is built before the run-out.
+- Programs before the session: none is one of the 10 or the 7 (0 with the same name and the same texts; the only shared name is the bare type `MeshBasicMaterial`, with other text), and none has "escape" or "night" in its name. Ready to session start, tracked hands: 3 RawShaderMaterial, `ramp_dust_mote` twice, `ramp_small_scorpion_pbr`, `ramp_floor`, `ramp_wall` (the last three with 14 point lights); controllers: 3 RawShaderMaterial.
+- Whether the new warm-up slot ran: UNKNOWN. The list holds material names, not slot names, and `xrEscapeSunHemiK14` is 0 times in the returned logs. No program built through the warm-up path has the texts of any of the 17, and no escape material has a second tone-mapped variant in either run. The list reads point lights only; counts of directional and hemisphere lights are UNKNOWN.
+- The extension list is `getSupportedExtensions()` on a WebGL2 context of the probe's own canvas in the game's page; it is not a read of what the game's own context switched on.
+- What the list costs: one run each. The controller cause run was slower all through (ready 18.97 s against 14.83 s), so how much of its 180 and 254 ms at the run-outs is the list and how much is run spread is UNKNOWN.
+- Jobs: tracked hands call `fc-01MAMWGPB0YRQ6DP5M8N3ZX21X` (app `ap-dw2zYG3UDBxNMKP1gmKjII`), controllers call `fc-01MAMWHDBB697Y14BB21R9W4EB` (app `ap-rwCZzFR3ElkblQfnnrWik0`); sent 1:40 PM, back 1:46 PM MST Dec 24.
+- Tools: `tools/measure-494xa/cause_runout.py` (new: the program list at the long frames and before the session, with the framebuffers each program is drawn into), `launch.mjs` (changed as said above), `walk_report.py`, `loading_view.py`, `long_frames_ticks.py`, `programs_after_first.py`, `first_sight.py`. Files: `out/work/494xa/br495/`.
+
 ### Order 495aq task 3. Do pieces cut at a shot boundary join clean on a T4 (tick 16,581)
 
 Orders of 8:55 AM Dec 24. Page drawing on a cloud Tesla T4 with the recorder `tools/record-walk.mjs` of `candidate/record-walk-494zx` @ `a0bb2eec`, film detail, 1920x1080, 60 fps, every frame written as PNG; dist of a real checkout, laid and hashed on the T4 (1,006 of 1,006). Not a headset session and not a physical Quest; a T4 is not the chip of a Quest 3; real Quest 3 UNKNOWN. Test clips only, no film take kept. Tools: `tools/measure-494xa/job_join.py` (the job), `submit-join.sh`, `join_unpack.py`, `compare-frames.mjs` (the compare on the T4), `frame_compare.py`. Renderer in all four runs: `ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)`. All figures MEASURED; exit 0 and 0 page errors in every piece.
@@ -2267,6 +2307,7 @@ The runs in the second table, in order: the 121st, controllers ; the 121st + hol
 - 11:05 AM Dec 24, ruling 538xv (the 132nd): one script with 2 runs, each accepted in one try. 426.3 s and 165.7 s of tool time on a T4 each (limit 3,600 s each), and 1 call to wait for both. Spend as the platform states it: 126,037 before, 126,605 after (it lags). Nothing in flight at the end. Job apps by my log: 272. No refusal.
 - 11:33 AM Dec 24, order 495bi (the film-tier join proof on `3539f9f1`): one script with 3 runs, each accepted in one try. 431.8 s, 530.6 s and 603.4 s of tool time on a T4 each (limit 3,600 s each), and 1 call to wait for all three. Spend as the platform states it: 127,298 before, 127,677 after (it lags). Nothing in flight at the end. Job apps by my log: 276. No refusal.
 - 1:16 PM Dec 24, order 495bh (Hands' second re-cut, `144060dd`): one script with 2 runs, each accepted in one try. 321.3 s and 143.9 s of tool time on a T4 each (limit 3,600 s each), and 1 call to wait for both. Spend as the platform states it: 129,433 before, 129,656 after (it lags). Nothing in flight at the end. No refusal. Counts made again from the logs (the running figure of 276 in the line above was 2 short, my error; by the logs it was 278): 259 accepted job calls (258 submit logs with a call id and the first proof frame), 253 back, 6 failed at once on Dec 23, 0 cancelled, 0 running, 0 sent twice, 22 calls to wait logged (earlier ones UNKNOWN); 281 apps.
+- 1:40 PM Dec 24, order 495br (cause run on `144060dd`, program list on): one script with 2 runs, each accepted in one try. 358.8 s and 163.7 s of tool time on a T4 each (limit 3,600 s each), and 1 call to wait for both. Spend as the platform states it: 130,291 before, 130,924 after (it lags). Nothing in flight at the end. No refusal. By the logs: 261 accepted job calls (260 submit logs with a call id and the first proof frame), 255 back, 6 failed at once on Dec 23, 0 cancelled, 0 running, 0 sent twice, 23 calls to wait logged (earlier ones UNKNOWN); 284 apps.
 - Steady GPU time per frame inside the Treasury at 3360x1760, median on the T4: 4.05 ms on 494yf and 5.21 ms on 494xw (send (ii), by overlay); 3.92 ms on the 125th, 5.97 ms on the 126th with its fixed count and 4.87 ms on the 126th with `?fixedLights=0` (the send of 4:19 AM). It was not measured on the 121st or on the 123rd alone.
 
 ## What is UNKNOWN or open

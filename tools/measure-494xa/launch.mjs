@@ -72,6 +72,8 @@ export async function glProbe(page) {
       readbackOk: px[0] === 51 && px[1] === 153 && px[2] === 102 && px[3] === 255,
       contextLost: gl.isContextLost(),
       drawReadMs: performance.now() - t0,
+      // Order 495br item 4: the extension names this browser offers to a WebGL2 context (a read; nothing is switched on).
+      extensions: (gl.getSupportedExtensions() || []),
     };
   });
 }
