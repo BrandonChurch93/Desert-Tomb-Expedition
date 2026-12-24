@@ -933,7 +933,7 @@ function pressLive(
       if (s.mechanisms.keyRoomDoorDropProgress > 0) return showGearsLiftWait();
       sim.performAction({ kind: 'action', action: 'pull_prybar_from_gears', hand: by.hand });
       s.tools.doorSealMessages = [];
-      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright, by?.headHeightM);
       return { action: 'pull_prybar_from_gears', detail: 'Pulled pry bar free of gears' };
     }
   }
@@ -973,7 +973,8 @@ function pressLive(
       const isBelt = riding && t.location === 'rides_at' && !(id === 'torch' && s.tools.torchHolderId);
       // Ruling 538uw (494xq): the riding place is as high as the hand's head has it (0.9 m with the head at 1.6 m, lower under that).
       const rideM = rideHeightM(by?.headHeightM);
-      const tp = isBelt ? ridingToolWorldPosition(s.walker, id, rideM < RIDE_HEIGHT_M ? [rawTp[0], rawTp[1] - (RIDE_HEIGHT_M - rideM), rawTp[2]] : rawTp, rideM) : rawTp;
+      // Ruling 538vw: taken from the walker, not from the record, which may itself stand at an earlier head's height.
+      const tp = isBelt ? ridingToolWorldPosition(s.walker, id, [rawTp[0], s.walker.y + rideM, rawTp[2]], rideM) : rawTp;
       // Ruling 538rj 4b (494rl): golden mask inside the open sarcophagus uses Burial's pure
       // burialMaskHandReach (1.10 m) and beats waist belt pickups when reaching toward the sarcophagus.
       if (by && id === 'mask') {
@@ -1008,14 +1009,14 @@ function pressLive(
         : Number.POSITIVE_INFINITY);
     if (!torchWaitsAtLamp && campMapWinsPress(s.mechanisms, s.walker, mapRivalM, by) &&
         takeCampMap(s.tools, s.mechanisms, s.walker, n.eyeHeightM, by)) {
-      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright, by?.headHeightM);
       return { action: 'pickup_map', detail: 'Picked up map' };
     }
     if (bestId) {
       if (bestId === 'key' && s.tools.inventory.key.location === 'pedestal') {
         sim.performAction({ kind: 'action', action: 'take_key', targetStateId: 'keyroom_trap_active', hand: by?.hand });
         s.tools.doorSealMessages = [];
-        stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+        stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright, by?.headHeightM);
         return { action: 'take_key', detail: 'Took tomb key — room trap triggered' };
       }
       if (bestId === 'mask' && s.tools.inventory.mask.location === 'sarcophagus' && !s.mechanisms.maskLifted) {
@@ -1040,7 +1041,7 @@ function pressLive(
           clearPendingMaskLift(sim);
           sim.performAction({ kind: 'action', action: 'lift_mask', targetStateId: 'escape_burial_start' });
           s.tools.doorSealMessages = [];
-          stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+          stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright, by?.headHeightM);
           return { action: 'lift_mask', detail: 'Lifted golden burial mask — escape begins' };
         }
       } else {
@@ -1048,13 +1049,13 @@ function pressLive(
         if (by && wasInHolder) takeTorchFromHolder(s.tools, by.hand);
         else pickUpTool(s.tools, bestId, by ? by.hand : undefined);
         s.tools.doorSealMessages = [];
-        stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+        stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright, by?.headHeightM);
         return { action: 'pickup', detail: `Picked up ${bestId}` };
       }
     } else if (beltId && by && !handInWorldActionTouchRadius(s, by)) {
       pickUpTool(s.tools, beltId, by.hand);
       s.tools.doorSealMessages = [];
-      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright, by?.headHeightM);
       return { action: 'pickup', detail: `Picked up ${beltId}` };
     }
   }
@@ -1376,7 +1377,7 @@ function pressLive(
         clearPendingMaskLift(sim);
         sim.performAction({ kind: 'action', action: 'lift_mask', targetStateId: 'escape_burial_start' });
         s.tools.doorSealMessages = [];
-        stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+        stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright, by?.headHeightM);
         return { action: 'lift_mask', detail: 'Lifted golden burial mask — escape begins' };
       }
     }
@@ -1863,7 +1864,7 @@ export function dropHeldLive(
       }
     }
   }
-  stepToolSystem(s.tools, 0, walkerPos, n.eyeHeightM, isBrightArea(s.areaId));
+  stepToolSystem(s.tools, 0, walkerPos, n.eyeHeightM, isBrightArea(s.areaId), by?.headHeightM);
   return result;
 }
 
