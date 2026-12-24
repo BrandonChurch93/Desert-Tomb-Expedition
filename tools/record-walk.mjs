@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // node tools/record-walk.mjs --ticks 300 --size 1920x1080 --fps 60 --tier rough --out <file.mp4>
 //                            [--from-tick N] [--frames-dir <dir>] [--seed N]
+//                            [--camera <name> | --cuts <tick:name,...>] [--camera-file <file.json>]
 //
 // Records the first-person walk of the built page as a silent clip, one frame at a time, so no frame is dropped
 // (Job 494zx, Ruling 538xy). The page is opened in capture mode (scene blockout): its full-route performer stands at
@@ -17,6 +18,21 @@
 //   --frames-dir raw-frames mode: every frame is written there as frame-000000.png, to be encoded later
 //                (with --out as well, both are written; with --frames-dir alone, ffmpeg is not needed)
 //
+//   --camera     the eye every frame is drawn through (Order 495ar): walker (the default: the walker's own eye, the
+//                recorder as it was) or a named film camera of src/capture/filmShots.ts (S01 to S13b), or a name of
+//                the --camera-file. A film camera runs its whole move over the piece: its start at the first frame,
+//                its end at the last
+//   --cuts       several eyes in one run, as tick:name pairs in rising tick order, for example
+//                7920:walker,7980:S04,8040:walker. Each holds from its tick to the tick before the next one; the first
+//                tick must be --from-tick. A film camera runs its whole move over its own stretch
+//   --camera-file a JSON file of proposed cameras ({ "cameras": [{ "id", "startPos", "endPos", "startLookAt",
+//                "endLookAt", "vfovDeg" }] }), sampled by the same rule as the film cameras; a name found there wins
+//
+// The way back to the walker's eye: the page has no call that takes a set camera off again, so when a stretch at the
+// walker's eye follows a film camera the page is opened afresh and the walk is stepped, undrawn, to that tick. The
+// walk is the same at every tick however it was reached, so those frames are the ones a run at the walker's eye
+// alone draws.
+//
 // Launch flags come from outside: DTE_CHROMIUM_ARGS (space-separated) is added after the repo's own flags of
 // tools/lib/browser.mjs, so a switch given there wins; DTE_CHROMIUM_DROP_ARGS (space-separated) names flags of the
 // repo's own list to leave out of this one launch; DTE_CHROMIUM names another browser (tools/lib/browser.mjs).
@@ -27,7 +43,7 @@
 // page code, frames asked and frames written, the tick of each end, seconds a frame, and the file's sha256.
 import { spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CHROMIUM_FLAGS, launch } from './lib/browser.mjs';
@@ -45,6 +61,67 @@ export function planFrames({ ticks, fps, tickHz, fromTick = 0 }) {
   const frames = Math.round((ticks * fps) / tickHz);
   if (frames < 1) throw new Error(`record-walk: ${ticks} ticks at ${fps} frames a second give no frame`);
   return Array.from({ length: frames }, (_, k) => fromTick + Math.round((k * tickHz) / fps));
+}
+
+export const WALKER_EYE = 'walker';
+
+/**
+ * The stretches of a piece, one for each eye: `--camera name` is one stretch over all frames, `--cuts tick:name,...`
+ * is one for each pair. Each stretch holds the frames (indices into `plan`) it covers; a stretch with no frame is an error.
+ */
+export function planCuts({ plan, camera, cuts }) {
+  if (camera !== undefined && cuts !== undefined) throw new Error('record-walk: give --camera or --cuts, not both');
+  const first = plan[0]; const last = plan[plan.length - 1];
+  let pairs;
+  if (cuts === undefined) pairs = [{ tick: first, name: String(camera ?? WALKER_EYE) }];
+  else {
+    pairs = String(cuts).split(',').map((part) => {
+      const m = /^(\d+):([A-Za-z0-9_.-]+)$/.exec(part.trim());
+      if (!m) throw new Error(`record-walk: --cuts wants tick:name pairs, for example 7920:walker,7980:S04 (got "${part}")`);
+      return { tick: Number(m[1]), name: m[2] };
+    });
+    if (pairs[0].tick !== first) throw new Error(`record-walk: the first cut must stand at the first frame's tick ${first} (got ${pairs[0].tick})`);
+    for (let i = 1; i < pairs.length; i++) {
+      if (pairs[i].tick <= pairs[i - 1].tick) throw new Error(`record-walk: --cuts ticks must rise (${pairs[i - 1].tick} then ${pairs[i].tick})`);
+    }
+    if (pairs[pairs.length - 1].tick > last) throw new Error(`record-walk: the cut at tick ${pairs[pairs.length - 1].tick} lies past the last frame's tick ${last}`);
+  }
+  return pairs.map((c, i) => {
+    const until = i + 1 < pairs.length ? pairs[i + 1].tick : Infinity;
+    const frames = []; for (let k = 0; k < plan.length; k++) if (plan[k] >= c.tick && plan[k] < until) frames.push(k);
+    if (!frames.length) throw new Error(`record-walk: the cut ${c.tick}:${c.name} holds no frame`);
+    return { name: c.name, fromTick: c.tick, firstFrame: frames[0], lastFrame: frames[frames.length - 1], firstTick: plan[frames[0]], lastTick: plan[frames[frames.length - 1]], frames: frames.length };
+  });
+}
+
+/** How far along its move a film camera stands at frame k of its stretch: 0 at the first frame, 1 at the last (0 for a stretch of one frame). */
+export function moveT(cut, k) {
+  return cut.lastFrame > cut.firstFrame ? (k - cut.firstFrame) / (cut.lastFrame - cut.firstFrame) : 0;
+}
+
+/** A camera of the --camera-file at t in [0, 1]: the rule of sampleFilmShotCamera in src/capture/filmShots.ts (an eased straight move). */
+export function sampleFileCamera(spec, t) {
+  const x = Math.max(0, Math.min(1, t)); const s = x * x * (3 - 2 * x);
+  const lerp = (a, b) => (s === 0 ? a : s === 1 ? b : a + (b - a) * s);
+  const v = (a, b) => [lerp(a[0], b[0]), lerp(a[1], b[1]), lerp(a[2], b[2])];
+  return { t: x, pos: v(spec.startPos, spec.endPos), lookAt: v(spec.startLookAt, spec.endLookAt), vfovDeg: spec.vfovDeg };
+}
+
+/** The cameras of a --camera-file by id; each needs its two ends, its two targets and its lens. */
+export function readCameraFile(path) {
+  const doc = JSON.parse(readFileSync(path, 'utf8'));
+  const list = Array.isArray(doc) ? doc : doc.cameras;
+  if (!Array.isArray(list)) throw new Error(`record-walk: ${path} holds no "cameras" list`);
+  const byId = new Map();
+  const is3 = (v) => Array.isArray(v) && v.length === 3 && v.every((n) => Number.isFinite(n));
+  for (const c of list) {
+    if (!c || typeof c.id !== 'string' || !is3(c.startPos) || !is3(c.endPos) || !is3(c.startLookAt) || !is3(c.endLookAt) || !Number.isFinite(c.vfovDeg)) {
+      throw new Error(`record-walk: a camera of ${path} lacks id, startPos, endPos, startLookAt, endLookAt or vfovDeg (${JSON.stringify(c?.id)})`);
+    }
+    if (c.id === WALKER_EYE || byId.has(c.id)) throw new Error(`record-walk: camera name "${c.id}" of ${path} is taken`);
+    byId.set(c.id, c);
+  }
+  return byId;
 }
 
 /** Launch flags handed in from outside (DTE_CHROMIUM_ARGS, space-separated). None when unset. */
@@ -104,6 +181,10 @@ export async function main(argv = process.argv.slice(2)) {
   const framesDir = a['frames-dir'] ? resolve(String(a['frames-dir'])) : null;
   if (!outPath && !framesDir) throw new Error('record-walk: give --out <file.mp4>, --frames-dir <dir>, or both');
   const plan = planFrames({ ticks, fps, tickHz, fromTick });
+  const cuts = planCuts({ plan, camera: a.camera, cuts: a.cuts });
+  const cameraFile = a['camera-file'] ? resolve(String(a['camera-file'])) : null;
+  const fileCameras = cameraFile ? readCameraFile(cameraFile) : new Map();
+  const anyCamera = cuts.some((c) => c.name !== WALKER_EYE);
   if (outPath) mkdirSync(dirname(outPath), { recursive: true });
   if (framesDir) mkdirSync(framesDir, { recursive: true });
 
@@ -131,9 +212,12 @@ export async function main(argv = process.argv.slice(2)) {
   const seconds = [];
   let written = 0; let enc = null; let startState = null; let endState = null; let renderer = 'UNKNOWN';
   try {
-    await page.goto(`${server.url}?mode=capture&tier=${tier}&scene=blockout${seed === null ? '' : `&seed=${seed}`}`);
-    await page.evaluate(() => window.__DTE__.ready);
-    await call('setFormat', size.width, size.height, fps);
+    const openWalk = async () => {
+      await page.goto(`${server.url}?mode=capture&tier=${tier}&scene=blockout${seed === null ? '' : `&seed=${seed}`}`);
+      await page.evaluate(() => window.__DTE__.ready);
+      await call('setFormat', size.width, size.height, fps);
+    };
+    await openWalk();
     try {
       renderer = await page.evaluate(() => {
         const gl = document.createElement('canvas').getContext('webgl2'); if (!gl) return 'no webgl2';
@@ -148,8 +232,22 @@ export async function main(argv = process.argv.slice(2)) {
 
     let tick = (await call('state')).tick;
     if (tick !== 0) throw new Error(`record-walk: the walk opens at tick ${tick}, not 0`);
-    // To the first frame's tick, undrawn.
-    while (tick < plan[0]) { const n = Math.min(600, plan[0] - tick); await call('step', n); tick += n; }
+    // To a tick, undrawn.
+    const stepTo = async (target) => { while (tick < target) { const n = Math.min(600, target - tick); await call('step', n); tick += n; } };
+    await stepTo(plan[0]);
+    // The eyes of this run. The film cameras are asked of the page only when one is named, so a run at the walker's
+    // eye makes the calls it always made.
+    if (anyCamera) {
+      const known = new Set((await call('filmCameras')).map((c) => c.id));
+      for (const c of cuts) {
+        if (c.name === WALKER_EYE) { c.source = 'the walker\'s eye'; continue; }
+        if (fileCameras.has(c.name)) c.source = `camera file ${cameraFile.slice(cameraFile.lastIndexOf('/') + 1)}`;
+        else if (known.has(c.name)) c.source = 'src/capture/filmShots.ts';
+        else throw new Error(`record-walk: no camera is named "${c.name}"; the film cameras are ${[...known].join(', ')}${fileCameras.size ? `; the camera file holds ${[...fileCameras.keys()].join(', ')}` : ''}; the walker's eye is "${WALKER_EYE}"`);
+      }
+      console.log(`record-walk: eyes ${cuts.map((c) => `${c.name} for ticks ${c.firstTick} to ${c.lastTick} (${c.frames} frames, ${c.source})`).join('; ')}`);
+    }
+    let cut = cuts[0]; let cameraSet = false;
     const snap = async () => { const s = await call('state'); return { tick: s.tick, stateId: s.stateId, areaId: s.areaId, walker: [s.walker.x, s.walker.y, s.walker.z] }; };
     startState = await snap();
     if (startState.tick !== plan[0]) throw new Error(`record-walk: the walk stands at tick ${startState.tick}, the first frame asks tick ${plan[0]}`);
@@ -157,7 +255,26 @@ export async function main(argv = process.argv.slice(2)) {
     if (outPath) enc = openEncoder(outPath, size.width, size.height, fps);
     for (let k = 0; k < plan.length; k++) {
       const t0 = nowS();
+      if (k > cut.lastFrame) {
+        cut = cuts[cuts.indexOf(cut) + 1];
+        if (cut.name === WALKER_EYE && cameraSet) {
+          // Back to the walker's eye: the page opened afresh, the walk stepped undrawn to this frame's tick.
+          await openWalk();
+          tick = (await call('state')).tick;
+          if (tick !== 0) throw new Error(`record-walk: the walk opens at tick ${tick}, not 0`);
+          await stepTo(plan[k]);
+          cameraSet = false; cut.pageOpenedAfresh = true;
+        }
+      }
       if (plan[k] > tick) { await call('step', plan[k] - tick); tick = plan[k]; }
+      if (cut.name !== WALKER_EYE) {
+        const t = moveT(cut, k);
+        const cam = fileCameras.has(cut.name) ? sampleFileCamera(fileCameras.get(cut.name), t) : await call('filmCamera', cut.name, t);
+        await call('setCamera', cam.pos, cam.lookAt, cam.vfovDeg);
+        cameraSet = true;
+        if (k === cut.firstFrame) cut.firstCamera = { pos: cam.pos, lookAt: cam.lookAt, vfovDeg: cam.vfovDeg };
+        if (k === cut.lastFrame) cut.lastCamera = { pos: cam.pos, lookAt: cam.lookAt, vfovDeg: cam.vfovDeg };
+      }
       await call('draw');
       const px = await pixels();
       if (px.width !== size.width || px.height !== size.height || px.data.length !== size.width * size.height * 4) {
@@ -192,6 +309,8 @@ export async function main(argv = process.argv.slice(2)) {
     firstFrameTick: plan[0],
     lastFrameTick: plan[plan.length - 1],
     startState, endState,
+    eyes: cuts.map((c) => ({ name: c.name, source: c.source ?? 'the walker\'s eye', firstTick: c.firstTick, lastTick: c.lastTick, frames: c.frames, firstCamera: c.firstCamera ?? null, lastCamera: c.lastCamera ?? null, pageOpenedAfresh: c.pageOpenedAfresh === true })),
+    cameraFile: cameraFile ? { file: cameraFile.slice(cameraFile.lastIndexOf('/') + 1), sha256: await sha256File(cameraFile) } : null,
     secondsPerFrame: seconds.length
       ? { mean: r3(seconds.reduce((x, y) => x + y, 0) / seconds.length), median: r3(sorted[Math.floor(sorted.length / 2)]), min: r3(sorted[0]), max: r3(sorted[sorted.length - 1]), first: r3(seconds[0]) }
       : null,
