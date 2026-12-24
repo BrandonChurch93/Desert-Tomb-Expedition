@@ -179,12 +179,19 @@ describe('Job 494xt / 494yb (Rulings 538uw, 538vw) — belt, satchel & riding to
     expect(resPrybar.action).toBe('pickup');
     expect(sim.state.tools.inventory.prybar.location).toBe('main_hand');
 
-    // Grab key at drawn seated satchel height
-    const drawnKey = ridingToolWorldPosition(w, 'key', [
-      waistGroup.position.x,
-      waistGroup.position.y,
-      waistGroup.position.z,
-    ]);
+    // Grab key at drawn seated satchel height (pass 4th rideM arg for 494xq compatibility; ignored on 3-arg base)
+    const ridingPos = ridingToolWorldPosition as (
+      walker: { x: number; y: number; z: number; yaw: number },
+      id: 'prybar' | 'key',
+      fallback: [number, number, number],
+      rideHeight?: number,
+    ) => [number, number, number];
+    const drawnKey = ridingPos(
+      w,
+      'key',
+      [waistGroup.position.x, waistGroup.position.y, waistGroup.position.z],
+      waistGroup.position.y - w.y,
+    );
     const resKey = interactLive(sim, live, { at: drawnKey, hand: 'other', headHeightM: 1.1 } as LiveHand);
     expect(resKey.action).toBe('pickup');
     expect(sim.state.tools.inventory.key.location).toBe('other_hand');
