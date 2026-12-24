@@ -13,7 +13,7 @@ from pathlib import Path
 import modal
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from modal_common import gpu_diagnostics, image, volume  # noqa: E402
+from modal_common import gpu_diagnostics, image, lay_tree, volume  # noqa: E402
 
 app = modal.App("job-dte-gpu-run-494xa")
 image = image.add_local_python_source("modal_common")
@@ -29,6 +29,18 @@ def run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
 @app.function(image=image, gpu="T4", cpu=4, memory=8192, timeout=4 * 3600, volumes={"/results": volume}, allow_pickle=False)
 def run_long(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
     return _run(label, tool, args, env, min(limit_s, 4 * 3600 - 120))
+
+
+def _util(path: str) -> list:
+    """The driver tool's log of the GPU's busy share as [epoch ms on the job machine's clock, busy %, memory busy %, MiB used]."""
+    util = []
+    for line in Path(path).read_text().splitlines():
+        c = [x.strip() for x in line.split(",")]
+        if len(c) < 4:
+            continue
+        stamp, frac = c[0].split(".")
+        util.append([int(time.mktime(time.strptime(stamp, "%Y/%m/%d %H:%M:%S")) * 1000) + int(frac[:3]), int(c[1]), int(c[2]), int(c[3])])
+    return util
 
 
 def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
@@ -73,6 +85,17 @@ def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
     overlay = e.get("DTE_OVERLAY", "")
     if overlay:
         out["overlay"] = overlay + ": " + subprocess.run(["tar", "-C", "/app", "-xvf", f"/mnt/overlays/{overlay}.tar"], capture_output=True, text=True, timeout=60).stdout.replace("\n", " ").strip()[-600:]
+    # DTE_TREE=<name> (ruling 538xi item 3): dist/ is made equal, file for file, to the dist/ of a real checkout of the
+    # measured commit (modal_common.lay_tree: the files the image lacks are laid, every other file is put aside, and
+    # all files are then hashed against the checkout's own list). The result of that check is returned as "tree".
+    tree = e.get("DTE_TREE", "")
+    if tree:
+        try:
+            out["tree"] = lay_tree("/app", "/mnt/overlays", tree)
+        except Exception as ex:  # noqa: BLE001
+            # If the exact laying fails, the same pack is laid as a plain overlay (the files of the checkout over the
+            # 121st's tree, old chunks left in place), so that the run still measures the right build; the result says so.
+            out["tree"] = {"name": tree, "error": str(ex), "fallback": "laid as a plain overlay: " + subprocess.run(["tar", "-C", "/app", "-xvf", f"/mnt/overlays/{tree}.tar"], capture_output=True, text=True, timeout=120).stdout.replace("\n", " ").strip()[-300:]}
     import re
     out["page_code"] = re.findall(r"assets/index-[\w-]+\.js", (Path("/app/dist") / "index.html").read_text())
     # The image carries dist/ as built at the measured commit but not the 360 MB of build inputs (public/), so the
@@ -144,6 +167,81 @@ def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
         if pth.stat().st_size < 1500000:
             pics[pth.name] = base64.b64encode(pth.read_bytes()).decode()
     out["pictures_b64"] = pics
+    # DTE_THEN=<tool.mjs> (ruling 538xg items 5 and 6): a second measuring tool on the same machine, after the first
+    # has ended and its results are read, inside the same time limit. Whatever happens to it, the first tool's results
+    # above are returned as they are. The second tool gets the scene hook (DTE_SCENE_HOOK=1); the first never does.
+    then = e.get("DTE_THEN", "")
+    if then:
+        t = {"tool": then, "label": label + "-then"}
+        try:
+            left = int(limit_s - (time.time() - t0))
+            if left < 120:
+                t["error"] = f"not started: {left} s left of the limit"
+            else:
+                e2 = dict(e)
+                # DTE_THEN_KEEP=1: the second tool is the same drive with the same switches (no scene hook), for a second
+                # state of the same build; DTE_THEN_QUERY=<k=v> is added to the page's address for it (run-with-probe.mjs,
+                # DTE_PAGE_QUERY). It gets a new browser profile as every run does, and an empty folder for the graphics
+                # driver's own shader cache, so that it does not start with what the first tool left there.
+                if e.get("DTE_THEN_KEEP") == "1":
+                    if e.get("DTE_THEN_QUERY"):
+                        e2["DTE_PAGE_QUERY"] = e["DTE_THEN_QUERY"]
+                    os.makedirs("/tmp/glcache-then", exist_ok=True)
+                    e2["__GL_SHADER_DISK_CACHE_PATH"] = "/tmp/glcache-then"
+                    t["driver_cache_before"] = subprocess.run("ls -d /root/.nv /root/.cache/nvidia /root/.nv/GLCache 2>&1 | head -5; du -sk /root/.nv /root/.cache/nvidia 2>/dev/null", shell=True, capture_output=True, text=True, timeout=20).stdout.strip()[-400:]
+                else:
+                    e2["DTE_SCENE_HOOK"] = "1"
+                    e2["DTE_SWEEP_LABEL"] = label + "-then"
+                    for k in ("DTE_DRIVE_HOLDS", "DTE_DRIVE_TREASURY", "DTE_DRIVE_JEWEL", "DTE_DRIVE_TREASURY_HOLD", "DTE_DRIVE_END_AFTER_TREASURY", "DTE_CAUSE"):
+                        e2.pop(k, None)
+                smi2 = None
+                if e.get("DTE_GPU_UTIL") == "1":
+                    try:
+                        if os.path.exists("/tmp/gpu-util-then.csv"):
+                            os.remove("/tmp/gpu-util-then.csv")
+                        smi2 = subprocess.Popen(["nvidia-smi", "--query-gpu=timestamp,utilization.gpu,utilization.memory,memory.used", "--format=csv,noheader,nounits", "-lms", "250", "-f", "/tmp/gpu-util-then.csv"])
+                    except Exception as ex:  # noqa: BLE001
+                        t["gpu_util_error"] = str(ex)
+                cmd2 = ["node", "tools/measure-494xa/run-with-probe.mjs", label + "-then", then] + [a for a in e.get("DTE_THEN_ARGS", "controller").split(" ") if a]
+                t1 = time.time()
+                try:
+                    r2 = subprocess.run(cmd2, cwd="/app", capture_output=True, text=True, timeout=left, env=e2)
+                    t["exit"] = r2.returncode
+                    t["log"] = (r2.stdout + "\n--- stderr ---\n" + r2.stderr[-3000:])[-60000:]
+                except subprocess.TimeoutExpired as ex:
+                    t["exit"] = "TIME LIMIT"
+                    so = ex.stdout.decode("utf8", "replace") if isinstance(ex.stdout, bytes) else (ex.stdout or "")
+                    t["log"] = so[-60000:] + "\n--- time limit reached ---"
+                    subprocess.run("pkill -9 -f chrome; pkill -9 node", shell=True)
+                t["wall_s"] = round(time.time() - t1, 1)
+                if smi2 is not None:
+                    try:
+                        smi2.terminate()
+                        smi2.wait(timeout=10)
+                    except Exception:  # noqa: BLE001
+                        smi2.kill()
+                    try:
+                        t["gpu_util"] = _util("/tmp/gpu-util-then.csv")
+                    except Exception as ex:  # noqa: BLE001
+                        t["gpu_util_error"] = str(ex)
+                base2 = Path("/tmp/out") / (label + "-then")
+                try:
+                    t["summary"] = json.loads((base2 / "summary.json").read_text())
+                except Exception as ex:  # noqa: BLE001
+                    t["summary"] = f"UNREADABLE {ex}"
+                try:
+                    t["sweep"] = json.loads((Path("/app/out/work") / f"494xa-sweep-{label}-then.json").read_text())
+                except Exception as ex:  # noqa: BLE001
+                    t["sweep"] = f"UNREADABLE {ex}"
+                if e.get("DTE_THEN_KEEP") == "1":
+                    t["driver_cache_after"] = subprocess.run("du -sk /tmp/glcache-then /root/.nv /root/.cache/nvidia 2>/dev/null", shell=True, capture_output=True, text=True, timeout=20).stdout.strip()[-400:]
+                try:
+                    t["frames_gz_b64"] = base64.b64encode(gzip.compress((base2 / "frames.ndjson").read_bytes(), 9)).decode()
+                except Exception as ex:  # noqa: BLE001
+                    t["frames_gz_b64"] = ""
+        except Exception as ex:  # noqa: BLE001
+            t["error"] = str(ex)
+        out["then"] = t
     text = json.dumps(out)
     os.makedirs(f"/results/{label}", exist_ok=True)
     Path(f"/results/{label}/result.json").write_text(text)

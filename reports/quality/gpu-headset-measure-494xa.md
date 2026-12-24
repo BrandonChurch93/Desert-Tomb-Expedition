@@ -1,6 +1,6 @@
 # GPU and headset measurements, job 494xa
 
-Written 2:25 AM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+Written 4:32 AM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
 
 ## Read this first
 
@@ -26,7 +26,7 @@ Written 2:25 AM MST, Thursday, December 24, 2026, by the GPU and headset measure
 | Picture size | 320x180 unless a row says 3360x1760 | MEASURED |
 | Link | not throttled unless a row gives a speed; throttled runs add 20 ms delay | MEASURED |
 
-What was sent to the GPU: 211 jobs came back with a result (197 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 51,479 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
+What was sent to the GPU: 214 jobs came back with a result (200 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 52,644 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,400 s for a run with hardware drawing (1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
 
 No job was still running when this was written. The longest job of all was tracked hands on software drawing with no wall torch: 9,491 s (limit 14,000 s, sent 3:11 PM MST, back 5:49 PM MST).
 
@@ -1290,6 +1290,154 @@ Two are before the session starts, one is its first frame, one is at the Dig Cam
 
 **Hands' quote of the 494xw T4 run, checked (ruling 538wz item 4).** Confirmed: 0 frames over 1 s in the Treasury crossing, and 6 in the whole walk (23.1 s together) against 11 ; 11 on the 123rd (39.8 ; 33.8 s). Corrected: "worst 0.06 s, 0 programs" holds for the two entry legs only; the whole crossing builds 1 program (the jewel's material) in a 0.69 s frame. Corrected: they are not all first builds. Of the 116 programs in the six long frames, 34 are first builds, 47 are a material built again at the same light count and 35 a material built again at another count. Three of the six (1.00, 3.18, 4.13 s) come before the headset session starts, one (7.69 s) is the first frame of the session, and two are mid-walk: 2.19 s at the Dig Camp 5 s into the session, and 4.90 s at the Tomb Front with the walker at the shut tomb door.
 
+### Rulings 538xf, 538xg and 538xi. The whole-tree check, the 126th merge with one fixed light count of 14, and the cost of what is drawn out of view
+
+**How the earlier T4 rows were built (ruling 538xg item 2).** Every T4 row above this section is "by overlay": the T4 image holds the 121st's `dist/`, and the changed files of the measured commit (a pack) were laid over it. For the 125th the whole tree was checked afterwards against a fresh build from a real checkout of `f877eea5` (code `cd69bad4bf8b`, 1,006 files): the T4 image's `dist/` with the pack laid holds 1,043 files, 1,005 of the 1,006 are identical by path and sha256, 1 differs (`build-record.json`, in its time, commit, branch and clean lines), 37 files are only on the T4 side (chunks and sound left from the 121st; none of them is named anywhere in the fresh build), 0 are only in the fresh build. The same counts hold for the pack of Hands' re-cut `18724091` against its real checkout. MEASURED. The mis-started run on the 121st's page (`sw-MISSTART-121page-controller-320`) is not a row.
+
+**How the rows of this section were built.** From real checkouts (git worktrees beside the clone, sound store at `8929a36d`): the 125th `f877eea538845d6b6bc510be12cf24590f57540a` (code `cd69bad4bf8b`), Hands' re-cut `origin/candidate/hands-fixed-light-count-494za` @ `18724091e21d62ba9aa238732ad648582676922c` (code `bebe40dbb1ba`) and the 126th merge `origin/join/candidate-126-batch` @ `c4e3028a4fddb1af12321534b0e3baf65f7cacaa` (code `bebe40dbb1ba`; it is `18724091` plus two tool files, and its `dist/` equals that of `18724091` in 1,005 of 1,006 files, the build record being the one). The local software rows ran in the checkout itself; the run tool's own line reads the true code and no build record was stamped or edited. For the T4, `build-tree.sh` packs the checkout's own `dist/` and its list of sha256 sums; on the T4 the pack is laid, every file the list does not name is put aside, and all files are hashed against the list (`DTE_TREE`): 1,006 of 1,006 identical, 0 different, 0 missing, 0 extra in all three runs, the checkout's unedited build record among them. It is still not a git checkout on the T4: the T4's tools, libraries and walk script stay the 121st's (the same walk as every earlier row), and after the hash check the container sets the code line of its own copy of the build record to its own input hash so that the run tool does not try to rebuild.
+
+**The send.** One send of three runs at 4:19 AM MST on December 24, accepted in one try, each run on its own Tesla T4 (15,360 MiB, driver 620.70.10, 4 cores), renderer `ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)` in all six parts, controllers, both eyes, link not throttled, 1 run each. Run a (limit 2,400 s): the steady drive on the 125th, 235.1 s, then the item sweep on the same machine, 242.3 s. Run b (limit 2,400 s): the steady drive on the 126th with the page's default address, 237.2 s, then the same drive with `?fixedLights=0`, 257.6 s. Run c (limit 1,800 s): the 494yq controller row at 320x180 on the 126th, default address, 86.3 s, then with `?fixedLights=0`, 106.5 s. The `?fixedLights=0` part ran second on the same machine with a new browser profile and an empty folder for the graphics driver's shader cache (it wrote 24 to 26 MB there). A software headset session, not a physical Quest; a T4 is not the chip of a Quest 3.
+
+**The two states, read from the programs (run c).** Default address `?mode=live&tier=rough`: 127 programs written for 14 point lights, 8 for 5, 3 for 4, 104 with no light text (242 programs). With `&fixedLights=0`: 82 for 4, 55 for 6, 71 for 10, 100 for 14, 8 for 5, 181 with none (497). The 125th in send (ii): 82, 57, 71, 100, 8, 181 (499). MEASURED.
+
+**Steady cost at 3360x1760 (ruling 538xg item 6, runs a and b).** The same drive, stations and holds as under ruling 538wz.
+
+| Run | Hold | Game state, carried torch | Frames in the hold | Seconds | fps (mean) | Frame gap ms, median / 95th | Script ms, median / 95th | GPU time by timer query ms, median / 95th | GPU busy share | Draw calls | Triangles |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 125th f877eea5 (per-room counts), machine A | camp_unlit | `camp_tools_taken`, not lit | 1853 | 15.0 | 123.2 | 6 / 19.8 | 5.8 / 19.3 | 2.97 / 4.41 | 64 % (59 reads) | 184 | 389154 |
+| 125th f877eea5 (per-room counts), machine A | camp_lit | `camp_torch_lit`, lit | 2035 | 15.2 | 134.0 | 6.1 / 15.8 | 5.8 / 15.5 | 3.05 / 4.71 | 69 % (59 reads) | 186 | 398130 |
+| 125th f877eea5 (per-room counts), machine A | tombfront_lit | `front_canyon_entry`, lit | 2445 | 15.1 | 161.7 | 5 / 13.4 | 4.8 / 12.9 | 2.28 / 3.2 | 72 % (58 reads) | 148 | 326262 |
+| 125th f877eea5 (per-room counts), machine A | ramptop_lit | `ramp_top`, lit | 1796 | 15.2 | 117.9 | 7.1 / 16.6 | 6.8 / 16.1 | 3.39 / 5.57 | 67 % (59 reads) | 290 | 547926 |
+| 125th f877eea5 (per-room counts), machine A | treasury_lit | `treasury_chest_opened`, lit | 2207 | 15.1 | 146.2 | 4.8 / 18.4 | 4.6 / 17.9 | 3.92 / 4.64 | 84 % (59 reads) | 96 | 251096 |
+| 126th c4e3028a, default address (fixed 14), machine B | camp_unlit | `camp_tools_taken`, not lit | 1720 | 15.0 | 114.4 | 7.9 / 16.5 | 7.6 / 15.6 | 6.55 / 8 | 95 % (59 reads) | 184 | 389154 |
+| 126th c4e3028a, default address (fixed 14), machine B | camp_lit | `camp_torch_lit`, lit | 1749 | 15.2 | 115.1 | 8 / 12.6 | 7.7 / 12 | 6.47 / 7.87 | 94 % (60 reads) | 186 | 398130 |
+| 126th c4e3028a, default address (fixed 14), machine B | tombfront_lit | `front_canyon_entry`, lit | 2300 | 15.0 | 153.0 | 6.5 / 7.3 | 6.2 / 6.8 | 3.23 / 4.89 | 82 % (59 reads) | 148 | 326262 |
+| 126th c4e3028a, default address (fixed 14), machine B | ramptop_lit | `ramp_top`, lit | 1577 | 15.1 | 104.2 | 9.5 / 10.8 | 9.2 / 10.3 | 5.79 / 7.56 | 83 % (59 reads) | 290 | 547926 |
+| 126th c4e3028a, default address (fixed 14), machine B | treasury_lit | `treasury_chest_opened`, lit | 1947 | 15.2 | 128.5 | 6.2 / 11.2 | 5.9 / 10.4 | 5.97 / 6.85 | 97 % (59 reads) | 96 | 251096 |
+| 126th c4e3028a, fixedLights 0 in the address (per-room counts), machine B | camp_unlit | `camp_tools_taken`, not lit | 1947 | 15.1 | 128.6 | 7.7 / 8.7 | 7.4 / 8.2 | 3.61 / 5.45 | 78 % (59 reads) | 184 | 389154 |
+| 126th c4e3028a, fixedLights 0 in the address (per-room counts), machine B | camp_lit | `camp_torch_lit`, lit | 1967 | 15.2 | 129.5 | 7.7 / 8.5 | 7.3 / 8 | 3.58 / 5.39 | 79 % (60 reads) | 186 | 398130 |
+| 126th c4e3028a, fixedLights 0 in the address (per-room counts), machine B | tombfront_lit | `front_canyon_entry`, lit | 2365 | 15.1 | 157.1 | 6.4 / 7 | 6.1 / 6.6 | 2.55 / 4.21 | 77 % (59 reads) | 148 | 326262 |
+| 126th c4e3028a, fixedLights 0 in the address (per-room counts), machine B | ramptop_lit | `ramp_top`, lit | 1771 | 15.1 | 117.3 | 8.5 / 9.4 | 8.2 / 9 | 4.34 / 6.24 | 78 % (59 reads) | 290 | 547926 |
+| 126th c4e3028a, fixedLights 0 in the address (per-room counts), machine B | treasury_lit | `treasury_chest_opened`, lit | 2208 | 15.1 | 146.7 | 6 / 9.3 | 5.7 / 8.9 | 4.87 / 5.47 | 97 % (59 reads) | 96 | 251096 |
+
+- Median GPU time per frame on the same machine, fixed 14 against the per-room counts: Dig Camp 6.55 against 3.61 ms (+2.94 ms, +81%) with the torch not lit and 6.47 against 3.58 ms (+2.89 ms, +81%) with it lit, Tomb Front 3.23 against 2.55 ms (+0.68 ms, +27%), top of the Entry Ramp 5.79 against 4.34 ms (+1.45 ms, +33%), Treasury 5.97 against 4.87 ms (+1.10 ms, +23%). Draw calls and triangles are the same in all three rows at each station.
+- Machine B was slower than machine A in script time at the same stations (7.4 to 7.7 ms against 5.8 ms at the camp), and the per-room state on B reads 12 to 28% above the 125th on A in GPU time. Whether that is the machine or the build is UNKNOWN (1 run each); the same-machine pair is the one to compare. Send (ii), on two machines and by overlay, gave +2.30, +0.72, +1.48 and +1.16 ms for 494xw against 494yf.
+- What the same light counts cost on the chip of a Quest 3 is UNKNOWN.
+
+**The 494yq controller row on the 126th (run c).** 16 wall torches lit, Treasury visit with the jewel, 320x180; the drive ends after the crossing, so the areas beyond the Treasury are not in this row.
+
+| Run | Drawing | Wall, s | Frames over 1 s in the crossing | Frames over 1 s in the whole run | Worst frame on the two entry legs, s | Programs built in it | Seconds inside shader build calls in it | Point lights its programs are written for | Jewel step |
+|---|---|---|---|---|---|---|---|---|---|
+| 126th, default address (fixed 14) | T4 | 86 | 0 (none) | 3 | 0.07 | 0 | 0.00 |  | PASS |
+| 126th, fixedLights 0 in the address | T4 | 106 | 1 (1.37) | 11 | 0.40 | 2 | 0.38 | 2 for 10 | PASS |
+| 125th, send (ii), by overlay | T4 | 115 | 1 (1.43) | 10 | 0.41 | 2 | 0.40 | 2 for 10 | PASS |
+
+| Leg | Programs built | Most in one frame | Seconds inside shader build calls | Longest frame, s | Frames over 1 s |
+|---|---|---|---|---|---|
+| Hall of Pillars, aisle to the Treasury turn | 0 ; 19 ; 18 | 0 ; 13 ; 13 | 0.00 ; 1.33 ; 1.38 | 0.07 ; 1.37 ; 1.43 | 0 ; 1 ; 1 |
+| Hall of Pillars doorway (aisle to the gap in the trough) | 0 ; 4 ; 8 | 0 ; 1 ; 2 | 0.00 ; 0.00 ; 0.00 | 0.03 ; 0.10 ; 0.06 | 0 ; 0 ; 0 |
+| Treasury approach (trough gap to the door) | 0 ; 4 ; 2 | 0 ; 1 ; 1 | 0.00 ; 0.00 ; 0.00 | 0.04 ; 0.13 ; 0.09 | 0 ; 0 ; 0 |
+| First Treasury entry (door to the chests) | 0 ; 1 ; 1 | 0 ; 1 ; 1 | 0.00 ; 0.00 ; 0.00 | 0.07 ; 0.10 ; 0.08 | 0 ; 0 ; 0 |
+| First Treasury entry (looking round) | 0 ; 2 ; 2 | 0 ; 2 ; 2 | 0.00 ; 0.38 ; 0.40 | 0.04 ; 0.40 ; 0.41 | 0 ; 0 ; 0 |
+| Jewel pickup (to the chest, lid pried) | 0 ; 0 ; 0 | 0 ; 0 ; 0 | 0.00 ; 0.00 ; 0.00 | 0.13 ; 0.10 ; 0.12 | 0 ; 0 ; 0 |
+| Jewel pickup (jewel taken) | 0 ; 0 ; 0 | 0 ; 0 ; 0 | 0.00 ; 0.00 ; 0.00 | 0.04 ; 0.04 ; 0.06 | 0 ; 0 ; 0 |
+| Inside, after the pickup | 0 ; 0 ; 0 | 0 ; 0 ; 0 | 0.00 ; 0.00 ; 0.00 | 0.07 ; 0.04 ; 0.06 | 0 ; 0 ; 0 |
+| Back out (to the door) | 0 ; 0 ; 0 | 0 ; 0 ; 0 | 0.00 ; 0.00 ; 0.00 | 0.06 ; 0.12 ; 0.08 | 0 ; 0 ; 0 |
+| Back out (door to the aisle) | 0 ; 6 ; 3 | 0 ; 1 ; 1 | 0.00 ; 0.00 ; 0.00 | 0.04 ; 0.13 ; 0.09 | 0 ; 0 ; 0 |
+
+The runs in the second table, in order: the 126th with the default address ; the 126th with `?fixedLights=0` ; the 125th of send (ii).
+
+- With the fixed count the ten legs of the crossing build 0 programs and hold no frame over 1 s (worst frame on the two entry legs 0.07 s). With `?fixedLights=0` the 126th reads as the 125th did: 36 programs against 34, 1 frame over 1 s (1.37 against 1.43 s), 0.40 against 0.41 s on the entry legs.
+- Frames over 1 s in the whole run: 3 (11.8 s together) with the fixed count, 11 (27.0 s) with `?fixedLights=0`, 10 (27.6 s) on the 125th.
+
+Every frame over 1 s of the two parts (`frames_over.py`); the headset session starts at 10.42 s of page time in the first part and at 8.31 s in the second:
+
+**126th, default address (fixed 14): 3 frames over 1 s, 11.8 s together**
+
+| No. | Began ; ended, s of page time | Length, s | Area and state | In the headset session | Tick (between) | Walker x, z at the end of the state before ; of this state | Programs built | Seconds inside shader build calls | Rest of the frame, s | Textures ; buffers ; vertex arrays created | Draw calls, frame before ; this | Triangles, frame before ; this | Meshes in the scene, before ; after | Garbage collection ; script compile, ms | Light counts (programs) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1.11 ; 3.50 | 2.38 | 1 camp_arrival (since 3.50) | no, before it starts | 0 (exact) | not known ; 25.56, 55.01 | 24 | 0.00 | 2.38 | 0 ; 0 ; 0 | 0 ; 0 | 0 ; 0 | not known ; 34 | 19 ; 136 | 9 for 14, 15 none |
+| 2 | 6.29 ; 9.64 | 3.35 | 1 camp_arrival (since 3.50) | no, before it starts | 0 (exact) | not known ; 25.56, 55.01 | 12 | 3.04 | 0.30 | 67 ; 102 ; 23 | 0 ; 41 | 0 ; 69678 | 34 ; 34 | 0 ; 2 | 10 for 14, 2 none |
+| 3 | 10.42 ; 16.53 | 6.11 | 1 camp_arrival (since 16.53) | yes | 0 to 327 | 25.56, 55.01 ; 22.81, 54.34 | 25 | 5.94 | 0.17 | 16 ; 55 ; 38 | 0 ; 76 | 0 ; 230314 | 34 ; 56 | 2 ; 13 | 15 for 14, 10 none |
+
+**126th, fixedLights 0 in the address: 11 frames over 1 s, 27.0 s together**
+
+| No. | Began ; ended, s of page time | Length, s | Area and state | In the headset session | Tick (between) | Walker x, z at the end of the state before ; of this state | Programs built | Seconds inside shader build calls | Rest of the frame, s | Textures ; buffers ; vertex arrays created | Draw calls, frame before ; this | Triangles, frame before ; this | Meshes in the scene, before ; after | Garbage collection ; script compile, ms | Light counts (programs) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1.22 ; 2.94 | 1.72 | 1 camp_arrival (since 2.94) | no, before it starts | 0 (exact) | not known ; 25.56, 55.01 | 24 | 0.00 | 1.72 | 0 ; 0 ; 0 | 0 ; 0 | 0 ; 0 | not known ; 34 | 18 ; 133 | 9 for 4, 15 none |
+| 2 | 5.49 ; 7.50 | 2.01 | 1 camp_arrival (since 2.94) | no, before it starts | 0 (exact) | not known ; 25.56, 55.01 | 12 | 1.71 | 0.30 | 67 ; 102 ; 23 | 0 ; 41 | 0 ; 69678 | 34 ; 56 | 2 ; 2 | 10 for 4, 2 none |
+| 3 | 8.31 ; 11.68 | 3.37 | 1 camp_arrival (since 8.31) | yes | 0 to 325 | 25.56, 55.01 ; 22.81, 54.34 | 25 | 3.19 | 0.17 | 16 ; 55 ; 38 | 0 ; 76 | 0 ; 230314 | 34 ; 56 | 0 ; 13 | 15 for 4, 10 none |
+| 4 | 16.02 ; 17.04 | 1.02 | 1 camp_arrival (since 8.31) | yes | 0 to 325 | 25.56, 55.01 ; 22.81, 54.34 | 18 | 0.95 | 0.07 | 3 ; 75 ; 18 | 80 ; 116 | 258458 ; 268104 | 90 ; 90 | 0 ; 0 | 8 for 4, 10 none |
+| 5 | 33.41 ; 35.81 | 2.41 | 2 front_door_seal (since 32.64) | yes | 1805 to 1912 | 0, 4.86 ; 0, 0.94 | 27 | 2.32 | 0.09 | 3 ; 187 ; 48 | 140 ; 236 | 314390 ; 468364 | 151 ; 151 | 2 ; 0 | 22 for 4, 5 none |
+| 6 | 36.17 ; 37.34 | 1.17 | 2 front_door_seal (since 32.64) | yes | 1805 to 1912 | 0, 4.86 ; 0, 0.94 | 9 | 1.11 | 0.06 | 0 ; 79 ; 24 | 236 ; 298 | 468364 ; 554538 | 151 ; 151 | 0 ; 0 | 1 for 14, 6 for 4, 2 none |
+| 7 | 40.66 ; 47.12 | 6.46 | 2 front_door_open (since 37.71) | yes | 1912 to 2370 | 0, 0.94 ; 0.05, 0.16 | 55 | 6.30 | 0.16 | 0 ; 0 ; 117 | 296 ; 296 | 553930 ; 553930 | 151 ; 151 | 4 ; 0 | 1 for 14, 43 for 6, 11 none |
+| 8 | 59.27 ; 62.88 | 3.61 | 4 pillars_entry (since 58.14) | yes | 3668 to 3782 | 0, -27.65 ; -1.25, -29.38 | 6 | 3.57 | 0.04 | 0 ; 0 ; 33 | 92 ; 84 | 249574 ; 229268 | 152 ; 152 | 0 ; 0 | 6 for 14 |
+| 9 | 63.23 ; 64.75 | 1.52 | 4 pillars_lit (since 63.09) | yes | 3782 to 5182 | -1.25, -29.38 ; 1.32, -44.68 | 5 | 1.49 | 0.03 | 0 ; 0 ; 5 | 78 ; 92 | 203336 ; 226844 | 152 ; 151 | 5 ; 0 | 5 for 14 |
+| 10 | 67.25 ; 69.60 | 2.35 | 4 pillars_lit (since 63.09) | yes | 3782 to 5182 | -1.25, -29.38 ; 1.32, -44.68 | 16 | 2.28 | 0.07 | 3 ; 4 ; 56 | 84 ; 216 | 200460 ; 415104 | 173 ; 172 | 0 ; 0 | 10 for 14, 6 none |
+| 11 | 85.61 ; 86.98 | 1.37 | 4 pillars_mirrors_aligned (since 83.48) | yes | 5182 to 5863 | 1.32, -44.68 ; 4.91, -39.76 | 13 | 1.33 | 0.04 | 0 ; 10 ; 26 | 90 ; 208 | 219296 ; 407490 | 178 ; 178 | 0 ; 0 | 10 for 14, 3 none |
+
+- With the fixed count all three are at the Dig Camp start: two before the session starts and one inside it, its first frame, 6.11 s (25 programs, 15 of them written for 14 lights, 5.94 s inside shader build calls). After it the longest frame to the end of the drive is 0.78 s.
+- With `?fixedLights=0` the same first session frame is 3.37 s (the same 25 programs, written for 4 lights, 3.19 s), and 8 more frames over 1 s follow at the camp, the Tomb Front and in the Hall of Pillars.
+- So on this drive the fixed count removes every frame over 1 s after the first session frame and makes that first frame longer.
+
+**What is drawn though it is out of view (ruling 538xg item 5).** The list is mine, "by the scene": a fresh seeded page on the 125th, the viewer at [0, -71.0] looking to [0, -104.5] (the Gallery's entry facing north), game state `front_canyon_entry`, rooms shown: pillars, bridge, keyroom, gallery, burial. `sweep-view.mjs` lists every object the renderer draws, names as a candidate each one that is set never to be culled, or whose bounds do not touch the view, or whose name is on the lead's list, and hides each in turn (layer mask 0) and shows it again. Gallery Hall's measure 494yy (22 draw calls: 10 objects, one of them drawn twice an eye; STATED by Gallery Hall) was taken in another state: commit `ed9c8ad7`, a played-through walk, the bridge fire bowls lit. My tools cannot make that state on a seeded page, so the two lists differ: of the lead's names, `ramp_small_scorpions_instanced` (not on a layer the camera draws), `ramp_trap_darts_instanced` and `bridge_lit_air_glow` (not visible: itself or a parent is switched off) are not drawn in my state.
+
+One whole frame, by the renderer's own count, both eyes, 1 render pass: 296 draw calls and 551,482 triangles, the same in software drawing (320x180, 1 run, 1,356.8 s under a limit of 1,500 s, renderer `ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)`) and on the T4 (3360x1760). 818 things can be drawn, 145 objects are drawn. By unit of the scene, one eye:
+
+| Unit of the scene | Objects drawn | of them set never to be culled | of them with bounds that do not touch the view | Draw calls for one eye | Triangles for one eye |
+|---|---|---|---|---|---|
+| gallery | 60 | 7 | 0 | 60 | 149712 |
+| scorpion | 34 | 0 | 0 | 34 | 15996 |
+| burial | 23 | 2 | 1 | 23 | 23782 |
+| hands | 7 | 6 | 0 | 7 | 47486 |
+| keyroom | 6 | 3 | 3 | 6 | 5988 |
+| bridge_keyroom | 5 | 1 | 2 | 5 | 12738 |
+| props | 4 | 0 | 0 | 4 | 9284 |
+| bridge | 3 | 3 | 3 | 3 | 6569 |
+| pillars | 1 | 1 | 1 | 1 | 1740 |
+| corridors | 1 | 0 | 0 | 1 | 1380 |
+| (no unit) | 1 | 1 | 1 | 1 | 1 |
+| all | 145 | 24 | 11 | 145 | 274676 |
+
+On the T4 at 3360x1760 the view costs 8.57 ms of GPU time a frame (median; 95th percentile 12.21 ms; 1,190 frames in 15.3 s). Each candidate hidden for 2.5 s and shown for 2.5 s:
+
+| Candidate (name [unit]) | Objects | Set never to be culled | Bounds do not touch the view | On the lead's list | Kind | Material | Triangles (by the scene) | Draw calls a frame lost when hidden (renderer's count, all passes, both eyes) | Triangles a frame lost when hidden | GL draw calls per frame hidden / shown (probe) | GPU ms median hidden / shown | GPU ms saved when hidden | Frame gap ms median hidden / shown |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| explorer_cuff_canvas_left [hands] | 1 | 1 | 0 | 0 | SkinnedMesh | MeshPhysicalMaterial | 4156 | 2 | 8312 | 294 / 296 | 8.4 / 8.6 | +0.20 | 8.4 / 8.6 |
+| explorer_cuff_leather_left [hands] | 1 | 1 | 0 | 0 | SkinnedMesh | MeshStandardMaterial | 2128 | 2 | 4256 | 294 / 296 | 8.58 / 8.79 | +0.21 | 8.5 / 8.7 |
+| explorer_hand_skin_left [hands] | 1 | 1 | 0 | 0 | SkinnedMesh | MeshPhysicalMaterial | 14656 | 2 | 29312 | 294 / 296 | 8.38 / 8.6 | +0.22 | 8.9 / 9.1 |
+| explorer_cuff_canvas_right [hands] | 1 | 1 | 0 | 0 | SkinnedMesh | MeshPhysicalMaterial | 4156 | 2 | 8312 | 294 / 296 | 8.72 / 8.74 | +0.02 | 8.4 / 8.6 |
+| explorer_cuff_leather_right [hands] | 1 | 1 | 0 | 0 | SkinnedMesh | MeshStandardMaterial | 2128 | 2 | 4256 | 294 / 296 | 8.66 / 8.45 | -0.21 | 8.5 / 9.5 |
+| explorer_hand_skin_right [hands] | 1 | 1 | 0 | 0 | SkinnedMesh | MeshPhysicalMaterial | 14656 | 2 | 29312 | 294 / 296 | 8.24 / 8.67 | +0.43 | 9.3 / 8.8 |
+| pillars_small_scorpions [pillars] | 1 | 1 | 1 | 1 | Mesh x4 | MeshStandardMaterial | 1740 | 2 | 3480 | 294 / 296 | 8.77 / 8.82 | +0.05 | 8.9 / 8.7 |
+| bridge_small_scorpions [bridge] | 1 | 1 | 1 | 1 | Mesh x3 | MeshStandardMaterial | 1305 | 2 | 2610 | 294 / 296 | 8.73 / 8.57 | -0.16 | 9.1 / 9.5 |
+| standing_brazier [bridge] | 2 | 2 | 2 | 2 | Mesh | MeshStandardMaterial | 5264 | 4 | 10528 | 292 / 296 | 8.59 / 8.59 | +0.00 | 9.4 / 9.2 |
+| keyroom_bronze_spikes [bridge_keyroom] | 1 | 0 | 1 | 0 | Mesh x54 | MeshStandardMaterial | 7560 | 2 | 15120 | 294 / 296 | 8.62 / 8.59 | -0.03 | 9.2 / 9.3 |
+| tomb_key [keyroom] | 1 | 1 | 1 | 0 | Mesh | MeshStandardMaterial | 1480 | 2 | 2960 | 294 / 296 | 8.18 / 8.25 | +0.07 | 10.1 / 10.1 |
+| gilded_tomb_door [bridge_keyroom] | 1 | 1 | 1 | 1 | Mesh | MeshStandardMaterial | 3188 | 2 | 6376 | 294 / 296 | 8.65 / 8.74 | +0.09 | 8.3 / 8 |
+| keyroom_small_scorpions [keyroom] | 1 | 1 | 1 | 1 | Mesh x3 | MeshStandardMaterial | 1305 | 2 | 2610 | 294 / 296 | 8.75 / 8.54 | -0.21 | 9 / 9.3 |
+| keyroom_gears [keyroom] | 1 | 1 | 1 | 1 | SkinnedMesh | MeshStandardMaterial | 2561 | 2 | 5122 | 294 / 296 | 8.6 / 8.74 | +0.14 | 9.2 / 8.8 |
+| gallery_torch_sparks [gallery] | 1 | 1 | 0 | 0 | Mesh | ShaderMaterial (transparent) | 1024 | 2 | 2048 | 294 / 296 | 8.65 / 8.82 | +0.17 | 9.2 / 8.5 |
+| gallery_lit_air_motes [gallery] | 1 | 1 | 0 | 0 | Mesh | ShaderMaterial (transparent) | 1536 | 2 | 3072 | 294 / 296 | 8.56 / 8.78 | +0.22 | 9.1 / 8.9 |
+| gallery_near_field_embers [gallery] | 1 | 1 | 0 | 0 | Mesh | ShaderMaterial (transparent) | 460 | 2 | 920 | 294 / 296 | 8.77 / 8.8 | +0.03 | 8.5 / 9.1 |
+| gallery_small_scorpions_instanced [gallery] | 1 | 1 | 0 | 1 | Mesh x5 | MeshStandardMaterial | 2175 | 2 | 4350 | 294 / 296 | 8.74 / 8.82 | +0.08 | 8.5 / 8.7 |
+| arch_wall_side [gallery] | 1 | 1 | 0 | 0 | Mesh x2 | MeshStandardMaterial | 4 | 2 | 8 | 294 / 296 | 8.56 / 8.71 | +0.15 | 9.3 / 9 |
+| arch_floor [gallery] | 1 | 1 | 0 | 0 | Mesh | MeshStandardMaterial | 2 | 2 | 4 | 294 / 296 | 7.35 / 8.44 | +1.09 | 8.9 / 9.5 |
+| arch_ceiling [gallery] | 1 | 1 | 0 | 0 | Mesh | MeshStandardMaterial | 2 | 2 | 4 | 294 / 296 | 8.17 / 8.6 | +0.43 | 9.3 / 8.9 |
+| burial_dust_motes [burial] | 1 | 1 | 1 | 0 | Mesh x42 | MeshBasicMaterial (transparent) | 84 | 4 | 336 | 292 / 296 | 8.77 / 8.65 | -0.12 | 8.6 / 8.6 |
+| burial_scarabs [burial] | 1 | 1 | 0 | 0 | Mesh x5 | MeshStandardMaterial | 1080 | 2 | 2160 | 294 / 296 | 8.71 / 8.77 | +0.06 | 8.8 / 8.7 |
+| Mesh | 1 | 1 | 1 | 0 | Mesh | RawShaderMaterial | 1 | 0 | 0 | 296 / 296 | 8.84 / 8.79 | -0.05 | 8.5 / 8.8 |
+| sum of the rows above | | | | | | | | 50 | 145468 | | | | |
+| ALL candidates hidden at once | 25 | | | | | |  | 50 | 145468 | 246 / 296 | 5.68 / 8.82 | +3.14 | 7.7 / 8.5 |
+
+Noise of the method: the 25 'shown' readings are the same picture; their GPU medians run from 8.25 to 8.82 ms (mean 8.67, standard deviation 0.142 ms). A saving smaller than about twice that deviation is not told apart from nothing.
+
+- Drawn though out of view: `pillars_small_scorpions`, `bridge_small_scorpions`, the two `standing_brazier`, `gilded_tomb_door`, `keyroom_gears`, `keyroom_small_scorpions` (on the lead's list: 14 draw calls, 30,726 triangles a frame), and `tomb_key`, `keyroom_bronze_spikes`, `burial_dust_motes` and one unnamed 1-triangle mesh (not on it). Together 22 draw calls and 49,142 triangles a frame, 7.4% of the calls and 8.9% of the triangles. That the count is again 22 is chance; they are other objects than Gallery Hall's.
+- Their GPU cost: each one is inside the noise of the method (under 0.28 ms either way), and the sum of the ten single readings is -0.22 ms. No cost can be told apart from nothing. They were not hidden together as one group.
+- In view and set never to be culled: the six hand and cuff meshes save 0.87 ms together when hidden, `arch_floor` 1.09 ms, `arch_ceiling` 0.43 ms; the others are inside the noise. All 24 candidate names hidden at once: 5.68 against 8.82 ms.
+- In the column "On the lead's list" the tool marks a name by pattern; `gallery_small_scorpions_instanced` is marked by its likeness to the listed scorpion names and is not itself on the lead's list.
+- The first software run of the sweep (t1) is not used: I read the renderer's counters as per-frame figures while they were running totals (MY ERROR, said in mail 74). The tool was mended to read them per frame through its own frame ring, and the run repeated once (t2).
+
 ### Ruling 538ww item 3. The 10 frames over 1 s of B, run 2, on the T4
 
 Hands' 494yf `ed9c8ad7`, the run `gpu-yp-494yf-controller-320-2`, read from its result file (`frames_over.py`). Times are seconds of page time; the headset session starts at 8.02 s. The probe keeps the game's tick only at each change of state, so a frame gets the two ticks it lies between; the tick of the frame itself the logs cannot tell, except where both are the same. MEASURED.
@@ -1389,14 +1537,16 @@ The runs in the second table, in order: the 121st, controllers ; the 121st + hol
 - 11:37 PM, the one try the lead ordered (ruling 538wq): `pair-494yp.sh t4` was accepted. 2 runs of 129.5 s and 112.0 s of tool time on a T4 each, limit 2,400 s each, and 1 short call to read the results back. Spend as the platform states it (it lags): 102,332 credits before, 102,510 after, of a 500,000 cap.
 - 12:03 AM Dec 24, send (i) of ruling 538wt: `t4-send.sh` with 3 runs was accepted. 109.3 s (494xw, limit 1,800 s), 108.8 s (A run 2) and 108.3 s (B run 2, limit 2,400 s each) of tool time on a T4 each, and 1 short call to read the results back. Spend as the platform states it: 103,129 before, 103,129 after (it lags). Nothing in flight at the end.
 - 2:17 AM Dec 24, send (ii) of ruling 538wt with item 3 of ruling 538wz inside: `t4-send.sh` with 4 runs was accepted in one try. 115.0 s (the 125th, limit 1,800 s), 107.7 s (the 123rd, run 3, limit 1,800 s), 231.3 s (494yf, steady cost at 3360x1760, limit 2,400 s) and 222.2 s (494xw, the same) of tool time on a T4 each, and 1 short call to read the results back. Spend as the platform states it: 107,842 before, 108,012 after (it lags). Nothing in flight at the end.
-- Steady GPU time per frame inside the Treasury at 3360x1760: MEASURED on 494yf and 494xw in that send (the table under ruling 538wz above): 4.05 and 5.21 ms median on the T4. It was not measured on the 121st, the 123rd alone or the 125th.
+- 4:19 AM Dec 24, the one send of rulings 538xg item 6 and 538xi: `t4-send.sh` with 3 runs was accepted in one try. 235.1 + 242.3 s (the 125th: steady cost at 3360x1760, then the item sweep; limit 2,400 s), 237.2 + 257.6 s (the 126th: steady cost with the default address, then with `?fixedLights=0`; limit 2,400 s) and 86.3 + 106.5 s (the 126th: the 494yq row at 320x180 in the same two states; limit 1,800 s) of tool time on a T4 each, 1,165.0 s together, and 1 short call to read the results back. Spend as the platform states it: 111,868 before, 112,096 after (it lags). Nothing in flight at the end.
+- Steady GPU time per frame inside the Treasury at 3360x1760, median on the T4: 4.05 ms on 494yf and 5.21 ms on 494xw (send (ii), by overlay); 3.92 ms on the 125th, 5.97 ms on the 126th with its fixed count and 4.87 ms on the 126th with `?fixedLights=0` (the send of 4:19 AM). It was not measured on the 121st or on the 123rd alone.
 
 ## What is UNKNOWN or open
 
 - Every figure for a real Quest 3: UNKNOWN. A T4 is not the chip of a Quest 3, a desktop Chrome is not the Quest browser, and the emulator is not the headset.
 - Tracked hands on software drawing with the 16 wall torches lit: measured for the Treasury crossing only (1 run, 5,437 s); the rest of the walk NOT MEASURED.
-- The 125th merge: not on the remote when this was written; not measured.
-- Steady GPU time per frame inside the Treasury at 3360x1760: NOT MEASURED.
+- The 125th and the 126th merge: measured for the Treasury crossing drive and the steady cost only (the sections on rulings 538wz and 538xi); the whole walk beyond the Treasury is NOT MEASURED on them.
+- The item sweep at the Gallery's entry was made on a fresh seeded page, not in the played-through state of Gallery Hall's measure 494yy; the cost of the three names that are not drawn on a seeded page is NOT MEASURED.
+- Whether the 12 to 28% between the 125th on one T4 and the 126th with `?fixedLights=0` on another is the machine or the build: UNKNOWN (1 run each).
 - The 4 Gallery frames of 11.7 to 13.3 s in the first software desktop run with no wall torch: cause UNKNOWN; not seen again in 1 repeat.
 - Desktop keys on a link slower than 5 Mbit/s and controllers on a link slower than 10 Mbit/s: the drives stop before the end; no whole-walk figures.
 - The trial merges are my local merges, never pushed. The 123rd was measured while still marked pre-walk; if the Joiner re-cuts it, those rows are superseded.
@@ -1410,7 +1560,7 @@ All under `tools/measure-494xa/`. None of them changes the game.
 
 - `launch.mjs`, `proof.mjs`, `probe.mjs`, `run-with-probe.mjs`: the browser launcher, the proof frame, the in-page probe and the wrapper that runs a drive with the probe. Switches: `DTE_DRAW`, `DTE_SIZE`, `DTE_LINK_MBPS`, `DTE_LINK_LATENCY_MS`, `DTE_UNCAPPED`, `DTE_CAUSE`, `DTE_SPLIT`, `DTE_NO_FRAME_CLEAR`, `DTE_OUT`. The wrapper also prints the split per hold of a drive (`summary.holds`).
 - `walk-1to5-treasury.mjs`, `desktop-full-walk.mjs`, `make-torch-drive.mjs`, `seeded-mask-lift.mjs`, `seeded-view.mjs` (a standing view held still; `DTE_VIEW_S`, `DTE_VIEW_TORCHES`, `DTE_VIEW_AT`, `DTE_VIEW_TO`): the drives. `DTE_DRIVE_HOLDS=<seconds>` makes the wall-torch drive stand still at the camp (torch not lit, then lit), at the Tomb Front and at the top of the Entry Ramp. `make-torch-drive.mjs` writes the wall-torch headset drive from the repository's own drive; its switches are off unless set: `DTE_DRIVE_TREASURY`, `DTE_DRIVE_SETBACK`, `DTE_DRIVE_HOLDS`.
-- `modal_common.py`, `job_run.py`, `job_proof.py`, `wait.py`, `wait_many.py`, `submit.sh`, `fetch.sh`, `fetch-many.sh`, `build-overlay.sh` (builds a commit beside the clone and keeps its changed dist files as an overlay; links the private sound store when it is there), `check-overlay.sh` (checks a pack file by file against a fresh build of its commit), `local-run.sh` (lays a pack on the local page, proves the files on disk are the pack's, then starts one software crossing run), `local-overlay.sh` (lays an overlay on the local dist, or the 121st back), `pair-494yp.sh`, `t4-send.sh`: sending a job to the cloud GPU with a time limit and reading its result back as text.
-- `report_rows.py`, `where_table.py`, `spikes.py`, `table.py`, `show.py`, `cause_table.py`, `split_table.py`, `util_table.py`, `calls_table.py`, `links_table.py`, `use_table.py`, `view_table.py`, `hold_table.py` (steady frame time of a held view or of the holds in a walk), `bridge_row.py`, `warmup_frames.py`, `second_builds.py`, `quiet_frames.py`, `crossing_table.py`, `crossing_rows.py` (the Treasury crossing leg by leg), `frames_over.py` (every frame over 1 s of a run with its place, tick, programs and materials), `light_count.py` (the point-light count the programs of a frame are written for): the tables in this file. `job_run.py` takes `DTE_OVERLAY` (a candidate's changed files laid over the 121st's build) and `DTE_CARRY` (another helper's tool carried into the job unchanged).
+- `modal_common.py`, `job_run.py`, `job_proof.py`, `wait.py`, `wait_many.py`, `submit.sh`, `fetch.sh`, `fetch-many.sh`, `build-overlay.sh` (builds a commit beside the clone and keeps its changed dist files as an overlay; links the private sound store when it is there), `check-overlay.sh` (checks a pack file by file against a fresh build of its commit), `local-run.sh` (lays a pack on the local page, proves the files on disk are the pack's, then starts one software crossing run), `local-overlay.sh` (lays an overlay on the local dist, or the 121st back), `pair-494yp.sh`, `t4-send.sh`, `build-tree.sh` (packs the `dist/` of a real checkout with its list of sha256 sums, so that the T4's `dist/` is made equal to it file for file and checked there), `tree_check.py` (two `dist/` trees compared whole): sending a job to the cloud GPU with a time limit and reading its result back as text.
+- `report_rows.py`, `where_table.py`, `spikes.py`, `table.py`, `show.py`, `cause_table.py`, `split_table.py`, `util_table.py`, `calls_table.py`, `links_table.py`, `use_table.py`, `view_table.py`, `hold_table.py` (steady frame time of a held view or of the holds in a walk), `bridge_row.py`, `warmup_frames.py`, `second_builds.py`, `quiet_frames.py`, `crossing_table.py`, `crossing_rows.py` (the Treasury crossing leg by leg), `frames_over.py` (every frame over 1 s of a run with its place, tick, programs and materials), `light_count.py` (the point-light count the programs of a frame are written for), `sweep_table.py` (the tables of an item sweep), `then_split.py` (writes the second part of a job out as a result file of its own): the tables in this file. `sweep-view.mjs` is the item sweep (each thing that is drawn though it is not in view, hidden in turn; `DTE_SCENE_HOOK`, `DTE_VIEW_S`, `DTE_SWEEP_S`) and `query-check.mjs` a short check that `DTE_PAGE_QUERY` (an addition to the page's address, such as `fixedLights=0`) reaches the game. `job_run.py` takes `DTE_OVERLAY` (a candidate's changed files laid over the 121st's build), `DTE_TREE` (the whole `dist/` of a real checkout, hashed on the T4), `DTE_THEN` (a second tool, or the same drive with another page address, on the same machine inside the same limit) and `DTE_CARRY` (another helper's tool carried into the job unchanged).
 
 The result files themselves stay under `out/work/494xa/`, which git ignores; they are not pushed.

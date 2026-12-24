@@ -82,3 +82,67 @@ def gpu_diagnostics() -> dict:
         d["vk_icd_added"] = True
     d["vulkaninfo"] = sh("vulkaninfo --summary 2>&1 | grep -E 'deviceName|deviceType|driverName|ERROR' | head -12", 40)
     return d
+
+
+def lay_tree(app: str, mnt: str, name: str) -> dict:
+    """Ruling 538xi item 3: make <app>/dist equal, file for file, to the dist/ of a real checkout of the measured commit.
+
+    <mnt>/<name>.tar holds every file of the checkout's dist/ that the image's dist/ (the 121st's build) does not hold
+    with the same content, the checkout's own build-record.json among them; <mnt>/<name>.sha256 lists every file of
+    the checkout's dist/ with its sha256. Files of an earlier tree that were put aside are put back first; the tar is
+    laid; every file that the list does not name is put aside (moved out of dist/, not deleted); then every file is
+    hashed and compared with the list. The result says how many are identical and names each one that is not.
+    Nothing is stamped here: the check runs before job_run.py sets the code line of the container's build record.
+    """
+    import hashlib
+    import shutil
+
+    out = {"name": name}
+    dist = Path(app) / "dist"
+    aside = Path(app) / ".put-aside"
+    back = 0
+    if aside.exists():
+        for p in [q for q in aside.rglob("*") if q.is_file()]:
+            dest = Path(app) / p.relative_to(aside)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(p), str(dest))
+            back += 1
+    out["put_back_first"] = back
+    r = subprocess.run(["tar", "-C", app, "-xf", f"{mnt}/{name}.tar"], capture_output=True, text=True, timeout=300)
+    out["laid_exit"] = r.returncode
+    out["laid_files"] = len(subprocess.run(["tar", "-tf", f"{mnt}/{name}.tar"], capture_output=True, text=True, timeout=60).stdout.split())
+    want = {}
+    for line in Path(f"{mnt}/{name}.sha256").read_text().splitlines():
+        if line.strip():
+            h, p = line.split(None, 1)
+            want[p.strip()] = h
+    moved = []
+    for p in [q for q in dist.rglob("*") if q.is_file()]:
+        rel = str(p.relative_to(app))
+        if rel not in want:
+            dest = aside / rel
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(p), str(dest))
+            moved.append(rel)
+    out["put_aside"] = len(moved)
+    same, differ, missing = 0, [], []
+    for rel, h in want.items():
+        p = Path(app) / rel
+        if not p.is_file():
+            missing.append(rel)
+            continue
+        d = hashlib.sha256()
+        with open(p, "rb") as fh:
+            for b in iter(lambda: fh.read(1 << 20), b""):
+                d.update(b)
+        if d.hexdigest() == h:
+            same += 1
+        else:
+            differ.append(rel)
+    left = sum(1 for q in dist.rglob("*") if q.is_file())
+    out.update({"files_in_checkout": len(want), "files_in_dist_now": left, "identical": same, "different": differ[:40], "missing": missing[:40], "only_here": left - same - len(differ)})
+    try:
+        out["build_record"] = json.loads((dist / "build-record.json").read_text())
+    except Exception as e:  # noqa: BLE001
+        out["build_record"] = f"UNREADABLE {e}"
+    return out

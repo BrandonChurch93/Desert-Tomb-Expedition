@@ -44,6 +44,15 @@ const SPLIT = process.env.DTE_SPLIT || ''; let gpuAll = []; meta.splitRun = SPLI
 // switch XRDevice.frameClearEnabled). That clear reads three values back from the GPU side and so waits for it;
 // a real headset browser has no such step. The game is not touched. Only for the job 5 split, never for rows.
 const NOCLEAR = process.env.DTE_NO_FRAME_CLEAR === '1'; meta.emulatorFrameClear = !NOCLEAR;
+// DTE_SCENE_HOOK=1 (ruling 538xg item 5; off in every other run): the page gets the listener that the three.js library
+// itself reports its scenes and its renderer to (its own developer-tools event "observe"), so that a measuring tool
+// can read the scene by code (sweep-view.mjs). Listening only; no file of the game is touched.
+const HOOK = process.env.DTE_SCENE_HOOK === '1'; meta.sceneHook = HOOK;
+// DTE_PAGE_QUERY=<k=v[&k=v]> (ruling 538xi item 3: the second state of a build, e.g. fixedLights=0): added to the
+// address the tool opens the page at. The tool itself and the game are not touched; the address the page ended at is
+// written to the summary (pageSearch), so that each result says which state it measured.
+const PAGE_QUERY = process.env.DTE_PAGE_QUERY || ''; meta.pageQuery = PAGE_QUERY || null;
+const SCENE_HOOK = "(() => { const T = new EventTarget(); const S = window.__P494_SCENE__ = { scenes: [], renderers: [] }; T.addEventListener('observe', (ev) => { const d = ev.detail; if (d && d.isScene) S.scenes.push(d); else if (d && d.isWebGLRenderer) S.renderers.push(d); }); window.__THREE_DEVTOOLS__ = T; })();\n";
 const pull = async () => {
   if (!page || pulling || closed) return;
   pulling = true;
@@ -87,7 +96,8 @@ chromium.launch = async (opts) => {
     const newPage0 = context.newPage.bind(context);
     context.newPage = async () => {
       const p = await newPage0();
-      await p.addInitScript({ content: (CAUSE ? 'window.__P494_CAUSE__ = true;\n' : '') + (SPLIT ? `window.__P494_SPLIT__ = ${JSON.stringify(SPLIT)};\n` : '') + (NOCLEAR ? "(() => { const t = setInterval(() => { if (window.__EMU__) { window.__EMU__.frameClearEnabled = false; window.__P494_NOCLEAR_SET__ = true; clearInterval(t); } }, 5); })();\n" : '') + PROBE_SCRIPT });
+      if (PAGE_QUERY) { const goto0 = p.goto.bind(p); p.goto = (url, o) => goto0(String(url) + (String(url).includes('?') ? '&' : '?') + PAGE_QUERY, o); }
+      await p.addInitScript({ content: (HOOK ? SCENE_HOOK : '') + (CAUSE ? 'window.__P494_CAUSE__ = true;\n' : '') + (SPLIT ? `window.__P494_SPLIT__ = ${JSON.stringify(SPLIT)};\n` : '') + (NOCLEAR ? "(() => { const t = setInterval(() => { if (window.__EMU__) { window.__EMU__.frameClearEnabled = false; window.__P494_NOCLEAR_SET__ = true; clearInterval(t); } }, 5); })();\n" : '') + PROBE_SCRIPT });
       if (CAUSE && !tracing) { try { await browser.startTracing(p, { categories: ['-*', 'v8', 'disabled-by-default-v8.gc', 'disabled-by-default-v8.compile', 'blink.user_timing'] }); tracing = true; } catch (e) { meta.traceError = String(e.message || e).slice(0, 200); } }
       const cdp = await context.newCDPSession(p);
       await cdp.send('Network.enable');
@@ -114,6 +124,7 @@ chromium.launch = async (opts) => {
   browser.close = async () => {
     await pull();
     if (!meta.gl) { try { meta.engineGl = (await page.evaluate(() => window.__DTE__.info())).gl; meta.gl = await glProbe(page); } catch (e) { meta.glError = String(e.message || e).slice(0, 200); } }
+    try { meta.pageSearch = await page.evaluate(() => window.location.search); } catch (e) { meta.pageSearch = 'UNREADABLE'; }
     if (CAUSE) { try { meta.progUse = await page.evaluate(() => window.__P494__.uses()); } catch (e) { meta.progUseError = String(e.message || e).slice(0, 200); } }
     try { meta.harnessCost = await page.evaluate(() => window.__P494__.harnessCost()); } catch (e) { meta.harnessCostError = String(e.message || e).slice(0, 200); }
     if (tracing) { try { const buf = await browser.stopTracing(); const j = JSON.parse(buf.toString('utf8')); trace = Array.isArray(j) ? j : (j.traceEvents || []); } catch (e) { meta.traceError = String(e.message || e).slice(0, 200); } }
