@@ -29,6 +29,7 @@
     "animatic": "node tools/animatic.mjs",
     "sound": "node tools/sound.mjs",
     "sound-package": "node tools/sound-package.mjs",
+    "mix": "node tools/mix.mjs",
     "walk": "node tools/walk.mjs",
     "perform": "node tools/perform.mjs",
     "film": "node tools/film-run.mjs",
