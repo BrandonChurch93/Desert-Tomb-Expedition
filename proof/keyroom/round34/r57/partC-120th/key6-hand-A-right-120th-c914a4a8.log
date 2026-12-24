@@ -1,0 +1,33 @@
+chain: 20:56:37 MST start hand part A key-taking hand right; packs in dist/audio: ; HEAD c914a4a8e6446a9b1a91101690ac0247178bd4f4; browsers running before the start: 0; memory available 7142 MB
+emulator: dist/ code df000cf77028541815152cba1e627b8a6765c3e038a116752adb5b9ae12c08f2
+[39s] sections | camp_extras:ready ramp_corridors:ready pillars_treasury:not bridge_keyroom:not gallery_hall:not gallery_kings_near:not gallery_scorpion:not burial:not escape:not gallery_kings_far:not
+[92s] sections | camp_extras:ready ramp_corridors:ready pillars_treasury:ready bridge_keyroom:ready gallery_hall:ready gallery_kings_near:ready gallery_scorpion:ready burial:ready escape:ready gallery_kings_far:ready
+[98s] session | presenting true, 2 eye views, tick 0; emulator iwer 2.9.2; walker [25.56, 55.01] area 1 tick 0
+[100s] mode | TRACKED HANDS: pinch of the index finger, the shared arm swing
+[101s] camp | start [25.56, 55.01] area 1 tick 3; torch:camp_crate,unlit prybar:camp_crate key:pedestal; pry bar at [22.00, -0.95, 54.45], torch at [22.40, -0.94, 54.39]
+[254s] camp pry bar | 761 ticks of the shared arm swing from [25.56, 55.01] to [22.59, 54.76] (0.67 m from the point, HELD: no nearer for 1.5 s of swinging); right hand 0.85 m from the head (arm 1); pinch: main grab@768:pickup(Picked up prybar); torch:camp_crate,unlit prybar:main_hand key:pedestal
+[257s] hand point | the game's own hand point at this let-go [22.72, -0.30, 54.73]; the place given to the emulator [22.59, -0.30, 54.76]; apart [0.124, 0.002, -0.027] m (rig yaw 1.38); the tool keeps its offset [0.13, 0, 0.015]
+[257s] camp pry bar | let go at the ride point (0.70 m from the head): main release@772:holster(prybar rides on the walker); torch:camp_crate,unlit prybar:rides_at key:pedestal
+[274s] camp torch | 25 ticks of the shared arm swing from [22.59, 54.76] to [22.59, 54.76] (0.41 m from the point); left hand 0.65 m from the head; pinch: other grab@801:pickup(Picked up torch); torch:other_hand,unlit prybar:rides_at key:pedestal
+[311s] camp lamp | 357 ticks of the shared arm swing from [22.59, 54.76] to [24.65, 53.07] (0.18 m from the point); left hand at the flame, 1.09 m from the head; actions: other use@1162:light_torch(Lit torch at camp oil lamp); torch:other_hand,lit prybar:rides_at key:pedestal
+[312s] RESULT 0 camp set-up by tracked hands | works | the pulling hand of this run is the RIGHT (the page's place for it: "main_hand"), the torch is kept in the left ("other_hand"); torch:other_hand,lit prybar:rides_at key:pedestal at tick 1168; WORDS: texts drawn since the last step: "Take the torch." "Take the pry bar." "Take the sun disc." "E: Light wall torch" "Light wall torch" "E: Light oil channel" "Light oil channel" "E: Strike scorpion" "Strike scorpion" "Pinch thumb to middle finger to turn." "Pinch to take the torch." "Pinch to take the sun disc." "Touch the torch to the lamp flame."; word sprites showing now: none
+[332s] units | rows by unit: {"bridge":12,"bridge_keyroom":7,"burial":20,"camp":19,"corridors":1,"escape":6,"exterior":1,"front":5,"gallery":21,"hands":11,"keyroom":20,"pillars":13,"props":4,"ramp":18,"scorpion":2,"treasury":17,"world":1}; the Key Room's unit: keyroom
+[333s] room start | the test put the walker at [0.00, -63.50] area 5 tick 1168 after 0 tick(s) of settling; state id camp_torch_lit; set-backs 0; torch:other_hand,lit prybar:rides_at key:pedestal; 26 meshes of keyroom drawn, flagged drawn 0 []
+[333s] room start | mechanisms: keyRoomWallTorchesLit=[false,false] keyRoomSmallCreaturesScattered=false keyRoomSmallCreaturesScatteredAtS=-1.000 keyTaken=false keyRoomTrapActive=false keyRoomDoorsDropped=false keyRoomDoorsLockedOpen=false keyRoomGearsJammed=false keyRoomCeilingDropM=0.000 keyRoomDoorDropProgress=0.000
+[333s] part | PART A; tracked hands; pulling hand RIGHT; sound contexts ["running","running"]; packs answered with silence by the TEST: pack_core, pack_beds, pack_mechanisms, pack_creatures_escape; sounds the page started: F01@7 F01@15 F01@23 F01@31 F01@39 F01@47 F01@55 F01@63 F01@71 F01@79 F01@87 F01@95 F01@103 F01@111 F01@119 F01@127 F01@135 F01@143 F01@151 F03@159 F03@167 F03@175 F03@183 F03@203 F03@231 F03@263 L05@283 F03@307 F03@367 F03@427 F03@487 F03@547 L05@559 F03@607 F03@667 H01@768 H02@772 H23@801 F03@814 F03@822 F03@830 F03@838 F03@846 F03@854 F03@862 F03@870 F03@878 F03@886 F03@894 F03@902 L01@902 F03@910 F03@918 F03@926 F03@942 F03@970 F03@1002 F03@1042 F01@1102 H15@1162
+[333s] packs | packs answered with SILENCE by the test (SILENT_PACK=1)
+[663s] RESULT pull rows, part A | NOT RUN | broke off: page.evaluate: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /home/user/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --
+[663s] STOPPED | page.evaluate: Target page, context or browser has been closed
+    at Object.report (/home/user/workspace/dte/tools/lib/emulator.mjs:95:34)
+    at /home/user/workspace/dte/out/work/keyroom_r55/key_rows.mjs:463:23
+
+==== RESULTS ====
+0 camp set-up by tracked hands | works | the pulling hand of this run is the RIGHT (the page's place for it: "main_hand"), the torch is kept in the left ("other_hand"); torch:other_hand,lit prybar:rides_at key:pedestal at tick 1168; WORDS: texts drawn since the last step: "Take the torch." "Take the pry bar." "Take the sun disc." "E: Light wall torch" "Light wall torch" "E: Light oil channel" "Light oil channel" "E: Strike scorpion" "Strike scorpion" "Pinch thumb to middle finger to turn." "Pinch to take the torch." "Pinch to take the sun disc." "Touch the torch to the lamp flame."; word sprites showing now: none
+pull rows, part A | NOT RUN | broke off: page.evaluate: Target page, context or browser has been closed
+Browser logs:
+
+<launching> /home/user/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell --disable-field-trial-config --disable-background-networking --disable-background-timer-throttling --disable-backgrounding-occluded-windows --disable-back-forward-cache --disable-breakpad --disable-component-extensions-with-background-pages --disable-component-update --no-default-browser-check --
+chain: 21:07:55 MST end hand part A; exit code 1
