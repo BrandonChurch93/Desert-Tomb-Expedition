@@ -1,0 +1,131 @@
+{
+  "project": "Desert Tomb Expedition",
+  "madeAtMountainTime": "Dec 24, 2026, 4:39:16 PM MST",
+  "commit": "5018f17cc0b73adb62417f188cb7a1b094998628",
+  "branch": "HEAD",
+  "workingTreeClean": true,
+  "codeHash": "b5ecb800cb93f77cfcf1a23be90eb98f5d77bfe17965cbde0873a8da24e3cfb5",
+  "machine": {
+    "hostname": "space-sandbox",
+    "platform": "linux",
+    "arch": "x64",
+    "release": "6.1.155",
+    "cpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+    "memGb": 7.8,
+    "node": "v20.20.2"
+  },
+  "what": "tools/record-walk.mjs",
+  "command": "node tools/record-walk.mjs --from-tick 16341 --ticks 108 --size 320x180 --fps 5 --tier film --camera walker --frames-dir /home/user/workspace/escape_work/out/work/495cg/06_5018f17c_no_sched",
+  "tier": "film",
+  "seed": null,
+  "size": "320x180",
+  "fps": 5,
+  "tickHz": 60,
+  "fromTick": 16341,
+  "ticks": 108,
+  "framesAsked": 9,
+  "framesWritten": 9,
+  "firstFrameTick": 16341,
+  "lastFrameTick": 16437,
+  "startState": {
+    "tick": 16341,
+    "stateId": "keyroom_trap_active",
+    "areaId": "6",
+    "walker": [
+      -0.5378385754204525,
+      -3.5,
+      -69.3018489458978
+    ]
+  },
+  "endState": {
+    "tick": 16437,
+    "stateId": "keyroom_unlocked",
+    "areaId": "6",
+    "walker": [
+      0,
+      -3.5,
+      -69.5
+    ]
+  },
+  "eyes": [
+    {
+      "name": "walker",
+      "source": "the walker's eye",
+      "firstTick": 16341,
+      "lastTick": 16437,
+      "frames": 9,
+      "firstCamera": null,
+      "lastCamera": null,
+      "pageOpenedAfresh": false
+    }
+  ],
+  "pieceStart": null,
+  "cameraFile": null,
+  "secondsPerFrame": {
+    "mean": 21.011,
+    "median": 18.758,
+    "min": 18.545,
+    "max": 38.591,
+    "first": 38.591
+  },
+  "secondsOfEachFrame": [
+    38.591,
+    19.083,
+    19.35,
+    18.8,
+    18.743,
+    18.629,
+    18.758,
+    18.604,
+    18.545
+  ],
+  "wallSeconds": 212.904,
+  "pageErrors": [],
+  "chromium": {
+    "executablePath": "/home/user/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
+    "revision": "1255",
+    "kind": "chromium headless shell",
+    "version": "Google Chrome for Testing 159.0.8154.6",
+    "browserVersion": "159.0.8154.6",
+    "flags": [
+      "--use-angle=swiftshader",
+      "--use-gl=angle",
+      "--enable-unsafe-swiftshader",
+      "--ignore-gpu-blocklist",
+      "--force-color-profile=srgb",
+      "--force-device-scale-factor=1",
+      "--disable-gpu-vsync",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows",
+      "--hide-scrollbars",
+      "--mute-audio"
+    ]
+  },
+  "outsideLaunchFlags": [],
+  "droppedLaunchFlags": [],
+  "launchFlags": [
+    "--use-angle=swiftshader",
+    "--use-gl=angle",
+    "--enable-unsafe-swiftshader",
+    "--ignore-gpu-blocklist",
+    "--force-color-profile=srgb",
+    "--force-device-scale-factor=1",
+    "--disable-gpu-vsync",
+    "--disable-background-timer-throttling",
+    "--disable-renderer-backgrounding",
+    "--disable-backgrounding-occluded-windows",
+    "--hide-scrollbars",
+    "--mute-audio"
+  ],
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sound": "none: the clip has no sound stream",
+  "clip": null,
+  "rawFrames": {
+    "folder": "06_5018f17c_no_sched",
+    "files": 9,
+    "name": "frame-%06d.png",
+    "encodeLater": "ffmpeg -framerate 5 -i frame-%06d.png -an -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart <out.mp4>"
+  }
+}
