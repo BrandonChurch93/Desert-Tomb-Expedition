@@ -196,17 +196,27 @@ function readReviewStop(progressText, stopNumber) {
   return { line: 1, value: null };
 }
 
-/** Finds a recorded performer whole-play length in kit/PROGRESS.md (in minutes). */
-function findRecordedPlayMinutes(progressText) {
+/** A line records a play length only if it names it: "whole play", "play length" or "length of the play". */
+const PLAY_LENGTH_PHRASE = /\bwhole[\s-]+play\b|\bplay[\s-]+length\b|\blength\s+of\s+(?:the\s+)?(?:whole\s+)?play\b/i;
+/** What follows the minutes of a clock stamp ("4:59 AM MT", "16:20 UTC"), not of a length. */
+const CLOCK_STAMP_TAIL = /^\s*(?:AM|PM|MT|MST|MDT|UTC)\b/i;
+
+/**
+ * Finds a recorded performer whole-play length in kit/PROGRESS.md (in minutes).
+ * Only lines that hold a play-length phrase are read; the word "performer" alone is not enough.
+ * An m:ss followed by AM, PM, MT, MST, MDT or UTC is a clock stamp and is skipped.
+ */
+export function findRecordedPlayMinutes(progressText) {
   const lines = progressText.split(/\r?\n/);
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
-    if (/performer|whole\s+play|play\s+length/i.test(line)) {
-      const mmss = line.match(/\b(\d{1,2}):(\d{2})\b/);
-      if (mmss) return { found: true, minutes: Number(mmss[1]) + Number(mmss[2]) / 60, line: i + 1, raw: mmss[0] };
-      const mins = line.match(/\b(\d+(?:\.\d+)?)\s*(?:min|minutes)\b/i);
-      if (mins) return { found: true, minutes: Number(mins[1]), line: i + 1, raw: mins[0] };
+    if (!PLAY_LENGTH_PHRASE.test(line)) continue;
+    for (const mmss of line.matchAll(/\b(\d{1,2}):(\d{2})\b/g)) {
+      if (CLOCK_STAMP_TAIL.test(line.slice(mmss.index + mmss[0].length))) continue;
+      return { found: true, minutes: Number(mmss[1]) + Number(mmss[2]) / 60, line: i + 1, raw: mmss[0] };
     }
+    const mins = line.match(/\b(\d+(?:\.\d+)?)\s*(?:min|minutes)\b/i);
+    if (mins) return { found: true, minutes: Number(mins[1]), line: i + 1, raw: mins[0] };
   }
   return { found: false, minutes: null, line: 1, raw: null };
 }
