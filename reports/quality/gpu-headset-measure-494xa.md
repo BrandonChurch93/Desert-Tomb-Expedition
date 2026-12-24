@@ -1,6 +1,6 @@
 # GPU and headset measurements, job 494xa
 
-Written 9:49 AM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+Written 10:29 AM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
 
 ## Read this first
 
@@ -26,7 +26,7 @@ Written 9:49 AM MST, Thursday, December 24, 2026, by the GPU and headset measure
 | Picture size | 320x180 unless a row says 3360x1760 | MEASURED |
 | Link | not throttled unless a row gives a speed; throttled runs add 20 ms delay | MEASURED |
 
-What was sent to the GPU: 241 jobs came back with a result (227 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 59,329 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,600 s for a run with hardware drawing (12,000 s for the one walk of job 494zs; 1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
+What was sent to the GPU: 243 jobs came back with a result (229 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 59,804 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,600 s for a run with hardware drawing (12,000 s for the one walk of job 494zs; 1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
 
 No job was still running when this was written. The longest job of all was tracked hands on software drawing with no wall torch: 9,491 s (limit 14,000 s, sent 3:11 PM MST, back 5:49 PM MST).
 
@@ -1927,6 +1927,36 @@ Standing ruling 538xv, on the Joiner's call of 9:34 AM Dec 24. Head: `join/candi
 - Said to the Judge with the logs (9:48 AM): the build-record stamp and the image's `tools/lib/serve.mjs`, as for the 129th. The Judge mailed at 9:49 AM that both walks are admitted as PASS under rulings 538xv and 538yi, with all attachment hashes, the 1,006 of 1,006 dist match and the page code verified and the disclosed items accepted (STATED by the Judge).
 - Tools: `tools/measure-494xa/walk_report.py`, `loading_view.py`, `long_frames_ticks.py`. Files: `out/work/494xa/zw130/`.
 
+### Ruling 538xv. The two gate walks on the 131st merge on the T4
+
+Standing ruling 538xv, on the Joiner's call of 10:13 AM Dec 24. Head: `join/candidate-131-batch` @ `4a924ffa9f1d65a362b9b1a4f14fb87e18db4c10`, final by the Joiner's word (STATED by the Joiner). Against the 130th it adds 2 files under `tools/` (`tools/proposals/film-cameras-495ar.json`, `tools/reports/film-runner-design-495ar.md`) and nothing else (git diff). Real checkout, `npm run build`: page code `c5e5fb8a4ed8736e9c6e81b02e3b86f2534f5028a366280c22702109b9d800f9`, the same as the 130th; 1,006 files, 386,497,451 B, sound packs 4 of 4; its dist differs from the 130th's in one file, the build record. Dist of a real checkout, laid and hashed on the T4 (1,006 of 1,006). New runs on this head, nothing carried over. The same drive (sha256 `07f1897e…a47f`), wrapper, page (`?mode=live&tier=rough`, 320x180) and machine type as for the 126th to 130th; software headset session (iwer 2.9.2, Quest 3 emulated, both eyes); one Tesla T4 each, limit 3,600 s each, one try each, both sent 10:15 AM, both exit 0; renderer `ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)`. Not a physical Quest. MEASURED unless marked, 1 run each.
+
+| What | a) tracked hands | b) controllers | Line of ruling 538yd |
+|---|---|---|---|
+| Steps passed | 23 of 23 | 23 of 23 | |
+| Set-backs / page errors / forbidden calls | 0 / 0 / 0 | 0 / 0 / 0 | |
+| Game ticks | 14,851 | 12,913 | |
+| Wall seconds by the walk tool / whole job step | 326.8 s / 328.4 s | 144.6 s / 146.2 s | |
+| Page open to ready | 3.62 s | 2.08 s | at most 15 s: met |
+| Page open to session start | 10.11 s | 10.62 s | |
+| Frames over 1 s before the session | 2,349 ms and 3,210 ms | 2,595 ms and 3,345 ms | |
+| Programs before session start | 66 (3,713 ms in shader calls) | 66 (3,844 ms) | |
+| Session frame 1 | 19.6 ms, 0 programs | 15.7 ms, 0 programs | 0 programs: met by the letter only |
+| Session frame 2 | 5,789 ms, 25 programs (5,591 ms in shader calls) | 6,188 ms, 25 programs (6,011 ms) | |
+| Frames over 1 s in the session | 5 | 5 | at most 1: not met |
+| Programs after that opening frame | 233 in 157 frames, 12,568 ms in shader calls | 233 in 157 frames, 13,607 ms | |
+| Frames over 500 ms in the session | 8 | 9 | |
+| Frame ms in the session: median / 95th / worst | 16.2 / 57.8 / 5,789.3 | 16.8 / 52.7 / 6,188.3 | |
+| Frames in the session | 13,170 | 4,933 | |
+| GPU memory, highest | 1,960 MiB | 1,889 MiB | |
+| GPU busy share, median | 27 % | 23 % | |
+
+- Frames over 1 s, tracked hands: Dig Camp 5,789 ms (25 programs), ending at tick 658; Blade Bridge 5,011 ms (23), ending at tick 6,728; Blade Bridge 2,137 ms (9), ticks 6,728 to 6,790; Burial Chamber on the run out 1,009 ms (10), ticks 11,236 to 11,244; Key Room on the run out 1,071 ms (6), ticks 12,398 to 12,458.
+- Frames over 1 s, controllers: Dig Camp 6,188 ms (25), ending at tick 327; Blade Bridge 5,580 ms (23), ending at tick 5,933; Blade Bridge 2,300 ms (9), ticks 5,933 to 5,957; Burial Chamber on the run out 1,083 ms (10), ticks 9,704 to 9,712; Key Room on the run out 1,084 ms (6), ticks 10,637 to 10,693. The ticks are brackets, as above.
+- The same five places as on the 129th and the 130th. The hands walk's Burial Chamber frame is over 1 s again (1,009 ms; under 1 s on the 130th, 1,149 ms on the 129th) on a page with the same code as the 130th, so that frame sits at the 1 s line and its count moves with run spread (the three figures MEASURED, the reading STATED).
+- Said to the Judge with the logs (10:28 AM): the build-record stamp and the image's `tools/lib/serve.mjs`, as for the 129th and 130th. The walks count for the gate only once the Judge admits them; no word from the Judge at the time of writing (10:29 AM).
+- Tools as for the 130th. Files: `out/work/494xa/zw131/`.
+
 ### Order 495aq task 3. Do pieces cut at a shot boundary join clean on a T4 (tick 16,581)
 
 Orders of 8:55 AM Dec 24. Page drawing on a cloud Tesla T4 with the recorder `tools/record-walk.mjs` of `candidate/record-walk-494zx` @ `a0bb2eec`, film detail, 1920x1080, 60 fps, every frame written as PNG; dist of a real checkout, laid and hashed on the T4 (1,006 of 1,006). Not a headset session and not a physical Quest; a T4 is not the chip of a Quest 3; real Quest 3 UNKNOWN. Test clips only, no film take kept. Tools: `tools/measure-494xa/job_join.py` (the job), `submit-join.sh`, `join_unpack.py`, `compare-frames.mjs` (the compare on the T4), `frame_compare.py`. Renderer in all four runs: `ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)`. All figures MEASURED; exit 0 and 0 page errors in every piece.
@@ -2097,6 +2127,7 @@ The runs in the second table, in order: the 121st, controllers ; the 121st + hol
 - 9:00 AM Dec 24, order 495aq task 2 (the 129th): one script with 2 runs, each accepted in one try. 431.4 s and 140.0 s of tool time on a T4 each (limit 3,600 s each), and 1 call to wait for both. Spend as the platform states it: 120,348 before, 120,695 after (it lags). Nothing in flight at the end. Job apps by my log: 255. No refusal.
 - 9:14 AM Dec 24, order 495aq task 3 (join test at tick 16,581): one script with 4 runs, each accepted in one try. 118.8 s, 119.2 s, 152.4 s and 312.7 s of tool time on a T4 each (limit 3,300 s in the tool, 3,600 s on the job), and 1 call to wait for all four. Spend as the platform states it: 120,829 before, 121,006 after.
 - 9:37 AM Dec 24, ruling 538xv (the 130th): one script with 2 runs, each accepted in one try. 331.6 s and 135.9 s of tool time on a T4 each (limit 3,600 s each), and 1 call to wait for both. Spend as the platform states it: 121,599 before, 122,016 after (it lags). Nothing in flight at the end. Job apps by my log: 263. No refusal.
+- 10:15 AM Dec 24, ruling 538xv (the 131st): one script with 2 runs, each accepted in one try. 326.8 s and 144.6 s of tool time on a T4 each (limit 3,600 s each), and 1 call to wait for both. Spend as the platform states it: 123,548 before, 124,099 after (it lags). Nothing in flight at the end. Job apps by my log: 266. No refusal.
 - Steady GPU time per frame inside the Treasury at 3360x1760, median on the T4: 4.05 ms on 494yf and 5.21 ms on 494xw (send (ii), by overlay); 3.92 ms on the 125th, 5.97 ms on the 126th with its fixed count and 4.87 ms on the 126th with `?fixedLights=0` (the send of 4:19 AM). It was not measured on the 121st or on the 123rd alone.
 
 ## What is UNKNOWN or open
