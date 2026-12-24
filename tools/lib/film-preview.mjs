@@ -61,6 +61,20 @@ export function takeNote(shotMap, take, lastTickShown) {
   return { name, ok: true, detail: about };
 }
 
+/**
+ * Ruling 538zw: the film keeps the page's built-in route (the engine's autopilot); the take of `npm run perform` is
+ * not used for the film. The note says so in the plan, and names where that take would plug in if Brandon overrules.
+ */
+export const ROUTE_RULING = '538zw';
+export function routeNote(shotMap) {
+  const builtIn = shotMap.walk !== PERFORM_WALK;
+  return {
+    name: `the film's walk is the page's built-in route (Ruling ${ROUTE_RULING})`, ok: builtIn, route: builtIn ? 'built-in' : PERFORM_WALK,
+    detail: `${builtIn ? `the engine's autopilot, last moving tick ${shotMap.walkLastMovingTick}; the take of npm run perform is not used for the film` : `the shot map names the walk "${PERFORM_WALK}", which Ruling ${ROUTE_RULING} does not allow`}. `
+      + `Where that take would plug in if Brandon overrules: one engine call that starts it at tick 0, offered on window.__DTE__ (src/capture/interface.ts); then the recorder's --walk ${PERFORM_WALK}, "walk": "${PERFORM_WALK}" in the shot map, and all 32 first ticks and the kings' schedule picked again on that take`,
+  };
+}
+
 /** Whether Brandon's prompt text is in (the test of film.promptNote), and the text. */
 export function promptState(config) {
   const text = config?.film?.promptText;

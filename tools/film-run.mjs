@@ -47,7 +47,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PNG } from 'pngjs';
 import { kingsAt, readKingsSchedule } from './lib/film-kings.mjs';
-import { PERFORM_REPORT, checkMix, encodeFrames, frameHashes, highestPreviewNumber, joinOpening, performTake, planCuts, previewFileName, previewNumbersSeen, probe, putSoundUnder, takeNote, wholeFilmView } from './lib/film-preview.mjs';
+import { PERFORM_REPORT, ROUTE_RULING, routeNote, checkMix, encodeFrames, frameHashes, highestPreviewNumber, joinOpening, performTake, planCuts, previewFileName, previewNumbersSeen, probe, putSoundUnder, takeNote, wholeFilmView } from './lib/film-preview.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const WALKER_EYE = 'walker';
@@ -124,11 +124,12 @@ export function planFilm({ cutList, config, shotMap, cameraIds = [], fileCameraI
   // Order 495bm: the view whole.film, and the take of npm run perform (asked only when a report is handed in, or null for none).
   const view = wholeFilmView(config); const isPreview = tier === view.tier;
   notes.push({ name: 'drawn as the view whole.film', ok: isPreview && size === view.size && fps === view.fps, detail: `${size}, tier ${tier}, ${fps} frames a second; whole.film is ${view.size}, tier ${view.tier}, ${view.fps} frames a second (${view.format})` });
+  const route = routeNote(shotMap); notes.push(route); // Ruling 538zw; it stands before the take's note, which stays the last
   let take = null;
   if (performReport !== undefined) { take = performTake(performReport, config); notes.push(takeNote(shotMap, take, pieces.reduce((x, p) => Math.max(x, p.lastTick), 0))); }
 
   const sends = Math.ceil(pieces.length / PIECES_A_SEND);
-  return { fps, gridFps, view, isPreview, take, cutFromPerformTake: take ? notes[notes.length - 1].ok : null, tickHz, maxSeconds, size, tier, pieces, totals: { pieces: pieces.length, bars, seconds, frames, sends }, checks, notes, ok: checks.every((c) => c.ok) };
+  return { fps, gridFps, view, isPreview, route: route.route, take, cutFromPerformTake: take ? notes[notes.length - 1].ok : null, tickHz, maxSeconds, size, tier, pieces, totals: { pieces: pieces.length, bars, seconds, frames, sends }, checks, notes, ok: checks.every((c) => c.ok) };
 }
 
 /** After a piece is drawn: its record against the plan. Returns the list of what is wrong (empty when it passes). */
@@ -269,7 +270,7 @@ export function makePreview({ plan, takeDir, body, sound = null, opening = null,
     log(`film-run: whole-film preview ${out}: the ${c.cut} cut, ${got.frames} frames at ${got.rate}, ${got.size}; sound streams ${got.soundStreams}; the body is ${bodyTheSame ? 'the same frame for frame' : 'NOT the same'}; ${ok ? 'passes' : 'FAILS'}`);
   });
   const soundSays = mixFile ? `the mix handed in: ${mixFile} (${mix.soundSeconds} s, sha256 ${sha256(readFileSync(mixFile))}); how it sounds is UNKNOWN until Brandon has heard it` : 'none: no mix was handed in (--sound), so the preview has no sound stream';
-  const record = { what: 'the whole-film preview (view whole.film)', says: cuts.says, sound: soundSays, tier: plan.tier, size: plan.size, framesASecond: plan.fps, drawnAsWholeFilmView: plan.isPreview && plan.size === plan.view.size && plan.fps === plan.view.fps, cutFromPerformTake: plan.cutFromPerformTake, performTake: plan.take, body: { file: body, sha256: sha256(readFileSync(body)), frames: bodyHashes.length }, files, ok: files.every((f) => f.ok) };
+  const record = { what: 'the whole-film preview (view whole.film)', says: cuts.says, sound: soundSays, tier: plan.tier, size: plan.size, framesASecond: plan.fps, drawnAsWholeFilmView: plan.isPreview && plan.size === plan.view.size && plan.fps === plan.view.fps, walk: plan.route === 'built-in' ? `the page's built-in route (Ruling ${ROUTE_RULING})` : plan.route, cutFromPerformTake: plan.cutFromPerformTake, performTake: plan.take, body: { file: body, sha256: sha256(readFileSync(body)), frames: bodyHashes.length }, files, ok: files.every((f) => f.ok) };
   writeFileSync(join(dir, 'preview.json'), JSON.stringify(record, null, 1) + '\n');
   log(`film-run: ${cuts.says}; sound: ${soundSays}`);
   return record;
