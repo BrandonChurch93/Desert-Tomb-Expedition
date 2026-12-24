@@ -59,7 +59,7 @@ import { serveDist, ensureBuiltAsync } from './lib/serve.mjs';
 import { loadConfig } from './lib/config.mjs';
 import { baseRecord, checkDisk, codeHash, writeJson } from './lib/record.mjs';
 import { args, nowS, parseSize, writePng } from './lib/session.mjs';
-import { kingsAt, kingsMismatch, readKingsSchedule } from './lib/film-kings.mjs';
+import { kingsMismatch, kingsStartRule, readKingsSchedule } from './lib/film-kings.mjs';
 
 /** The tick each frame shows: frame k shows fromTick + round(k * tickHz / fps); frames = round(ticks * fps / tickHz). */
 export function planFrames({ ticks, fps, tickHz, fromTick = 0 }) {
@@ -243,24 +243,32 @@ export async function main(argv = process.argv.slice(2)) {
 
     let tick = (await call('state')).tick;
     if (tick !== 0) throw new Error(`record-walk: the walk opens at tick ${tick}, not 0`);
+    // Order 495bo: the scene is told of every tick. The page's `step` hands the walk's state to the scene once, at
+    // the end of a call; since Ruling 538zl the scene of a stepped capture page keeps the walk's time, and what it
+    // notes at a tick (the moment the Gallery's small scorpions start to run, for one) would otherwise hang on how
+    // the steps were cut and on what was drawn before. One tick a call: the same scene at a tick, whatever came before.
+    const stepTicks = (count) => page.evaluate((n) => { let t = -1; for (let i = 0; i < n; i++) t = window.__DTE__.step(1); return t; }, count);
     // To a tick, undrawn.
-    const stepTo = async (target) => { while (tick < target) { const n = Math.min(600, target - tick); await call('step', n); tick += n; } };
+    const stepTo = async (target) => { while (tick < target) { const n = Math.min(600, target - tick); await stepTicks(n); tick += n; } };
     // The piece-start rule: with a kings' schedule, the way to a first tick draws (unrecorded, at the walker's eye)
     // where the schedule says, then checks the kings' table. Without one it is the undrawn run-up, unchanged.
     const runUpTo = async (target) => {
       if (!kingsSchedule) { await stepTo(target); return; }
-      const want = kingsAt(kingsSchedule, target);
+      const readKings = () => page.evaluate(() => (typeof window.__DTE_KING_LOD_STATE__ === 'function' ? window.__DTE_KING_LOD_STATE__() : []));
+      // The tier the table reads as the page opens decides: rough follows the schedule, any other tier is all full models.
+      const want = kingsStartRule(kingsSchedule, target, (await readKings()).map((k) => k.tier));
       for (const w of want.warmTicks) { await stepTo(w); await call('draw'); }
       await stepTo(target);
-      const start = { tick: target, covered: want.covered, warmTicks: want.warmTicks };
+      const start = { tick: target, covered: want.covered, warmTicks: want.warmTicks, by: want.by, tableTierAtOpen: want.tableTier };
       if (!want.covered) start.why = want.why;
       else {
-        const table = await page.evaluate(() => (typeof window.__DTE_KING_LOD_STATE__ === 'function' ? window.__DTE_KING_LOD_STATE__() : []));
+        const table = await readKings();
         start.kings = table.length; start.onLighterModel = table.filter((k) => k.isLow).length; start.tableTier = [...new Set(table.map((k) => k.tier))];
         start.wrong = kingsMismatch(want.isLow, table);
+        if (start.tableTier.join(', ') !== want.tableTier) throw new Error(`record-walk: the kings' table read tier ${want.tableTier} as the page opened and reads ${start.tableTier.join(', ') || 'nothing'} at tick ${target}`);
       }
       pieceStarts.push(start);
-      console.log(`record-walk: piece start at tick ${target}: ${want.warmTicks.length} warm-up draws${want.covered ? `; ${start.kings} kings, ${start.onLighterModel} on the lighter model; ${start.wrong.length ? 'NOT as the schedule has them' : 'as the schedule has them'}` : `; ${want.why}`}`);
+      console.log(`record-walk: piece start at tick ${target}: ${want.warmTicks.length} warm-up draws${want.covered ? `; ${start.kings} kings, ${start.onLighterModel} on the lighter model; ${start.wrong.length ? 'NOT as the continuous run has them' : want.by === 'tier' ? `all on the full model, as tier ${want.tableTier} keeps them` : 'as the schedule has them'}` : `; ${want.why}`}`);
       if (want.covered && start.wrong.length) throw new Error(`record-walk: at tick ${target} these kings do not wear the model the continuous run has: ${start.wrong.map((x) => `${x.id} (schedule ${x.expected}, page ${x.read})`).join(', ')}`);
     };
     await runUpTo(plan[0]);
@@ -295,7 +303,7 @@ export async function main(argv = process.argv.slice(2)) {
           cameraSet = false; cut.pageOpenedAfresh = true;
         }
       }
-      if (plan[k] > tick) { await call('step', plan[k] - tick); tick = plan[k]; }
+      if (plan[k] > tick) { await stepTicks(plan[k] - tick); tick = plan[k]; }
       if (cut.name !== WALKER_EYE) {
         const t = moveT(cut, k);
         const cam = fileCameras.has(cut.name) ? sampleFileCamera(fileCameras.get(cut.name), t) : await call('filmCamera', cut.name, t);
