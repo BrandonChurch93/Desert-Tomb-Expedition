@@ -12,7 +12,7 @@ for path in sys.argv[1:]:
     ready = next((x['t'] for x in s['samples'] if x.get('s')), None)
     print(f"== {d.get('label') or s.get('label')} | page open to the first game state read {ready} ms | to session start {t0} ms")
     for name, lo, hi in (('page open to ready', 0, ready), ('ready to session start', ready, t0)):
-        part = [r for r in rows if lo <= r[0] < hi] if name != 'page open to ready' else [r for r in rows if r[0] <= hi]
+        part = [r for r in rows if lo < r[0] < hi] if name != 'page open to ready' else [r for r in rows if r[0] <= hi]  # a frame ending at the ready read itself counts before ready, once
         if not part:
             print(f"  {name}: no frame row"); continue
         gaps = [r[1] for r in part]
