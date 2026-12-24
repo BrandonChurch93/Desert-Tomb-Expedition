@@ -698,7 +698,11 @@ export function stepMechanisms(
     if (walkerRoom !== 'outside' && !walkerOnBridgeSpan) {
       if (walkerMovingTowardExit) {
         // Gentle atmospheric rise capped well below eye height (0.45 m) while moving toward exit
-        m.escapeSandLevelM[walkerRoom] = Math.min(0.45, m.escapeSandLevelM[walkerRoom] + dtSeconds * 0.02);
+        const lv = m.escapeSandLevelM[walkerRoom];
+        // Ruling 538tz: on the ramp, sand that rose over the cap eases down to it at 0.5 m/s, never more than 0.01 m a tick
+        m.escapeSandLevelM[walkerRoom] = walkerRoom === 'ramp' && lv > 0.45
+          ? Math.max(0.45, lv - Math.min(0.01, dtSeconds * 0.5))
+          : Math.min(0.45, lv + dtSeconds * 0.02);
       } else {
         m.escapeSandLevelM[walkerRoom] += ESCAPE_ROOM_SAND_RISE_MPS[walkerRoom] * dtSeconds;
       }
