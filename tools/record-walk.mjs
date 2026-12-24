@@ -243,8 +243,13 @@ export async function main(argv = process.argv.slice(2)) {
 
     let tick = (await call('state')).tick;
     if (tick !== 0) throw new Error(`record-walk: the walk opens at tick ${tick}, not 0`);
+    // Order 495bo: the scene is told of every tick. The page's `step` hands the walk's state to the scene once, at
+    // the end of a call; since Ruling 538zl the scene of a stepped capture page keeps the walk's time, and what it
+    // notes at a tick (the moment the Gallery's small scorpions start to run, for one) would otherwise hang on how
+    // the steps were cut and on what was drawn before. One tick a call: the same scene at a tick, whatever came before.
+    const stepTicks = (count) => page.evaluate((n) => { let t = -1; for (let i = 0; i < n; i++) t = window.__DTE__.step(1); return t; }, count);
     // To a tick, undrawn.
-    const stepTo = async (target) => { while (tick < target) { const n = Math.min(600, target - tick); await call('step', n); tick += n; } };
+    const stepTo = async (target) => { while (tick < target) { const n = Math.min(600, target - tick); await stepTicks(n); tick += n; } };
     // The piece-start rule: with a kings' schedule, the way to a first tick draws (unrecorded, at the walker's eye)
     // where the schedule says, then checks the kings' table. Without one it is the undrawn run-up, unchanged.
     const runUpTo = async (target) => {
@@ -298,7 +303,7 @@ export async function main(argv = process.argv.slice(2)) {
           cameraSet = false; cut.pageOpenedAfresh = true;
         }
       }
-      if (plan[k] > tick) { await call('step', plan[k] - tick); tick = plan[k]; }
+      if (plan[k] > tick) { await stepTicks(plan[k] - tick); tick = plan[k]; }
       if (cut.name !== WALKER_EYE) {
         const t = moveT(cut, k);
         const cam = fileCameras.has(cut.name) ? sampleFileCamera(fileCameras.get(cut.name), t) : await call('filmCamera', cut.name, t);
