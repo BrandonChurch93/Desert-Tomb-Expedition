@@ -43,10 +43,10 @@ export function selectPreDoorWarmupSlot(standing: readonly string[]): PreDoorWar
     return { id: 'preDoorRamp', areaIds: ['3'], useConstantLightPool: false };
   }
   if (standing.includes('ramp')) {
-    return { id: 'preDoorPillars', areaIds: ['4', '4a'], useConstantLightPool: false };
+    return { id: 'preDoorPillars', areaIds: ['4', '4a'], useConstantLightPool: true };
   }
   if (standing.includes('pillars') && !standing.includes('bridge')) {
-    return { id: 'preDoorBridgeKeyroom', areaIds: ['5', '6'], useConstantLightPool: true };
+    return { id: 'preDoorBridgeKeyroom', areaIds: ['4a', '5', '6'], useConstantLightPool: true };
   }
   if (standing.includes('bridge') || standing.includes('keyroom')) {
     return { id: 'preDoorGallery', areaIds: ['7'], useConstantLightPool: true };
@@ -102,9 +102,11 @@ export function collectWarmupMeshesForAreas(
   strictAreaMatch = false,
 ): THREE.Object3D[] {
   const targetSet = new Set(areaIds);
+  const areaOrder = strictAreaMatch ? new Map(areaIds.map((id, idx) => [id, idx])) : null;
   const hiddenNameSet = hiddenNames.length > 0 ? new Set(hiddenNames) : null;
   const seenKeys = new Set<string>();
   const out: THREE.Object3D[] = [];
+  const outRank = strictAreaMatch ? new WeakMap<THREE.Object3D, number>() : null;
 
   const visit = (obj: THREE.Object3D, inheritedAreaId: string | undefined, insideHidden: boolean): void => {
     if (obj.userData?.colliderHelper === true) return;
@@ -138,6 +140,9 @@ export function collectWarmupMeshesForAreas(
           }
         }
         if (hasNewKey) {
+          if (outRank && areaOrder && effectiveArea !== undefined) {
+            outRank.set(obj, areaOrder.get(effectiveArea) ?? areaIds.length);
+          }
           out.push(obj);
         }
       }
@@ -149,6 +154,9 @@ export function collectWarmupMeshesForAreas(
   };
 
   visit(worldRoot, undefined, false);
+  if (outRank && out.length > 1) {
+    out.sort((a, b) => (outRank.get(a) ?? areaIds.length) - (outRank.get(b) ?? areaIds.length));
+  }
   return out;
 }
 

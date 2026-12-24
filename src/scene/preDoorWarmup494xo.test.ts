@@ -64,11 +64,11 @@ describe('Job 494xo / Ruling 538uy — pre-door next-area warm-up slot', () => {
     expect(selectPreDoorWarmupSlot(['ramp'])).toEqual({
       id: 'preDoorPillars',
       areaIds: ['4', '4a'],
-      useConstantLightPool: false,
+      useConstantLightPool: true,
     });
     expect(selectPreDoorWarmupSlot(['pillars'])).toEqual({
       id: 'preDoorBridgeKeyroom',
-      areaIds: ['5', '6'],
+      areaIds: ['4a', '5', '6'],
       useConstantLightPool: true,
     });
     expect(selectPreDoorWarmupSlot(['bridge'])).toEqual({
@@ -148,10 +148,15 @@ describe('Job 494xo / Ruling 538uy — pre-door next-area warm-up slot', () => {
       'area_4a_mesh_0',
     ]);
 
-    // 3. Standing in pillars: warms areas 5 + 6 under K=14 (3 total), 0 hidden.
+    // 3. Standing in pillars: warms Treasury (4a) first, then areas 5 + 6 under K=14 (4 total), 0 hidden.
     compiled.length = 0;
     await drainFor(['pillars']);
-    expect(compiled).toEqual(['area_5_mesh_0', 'area_5_mesh_1', 'area_6_mesh_0']);
+    expect(compiled).toEqual([
+      'area_4a_mesh_0',
+      'area_5_mesh_0',
+      'area_5_mesh_1',
+      'area_6_mesh_0',
+    ]);
     expect(deepK14Calls).toBeGreaterThan(0);
 
     // 4. Standing in bridge: warms area 7 under K=14 (2 total), 0 hidden.
