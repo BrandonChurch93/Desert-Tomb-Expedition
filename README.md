@@ -1,85 +1,83 @@
 # Desert Tomb Expedition
 
-A walk-through adventure for VR, in two versions: a showcase version at the highest picture quality, which the showcase film is recorded from, and afterwards a version for Meta Quest in the browser.
+A torchlit walk-through adventure for VR and desktop browsers, built in two stages: first a full-quality showcase world and 4K film captured directly from it (this repository), and afterwards a Meta Quest browser stage documented in `QUEST.md`.
 
-This repo is building the showcase version: the world at full quality and the film made from it.
-
-Stage: the build is running. It started on Dec 2, 2026 and is in Phase 3, the look sample. Phases 0 to 2 are complete. What the page draws today is the world in staging shapes made in code: every part of it is still a stand-in, the look of no part, and it does not ship. The first place, the gallery of kings, is being made by its planned method on work branches.
-
-Written anew by the lead of the build on Dec 2, 2026, in Phase 0 (`kit/08-BUILD-ORDER.md`, Phase 0 · Ground truth, step 10). It is finished at delivery.
+Stage: Phase 7 delivery preparation (pre-freeze). The eight-area world, WebXR controller and tracked-hand locomotion, room occlusion culling, Phase 5 sound package plumbing, portfolio loop exporter (`npm run loop`), public review page source (`review/`, `npm run review`), Quest handover draft (`QUEST.md`), and Phase 7 gate (`tools/gates/phase-7.mjs`) are built. Final 4K film renders, music timing, Review stops 1–3, and public deployment wait on Brandon's approvals and inputs.
 
 ## Where it lives
 
-- The world will be on Vercel, at an address of its own, once the build is delivered. That address does not exist yet.
-- While the build runs there is a working copy for review. It is private, and no address for it is given here.
-- The film gets a review page of its own at delivery, as a page of the same site.
+- Public live world (Vercel): `[TBD — awaits Brandon's public deploy go on the frozen commit]`
+- Public review page (`review/`): `[TBD — awaits final 4K film and public deploy]`
+- Working review page (`npm run review-page`): private build log written to `out/work/review-page/` (gitignored).
 
-## How to run it
+## How to run, build, and test
 
-The page, the build and the tests need Node 20 and npm. The helper commands that draw also need a Chromium of Playwright in its cache on the machine, or the path of one in `DTE_CHROMIUM`; the build drives Chrome for Testing 159 without a window.
+Requires Node 20+, npm, and (for capture/export helpers) `ffmpeg` plus a Playwright Chromium binary (or `DTE_CHROMIUM`).
 
-```
+```bash
 npm ci
-npm run dev        # the page, served on this machine
-npm run build      # the whole static site, into dist/
-npm test
+npm run dev              # serve locally with Vite
+npm run build            # validate config/showcase.json and build static site into dist/
+npm run build:play-only  # build playable-only static bundle
+npm run typecheck        # TypeScript check (tsc --noEmit)
+npm test                 # unit test suite (vitest run)
 ```
 
-`npm run build` checks `config/showcase.json` first and stops if it does not hold. The site it makes is static: relative paths, no server code, no outside calls. Built from this repo alone the world is silent, and that is not a failure (see below).
+The built site in `dist/` is static: relative paths, no server code, and no outside host calls (`npm run hostcheck`, `npm run dist-check`). Built from this public repository alone, the world is silent by design (see Sound below).
 
 ## Modes and address parameters
 
-The mode is read from the address. One example each:
+- `?mode=live`: real-time walk (default).
+- `?mode=autopilot`: plays back a recorded take in real time.
+- `?mode=capture`: deterministic frame-by-frame capture for stills, clips, and the 4K film.
+- `?mode=probe`: measurement mode.
+- `?tier=rough|preview|film`: drawing quality tier.
+- `?seed=1922`: deterministic world seed.
+- `?view=standins|ids|albedo|normals|depth|light|fires`: diagnostic views.
+- `?stats=1`: on-page performance counters.
 
-- `?mode=live`: the world runs in real time and is walked with the keys. This is the default.
-- `?mode=autopilot`: a recorded take is played back in real time. Only the test scene's take exists yet.
-- `?mode=capture`: nothing runs by itself. A frame is drawn when a tool asks for it; this is how stills and the film are made.
-- `?mode=probe`: as `capture`, for measuring. It is thin for now.
+Invalid parameter values clamp to the nearest allowed value with a console note.
 
-Further parameters, never shown on the page:
+## Controls
 
-- `?tier=film`: the drawing tier, one of `rough`, `preview` and `film`.
-- `?seed=1922`: the seed, a whole number.
-- `?preset=heavy-test`: the scene and settings loaded. Only the test scene's preset exists yet.
-- `?view=standins`: a diagnostic view. Built so far: `standins`, `ids`, `albedo`, `normals`, `depth`, `light` and `fires`.
-- `?stats=1`: counters on the page.
+- Desktop (`?mode=live`): `W/A/S/D` or arrows to move, `Shift` to run, mouse to look, `E` to grab/use, `Q` to drop, `K` for satchel, hold `R` for 2.0 s at the canyon-mouth end state to restart.
+- WebXR controllers and tracked hands: see `QUEST.md` for the full measured control map (two Touch Plus controllers and bare tracked hands).
 
-A value that is not allowed is repaired to the nearest one that is, with a note in the console.
+## Capture, export, and Phase 7 helper commands
 
-Keys in `live`, as the test scene has them: W and S or the up and down arrows to walk, A and D to step sideways, Q and E or the left and right arrows to turn, Shift to run, F to light the next fire. The test scene has no light but its fires, so in `live` its first fire is lit at the start, and a note names the keys until one is pressed. The walker's own keys come with the walk.
+- `npm run still -- --view <view> --tier film --size 1280x720`: render one still with file and pixel sha256.
+- `npm run loop -- --input <mp4-or-frame-dir> --start <sec> --duration <6..9>`: export the silent portfolio loop (`3840x2160` master, frame-0 screenshot PNG, `4:3` and `1:1` crops, `<= 10 MB` 720p web copy) and run the last-vs-first frame loop-closure check.
+- `npm run review -- [--film <final.mp4>] [--poster <poster.png>]`: validate `review/` and build the standalone public review page into `out/work/review/`.
+- `npm run gate -- --phase 7`: run the read-only Phase 7 delivery gate.
+- `npm run determinism`, `npm run budget`, `npm run caps`, `npm run stress`, `npm run world`, `npm run dist-check`, `npm run hostcheck`: verification and measurement helpers.
 
-## Helper commands
+## Rendering policy (Cloud GPU)
 
-- `npm run still -- --view heavy-test.fixed --tier film --size 1280x720`: one still, with the sha256 of its file and of its pixels.
-- `npm run determinism`: draws frames of a take several ways and says whether each is the same every time.
-- `npm run budget`: the seconds a frame takes at each tier and size, and the load time.
-- `npm run caps`: the graphics limits of this machine and browser.
-- `npm run look -- --part <id>`: one look at a part while it is worked on.
-- `npm run world`: checks `world/inventory.json` and `world/layout.json` against the config.
-- `npm run gate -- --phase 0`: the checks that end a phase.
-- `npm run clock`, `npm run status`, `npm run vercel-locks`, `npm run phase0-report`: the builder's own records.
+Per `kit/shared/HOUSE-RULES.md` (House Rules 9 and 26, updated Dec 23, 2026), all previews and 4K final renders run on cloud GPU. No local or MacBook Pro render handoff is used.
 
-Stills, frames and records are written under `out/work/`, which git ignores.
+## Sound architecture
 
-## The plan
+No generated audio file is tracked in this public repository, and none is published at a standalone URL (`kit/12-SOUND.md`). Generated sound effects live in the private repository `Desert-Tomb-Expedition-Sound` and are bundled into multi-sound packs (`<= 10 MB` each) at build time when present. This repository tracks text records only: `sound/cues.json`, `audio/LEDGER.csv`, and `audio/packs.json`. Building from this repository alone produces a silent world, which is expected.
 
-The plan is the kit: `AGENTS.md`, `kit/`, `config/showcase.json`, `world/` and `sound/`. `kit/00-README.md` gives the order to read it in and says which file wins where two differ. For any number, id, name or file path that is `config/showcase.json`. Changes made after the kit was written are in `kit/addenda/`, and the newest wins on its topic.
+## Quest handover (`QUEST.md`)
 
-What was settled before the build, with the words it rests on and their dates, is in the config and in the addenda. The builder's log is `kit/PROGRESS.md`: what is done, what was measured, what was decided and why.
+See `QUEST.md` for Quest Browser opening steps, measured controller and tracked-hand controls, comfort settings as built, software-headset (`iwer`) / NVIDIA Tesla T4 caveats (a T4 is not the Snapdragon XR2 Gen 2 chip of a Meta Quest 3), and per-method Quest handover notes. Real Meta Quest 3 performance, comfort, and tracked-hand behavior remain `UNKNOWN` until measured on physical hardware.
 
-## Where the sound files live
+## Credits
 
-No generated sound file is in this repo, and none is published at an address by itself. The build keeps them in a private repo, `Desert-Tomb-Expedition-Sound`. This repo keeps text only: the sound list, the ledger, the records and the pack index. The world loads its sounds as packs, several sounds in one file, which are copied in at build time where they are present. A build made from this repo alone is a silent world, and that is not a failure (`kit/12-SOUND.md`, 10. Where the sound files live).
+Full sources, hashes, and licenses are recorded in `CREDITS.md` and `ASSETS.md`:
 
-## What is in the repo
+- **Human base mesh (build-time):** MPFB v2.0.18 (MakeHuman Team), CC0 1.0 Universal base mesh, targets, and rigs.
+- **Surface sets (CC0):** Poly Haven — Large Sandstone Blocks 01, Old Sandstone 02, Blue Plaster Weathered, Coast Sand 01, Metal Plate 02, Green Metal Rust.
+- **Generated surface sheets:** AI-generated decorative relief/band textures listed in `CREDITS.md`.
+- **Music and final sound mix:** `[TBD — awaits Brandon's music track and Review stop 2 approval]`.
 
-- `AGENTS.md`: the builder's rules of work.
-- `kit/`: the kit files 00 to 10 and 12, the builder's log (`kit/PROGRESS.md`), the clock, the addenda folder, and `kit/shared/`, a copy of the studio's shared rules.
-- `config/showcase.json`: every number and name the kit uses.
-- `world/inventory.json` and `world/layout.json`: every thing in the world, and where each stands and how big it is.
-- `sound/cues.json`: the sound list: every sound, its length and its stated cost. It holds no prompt text.
-- `references/approved/`: the pictures the build is measured against. `references/drafts/`: every picture round, kept as a record.
-- `planning/`: the planning record. Where one of its papers and a kit file differ, the kit file is the plan.
-- `src/`: the code of the page. `tools/`: the helper commands. `tests/`: their tests. `pipeline/`: scripts that make assets, with their test reports.
-- `ASSETS.md`: every tool and outside file the build uses, with its source and its terms. `parts/`: the register of the world's parts.
-- `vercel.json` and `.vercelignore`: how the site is built on Vercel, and what never ships. Nothing builds there until Brandon has connected a project and said so.
+## Repository layout
+
+- `AGENTS.md`, `kit/`, `config/showcase.json`: build rules, progress log (`kit/PROGRESS.md`), addenda, and authoritative config.
+- `world/`: `inventory.json` and `layout.json`.
+- `src/`: Three.js / WebXR world, walk loop, room culling, and tests.
+- `tools/`: capture, export (`loop.mjs`, `review.mjs`), verification, and phase gates (`tools/gates/`).
+- `review/`: tracked source for the public review page.
+- `parts/`, `pipeline/`, `references/`, `sound/`, `audio/`: part register, asset scripts, approved references, and sound text records.
+- `vercel.json`, `.vercelignore`: static deploy configuration (public deploy waits on Brandon's approval).
