@@ -44,7 +44,7 @@ export const CUE_GAIN_DB: Readonly<Record<string, number>> = {
   P04: 12.4,
   C07: 11.7,
   M18: 10.5,
-  E13: 9.8, // headroom-capped (-10.8 dBTP + 9.8 = -1.0 dBTP)
+  E13: 8.8, // headroom-capped (-10.8 dBTP + 8.8 = -2.0 dBTP; trimmed 1 dB in Job 494xx / Ruling 538vm)
   F10: 9.6,
   E03: 9.4,
   F04: 9.4,

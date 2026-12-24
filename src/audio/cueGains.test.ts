@@ -76,7 +76,7 @@ const EXPECTED_54_GAINS_DB: Record<string, number> = {
   P04: 12.4,
   C07: 11.7,
   M18: 10.5,
-  E13: 9.8,
+  E13: 8.8,
   F10: 9.6,
   E03: 9.4,
   F04: 9.4,
