@@ -1,0 +1,27 @@
+chain: 16:45:09 MST start whole-game walk hand; HEAD 5a3b525d91b6f61994b0ffd33a8b9bb30ed7ddc2; browsers running before the start: 0; memory available 7098 MB
+emulator: dist/ code 45a7211b66f14c734a996d12564feab64d235db9215240785aa43b2a9106706f
+494TC[hand] | area 1 | start | PASS | pos=[25.556, -1.2, 55.011] state=camp_arrival
+494TC[hand] | area 1 | camp_tools | PASS | prybar=rides_at, disc=rides_at, torch=other_hand
+494TC[hand] | area 1 | light_torch | PASS | lit=true far=0.958
+494TC[hand] | area 2 | door_seal_open | PASS | acts=door_open+none turned=true open=0.879 far=0.651
+494TC[hand] | area 3 | ramp_descent | PASS | acts=press_dart_stone_prybar+none pos=[0, -3.5, -28.695] area=4
+494TC[hand] | area 4 | pillars_oil_lit | PASS | lit=true fire=1
+494TC[hand] | area 4 | pillars_mirrors_door | PASS | acts=[align_mirror+none,align_mirror+none,align_mirror+none,align_four_mirrors+none] seal=true door=1
+494TC[hand] | area 4 | enter_bridge | PASS | pos=[0, -54.838] area=5
+494TC[hand] | area 5 | bridge_basin_lit | PASS | lit=true fire=1
+494TC[hand] | area 5 | bridge_chain_pulled | PASS | act=pull_bridge_chain+none pulled=true swing=1
+494TC[hand] | area 5 | bridge_crossed | PASS | pos=[0, -65.329] area=5 bridgeSetBacks=0
+494TC[hand] | area 6 | take_key | PASS | acts=take_key trap=true keyLoc=rides_at
+494TC[hand] | area 6 | draw_prybar | PASS | acts=pickup loc=main_hand jammed=false
+494TC[hand] | area 6 | jam_gears | PASS | acts=jam_gears jammed=true bar=gear_recess touch=[small gear: hand 0.95 m from the head, 0.017 m from its centre] ticksAfterKey=179 ceilingDownM=0.114 spareSeconds=16.97
+494TC[hand] | area 6 | pull_prybar_from_gears | PASS | acts=pull_prybar_from_gears far=0.771 waitTicks=180 loc=rides_at
+494TC[hand] | area 6 | exit_keyroom | PASS | pos=[-0.007, -71.788] area=7
+494TC[hand] | area 7 | scorpion_defeated | PASS | defeated=true strikes=4 loops=4 fightSetBacks=0 pos=[-0.005, -98.301]
+494TC[hand] | area 7 | enter_burial | PASS | pos=[-0.221, -105.274] area=8
+494TC[hand] | area 8 | light_burial_oil | PASS | burialOilLit=true state=burial_lit
+494TC[hand] | area 8 | unlock_sarcophagus | PASS | act=unlock_sarcophagus+none unlocked=true
+494TC[hand] | area 8 | push_sarcophagus_lid | PASS | act=push_sarcophagus_lid+none lidOpen=1
+494TC[hand] | area 8 | lift_mask | PASS | act=lift_mask escapeActive=true maskLoc=main_hand
+494TC[hand] | area 9 | escape_canyon_mouth | PASS | state=escape_canyon_mouth area=1 pos=[4.424, -1.2, 28.736] escapeSetBacks=0
+494TC[hand] | SUMMARY | completed=true | setBacks=0 | ticks=14847 | gameS=247.45 | wallS=10399.637 | pageErrors=0 | forbidden=0
+chain: 19:38:48 MST end whole-game walk hand; exit code 0

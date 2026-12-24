@@ -1,0 +1,418 @@
+{
+  "mode": "hand",
+  "emulator": "iwer 2.9.2 / metaQuest3",
+  "steps": [
+    {
+      "area": "1",
+      "step": "start",
+      "ok": true,
+      "detail": "pos=[25.556, -1.2, 55.011] state=camp_arrival"
+    },
+    {
+      "area": "1",
+      "step": "camp_tools",
+      "ok": true,
+      "detail": "prybar=rides_at, disc=rides_at, torch=other_hand"
+    },
+    {
+      "area": "1",
+      "step": "light_torch",
+      "ok": true,
+      "detail": "lit=true far=0.958",
+      "walker": {
+        "x": 24.663681517545978,
+        "y": -1.2,
+        "z": 53.04074169674591,
+        "yaw": 0.32995002783549565,
+        "pitch": 0,
+        "moving": false,
+        "running": false
+      }
+    },
+    {
+      "area": "2",
+      "step": "door_seal_open",
+      "ok": true,
+      "detail": "acts=door_open+none turned=true open=0.879 far=0.651",
+      "walker": {
+        "x": -9.525304336107319e-8,
+        "y": -0.14353570295892704,
+        "z": 0.8372916005937416,
+        "yaw": -5.2706662145851624e-8,
+        "pitch": 0,
+        "eyeY": 1.5064642970410729,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 573
+      }
+    },
+    {
+      "area": "3",
+      "step": "ramp_descent",
+      "ok": true,
+      "detail": "acts=press_dart_stone_prybar+none pos=[0, -3.5, -28.695] area=4",
+      "walker": {
+        "x": 0.00002802073515474744,
+        "y": -3.5,
+        "z": -28.69476215756335,
+        "yaw": 0.0001366392202526434,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 934
+      }
+    },
+    {
+      "area": "4",
+      "step": "pillars_oil_lit",
+      "ok": true,
+      "detail": "lit=true fire=1",
+      "walker": {
+        "x": -1.5460573569671185,
+        "y": -3.5,
+        "z": -29.569481205382896,
+        "yaw": 1.4847838233868291,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 959
+      }
+    },
+    {
+      "area": "4",
+      "step": "pillars_mirrors_door",
+      "ok": true,
+      "detail": "acts=[align_mirror+none,align_mirror+none,align_mirror+none,align_four_mirrors+none] seal=true door=1",
+      "walker": {
+        "x": 1.3878262105141566,
+        "y": -3.5,
+        "z": -44.68969052081276,
+        "yaw": -1.1107849212514298,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 1243
+      }
+    },
+    {
+      "area": "4",
+      "step": "enter_bridge",
+      "ok": true,
+      "detail": "pos=[0, -54.838] area=5",
+      "walker": {
+        "x": 0.0001468622342441965,
+        "y": -3.5,
+        "z": -54.838458653611184,
+        "yaw": 0.0009090047600457396,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 1386
+      }
+    },
+    {
+      "area": "5",
+      "step": "bridge_basin_lit",
+      "ok": true,
+      "detail": "lit=true fire=1",
+      "walker": {
+        "x": -1.7391872055422115,
+        "y": -3.5,
+        "z": -55.19776631770635,
+        "yaw": 1.5668134131796112,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 1412
+      }
+    },
+    {
+      "area": "5",
+      "step": "bridge_chain_pulled",
+      "ok": true,
+      "detail": "act=pull_bridge_chain+none pulled=true swing=1",
+      "walker": {
+        "x": 1.8076712167639715,
+        "y": -3.5,
+        "z": -55.400438342436715,
+        "yaw": -1.1002454352410804,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 1459
+      }
+    },
+    {
+      "area": "5",
+      "step": "bridge_crossed",
+      "ok": true,
+      "detail": "pos=[0, -65.329] area=5 bridgeSetBacks=0",
+      "walker": {
+        "x": -3.5658570184924566e-9,
+        "y": -3.5,
+        "z": -65.32860815626763,
+        "yaw": 9.968539282922961e-8,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 1632
+      }
+    },
+    {
+      "area": "6",
+      "step": "take_key",
+      "ok": true,
+      "detail": "acts=take_key trap=true keyLoc=rides_at",
+      "walker": {
+        "x": -5.7385789520443876e-9,
+        "y": -3.5,
+        "z": -67.41731094657023,
+        "yaw": 0.8000340787935409,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 1661
+      }
+    },
+    {
+      "area": "6",
+      "step": "draw_prybar",
+      "ok": true,
+      "detail": "acts=pickup loc=main_hand jammed=false",
+      "walker": {
+        "x": -1.8832882990637219,
+        "y": -3.5,
+        "z": -68.77010085388854,
+        "yaw": 1.3429995527102294,
+        "pitch": 0,
+        "moving": false,
+        "running": false
+      }
+    },
+    {
+      "area": "6",
+      "step": "jam_gears",
+      "ok": true,
+      "detail": "acts=jam_gears jammed=true bar=gear_recess touch=[small gear: hand 0.95 m from the head, 0.017 m from its centre] ticksAfterKey=179 ceilingDownM=0.114 spareSeconds=16.97",
+      "walker": {
+        "x": -1.8832882990637219,
+        "y": -3.5,
+        "z": -68.77010085388854,
+        "yaw": 1.3429995527102294,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 1705
+      },
+      "ceilingDownM": 0.11375000000000009,
+      "spareSeconds": 16.966666666666665,
+      "ticksAfterKey": 179
+    },
+    {
+      "area": "6",
+      "step": "pull_prybar_from_gears",
+      "ok": true,
+      "detail": "acts=pull_prybar_from_gears far=0.771 waitTicks=180 loc=rides_at",
+      "walker": {
+        "x": -2.036493570312011,
+        "y": -3.5,
+        "z": -68.96838437897974,
+        "yaw": 1.2862471290874518,
+        "pitch": 0,
+        "moving": false,
+        "running": false
+      }
+    },
+    {
+      "area": "6",
+      "step": "exit_keyroom",
+      "ok": true,
+      "detail": "pos=[-0.007, -71.788] area=7",
+      "walker": {
+        "x": -0.007477279615400533,
+        "y": -3.5,
+        "z": -71.7882517142667,
+        "yaw": -0.035297343758324384,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 1770
+      }
+    },
+    {
+      "area": "7",
+      "step": "scorpion_defeated",
+      "ok": true,
+      "detail": "defeated=true strikes=4 loops=4 fightSetBacks=0 pos=[-0.005, -98.301]",
+      "walker": {
+        "x": -0.004877272704736306,
+        "y": -3.5,
+        "z": -98.30090182528805,
+        "yaw": 0.000055365108357019466,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 1957
+      }
+    },
+    {
+      "area": "7",
+      "step": "enter_burial",
+      "ok": true,
+      "detail": "pos=[-0.221, -105.274] area=8",
+      "walker": {
+        "x": -0.22134575464198325,
+        "y": -3.5,
+        "z": -105.27404425363237,
+        "yaw": 0.2236876150826439,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 2011
+      }
+    },
+    {
+      "area": "8",
+      "step": "light_burial_oil",
+      "ok": true,
+      "detail": "burialOilLit=true state=burial_lit",
+      "walker": {
+        "x": -0.22134575464198325,
+        "y": -3.5,
+        "z": -105.27404425363237,
+        "yaw": 0.2236873219326081,
+        "pitch": 0,
+        "eyeY": -1.85,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 2011
+      }
+    },
+    {
+      "area": "8",
+      "step": "unlock_sarcophagus",
+      "ok": true,
+      "detail": "act=unlock_sarcophagus+none unlocked=true",
+      "walker": {
+        "x": -0.0042296271931123305,
+        "y": -3,
+        "z": -108.43835615982387,
+        "yaw": -0.00555330396043674,
+        "pitch": 0,
+        "eyeY": -1.35,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 2053
+      }
+    },
+    {
+      "area": "8",
+      "step": "push_sarcophagus_lid",
+      "ok": true,
+      "detail": "act=push_sarcophagus_lid+none lidOpen=1",
+      "walker": {
+        "x": -1.3004108999423707,
+        "y": -3,
+        "z": -110.20515102103244,
+        "yaw": -1.489493196596776,
+        "pitch": 0,
+        "eyeY": -1.35,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 2096
+      }
+    },
+    {
+      "area": "8",
+      "step": "lift_mask",
+      "ok": true,
+      "detail": "act=lift_mask escapeActive=true maskLoc=main_hand",
+      "walker": {
+        "x": -1.3105188962291345,
+        "y": -3,
+        "z": -110.89841664237548,
+        "yaw": -1.3533224533963828,
+        "pitch": 0,
+        "eyeY": -1.35,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 2108
+      }
+    },
+    {
+      "area": "9",
+      "step": "escape_canyon_mouth",
+      "ok": true,
+      "detail": "state=escape_canyon_mouth area=1 pos=[4.424, -1.2, 28.736] escapeSetBacks=0",
+      "walker": {
+        "x": 4.423831435565681,
+        "y": -1.2,
+        "z": 28.73564184057904,
+        "yaw": 3.700041693468056,
+        "pitch": 0,
+        "eyeY": 0.44999999999999996,
+        "moving": false,
+        "running": false,
+        "speedScale": 1,
+        "movingTowardExit": false,
+        "handSwingSteps": 2986
+      }
+    }
+  ],
+  "nonPlayerActions": [],
+  "forbiddenCalls": 0,
+  "firstStop": null,
+  "completed": true,
+  "pageErrors": 0,
+  "setBacks": 0,
+  "gameTicks": 14847,
+  "gameSeconds": 247.45,
+  "wallSeconds": 10399.637,
+  "distCode": "45a7211b66f14c734a996d12564feab64d235db9215240785aa43b2a9106706f"
+}
