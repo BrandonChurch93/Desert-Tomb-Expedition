@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   checkDistBudgets,
+  checkFirstDrawIndependence,
   checkPartsZeroStandins,
   evaluateDistBudgetTotals,
   evaluatePreviewProbe,
@@ -122,5 +123,57 @@ describe('tools/gates/phase-6.mjs helpers', () => {
     expect(long.raw).toBe('11.05 min');
     expect(long.minutes).toBeCloseTo(11.05, 5);
     expect(findRecordedPlayMinutes('- Whole play: 11:03').minutes).toBeCloseTo(11.05, 5);
+  });
+
+  it('reads stamped out/work/film-first-draw-check.json without launching a browser (UNKNOWN/PASS/FAIL)', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'dte-p6-firstdraw-'));
+    const hash = 'c'.repeat(64);
+    try {
+      expect(checkFirstDrawIndependence(dir, hash).status).toBe('UNKNOWN');
+      mkdirSync(join(dir, 'out', 'work'), { recursive: true });
+      const file = join(dir, 'out', 'work', 'film-first-draw-check.json');
+      writeFileSync(file, JSON.stringify({ codeHash: 'd'.repeat(64), passed: true }));
+      expect(checkFirstDrawIndependence(dir, hash).status).toBe('UNKNOWN');
+
+      writeFileSync(
+        file,
+        JSON.stringify({
+          codeHash: hash,
+          passed: true,
+          size: '320x180',
+          tier: 'film',
+          referencePage: 'from-16341',
+          compareTicks: [16821, 16833],
+          thresholds: { maxChannelDiff: 8, maxDifferingPixels: 1 },
+          worst: { differingPixels: 0, maxChannelDiff: 0 },
+          pages: [{ id: 'from-16341' }, { id: 'from-15046' }, { id: 'session-like' }],
+        }),
+      );
+      const pass = checkFirstDrawIndependence(dir, hash);
+      expect(pass.status).toBe('PASS');
+      expect(pass.message).toContain('0 differing px <= 1');
+      expect(pass.message).toContain('max 0/255 <= 8/255');
+
+      writeFileSync(
+        file,
+        JSON.stringify({
+          codeHash: hash,
+          passed: false,
+          size: '320x180',
+          tier: 'film',
+          referencePage: 'from-16341',
+          compareTicks: [16821, 16833],
+          thresholds: { maxChannelDiff: 8, maxDifferingPixels: 1 },
+          worst: { differingPixels: 15071, maxChannelDiff: 105 },
+          failedPages: ['session-like'],
+          pages: [{ id: 'from-16341' }, { id: 'from-15046' }, { id: 'session-like' }],
+        }),
+      );
+      const fail = checkFirstDrawIndependence(dir, hash);
+      expect(fail.status).toBe('FAIL');
+      expect(fail.message).toContain('session-like');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
