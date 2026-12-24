@@ -743,6 +743,43 @@ export function goldCaptureOrder<T extends { readonly id: string }>(targets: Ite
 }
 
 /**
+ * The height of the sheet three makes of a room capture whose cube faces are `cubeSize` wide
+ * (PMREMGenerator: 4 * 2^floor(log2 cubeSize)). three writes this height into every shading program that reads
+ * the room light (CUBEUV_TEXEL_HEIGHT, CUBEUV_MAX_MIP), so two sheets of one height share their programs.
+ */
+export function roomLightSheetHeight(cubeSize: number): number {
+  return 4 * 2 ** Math.floor(Math.log2(Math.max(1, cubeSize)));
+}
+
+/**
+ * The room light as it is before the first capture has been taken: a sheet of the same kind and the same height
+ * as a captured one, black all over. A material that holds it from mount is built once, in the form it keeps
+ * when the first capture arrives (USE_ENVMAP, ENVMAP_TYPE_CUBE_UV and the CUBEUV sizes do not change), so the
+ * first capture builds no program inside a frame. Black mirrors nothing: the picture before the first capture is
+ * the same as with no room light at all.
+ */
+export function createRoomLightBeforeFirstCapture(cubeSize: number): THREE.DataTexture {
+  const height = roomLightSheetHeight(cubeSize);
+  const sheet = new THREE.DataTexture(new Uint8Array(4 * height), 1, height, THREE.RGBAFormat, THREE.UnsignedByteType);
+  sheet.name = 'gallery_room_light_before_first_capture';
+  sheet.mapping = THREE.CubeUVReflectionMapping;
+  sheet.colorSpace = THREE.LinearSRGBColorSpace;
+  sheet.magFilter = THREE.LinearFilter;
+  sheet.minFilter = THREE.LinearFilter;
+  sheet.generateMipmaps = false;
+  sheet.needsUpdate = true;
+  return sheet;
+}
+
+export interface GalleryEnvCaptureOptions {
+  /**
+   * Job 494xl item 5 (Ruling 538vz): give every registered material the room light from mount (black until the
+   * first capture), so its program is built once. The game's own capture asks for it (index.ts).
+   */
+  readonly roomLightFromMount?: boolean;
+}
+
+/**
  * Shared room reflection capture (CubeCamera -> PMREM) for every loader in the Gallery of Kings.
  * - Fallback (rough / headset): one zone capture re-made when the set of lit fires changes.
  * - Planned (film tier): each gold thing near the view reflects a capture taken where it stands,
@@ -751,6 +788,7 @@ export function goldCaptureOrder<T extends { readonly id: string }>(targets: Ite
  */
 export function createGalleryEnvCapture(
   look: GalleryLightingConfig = GALLERY_LIGHTING_CONFIG,
+  options: GalleryEnvCaptureOptions = {},
 ): GalleryEnvCapture {
   const mirror = look.mirror;
   const goldMirror = look.goldMirror;
@@ -877,6 +915,15 @@ export function createGalleryEnvCapture(
     gpuBytes: cubeBytesEach * 2,
     zoneCacheHits: 0,
     zoneCacheSize: 0,
+  };
+
+  /** The room light before the first capture (black), held by the materials from mount; null when not asked for. */
+  const roomLightAtMount =
+    options.roomLightFromMount === true && mirror > 0 ? createRoomLightBeforeFirstCapture(size) : null;
+  const giveRoomLightAtMount = (mat: THREE.MeshStandardMaterial): void => {
+    if (roomLightAtMount === null || mat.envMap !== null) return;
+    mat.envMap = roomLightAtMount;
+    mat.envMapIntensity = mirror;
   };
 
   const applyEnv = (mat: THREE.MeshStandardMaterial, tex: THREE.Texture, intensity: number): void => {
@@ -1296,13 +1343,17 @@ export function createGalleryEnvCapture(
     registerMaterial: (mat) => {
       materials.add(mat);
       if (zoneEnvTarget) applyEnv(mat, zoneEnvTarget.texture, mirror);
-      else zoneDirty = mirror > 0;
+      else {
+        giveRoomLightAtMount(mat);
+        zoneDirty = mirror > 0;
+      }
     },
     registerGoldTarget: (target) => {
       goldTargets.set(target.id, target);
       for (const mat of target.materials) {
         materials.add(mat);
         if (zoneEnvTarget) applyEnv(mat, zoneEnvTarget.texture, mirror);
+        else giveRoomLightAtMount(mat);
       }
       clearZoneEnvCache();
       perGoldDirty = mirror > 0;
@@ -1361,6 +1412,7 @@ export function createGalleryEnvCapture(
       for (const t of perGoldEnvTargets.values()) t.dispose();
       perGoldEnvTargets.clear();
       pmrem?.dispose();
+      roomLightAtMount?.dispose();
       zoneCubeTarget.dispose();
       goldCubeTarget.dispose();
       firePointGeom.dispose();

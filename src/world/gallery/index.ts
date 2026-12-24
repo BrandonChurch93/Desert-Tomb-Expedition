@@ -241,7 +241,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     scorpion.geometry,
   ];
 
-  const envCapture = typeof window !== 'undefined' ? createGalleryEnvCapture() : null;
+  const envCapture =
+    typeof window !== 'undefined' ? createGalleryEnvCapture(undefined, { roomLightFromMount: true }) : null;
   const torchPositions: Array<readonly [number, number, number]> = torches.lights.map((l) => [
     l.position.x,
     l.position.y,
