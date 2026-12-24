@@ -275,7 +275,7 @@ describe('494qy: lighting oil by carried torch touch & empty-hand pinch over bel
     expect(simPinch.state.tools.inventory.prybar.location).toBe('rides_at');
   });
 
-  it('Ruling 538ri 2f: held lit torch touching Bridge oil basin lights it; empty right-hand pinch stays working', () => {
+  it('Ruling 538ri 2f: held lit torch touching Bridge oil basin lights it; empty right-hand pinch no longer lights it (Job 494yd)', () => {
     const basin = BRIDGE_SOLIDS.oilBasin;
     // 1. Held lit torch touch
     const simTouch = new WalkSimulation();
@@ -294,7 +294,8 @@ describe('494qy: lighting oil by carried torch touch & empty-hand pinch over bel
     expect(simTouch.state.mechanisms.bridgeOilBasinLit).toBe(true);
     expect(r1.actions.some((a) => a.action === 'light_bridge_oil')).toBe(true);
 
-    // 2. Empty right-hand pinch with lit torch in left hand still lights bridge oil basin
+    // 2. Job 494yd: in headset, the lit torch itself must be at the basin; an empty right-hand pinch with the lit torch
+    // held away in the left hand no longer lights the basin.
     const simPinch = new WalkSimulation();
     placeWalker(simPinch, basin.centre[0] - 0.35, -3.5, basin.centre[2] + 0.35, '5', 0);
     simPinch.state.mechanisms.bridgeOilBasinLit = false;
@@ -304,8 +305,8 @@ describe('494qy: lighting oil by carried torch touch & empty-hand pinch over bel
     const st2 = newSessionRigState();
     st2.closed.other = true;
     const r2 = stepSessionFrame(simPinch, colliders, live, sn, st2, makeSample([0, 1.65, 0], makeHand([-0.6, 1.6, 0.2], 1), makeHand([0.1, 1.0, -0.15], 1)), 1);
-    expect(simPinch.state.mechanisms.bridgeOilBasinLit).toBe(true);
-    expect(r2.actions.some((a) => a.action === 'light_bridge_oil')).toBe(true);
-    expect(simPinch.state.tools.inventory.brush.location).toBe('rides_at');
+    expect(simPinch.state.mechanisms.bridgeOilBasinLit).toBe(false);
+    expect(r2.actions.some((a) => a.action === 'light_bridge_oil')).toBe(false);
+    expect(simPinch.state.tools.inventory.brush.location).toBe('main_hand');
   });
 });

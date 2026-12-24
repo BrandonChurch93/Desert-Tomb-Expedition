@@ -846,7 +846,7 @@ function handInWorldActionTouchRadius(s: FullWalkState, by: LiveHand): boolean {
     if (!m.dartStonePressed && isToolWithWalker(s.tools.inventory.prybar, false) && !isOnRampTrapStone(pos[0], pos[2]) && distToBox3d(RAMP_TRAP_STONE.centre, RAMP_TRAP_STONE.size, at) <= CAMP_CRATE_BAR_TOUCH_M) return true;
   }
   if (s.areaId === '4' && m.pillarsOilLit && !m.sunBeamHitsSeal && PILLARS_MIRRORS.some((mr, i) => !m.mirrorsAligned[i] && dist3d(at, mr.centre) <= 0.7)) return true;
-  if (s.areaId === '5' && !m.bridgeChainPulled && dist3d(at, [1.8, -2.3, -55.4]) <= 0.65) return true;
+  if (s.areaId === '5' && !m.bridgeChainPulled && distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, at) <= HAND_REACH_M) return true;
   if (s.areaId === '6' && ((hasHeldLitTorch(s) && KEYROOM_TORCHES.some((t, i) => !m.keyRoomWallTorchesLit[i] && dist3d(at, t.flamePos) <= KEYROOM_WALL_TORCH_TOUCH_M)) || (m.keyRoomTrapActive && !m.keyRoomGearsJammed && s.tools.inventory.prybar.location === (by.hand === 'main' ? 'main_hand' : 'other_hand') && (dist3d(at, KEYROOM_GEAR_RECESS.largeGearCenter) <= KEYROOM_GEAR_RECESS.largeGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M || dist3d(at, KEYROOM_GEAR_RECESS.smallGearCenter) <= KEYROOM_GEAR_RECESS.smallGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M)))) return true;
   if (s.areaId === '7' && hasCarriedLitTorch(s) && GALLERY_TORCHES.some((t, i) => !m.galleryTorchesLit[i] && dist3d(at, [t.x, t.y, t.z]) <= GALLERY_TORCH_TOUCH_RADIUS_M)) return true;
   return s.areaId === '8' && m.burialOilLit && ((!m.sarcophagusUnlocked && dist3d(at, BURIAL_SARCOPHAGUS.lockCentre) <= SARCOPHAGUS_LOCK_TOUCH_M) || (m.sarcophagusUnlocked && m.sarcophagusLidOpenProgress === 0 && distToBox3d(BURIAL_SARCOPHAGUS.boxCentre, BURIAL_SARCOPHAGUS.boxSize, at) <= HAND_REACH_M));
@@ -891,7 +891,13 @@ function pressLive(
       sim.performAction({ kind: 'action', action: 'light_pillars_oil', targetStateId: 'pillars_lit' });
       return { action: 'light_pillars_oil', detail: 'Lit Hall of Pillars oil troughs' };
     }
-    if (s.areaId === '5' && !m.bridgeOilBasinLit && dist2d(-1.75, -55.2) < 3.5) {
+    if (
+      s.areaId === '5' &&
+      !m.bridgeOilBasinLit &&
+      s.tools.inventory.torch.location === (by.hand === 'main' ? 'main_hand' : 'other_hand') &&
+      (dist3d(by.at, BRIDGE_OIL_BASIN_LIP) <= BRIDGE_OIL_BASIN_TOUCH_M ||
+        distToBox3d(BRIDGE_SOLIDS.oilBasin.centre, BRIDGE_SOLIDS.oilBasin.size, by.at) <= CAMP_LAMP_TOUCH_M)
+    ) {
       sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
       return { action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' };
     }
@@ -1238,11 +1244,16 @@ function pressLive(
   }
 
   if (s.areaId === '5') {
-    if (!m.bridgeOilBasinLit && hasHeldLitTorch(s) && dist2d(-1.75, -55.2) < 3.5) {
+    if (!by && !m.bridgeOilBasinLit && hasHeldLitTorch(s) && dist2d(-1.75, -55.2) < 3.5) {
       sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
       return { action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' };
     }
-    if (!m.bridgeChainPulled && dist2d(1.8, -55.4) < 3.5) {
+    if (
+      !m.bridgeChainPulled &&
+      (by
+        ? distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, by.at) <= HAND_REACH_M
+        : dist2d(1.8, -55.4) < 3.5)
+    ) {
       sim.performAction({ kind: 'action', action: 'pull_bridge_chain', targetStateId: 'bridge_extended' });
       return { action: 'pull_bridge_chain', detail: 'Pulled blade bridge chain' };
     }

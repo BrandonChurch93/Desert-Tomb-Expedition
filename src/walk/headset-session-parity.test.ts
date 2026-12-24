@@ -275,14 +275,15 @@ describe('headset session parity on merged head (Ruling 538mi rows 1-3)', () => 
     });
     expect(s.mechanisms.sunBeamHitsSeal).toBe(true);
 
-    // Area 5: Bridge oil basin (controller trigger) + bridge chain (tracked-hand pinch)
+    // Area 5: Bridge oil basin (lit torch controller at basin) + bridge chain (tracked-hand pinch at chain) — Job 494yd
     s.areaId = '5'; s.walker.x = -1.75; s.walker.z = -55.2;
-    const bOil = stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSample(0, { kind: 'controller', squeeze: 1, pinch: 1 }, {}), 1);
+    const basinLocal = worldToLocal(sim, st, [-2.3, -3.1, -55.2]);
+    const bOil = stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSample(0, { kind: 'controller', position: basinLocal, squeeze: 1, pinch: 1 }, {}), 1);
     expect(bOil.actions.some((a) => a.action === 'light_bridge_oil')).toBe(true);
     stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSample(0, { kind: 'controller', squeeze: 1, pinch: 0 }, {}), 1);
 
-    s.walker.x = 1.8; s.walker.z = -55.4;
-    const chainLocal = worldToLocal(sim, st, [1.8, -2.0, -55.4]);
+    s.walker.x = 1.8; s.walker.z = -55.6;
+    const chainLocal = worldToLocal(sim, st, [2.2, -2.0, -55.6]);
     const chainRes = stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSample(0, { kind: 'hand', pinch: 1 }, { kind: 'hand', position: chainLocal, pinch: 1 }), 1);
     expect(chainRes.actions.some((a) => a.action === 'pull_bridge_chain')).toBe(true);
     stepSessionFrame(sim, colliders, liveNums, sessNums, st, makeSample(0, { kind: 'hand', pinch: 1 }, { kind: 'hand', position: chainLocal, pinch: 0 }), 1);
