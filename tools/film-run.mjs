@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// node tools/film-run.mjs --plan
-// node tools/film-run.mjs --draw <all | send:N | 18,19,...> --take <folder> [--size 1920x1080] [--tier film] [--redo]
+// node tools/film-run.mjs --plan [--tier film --size 1920x1080] [--fps 60]
+// node tools/film-run.mjs --draw <all | send:N | 18,19,...> --take <folder> [--tier film --size 1920x1080] [--fps 60] [--redo]
 // node tools/film-run.mjs --join --take <folder> [--pieces 18,19] [--review-stop-1-released]
+//                         [--sound <mix.wav>] [--opening <frames folder>] [--number NN]
 // node tools/film-run.mjs --judge <pieceFolderA> <pieceFolderB>
 //
 // The film runner (Order 495aw, Ruling 538ys; design: tools/reports/film-runner-design-495ar.md).
@@ -21,6 +22,21 @@
 //             manifest and encodes the row once. With all pieces and --review-stop-1-released the file is the film
 //             body; without the flag, or with --pieces, it is a test clip and is named so. No film take is kept
 //             before Review stop 1 is released (Ruling 538yf).
+//             Drawn as the view whole.film (the default), the whole row with the flag is the whole-film preview
+//             (Order 495bm; kit/08-BUILD-ORDER.md, Phase 6 step 2; tools/lib/film-preview.mjs): it is written under
+//             <take>/preview by its name of export.files.previewWholeFilm, with the next preview number or --number.
+//             --sound puts a mix that exists under the picture (`npm run mix`; no sound is made here); with none the
+//             preview has no sound stream and says so. --opening is the folder of the prompt opening's frames: it is
+//             taken only when film.promptText no longer reads "asked at the rough cut", and then the preview is the
+//             With Prompt cut and the Without Prompt cut is written beside it; otherwise the preview is the Without
+//             Prompt cut and says so. The body is encoded once and its packets are copied into every file.
+//
+// The default tier and size are those of the view whole.film (config views and formats: the preview tier at
+// formats.preview). The film tier is asked for by name: --tier film --size 1920x1080. --fps draws more frames for
+// each frame of the cut list's grid (60 for 30); the pieces keep their ticks, so their boundaries do not move.
+// The plan also reads the report of `npm run perform` (out/work/perform/report.json) and says whether the walk the
+// film is cut from is that take.
+//
 //   --judge   Ruling 538ym, the join rule: two piece folders are compared at every tick both hold. At a joint no
 //             pixel may differ by more than 8 of 255 and at most 16 pixels may differ in a 1920x1080 frame (for
 //             another size, the same share of its pixels, rounded down). Exit 1 if a frame fails.
@@ -31,6 +47,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PNG } from 'pngjs';
 import { kingsAt, readKingsSchedule } from './lib/film-kings.mjs';
+import { PERFORM_REPORT, checkMix, encodeFrames, frameHashes, highestPreviewNumber, joinOpening, performTake, planCuts, previewFileName, previewNumbersSeen, probe, putSoundUnder, takeNote, wholeFilmView } from './lib/film-preview.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const WALKER_EYE = 'walker';
@@ -50,14 +67,16 @@ export function filmCameraIds(text) {
  * The pieces of the film and the checks that need no picture. Pure: everything it uses is handed in.
  * A check is { name, ok, detail }; a note is the same and never fails the plan.
  */
-export function planFilm({ cutList, config, shotMap, cameraIds = [], fileCameraIds = [], kingsSchedule = null, size = '1920x1080', tier = 'film', takeDir = '<take>' }) {
+export function planFilm({ cutList, config, shotMap, cameraIds = [], fileCameraIds = [], kingsSchedule = null, size = '1920x1080', tier = 'film', takeDir = '<take>', fps: fpsAsked = null, performReport = undefined }) {
   const checks = []; const notes = [];
   const check = (name, ok, detail) => checks.push({ name, ok: Boolean(ok), detail });
-  const fps = config.film.fps; const tickHz = config.clock.tickHz; const maxSeconds = config.film.maxSeconds;
+  // The cut list's grid runs at film.fps. A plan may draw a whole number of frames for each frame of that grid (Order 495bm).
+  const gridFps = config.film.fps; const fps = fpsAsked ?? gridFps; const perGridFrame = fps / gridFps;
+  const tickHz = config.clock.tickHz; const maxSeconds = config.film.maxSeconds;
   const barS = cutList.grid.secondsPerBar; const shots = cutList.shots; const rows = shotMap.shots;
   const pictureNames = shotMap.pictureNames ?? {};
 
-  check('the clock fits the film', Number.isInteger(tickHz / fps) && cutList.grid.fps === fps, `clock.tickHz ${tickHz}, film.fps ${fps}, the cut list's grid ${cutList.grid.fps} frames a second`);
+  check('the clock fits the film', Number.isInteger(tickHz / fps) && cutList.grid.fps === gridFps && Number.isInteger(perGridFrame), `clock.tickHz ${tickHz}, film.fps ${gridFps}, the cut list's grid ${cutList.grid.fps} frames a second${fps === gridFps ? '' : `; drawn at ${fps} a second, ${perGridFrame} for each frame of the grid`}`);
   const ids = shots.map((s) => s.id); const mapIds = rows.map((r) => r.shot);
   check('every shot has exactly one row in the shot map, in film order, and the map has no other row', ids.length === mapIds.length && ids.every((id, i) => id === mapIds[i]), `cut list ${ids.length} shots, shot map ${mapIds.length} rows${ids.every((id, i) => id === mapIds[i]) ? '' : `; first difference at row ${ids.findIndex((id, i) => id !== mapIds[i]) + 1}`}`);
 
@@ -89,7 +108,7 @@ export function planFilm({ cutList, config, shotMap, cameraIds = [], fileCameraI
 
   const seconds = pieces.reduce((x, p) => x + p.seconds, 0); const frames = pieces.reduce((x, p) => x + p.frames, 0);
   const bars = shots.reduce((x, s) => x + s.bars, 0);
-  check('the shots add up to the cut list\'s own totals', pieces.length === cutList.totals.shots && bars === cutList.totals.bars && seconds === cutList.totals.seconds && frames === cutList.totals.frames, `${pieces.length} pieces, ${bars} bars, ${seconds} s, ${frames} frames; the cut list says ${cutList.totals.shots} shots, ${cutList.totals.bars} bars, ${cutList.totals.seconds} s, ${cutList.totals.frames} frames`);
+  check('the shots add up to the cut list\'s own totals', pieces.length === cutList.totals.shots && bars === cutList.totals.bars && seconds === cutList.totals.seconds && frames === cutList.totals.frames * perGridFrame, `${pieces.length} pieces, ${bars} bars, ${seconds} s, ${frames} frames${fps === gridFps ? '' : ` at ${fps} a second`}; the cut list says ${cutList.totals.shots} shots, ${cutList.totals.bars} bars, ${cutList.totals.seconds} s, ${cutList.totals.frames} frames`);
   check('frame count = length x film.fps', frames === seconds * fps, `${seconds} s x ${fps} = ${seconds * fps}; pieces hold ${frames}`);
   check('the film is at most film.maxSeconds, the prompt opening included', seconds <= maxSeconds && seconds + cutList.limits.maxPromptOpeningSeconds <= maxSeconds, `${seconds} s; with an opening of at most ${cutList.limits.maxPromptOpeningSeconds} s, ${seconds + cutList.limits.maxPromptOpeningSeconds} s; the cap is ${maxSeconds} s`);
   check('the kings\' schedule is there for the piece-start rule', Boolean(kingsSchedule), kingsSchedule ? `${shotMap.kingsSchedule}: ticks ${kingsSchedule.fromTick} to ${kingsSchedule.toTick}, ${kingsSchedule.flips.length} changes; ${pieces.filter((p) => p.kingsCovered).length} pieces start inside or after it` : 'none named in the shot map: pieces would start as a fresh page has the kings');
@@ -102,8 +121,14 @@ export function planFilm({ cutList, config, shotMap, cameraIds = [], fileCameraI
   notes.push({ name: 'the walk runs forward through the film', ok: back.length === 0, detail: back.length ? back.join('; ') : 'every shot starts later on the walk than the shot before it' });
   notes.push({ name: 'no tick of the walk is shown twice', ok: twice.length === 0, detail: twice.length ? twice.join('; ') : 'no two shots share a tick' });
 
+  // Order 495bm: the view whole.film, and the take of npm run perform (asked only when a report is handed in, or null for none).
+  const view = wholeFilmView(config); const isPreview = tier === view.tier;
+  notes.push({ name: 'drawn as the view whole.film', ok: isPreview && size === view.size && fps === view.fps, detail: `${size}, tier ${tier}, ${fps} frames a second; whole.film is ${view.size}, tier ${view.tier}, ${view.fps} frames a second (${view.format})` });
+  let take = null;
+  if (performReport !== undefined) { take = performTake(performReport, config); notes.push(takeNote(shotMap, take, pieces.reduce((x, p) => Math.max(x, p.lastTick), 0))); }
+
   const sends = Math.ceil(pieces.length / PIECES_A_SEND);
-  return { fps, tickHz, maxSeconds, size, tier, pieces, totals: { pieces: pieces.length, bars, seconds, frames, sends }, checks, notes, ok: checks.every((c) => c.ok) };
+  return { fps, gridFps, view, isPreview, take, cutFromPerformTake: take ? notes[notes.length - 1].ok : null, tickHz, maxSeconds, size, tier, pieces, totals: { pieces: pieces.length, bars, seconds, frames, sends }, checks, notes, ok: checks.every((c) => c.ok) };
 }
 
 /** After a piece is drawn: its record against the plan. Returns the list of what is wrong (empty when it passes). */
@@ -176,14 +201,16 @@ function args(argv) {
 }
 
 /** Reads the four files the runner plans from. */
-export function loadPlan({ root = ROOT, size = '1920x1080', tier = 'film', takeDir = '<take>' } = {}) {
+export function loadPlan({ root = ROOT, size = null, tier = null, fps = null, takeDir = '<take>' } = {}) {
   const shotMap = readJson(join(root, 'tools/film-shot-map.json'));
   const cutList = readJson(join(root, shotMap.cutList));
   const config = readJson(join(root, 'config/showcase.json'));
+  const view = wholeFilmView(config); size = size ?? view.size; tier = tier ?? view.tier;
+  const performReport = existsSync(join(root, PERFORM_REPORT)) ? readJson(join(root, PERFORM_REPORT)) : null;
   const cameraIds = filmCameraIds(readFileSync(join(root, 'src/capture/filmShots.ts'), 'utf8'));
   const fileCameraIds = shotMap.cameraFile ? readJson(join(root, shotMap.cameraFile)).cameras.map((c) => c.id) : [];
   const kingsSchedule = shotMap.kingsSchedule && existsSync(join(root, shotMap.kingsSchedule)) ? readKingsSchedule(join(root, shotMap.kingsSchedule)) : null;
-  return planFilm({ cutList, config, shotMap, cameraIds, fileCameraIds, kingsSchedule, size, tier, takeDir });
+  return planFilm({ cutList, config, shotMap, cameraIds, fileCameraIds, kingsSchedule, size, tier, takeDir, fps, performReport });
 }
 
 function printPlan(plan) {
@@ -201,6 +228,53 @@ function pickPieces(plan, what) {
   return String(what).split(',').map((x) => { const p = plan.pieces.find((q) => q.n === Number(x) || q.shot === x.trim()); if (!p) throw new Error(`film-run: no piece "${x}"`); return p; });
 }
 
+/**
+ * The whole-film preview from its body (Order 495bm): the cuts, the sound that exists, the name and the number.
+ * The body was encoded once; every file here carries its packets, and that is checked frame by frame.
+ */
+export function makePreview({ plan, takeDir, body, sound = null, opening = null, number = null, root = ROOT, log = console.log }) {
+  const config = readJson(join(root, 'config/showcase.json')); const cutList = readJson(join(root, readJson(join(root, 'tools/film-shot-map.json')).cutList));
+  const dir = join(takeDir, 'preview'); mkdirSync(dir, { recursive: true });
+  const openingDir = opening ? resolve(String(opening)) : null;
+  if (openingDir && !existsSync(openingDir)) throw new Error(`film-run: the opening's folder is not there: ${openingDir}`);
+  const openingFrames = openingDir ? readdirSync(openingDir).filter((f) => /^frame-\d{6}\.png$/.test(f)).length : null;
+  const cuts = planCuts({ config, cutList, fps: plan.fps, bodyFrames: plan.totals.frames, openingFrames });
+  if (!cuts.ok) throw new Error(`film-run: the opening cannot be used: ${cuts.wrong.join('; ')}`);
+  const mixFile = sound ? resolve(String(sound)) : null; let mix = null;
+  if (mixFile) {
+    if (!existsSync(mixFile)) throw new Error(`film-run: the mix is not there: ${mixFile}`);
+    mix = probe(mixFile); const wrong = checkMix(mix, plan.totals.seconds, plan.fps);
+    if (wrong.length) throw new Error(`film-run: the mix cannot go under the picture: ${wrong.join('; ')}`);
+  }
+  const seen = [...previewNumbersSeen(root), ...(existsSync(dir) ? readdirSync(dir) : [])];
+  const first = number === null || number === undefined ? highestPreviewNumber(seen) + 1 : Number(number);
+  const taken = new Set(seen.flatMap((t) => [...String(t).matchAll(/\bPreview (\d{2})\b/g)].map((m) => Number(m[1]))));
+  cuts.cuts.forEach((c, i) => { if (taken.has(first + i)) throw new Error(`film-run: preview number ${pad2(first + i)} is already used; a number never repeats`); });
+  const bodyHashes = frameHashes(body); const files = [];
+  cuts.cuts.forEach((c, i) => {
+    const name = previewFileName(config, { number: first + i, size: plan.size, fps: plan.fps, what: c.what }); const out = join(dir, name);
+    let silent = body;
+    if (c.openingFrames > 0) {
+      const op = encodeFrames(openingDir, plan.fps, join(dir, 'opening.mp4')); const got = probe(op);
+      if (got.frames !== c.openingFrames || got.size !== plan.size) throw new Error(`film-run: the opening is ${got.frames} frames of ${got.size}; ${c.openingFrames} of ${plan.size} are asked`);
+      const quote = (f) => `file '${f.replace(/'/g, "'\\''")}'`; const list = join(dir, 'with-prompt.txt');
+      writeFileSync(list, `${quote(op)}\n${quote(body)}\n`);
+      silent = joinOpening(op, body, list, join(dir, 'with-prompt-silent.mp4'));
+    }
+    if (mixFile) putSoundUnder(silent, mixFile, out, { delaySeconds: c.openingFrames / plan.fps }); else copyFileSync(silent, out);
+    const got = probe(out); const hashes = frameHashes(out);
+    const bodyTheSame = hashes.length === c.frames && bodyHashes.length === c.bodyFrames && bodyHashes.every((h, k) => h === hashes[c.openingFrames + k]);
+    const ok = got.frames === c.frames && got.rate === `${plan.fps}/1` && got.size === plan.size && got.soundStreams === (mixFile ? 1 : 0) && bodyTheSame && c.frames / plan.fps <= plan.maxSeconds;
+    files.push({ file: name, cut: c.cut, number: pad2(first + i), sha256: sha256(readFileSync(out)), frames: got.frames, openingFrames: c.openingFrames, bodyFrames: c.bodyFrames, seconds: c.frames / plan.fps, framesASecond: got.rate, size: got.size, soundStreams: got.soundStreams, soundCodec: got.soundCodec, bodyTheSameFrameForFrame: bodyTheSame, ok });
+    log(`film-run: whole-film preview ${out}: the ${c.cut} cut, ${got.frames} frames at ${got.rate}, ${got.size}; sound streams ${got.soundStreams}; the body is ${bodyTheSame ? 'the same frame for frame' : 'NOT the same'}; ${ok ? 'passes' : 'FAILS'}`);
+  });
+  const soundSays = mixFile ? `the mix handed in: ${mixFile} (${mix.soundSeconds} s, sha256 ${sha256(readFileSync(mixFile))}); how it sounds is UNKNOWN until Brandon has heard it` : 'none: no mix was handed in (--sound), so the preview has no sound stream';
+  const record = { what: 'the whole-film preview (view whole.film)', says: cuts.says, sound: soundSays, tier: plan.tier, size: plan.size, framesASecond: plan.fps, drawnAsWholeFilmView: plan.isPreview && plan.size === plan.view.size && plan.fps === plan.view.fps, cutFromPerformTake: plan.cutFromPerformTake, performTake: plan.take, body: { file: body, sha256: sha256(readFileSync(body)), frames: bodyHashes.length }, files, ok: files.every((f) => f.ok) };
+  writeFileSync(join(dir, 'preview.json'), JSON.stringify(record, null, 1) + '\n');
+  log(`film-run: ${cuts.says}; sound: ${soundSays}`);
+  return record;
+}
+
 const runNode = (argv) => new Promise((done) => { const c = spawn(process.execPath, argv, { cwd: ROOT, stdio: 'inherit' }); c.on('close', (code) => done(code ?? 1)); });
 
 export async function main(argv = process.argv.slice(2)) {
@@ -214,7 +288,9 @@ export async function main(argv = process.argv.slice(2)) {
     return r;
   }
   const takeDir = a.take ? resolve(String(a.take)) : null;
-  const plan = loadPlan({ size: String(a.size || '1920x1080'), tier: String(a.tier || 'film'), takeDir: takeDir ?? '<take>' });
+  const fpsAsked = a.fps === undefined ? null : Number(a.fps);
+  if (fpsAsked !== null && !(Number.isInteger(fpsAsked) && fpsAsked > 0)) throw new Error(`film-run: --fps ${a.fps} is not a whole number of frames a second`);
+  const plan = loadPlan({ size: a.size ? String(a.size) : null, tier: a.tier ? String(a.tier) : null, fps: fpsAsked, takeDir: takeDir ?? '<take>' });
   if (!a.draw && !a.join) { printPlan(plan); if (!plan.ok) process.exitCode = 1; return plan; }
   if (!plan.ok) { printPlan(plan); throw new Error('film-run: the plan does not hold; nothing is drawn or joined'); }
   if (!takeDir) throw new Error('film-run: --take <folder> is needed');
@@ -259,7 +335,8 @@ export async function main(argv = process.argv.slice(2)) {
     }
     const wantFrames = chosen.reduce((x, p) => x + p.frames, 0);
     if (n !== wantFrames || readdirSync(row).length !== wantFrames) throw new Error(`film-run: the row holds ${n} frames, the pieces ask ${wantFrames}`);
-    const name = film ? 'film-body.mp4' : `test-${chosen[0].shot}-to-${chosen[chosen.length - 1].shot}.mp4`; const out = join(takeDir, name);
+    const preview = film && plan.isPreview;
+    const name = preview ? 'preview-body.mp4' : film ? 'film-body.mp4' : `test-${chosen[0].shot}-to-${chosen[chosen.length - 1].shot}.mp4`; const out = join(takeDir, name);
     const enc = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(plan.fps), '-i', join(row, 'frame-%06d.png'), '-an', '-c:v', 'libx264', '-preset', 'medium', '-crf', '18', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', out], { encoding: 'utf8' });
     if (enc.status !== 0) throw new Error(`film-run: ffmpeg failed: ${String(enc.stderr || enc.error).slice(0, 400)}`);
     const probe = spawnSync('ffprobe', ['-v', 'error', '-count_frames', '-show_entries', 'stream=codec_type,nb_read_frames,r_frame_rate', '-of', 'json', out], { encoding: 'utf8' });
@@ -267,9 +344,11 @@ export async function main(argv = process.argv.slice(2)) {
     const video = streams.filter((s) => s.codec_type === 'video'); const sound = streams.filter((s) => s.codec_type === 'audio');
     const gotFrames = video.length === 1 ? Number(video[0].nb_read_frames) : -1; const rate = video.length === 1 ? video[0].r_frame_rate : 'none';
     const okFile = gotFrames === wantFrames && rate === `${plan.fps}/1` && sound.length === 0;
-    writeFileSync(join(takeDir, film ? 'manifest.json' : 'manifest-test.json'), JSON.stringify({ what: film ? 'the film body' : 'a test clip, not a film take', file: name, sha256: sha256(readFileSync(out)), frames: wantFrames, framesInFile: gotFrames, framesASecond: rate, soundStreams: sound.length, seconds: wantFrames / plan.fps, whole, cutListFrames: plan.totals.frames, pieces: manifest }, null, 1) + '\n');
-    console.log(`film-run: ${film ? 'film body' : 'test clip (not a film take)'} ${out}: ${gotFrames} frames in the file, ${wantFrames} asked, at ${rate}; sound streams ${sound.length}; ${okFile ? 'passes' : 'FAILS'}`);
-    if (!okFile || (whole && wantFrames !== plan.totals.frames)) process.exitCode = 1;
+    writeFileSync(join(takeDir, film ? 'manifest.json' : 'manifest-test.json'), JSON.stringify({ what: preview ? 'the body of the whole-film preview' : film ? 'the film body' : 'a test clip, not a film take', file: name, sha256: sha256(readFileSync(out)), frames: wantFrames, framesInFile: gotFrames, framesASecond: rate, soundStreams: sound.length, seconds: wantFrames / plan.fps, whole, cutListFrames: plan.totals.frames, pieces: manifest }, null, 1) + '\n');
+    console.log(`film-run: ${preview ? 'body of the whole-film preview' : film ? 'film body' : 'test clip (not a film take)'} ${out}: ${gotFrames} frames in the file, ${wantFrames} asked, at ${rate}; sound streams ${sound.length}; ${okFile ? 'passes' : 'FAILS'}`);
+    if (!okFile || (whole && wantFrames !== plan.totals.frames)) { process.exitCode = 1; return plan; }
+    if (preview) { const made = makePreview({ plan, takeDir, body: out, sound: a.sound, opening: a.opening, number: a.number }); if (!made.ok) process.exitCode = 1; }
+    else if (a.sound || a.opening || a.number) console.log('film-run: --sound, --opening and --number belong to the whole-film preview (all pieces, the preview tier, --review-stop-1-released); they were not used');
   }
   return plan;
 }
