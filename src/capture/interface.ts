@@ -2,6 +2,7 @@
 // window.__DTE__ . Everything here answers honestly: what is not built says so and returns empty data.
 import type { Engine } from '../core/engine';
 import type { Input } from '../walk/state';
+import { FILM_SHOTS, getFilmShotById, sampleFilmShotCamera, type FilmShotId } from './filmShots';
 
 function base64(bytes: Uint8Array, from: number, to: number): string {
   let s = '';
@@ -51,6 +52,13 @@ export function frameInterface(engine: Engine) {
       lookAt: readonly [number, number, number],
       vfovDeg?: number,
     ) => engine.setCamera(pos, lookAt, vfovDeg),
+    /** The named film cameras of src/capture/filmShots.ts (Order 495ar): what a recorder may ask for by name. */
+    filmCameras: () => FILM_SHOTS.map((s) => ({
+      id: s.id, areaId: s.areaId, unit: s.unit, title: s.title, escapeState: s.escapeState, vfovDeg: s.vfovDeg,
+      startPos: [...s.startPos], endPos: [...s.endPos], startLookAt: [...s.startLookAt], endLookAt: [...s.endLookAt],
+    })),
+    /** One named film camera at t in [0, 1] along its move (0 its start, 1 its end); the caller hands it to setCamera. */
+    filmCamera: (id: string, t: number) => sampleFilmShotCamera(getFilmShotById(id as FilmShotId), t),
     /** Deterministic first-person hands stride bob, wrist sway, and torch flicker (seconds). */
     setHandsMotion: (phaseS: number) => engine.setHandsMotion(phaseS),
     /** Mount or unmount first-person explorer hands with lit Hero Torch (left) and Forged Pry Bar (right). */
