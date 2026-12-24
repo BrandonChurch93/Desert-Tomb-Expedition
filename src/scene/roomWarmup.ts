@@ -1467,7 +1467,32 @@ export function warmSceneForXrSession(
   };
 }
 
+function renderableProgramVariantKey(obj: THREE.Object3D, mat: THREE.Material): string {
+  const meshLike = obj as THREE.Mesh & {
+    isInstancedMesh?: boolean;
+    instanceColor?: unknown;
+    isPoints?: boolean;
+    isLine?: boolean;
+    isSprite?: boolean;
+  };
+  const geom = meshLike.geometry as THREE.BufferGeometry | undefined;
+  const attrs = geom?.attributes;
+  const colorSize = attrs?.color ? attrs.color.itemSize : 0;
+  const hasNormal = attrs?.normal ? 1 : 0;
+  const hasTangent = attrs?.tangent ? 1 : 0;
+  const hasUv = attrs?.uv ? 1 : 0;
+  const hasUv1 = attrs?.uv1 ? 1 : 0;
+  const hasMorph = geom?.morphAttributes?.position?.length ? 1 : 0;
+  const hasInstColor = meshLike.isInstancedMesh && meshLike.instanceColor ? 1 : 0;
+  const kind = meshLike.isPoints ? 'P' : meshLike.isLine ? 'L' : meshLike.isSprite ? 'S' : 'M';
+  return (
+    `${materialVariantKey(obj, mat)}:${kind}:${obj.castShadow ? 1 : 0}:` +
+    `${hasInstColor}:${colorSize}:${hasNormal}:${hasTangent}:${hasUv}:${hasUv1}:${hasMorph}`
+  );
+}
+
 function collectWarmupRenderables(root: THREE.Object3D): THREE.Object3D[] {
+  const seen = new Set<string>();
   const out: THREE.Object3D[] = [];
   root.traverse((obj) => {
     if (obj.userData?.colliderHelper === true) return;
@@ -1476,8 +1501,18 @@ function collectWarmupRenderables(root: THREE.Object3D): THREE.Object3D[] {
       isLine?: boolean;
       isSprite?: boolean;
     };
-    if (meshLike.isMesh || meshLike.isPoints || meshLike.isLine || meshLike.isSprite) {
-      out.push(obj);
+    if ((meshLike.isMesh || meshLike.isPoints || meshLike.isLine || meshLike.isSprite) && meshLike.material) {
+      const mats = Array.isArray(meshLike.material) ? meshLike.material : [meshLike.material];
+      let hasNew = false;
+      for (const mat of mats) {
+        if (!mat) continue;
+        const key = renderableProgramVariantKey(obj, mat);
+        if (!seen.has(key)) {
+          seen.add(key);
+          hasNew = true;
+        }
+      }
+      if (hasNew) out.push(obj);
     }
   });
   return out;
@@ -1522,15 +1557,11 @@ export async function warmSceneForXrSessionAsync(
           renderer.toneMapping = pass.offscreenTarget ? THREE.NoToneMapping : targetToneMapping;
         }
         const savedMasks: Array<{ obj: THREE.Object3D; mask: number }> = [];
-        const savedVis: THREE.Object3D[] = [];
+        const savedVis = revealHiddenAncestors(pass.root, chunk);
         for (const obj of chunk) {
           if (obj.layers.mask === 0) {
             savedMasks.push({ obj, mask: obj.layers.mask });
             obj.layers.mask = camera.layers.mask;
-          }
-          if (!obj.visible) {
-            savedVis.push(obj);
-            obj.visible = true;
           }
         }
         const compilePromises: Array<Promise<unknown>> = [];
@@ -1553,8 +1584,8 @@ export async function warmSceneForXrSessionAsync(
           for (const entry of savedMasks) {
             entry.obj.layers.mask = entry.mask;
           }
-          for (const obj of savedVis) {
-            obj.visible = false;
+          for (const entry of savedVis) {
+            entry.obj.visible = entry.visible;
           }
         }
         if (compilePromises.length > 0) {

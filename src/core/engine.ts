@@ -2720,6 +2720,34 @@ export class Engine {
         onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
         onAfterSlice: () => this.pointLightPool?.restore(),
       });
+      // Order 495bf (Ruling 538zd): camp_sunset_sun (DirectionalLight, castShadow) and camp_open_sky
+      // (HemisphereLight) live under camp.group (area 1), which room culling hides during the walk in
+      // (dir=0, dirShadow=0, hemi=0). On the escape run-out facing +Z (Burial -> Gallery at z=-104.9
+      // and Key Room at z=-68.13), camp.group becomes visible again, flipping dir=1, dirShadow=1,
+      // hemi=1 and forcing 10 + 7 synchronous shader links. Pre-warm those sun+hemi K=14 variants
+      // ahead in background (1 mesh/frame), restoring camp.group.visible in onAfterSlice (`finally`).
+      let savedEscapeWarmupCampVisible = false;
+      slots.push({
+        id: 'xrEscapeSunHemiK14',
+        areaIds: ['9', '8', '7', '6', '5'],
+        batchSize: roomBatch,
+        includeHidden: true,
+        onBeforeSlice: () => {
+          const campGroup = blockout.campUnit?.group;
+          if (campGroup) {
+            savedEscapeWarmupCampVisible = campGroup.visible;
+            campGroup.visible = true;
+          }
+          this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true);
+        },
+        onAfterSlice: () => {
+          this.pointLightPool?.restore();
+          const campGroup = blockout.campUnit?.group;
+          if (campGroup) {
+            campGroup.visible = savedEscapeWarmupCampVisible;
+          }
+        },
+      });
     }
 
     if (livePlayerCam) {
