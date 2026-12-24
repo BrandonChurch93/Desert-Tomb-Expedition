@@ -936,16 +936,19 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     if (skyTex) {
       if (disposed) {
         skyTex.dispose();
-      } else if (stagedMapQueue) {
-        stagedMapQueue.enqueue({
-          id: 'escape/maps/night_sky_dome',
-          texture: skyTex,
-          apply: () => {
-            if (!disposed) nightAtmosphere.setSkyDomeTexture(skyTex);
-          },
-        });
       } else {
+        // Order 495bu Part B: register skyTex immediately so prebuild(group) skips
+        // generating the procedural 1024x256 DataTexture when creating skyDome.
         nightAtmosphere.setSkyDomeTexture(skyTex);
+        if (stagedMapQueue) {
+          stagedMapQueue.enqueue({
+            id: 'escape/maps/night_sky_dome',
+            texture: skyTex,
+            apply: () => {
+              if (!disposed) nightAtmosphere.setSkyDomeTexture(skyTex);
+            },
+          });
+        }
       }
     }
     if (floodMaps) {
@@ -1015,6 +1018,11 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   ): void => {
     if (disposed) return;
     inPassHostRoot = hostRoot;
+    // Order 495bu Part B (Ruling 538zt): Pre-build and attach skyDome, starfield, and exterior
+    // framing hidden (`visible = false`) under `escapeUnit.group` (area 9) off the walking frame
+    // so background XR warmup (`xrAheadAllRoomsK14` / `xrEscapeSunHemiK14`, `includeHidden: true`)
+    // discovers and compiles all 7 shaders 1 mesh/frame well before Key Room run-out (z = -68.13).
+    nightAtmosphere.prebuild(group);
     if (!inPassSceneHook) {
       inPassSceneHook = createEscapeInPassSceneHook();
     }
@@ -1045,6 +1053,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
           geom.sandFloodInteriorMesh,
           geom.sandCurtainsMesh,
           geom.dustSheetsMesh,
+          ...nightAtmosphere.ensureHiddenWarmupMeshes(scene),
         ],
         ...warmupOptions,
       });
