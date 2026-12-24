@@ -1,0 +1,1 @@
+[after_p1_walker] head=5018f17cc0b73adb62417f188cb7a1b094998628 cmd: node tools/record-walk.mjs --from-tick 16821 --ticks 24 --size 320x180 --fps 5 --tier film --camera walker --kings-schedule tools/film-kings-schedule.json --frames-dir /home/user/workspace/escape_work/out/work/495bw/after_p1_walker
