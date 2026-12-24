@@ -1,6 +1,6 @@
 # GPU and headset measurements, job 494xa
 
-Written 1:54 PM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+Written 4:28 PM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
 
 ## Read this first
 
@@ -26,7 +26,7 @@ Written 1:54 PM MST, Thursday, December 24, 2026, by the GPU and headset measure
 | Picture size | 320x180 unless a row says 3360x1760 | MEASURED |
 | Link | not throttled unless a row gives a speed; throttled runs add 20 ms delay | MEASURED |
 
-What was sent to the GPU: 254 jobs came back with a result (240 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 63,526 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,600 s for a run with hardware drawing (12,000 s for the one walk of job 494zs; 1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
+What was sent to the GPU: 258 jobs came back with a result (244 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 65,215 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,600 s for a run with hardware drawing (12,000 s for the one walk of job 494zs; 1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
 
 No job was still running when this was written. The longest job of all was tracked hands on software drawing with no wall torch: 9,491 s (limit 14,000 s, sent 3:11 PM MST, back 5:49 PM MST).
 
@@ -2132,6 +2132,60 @@ Order of 1:38 PM Dec 24. A cause run with the program list on (`DTE_CAUSE=1`), n
 - Jobs: tracked hands call `fc-01MAMWGPB0YRQ6DP5M8N3ZX21X` (app `ap-dw2zYG3UDBxNMKP1gmKjII`), controllers call `fc-01MAMWHDBB697Y14BB21R9W4EB` (app `ap-rwCZzFR3ElkblQfnnrWik0`); sent 1:40 PM, back 1:46 PM MST Dec 24.
 - Tools: `tools/measure-494xa/cause_runout.py` (new: the program list at the long frames and before the session, with the framebuffers each program is drawn into), `launch.mjs` (changed as said above), `walk_report.py`, `loading_view.py`, `long_frames_ticks.py`, `programs_after_first.py`, `first_sight.py`. Files: `out/work/494xa/br495/`.
 
+### Order 495bt, order 495cc. First-draw compare of Gallery film pieces on the T4, before and after the film fix (495bo)
+
+Order of 1:44 PM Dec 24; results read back under order 495cc at 4:24 PM. Page drawing by a recorder on a cloud Tesla T4, film tier, 1920x1080, 30 frames a second, every frame written as PNG. Not a headset session and not a physical Quest; a T4 is not the chip of a Quest 3; real Quest 3 UNKNOWN. Diagnostics only: this admits nothing; the Judge rules. One send of 4 runs at 2:15 PM, one T4 each (4 cores, 8 GB), limit 3,000 s each, one try each; all pieces of a run on the same T4, one after the other on fresh pages. Tool seconds 423.8, 510.7, 340.1 and 415.2. Job ids `fc-01MAMYG5D4ART838ZRMZJZ87BS` (after, walker's eye), `fc-01MAMYGPHN7EWPM2Q79AEHQB2N` (after, S08), `fc-01MAMYH7HV6Q5TTVJ0T74KESFK` (before, walker's eye), `fc-01MAMYHRMSF77R03Q3Y4Y92BTJ` (before, S08). Renderer string in every piece: `ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)`. Every piece exit 0, all frames written, 0 page errors.
+
+- After = `candidate/film-piece-start-495bo-p2` @ `5018f17cc0b73adb62417f188cb7a1b094998628` (engine fix + recorder step; the engine fix alone is `acd42990`, not run: UNKNOWN). The lead's expected local hashes were `1b6ddaf3…` and `e9d9b163…`; the pushed ones differ, as mailed. Page code `b5ecb800cb93f77cfcf1a23be90eb98f5d77bfe17965cbde0873a8da24e3cfb5`.
+- Before = the 132nd merge `0af05b5f3f0e0954d82a4c1c061efd099803e090`, page code `c5e5fb8a4ed8736e9c6e81b02e3b86f2534f5028a366280c22702109b9d800f9`.
+- Both: dist of a real checkout, laid and hashed on the T4 (1,006 of 1,006). The record's own code field reads `0a5d57aa4640` in every piece: that is the container's stamp (set after the hash check, as in the earlier jobs), not the page code.
+- Pages: N = no draw before (a piece from tick 16,821, 7 frames); W = first draw 15,046 (the same piece with one unrecorded draw at tick 15,046 in the run-up); C = continuous from tick 16,341 (247 frames; for S08 by `--cuts 16341:walker,16821:S08`). After runs carry `--kings-schedule tools/film-kings-schedule.json`; before runs do not (the 132nd has no such switch).
+- Recorder beside every figure (sha256 as read on the T4):
+
+| page | after (5018f17c) | before (132nd) |
+|---|---|---|
+| N and C, and the 60-frame piece F | the head's own `tools/record-walk.mjs`, `56e0e98a97c132a2d2481266f7036be108b35da79a29689507479fa597ca9124` | the 132nd's own `tools/record-walk.mjs`, `6d8719d47c5d658ec5aba6b9b566c6701acab8c02393b15c95b5e56f440535fa` |
+| W | Gallery Hall's scratch `tools/_bo_diag_record.mjs`, `2ddbdfa4a86cf05dd0edf3c354443aebc8815f5e1cdafa533436d1c8ccd0078c`, `BJ_WARM=15046` (the pushed recorder makes 0 warm-up draws at film tier) | my 7-line copy `record-walk-warm-132.mjs`, `f0038f6c8357d31d2a9b8162104a2e23771d6c8bc28053867960c45c5d60a608`, `BT_WARM=15046` (patch: `tools/measure-494xa/record-walk-warm-132.patch`) |
+| judge of every pair | `tools/film-run.mjs --judge` of 5018f17c, `ed6815cbc730b61bda047c510f7322084a18a28ba33d07ac42c5969dfa503bf1` | the same file |
+
+The three departures (scratch recorder for the after W page, my copy for the before W page, the after head's judge on the before side) are accepted by Ruling 538zu as diagnostics only. Tools of mine: `tools/measure-494xa/job_first_draw_bt.py` (the job), `submit-first-draw-bt.sh`, `send-495bt.sh`, `first_draw_bt_report.py`.
+
+A and B. Differing pixels of 2,073,600 / largest difference of 255, per pair of pages, tick and view:
+
+| build | pair | walker's eye 16,821 | walker's eye 16,833 | S08 16,821 | S08 16,833 | frames the same to the byte (walker / S08) |
+|---|---|---|---|---|---|---|
+| after | W against N | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 7 of 7 / 6 of 7 |
+| after | N against C | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 5 of 7 / 7 of 7 |
+| after | W against C | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 5 of 7 / 6 of 7 |
+| before | W against N | 326,651 / 165 | 354,982 / 165 | 425,287 / 153 | 237,553 / 163 | 0 of 7 / 0 of 7 |
+| before | N against C | 3,514 / 34 | 3,755 / 30 | 88 / 1 | 51 / 1 | 0 of 7 / 0 of 7 |
+| before | W against C | 325,619 / 165 | 353,993 / 165 | 425,285 / 153 | 237,548 / 163 | 0 of 7 / 0 of 7 |
+
+- After: all 12 cells at the two ordered ticks are the same to the byte. At the five ticks between (16,823 to 16,831) the most seen is 1 px, largest 1 (walker's eye, N against C and W against C, ticks 16,823 and 16,829) and 2 px, largest 1 (S08, W against N and W against C, tick 16,829); every other tick 0. For reference only, the Judge's gate line (ae26d954) is at most 1 px and at most 8 of 255; the one S08 tick with 2 px is on the scratch-recorder page.
+- Before: the page whose first draw was at 15,046 differs from the other two over 11 to 21 percent of the picture, largest 139 to 168 of 255 over the seven ticks; in the still the two near kings are dark. A piece with no draw before is close to the continuous page but not equal: walker's eye 3,514 to 3,820 px, largest 30 to 42; S08 40 to 130 px, largest 1.
+- Run-to-run noise was not measured in this send (no page was drawn twice); the 1 to 3 px, largest 2, of order 495aq task 3 is the nearest figure.
+
+C. Frame cost on the T4 (each side's own recorder):
+
+| what | after (5018f17c) | before (132nd) |
+|---|---|---|
+| S08 piece of 60 frames from tick 16,581: sum; mean s a frame | 73.6 s; 1.226 | 64.5 s; 1.075 |
+| the same: first frame; frames 2 to 60 mean / median / worst | 9.79 s; 1.081 / 1.052 / 2.147 | 9.43 s; 0.934 / 0.927 / 1.152 |
+| the same 60 ticks inside the continuous page, mean s a frame (walker's-eye page; S08-cut page) | 0.983; 1.040 | 1.029; 0.980 |
+| continuous page, 247 frames: frame sum (walker's-eye page; S08-cut page) | 243.0 s; 257.3 s | 243.2 s; 239.7 s |
+| run-up to tick 16,821 with no draw | 16.0 s at one tick a call (scratch recorder's own line, 1 run) | not printed by the 132nd's recorder: UNKNOWN |
+| run-up to tick 16,821 with the one draw at 15,046 in it (walker run; S08 run) | 25.5 s; 26.0 s at one tick a call | 9.6 s; 9.3 s in calls of up to 600 ticks |
+| tool start to the start of frame 1, piece N from 16,821 (walker run; S08 run) | 31.6 s; 32.0 s | 15.9 s; 15.4 s |
+| first drawn frame of piece N | 22.4 s; 24.0 s | 23.4 s; 24.6 s |
+| GPU memory, most | 2,399 and 2,405 MiB | 2,394 and 2,404 MiB |
+
+- On the 60-frame piece the after build costs about 0.15 s a frame more (about 16 percent); inside the continuous pages there is no clear difference (1 piece and 2 pages a side, so the spread is not known). The builder's CPU flag (about 28.5 s a frame after against about 5.5 s before, STATED by the builder) does not show on the T4.
+- The recorder step costs about 16 s a piece at this tick (STATED, from the two pairs of start times above).
+
+D. Stills at tick 16,821, walker's eye, 1920x1080, mailed to the lead with MAIL 145: the three after pages (N, W, C) are one and the same file to the byte, sha256 `ec1fba69d4f538a3a0731d9d13b73d18ee3e2f01fc8afce7fbeb5cf0441b5197`. The three before pages are three different files: N `32424e2ecca89c9d915c52f09d11887ee74dc08745f89a97f3a8a27837d84ee9`, W `f24c49e7a50d603321eb7e67385e77dc2dd9c41038c59bc6f3d99de301a339d5`, C `8b38dc7e4db656e6845a366b6e6d17eba716d8dce9b61be76fa1515116df9867`.
+
+What happened between the send and the read: the two calls to wait at 2:18 PM were refused ("modal.exception.PermissionDeniedError: session credential is unavailable or its authorization changed; reconnect the connector"), one retry at 2:19 PM was refused ("Managed GPU unavailable: bootstrap returned \"brokered_sandbox_required\". Tell the user and start no GPU work."), and Ruling 538zu halted every GPU call. The CPU compare started as a fallback gave no complete pair: my own machine ran out of memory (MY ERROR: three film-tier software recorders side by side on 8 GB), so the CPU figures are UNKNOWN. Under order 495cc the four results were read at 4:24 PM with one call per job, each in one try, and no job was sent again.
+
 ### Order 495aq task 3. Do pieces cut at a shot boundary join clean on a T4 (tick 16,581)
 
 Orders of 8:55 AM Dec 24. Page drawing on a cloud Tesla T4 with the recorder `tools/record-walk.mjs` of `candidate/record-walk-494zx` @ `a0bb2eec`, film detail, 1920x1080, 60 fps, every frame written as PNG; dist of a real checkout, laid and hashed on the T4 (1,006 of 1,006). Not a headset session and not a physical Quest; a T4 is not the chip of a Quest 3; real Quest 3 UNKNOWN. Test clips only, no film take kept. Tools: `tools/measure-494xa/job_join.py` (the job), `submit-join.sh`, `join_unpack.py`, `compare-frames.mjs` (the compare on the T4), `frame_compare.py`. Renderer in all four runs: `ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)`. All figures MEASURED; exit 0 and 0 page errors in every piece.
@@ -2308,6 +2362,7 @@ The runs in the second table, in order: the 121st, controllers ; the 121st + hol
 - 11:33 AM Dec 24, order 495bi (the film-tier join proof on `3539f9f1`): one script with 3 runs, each accepted in one try. 431.8 s, 530.6 s and 603.4 s of tool time on a T4 each (limit 3,600 s each), and 1 call to wait for all three. Spend as the platform states it: 127,298 before, 127,677 after (it lags). Nothing in flight at the end. Job apps by my log: 276. No refusal.
 - 1:16 PM Dec 24, order 495bh (Hands' second re-cut, `144060dd`): one script with 2 runs, each accepted in one try. 321.3 s and 143.9 s of tool time on a T4 each (limit 3,600 s each), and 1 call to wait for both. Spend as the platform states it: 129,433 before, 129,656 after (it lags). Nothing in flight at the end. No refusal. Counts made again from the logs (the running figure of 276 in the line above was 2 short, my error; by the logs it was 278): 259 accepted job calls (258 submit logs with a call id and the first proof frame), 253 back, 6 failed at once on Dec 23, 0 cancelled, 0 running, 0 sent twice, 22 calls to wait logged (earlier ones UNKNOWN); 281 apps.
 - 1:40 PM Dec 24, order 495br (cause run on `144060dd`, program list on): one script with 2 runs, each accepted in one try. 358.8 s and 163.7 s of tool time on a T4 each (limit 3,600 s each), and 1 call to wait for both. Spend as the platform states it: 130,291 before, 130,924 after (it lags). Nothing in flight at the end. No refusal. By the logs: 261 accepted job calls (260 submit logs with a call id and the first proof frame), 255 back, 6 failed at once on Dec 23, 0 cancelled, 0 running, 0 sent twice, 23 calls to wait logged (earlier ones UNKNOWN); 284 apps.
+- 2:15 PM Dec 24, order 495bt (first-draw compare of Gallery film pieces, `5018f17c` against the 132nd): one script with 4 runs, each accepted in one try. 423.8 s, 510.7 s, 340.1 s and 415.2 s of tool time on a T4 each (limit 3,000 s each). The 2 calls to wait at 2:18 PM and 1 retry at 2:19 PM were refused (texts in the section of order 495bt); Ruling 538zu then halted every GPU call. Read back under order 495cc at 4:24 PM with 4 calls, one per job, each in one try. Spend as the platform states it: 132,280 before (2:14 PM), 134,755 after (4:24 PM; it lags). Nothing in flight at the end. By the logs: 265 accepted job calls (264 submit logs with a call id and the first proof frame), 259 back, 6 failed at once on Dec 23, 0 cancelled, 0 running, 0 sent twice, 30 calls to wait logged (3 of them refused; earlier ones UNKNOWN); 294 apps.
 - Steady GPU time per frame inside the Treasury at 3360x1760, median on the T4: 4.05 ms on 494yf and 5.21 ms on 494xw (send (ii), by overlay); 3.92 ms on the 125th, 5.97 ms on the 126th with its fixed count and 4.87 ms on the 126th with `?fixedLights=0` (the send of 4:19 AM). It was not measured on the 121st or on the 123rd alone.
 
 ## What is UNKNOWN or open
