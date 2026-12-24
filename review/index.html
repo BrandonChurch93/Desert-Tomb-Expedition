@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Desert Tomb Expedition — How It Was Made</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <div class="eyebrow">Public Review Page · How It Was Made</div>
+    <h1>Desert Tomb Expedition</h1>
+    <p class="lead">
+      A torchlit walk-through expedition from sun-bleached dig camp to buried royal chamber, built as a full-quality 3D showcase world and a 4K film captured directly from the live scene.
+    </p>
+
+    <section id="film" class="film-stage" aria-label="Showcase film">
+      <div class="film-frame">
+        <!-- FILM_SLOT_START -->
+        <div class="film-pending">
+          <strong>Final 4K Film Slot (Pending Stop 3 &amp; Final Render)</strong>
+          <p>
+            The finished 4K film (<code>Desert Tomb Expedition - Without Prompt - 3840x2160.mp4</code>) mounts at the top of this page once Review stop 3 is approved, the music track is mapped, and the cloud GPU 4K render completes.
+          </p>
+        </div>
+        <!-- FILM_SLOT_END -->
+      </div>
+      <div class="film-caption">
+        <span>Target delivery: 3840x2160, 30 fps, H.264 / AAC (-18 LUFS)</span>
+        <span>Captured directly from the Three.js / WebXR world</span>
+      </div>
+    </section>
+
+    <section id="journey">
+      <h2>The Eight-Area Expedition</h2>
+      <p>
+        Every room sits on one continuous physical layout so the camera and the walker travel from desert daylight into carved sandstone darkness and back out again with no cuts or teleport fades.
+      </p>
+      <div class="grid">
+        <article class="card">
+          <div class="area-num">Area 1</div>
+          <h3>Dig Camp</h3>
+          <p>Sunlit expedition apron with ridge tent, folding map table, supply crates, metal cans, oil lamp, and the torch, pry bar, and sun disc.</p>
+        </article>
+        <article class="card">
+          <div class="area-num">Area 2</div>
+          <h3>Front Canyon &amp; Seal</h3>
+          <p>Narrow cliff passage leading to the monumental tomb facade, sun-disc seal socket, and twin stone entry doors.</p>
+        </article>
+        <article class="card">
+          <div class="area-num">Area 3</div>
+          <h3>Sloping Ramp</h3>
+          <p>Descending masonry corridor lined with braziers, wall torches, and a concealed dart-trap pressure stone.</p>
+        </article>
+        <article class="card">
+          <div class="area-num">Area 4 &amp; 4a</div>
+          <h3>Hall of Pillars &amp; Treasury</h3>
+          <p>Columned chamber with oil trough and rotatable sun mirrors, opening onto a dust-veiled side treasury of painted reliefs and pottery.</p>
+        </article>
+        <article class="card">
+          <div class="area-num">Area 5</div>
+          <h3>Blade Bridge</h3>
+          <p>Chasm crossing guarded by rhythmic pendulum blades, chain counterweight release, and oil-lit pit walls.</p>
+        </article>
+        <article class="card">
+          <div class="area-num">Area 6</div>
+          <h3>Key Room</h3>
+          <p>Descending spiked-ceiling trap chamber with exposed counterweights, interlocking stone gears to jam with the pry bar, and the bronze key.</p>
+        </article>
+        <article class="card">
+          <div class="area-num">Area 7</div>
+          <h3>Gallery of Kings</h3>
+          <p>Fluted-column processional hall flanked by seated royal statues, painted reliefs, and a guarding desert scorpion.</p>
+        </article>
+        <article class="card">
+          <div class="area-num">Area 8 &amp; 9</div>
+          <h3>Burial Chamber &amp; Escape</h3>
+          <p>Oil-rimmed sanctuary holding the locked stone sarcophagus and funerary mask, triggering the tremor-lit run back to the canyon mouth.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="craft">
+      <h2>Craft, Decisions &amp; Architecture</h2>
+      <ul>
+        <li><strong>Deterministic capture from the live world:</strong> Stills, clips, and the 4K film render from the exact same Three.js scene and seeded physics/fire state (<code>seed = 1922</code>), driven frame-by-frame in capture mode.</li>
+        <li><strong>Room-by-room occlusion culling:</strong> Visibility masks cull occluded chambers behind closed doors and bends while keeping every light and film camera view intact.</li>
+        <li><strong>Two-way WebXR controls:</strong> Supports both Touch Plus controllers and bare tracked hands (arm-swing walking, two-hand side/back sweeps, wrist-twist 30-degree snap turn, index-pinch grabs, waist holsters, and 2-second empty-hand restart holds). Real Meta Quest 3 hardware testing remains <code>UNKNOWN</code> and is tracked separately in <code>QUEST.md</code>.</li>
+        <li><strong>Silent-by-default public repo:</strong> Generated audio assets stay in the private sound repository and ship only as multi-sound packs at build time; the public repository builds cleanly without standalone audio files.</li>
+      </ul>
+    </section>
+
+    <section id="design-system">
+      <h2>Design System</h2>
+      <p>
+        The page carries the palette and editorial serif voice of the tomb: charred obsidian shadows, weathered sandstone, warm torchlight gold, and lapis relief accents.
+      </p>
+      <div class="swatches">
+        <div class="swatch">
+          <div class="swatch-chip" style="background:#120e0a"></div>
+          <div class="swatch-meta">Obsidian Shadow<span>#120e0a</span></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-chip" style="background:#241c14"></div>
+          <div class="swatch-meta">Carved Stone<span>#241c14</span></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-chip" style="background:#c98a3b"></div>
+          <div class="swatch-meta">Sandstone Ochre<span>#c98a3b</span></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-chip" style="background:#f0c46c"></div>
+          <div class="swatch-meta">Torchlight Gold<span>#f0c46c</span></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-chip" style="background:#2c4c6b"></div>
+          <div class="swatch-meta">Lapis Relief<span>#2c4c6b</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="credits">
+      <h2>Credits &amp; Licenses</h2>
+      <ul>
+        <li><strong>Human base mesh (build-time):</strong> MPFB v2.0.18 (MakeHuman Team) CC0 1.0 Universal base mesh, targets, and rigs.</li>
+        <li><strong>Surface sets (CC0):</strong> Poly Haven — Large Sandstone Blocks 01, Old Sandstone 02, Blue Plaster Weathered, Coast Sand 01, Metal Plate 02, Green Metal Rust.</li>
+        <li><strong>Generated relief &amp; band sheets:</strong> AI-generated decorative surface textures logged in <code>CREDITS.md</code> and <code>ASSETS.md</code>.</li>
+        <li><strong>Music &amp; final sound mix:</strong> Pending Brandon's music track and Review stop 2 sound approval.</li>
+      </ul>
+    </section>
+
+    <footer>
+      Desert Tomb Expedition — Public review page source (<code>review/</code>). Built with <code>npm run review</code>.
+    </footer>
+  </main>
+</body>
+</html>

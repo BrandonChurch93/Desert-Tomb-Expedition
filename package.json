@@ -27,6 +27,7 @@
     "typecheck": "tsc --noEmit",
     "review-page": "node tools/review-page.mjs",
     "loop": "node tools/loop.mjs",
+    "review": "node tools/review.mjs",
     "animatic": "node tools/animatic.mjs",
     "sound": "node tools/sound.mjs",
     "sound-package": "node tools/sound-package.mjs",
