@@ -41,12 +41,16 @@ import {
   PRE_BRIDGE_MASKED_LIGHT_AREAS,
 } from '../scene/lightCulling';
 import {
+  AREA_ARRIVAL_POINT_LIGHT_COUNTS,
+  arrivalPointLightCountForObject,
   BURIAL_K14_WARMUP_AREAS,
   EngineWarmupQueue,
   GALLERY_ENV_WARMUP_AREAS,
   PILLARS_BRIDGE_K14_WARMUP_AREAS,
   PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
   PILLARS_FAR_DOOR_WARMUP_AREAS,
+  TREASURY_APPROACH_HIDDEN_WARMUP_NAMES,
+  TREASURY_APPROACH_WARMUP_AREAS,
   type EngineRoomWarmupSlotRequest,
   type EngineWarmupStats,
 } from '../scene/roomWarmup';
@@ -548,40 +552,28 @@ export class Engine {
                 }
                 return Promise.resolve();
               }
-              const deep = isDeepInteriorWarmupObject(obj);
+              const arrivalLights =
+                arrivalPointLightCountForObject(obj) ??
+                (isDeepInteriorWarmupObject(obj) ? CONSTANT_POINT_LIGHT_TARGET : null);
               // Ruling 538sn: pass desktop batch (4) and let stepFrame clamp XR to 1 while walking
               // and lift to 4 while held at a closed door waiting on the next section.
               const baseBatch = 4;
-              const passes = deep
-                ? [
-                    {
-                      batchSize: baseBatch,
-                      onBeforeSlice: () => {
-                        if (roomCullStack.depth() === 0) {
-                          this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
-                        }
+              const passes =
+                arrivalLights !== null
+                  ? [
+                      {
+                        batchSize: baseBatch,
+                        onBeforeSlice: () => {
+                          if (roomCullStack.depth() === 0) {
+                            this.applyPointLightCullingFor(this.camera, arrivalLights, true);
+                          }
+                        },
+                        onAfterSlice: () => {
+                          if (roomCullStack.depth() === 0) this.pointLightPool?.restore();
+                        },
                       },
-                      onAfterSlice: () => {
-                        if (roomCullStack.depth() === 0) this.pointLightPool?.restore();
-                      },
-                    },
-                    {
-                      batchSize: baseBatch,
-                      shouldRun: () =>
-                        roomCullStack.depth() === 0 &&
-                        pointLightTargetForVisibility(
-                          this.lastRoomVisibility,
-                          this.walkSim?.state.mechanisms.escapeActive === true,
-                        ) === null,
-                      onBeforeSlice: () => {
-                        if (roomCullStack.depth() === 0) this.applyPointLightCullingFor(this.camera);
-                      },
-                      onAfterSlice: () => {
-                        if (roomCullStack.depth() === 0) this.pointLightPool?.restore();
-                      },
-                    },
-                  ]
-                : [{ batchSize: baseBatch }];
+                    ]
+                  : [{ batchSize: baseBatch }];
               return this.engineWarmup.enqueueDeferredObject(obj, { passes });
             }
           : undefined,
@@ -2540,20 +2532,34 @@ export class Engine {
             batchSize: roomBatch,
             hiddenNames: PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
             requiresMainTarget: true,
+            onBeforeSlice: () =>
+              this.applyPointLightCullingFor(cam, AREA_ARRIVAL_POINT_LIGHT_COUNTS['5'], true),
+            onAfterSlice: () => this.pointLightPool?.restore(),
           });
         }
-      } else if (m.pillarsOilLit && inPillars) {
-        if (m.pillarsFarDoorOpenProgress <= 0 && cam.position.z > -30) {
+      } else if (inPillars) {
+        slots.push({
+          id: 'treasuryApproachK10',
+          areaIds: TREASURY_APPROACH_WARMUP_AREAS,
+          batchSize: roomBatch,
+          hiddenNames: TREASURY_APPROACH_HIDDEN_WARMUP_NAMES,
+          includeUntagged: true,
+          onBeforeSlice: () =>
+            this.applyPointLightCullingFor(cam, AREA_ARRIVAL_POINT_LIGHT_COUNTS['4a'], true),
+          onAfterSlice: () => this.pointLightPool?.restore(),
+        });
+        if (m.pillarsOilLit && m.pillarsFarDoorOpenProgress <= 0 && cam.position.z > -30) {
           slots.push({
             id: 'pillarsFarDoor',
             areaIds: PILLARS_FAR_DOOR_WARMUP_AREAS,
             batchSize: roomBatch,
             hiddenNames: PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
-            onBeforeSlice: () => this.applyPointLightCullingFor(cam),
+            onBeforeSlice: () =>
+              this.applyPointLightCullingFor(cam, AREA_ARRIVAL_POINT_LIGHT_COUNTS['5'], true),
             onAfterSlice: () => this.pointLightPool?.restore(),
           });
         }
-        if (!(m.pillarsFarDoorOpenProgress > 0 && m.pillarsFarDoorOpenProgress < 0.99)) {
+        if (m.pillarsOilLit && !(m.pillarsFarDoorOpenProgress > 0 && m.pillarsFarDoorOpenProgress < 0.99)) {
           slots.push({
             id: 'pillarsBridgeK14',
             areaIds: PILLARS_BRIDGE_K14_WARMUP_AREAS,
