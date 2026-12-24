@@ -1265,6 +1265,9 @@ export function upgradeToolRootWithHero(
   if (warmupAreaId && typeof toolRoot.userData.areaId !== 'string') {
     toolRoot.userData.areaId = warmupAreaId;
   }
+  if (warmupAreaId) {
+    toolRoot.userData.warmupShownLater = true;
+  }
   let hasStandInMesh = false;
   toolRoot.traverse((obj) => {
     if ((obj as THREE.Mesh).isMesh && (obj.userData?.isStandIn === true || obj.userData?.standin === true)) {

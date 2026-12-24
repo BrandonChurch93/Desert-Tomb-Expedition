@@ -22,9 +22,80 @@ export const PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES: readonly string[] = [
   'scorpion_contact_shadow',
 ];
 export const PILLARS_BRIDGE_K14_WARMUP_AREAS: readonly string[] = ['4', '4a', '5', '6', '7', '8'];
+export const TREASURY_APPROACH_WARMUP_AREAS: readonly string[] = ['4a', '4', '5'];
+export const TREASURY_APPROACH_HIDDEN_WARMUP_NAMES: readonly string[] = [
+  'tool_jewel',
+  'treasury_wall_dust_veil',
+  'treasury_wall_dust_veil_asset',
+  'explorer-hands',
+  'hands-tools',
+  'corridors_built',
+];
 export const GALLERY_ENV_WARMUP_AREAS: readonly string[] = ['7'];
 export const BURIAL_K14_WARMUP_AREAS: readonly string[] = ['8'];
 export const DEFAULT_WARMUP_BATCH_SIZE = 4;
+
+/**
+ * Ruling 538vy (Job 494yf): per-area arrival `NUM_POINT_LIGHTS` table used in live play so
+ * deferred and room warm-up build each area's shaders at the light count that area actually
+ * draws with on arrival rather than the walker's current room count.
+ */
+export const AREA_ARRIVAL_POINT_LIGHT_COUNTS: Readonly<Record<string, number>> = Object.freeze({
+  '1': 6,
+  '2': 6,
+  '3': 6,
+  '4': 14,
+  '4a': 10,
+  '5': 14,
+  '6': 14,
+  '7': 14,
+  '8': 14,
+  '9': 14,
+});
+
+const ARRIVAL_LIGHT_NAME_PREFIXES: readonly (readonly [string, number])[] = [
+  ['area_1_', 6],
+  ['area_2_', 6],
+  ['area_3_', 6],
+  ['area_4a_', 10],
+  ['area_4_', 14],
+  ['area_5_', 14],
+  ['area_6_', 14],
+  ['area_7_', 14],
+  ['area_8_', 14],
+  ['area_9_', 14],
+  ['camp_', 6],
+  ['front_', 6],
+  ['ramp_', 6],
+  ['treasury_', 10],
+  ['tool_jewel', 10],
+  ['pillars_', 14],
+  ['bridge_', 14],
+  ['keyroom_', 14],
+  ['gallery_', 14],
+  ['burial_', 14],
+  ['escape_', 14],
+  ['bay1_', 14],
+];
+
+/** Returns the arrival point-light count for `obj` (by own/ancestor `areaId` or name prefix), or `null`. */
+export function arrivalPointLightCountForObject(obj: THREE.Object3D): number | null {
+  let cur: THREE.Object3D | null = obj;
+  while (cur) {
+    const areaId = cur.userData?.areaId;
+    if (typeof areaId === 'string' && Object.prototype.hasOwnProperty.call(AREA_ARRIVAL_POINT_LIGHT_COUNTS, areaId)) {
+      return AREA_ARRIVAL_POINT_LIGHT_COUNTS[areaId]!;
+    }
+    const name = cur.name || '';
+    if (name) {
+      for (const [prefix, count] of ARRIVAL_LIGHT_NAME_PREFIXES) {
+        if (name.startsWith(prefix)) return count;
+      }
+    }
+    cur = cur.parent;
+  }
+  return null;
+}
 
 const NON_FAR_DOOR_AREAS = new Set(['1', '2', '3', '4', '4a']);
 
@@ -71,36 +142,52 @@ export function collectWarmupMeshesForAreas(
   areaIds: readonly string[],
   hiddenNames: readonly string[] = [],
   envMapOnly = false,
+  includeUntagged = false,
 ): THREE.Object3D[] {
   const targetSet = new Set(areaIds);
   const hiddenNameSet = hiddenNames.length > 0 ? new Set(hiddenNames) : null;
   const seenKeys = new Set<string>();
   const out: THREE.Object3D[] = [];
 
-  const visit = (obj: THREE.Object3D, inheritedAreaId: string | undefined, insideHidden: boolean): void => {
+  const visit = (
+    obj: THREE.Object3D,
+    inheritedAreaId: string | undefined,
+    insideHidden: boolean,
+    insideNamedSubtree: boolean,
+  ): void => {
     if (obj.userData?.colliderHelper === true) return;
     const nowHidden = insideHidden || !obj.visible;
     const matchesHiddenName = hiddenNameSet !== null && hiddenNameSet.has(obj.name);
-    if (nowHidden && hiddenNameSet === null) return;
+    const inNamedSubtree = insideNamedSubtree || matchesHiddenName;
+    const shownLater =
+      obj.userData?.warmupShownLater === true || obj.userData?.warmupWhenHidden === true;
+    if (nowHidden && !inNamedSubtree && !shownLater && hiddenNameSet === null) return;
 
     const ownArea = typeof obj.userData?.areaId === 'string' ? obj.userData.areaId : undefined;
     const effectiveArea = ownArea ?? inheritedAreaId;
 
     const matchesTargetArea =
-      matchesHiddenName ||
-      (!nowHidden &&
+      inNamedSubtree ||
+      ((!nowHidden || shownLater) &&
         ((effectiveArea !== undefined && targetSet.has(effectiveArea)) ||
+          (includeUntagged && effectiveArea === undefined) ||
           (obj.layers.mask === 0 && (effectiveArea === undefined || !NON_FAR_DOOR_AREAS.has(effectiveArea)))));
 
     if (matchesTargetArea) {
-      const meshLike = obj as THREE.Mesh & { isInstancedMesh?: boolean; isSkinnedMesh?: boolean };
-      if (meshLike.isMesh || (obj as THREE.Points).isPoints || (obj as THREE.Sprite).isSprite) {
+      const meshLike = obj as THREE.Mesh & {
+        isInstancedMesh?: boolean;
+        isSkinnedMesh?: boolean;
+        isPoints?: boolean;
+        isLine?: boolean;
+        isSprite?: boolean;
+      };
+      if (meshLike.isMesh || meshLike.isPoints || meshLike.isLine || meshLike.isSprite) {
         const mats = Array.isArray(meshLike.material) ? meshLike.material : [meshLike.material];
         let hasNewKey = false;
         for (const m of mats) {
           if (!m) continue;
           if (envMapOnly && !(m as THREE.MeshStandardMaterial).envMap) continue;
-          const key = `${m.uuid}:${meshLike.isInstancedMesh ? 1 : 0}:${meshLike.isSkinnedMesh ? 1 : 0}:${obj.receiveShadow ? 1 : 0}`;
+          const key = materialVariantKey(obj, m);
           if (!seenKeys.has(key)) {
             seenKeys.add(key);
             hasNewKey = true;
@@ -113,11 +200,11 @@ export function collectWarmupMeshesForAreas(
     }
 
     for (const child of obj.children) {
-      visit(child, effectiveArea, nowHidden);
+      visit(child, effectiveArea, nowHidden && !shownLater, inNamedSubtree);
     }
   };
 
-  visit(worldRoot, undefined, false);
+  visit(worldRoot, undefined, false, false);
   return out;
 }
 
@@ -174,12 +261,19 @@ export type WarmupRendererLike = Pick<THREE.WebGLRenderer, 'compile' | 'compileA
   xr?: { enabled: boolean; isPresenting?: boolean };
 };
 
-function meshVariantKey(obj: THREE.Object3D): string {
+function materialVariantKey(obj: THREE.Object3D, mat: THREE.Material): string {
   const meshLike = obj as THREE.Mesh & { isInstancedMesh?: boolean; isSkinnedMesh?: boolean };
+  return (
+    `${mat.uuid}:${meshLike.isInstancedMesh ? 1 : 0}:${meshLike.isSkinnedMesh ? 1 : 0}:` +
+    `${obj.receiveShadow ? 1 : 0}:${mat.side}:${mat.transparent ? 1 : 0}:${mat.forceSinglePass ? 1 : 0}`
+  );
+}
+
+function meshVariantKey(obj: THREE.Object3D): string {
+  const meshLike = obj as THREE.Mesh;
   const matField = meshLike.material;
   const mats = Array.isArray(matField) ? matField : matField ? [matField] : [];
-  const flags = `${meshLike.isInstancedMesh ? 1 : 0}:${meshLike.isSkinnedMesh ? 1 : 0}:${obj.receiveShadow ? 1 : 0}`;
-  return mats.map((m) => (m ? `${m.uuid}:${flags}` : '')).join('|');
+  return mats.map((m) => (m ? materialVariantKey(obj, m) : '')).join('|');
 }
 
 function objectMaterialStateKey(obj: THREE.Object3D): string {
@@ -188,7 +282,11 @@ function objectMaterialStateKey(obj: THREE.Object3D): string {
   let key = '';
   for (const mat of mats) {
     if (!mat) continue;
-    key += `${mat.uuid}@${mat.version}`;
+    const envTex = (mat as THREE.MeshStandardMaterial).envMap;
+    key +=
+      `${mat.uuid}@${mat.version}` +
+      `:s${mat.side}:t${mat.transparent ? 1 : 0}:f${mat.forceSinglePass ? 1 : 0}` +
+      `:a${mat.alphaTest}:e${envTex ? envTex.uuid : ''}`;
     const rec = mat as unknown as Record<string, unknown>;
     for (const slot of TEXTURE_SLOTS) {
       const tex = rec[slot];
@@ -501,6 +599,7 @@ export interface EngineRoomWarmupSlotRequest {
   batchSize: number;
   hiddenNames?: readonly string[];
   envMapOnly?: boolean;
+  includeUntagged?: boolean;
   requiresMainTarget?: boolean;
   onBeforeSlice?: () => void;
   onAfterSlice?: () => void;
@@ -544,7 +643,7 @@ export interface EngineWarmupStats {
 
 interface DeferredWarmupJob {
   root: THREE.Object3D;
-  meshes: THREE.Mesh[];
+  meshes: THREE.Object3D[];
   passes: readonly EngineDeferredWarmupPass[];
   passIndex: number;
   cursor: number;
@@ -597,9 +696,9 @@ interface PendingCompileSlice {
   onComplete: (renderer: WarmupRendererLike) => void;
 }
 
-function collectUniqueMaterialMeshes(root: THREE.Object3D): THREE.Mesh[] {
-  const seen = new Set<THREE.Material>();
-  const meshes: THREE.Mesh[] = [];
+function collectUniqueMaterialMeshes(root: THREE.Object3D): THREE.Object3D[] {
+  const seen = new Set<string>();
+  const meshes: THREE.Object3D[] = [];
   const visit = (obj: THREE.Object3D): void => {
     if (obj.userData?.colliderHelper === true) return;
     if (
@@ -608,17 +707,19 @@ function collectUniqueMaterialMeshes(root: THREE.Object3D): THREE.Mesh[] {
       obj.userData?.warmupShownLater !== true &&
       obj.userData?.warmupWhenHidden !== true
     ) return;
-    const mesh = obj as THREE.Mesh;
-    if (mesh.isMesh && mesh.material) {
-      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    const renderable = obj as THREE.Mesh & { isPoints?: boolean; isLine?: boolean; isSprite?: boolean };
+    if ((renderable.isMesh || renderable.isPoints || renderable.isLine || renderable.isSprite) && renderable.material) {
+      const mats = Array.isArray(renderable.material) ? renderable.material : [renderable.material];
       let hasNew = false;
       for (const mat of mats) {
-        if (mat && !seen.has(mat)) {
-          seen.add(mat);
+        if (!mat) continue;
+        const key = materialVariantKey(obj, mat);
+        if (!seen.has(key)) {
+          seen.add(key);
           hasNew = true;
         }
       }
-      if (hasNew) meshes.push(mesh);
+      if (hasNew) meshes.push(obj);
     }
     for (const child of obj.children) {
       visit(child);
@@ -1038,6 +1139,7 @@ export class EngineWarmupQueue {
     const hiddenNames = req.hiddenNames ?? [];
     const hiddenNameSet = hiddenNames.length > 0 ? new Set(hiddenNames) : null;
     const envMapOnly = req.envMapOnly === true;
+    const includeUntagged = req.includeUntagged === true;
 
     let sig = '';
     try {
@@ -1048,7 +1150,13 @@ export class EngineWarmupQueue {
     }
 
     if (state.warmedLightSig !== sig) {
-      state.queue = collectWarmupMeshesForAreas(ctx.worldRoot, req.areaIds, hiddenNames, envMapOnly);
+      state.queue = collectWarmupMeshesForAreas(
+        ctx.worldRoot,
+        req.areaIds,
+        hiddenNames,
+        envMapOnly,
+        includeUntagged,
+      );
       state.cursor = 0;
       state.warmedLightSig = sig;
       state.warmedObjectKeys = new WeakMap<THREE.Object3D, string>();
@@ -1059,6 +1167,7 @@ export class EngineWarmupQueue {
         req.areaIds,
         hiddenNames,
         envMapOnly,
+        includeUntagged,
       ).filter((obj) => {
         const prevKey = state.warmedObjectKeys.get(obj);
         return prevKey === undefined || prevKey !== objectMaterialStateKey(obj);
