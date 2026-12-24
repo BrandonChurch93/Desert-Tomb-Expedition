@@ -26,7 +26,25 @@ export type KingLodMode = 'auto' | 'full' | 'low';
 
 const STANDALONE_HEADSET_UA_RE = /\b(OculusBrowser|Quest|Meta Quest|Pico|Vive Focus|Wolvic|Mobile VR)\b/i;
 
-let activeTier = 'rough';
+/**
+ * The tier the table starts from (Order 495bc): the page's own on a film or a preview page (`?tier=film`,
+ * `?tier=preview`), where the full model is always kept. Every other page starts as rough, as it always did: no tier
+ * named, rough, the light kings' `?tier=light`, a name not known, or no page at all. A view that names the tier
+ * itself (`setKingLodTier`) still decides after that.
+ */
+export function kingLodTierFromPage(search?: string | null): string {
+  let address = search;
+  if (address === undefined) address = typeof window !== 'undefined' ? (window.location?.search ?? null) : null;
+  if (address === null) return 'rough';
+  try {
+    const named = new URLSearchParams(address).get('tier');
+    return named === 'film' || named === 'preview' ? named : 'rough';
+  } catch {
+    return 'rough';
+  }
+}
+
+let activeTier = kingLodTierFromPage();
 let lodMode: KingLodMode = 'auto';
 let lightTierOverride: boolean | null = null;
 const entries: KingLodEntry[] = [];
