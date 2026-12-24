@@ -1,6 +1,6 @@
 # GPU and headset measurements, job 494xa
 
-Written 4:32 AM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+Written 5:14 AM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
 
 ## Read this first
 
@@ -1438,6 +1438,112 @@ Noise of the method: the 25 'shown' readings are the same picture; their GPU med
 - In the column "On the lead's list" the tool marks a name by pattern; `gallery_small_scorpions_instanced` is marked by its likeness to the listed scorpion names and is not itself on the lead's list.
 - The first software run of the sweep (t1) is not used: I read the renderer's counters as per-frame figures while they were running totals (MY ERROR, said in mail 74). The tool was mended to read them per frame through its own frame ring, and the run repeated once (t2).
 
+### Job 494zm. What the first frame of the headset session is made of (the 126th merge)
+
+From the logs of run c of the send of 4:19 AM MST (the 126th merge `c4e3028a`, dist of a real checkout, laid and hashed on the T4 (1,006 of 1,006); controllers, 320x180, 1 run in each state). No new run was made. Tool: `first_frame.py`.
+
+| Part of the 6,114.9 ms frame (default address, fixed 14) | ms | Label |
+|---|---|---|
+| Shader builds: time inside the build calls for 25 programs | 5,940 | MEASURED |
+| All other script work of the frame together (texture uploads, geometry uploads, the session's first set-up, the game's step, sending the draw calls) | 170 | MEASURED as the remainder; each part singly UNKNOWN |
+| of that: garbage collection | 2 | MEASURED (browser trace) |
+| of that: script compile | 7 | MEASURED (browser trace) |
+| Texture uploads | UNKNOWN | the probe counts 16 new textures (88 to 104) and does not time them |
+| Geometry | UNKNOWN | the probe counts 55 new buffers (125 to 180), 38 new vertex arrays (35 to 73) and 22 more meshes in the scene (34 to 56) and does not time them |
+| First shadow pass | none seen | no depth or distance material program is built in the whole run (0 of 242) |
+| Outside script | 4.6 | MEASURED |
+
+**gpu-yq-126-controller-320-1** (?mode=live&tier=rough; 320x180; ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2))
+
+- Session start at 10.41 s of page time; the frame ends at 16.53 s: 6114.9 ms long, 6110.3 ms of it script work.
+- Inside shader build calls: 5940 ms for 25 programs. All the rest of the script work together: 170 ms. Outside script: 4.6 ms.
+- Added in the frame (counts at the WebGL calls): programs 65 to 90, textures 88 to 104, buffers 125 to 180, vertex arrays 35 to 73; 76 draw calls, 230,314 triangles.
+- Scene meshes 34 to 56; garbage collection 2 ms, script compile 7 ms (browser trace).
+- Depth or distance material programs in the whole run: 0 of 242.
+- Before the session: 66 programs linked, 3886 ms inside shader build calls.
+- After this frame to the end of the run: 151 programs in 131 frames, 1731 ms inside shader build calls; longest frame 776.6 ms.
+
+| # | Page time of the link, ms | To the next link, ms | Material | Type | Point lights | Fragment text, chars | Built before the session (lights / chars / path / drawn) |
+|---|---|---|---|---|---|---|---|
+| 1 | 10456 | 16 | BackgroundCubeMaterial | ShaderMaterial | 0 | 6693 | 0 / 6695 / draw / drawn |
+| 2 | 10472 | 47 | front_canyon_rock | MeshBasicMaterial | 0 | 18504 | 0 / 14814 / draw / never drawn; 0 / 14816 / draw / drawn |
+| 3 | 10519 | 106 | front_sand_drifts_lambert | MeshLambertMaterial | 14 | 58494 | 14 / 54782 / draw / drawn |
+| 4 | 10625 | 63 | front_sand_drifts_lambert | MeshLambertMaterial | 14 | 58470 | 14 / 54782 / draw / drawn |
+| 5 | 10688 | 1359 | explorer_hands_mpfb_pbr | MeshPhysicalMaterial | 14 | 114527 | no |
+| 6 | 12047 | 610 | explorer_cuff_canvas_pbr | MeshPhysicalMaterial | 14 | 114467 | no |
+| 7 | 12657 | 595 | explorer_cuff_leather_pbr | MeshStandardMaterial | 14 | 114425 | no |
+| 8 | 13252 | 247 | camp_map_stones_pbr | MeshStandardMaterial | 14 | 88469 | 5 / 78907 / async / never drawn |
+| 9 | 13499 | 242 | camp_sand_dunes_pbr | MeshStandardMaterial | 14 | 88487 | 5 / 78925 / async / never drawn; 14 / 84799 / draw / drawn |
+| 10 | 13741 | 290 | camp_red_rock_cliffs_baked | MeshStandardMaterial | 14 | 90327 | 5 / 80765 / async / never drawn; 14 / 86639 / draw / drawn |
+| 11 | 14031 | 247 | camp_metal_cans_baked | MeshStandardMaterial | 14 | 89045 | 5 / 79483 / async / never drawn; 14 / 85357 / draw / drawn |
+| 12 | 14278 | 249 | camp_tent_barrel_baked | MeshStandardMaterial | 14 | 89071 | 5 / 79509 / async / never drawn; 14 / 85383 / draw / drawn |
+| 13 | 14527 | 257 | camp_canvas_tent_baked | MeshStandardMaterial | 14 | 89092 | 5 / 79530 / async / never drawn; 14 / 85404 / draw / drawn |
+| 14 | 14784 | 250 | camp_desert_pebbles_baked | MeshStandardMaterial | 14 | 89061 | 5 / 79499 / async / never drawn; 14 / 85373 / draw / drawn |
+| 15 | 15034 | 246 | mat_desert_horizon_baked | MeshStandardMaterial | 14 | 88517 | 5 / 78955 / async / never drawn; 14 / 84829 / async / drawn |
+| 16 | 15280 | 581 | hero_tool_torch_pbr | MeshPhysicalMaterial | 14 | 114525 | 4 / 103502 / async / never drawn; 14 / 110837 / draw / drawn |
+| 17 | 15861 | 560 | hero_tool_disc_pbr | MeshStandardMaterial | 14 | 114488 | 4 / 103465 / async / never drawn |
+| 18 | 16421 | 18 | camp_sunset_sky | MeshBasicMaterial | 0 | 17686 | 0 / 13996 / draw / never drawn; 0 / 13998 / draw / drawn; 0 / 13979 / draw / drawn; 0 / 13996 / draw / never drawn |
+| 19 | 16439 | 5 | camp_sunset_sky | MeshBasicMaterial | 0 | 17667 | 0 / 13996 / draw / never drawn; 0 / 13998 / draw / drawn; 0 / 13979 / draw / drawn; 0 / 13996 / draw / never drawn |
+| 20 | 16444 | 21 | camp_dust_motes | MeshBasicMaterial | 0 | 17683 | 0 / 13995 / draw / drawn |
+| 21 | 16465 | 32 | camp_desert_haze | MeshBasicMaterial | 0 | 19758 | 0 / 16068 / draw / never drawn; 0 / 16049 / draw / never drawn; 0 / 16070 / draw / drawn; 0 / 16051 / draw / drawn; 0 / 16068 / draw / never drawn; 0 / 16049 / async / never drawn |
+| 22 | 16497 | 6 | camp_desert_haze | MeshBasicMaterial | 0 | 19739 | 0 / 16068 / draw / never drawn; 0 / 16049 / draw / never drawn; 0 / 16070 / draw / drawn; 0 / 16051 / draw / drawn; 0 / 16068 / draw / never drawn; 0 / 16049 / async / never drawn |
+| 23 | 16503 | 25 | camp_sunset_sunbeam | MeshBasicMaterial | 0 | 18859 | 0 / 15169 / draw / never drawn; 0 / 15171 / draw / drawn; 0 / 15169 / async / never drawn |
+| 24 | 16528 | 1 | ramp_dust_mote | MeshBasicMaterial | 0 | 17701 | no |
+| 25 | 16529 | 4 | ramp_dust_mote | MeshBasicMaterial | 0 | 17682 | no |
+
+- From the frame's start to the first link: 37 ms.
+- built before the session in another form: 20 programs, 3508 ms to the next link, together.
+- never built before the session: 5 programs, 2570 ms to the next link, together.
+
+**gpu-yq-126-controller-320-1-then** (?mode=live&tier=rough&fixedLights=0; 320x180; ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2))
+
+- Session start at 8.31 s of page time; the frame ends at 11.68 s: 3368.3 ms long, 3360.4 ms of it script work.
+- Inside shader build calls: 3195 ms for 25 programs. All the rest of the script work together: 165 ms. Outside script: 7.9 ms.
+- Added in the frame (counts at the WebGL calls): programs 65 to 90, textures 88 to 104, buffers 125 to 180, vertex arrays 35 to 73; 76 draw calls, 230,314 triangles.
+- Scene meshes 34 to 56; garbage collection 0 ms, script compile 7 ms (browser trace).
+- Depth or distance material programs in the whole run: 0 of 497.
+- Before the session: 66 programs linked, 2353 ms inside shader build calls.
+- After this frame to the end of the run: 406 programs in 227 frames, 21386 ms inside shader build calls; longest frame 6462.6 ms.
+
+| # | Page time of the link, ms | To the next link, ms | Material | Type | Point lights | Fragment text, chars | Built before the session (lights / chars / path / drawn) |
+|---|---|---|---|---|---|---|---|
+| 1 | 8352 | 17 | BackgroundCubeMaterial | ShaderMaterial | 0 | 6693 | 0 / 6695 / draw / drawn |
+| 2 | 8369 | 48 | front_canyon_rock | MeshBasicMaterial | 0 | 18504 | 0 / 14814 / draw / never drawn; 0 / 14816 / draw / drawn |
+| 3 | 8417 | 71 | front_sand_drifts_lambert | MeshLambertMaterial | 4 | 51161 | 4 / 47449 / draw / drawn |
+| 4 | 8488 | 42 | front_sand_drifts_lambert | MeshLambertMaterial | 4 | 51137 | 4 / 47449 / draw / drawn |
+| 5 | 8530 | 528 | explorer_hands_mpfb_pbr | MeshPhysicalMaterial | 4 | 107194 | no |
+| 6 | 9058 | 418 | explorer_cuff_canvas_pbr | MeshPhysicalMaterial | 4 | 107134 | no |
+| 7 | 9476 | 403 | explorer_cuff_leather_pbr | MeshStandardMaterial | 4 | 107092 | no |
+| 8 | 9879 | 109 | camp_map_stones_pbr | MeshStandardMaterial | 4 | 81136 | 5 / 78907 / async / never drawn |
+| 9 | 9988 | 107 | camp_sand_dunes_pbr | MeshStandardMaterial | 4 | 81154 | 5 / 78925 / async / never drawn; 4 / 77466 / draw / drawn |
+| 10 | 10095 | 151 | camp_red_rock_cliffs_baked | MeshStandardMaterial | 4 | 82994 | 5 / 80765 / async / never drawn; 4 / 79306 / draw / drawn |
+| 11 | 10246 | 110 | camp_metal_cans_baked | MeshStandardMaterial | 4 | 81712 | 5 / 79483 / async / never drawn; 4 / 78024 / draw / drawn |
+| 12 | 10356 | 112 | camp_tent_barrel_baked | MeshStandardMaterial | 4 | 81738 | 5 / 79509 / async / never drawn; 4 / 78050 / draw / drawn |
+| 13 | 10468 | 121 | camp_canvas_tent_baked | MeshStandardMaterial | 4 | 81759 | 5 / 79530 / async / never drawn; 4 / 78071 / draw / drawn |
+| 14 | 10589 | 111 | camp_desert_pebbles_baked | MeshStandardMaterial | 4 | 81728 | 5 / 79499 / async / never drawn; 4 / 78040 / draw / drawn |
+| 15 | 10700 | 113 | mat_desert_horizon_baked | MeshStandardMaterial | 4 | 81184 | 5 / 78955 / async / never drawn; 4 / 77496 / draw / drawn |
+| 16 | 10813 | 380 | hero_tool_torch_pbr | MeshPhysicalMaterial | 4 | 107192 | 4 / 103502 / async / never drawn; 4 / 103504 / draw / drawn |
+| 17 | 11193 | 371 | hero_tool_disc_pbr | MeshStandardMaterial | 4 | 107155 | no |
+| 18 | 11564 | 18 | camp_sunset_sky | MeshBasicMaterial | 0 | 17686 | 0 / 13996 / draw / never drawn; 0 / 13998 / draw / drawn; 0 / 13979 / draw / drawn; 0 / 13996 / draw / never drawn |
+| 19 | 11582 | 5 | camp_sunset_sky | MeshBasicMaterial | 0 | 17667 | 0 / 13996 / draw / never drawn; 0 / 13998 / draw / drawn; 0 / 13979 / draw / drawn; 0 / 13996 / draw / never drawn |
+| 20 | 11587 | 21 | camp_dust_motes | MeshBasicMaterial | 0 | 17683 | 0 / 13995 / draw / drawn |
+| 21 | 11608 | 32 | camp_desert_haze | MeshBasicMaterial | 0 | 19758 | 0 / 16068 / draw / never drawn; 0 / 16049 / draw / never drawn; 0 / 16070 / draw / drawn; 0 / 16051 / draw / drawn; 0 / 16068 / draw / never drawn; 0 / 16049 / async / never drawn |
+| 22 | 11640 | 6 | camp_desert_haze | MeshBasicMaterial | 0 | 19739 | 0 / 16068 / draw / never drawn; 0 / 16049 / draw / never drawn; 0 / 16070 / draw / drawn; 0 / 16051 / draw / drawn; 0 / 16068 / draw / never drawn; 0 / 16049 / async / never drawn |
+| 23 | 11646 | 23 | camp_sunset_sunbeam | MeshBasicMaterial | 0 | 18859 | 0 / 15169 / draw / never drawn; 0 / 15171 / draw / drawn; 0 / 15169 / async / never drawn |
+| 24 | 11669 | 1 | ramp_dust_mote | MeshBasicMaterial | 0 | 17701 | no |
+| 25 | 11670 | 7 | ramp_dust_mote | MeshBasicMaterial | 0 | 17682 | no |
+
+- From the frame's start to the first link: 43 ms.
+- built before the session in another form: 19 programs, 1597 ms to the next link, together.
+- never built before the session: 6 programs, 1728 ms to the next link, together.
+
+- 20 of the 25 programs belong to materials of which the page had already built a program before the session started: 3,508 ms to the next link call, together. The session's form differs from the one built before in one switch, `TONE_MAPPING`, and its fragment text is 3,688 characters longer in 16 of the 18 that have a program of the same light count before the session to compare with (the other two: the second form of the sand drifts, 3,712 longer, with the vertex-colour alpha switch as well; the sky background, 2 characters shorter and with no tone-mapping switch, why it is built again the logs cannot tell). The game sets its tone mapping when the session starts (`src/core/engine.ts`, read at `c4e3028a`, not changed: `NoToneMapping` when the renderer is made, `CustomToneMapping` in the session's start), so every material in view is built again in the first session frame. Two of the 20 (`camp_map_stones_pbr`, `hero_tool_disc_pbr`) were built before the session only for another light count (5 and 4).
+- 3 programs are the hands and the two cuffs, never built before the session: 1,359, 610 and 595 ms, 2,564 ms together. 2 are `ramp_dust_mote`, 5 ms.
+- The page already spends 3,886 ms inside shader build calls before the session (66 programs), 3,042 ms of it in one 3.35 s frame for the camp's lit materials at 14 lights without tone mapping; none of those programs serves the session.
+- With `?fixedLights=0` the same frame is 3,368 ms (3,195 ms inside shader build calls, the same 25 programs written for 4 point lights). A program written for 14 lights takes 242 to 290 ms here where the same material written for 4 takes 107 to 151 ms.
+- The probe reads the switches from the first 260 lines of each shader text; a line that moves past line 260 when the tone-mapping text is added shows as "removed" in the raw list and is not a difference.
+- What these builds cost on the chip of a Quest 3, and what the texture uploads cost there, is UNKNOWN.
+
 ### Ruling 538ww item 3. The 10 frames over 1 s of B, run 2, on the T4
 
 Hands' 494yf `ed9c8ad7`, the run `gpu-yp-494yf-controller-320-2`, read from its result file (`frames_over.py`). Times are seconds of page time; the headset session starts at 8.02 s. The probe keeps the game's tick only at each change of state, so a frame gets the two ticks it lies between; the tick of the frame itself the logs cannot tell, except where both are the same. MEASURED.
@@ -1561,6 +1667,6 @@ All under `tools/measure-494xa/`. None of them changes the game.
 - `launch.mjs`, `proof.mjs`, `probe.mjs`, `run-with-probe.mjs`: the browser launcher, the proof frame, the in-page probe and the wrapper that runs a drive with the probe. Switches: `DTE_DRAW`, `DTE_SIZE`, `DTE_LINK_MBPS`, `DTE_LINK_LATENCY_MS`, `DTE_UNCAPPED`, `DTE_CAUSE`, `DTE_SPLIT`, `DTE_NO_FRAME_CLEAR`, `DTE_OUT`. The wrapper also prints the split per hold of a drive (`summary.holds`).
 - `walk-1to5-treasury.mjs`, `desktop-full-walk.mjs`, `make-torch-drive.mjs`, `seeded-mask-lift.mjs`, `seeded-view.mjs` (a standing view held still; `DTE_VIEW_S`, `DTE_VIEW_TORCHES`, `DTE_VIEW_AT`, `DTE_VIEW_TO`): the drives. `DTE_DRIVE_HOLDS=<seconds>` makes the wall-torch drive stand still at the camp (torch not lit, then lit), at the Tomb Front and at the top of the Entry Ramp. `make-torch-drive.mjs` writes the wall-torch headset drive from the repository's own drive; its switches are off unless set: `DTE_DRIVE_TREASURY`, `DTE_DRIVE_SETBACK`, `DTE_DRIVE_HOLDS`.
 - `modal_common.py`, `job_run.py`, `job_proof.py`, `wait.py`, `wait_many.py`, `submit.sh`, `fetch.sh`, `fetch-many.sh`, `build-overlay.sh` (builds a commit beside the clone and keeps its changed dist files as an overlay; links the private sound store when it is there), `check-overlay.sh` (checks a pack file by file against a fresh build of its commit), `local-run.sh` (lays a pack on the local page, proves the files on disk are the pack's, then starts one software crossing run), `local-overlay.sh` (lays an overlay on the local dist, or the 121st back), `pair-494yp.sh`, `t4-send.sh`, `build-tree.sh` (packs the `dist/` of a real checkout with its list of sha256 sums, so that the T4's `dist/` is made equal to it file for file and checked there), `tree_check.py` (two `dist/` trees compared whole): sending a job to the cloud GPU with a time limit and reading its result back as text.
-- `report_rows.py`, `where_table.py`, `spikes.py`, `table.py`, `show.py`, `cause_table.py`, `split_table.py`, `util_table.py`, `calls_table.py`, `links_table.py`, `use_table.py`, `view_table.py`, `hold_table.py` (steady frame time of a held view or of the holds in a walk), `bridge_row.py`, `warmup_frames.py`, `second_builds.py`, `quiet_frames.py`, `crossing_table.py`, `crossing_rows.py` (the Treasury crossing leg by leg), `frames_over.py` (every frame over 1 s of a run with its place, tick, programs and materials), `light_count.py` (the point-light count the programs of a frame are written for), `sweep_table.py` (the tables of an item sweep), `then_split.py` (writes the second part of a job out as a result file of its own): the tables in this file. `sweep-view.mjs` is the item sweep (each thing that is drawn though it is not in view, hidden in turn; `DTE_SCENE_HOOK`, `DTE_VIEW_S`, `DTE_SWEEP_S`) and `query-check.mjs` a short check that `DTE_PAGE_QUERY` (an addition to the page's address, such as `fixedLights=0`) reaches the game. `job_run.py` takes `DTE_OVERLAY` (a candidate's changed files laid over the 121st's build), `DTE_TREE` (the whole `dist/` of a real checkout, hashed on the T4), `DTE_THEN` (a second tool, or the same drive with another page address, on the same machine inside the same limit) and `DTE_CARRY` (another helper's tool carried into the job unchanged).
+- `report_rows.py`, `where_table.py`, `spikes.py`, `table.py`, `show.py`, `cause_table.py`, `split_table.py`, `util_table.py`, `calls_table.py`, `links_table.py`, `use_table.py`, `view_table.py`, `hold_table.py` (steady frame time of a held view or of the holds in a walk), `bridge_row.py`, `warmup_frames.py`, `second_builds.py`, `quiet_frames.py`, `crossing_table.py`, `crossing_rows.py` (the Treasury crossing leg by leg), `frames_over.py` (every frame over 1 s of a run with its place, tick, programs and materials), `light_count.py` (the point-light count the programs of a frame are written for), `sweep_table.py` (the tables of an item sweep), `then_split.py` (writes the second part of a job out as a result file of its own), `first_frame.py` (the first frame of the headset session, program by program, from a cause run's result file): the tables in this file. `sweep-view.mjs` is the item sweep (each thing that is drawn though it is not in view, hidden in turn; `DTE_SCENE_HOOK`, `DTE_VIEW_S`, `DTE_SWEEP_S`) and `query-check.mjs` a short check that `DTE_PAGE_QUERY` (an addition to the page's address, such as `fixedLights=0`) reaches the game. `job_run.py` takes `DTE_OVERLAY` (a candidate's changed files laid over the 121st's build), `DTE_TREE` (the whole `dist/` of a real checkout, hashed on the T4), `DTE_THEN` (a second tool, or the same drive with another page address, on the same machine inside the same limit) and `DTE_CARRY` (another helper's tool carried into the job unchanged).
 
 The result files themselves stay under `out/work/494xa/`, which git ignores; they are not pushed.
