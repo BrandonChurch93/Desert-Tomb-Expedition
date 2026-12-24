@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { Engine } from '../core/engine';
 import {
   CONSTANT_POINT_LIGHT_TARGET,
   ConstantPointLightPool,
@@ -119,5 +122,57 @@ describe('Job 494za / Ruling 538xb — fixed K=14 point-light count in live play
     expect(pointLightTargetForVisibility({ zone: 'rooms', standingIn: ['gallery'], visible: ['gallery'] }, false)).toBe(14);
     expect(pointLightTargetForVisibility({ zone: 'rooms', standingIn: ['burial'], visible: ['burial'] }, false)).toBe(14);
     expect(pointLightTargetForVisibility({ zone: 'rooms', standingIn: ['camp'], visible: ['camp'] }, true)).toBe(14);
+  });
+
+  it('(d) Ruling 538xh / Job 494zd: fixedLights defaults on (K=14), and ?fixedLights=0 restores 125th per-room counts and treasuryApproachK10', () => {
+    const applyFn = (
+      Engine.prototype as unknown as {
+        applyPointLightCullingFor(camera: THREE.Camera, targetOverride?: number, capToTarget?: boolean): void;
+      }
+    ).applyPointLightCullingFor;
+
+    const runWithSwitch = (fixedLights: boolean, vis: RoomVisibility): number => {
+      const scene = new THREE.Scene();
+      const campLight = new THREE.PointLight(0xffbb66, 3, 12, 2);
+      campLight.position.set(0, 1.5, -5);
+      scene.add(campLight);
+      scene.updateMatrixWorld(true);
+      const cam = makeCamera([0, 1.6, 0], [0, 1.5, -10]);
+      const pool = new ConstantPointLightPool(scene, CONSTANT_POINT_LIGHT_TARGET);
+      const stub = Object.create(Engine.prototype) as Record<string, unknown>;
+      stub.mode = 'live';
+      stub.fixedLights = fixedLights;
+      stub.pointLightPool = pool;
+      stub.lastRoomVisibility = vis;
+      stub.walkSim = { state: { mechanisms: { escapeActive: false } } };
+      stub.roomCullingEnabled = false;
+      stub.activePhase3View = null;
+      stub.readingTestView = null;
+      stub.customCamera = null;
+      applyFn.call(stub, cam);
+      const visibleCount = countCameraVisiblePointLights(scene, cam);
+      pool.restore();
+      pool.dispose();
+      return visibleCount;
+    };
+
+    const campVis: RoomVisibility = { zone: 'rooms', standingIn: ['camp'], visible: ['camp', 'front'] };
+    const treasuryVis: RoomVisibility = { zone: 'rooms', standingIn: ['treasury'], visible: ['treasury', 'pillars'] };
+    const pillarsVis: RoomVisibility = { zone: 'rooms', standingIn: ['pillars'], visible: ['pillars', 'treasury', 'bridge'] };
+
+    // Default ON (fixedLights = true): 14 everywhere in live play
+    expect(runWithSwitch(true, campVis)).toBe(14);
+    expect(runWithSwitch(true, treasuryVis)).toBe(14);
+    expect(runWithSwitch(true, pillarsVis)).toBe(14);
+
+    // Per-room path (?fixedLights=0 -> fixedLights = false): passes through in Camp & Treasury (1 real light), 14 in Pillars
+    expect(runWithSwitch(false, campVis)).toBe(1);
+    expect(runWithSwitch(false, treasuryVis)).toBe(1);
+    expect(runWithSwitch(false, pillarsVis)).toBe(14);
+
+    // Verify URL switch defaults ON and ?fixedLights=0 restores per-room counts + treasuryApproachK10
+    const engineSrc = readFileSync(fileURLToPath(new URL('../core/engine.ts', import.meta.url)), 'utf8');
+    expect(engineSrc).toContain("new URLSearchParams(window.location.search).get('fixedLights') !== '0'");
+    expect(engineSrc).toContain("id: 'treasuryApproachK10'");
   });
 });

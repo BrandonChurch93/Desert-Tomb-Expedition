@@ -36,10 +36,10 @@ export const BURIAL_K14_WARMUP_AREAS: readonly string[] = ['8'];
 export const DEFAULT_WARMUP_BATCH_SIZE = 4;
 
 /**
- * Legacy Ruling 538vy (Job 494yf) per-area arrival `NUM_POINT_LIGHTS` table.
- * Unreachable in live play under Ruling 538xb (Job 494za): `Engine` now builds every live
- * draw and every warm-up pass at fixed `CONSTANT_POINT_LIGHT_TARGET` (14) and the
- * `treasuryApproachK10` room-warmup slot has been removed from `src/core/engine.ts`.
+ * Ruling 538vy (Job 494yf) per-area arrival `NUM_POINT_LIGHTS` table.
+ * Under Ruling 538xh (Job 494zd): default live play builds every draw and warm-up pass at
+ * fixed `CONSTANT_POINT_LIGHT_TARGET` (14); `?fixedLights=0` restores this table and the
+ * `treasuryApproachK10` slot so the 125th per-room path stays reachable for GPU/Quest comparison.
  */
 export const AREA_ARRIVAL_POINT_LIGHT_COUNTS: Readonly<Record<string, number>> = Object.freeze({
   '1': 6,

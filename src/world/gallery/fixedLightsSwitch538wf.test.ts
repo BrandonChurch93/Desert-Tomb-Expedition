@@ -274,8 +274,8 @@ describe('Ruling 538wf: the fixed point-light count is a switch, off by default'
     const fields = src.split('\n').filter((line) => /\bfixedLights\s*=/.test(line));
     expect(fields).toHaveLength(1);
     expect(fields[0]).toContain('private readonly fixedLights =');
-    expect(fields[0]).toContain("typeof window !== 'undefined' &&");
-    expect(fields[0]).toContain("new URLSearchParams(window.location.search).get('fixedLights') === '1'");
+    expect(fields[0]).toContain("typeof window === 'undefined' ||");
+    expect(fields[0]).toContain("new URLSearchParams(window.location.search).get('fixedLights') !== '0'");
     expect(src.split("get('fixedLights')")).toHaveLength(2);
 
     const start = src.indexOf('private applyPointLightCullingFor(');
