@@ -1,0 +1,147 @@
+{
+  "project": "Desert Tomb Expedition",
+  "madeAtMountainTime": "Dec 24, 2026, 3:58:07 PM MST",
+  "commit": "0af05b5f3f0e0954d82a4c1c061efd099803e090",
+  "branch": "HEAD",
+  "workingTreeClean": false,
+  "codeHash": "c5e5fb8a4ed8736e9c6e81b02e3b86f2534f5028a366280c22702109b9d800f9",
+  "machine": {
+    "hostname": "space-sandbox",
+    "platform": "linux",
+    "arch": "x64",
+    "release": "6.1.155",
+    "cpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+    "memGb": 7.8,
+    "node": "v20.20.2"
+  },
+  "what": "tools/record-walk.mjs",
+  "command": "node tools/record-walk.mjs --from-tick 16821 --ticks 24 --size 320x180 --fps 5 --tier film --camera S08 --frames-dir /home/user/workspace/escape_work/out/work/495bw/before_p2_S08",
+  "tier": "film",
+  "seed": null,
+  "size": "320x180",
+  "fps": 5,
+  "tickHz": 60,
+  "fromTick": 16821,
+  "ticks": 24,
+  "framesAsked": 2,
+  "framesWritten": 2,
+  "firstFrameTick": 16821,
+  "lastFrameTick": 16833,
+  "startState": {
+    "tick": 16821,
+    "stateId": "gallery_entry",
+    "areaId": "7",
+    "walker": [
+      -1.7770639280508542,
+      -3.5,
+      -75.08692580213979
+    ]
+  },
+  "endState": {
+    "tick": 16833,
+    "stateId": "gallery_entry",
+    "areaId": "7",
+    "walker": [
+      -1.8659171244533945,
+      -3.5,
+      -75.33127209224678
+    ]
+  },
+  "eyes": [
+    {
+      "name": "S08",
+      "source": "src/capture/filmShots.ts",
+      "firstTick": 16821,
+      "lastTick": 16833,
+      "frames": 2,
+      "firstCamera": {
+        "pos": [
+          0,
+          -1.75,
+          -71
+        ],
+        "lookAt": [
+          0,
+          -1.55,
+          -86
+        ],
+        "vfovDeg": 57.59
+      },
+      "lastCamera": {
+        "pos": [
+          0,
+          -1.75,
+          -76.5
+        ],
+        "lookAt": [
+          0,
+          -1.55,
+          -92
+        ],
+        "vfovDeg": 57.59
+      },
+      "pageOpenedAfresh": false
+    }
+  ],
+  "cameraFile": null,
+  "secondsPerFrame": {
+    "mean": 7.227,
+    "median": 10.109,
+    "min": 4.345,
+    "max": 10.109,
+    "first": 10.109
+  },
+  "secondsOfEachFrame": [
+    10.109,
+    4.345
+  ],
+  "wallSeconds": 43.255,
+  "pageErrors": [],
+  "chromium": {
+    "executablePath": "/home/user/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
+    "revision": "1255",
+    "kind": "chromium headless shell",
+    "version": "Google Chrome for Testing 159.0.8154.6",
+    "browserVersion": "159.0.8154.6",
+    "flags": [
+      "--use-angle=swiftshader",
+      "--use-gl=angle",
+      "--enable-unsafe-swiftshader",
+      "--ignore-gpu-blocklist",
+      "--force-color-profile=srgb",
+      "--force-device-scale-factor=1",
+      "--disable-gpu-vsync",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows",
+      "--hide-scrollbars",
+      "--mute-audio"
+    ]
+  },
+  "outsideLaunchFlags": [],
+  "droppedLaunchFlags": [],
+  "launchFlags": [
+    "--use-angle=swiftshader",
+    "--use-gl=angle",
+    "--enable-unsafe-swiftshader",
+    "--ignore-gpu-blocklist",
+    "--force-color-profile=srgb",
+    "--force-device-scale-factor=1",
+    "--disable-gpu-vsync",
+    "--disable-background-timer-throttling",
+    "--disable-renderer-backgrounding",
+    "--disable-backgrounding-occluded-windows",
+    "--hide-scrollbars",
+    "--mute-audio"
+  ],
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sound": "none: the clip has no sound stream",
+  "clip": null,
+  "rawFrames": {
+    "folder": "before_p2_S08",
+    "files": 2,
+    "name": "frame-%06d.png",
+    "encodeLater": "ffmpeg -framerate 5 -i frame-%06d.png -an -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart <out.mp4>"
+  }
+}

@@ -1,0 +1,4 @@
+BJ_WARM=15046 node tools/_before_p2_record.mjs --from-tick 16821 --ticks 24 --size 320x180 --fps 5 --tier film --camera S08 --frames-dir /home/user/workspace/escape_work/out/work/495bw/before_p2_S08
+# head: 0af05b5f3f0e0954d82a4c1c061efd099803e090
+# tools/_before_p2_record.mjs sha256: ed12055d77d496f26a6df3fa83b68ec91e2bb9d6652c025e36d48e8456f5ccb1
+# result: 2/2 frames, 43.255 s, page errors 0
