@@ -1,0 +1,3 @@
+node tools/record-walk.mjs --from-tick 16821 --ticks 24 --size 320x180 --fps 5 --tier film --camera S08 --frames-dir /home/user/workspace/escape_work/out/work/495bw/before_p1_S08
+# head: 0af05b5f3f0e0954d82a4c1c061efd099803e090
+# result: 2/2 frames, 56.755 s, page errors 0
