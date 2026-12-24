@@ -8,8 +8,63 @@ import { preloadMaskIfInBurialChamber } from './heroLoader';
 import { loadBeltLoopAsset } from './holsterLoader';
 import { loadCanvasSatchelAsset } from './satchelLoader';
 
-/** Waist height above floor (matches `syncCarriedPositions` rides_at y = walker.y + 0.90). */
+/** Default waist height above floor on desktop and existing tests (matches `syncCarriedPositions` rides_at y = walker.y + 0.90). */
 export const WAIST_HEIGHT_M = 0.90;
+
+/** Hysteresis deadband (m) on target ride height so small standing/walking head bob does not move the drawn belt. */
+export const WAIST_HEAD_DEADBAND_M = 0.02;
+
+/** Settle threshold (m) once moving so the drawn belt finishes within 2 mm of the answering place. */
+const WAIST_SETTLE_EPS_M = 0.002;
+
+/** Exponential low-pass time constant (s) for smooth belt vertical follow outside the deadband. */
+export const WAIST_STEADY_TAU_S = 0.22;
+
+const FALLBACK_RIDE_HEAD_HEIGHT_M = 1.6;
+const FALLBACK_RIDE_DROP_PER_HEAD_M = 0.75;
+const FALLBACK_RIDE_HEIGHT_MIN_M = 0.3;
+
+export function resolveWaistRideHeightM(headHeightM?: number): number {
+  if (typeof headHeightM !== 'number' || !Number.isFinite(headHeightM) || headHeightM >= FALLBACK_RIDE_HEAD_HEIGHT_M) {
+    return WAIST_HEIGHT_M;
+  }
+  return Math.max(
+    FALLBACK_RIDE_HEIGHT_MIN_M,
+    WAIST_HEIGHT_M - (FALLBACK_RIDE_HEAD_HEIGHT_M - headHeightM) * FALLBACK_RIDE_DROP_PER_HEAD_M,
+  );
+}
+
+function stepSteadyWaistHeightM(
+  waistGearGroup: THREE.Group,
+  targetHeightM: number,
+  dtSeconds?: number,
+): number {
+  const prev = waistGearGroup.userData.steadyWaistHeightM;
+  if (typeof prev !== 'number' || !Number.isFinite(prev)) {
+    waistGearGroup.userData.steadyWaistHeightM = targetHeightM;
+    waistGearGroup.userData.steadyWaistMoving = false;
+    return targetHeightM;
+  }
+  const diff = targetHeightM - prev;
+  const absDiff = Math.abs(diff);
+  const moving = waistGearGroup.userData.steadyWaistMoving === true;
+  if (!moving && absDiff <= WAIST_HEAD_DEADBAND_M) {
+    return prev;
+  }
+  if (absDiff <= WAIST_SETTLE_EPS_M) {
+    waistGearGroup.userData.steadyWaistHeightM = targetHeightM;
+    waistGearGroup.userData.steadyWaistMoving = false;
+    return targetHeightM;
+  }
+  waistGearGroup.userData.steadyWaistMoving = true;
+  const dt = typeof dtSeconds === 'number' && Number.isFinite(dtSeconds) && dtSeconds > 0
+    ? Math.min(dtSeconds, 0.25)
+    : 1 / 60;
+  const alpha = 1 - Math.exp(-dt / WAIST_STEADY_TAU_S);
+  const next = prev + diff * alpha;
+  waistGearGroup.userData.steadyWaistHeightM = next;
+  return next;
+}
 
 /**
  * Local placement of `belt_loop.glb` (`belt_prybar_loop`, bounds y [-0.074..+0.0285]) on the waist group:
@@ -40,27 +95,41 @@ export interface WaistWalkerPose {
 
 /**
  * Zero-lag waist transform sync across desktop, controllers, tracked hands, setbacks, and restarts.
- * - In XR (`handsRoot.visible`): copies exact `handsRoot` position (+ WAIST_HEIGHT_M) and yaw.
- * - On desktop / walk state: sets exact walker position (+ WAIST_HEIGHT_M) and yaw when provided.
+ * - In XR (`handsRoot.visible`): copies `handsRoot` position (+ steadied `rideHeightM(headHeightM)`) and yaw.
+ * - On desktop / walk state: sets exact walker position (+ WAIST_HEIGHT_M = 0.90 m) and yaw when provided.
  */
 export function syncWaistGearTransform(
   waistGearGroup: THREE.Group,
   handsRoot: THREE.Object3D,
   walkerPose: WaistWalkerPose | null,
+  headHeightM?: number,
+  dtSeconds?: number,
 ): void {
   if (walkerPose) {
     preloadMaskIfInBurialChamber(walkerPose.z);
   }
   if (handsRoot.visible) {
+    let rideM = WAIST_HEIGHT_M;
+    if (typeof headHeightM === 'number' && Number.isFinite(headHeightM)) {
+      rideM = stepSteadyWaistHeightM(waistGearGroup, resolveWaistRideHeightM(headHeightM), dtSeconds);
+    } else if (
+      typeof waistGearGroup.userData.steadyWaistHeightM === 'number' &&
+      Number.isFinite(waistGearGroup.userData.steadyWaistHeightM)
+    ) {
+      rideM = waistGearGroup.userData.steadyWaistHeightM;
+    }
     waistGearGroup.position.set(
       handsRoot.position.x,
-      handsRoot.position.y + WAIST_HEIGHT_M,
+      handsRoot.position.y + rideM,
       handsRoot.position.z,
     );
     waistGearGroup.rotation.set(0, handsRoot.rotation.y, 0);
     preloadMaskIfInBurialChamber(handsRoot.position.z);
     return;
   }
+  waistGearGroup.userData.steadyWaistHeightM = undefined;
+  waistGearGroup.userData.steadyWaistLastFrame = undefined;
+  waistGearGroup.userData.steadyWaistMoving = undefined;
   if (!walkerPose) return;
   waistGearGroup.position.set(walkerPose.x, walkerPose.y + WAIST_HEIGHT_M, walkerPose.z);
   if (typeof walkerPose.yaw === 'number' && Number.isFinite(walkerPose.yaw)) {
@@ -96,15 +165,40 @@ export async function mountWaistGearInBrowser(
     return null;
   }
 
-  const syncDesktopYawOnRender = (
-    _renderer: THREE.WebGLRenderer,
+  const syncWaistOnRender = (
+    renderer: THREE.WebGLRenderer,
     _scene: THREE.Scene,
     camera: THREE.Camera,
   ): void => {
-    if (!handsRoot.visible && camera.rotation.order === 'YXZ') {
-      waistGearGroup.rotation.set(0, camera.rotation.y, 0);
-      waistGearGroup.updateMatrixWorld(true);
+    if (!handsRoot.visible) {
+      if (camera.rotation.order === 'YXZ') {
+        waistGearGroup.rotation.set(0, camera.rotation.y, 0);
+        waistGearGroup.updateMatrixWorld(true);
+      }
+      return;
     }
+    if (!renderer?.xr?.isPresenting) return;
+    const headWorldY = camera.matrixWorld?.elements?.[13];
+    if (typeof headWorldY !== 'number' || !Number.isFinite(headWorldY)) return;
+    const trackedHeadHeightM = headWorldY - handsRoot.position.y;
+    const frameId = renderer.info?.render?.frame;
+    const lastFrame = waistGearGroup.userData.steadyWaistLastFrame;
+    let rideM: number;
+    if (typeof frameId === 'number' && frameId === lastFrame) {
+      rideM =
+        typeof waistGearGroup.userData.steadyWaistHeightM === 'number'
+          ? waistGearGroup.userData.steadyWaistHeightM
+          : resolveWaistRideHeightM(trackedHeadHeightM);
+    } else {
+      if (typeof frameId === 'number') waistGearGroup.userData.steadyWaistLastFrame = frameId;
+      rideM = stepSteadyWaistHeightM(waistGearGroup, resolveWaistRideHeightM(trackedHeadHeightM), 1 / 60);
+    }
+    waistGearGroup.position.set(
+      handsRoot.position.x,
+      handsRoot.position.y + rideM,
+      handsRoot.position.z,
+    );
+    waistGearGroup.updateMatrixWorld(true);
   };
 
   const attachRoot = (
@@ -134,7 +228,7 @@ export async function mountWaistGearInBrowser(
         isStandIn: false,
       };
       if ((obj as THREE.Mesh).isMesh) {
-        obj.onBeforeRender = syncDesktopYawOnRender;
+        obj.onBeforeRender = syncWaistOnRender;
       }
     });
     waistGearGroup.add(root);

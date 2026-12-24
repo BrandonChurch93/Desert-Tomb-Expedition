@@ -689,11 +689,11 @@ export function stepSessionFrame(
         holsterTool(sim.state.tools, 'prybar');
         r = { action: 'holster', detail: 'Returned prybar to belt after jamming gears' };
       } else {
-        r = dropHeldLive(sim, colliders, live, { hand: e.hand, at, handKind });
+        r = dropHeldLive(sim, colliders, live, { hand: e.hand, at, handKind, headHeightM: sample.head.position[1] });
       }
     } else {
       const forward = handSample ? sessionForwardToWorld(st, sample, w, handSample.quaternion) : undefined;
-      r = interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use', handKind, forward }, interactOpts);
+      r = interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use', handKind, forward, headHeightM: sample.head.position[1] }, interactOpts);
       if (r.action === 'jam_gears') {
         if (st.jamPinchHolster) st.jamPinchHolster[e.hand] = false;
         // Clear any pre-jam wrong-tool prybar prompt on the jam frame so it never lingers with the bar in hand.
