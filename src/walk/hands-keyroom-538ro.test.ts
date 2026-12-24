@@ -228,7 +228,17 @@ describe('Key Room tracked-hands findings on 494rm (touch-jam holster & belt wro
     );
     expect(sim.state.tools.doorSealMessages.some((m) => m.thing === 'prybar')).toBe(true);
 
-    // Frame 2: right hand pinches at the gears (away from belt) to jam gears while left hand still holds torch near gears
+    // Ruling 538tw (job 494wb): a pinch of the empty hand at the gears no longer jams them. The right hand first
+    // pinches at the belt and draws the pry bar.
+    stepSessionFrame(
+      sim, colliders, live, sn, st,
+      makeSample([0, 1.6, 0], makeHand(gearLocal, 0), makeHand([0, 0.9, 0], 1)),
+      1,
+    );
+    expect(sim.state.tools.inventory.prybar.location).toBe('main_hand');
+    expect(sim.state.mechanisms.keyRoomGearsJammed).toBe(false);
+
+    // Frame 2: the pinched right hand carries the pry bar onto the gears to jam them while left hand still holds torch near gears
     const jamOut = stepSessionFrame(
       sim, colliders, live, sn, st,
       makeSample([0, 1.6, 0], makeHand(gearLocal, 0), makeHand(gearLocal, 1)),

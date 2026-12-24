@@ -357,15 +357,17 @@ describe('494rb (c): wrong-tool words game-wide in the pattern "Pick up the key.
     sim.state.areaId = '6';
     sim.state.mechanisms.keyRoomTrapActive = true;
     sim.state.mechanisms.keyRoomGearsJammed = false;
-    sim.state.tools.inventory.prybar.location = 'rides_at';
+    // Ruling 538tw (job 494wb): a pinch at range no longer jams; the pry bar is held in the pinched right hand.
+    sim.state.tools.inventory.prybar.location = 'main_hand';
     sim.state.tools.inventory.torch.location = 'other_hand';
     sim.state.tools.inventory.torch.lit = true;
 
     const st = newSessionRigState();
     st.closed.other = true;
+    st.closed.main = true;
     const head: [number, number, number] = [0, 1.65, 0];
-    // 1. Pinch right hand near gears (away from waist belt) -> jams gears (sim puts prybar in main_hand)
-    const pinchAt: [number, number, number] = [0.25, 1.35, -0.35];
+    // 1. The pinched right hand carries the held pry bar onto the large gear (0.45 m from the walker) -> jams gears
+    const pinchAt: [number, number, number] = [-0.45, KEYROOM_GEAR_RECESS.largeGearCenter[1] - sim.state.walker.y, 0];
     const r1 = stepSessionFrame(
       sim, colliders, live, sn, st,
       makeSample(head, makeHand([-0.40, 1.30, -0.30], 1), makeHand(pinchAt, 1)),

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import showcaseConfig from '../../../config/showcase.json';
 import { SoundEventRouter } from '../../audio/soundEvents';
-import { pickUpTool } from '../../hands/tools';
+import { holsterTool, pickUpTool, stepToolSystem } from '../../hands/tools';
 import { buildLayoutColliders } from '../../scenes/colliders';
 import {
   interactLive,
@@ -10,6 +10,7 @@ import {
   keyRoomWallTorchInReach,
   liveInteractionPrompts,
   liveNumbers,
+  ridingToolWorldPosition,
   stepLiveTicks,
 } from '../../walk/live-step';
 import {
@@ -178,16 +179,27 @@ describe('Job 494tw (Ruling 538sq) — gears press during lift & wedged bar poin
       const leftTorchHand: [number, number, number] = [-0.25, 1.0, -0.2];
       expect(setBackCount(sim)).toBe(0);
 
-      // Seed held grip away from gears before touching gears
-      stepSessionFrame(
-        sim,
-        colliders,
-        LIVE,
-        SESSION,
-        rig,
-        makeSample(head, makeHand(leftTorchHand, 1, tracked), makeHand([0, 1.4, -0.2], 1, tracked)),
-        1,
-      );
+      // Ruling 538tw: in a headset an empty press at range no longer jams the gears. The pry bar is drawn
+      // from the belt first (the open hand at its riding point, then closed there), then carried to the gear.
+      // As in play: the torch hand is already shut on the torch and the pry bar rides on the belt.
+      rig.closed.other = true;
+      holsterTool(sim.state.tools, 'prybar');
+      stepToolSystem(sim.state.tools, 0, [sim.state.walker.x, sim.state.walker.y, sim.state.walker.z], LIVE.eyeHeightM, true);
+      expect(sim.state.tools.inventory.prybar.location).toBe('rides_at');
+      const barRide = localOf(sim, ridingToolWorldPosition(sim.state.walker, 'prybar', sim.state.tools.positions.prybar));
+      for (const grip of [0, 1]) {
+        stepSessionFrame(
+          sim,
+          colliders,
+          LIVE,
+          SESSION,
+          rig,
+          makeSample(head, makeHand(leftTorchHand, 1, tracked), makeHand(barRide, grip, tracked)),
+          1,
+        );
+      }
+      expect(sim.state.tools.inventory.prybar.location).toBe('main_hand');
+      expect(sim.state.mechanisms.keyRoomGearsJammed).toBe(false);
 
       // 1. Touch large gear while holding pry bar -> jams & wedges in gear_recess
       const m35Jam = collectM35(router, sim, () => {

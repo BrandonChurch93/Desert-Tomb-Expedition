@@ -8,7 +8,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { WalkSimulation } from '../../walk/simulation';
-import { dropHeldLive, interactLive, liveNumbers, stepLiveTicks } from '../../walk/live-step';
+import { dropHeldLive, interactLive, liveNumbers, ridingToolWorldPosition, stepLiveTicks } from '../../walk/live-step';
 import {
   newSessionRigState,
   sessionNumbers,
@@ -123,7 +123,15 @@ function keyOnTheFloor() {
   expect(h.grab([...KEYROOM_PEDESTAL.keyCenter] as V3)).toBe('take_key');
   expect(s.tools.inventory.key.location).toBe('rides_at');
   h.letGo(h.before(0.3, 0.2, 1.0));
-  expect(h.use(h.before(0.3, 0.2, 1.0))).toBe('jam_gears');
+  // Ruling 538tw: in a headset a press at range no longer jams the gears. The hand draws the pry bar from the
+  // belt, carries it to the gears and holds it against them; then it opens.
+  expect(h.use(h.before(0.3, 0.2, 1.0))).not.toBe('jam_gears');
+  expect(s.mechanisms.keyRoomGearsJammed).toBe(false);
+  h.go(-1.9, -68.8);
+  expect(h.grab(ridingToolWorldPosition(s.walker, 'prybar', s.tools.positions.prybar) as V3)).toBe('pickup');
+  expect(s.tools.inventory.prybar.location).toBe('main_hand');
+  expect(h.grab([-2.4, -2.0, -69.0])).toBe('jam_gears');
+  h.letGo(h.before(0.3, 0.2, 1.0));
   h.wait(4);
   expect(s.mechanisms.keyRoomGearsJammed).toBe(true);
   expect(s.mechanisms.keyRoomDoorsLockedOpen).toBe(true);
