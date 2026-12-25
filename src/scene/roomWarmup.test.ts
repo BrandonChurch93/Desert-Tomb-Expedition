@@ -439,9 +439,10 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     expect(compileStates).toEqual([
       { isExp2: false, targetIsNull: false, toneMapping: THREE.NoToneMapping },
       { isExp2: true, targetIsNull: false, toneMapping: THREE.NoToneMapping },
+      { isExp2: true, targetIsNull: true, toneMapping: THREE.CustomToneMapping },
       { isExp2: false, targetIsNull: true, toneMapping: THREE.CustomToneMapping },
     ]);
-    // Direct-framebuffer pass skips offscreen JIT draw (passes 1 and 2 draw once each).
+    // Direct-framebuffer passes skip offscreen JIT draw (passes 1 and 2 draw once each).
     expect(renderCalls).toBe(2);
     // Renderer and scene state restored in finally.
     expect(scene.fog).toBe(origFog);

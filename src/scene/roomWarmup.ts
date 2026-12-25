@@ -791,10 +791,13 @@ export class EngineWarmupQueue {
       root.name === 'scorpion_root'
         ? [
             ...basePasses,
-            // Order 495by: warm the FogExp2 variant (desktop reading-test / FogExp2 views) and
-            // the direct-framebuffer CustomToneMapping variant (WebXR stereo presentation) for
-            // all 6 scorpion materials so the first visible scorpion frame links 0 new programs.
+            // Order 495by / 495cm: warm all remaining fog x target combinations for scorpion
+            // materials so first sight links 0 new programs on both desktop and headset:
+            //   - offscreen + FogExp2 (desktop FogExp2 still/post-process views)
+            //   - direct framebuffer + FogExp2 + CustomToneMapping (Order 495cm Quest FogExp2)
+            //   - direct framebuffer + linear Fog + CustomToneMapping (live Quest XR walk)
             { ...basePasses[0], fogVariant: 'exp2' as const },
+            { ...basePasses[0], fogVariant: 'exp2' as const, directFramebuffer: true },
             { ...basePasses[0], directFramebuffer: true },
           ]
         : basePasses;
