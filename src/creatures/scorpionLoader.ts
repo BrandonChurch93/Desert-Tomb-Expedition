@@ -560,15 +560,15 @@ export function makeScorpionChitin(
         float browCrease = smoothstep(0.92, 1.14, vBodyObjPos.z) * (1.0 - smoothstep(-0.04, 0.11, vBodyObjPos.y)) * (1.0 - smoothstep(0.18, 0.38, abs(vBodyObjPos.x)));
         float prosomaRidge = clamp(supraCarina * 0.65 + browBevel * 0.90, 0.0, 1.0);
         diffPart *= mix(0.74, 1.0, max(dorsalDust, seamCrevice * 0.85)) * mix(1.0, 0.18, deepSeam * bodyCloseMask) * mix(1.0, 0.32, ocularFurrow * bodyCloseMask) * mix(1.0, 0.14, browCrease * bodyCloseMask) * mix(1.0, 0.34, plateCrown * bodyCloseMask) * (1.0 + 0.14 * plateLip * bodyCloseMask);
-        vec3 dustTint = mix(vec3(0.88, 0.76, 0.56), vec3(0.70, 0.50, 0.28), bodyCloseMask) * (dorsalDust * mix(0.22, 0.08, bodyCloseMask) + seamCrevice * mix(0.24, 0.10, bodyCloseMask) + seamDustShoulder * 0.10 * bodyCloseMask) * rimDrive * closeDamp;` : `
+        vec3 dustTint = mix(vec3(0.76, 0.60, 0.38), vec3(0.64, 0.46, 0.26), bodyCloseMask) * (dorsalDust * mix(0.15, 0.06, bodyCloseMask) + seamCrevice * mix(0.18, 0.08, bodyCloseMask) + seamDustShoulder * 0.09 * bodyCloseMask) * rimDrive * closeDamp;` : `
         diffPart *= mix(${claw ? '0.92' : '0.78'}, 1.0, dorsalDust);
         vec3 dustTint = ${claw ? 'vec3(0.82, 0.70, 0.52)' : 'vec3(0.84, 0.72, 0.54)'} * dorsalDust * rimDrive * closeDamp * ${claw ? '0.09' : chelicera ? '0.02 * (1.0 - isEyeMesh)' : '0.02'};`}
 
         // Crisp wet-obsidian specular sheen with per-surface shoulder knee + near-camera torch glare clamp
         float nearCamDamp = ${claw ? '1.0' : isShellSurface ? 'mix(0.22, 1.0, smoothstep(0.65, 3.60, camDist))' : 'mix(0.60, 1.0, smoothstep(0.55, 1.40, camDist))'};
         float glossMask = 1.0 - smoothstep(${claw ? '0.18, 0.50' : telson || chelicera ? '0.05, 0.34' : '0.16, 0.54'}, roughnessFactor);
-        vec3 specPart = (reflectedLight.directSpecular * ${telson ? 'vec3(1.12, 0.88, 0.56) * 2.05' : chelicera ? 'vec3(1.10, 0.90, 0.62) * 1.95' : claw ? 'vec3(1.02, 0.84, 0.64) * 1.35' : 'vec3(1.02, 0.86, 0.64) * 1.45'}
-          + ${indirectSpecExpr}) * nearCamDamp${leg ? ' * (1.0 + 0.72 * legRidge + 0.45 * legProximalCrest * legCloseMask - 0.35 * legJointCrevice) * mix(vec3(1.0), vec3(0.88, 0.64, 0.36), legDistalShin * legCloseMask) * mix(1.0, 0.52, legUnderShadow * legCloseMask) * mix(1.0, 0.18, legSocket)' : tail ? ' * (1.0 + 0.78 * tailKeel + 0.55 * tailLip + 0.76 * tailCarina * tailCloseMask) * mix(1.0, 0.28, tailSulcus * tailCloseMask) * mix(1.0, 0.05, tailSocket)' : !claw && !telson && !chelicera ? ' * (1.0 + 0.32 * ridgeGloss + (0.42 * plateLip + 0.68 * prosomaRidge + 0.20 * plateCrown * ridgeGloss) * bodyCloseMask) * mix(1.0, 0.14, deepSeam * bodyCloseMask) * mix(1.0, 0.26, ocularFurrow * bodyCloseMask) * mix(1.0, 0.12, browCrease * bodyCloseMask)' : ''};${clawGrainMod}
+        vec3 specPart = (reflectedLight.directSpecular * ${telson ? 'vec3(0.96, 0.84, 0.68) * 1.18' : chelicera ? 'vec3(1.06, 0.88, 0.64) * 1.70' : claw ? 'vec3(0.98, 0.84, 0.68) * 1.15' : leg ? 'vec3(0.96, 0.84, 0.68) * 0.96' : tail ? 'vec3(0.96, 0.84, 0.68) * 0.92' : 'vec3(0.96, 0.86, 0.72) * 1.05'}
+          + ${indirectSpecExpr}) * nearCamDamp${leg ? ' * (1.0 + 0.42 * legRidge + 0.28 * legProximalCrest * legCloseMask - 0.35 * legJointCrevice) * mix(vec3(1.0), vec3(0.86, 0.72, 0.54), legDistalShin * legCloseMask) * mix(1.0, 0.52, legUnderShadow * legCloseMask) * mix(1.0, 0.18, legSocket)' : tail ? ' * (1.0 + 0.44 * tailKeel + 0.34 * tailLip + 0.42 * tailCarina * tailCloseMask) * mix(1.0, 0.28, tailSulcus * tailCloseMask) * mix(1.0, 0.05, tailSocket)' : !claw && !telson && !chelicera ? ' * mix(1.0, 0.42, smoothstep(0.56, 0.90, nView.y)) * (1.0 + 0.26 * ridgeGloss + (0.34 * plateLip + 0.52 * prosomaRidge + 0.16 * plateCrown * ridgeGloss) * bodyCloseMask) * mix(1.0, 0.14, deepSeam * bodyCloseMask) * mix(1.0, 0.26, ocularFurrow * bodyCloseMask) * mix(1.0, 0.12, browCrease * bodyCloseMask)' : ''};${clawGrainMod}
         float specMax = max(max(specPart.r, specPart.g), specPart.b);
         float _specThresh = ${specKneeThreshold};
         float _specHeadroom = ${specKneeHeadroom};
@@ -577,30 +577,30 @@ export function makeScorpionChitin(
         specPart *= mix(1.0, specTarget / max(specMax, 1e-5), step(_specThresh, specMax));
 
         // Warm torch-gold Fresnel rim along curved obsidian carapace, tail, legs & pincer palms
-        vec3 rimTint = ${telson ? 'mix(vec3(1.00, 0.62, 0.18), vec3(1.00, 0.94, 0.72), sharpRim + telsonTip * 0.35)' : chelicera ? 'mix(vec3(1.00, 0.68, 0.28), vec3(1.00, 0.96, 0.80), clamp(sharpRim + chelTip * 0.45, 0.0, 1.0))' : claw ? 'mix(vec3(0.98, 0.76, 0.48), vec3(1.00, 0.90, 0.72), clamp(sharpRim * 0.65, 0.0, 0.80))' : 'mix(vec3(1.00, 0.68, 0.34), vec3(1.00, 0.92, 0.70), sharpRim)'};
-        vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * nearCamDamp * ${rimScale} * (${telson ? '(mix(0.32, 0.11, telsonClose) * rim + 2.25 * sharpRim * (1.0 + 0.55 * telsonNeedle + 0.35 * telsonBaseLip)) * mix(1.0, 0.10, telsonBase)' : chelicera ? 'mix((mix(0.28, 0.13, chelCloseMask) * rim + 2.15 * sharpRim * (1.0 + 0.55 * chelMid + 0.90 * chelTip)) * mix(1.0, 0.10, chelBase), 0.18 * rim + 1.85 * sharpRim, isEyeMesh)' : leg ? '(mix(0.24, 0.13, legCloseMask) * rim + 1.85 * sharpRim * (1.0 + 0.62 * legRidge)) * mix(1.0, 0.26, legSocket)' : tail ? '(mix(0.24, 0.09, tailCloseMask) * rim + mix(1.90, 2.28, tailCloseMask) * sharpRim * (1.0 + 0.68 * tailKeel + 0.54 * tailLip)) * mix(1.0, 0.08, tailSocket)' : !claw ? '(mix(0.22, 0.11, bodyCloseMask) * rim + mix(1.65, 1.88, bodyCloseMask) * sharpRim * (1.0 + 0.36 * ridgeGloss)) * mix(1.0, 0.12, browCrease * bodyCloseMask)' : '(mix(0.03, 0.05, clawFar) * rim * (1.0 + 0.20 * clawKeel) + mix(0.62, 0.85, clawFar) * sharpRim * (1.0 + 0.25 * clawKeel + 0.18 * clawTip)) * mix(1.0, 0.25, clawSocket)'});${telson ? `
+        vec3 rimTint = ${telson ? 'mix(vec3(0.86, 0.70, 0.48), vec3(0.96, 0.88, 0.72), sharpRim + telsonTip * 0.28)' : chelicera ? 'mix(vec3(0.96, 0.72, 0.40), vec3(0.98, 0.92, 0.78), clamp(sharpRim + chelTip * 0.45, 0.0, 1.0))' : claw ? 'mix(vec3(0.88, 0.74, 0.56), vec3(0.96, 0.88, 0.74), clamp(sharpRim * 0.60, 0.0, 0.75))' : 'mix(vec3(0.88, 0.72, 0.50), vec3(0.96, 0.88, 0.74), sharpRim)'};
+        vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * nearCamDamp * ${rimScale} * (${telson ? '(mix(0.20, 0.08, telsonClose) * rim + 1.35 * sharpRim * (1.0 + 0.35 * telsonNeedle + 0.25 * telsonBaseLip)) * mix(1.0, 0.10, telsonBase)' : chelicera ? 'mix((mix(0.28, 0.13, chelCloseMask) * rim + 2.15 * sharpRim * (1.0 + 0.55 * chelMid + 0.90 * chelTip)) * mix(1.0, 0.10, chelBase), 0.18 * rim + 1.85 * sharpRim, isEyeMesh)' : leg ? '(mix(0.16, 0.08, legCloseMask) * rim + 1.15 * sharpRim * (1.0 + 0.40 * legRidge)) * mix(1.0, 0.26, legSocket)' : tail ? '(mix(0.16, 0.06, tailCloseMask) * rim + mix(1.15, 1.35, tailCloseMask) * sharpRim * (1.0 + 0.42 * tailKeel + 0.36 * tailLip)) * mix(1.0, 0.08, tailSocket)' : !claw ? '(mix(0.16, 0.08, bodyCloseMask) * rim + mix(1.15, 1.30, bodyCloseMask) * sharpRim * (1.0 + 0.28 * ridgeGloss)) * mix(1.0, 0.12, browCrease * bodyCloseMask)' : '(mix(0.02, 0.04, clawFar) * rim * (1.0 + 0.16 * clawKeel) + mix(0.48, 0.68, clawFar) * sharpRim * (1.0 + 0.20 * clawKeel + 0.14 * clawTip)) * mix(1.0, 0.25, clawSocket)'});${telson ? `
         // Razor-thin warm torchlight specular catch along the curved outer arc of the aculeus stinger needle
         float needleR2 = rim * rim;
         float needleGrazing = needleR2 * needleR2;
         float needleOuterArc = smoothstep(-0.22, 0.42, nView.y + nView.x * 0.45);
         float needleCloseMask = 1.0 - smoothstep(6.5, 9.0, camDist);
-        warmRim += (vec3(1.00, 0.88, 0.50) * needleGrazing * needleOuterArc * telsonNeedle * (4.35 + 2.85 * telsonTip) * (0.62 + 0.38 * rimDrive)
-          + vec3(1.00, 0.74, 0.32) * telsonCarina * sharpRim * 1.65 * rimDrive * closeDamp) * nearCamDamp * needleCloseMask;` : claw ? `
-        // Soft broad keel highlight + subtle warm amber grazing edge along pincer blade (zero white-clipped flecks on denticles)
+        warmRim += (vec3(0.94, 0.82, 0.56) * needleGrazing * needleOuterArc * telsonNeedle * (1.85 + 1.15 * telsonTip) * (0.62 + 0.38 * rimDrive)
+          + vec3(0.88, 0.72, 0.46) * telsonCarina * sharpRim * 0.95 * rimDrive * closeDamp) * nearCamDamp * needleCloseMask;` : claw ? `
+        // Soft broad keel highlight + subtle warm sand-amber grazing edge along pincer blade (zero orange hotspots)
         float pitTorchLip = clamp(dot(_clawBumpGrad, vec3(0.45, 0.78, 0.35)), 0.0, 1.0) * clawPit;
         float axJaw = abs(vClawObjPos.x);
         float jawSlender = 1.0 - smoothstep(0.095, 0.145, abs(vClawObjPos.y) + abs(vClawObjPos.z));
         float jawBlade = clamp(smoothstep(0.68, 0.88, axJaw) + smoothstep(0.24, 0.42, axJaw) * jawSlender, 0.0, 1.0);
         float jawRim = sharpRim * (0.45 + 0.55 * rim);
         float jawEdgeArc = smoothstep(-0.18, 0.52, nView.y + 0.22);
-        warmRim += ((vec3(1.00, 0.62, 0.22) * clawBroadKeel * (0.020 + 0.030 * clawCurve) + vec3(1.00, 0.58, 0.20) * pitTorchLip * (0.020 + 0.025 * clawCurve)) * clawNear
-          + vec3(0.94, 0.48, 0.12) * jawBlade * jawRim * (0.10 + 0.14 * jawEdgeArc * (0.45 + 0.55 * clawTip)) * (0.45 + 0.55 * rimDrive) * closeDamp * nearCamDamp * (0.25 + 0.75 * clawFar)) * (1.0 - clawSocket);
+        warmRim += ((vec3(0.84, 0.68, 0.48) * clawBroadKeel * (0.016 + 0.022 * clawCurve) + vec3(0.82, 0.64, 0.44) * pitTorchLip * (0.014 + 0.018 * clawCurve)) * clawNear
+          + vec3(0.80, 0.66, 0.46) * jawBlade * jawRim * (0.08 + 0.11 * jawEdgeArc * (0.45 + 0.55 * clawTip)) * (0.45 + 0.55 * rimDrive) * closeDamp * nearCamDamp * (0.25 + 0.75 * clawFar)) * (1.0 - clawSocket);
         if (clawFar > 0.001) {
           float palmBelly = (1.0 - smoothstep(-0.78, -0.08, nView.y)) * (1.0 - clawSocket) * (1.0 - smoothstep(0.55, 0.85, axJaw));
-          warmRim += vec3(0.92, 0.54, 0.18) * palmBelly * (0.25 + 0.75 * rim) * (0.55 + 0.45 * glossMask) * (0.48 + 0.52 * rimDrive) * closeDamp * nearCamDamp * 0.036 * clawFar;
+          warmRim += vec3(0.76, 0.60, 0.40) * palmBelly * (0.25 + 0.75 * rim) * (0.55 + 0.45 * glossMask) * (0.48 + 0.52 * rimDrive) * closeDamp * nearCamDamp * 0.018 * clawFar;
         }` : leg ? `
         // Thin grazing torchlight rim separating overlapping leg segments, femur arches & joints cleanly from the body
-        warmRim += vec3(1.00, 0.80, 0.44) * sharpRim * (1.0 - legSocket * 0.72) * (0.56 + 0.78 * legKnuckleLip + 0.72 * legProximalCrest) * (0.45 + 0.55 * rimDrive) * nearCamDamp * legCloseMask;` : chelicera ? `
+        warmRim += vec3(0.88, 0.74, 0.52) * sharpRim * (1.0 - legSocket * 0.72) * (0.28 + 0.46 * legKnuckleLip + 0.42 * legProximalCrest) * (0.45 + 0.55 * rimDrive) * nearCamDamp * legCloseMask;` : chelicera ? `
         // Pinpoint warm torchlight catchlights on glassy black scorpion ocelli + forward bevel catchlight on mouthpart fangs
         float c1 = max(0.0, dot(nView, normalize(vec3(-0.34, 0.52, 0.78))));
         float c2 = max(0.0, dot(nView, normalize(vec3(0.34, 0.52, 0.78))));
@@ -609,14 +609,14 @@ export function makeScorpionChitin(
         warmRim += (vec3(1.00, 0.94, 0.76) * (c1 + c2) * 2.10 * rimDrive * isEyeMesh
           + vec3(1.00, 0.90, 0.66) * sharpRim * chelTip * 0.65 * rimDrive * closeDamp * nearCamDamp * (1.0 - isEyeMesh)) * chelCloseMask;` : !tail ? `
         // Worn bronze-amber beveled plate edges along dorsal tergite lips + crisp grazing brow & supra-ocular carinae
-        warmRim += (vec3(0.98, 0.76, 0.44) * plateLip * (0.45 + 0.55 * rim) * 0.86
-          + vec3(1.00, 0.72, 0.32) * prosomaRidge * sharpRim * 1.05) * rimDrive * closeDamp * nearCamDamp * bodyCloseMask;
+        warmRim += (vec3(0.88, 0.72, 0.48) * plateLip * (0.45 + 0.55 * rim) * 0.62
+          + vec3(0.90, 0.72, 0.46) * prosomaRidge * sharpRim * 0.74) * rimDrive * closeDamp * nearCamDamp * bodyCloseMask;
         if (bodyCloseMask > 0.001) {
           float tergiteMembrane = (1.0 - smoothstep(0.025, 0.085, seamDist)) * tergiteSpan;
-          warmRim += vec3(0.82, 0.38, 0.08) * tergiteMembrane * (0.28 + 0.72 * rim) * (0.40 + 0.60 * rimDrive) * closeDamp * nearCamDamp * 0.22 * bodyCloseMask;
+          warmRim += vec3(0.68, 0.46, 0.24) * tergiteMembrane * (0.28 + 0.72 * rim) * (0.40 + 0.60 * rimDrive) * closeDamp * nearCamDamp * 0.16 * bodyCloseMask;
         }` : `
-        // Crisp warm torch-gold grazing bevel highlights along overhanging metasoma tail-ring lips & twin lateral carina ridges
-        warmRim += vec3(1.00, 0.72, 0.30) * (tailLip * 0.92 + tailKeel * 0.42 + tailCarina * 0.72) * sharpRim * rimDrive * closeDamp * nearCamDamp * 0.68 * (1.0 - tailSocket * 0.90) * tailCloseMask;`}
+        // Crisp warm torch-sand grazing bevel highlights along overhanging metasoma tail-ring lips & twin lateral carina ridges
+        warmRim += vec3(0.88, 0.72, 0.48) * (tailLip * 0.58 + tailKeel * 0.28 + tailCarina * 0.46) * sharpRim * rimDrive * closeDamp * nearCamDamp * 0.42 * (1.0 - tailSocket * 0.90) * tailCloseMask;`}
 
         outgoingLight = diffPart * mix(${claw ? '0.76' : isShellSurface ? '0.50' : '0.92'}, ${claw ? '0.92' : '1.0'}, smoothstep(0.55, ${isShellSurface ? '3.40' : '1.55'}, camDist)) + specPart + dustTint${isShellSurface ? ' * mix(1.0, 0.35, combatClose)' : ''} + warmRim${isShellSurface ? ' * mix(1.0, 0.28, combatClose)' : claw ? ' * mix(0.32, 1.0, smoothstep(0.55, 1.45, camDist))' : ''};
         }
@@ -627,16 +627,16 @@ export function makeScorpionChitin(
     );
   };
   material.customProgramCacheKey = () => claw
-    ? 'scorpion-claw-wear-v40'
+    ? 'scorpion-claw-wear-v41'
     : telson
-      ? 'scorpion-telson-venom-v10'
+      ? 'scorpion-telson-venom-v11'
       : leg
-        ? 'scorpion-leg-joint-v12'
+        ? 'scorpion-leg-joint-v13'
         : tail
-          ? 'scorpion-tail-ring-v6'
+          ? 'scorpion-tail-ring-v7'
           : chelicera
             ? 'scorpion-chelicera-v6'
-            : 'scorpion-chitin-satin-v20';
+            : 'scorpion-chitin-satin-v21';
   return material;
 }
 
