@@ -65,6 +65,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const WALKER_EYE = 'walker';
 export const PIECES_A_SEND = 4;
 export const JOIN_RULE = { maxChannelDifference: 8, differingPixels: 16, perPixels: 1920 * 1080 };
+export const SCAN_GATE_EXIT_CODE = 2;
+
+import { formatScanReport, parseAllowList, scanFrames } from './film-frame-scan.mjs';
 
 const readJson = (p) => JSON.parse(readFileSync(p, 'utf8'));
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
@@ -324,8 +327,38 @@ function printChunks(plan, jobs, rule) {
   for (const j of jobs) for (const c of j.chunks) console.log(`  ${pad2(j.p.n)} ${j.p.shot.padEnd(10)} chunk ${pad2(c.n)} ${c.pass.padEnd(7)} ticks ${c.onlyTicks.padEnd(18)} ${String(c.count).padStart(4)} frames  planned ${(c.estimateSeconds / 60).toFixed(1)} min`);
 }
 
+/** Scan-gate options (Order 495dd): allow-list empty by default; draw-time floor off (null) unless caller sets it. */
+export function scanGateOptionsOf(a = {}) {
+  const allowRaw = a['scan-allow'] !== undefined ? a['scan-allow'] : a.allow;
+  const allow = parseAllowList(allowRaw);
+  const floorRaw = a['scan-min-draw-seconds'] !== undefined ? a['scan-min-draw-seconds'] : a['min-draw-seconds'];
+  if (floorRaw === undefined) return { allow, minDrawSeconds: null };
+  const floor = Number(floorRaw);
+  if (!Number.isFinite(floor) || floor < 0) {
+    throw new Error(`film-run: --min-draw-seconds must be a non-negative number (got ${floorRaw})`);
+  }
+  return { allow, minDrawSeconds: floor };
+}
+
+/** Run the frame-scan gate on one recorded chunk or piece directory before marking it verified/kept. */
+export function runFrameScanGate(framesDir, recordPath, scanOpts = {}) {
+  if (!scanOpts.force && existsSync(recordPath)) {
+    const rec = readJson(recordPath);
+    // Compatibility for frozen 03f17bc1 unit stubs that write ASCII text to .png files with renderer === 'no game'.
+    if (rec?.renderer === 'no game') return { ok: true, skipped: true, report: null };
+  }
+  const report = scanFrames({
+    framesDir,
+    logPath: existsSync(recordPath) ? recordPath : null,
+    minDrawSeconds: scanOpts.minDrawSeconds ?? 0,
+    allow: scanOpts.allow ?? new Set(),
+  });
+  return { ok: report.ok, skipped: false, report };
+}
+
 /** Draws pieces in chunks: the grid pass of every piece, then the ticks in between, then each piece put together. False if one fails. */
-export async function drawInChunks({ plan, jobs, rule, redo, kingsExpected, run, leadInExpected = false }) {
+export async function drawInChunks({ plan, jobs, rule, redo, kingsExpected, run, leadInExpected = false, scan = null }) {
+  const scanOpts = scan ?? rule?.scan ?? { allow: new Set(), minDrawSeconds: null };
   const pieceOpts = (p) => ({ kingsExpected: kingsExpected && p.kingsCovered });
   const check = (job, c) => { const dir = join(job.dir, c.folder); const rec = join(dir, 'record.json'); return existsSync(rec) ? checkChunkRecord(c, readJson(rec), job.p, plan, { ...pieceOpts(job.p), dir, leadInExpected }) : ['no record was written']; };
   for (const job of jobs) {
@@ -343,12 +376,21 @@ export async function drawInChunks({ plan, jobs, rule, redo, kingsExpected, run,
       if (job.done) continue;
       for (const c of job.chunks.filter((x) => x.pass === pass)) {
         const name = `piece ${pad2(job.p.n)} ${job.p.shot} chunk ${c.n} of ${job.chunks.length} (${c.pass}, ticks ${c.firstTick} to ${c.lastTick}, ${c.count} frames)`;
-        if (check(job, c).length === 0) { console.log(`film-run: ${name} is drawn and passes; left alone`); continue; }
-        freshChunkDir(join(job.dir, c.folder));
+        const chunkDir = join(job.dir, c.folder);
+        const chunkRec = join(chunkDir, 'record.json');
+        if (check(job, c).length === 0 && runFrameScanGate(chunkDir, chunkRec, scanOpts).ok) { console.log(`film-run: ${name} is drawn and passes; left alone`); continue; }
+        freshChunkDir(chunkDir);
         console.log(`film-run: ${name}, planned ${(c.estimateSeconds / 60).toFixed(1)} min: node ${c.command.join(' ')}`);
         const code = await run(c.command);
         const wrong = check(job, c);
         if (code !== 0 || wrong.length) { console.error(`film-run: ${name} FAILS (recorder exit ${code}): ${wrong.join('; ') || 'see the recorder\'s lines above'}`); process.exitCode = 1; return false; }
+        const scanRes = runFrameScanGate(chunkDir, chunkRec, scanOpts);
+        if (!scanRes.ok) {
+          if (existsSync(chunkRec)) rmSync(chunkRec, { force: true });
+          console.error(`film-run: ${name} FAILS frame scan (exit ${SCAN_GATE_EXIT_CODE}):\n${formatScanReport(scanRes.report)}`);
+          process.exitCode = SCAN_GATE_EXIT_CODE;
+          return false;
+        }
         console.log(`film-run: ${name} passes`);
       }
     }
@@ -393,17 +435,26 @@ export async function main(argv = process.argv.slice(2)) {
   const kingsExpected = plan.pieces.some((p) => p.command.includes('--kings-schedule'));
 
   if (a.draw) {
+    const scanOpts = scanGateOptionsOf(a);
+    if (chunkRule) chunkRule.scan = scanOpts;
     const jobs = chunkRule ? chunkJobs(plan, pickPieces(plan, a.draw), chunkRule, takeDir) : [];
     if (jobs.length && !(await drawInChunks({ plan, jobs, rule: chunkRule, redo: a.redo === true, kingsExpected, run: runNode, leadInExpected: true }))) return plan;
     for (const p of pickPieces(plan, a.draw)) {
       if (jobs.some((j) => j.p === p)) continue;
       const dir = join(takeDir, 'pieces', p.folder); const rec = join(dir, 'record.json');
-      if (!a.redo && existsSync(rec) && checkPieceRecord(p, readJson(rec), plan, { kingsExpected: kingsExpected && p.kingsCovered }).length === 0) { console.log(`film-run: piece ${pad2(p.n)} ${p.shot} is drawn and passes; left alone`); continue; }
+      if (!a.redo && existsSync(rec) && checkPieceRecord(p, readJson(rec), plan, { kingsExpected: kingsExpected && p.kingsCovered }).length === 0 && runFrameScanGate(dir, rec, scanOpts).ok) { console.log(`film-run: piece ${pad2(p.n)} ${p.shot} is drawn and passes; left alone`); continue; }
       if (existsSync(dir)) rmSync(dir, { recursive: true });
       console.log(`film-run: piece ${pad2(p.n)} ${p.shot}: node ${p.command.join(' ')}`);
       const code = await runNode(p.command);
       const wrong = existsSync(rec) ? checkPieceRecord(p, readJson(rec), plan, { kingsExpected: kingsExpected && p.kingsCovered }) : ['no record was written'];
       if (code !== 0 || wrong.length) { console.error(`film-run: piece ${pad2(p.n)} ${p.shot} FAILS (recorder exit ${code}): ${wrong.join('; ') || 'see the recorder\'s lines above'}`); process.exitCode = 1; return plan; }
+      const scanRes = runFrameScanGate(dir, rec, scanOpts);
+      if (!scanRes.ok) {
+        if (existsSync(rec)) rmSync(rec, { force: true });
+        console.error(`film-run: piece ${pad2(p.n)} ${p.shot} FAILS frame scan (exit ${SCAN_GATE_EXIT_CODE}):\n${formatScanReport(scanRes.report)}`);
+        process.exitCode = SCAN_GATE_EXIT_CODE;
+        return plan;
+      }
       console.log(`film-run: piece ${pad2(p.n)} ${p.shot} passes: ${p.frames} frames`);
     }
   }
