@@ -4,7 +4,7 @@
 //                         [--chunk-frame-seconds S [--chunk-minutes 20] [--chunk-start-seconds 60] [--pass grid]]
 // node tools/film-run.mjs --join --take <folder> [--pieces 18,19] [--review-stop-1-released]
 //                         [--sound <mix.wav>] [--opening <frames folder>] [--number NN]
-// node tools/film-run.mjs --judge <pieceFolderA> <pieceFolderB>
+// node tools/film-run.mjs --judge <pieceFolderA> <pieceFolderB> [--kings-frame-rule [--redraw <dir>[,<dir2>...]] [--joint-ticks <t1,t2,...>]]
 //
 // The film runner (Order 495aw, Ruling 538ys; design: tools/reports/film-runner-design-495ar.md).
 //
@@ -51,6 +51,11 @@
 //   --judge   Ruling 538ym, the join rule: two piece folders are compared at every tick both hold. At a joint no
 //             pixel may differ by more than 8 of 255 and at most 16 pixels may differ in a 1920x1080 frame (for
 //             another size, the same share of its pixels, rounded down). Exit 1 if a frame fails.
+//             With --kings-frame-rule (320x180, CPU software drawing; tools/lib/film-kings-rule.mjs): the four
+//             chunk-boundary joint frames stay at 0 px difference; a body frame passes if byte-identical or if it
+//             differs in at most 1 px by at most 8 of 255 and a --redraw of that tick alone reproduces the chunk
+//             bytes; every tolerated frame is listed (tick, pixel, delta); at most 1 per 60 frames of a piece,
+//             rounded up; caps at larger sizes and on a T4 are UNKNOWN.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, linkSync, copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -59,6 +64,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PNG } from 'pngjs';
 import { kingsAt, readKingsSchedule } from './lib/film-kings.mjs';
 import { CHUNK_RULE, PASS_BETWEEN, PASS_GRID, assemblePiece, checkChunkRecord, chunkFrameCount, freshChunkDir, manifestLeadInWrong, needsChunks, planChunks } from './lib/film-chunks.mjs';
+import { KINGS_FRAME_RULE, judgeKingsFolders } from './lib/film-kings-rule.mjs';
 import { PERFORM_REPORT, ROUTE_RULING, routeNote, checkMix, encodeFrames, frameHashes, highestPreviewNumber, joinOpening, performTake, planCuts, previewFileName, previewNumbersSeen, probe, putSoundUnder, takeNote, wholeFilmView } from './lib/film-preview.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -371,6 +377,22 @@ export async function main(argv = process.argv.slice(2)) {
   const a = args(argv);
   if (a.judge) {
     const [dirA, dirB] = [resolve(String(a.judge)), resolve(String(a._[0] ?? ''))];
+    if (a['kings-frame-rule']) {
+      const redrawDirs = a.redraw ? String(a.redraw).split(',').map((s) => s.trim()).filter(Boolean).map((s) => resolve(s)) : [];
+      const jointTicks = a['joint-ticks'] !== undefined
+        ? String(a['joint-ticks']).split(',').map((s) => s.trim()).filter(Boolean).map((s) => { const n = Number(s); if (!Number.isInteger(n)) throw new Error(`film-run: --joint-ticks expects whole tick numbers (got ${s})`); return n; })
+        : null;
+      const r = judgeKingsFolders(dirA, dirB, { redrawDirs, jointTicks });
+      const tolText = r.toleratedFrames.length
+        ? `; tolerated: ${r.toleratedFrames.map((f) => `tick ${f.tick} pixel (${f.pixel.x},${f.pixel.y}) delta ${f.delta}/255`).join(', ')}`
+        : '';
+      console.log(`film-run: kings-frame rule (320x180 CPU; caps at larger sizes and on T4: UNKNOWN): ${r.ok ? 'PASS' : 'FAIL'}; ${r.sharedTicks} shared ticks; ${r.sameBytes} same bytes; ${r.jointFramesChecked} joint frames (0 px: ${r.jointFramesAllZeroPx ? 'yes' : 'no'}); ${r.toleratedCount}/${r.maxTolerated} tolerated (piece ${r.pieceFrames} frames)${tolText}`);
+      for (const f of r.failedFrames) console.error(`film-run: kings-frame FAIL tick ${f.tick}: ${f.reason}`);
+      if (!r.withinToleratedCap) console.error(`film-run: kings-frame FAIL: ${r.toleratedCount} tolerated frames exceed cap ${r.maxTolerated} (1 per ${KINGS_FRAME_RULE.maxToleratedPerFrames} frames, rounded up)`);
+      if (a.out) { mkdirSync(dirname(resolve(String(a.out))), { recursive: true }); writeFileSync(resolve(String(a.out)), JSON.stringify(r, null, 1) + '\n'); }
+      if (!r.ok) process.exitCode = 1;
+      return r;
+    }
     const r = judgeFolders(dirA, dirB);
     console.log(`film-run: join rule 538ym: ${r.sharedTicks} shared ticks; ${r.sameBytes} with the same bytes; ${r.passing} pass${r.worst ? `; worst frame tick ${r.worst.tick}: ${r.worst.differing} pixels differ (allowed ${r.worst.allowedPixels} at ${r.worst.size}), largest difference ${r.worst.maxDifference} of 255 (allowed ${JOIN_RULE.maxChannelDifference})` : ''}`);
     if (a.out) { mkdirSync(dirname(resolve(String(a.out))), { recursive: true }); writeFileSync(resolve(String(a.out)), JSON.stringify(r, null, 1) + '\n'); }
