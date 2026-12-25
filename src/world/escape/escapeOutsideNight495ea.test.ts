@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { cleaveDoorwayBlocks, DOORWAY_CLEAVE_MIN_TRIANGLES, DOORWAY_CLEAVE_PLANES } from './doorwayMasonry';
 import { buildAngularBoulderGeometry } from './exteriorNightFraming';
-import { ESCAPE_ROCK_NIGHT_HELPERS_GLSL, ESCAPE_ROCK_NIGHT_RELIEF_GLSL } from './nightSky';
+import { ESCAPE_ROCK_NIGHT_HELPERS_GLSL, ESCAPE_ROCK_NIGHT_RELIEF_GLSL, ESCAPE_ROCK_NIGHT_VERTEX_GLSL } from './nightSky';
 
 function readSource(rel: string): string {
   return readFileSync(fileURLToPath(new URL(rel, import.meta.url)), 'utf8');
@@ -157,20 +157,36 @@ describe('Order 495ea (b): canyon walls at night show beds and a moon rim', () =
   it('has beds, a moon side and a rim, and never darkens the wall', () => {
     expect(ESCAPE_ROCK_NIGHT_HELPERS_GLSL).toContain('float escRockNoise(vec2');
     expect(ESCAPE_ROCK_NIGHT_RELIEF_GLSL).toContain('escBedY');
-    expect(ESCAPE_ROCK_NIGHT_RELIEF_GLSL).toContain('escMoonFace');
-    expect(ESCAPE_ROCK_NIGHT_RELIEF_GLSL).toContain('escRim');
+    // The slow parts (where the beds lie, moon side, rim, height) are worked out per wall point.
+    expect(ESCAPE_ROCK_NIGHT_VERTEX_GLSL).toContain('escBedY');
+    expect(ESCAPE_ROCK_NIGHT_VERTEX_GLSL).toContain('escMoonFace');
+    expect(ESCAPE_ROCK_NIGHT_VERTEX_GLSL).toContain('escRim');
     // Every weight in the lift is a plus: the walls can only get lighter than the flat black they were.
-    const lift = ESCAPE_ROCK_NIGHT_RELIEF_GLSL.slice(
-      ESCAPE_ROCK_NIGHT_RELIEF_GLSL.indexOf('float escLift ='),
-      ESCAPE_ROCK_NIGHT_RELIEF_GLSL.indexOf('moonLuma +='),
+    const lift = ESCAPE_ROCK_NIGHT_VERTEX_GLSL.slice(
+      ESCAPE_ROCK_NIGHT_VERTEX_GLSL.indexOf('float escLift ='),
+      ESCAPE_ROCK_NIGHT_VERTEX_GLSL.indexOf('vEscRockUv ='),
     );
     expect(lift.length).toBeGreaterThan(20);
     expect(lift).not.toMatch(/-\s*\d/);
+    expect(ESCAPE_ROCK_NIGHT_RELIEF_GLSL).toContain('moonLuma += vEscRockBed.z * escRock * escDetail;');
+  });
+
+  it('keeps the costly work off the picture points: two noise reads per picture point, the rest per wall point', () => {
+    expect((ESCAPE_ROCK_NIGHT_RELIEF_GLSL.match(/escRockNoise\(/g) ?? []).length).toBe(2);
+    expect(ESCAPE_ROCK_NIGHT_RELIEF_GLSL).not.toContain('normalize(');
+    expect(ESCAPE_ROCK_NIGHT_RELIEF_GLSL).not.toContain('pow(');
+    expect(ESCAPE_ROCK_NIGHT_RELIEF_GLSL).not.toContain('cameraPosition');
+    const src = readSource('./nightSky.ts');
+    // The per-wall-point part is used once, in the vertex stage, right after the point is placed.
+    const at = src.indexOf('${ESCAPE_ROCK_NIGHT_VERTEX_GLSL}');
+    expect(at).toBeGreaterThan(0);
+    expect(src.indexOf('${ESCAPE_ROCK_NIGHT_VERTEX_GLSL}', at + 1)).toBe(-1);
+    expect(src.slice(at - 60, at)).toContain('#include <begin_vertex>');
   });
 
   it('the rock program has a new key, the other night modes keep theirs', () => {
     const src = readSource('./nightSky.ts');
-    expect(src).toContain("mode === 'rock' ? 'v5' : 'v4'");
+    expect(src).toContain("mode === 'rock' ? 'v6' : 'v4'");
   });
 });
 
