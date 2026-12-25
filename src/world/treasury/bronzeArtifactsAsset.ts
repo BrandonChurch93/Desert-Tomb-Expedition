@@ -92,8 +92,8 @@ export async function attachTreasuryBronzeArtifacts(
     aoMap: orm,
     roughnessMap: orm,
     metalnessMap: orm,
-    roughness: 1.0,
-    metalness: 1.0,
+    roughness: 0.82,
+    metalness: 0.55,
   });
 
   // Ruling 538ch: the unshadowed wall sconce PointLight sits directly above the flared bronze cup

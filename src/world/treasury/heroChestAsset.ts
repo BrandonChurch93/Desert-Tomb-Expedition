@@ -95,8 +95,8 @@ export async function attachTreasuryHeroChest(
     aoMap: orm,
     roughnessMap: orm,
     metalnessMap: orm,
-    roughness: 1.0,
-    metalness: 1.0,
+    roughness: 0.85,
+    metalness: 0.62,
   });
 
   const standin = isPartStandIn(TREASURY_HERO_CHEST_PART_ID);
