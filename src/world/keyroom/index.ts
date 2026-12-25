@@ -10,7 +10,7 @@ import {
   countGeometryTriangles,
   makeTransform,
 } from './geometry';
-import { gateBridgeSpill, gateBridgeSpillUnder } from './bridgeSpillGate';
+import { gateBridgeSpill, gateBridgeSpillUnder, setKeyroomBridgeHold } from './bridgeSpillGate';
 import { createKeyroomMaterials } from './materials';
 import {
   KEYROOM_AREA_ID,
@@ -182,9 +182,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     const spec = KEYROOM_TORCHES[i];
     const isRightKeyTorch = spec.id === 'torch_right_wall';
     const light = new THREE.PointLight(
-      // Paler flame colours: with the Bridge's orange fire light held back at the entry wall (bridgeSpillGate.ts),
-      // the two torches alone light the room and its limestone reads pale, not orange (Order 495ei).
-      isRightKeyTorch ? 0xffd8a8 : 0xffe0b8,
+      isRightKeyTorch ? 0xffa648 : 0xffc272,
       KEYROOM_TORCH_LIGHT.baseIntensity * (isRightKeyTorch ? 0.94 : 0.68),
       KEYROOM_TORCH_LIGHT.distance * (isRightKeyTorch ? 1.15 : 0.78),
       1.45,
@@ -525,6 +523,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const applyTorchState = (t: number): void => {
     setTorchPlumeTime(materials, t);
+    // The entry wall holds back the Bridge's fire light only as far as the room's own torches burn.
+    setKeyroomBridgeHold(torchLit);
     for (let i = 0; i < KEYROOM_TORCHES.length; i++) {
       const spec = KEYROOM_TORCHES[i];
       const light = lights[i];
