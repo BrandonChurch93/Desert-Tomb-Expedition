@@ -44,42 +44,76 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
   // Plane 0: compact threshold haze quad inside the far doorway (left half of atlas, u in [0, 0.5])
   // Planes 1 & 2: two overhead golden dust-shaft planes (right half of atlas, u in [0.5, 1.0])
   // Planes 3 & 4: subtle mid-chasm firelit dust-haze veils bridging the abyss (left half of atlas, Order 495ec)
-  const planes: Array<{ z: number; y: number; w: number; h: number; u0: number; u1: number }> = [
+  const planes: Array<{ z: number; y: number; w: number; h: number; u0: number; u1: number; feathered?: boolean }> = [
     { z: -65.35, y: -2.35, w: 1.55, h: 2.55, u0: 0.002, u1: 0.498 },
     { z: -64.35, y: -0.50, w: 3.7, h: 5.4, u0: 0.502, u1: 0.998 },
     { z: -63.05, y: -0.40, w: 3.3, h: 4.8, u0: 0.502, u1: 0.998 },
-    { z: -61.55, y: -2.95, w: 4.6, h: 2.2, u0: 0.002, u1: 0.498 },
-    { z: -59.85, y: -3.15, w: 4.8, h: 2.1, u0: 0.002, u1: 0.498 },
+    { z: -61.55, y: -3.05, w: 4.8, h: 2.8, u0: 0.002, u1: 0.498, feathered: true },
+    { z: -59.85, y: -3.25, w: 5.0, h: 2.6, u0: 0.002, u1: 0.498, feathered: true },
   ];
 
   const positions: number[] = [];
   const normals: number[] = [];
   const uvs: number[] = [];
+  const colors: number[] = [];
   const indices: number[] = [];
   let vertOffset = 0;
 
   for (const p of planes) {
     const hw = p.w * 0.5;
     const hh = p.h * 0.5;
-    positions.push(
-      -hw, p.y - hh, p.z,
-       hw, p.y - hh, p.z,
-       hw, p.y + hh, p.z,
-      -hw, p.y + hh, p.z,
-    );
-    for (let i = 0; i < 4; i++) normals.push(0, 0, 1);
-    uvs.push(p.u0, 0, p.u1, 0, p.u1, 1, p.u0, 1);
-    indices.push(
-      vertOffset + 0, vertOffset + 1, vertOffset + 2,
-      vertOffset + 0, vertOffset + 2, vertOffset + 3,
-    );
-    vertOffset += 4;
+    if (!p.feathered) {
+      positions.push(
+        -hw, p.y - hh, p.z,
+         hw, p.y - hh, p.z,
+         hw, p.y + hh, p.z,
+        -hw, p.y + hh, p.z,
+      );
+      for (let i = 0; i < 4; i++) {
+        normals.push(0, 0, 1);
+        colors.push(1, 1, 1);
+      }
+      uvs.push(p.u0, 0, p.u1, 0, p.u1, 1, p.u0, 1);
+      indices.push(
+        vertOffset + 0, vertOffset + 1, vertOffset + 2,
+        vertOffset + 0, vertOffset + 2, vertOffset + 3,
+      );
+      vertOffset += 4;
+    } else {
+      // 4x3 vertex grid whose outer perimeter fades to (0, 0, 0) under AdditiveBlending
+      // so no straight top, bottom, or side quad edge can ever show (Order 495ee).
+      const xs = [-hw, -hw * 0.42, hw * 0.42, hw];
+      const ys = [p.y - hh, p.y - hh * 0.08, p.y + hh];
+      const us = [p.u0, p.u0 + (p.u1 - p.u0) * 0.29, p.u0 + (p.u1 - p.u0) * 0.71, p.u1];
+      const vs = [0, 0.46, 1];
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 4; col++) {
+          positions.push(xs[col], ys[row], p.z);
+          normals.push(0, 0, 1);
+          uvs.push(us[col], vs[row]);
+          const inner = row === 1 && (col === 1 || col === 2);
+          const c = inner ? 0.78 : 0.0;
+          colors.push(c, c * 0.96, c * 0.9);
+        }
+      }
+      for (let row = 0; row < 2; row++) {
+        for (let col = 0; col < 3; col++) {
+          const a = vertOffset + row * 4 + col;
+          const b = a + 1;
+          const c = a + 4;
+          const d = c + 1;
+          indices.push(a, b, d, a, d, c);
+        }
+      }
+      vertOffset += 12;
+    }
   }
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('normal', new THREE.Float32BufferAttribute(normals, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   geo.setIndex(indices);
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
@@ -87,6 +121,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
   const mat = new THREE.MeshBasicMaterial({
     name: 'bridge_lit_air_glow_mat',
     color: 0xffecd0,
+    vertexColors: true,
     transparent: true,
     opacity: 0,
     depthWrite: false,
