@@ -385,11 +385,11 @@ void main() {`,
         outgoingLight *= mix(1.0, topRingDarken * grazingDarken * backCageShade, headIronMask);
         float ironLum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
         // Q3 Trial 79 + Order 495ej: balance forged pewter-iron cage straps so dark wrought iron retains readable metallic bevel & hoop sheen (DS T1)
-        float ironCapScale = mix(10.0, 18.0, max(topRingMask, max(grazingMask, 1.0 - backCageShade)));
+        float ironCapScale = mix(13.0, 22.0, max(topRingMask, max(grazingMask, 1.0 - backCageShade)));
         outgoingLight *= mix(1.0, 1.0 / (1.0 + ironLum * ironCapScale), headIronMask);
         outgoingLight += headIronMask * headFalloff * backCageShade * (
-          baseAlb * (0.042 * topRingDarken * topWrap * camShade) * vec3(0.84, 0.86, 0.90) +
-          (ironSpec1 * 0.095 + ironSpec2 * 0.058) * mix(1.0, 0.48, topRingMask) * vec3(1.12, 0.96, 0.80)
+          baseAlb * (0.032 * topRingDarken * topWrap * camShade) * vec3(0.84, 0.86, 0.90) +
+          (ironSpec1 * 0.080 + ironSpec2 * 0.048) * mix(1.0, 0.44, topRingMask) * vec3(1.12, 0.96, 0.80)
         );
       }
       // Q3 Trial 61 + 77 + Order 495ej: Tarnished machined antique-brass collar (DS T1) — deeper bronze patina, dark recessed lathe seams, burnished champagne specular ribbon, and subtle antique-brass rivets
@@ -565,10 +565,10 @@ void main() {`,
           float s2 = s1 * s1; float s4 = s2 * s2; float s8 = s4 * s4; float specSharp = s8 * s8 * s8 * s8;
           float hammerVar = 0.76 + 0.24 * sin(vTorchSelfLocalPos.y * 240.0 + vTorchSelfLocalPos.x * 180.0);
           outgoingLight += cageIronMask * hammerVar * sideWallAO * (
-            (0.022 + 0.034 * ndvC * ndvC) * vec3(0.84, 0.86, 0.90) +
-            specBroad * 0.075 * vec3(1.08, 0.96, 0.82) +
-            specSharp * 0.165 * vec3(1.24, 1.12, 0.96) +
-            upYC * upYC * 0.056 * vec3(1.30, 0.80, 0.36)
+            (0.015 + 0.024 * ndvC * ndvC) * vec3(0.84, 0.86, 0.90) +
+            specBroad * 0.058 * vec3(1.08, 0.96, 0.82) +
+            specSharp * 0.135 * vec3(1.24, 1.12, 0.96) +
+            upYC * upYC * 0.050 * vec3(1.30, 0.80, 0.36)
           );
           float upperIronMask = smoothstep(0.195, 0.268, vTorchSelfLocalPos.y) * tMetal;
           if (upperIronMask > 0.001) {
