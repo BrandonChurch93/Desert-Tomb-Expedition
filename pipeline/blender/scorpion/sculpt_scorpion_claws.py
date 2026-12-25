@@ -133,15 +133,15 @@ def rig_to_blender_coords(x: float, y: float, z: float) -> Vector:
 
 def island_uv(u_param: float, v_param: float) -> tuple[float, float]:
     """
-    Seamless ping-pong UV inside the cleanest glossy dark-chitin island.
-    Blender `v_blender = 1.0 - v_gltf` so glTF export lands strictly inside
-    `[UV_U_MIN, UV_U_MAX] x [UV_V_GLTF_MIN, UV_V_GLTF_MAX]`.
+    Seamless 4x ping-pong UV inside the cleanest glossy dark-chitin island.
+    Matches the forearm/body mottling texel density while staying strictly inside
+    `[UV_U_MIN, UV_U_MAX] x [UV_V_GLTF_MIN, UV_V_GLTF_MAX]` (0.000% gutter, 0 seam).
     """
-    # Ping-pong around circumference (v_param in [0, 1]) so seam at 0/1 has zero jump
-    v_fold = 1.0 - abs(2.0 * (v_param % 1.0) - 1.0)
-    u_clamped = max(0.0, min(1.0, u_param))
-    u_tex = UV_U_MIN + (UV_U_MAX - UV_U_MIN) * v_fold
-    v_gltf = UV_V_GLTF_MIN + (UV_V_GLTF_MAX - UV_V_GLTF_MIN) * u_clamped
+    # 4x seamless triangle-wave ping-pong along both U (length) and V (circumference)
+    v_wave = 1.0 - abs(2.0 * ((v_param * 4.0) % 1.0) - 1.0)
+    u_wave = 1.0 - abs(2.0 * ((max(0.0, min(1.0, u_param)) * 3.0) % 1.0) - 1.0)
+    u_tex = UV_U_MIN + (UV_U_MAX - UV_U_MIN) * v_wave
+    v_gltf = UV_V_GLTF_MIN + (UV_V_GLTF_MAX - UV_V_GLTF_MIN) * u_wave
     return (u_tex, 1.0 - v_gltf)
 
 
@@ -280,10 +280,10 @@ def build_palm_and_fixed_finger(side_sign: float, material) -> bpy.types.Object:
             cz = 0.055 * smoothstep(0.10, 0.50, ax)
         else:
             t_f = max(0.0, min(1.0, (ax - 0.50) / 0.63))
-            # Forward-reaching fixed finger: counters palm's +13.2 deg world lift
-            # and hooks downward & inward cleanly toward the movable tip
-            cy = 0.060 + 0.025 * math.sin(math.pi * t_f) - 0.095 * (t_f ** 2.2)
-            cz = 0.055 + 0.055 * math.sin(math.pi * t_f) - 0.055 * (t_f ** 2.0)
+            # Forward-reaching fixed finger: bows cleanly up & inward, then hooks
+            # sharply downward & inward into a wicked curved talon tip!
+            cy = 0.068 + 0.048 * math.sin(math.pi * t_f) - 0.115 * (t_f ** 2.6)
+            cz = 0.058 + 0.072 * math.sin(math.pi * t_f) - 0.075 * (t_f ** 2.4)
 
         # ---- 2. Asymmetric Dorsal / Ventral / Inner / Outer radii ----
         if ax < 0.0:
@@ -291,35 +291,33 @@ def build_palm_and_fixed_finger(side_sign: float, material) -> bpy.types.Object:
             r_base = 0.045 + 0.088 * math.sqrt(t_cap)
             r_up = r_dn = r_in = r_out = r_base
         elif ax <= 0.50:
-            # Smooth teardrop inflated manus belly peaking at ax ~ 0.28..0.38
+            # Chunky, heavy, muscular inflated manus belly (DS S3 / DS S1 mass)
             wrist_s = smoothstep(0.0, 0.18, ax)
-            belly = math.sin(math.pi * max(0.0, min(1.0, (ax - 0.02) / 0.52))) ** 0.72
+            belly = math.sin(math.pi * max(0.0, min(1.0, (ax - 0.02) / 0.52))) ** 0.68
             taper_to_finger = smoothstep(0.38, 0.52, ax)
-            # Wrist collar lip
-            collar = 0.016 * bump(ax, 0.075, 0.045)
+            collar = 0.018 * bump(ax, 0.075, 0.045)
 
-            r_up_palm = 0.132 + 0.108 * belly + collar
-            r_dn_palm = 0.126 + 0.084 * belly + collar
-            r_in_palm = 0.136 + 0.145 * belly + collar
-            r_out_palm = 0.134 + 0.118 * belly + collar
+            r_up_palm = 0.138 + 0.122 * belly + collar
+            r_dn_palm = 0.130 + 0.092 * belly + collar
+            r_in_palm = 0.142 + 0.165 * belly + collar
+            r_out_palm = 0.138 + 0.138 * belly + collar
 
-            # Smooth blend into muscular fixed-finger base at ax = 0.50
-            r_up = r_up_palm * (1.0 - taper_to_finger * 0.44) * (0.92 + 0.08 * wrist_s)
-            r_dn = r_dn_palm * (1.0 - taper_to_finger * 0.52) * (0.92 + 0.08 * wrist_s)
-            r_in = r_in_palm * (1.0 - taper_to_finger * 0.58) * (0.92 + 0.08 * wrist_s)
-            r_out = r_out_palm * (1.0 - taper_to_finger * 0.54) * (0.92 + 0.08 * wrist_s)
+            # Smooth blend into sleek muscular fixed-finger base at ax = 0.50
+            r_up = r_up_palm * (1.0 - taper_to_finger * 0.56) * (0.92 + 0.08 * wrist_s)
+            r_dn = r_dn_palm * (1.0 - taper_to_finger * 0.62) * (0.92 + 0.08 * wrist_s)
+            r_in = r_in_palm * (1.0 - taper_to_finger * 0.66) * (0.92 + 0.08 * wrist_s)
+            r_out = r_out_palm * (1.0 - taper_to_finger * 0.64) * (0.92 + 0.08 * wrist_s)
         else:
             t_f = max(0.0, min(1.0, (ax - 0.50) / 0.63))
-            # Muscular finger base tapering smoothly to an acuminate hooked talon tip
-            tip_taper = (1.0 - t_f) ** 0.62
-            r_up = 0.016 + 0.102 * tip_taper
-            r_dn = 0.016 + 0.084 * tip_taper
-            r_in = 0.015 + 0.094 * tip_taper
-            r_out = 0.015 + 0.090 * tip_taper
-            # Crisp needle tip rounding at the very last 5%
-            if t_f > 0.94:
-                end_f = max(0.0, (1.0 - t_f) / 0.06)
-                scale_end = 0.25 + 0.75 * math.sqrt(end_f)
+            # Sleek, sharp, curved predatory pincer blade tapering cleanly to needle talon tip
+            tip_taper = (1.0 - t_f) ** 0.90
+            r_up = 0.009 + 0.086 * tip_taper
+            r_dn = 0.009 + 0.070 * tip_taper
+            r_in = 0.008 + 0.078 * tip_taper
+            r_out = 0.008 + 0.074 * tip_taper
+            if t_f > 0.93:
+                end_f = max(0.0, (1.0 - t_f) / 0.07)
+                scale_end = 0.22 + 0.78 * math.sqrt(end_f)
                 r_up *= scale_end
                 r_dn *= scale_end
                 r_in *= scale_end
@@ -445,23 +443,23 @@ def build_movable_finger(side_sign: float, material) -> bpy.types.Object:
             dy = 0.015 * (t / -0.10)
             dz = 0.025 * (t / -0.10)
         else:
-            dx = 0.62 * t
-            # Bows gently down & out for clean pincer gape (staying above palm ventral floor),
-            # then hooks UP & IN toward the fixed finger's hooked talon tip!
-            dy = -0.042 * math.sin(math.pi * t) - 0.020 * t + 0.032 * (t ** 3.0)
-            dz = -0.052 * math.sin(math.pi * t) + 0.058 * (t ** 1.7)
+            dx = 0.63 * t
+            # Bows cleanly down & out for unmistakable curved pincer gape (above palm floor),
+            # then hooks sharply UP & INWARD into a wicked curved talon opposing the fixed tip!
+            dy = -0.056 * math.sin(math.pi * t) - 0.018 * t + 0.048 * (t ** 3.2)
+            dz = -0.068 * math.sin(math.pi * t) + 0.072 * (t ** 2.0)
 
         # Tangent vector in palm space for clean cross-section orientation
         eps = 0.01
         t_next = min(1.0, t + eps)
         if t_next < 0.0:
-            dx2 = 0.62 * t_next
+            dx2 = 0.63 * t_next
             dy2 = 0.015 * (t_next / -0.10)
             dz2 = 0.025 * (t_next / -0.10)
         else:
-            dx2 = 0.62 * t_next
-            dy2 = -0.042 * math.sin(math.pi * t_next) - 0.020 * t_next + 0.032 * (t_next ** 3.0)
-            dz2 = -0.052 * math.sin(math.pi * t_next) + 0.058 * (t_next ** 1.7)
+            dx2 = 0.63 * t_next
+            dy2 = -0.056 * math.sin(math.pi * t_next) - 0.018 * t_next + 0.048 * (t_next ** 3.2)
+            dz2 = -0.068 * math.sin(math.pi * t_next) + 0.072 * (t_next ** 2.0)
 
         tx = side_sign * (dx2 - dx)
         ty = dy2 - dy
@@ -488,12 +486,12 @@ def build_movable_finger(side_sign: float, material) -> bpy.types.Object:
             r_y = 0.042 + 0.072 * base_s
             r_z = 0.042 + 0.068 * base_s
         else:
-            taper = (1.0 - t) ** 0.60
-            r_y = 0.015 + 0.098 * taper
-            r_z = 0.015 + 0.090 * taper
-            if t > 0.94:
-                end_f = max(0.0, (1.0 - t) / 0.06)
-                scale_end = 0.25 + 0.75 * math.sqrt(end_f)
+            taper = (1.0 - t) ** 0.90
+            r_y = 0.009 + 0.080 * taper
+            r_z = 0.008 + 0.074 * taper
+            if t > 0.93:
+                end_f = max(0.0, (1.0 - t) / 0.07)
+                scale_end = 0.22 + 0.78 * math.sqrt(end_f)
                 r_y *= scale_end
                 r_z *= scale_end
 
