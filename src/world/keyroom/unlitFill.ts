@@ -19,10 +19,21 @@ import * as THREE from 'three';
 import { KEYROOM_BOUNDS } from './spec';
 
 /**
- * The fill at full share: linear RGB added as emissive. Cool and dim: the Gallery Hall's own unlit floor
- * (`unlitEmissiveFloor` in `src/world/gallery/architecture/loader.ts`), the yardstick of the order.
+ * How far the fill stands over the Gallery Hall's own unlit floor (Order 495ew, lead's ruling of Dec 25 2026:
+ * 1.4 times, never above). At the Gallery's own value a bare stone face of this room still read under luma 8.
  */
-export const KEYROOM_UNLIT_FLOOR: readonly [number, number, number] = [0.0055, 0.007, 0.011];
+export const KEYROOM_UNLIT_FILL_OVER_GALLERY = 1.4;
+
+/**
+ * The fill at full share: linear RGB added as emissive. Cool and dim: the Gallery Hall's own unlit floor
+ * (`unlitEmissiveFloor` in `src/world/gallery/architecture/loader.ts`), the yardstick of the order, in its
+ * own hue, times `KEYROOM_UNLIT_FILL_OVER_GALLERY`.
+ */
+export const KEYROOM_UNLIT_FLOOR: readonly [number, number, number] = [
+  0.0055 * KEYROOM_UNLIT_FILL_OVER_GALLERY,
+  0.007 * KEYROOM_UNLIT_FILL_OVER_GALLERY,
+  0.011 * KEYROOM_UNLIT_FILL_OVER_GALLERY,
+];
 
 /** Fire light (luminance times three's falloff) at or below which the fill is on in full. */
 export const KEYROOM_UNLIT_FILL_FULL_BELOW = 0.08;
