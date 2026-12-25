@@ -475,9 +475,9 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       (0.72 + 0.28 * scrapeNoise) *
       (0.88 + 0.34 * smoothstep01((Math.abs(nx) - 0.16) / 0.34) * archScrape);
     const innerScale = (1.0 - 0.48 * hookInnerArch * (1.0 - 0.72 * throatRimGraze)) * peenShade;
-    cr = (cr + (steelWear + hookOuterCrest * 0.92) * 0.78) * innerScale + throatRimGraze * 0.54 + masonryGouge * 1.55;
-    cg = (cg + (steelWear + hookOuterCrest * 0.92) * 1.48) * innerScale + throatRimGraze * 1.02 + masonryGouge * 2.48;
-    cb = (cb + (steelWear + hookOuterCrest * 0.92) * 3.10) * innerScale + throatRimGraze * 2.16 + masonryGouge * 4.20;
+    cr = (cr + (steelWear + hookOuterCrest * 1.15) * 0.78) * innerScale + throatRimGraze * 0.54 + masonryGouge * 1.95;
+    cg = (cg + (steelWear + hookOuterCrest * 1.15) * 1.48) * innerScale + throatRimGraze * 1.02 + masonryGouge * 2.95;
+    cb = (cb + (steelWear + hookOuterCrest * 1.15) * 3.10) * innerScale + throatRimGraze * 2.16 + masonryGouge * 4.85;
 
     // 5) Nail-puller claw tips (z > 0.038, y < 0.175): ground bare-steel chisel tips, longitudinal
     //    pry-scuff striations, crisp outer bevel catchlights, recessed V-slot shadow, & dark forged-scale bevel shoulder (DS P1, Trial 95 + 114 + 136)
@@ -569,13 +569,13 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
         smoothstep01((stitchDash - 0.72) / 0.22) *
         (1 - brassRivet);
       const lr =
-        (0.42 * edgeShade * socketShade + 0.19 * strapBendWear + 0.12 * stitchThread) * (1 - brassRivet) +
+        (0.34 * edgeShade * socketShade + 0.15 * strapBendWear + 0.11 * stitchThread) * (1 - brassRivet) +
         br * brassRivet;
       const lg =
-        (0.175 * edgeShade * socketShade + 0.085 * strapBendWear + 0.082 * stitchThread) * (1 - brassRivet) +
+        (0.135 * edgeShade * socketShade + 0.068 * strapBendWear + 0.075 * stitchThread) * (1 - brassRivet) +
         bg * brassRivet;
       const lb =
-        (0.058 * edgeShade * socketShade + 0.030 * strapBendWear + 0.042 * stitchThread) * (1 - brassRivet) +
+        (0.042 * edgeShade * socketShade + 0.024 * strapBendWear + 0.038 * stitchThread) * (1 - brassRivet) +
         bb * brassRivet;
       cr = cr * (1 - loopMask) + lr * loopMask;
       cg = cg * (1 - loopMask) + lg * loopMask;
