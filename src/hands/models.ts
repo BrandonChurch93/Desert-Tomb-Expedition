@@ -1959,6 +1959,16 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
     // (head does not lean nearer camera than grip) while sleeve cuff stays anchored at bottom-left edge (Round 17 items 1–2)
     forearm.rotation.x = pose === 'torch' ? -0.24 : 0;
     forearm.position.set(0, 0, 0);
+    // Order 495eu: when carrying the 30 cm Solar Disc, shift toolMount to grip the lower-outer notched rim
+    // so the domed golden boss, 16 sun rays, and inlays sit clear of the palm/wrist/sleeve and angle toward
+    // the explorer's view and left-hand torchlight (both XR and desktop). Every other pose restores default.
+    if (pose === 'disc') {
+      toolMount.position.set(-mirror * 0.068, 0.086, -0.078);
+      toolMount.rotation.set(-0.22, -mirror * 0.42, mirror * 0.10);
+    } else {
+      toolMount.position.set(0, -0.032, -0.056);
+      toolMount.rotation.set(0, 0, 0);
+    }
     loadedMpfb?.applyPose(pose);
   };
 
