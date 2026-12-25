@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { softenDustSheetMaterial, threadCobwebMaterial } from '../shared/softWebs';
 import { softenMoteMaterial } from '../shared/softMotes';
 import { createTorchPlumeMaterials } from '../shared/softFlames';
+import { gateBridgeSpill } from './bridgeSpillGate';
 import type { KeyroomTextureAtlas } from './textures';
 
 export interface KeyroomMaterials {
@@ -323,6 +324,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     flameCore,
     flameOuter,
   ];
+  // The entry wall holds back the Bridge's fire light on every lit Key Room material (Order 495ei).
+  for (const m of all) gateBridgeSpill(m);
 
   return {
     sandstoneFloor,
