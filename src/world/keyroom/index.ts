@@ -696,6 +696,17 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 blenderMade: true,
                 partId: 'keyroom.spiked-ceiling-slab',
               };
+              // Dress bk_keyroom_slab with rough-hewn dusty limestone matching the walls & monolith dress
+              // (reuses MeshLambertMaterial+normalMap program; 0 new shaders/textures, Order 495ef).
+              const slabLimestoneMat = new THREE.MeshLambertMaterial({
+                name: 'keyroom_spiked_slab_limestone',
+                map: atlas.monolithStoneMap,
+                normalMap: atlas.monolithStoneNormal,
+                normalScale: new THREE.Vector2(1.85, 1.85),
+                color: 0x9c9284,
+              });
+              clonedShellMaterials.push(slabLimestoneMat);
+              origSlabMesh.material = slabLimestoneMat;
             }
             if (origSpikesMesh) {
               origSpikesMesh.userData = {
@@ -704,13 +715,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 standin: false,
                 blenderMade: true,
               };
-              // Warm antique-bronze tint to tame overly saturated lime-green cast on bk_keyroom_spike (Order 495dy)
+              // Patinated verdigris-bronze tint matching SR1 07 ceiling spikes (Order 495ef)
               const spikeMat = Array.isArray(origSpikesMesh.material) ? origSpikesMesh.material[0] : origSpikesMesh.material;
               if (spikeMat instanceof THREE.MeshStandardMaterial) {
                 const warmSpikeMat = spikeMat.clone();
-                warmSpikeMat.color.setHex(0xb89668);
-                warmSpikeMat.roughness = 0.56;
-                warmSpikeMat.metalness = 0.38;
+                warmSpikeMat.color.setHex(0x8fa37c);
+                warmSpikeMat.roughness = 0.48;
+                warmSpikeMat.metalness = 0.44;
                 warmSpikeMat.needsUpdate = true;
                 clonedShellMaterials.push(warmSpikeMat);
                 origSpikesMesh.material = warmSpikeMat;
@@ -761,8 +772,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                     if (nodeName === 'bk_keyroom_shell' && srcMat.name === 'bk_sandstone_blocks') {
                       map = atlas.shellAshlarMap;
                       normalMap = atlas.shellAshlarNormal;
-                      normalScale = new THREE.Vector2(0.78, 0.78);
-                      colorHex = 0xd2ccc1;
+                      normalScale = new THREE.Vector2(1.45, 1.45);
+                      colorHex = 0xbdb7ac;
                     } else if (srcMat.name === 'bk_sandstone_slab') {
                       if (nodeName === 'bk_keyroom_doorframes') {
                         map = atlas.monolithStoneMap;
@@ -1339,11 +1350,16 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               if (slabMesh instanceof THREE.Mesh) {
                 slabMesh.geometry.dispose();
                 slabMesh.geometry = slabMonolithAsset.geometry;
-                // Lift dress 3 cm above bk_keyroom_slab underside (y=-0.003) so undersides never z-fight (Order 495dy)
-                slabMesh.position.y = 0.03;
+                // Seat sculpted monolith dress 8 mm below bk_keyroom_slab underside so chiseled stone bevels show cleanly without z-fighting (Order 495ef)
+                slabMesh.position.y = -0.008;
                 materials.sandstoneSlab.map = slabMonolithAsset.albedoMap;
                 materials.sandstoneSlab.normalMap = slabMonolithAsset.normalMap;
                 materials.sandstoneSlab.needsUpdate = true;
+                if (origSlabMesh && origSlabMesh.material instanceof THREE.MeshLambertMaterial) {
+                  origSlabMesh.material.map = slabMonolithAsset.albedoMap;
+                  origSlabMesh.material.normalMap = slabMonolithAsset.normalMap;
+                  origSlabMesh.material.needsUpdate = true;
+                }
               }
             }
             if (ceilingCavityAsset) {

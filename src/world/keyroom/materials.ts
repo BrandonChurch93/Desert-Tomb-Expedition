@@ -63,8 +63,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     name: 'keyroom_sandstone_slab',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
-    normalScale: new THREE.Vector2(0.58, 0.58),
-    color: 0x655d51,
+    normalScale: new THREE.Vector2(1.85, 1.85),
+    color: 0x8e8476,
     vertexColors: true,
   });
 
@@ -72,8 +72,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     name: 'keyroom_sandstone_pedestal',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
-    normalScale: new THREE.Vector2(1.48, 1.48),
-    color: 0xdad3c6,
+    normalScale: new THREE.Vector2(2.1, 2.1),
+    color: 0xc4bcb0,
     vertexColors: true,
   });
 
@@ -252,9 +252,9 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const exitHaze = new THREE.MeshBasicMaterial({
     name: 'keyroom_exit_haze',
     map: atlas.exitHaze,
-    color: 0xffdf9e,
+    color: 0xffe6b8,
     transparent: true,
-    opacity: 0.28,
+    opacity: 0.18,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,

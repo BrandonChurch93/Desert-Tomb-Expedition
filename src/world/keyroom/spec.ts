@@ -170,8 +170,8 @@ export const KEYROOM_TORCHES: readonly TorchSpec[] = [
 
 /** Wall torch firelight parameters from config/look.json (fires.kinds.wallTorch + fires.flicker). */
 export const KEYROOM_TORCH_LIGHT = {
-  color: 0xff8c2e,
-  baseIntensity: 3.6,
+  color: 0xffb86c,
+  baseIntensity: 3.45,
   distance: 11.5,
   decay: 2.0,
   flickerAmplitude: 0.14,
