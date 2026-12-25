@@ -384,15 +384,15 @@ void main() {`,
         float ironSpec2 = ndh2_16 * ndh2_16;
         outgoingLight *= mix(1.0, topRingDarken * grazingDarken * backCageShade, headIronMask);
         float ironLum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
-        // Q3 Trial 79: tighten asymptotic blowout cap on soot-blackened wrought-iron cage so outer vertical straps & lower ring never clip to flat pale grey
-        float ironCapScale = mix(24.0, 40.0, max(topRingMask, max(grazingMask, 1.0 - backCageShade)));
+        // Q3 Trial 79 + Order 495ej: balance forged pewter-iron cage straps so dark wrought iron retains readable metallic bevel & hoop sheen (DS T1)
+        float ironCapScale = mix(10.0, 18.0, max(topRingMask, max(grazingMask, 1.0 - backCageShade)));
         outgoingLight *= mix(1.0, 1.0 / (1.0 + ironLum * ironCapScale), headIronMask);
         outgoingLight += headIronMask * headFalloff * backCageShade * (
-          baseAlb * (0.018 * topRingDarken * topWrap * camShade) * vec3(0.74, 0.68, 0.62) +
-          (ironSpec1 * 0.035 + ironSpec2 * 0.022) * mix(1.0, 0.35, topRingMask) * vec3(1.0, 0.70, 0.38)
+          baseAlb * (0.042 * topRingDarken * topWrap * camShade) * vec3(0.84, 0.86, 0.90) +
+          (ironSpec1 * 0.095 + ironSpec2 * 0.058) * mix(1.0, 0.48, topRingMask) * vec3(1.12, 0.96, 0.80)
         );
       }
-      // Q3 Trial 61 + 77 (Re-Judge 164 Gap #2): Tarnished machined antique-brass collar (DS T1) — dark recessed top/bottom lathe patina seams, 6-fold recessed shadow collars & tight warm specular glints on the 3D lower rivets (y=0.1363, ±30/±90/±150 deg), horizontal brushed-brass grain, and pale-champagne specular ribbon
+      // Q3 Trial 61 + 77 + Order 495ej: Tarnished machined antique-brass collar (DS T1) — deeper bronze patina, dark recessed lathe seams, burnished champagne specular ribbon, and subtle antique-brass rivets
       if (brassMask > 0.001) {
         vec3 hBrassCyl = normalize(tVDir + vec3(-0.18, 0.26, 0.95));
         vec3 hBrassSide = normalize(tVDir + vec3(0.42, 0.32, 0.85));
@@ -414,22 +414,22 @@ void main() {`,
         float rivetProtrude = smoothstep(0.0260, 0.0276, rRad);
         float rivetHead = rivetProtrude * (1.0 - smoothstep(0.0014, 0.0024, rivetD));
         float rivetRecess = (1.0 - rivetProtrude) * (1.0 - smoothstep(0.0018, 0.0038, rivetD));
-        float rivetAO = mix(1.0, 0.30, rivetRecess);
-        float latheSeam = mix(0.36, 1.0, collarBand) * rivetAO;
-        float brushGrain = 0.92 + 0.08 * sin(vTorchSelfLocalPos.y * 880.0);
+        float rivetAO = mix(1.0, 0.24, rivetRecess);
+        float latheSeam = mix(0.28, 1.0, collarBand) * rivetAO;
+        float brushGrain = 0.90 + 0.10 * sin(vTorchSelfLocalPos.y * 880.0);
         float fRim = 1.0 - max(0.0, dot(nView, tVDir));
         float brassRim = fRim * fRim * fRim * max(0.0, nWorld.y);
         float nzPos = max(0.0, nView.z);
         float nzSq = nzPos * nzPos;
-        vec3 lipPatinaTint = mix(vec3(1.0), vec3(0.58, 0.78, 0.66), verdigrisLip);
-        outgoingLight *= mix(vec3(1.0), vec3((0.28 + 0.68 * nzSq) * latheSeam) * lipPatinaTint, brassMask);
-        outgoingLight += baseAlb * brassMask * latheSeam * brushGrain * lipPatinaTint * clamp(0.32 + 0.68 * nWorld.y, 0.16, 1.0) * (nzSq * 0.88 + nzPos * 0.12) * 0.36 * vec3(0.88, 0.68, 0.28);
+        vec3 lipPatinaTint = mix(vec3(1.0), vec3(0.52, 0.72, 0.58), verdigrisLip);
+        outgoingLight *= mix(vec3(1.0), vec3((0.18 + 0.56 * nzSq) * latheSeam) * lipPatinaTint, brassMask);
+        outgoingLight += baseAlb * brassMask * latheSeam * brushGrain * lipPatinaTint * clamp(0.32 + 0.68 * nWorld.y, 0.16, 1.0) * (nzSq * 0.88 + nzPos * 0.12) * 0.22 * vec3(0.84, 0.62, 0.22);
         outgoingLight += brassMask * latheSeam * brushGrain * (
-          baseAlb * (brassBroad * 0.58 + brassSide * 0.34) * vec3(1.20, 0.94, 0.40) +
-          (brassSharp * 0.36 + brassRim * 0.28) * vec3(1.42, 1.12, 0.54)
+          baseAlb * (brassBroad * 0.34 + brassSide * 0.26) * vec3(1.14, 0.86, 0.34) +
+          (brassSharp * 0.52 + brassRim * 0.30) * vec3(1.45, 1.16, 0.56)
         );
         outgoingLight += brassMask * rivetHead * (
-          (brassSharp * brassSharp * 0.85 + max(brassSharp, brassSide) * 0.45 + max(0.0, nWorld.y) * 0.24) * vec3(1.68, 1.30, 0.60)
+          (brassSharp * brassSharp * 0.42 + max(brassSharp, brassSide) * 0.26 + max(0.0, nWorld.y) * 0.14) * vec3(1.38, 1.06, 0.44)
         );
       }
       // Dark charred wood shaft (Y = 0.040..0.122) & stitched cognac-brown leather grip wrap (Y = -0.105..0.040, DS T1)
@@ -481,11 +481,11 @@ void main() {`,
           // opening to a warm rubbed-walnut oak patch across the middle shaft
           float scorchNoise = 0.5 + 0.32 * sin(shaftAngle * 3.0 + vTorchSelfLocalPos.y * 38.0 + 0.9)
                             + 0.18 * cos(shaftAngle * 7.0 - vTorchSelfLocalPos.y * 62.0);
-          float topChar = smoothstep(0.084 - 0.014 * scorchNoise, 0.118, vTorchSelfLocalPos.y);
+          float topChar = smoothstep(0.074 - 0.014 * scorchNoise, 0.114, vTorchSelfLocalPos.y);
           float botChar = 1.0 - smoothstep(0.042, 0.068 + 0.014 * scorchNoise, vTorchSelfLocalPos.y);
-          float sideChar = smoothstep(0.32, 0.78, scorchNoise) * 0.42;
+          float sideChar = smoothstep(0.32, 0.78, scorchNoise) * 0.48;
           float charFactor = clamp(max(max(topChar, botChar * 0.88), sideChar), 0.0, 1.0);
-          float charKeep = mix(1.0, 0.14, charFactor);
+          float charKeep = mix(1.0, 0.11, charFactor);
           float leatherEdgeAO = mix(0.42, 1.0, smoothstep(0.038, 0.052, vTorchSelfLocalPos.y));
           float walnutPatch = (1.0 - charFactor) * leatherEdgeAO;
           vec3 hWoodCyl = normalize(tVDir + vec3(-0.18, 0.26, 0.95));
@@ -563,12 +563,12 @@ void main() {`,
           float b2 = b1 * b1; float b4 = b2 * b2; float b8 = b4 * b4; float specBroad = b8 * b8 * b4;
           float s1 = max(0.0, dot(nView, tHFlame));
           float s2 = s1 * s1; float s4 = s2 * s2; float s8 = s4 * s4; float specSharp = s8 * s8 * s8 * s8;
-          float hammerVar = 0.78 + 0.22 * sin(vTorchSelfLocalPos.y * 240.0 + vTorchSelfLocalPos.x * 180.0);
+          float hammerVar = 0.76 + 0.24 * sin(vTorchSelfLocalPos.y * 240.0 + vTorchSelfLocalPos.x * 180.0);
           outgoingLight += cageIronMask * hammerVar * sideWallAO * (
-            (0.005 + 0.008 * ndvC * ndvC) * vec3(0.88, 0.80, 0.72) +
-            specBroad * 0.026 * vec3(1.06, 0.84, 0.62) +
-            specSharp * 0.068 * vec3(1.22, 0.98, 0.74) +
-            upYC * upYC * 0.042 * vec3(1.28, 0.72, 0.30)
+            (0.022 + 0.034 * ndvC * ndvC) * vec3(0.84, 0.86, 0.90) +
+            specBroad * 0.075 * vec3(1.08, 0.96, 0.82) +
+            specSharp * 0.165 * vec3(1.24, 1.12, 0.96) +
+            upYC * upYC * 0.056 * vec3(1.30, 0.80, 0.36)
           );
           float upperIronMask = smoothstep(0.195, 0.268, vTorchSelfLocalPos.y) * tMetal;
           if (upperIronMask > 0.001) {
@@ -618,11 +618,12 @@ void main() {`,
         float ndhP = max(0.0, dot(nView, hPry));
         float ndhP2 = ndhP * ndhP;
         float ndhP4 = ndhP2 * ndhP2;
-        float ndhP16 = ndhP4 * ndhP4 * ndhP4 * ndhP4;
+        float ndhP8 = ndhP4 * ndhP4;
+        float ndhP16 = ndhP8 * ndhP8;
         float ndhP32 = ndhP16 * ndhP16;
         float metalRim = smoothstep(0.25, 0.75, metalnessFactor);
         float steelLum = dot(baseAlb, vec3(0.299, 0.587, 0.114));
-        float scrapedBevel = 0.22 + 0.78 * smoothstep(0.03, 0.18, steelLum);
+        float scrapedBevel = 0.18 + 0.82 * smoothstep(0.025, 0.16, steelLum);
         float cordMask = (1.0 - metalRim) * smoothstep(-0.092, -0.082, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.068, 0.078, vTorchSelfLocalPos.y));
         float cordCrest = 0.0;
         if (cordMask > 0.001) {
@@ -633,8 +634,8 @@ void main() {`,
           outgoingLight *= mix(1.0, mix(0.38, 1.18, cordCrest), cordMask);
         }
         outgoingLight += rightSideMask * (
-          torchSidePow * (baseAlb * 0.095 + 0.036 * metalRim + cordMask * cordCrest * 0.038) * vec3(1.46, 0.57, 0.09) +
-          ndhP32 * metalRim * scrapedBevel * (0.28 + 0.72 * baseAlb) * 0.095 * vec3(1.28, 1.08, 0.84)
+          torchSidePow * (baseAlb * 0.078 + 0.014 * metalRim + cordMask * cordCrest * 0.036) * vec3(1.42, 0.58, 0.11) +
+          (ndhP8 * 0.085 + ndhP32 * 0.24) * metalRim * scrapedBevel * (0.24 + 0.76 * baseAlb) * vec3(1.18, 1.22, 1.30)
         );
       }
     }

@@ -387,10 +387,10 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       0.28 * Math.sin(y * 190.0 + x * 240.0 - z * 170.0) +
       0.22 * Math.cos(y * 340.0 - z * 260.0 + x * 150.0);
     const scalePit = smoothstep01((0.46 - forgeDimple) / 0.28);
-    const forgeTone = 1.0 - 0.54 * scalePit;
-    let cr = 0.24 * forgeTone;
-    let cg = 0.36 * forgeTone;
-    let cb = 0.68 * forgeTone;
+    const forgeTone = 1.0 - 0.58 * scalePit;
+    let cr = 0.17 * forgeTone;
+    let cg = 0.26 * forgeTone;
+    let cb = 0.50 * forgeTone;
 
     // 4) Q3 Trial 75 + 86 + 145: Signature DS P1 dark forged charcoal-iron body with localized bright scraped bare-steel
     // masonry gouge patch along the upper gooseneck shoulder, outer bend arch, and sharp octagonal bevel ridges
@@ -474,10 +474,10 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       smoothstep01((Math.max(ny, ny * 0.72 + nz * 0.55) - 0.24) / 0.38) *
       (0.72 + 0.28 * scrapeNoise) *
       (0.88 + 0.34 * smoothstep01((Math.abs(nx) - 0.16) / 0.34) * archScrape);
-    const innerScale = (1.0 - 0.44 * hookInnerArch * (1.0 - 0.72 * throatRimGraze)) * peenShade;
-    cr = (cr + (steelWear + hookOuterCrest * 0.74) * 0.60) * innerScale + throatRimGraze * 0.48 + masonryGouge * 1.15;
-    cg = (cg + (steelWear + hookOuterCrest * 0.74) * 1.18) * innerScale + throatRimGraze * 0.90 + masonryGouge * 1.92;
-    cb = (cb + (steelWear + hookOuterCrest * 0.74) * 2.62) * innerScale + throatRimGraze * 1.94 + masonryGouge * 3.45;
+    const innerScale = (1.0 - 0.48 * hookInnerArch * (1.0 - 0.72 * throatRimGraze)) * peenShade;
+    cr = (cr + (steelWear + hookOuterCrest * 0.92) * 0.78) * innerScale + throatRimGraze * 0.54 + masonryGouge * 1.55;
+    cg = (cg + (steelWear + hookOuterCrest * 0.92) * 1.48) * innerScale + throatRimGraze * 1.02 + masonryGouge * 2.48;
+    cb = (cb + (steelWear + hookOuterCrest * 0.92) * 3.10) * innerScale + throatRimGraze * 2.16 + masonryGouge * 4.20;
 
     // 5) Nail-puller claw tips (z > 0.038, y < 0.175): ground bare-steel chisel tips, longitudinal
     //    pry-scuff striations, crisp outer bevel catchlights, recessed V-slot shadow, & dark forged-scale bevel shoulder (DS P1, Trial 95 + 114 + 136)
@@ -579,17 +579,17 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
         smoothstep01((stitchDash - 0.70) / 0.22) *
         (1 - brassRivet);
       const lr =
-        (0.36 * edgeShade * socketShade + 0.20 * strapBendWear + 0.22 * stitchThread) * (1 - brassRivet) +
+        (0.28 * edgeShade * socketShade + 0.16 * strapBendWear + 0.18 * stitchThread) * (1 - brassRivet) +
         br * brassRivet +
-        0.26 * upperChamferGlint;
+        0.22 * upperChamferGlint;
       const lg =
-        (0.15 * edgeShade * socketShade + 0.10 * strapBendWear + 0.16 * stitchThread) * (1 - brassRivet) +
+        (0.105 * edgeShade * socketShade + 0.075 * strapBendWear + 0.13 * stitchThread) * (1 - brassRivet) +
         bg * brassRivet +
-        0.16 * upperChamferGlint;
+        0.13 * upperChamferGlint;
       const lb =
-        (0.06 * edgeShade * socketShade + 0.04 * strapBendWear + 0.09 * stitchThread) * (1 - brassRivet) +
+        (0.036 * edgeShade * socketShade + 0.028 * strapBendWear + 0.07 * stitchThread) * (1 - brassRivet) +
         bb * brassRivet +
-        0.08 * upperChamferGlint;
+        0.06 * upperChamferGlint;
       cr = cr * (1 - loopMask) + lr * loopMask;
       cg = cg * (1 - loopMask) + lg * loopMask;
       cb = cb * (1 - loopMask) + lb * loopMask;
@@ -741,28 +741,28 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
           fluteCrest *
           (0.55 + 0.45 * fineFiber);
         const grainShade =
-          (0.80 + (0.39 + 0.11 * palmRub) * fluteCrest * (0.70 + 0.30 * fineFiber) - 0.33 * fluteValley) *
+          (0.76 + (0.22 + 0.08 * palmRub) * fluteCrest * (0.70 + 0.30 * fineFiber) - 0.24 * fluteValley) *
           adzeScallop *
           growthRing;
-        // Warm aged-cedar/walnut wood tone with DS T1 weathered honey-oak mid-shaft streaks vs heat-charred collar-neck scorch (Trial 146)
+        // Warm aged-cedar/walnut wood tone with DS T1 weathered honey-oak mid-shaft streaks vs heat-charred collar-neck scorch (Trial 146 + Order 495ej)
         const midHoneyBand =
           smoothstep01((y - 0.036) / 0.018) *
-          smoothstep01((0.100 - y) / 0.018);
+          smoothstep01((0.096 - y) / 0.018);
         const honeyStreak =
           midHoneyBand *
           (0.35 + 0.65 * fluteCrest) *
-          smoothstep01((0.5 + 0.5 * Math.sin(thetaW * 9.0 + 0.7 * Math.cos(y * 42.0)) - 0.20) / 0.42);
+          smoothstep01((0.5 + 0.5 * Math.sin(thetaW * 9.0 + 0.7 * Math.cos(y * 42.0)) - 0.22) / 0.42);
         const neckScorch =
-          smoothstep01((y - 0.084) / 0.028) *
-          (0.76 + 0.24 * Math.sin(thetaW * 5.0 + y * 48.0));
+          smoothstep01((y - 0.078) / 0.028) *
+          (0.78 + 0.22 * Math.sin(thetaW * 5.0 + y * 48.0));
         const pitchDrip =
-          smoothstep01((y - 0.072) / 0.042) *
+          smoothstep01((y - 0.068) / 0.042) *
           Math.pow(Math.max(0, 0.5 + 0.5 * Math.sin(thetaW * 4.0 + 0.8) * Math.cos(thetaW * 7.0 - 0.4)), 2.2) *
           (0.45 + 0.55 * fluteValley);
         const chiselRing = Math.exp(-Math.pow((y - 0.109) / 0.0038, 2)) * (0.70 + 0.30 * fluteGrain);
         const woodShade =
-          (grainShade + 0.56 * honeyStreak + 0.18 * midHoneyBand * fluteCrest) *
-          (1.0 - 0.80 * neckScorch - 0.34 * pitchDrip) *
+          (grainShade + 0.34 * honeyStreak + 0.12 * midHoneyBand * fluteCrest) *
+          (1.0 - 0.84 * neckScorch - 0.36 * pitchDrip) *
           (1.0 - 0.24 * chiselRing);
         const wr = woodShade * (0.90 + 0.18 * fluteCrest + 0.32 * honeyStreak + 0.04 * palmRub + 0.10 * flameWoodCatch - 0.08 * fluteValley);
         const wg = woodShade * (0.78 + 0.10 * fluteCrest + 0.22 * honeyStreak + 0.02 * palmRub + 0.06 * flameWoodCatch - 0.10 * fluteValley - 0.10 * neckScorch);
