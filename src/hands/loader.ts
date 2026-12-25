@@ -158,13 +158,13 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
         // Q3 Trial 9: warm sun-tanned expedition skin with softened micro-normal pores and tamed daylight rim specular/sheen
-        color: new THREE.Color('#c2a48c'),
+        color: new THREE.Color('#b8967c'),
         map: albedo,
         normalMap: normal,
         // Q3 Trial 19: bring out sculpted dorsal tendons, knuckle creases, and skin pore micro-relief in daylight
-        normalScale: new THREE.Vector2(1.55, 1.55),
+        normalScale: new THREE.Vector2(1.95, 1.95),
         aoMap: orm,
-        aoMapIntensity: 0.65,
+        aoMapIntensity: 1.05,
         roughnessMap: orm,
         roughness: 1.0,
         metalnessMap: orm,
@@ -192,10 +192,10 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
       const canvasCuffMaterial = new THREE.MeshPhysicalMaterial({
         name: 'explorer_cuff_canvas_pbr',
         // Q3 Trial 49: sun-baked warm desert-khaki expedition linen (replaces dark muddy olive-brown in daylight)
-        color: new THREE.Color('#c2b599'),
+        color: new THREE.Color('#b2a284'),
         map: sleeveAlbedo,
         normalMap: sleeveNormal,
-        normalScale: new THREE.Vector2(0.55, 0.55),
+        normalScale: new THREE.Vector2(1.35, 1.35),
         roughnessMap: sleeveRoughness,
         roughness: 0.93,
         metalness: 0.0,
@@ -218,10 +218,10 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
       }
       const leatherCuffMaterial = new THREE.MeshStandardMaterial({
         name: 'explorer_cuff_leather_pbr',
-        color: new THREE.Color('#c4b69a'),
+        color: new THREE.Color('#b09e7e'),
         map: cuffHemAlbedo,
         normalMap: cuffHemNormal,
-        normalScale: new THREE.Vector2(0.96, 0.96),
+        normalScale: new THREE.Vector2(1.45, 1.45),
         roughness: 0.93,
         metalness: 0.0,
         envMapIntensity: 0.25,
