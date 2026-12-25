@@ -1,5 +1,160 @@
 import * as THREE from 'three';
 
+/** A small repeatable random source: the same seed gives the same numbers on every load. */
+function cleaveRandom(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Blocks smaller than this many triangles (the little chips) are left as they are. */
+export const DOORWAY_CLEAVE_MIN_TRIANGLES = 100;
+/** How many break faces each block gets. */
+export const DOORWAY_CLEAVE_PLANES = 7;
+
+/**
+ * Order 495ea (c): the fallen blocks of `doorway_masonry.glb` are neat boxes and read as a pile of cubes.
+ * This breaks each block along a few flat faces, the way stone splits: for every block (a set of triangles that
+ * hang together) it picks `DOORWAY_CLEAVE_PLANES` directions from the block's own place, and every point that lies
+ * beyond the break face in that direction is laid onto the face. Corners and edges come off as flat facets.
+ *
+ * Nothing is added and nothing grows: a point only moves toward its block's middle and never leaves the box the
+ * block filled before, so each block stays inside the space it had. The count of points and triangles does not
+ * change.
+ * The same file gives the same shape on every load.
+ */
+export function cleaveDoorwayBlocks(geom: THREE.BufferGeometry): void {
+  if (geom.userData.doorwayMasonryCleaved) return;
+  const pos = geom.getAttribute('position');
+  if (!pos) return;
+  const vertCount = pos.count;
+  const index = geom.getIndex();
+  const triCount = index ? Math.floor(index.count / 3) : Math.floor(vertCount / 3);
+  if (triCount === 0) return;
+
+  // Points that share a place count as one point, so a block's faces hang together.
+  const keyToPoint = new Map<string, number>();
+  const pointOf = new Int32Array(vertCount);
+  for (let i = 0; i < vertCount; i++) {
+    const key = `${Math.round(pos.getX(i) * 200)},${Math.round(pos.getY(i) * 200)},${Math.round(pos.getZ(i) * 200)}`;
+    let p = keyToPoint.get(key);
+    if (p === undefined) {
+      p = keyToPoint.size;
+      keyToPoint.set(key, p);
+    }
+    pointOf[i] = p;
+  }
+  const parent = new Int32Array(keyToPoint.size);
+  for (let i = 0; i < parent.length; i++) parent[i] = i;
+  const find = (x: number): number => {
+    let r = x;
+    while (parent[r] !== r) r = parent[r];
+    while (parent[x] !== r) {
+      const next = parent[x];
+      parent[x] = r;
+      x = next;
+    }
+    return r;
+  };
+  const triBlock = new Int32Array(triCount);
+  for (let t = 0; t < triCount; t++) {
+    const a = find(pointOf[index ? index.getX(t * 3) : t * 3]);
+    const b = find(pointOf[index ? index.getX(t * 3 + 1) : t * 3 + 1]);
+    const c = find(pointOf[index ? index.getX(t * 3 + 2) : t * 3 + 2]);
+    parent[b] = a;
+    parent[find(c)] = a;
+  }
+  const blockTris = new Map<number, number>();
+  for (let t = 0; t < triCount; t++) {
+    const r = find(pointOf[index ? index.getX(t * 3) : t * 3]);
+    triBlock[t] = r;
+    blockTris.set(r, (blockTris.get(r) ?? 0) + 1);
+  }
+  const blockVerts = new Map<number, number[]>();
+  for (let i = 0; i < vertCount; i++) {
+    const r = find(pointOf[i]);
+    if ((blockTris.get(r) ?? 0) < DOORWAY_CLEAVE_MIN_TRIANGLES) continue;
+    let list = blockVerts.get(r);
+    if (!list) {
+      list = [];
+      blockVerts.set(r, list);
+    }
+    list.push(i);
+  }
+
+  for (const verts of blockVerts.values()) {
+    let cx = 0;
+    let cy = 0;
+    let cz = 0;
+    for (const i of verts) {
+      cx += pos.getX(i);
+      cy += pos.getY(i);
+      cz += pos.getZ(i);
+    }
+    cx /= verts.length;
+    cy /= verts.length;
+    cz /= verts.length;
+    // The box the block fills before it is broken: no point may leave it.
+    let minX = Infinity;
+    let minY = Infinity;
+    let minZ = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    let maxZ = -Infinity;
+    for (const i of verts) {
+      const x = pos.getX(i);
+      const y = pos.getY(i);
+      const z = pos.getZ(i);
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+      if (z < minZ) minZ = z;
+      if (z > maxZ) maxZ = z;
+    }
+    // The seed comes from where the block lies in the file, so it is the same on every load.
+    const seed = (Math.round(cx * 100) * 73856093) ^ (Math.round(cy * 100) * 19349663) ^ (Math.round(cz * 100) * 83492791);
+    const rand = cleaveRandom(seed);
+    for (let k = 0; k < DOORWAY_CLEAVE_PLANES; k++) {
+      // A direction spread evenly over the ball; the first is tipped up so the top of a block is never left square.
+      const u = k === 0 ? 0.55 + rand() * 0.35 : rand() * 2 - 1;
+      const theta = rand() * Math.PI * 2;
+      const r = Math.sqrt(Math.max(0, 1 - u * u));
+      const nx = Math.cos(theta) * r;
+      const ny = u;
+      const nz = Math.sin(theta) * r;
+      let reach = 0;
+      for (const i of verts) {
+        const d = (pos.getX(i) - cx) * nx + (pos.getY(i) - cy) * ny + (pos.getZ(i) - cz) * nz;
+        if (d > reach) reach = d;
+      }
+      if (reach <= 0) continue;
+      const cut = reach * (0.52 + rand() * 0.26);
+      for (const i of verts) {
+        const d = (pos.getX(i) - cx) * nx + (pos.getY(i) - cy) * ny + (pos.getZ(i) - cz) * nz;
+        if (d > cut) {
+          const over = d - cut;
+          pos.setXYZ(
+            i,
+            Math.min(maxX, Math.max(minX, pos.getX(i) - nx * over)),
+            Math.min(maxY, Math.max(minY, pos.getY(i) - ny * over)),
+            Math.min(maxZ, Math.max(minZ, pos.getZ(i) - nz * over)),
+          );
+        }
+      }
+    }
+  }
+  pos.needsUpdate = true;
+  // The break faces need their own facing: work every point's facing out again from the triangles it belongs to.
+  if (geom.getAttribute('normal')) geom.computeVertexNormals();
+  geom.userData.doorwayMasonryCleaved = true;
+}
+
 /**
  * Softens the overly sharp rectangular silhouettes and harsh horizontal stripe
  * contrast on the exterior `doorway_masonry.glb` collapsed blocks in `escape.s13a`.
@@ -9,6 +164,7 @@ export function shapeDoorwayMasonry(geom: THREE.BufferGeometry): void {
   if (geom.userData.doorwayMasonryShaped) return;
   const pos = geom.getAttribute('position');
   if (!pos) return;
+  cleaveDoorwayBlocks(geom);
 
   const vertCount = pos.count;
   const keyToBucket = new Map<string, number>();

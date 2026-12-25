@@ -500,13 +500,13 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
         0.12 * Math.sin(x * 780.0 + y * 140.0) +
         0.06 * Math.cos(x * 1340.0 - z * 220.0);
       const clawTone =
-        (0.90 + 0.56 * tipBright + 0.30 * outerEdgeGleam) *
+        (0.72 + 0.34 * tipBright + 0.24 * outerEdgeGleam) *
         (1.0 - 0.52 * bevelShoulder) *
         (1.0 - 0.52 * slotShadow) *
         grindScratch;
-      cr = cr * (1 - clawMask) + 0.34 * clawTone * clawMask;
-      cg = cg * (1 - clawMask) + 0.69 * clawTone * clawMask;
-      cb = cb * (1 - clawMask) + 1.44 * clawTone * clawMask;
+      cr = cr * (1 - clawMask) + 0.44 * clawTone * clawMask;
+      cg = cg * (1 - clawMask) + 0.52 * clawTone * clawMask;
+      cb = cb * (1 - clawMask) + 0.68 * clawTone * clawMask;
     }
 
     // Blend leather belt loop (rich dark oiled saddle-chestnut leather with burnished top/bottom edges,
@@ -900,15 +900,15 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         const underRimSoot =
           Math.exp(-Math.pow((y - 0.252) / 0.014, 2)) * (0.45 + 0.55 * smoothstep01((-ny - 0.04) / 0.45));
         const strapShade =
-          (0.74 + 0.26 * forgeMottle + 0.18 * outerEdgeBurnish + 0.56 * hoopTopEdge + 0.84 * cageRivetGlint + 0.48 * staveSideRim) *
+          (1.24 + 0.32 * forgeMottle + 0.24 * outerEdgeBurnish + 0.62 * hoopTopEdge + 0.88 * cageRivetGlint + 0.54 * staveSideRim) *
           hammerFacet *
-          (1.0 - 0.36 * underRimSoot) *
-          (1.0 - 0.36 * hoopUnderAO) *
-          (1.0 - 0.30 * rivetBaseSoot) *
-          (1.0 - 0.22 * collarSeatAO);
-        const ir = strapShade * (1.0 - 0.14 * topRimHeat - 0.16 * rimCrownBlue + 0.16 * hoopTopEdge + 0.12 * cageRivetGlint + 0.26 * staveSideRim);
-        const ig = strapShade * (1.0 - 0.05 * topRimHeat - 0.04 * rimCrownBlue + 0.06 * hoopTopEdge + 0.08 * cageRivetGlint + 0.08 * staveSideRim);
-        const ib = strapShade * (1.0 + 0.22 * topRimHeat + 0.34 * rimCrownBlue - 0.08 * hoopTopEdge + 0.02 * cageRivetGlint - 0.14 * staveSideRim);
+          (1.0 - 0.32 * underRimSoot) *
+          (1.0 - 0.32 * hoopUnderAO) *
+          (1.0 - 0.28 * rivetBaseSoot) *
+          (1.0 - 0.20 * collarSeatAO);
+        const ir = strapShade * (0.98 - 0.14 * topRimHeat - 0.16 * rimCrownBlue + 0.16 * hoopTopEdge + 0.12 * cageRivetGlint + 0.26 * staveSideRim);
+        const ig = strapShade * (1.02 - 0.05 * topRimHeat - 0.04 * rimCrownBlue + 0.06 * hoopTopEdge + 0.08 * cageRivetGlint + 0.08 * staveSideRim);
+        const ib = strapShade * (1.12 + 0.22 * topRimHeat + 0.34 * rimCrownBlue - 0.08 * hoopTopEdge + 0.02 * cageRivetGlint - 0.14 * staveSideRim);
         const w = headMask * cageMask;
         cr = cr * (1 - w) + ir * w;
         cg = cg * (1 - w) + ig * w;
@@ -1049,7 +1049,7 @@ export async function loadHeroTool(
             color: new THREE.Color('#ffffff'),
             map: albedo,
             normalMap: normal,
-            normalScale: spec.id === 'torch' ? new THREE.Vector2(0.85, 0.85) : new THREE.Vector2(1.15, 1.15),
+            normalScale: spec.id === 'torch' ? new THREE.Vector2(1.25, 1.25) : new THREE.Vector2(1.45, 1.45),
             aoMap: orm,
             aoMapIntensity: spec.id === 'torch' ? 0.90 : 0.95,
             roughnessMap: orm,
@@ -1057,7 +1057,7 @@ export async function loadHeroTool(
             metalnessMap: orm,
             metalness: 1.0,
             vertexColors: spec.id === 'prybar' || spec.id === 'torch',
-            specularIntensity: spec.id === 'prybar' ? 0.85 : 0.42,
+            specularIntensity: spec.id === 'prybar' ? 0.85 : 0.68,
             envMapIntensity: spec.id === 'prybar' ? 1.05 : 0.82,
             emissive: new THREE.Color(0x000000),
             emissiveIntensity: 0.0,
