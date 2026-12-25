@@ -956,25 +956,58 @@ export async function loadHeroTool(
   // baked WebP PBR maps in parallel with mask.glb and await them before loadHeroTool() resolves so
   // the hero mask is never mounted or drawn for a single frame without its collar piece.
   // Failure falls back to null (mask usable without collar on an error path only).
+  const GORGET_STALL_TIMEOUT_MS = 15_000;
   const gorgetPromise: Promise<[Awaited<ReturnType<GLTFLoader['loadAsync']>>, THREE.Texture, THREE.Texture] | null> =
     spec.id === 'mask' && typeof document !== 'undefined'
-      ? Promise.allSettled([
-          gltfLoader.loadAsync(`${resolvedBase}/mask_gorget.glb`),
-          loadPbrTexture(texLoader, `${resolvedBase}/mask_gorget_albedo.webp`, THREE.SRGBColorSpace),
-          loadPbrTexture(texLoader, `${resolvedBase}/mask_gorget_orm.webp`, THREE.NoColorSpace),
-        ]).then(([gRes, aRes, oRes]) => {
-          if (gRes.status === 'fulfilled' && aRes.status === 'fulfilled' && oRes.status === 'fulfilled') {
-            return [gRes.value, aRes.value, oRes.value];
-          }
-          if (gRes.status === 'fulfilled') {
-            gRes.value.scene.traverse((obj) => {
-              if (obj instanceof THREE.Mesh) obj.geometry?.dispose();
-            });
-          }
-          if (aRes.status === 'fulfilled') aRes.value.dispose();
-          if (oRes.status === 'fulfilled') oRes.value.dispose();
-          return null;
-        })
+      ? (() => {
+          let timedOut = false;
+          let timerId: ReturnType<typeof setTimeout> | null = null;
+          const disposePartial = (
+            gRes: PromiseSettledResult<Awaited<ReturnType<GLTFLoader['loadAsync']>>>,
+            aRes: PromiseSettledResult<THREE.Texture>,
+            oRes: PromiseSettledResult<THREE.Texture>,
+          ) => {
+            if (gRes.status === 'fulfilled') {
+              gRes.value.scene.traverse((obj) => {
+                if (obj instanceof THREE.Mesh) obj.geometry?.dispose();
+              });
+            }
+            if (aRes.status === 'fulfilled') aRes.value.dispose();
+            if (oRes.status === 'fulfilled') oRes.value.dispose();
+          };
+          const fetchAll = Promise.allSettled([
+            gltfLoader.loadAsync(`${resolvedBase}/mask_gorget.glb`),
+            loadPbrTexture(texLoader, `${resolvedBase}/mask_gorget_albedo.webp`, THREE.SRGBColorSpace),
+            loadPbrTexture(texLoader, `${resolvedBase}/mask_gorget_orm.webp`, THREE.NoColorSpace),
+          ]).then(([gRes, aRes, oRes]) => {
+            if (timerId !== null) {
+              clearTimeout(timerId);
+              timerId = null;
+            }
+            if (
+              !timedOut &&
+              gRes.status === 'fulfilled' &&
+              aRes.status === 'fulfilled' &&
+              oRes.status === 'fulfilled'
+            ) {
+              return [gRes.value, aRes.value, oRes.value] as [
+                Awaited<ReturnType<GLTFLoader['loadAsync']>>,
+                THREE.Texture,
+                THREE.Texture,
+              ];
+            }
+            disposePartial(gRes, aRes, oRes);
+            return null;
+          });
+          const timeoutP = new Promise<null>((resolve) => {
+            timerId = setTimeout(() => {
+              timedOut = true;
+              timerId = null;
+              resolve(null);
+            }, GORGET_STALL_TIMEOUT_MS);
+          });
+          return Promise.race([fetchAll, timeoutP]);
+        })()
       : Promise.resolve(null);
   const [gltf, swapGltf] = await Promise.all([
     isSharedTombKey
