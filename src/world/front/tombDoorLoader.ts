@@ -49,15 +49,17 @@ export async function loadTombDoor(): Promise<LoadedTombDoor> {
 
   const material = new THREE.MeshLambertMaterial({
     name: 'front_tomb_door_sandstone_pbr',
-    color: new THREE.Color(0xffffff),
+    color: new THREE.Color(0xf0c6a6),
     map: albedoMap,
     normalMap,
-    normalScale: new THREE.Vector2(1.05, 1.05),
+    normalScale: new THREE.Vector2(1.85, 1.85),
     aoMap: ormMap,
-    aoMapIntensity: 0.52,
+    aoMapIntensity: 1.15,
     vertexColors: true,
   });
   applyFrontCanyonShadow(material, 'canyonShadowOnly', 'facade');
+  const dayTint = new THREE.Color(0xf0c6a6);
+  const nightTint = new THREE.Color(0xffffff);
 
   const group = new THREE.Group();
   group.name = 'front_door_slab_hero_group';
@@ -78,7 +80,9 @@ export async function loadTombDoor(): Promise<LoadedTombDoor> {
       mesh.castShadow = false;
       mesh.receiveShadow = false;
       mesh.onBeforeRender = (_renderer, scene) => {
-        setFrontMaterialNightBlend(material, readFrontEscapeNightBlend(scene));
+        const nb = readFrontEscapeNightBlend(scene);
+        material.color.copy(dayTint).lerp(nightTint, nb);
+        setFrontMaterialNightBlend(material, nb);
       };
       group.add(mesh);
       foundMesh = mesh;
