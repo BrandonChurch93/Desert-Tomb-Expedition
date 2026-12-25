@@ -321,49 +321,20 @@ void main() {`,
       outgoingLight *= mix(vec3(1.0), vec3(0.09, 0.13, 0.10), rimMask);
       // Flame-from-above directional falloff: upper turns catch stronger warm flame light, lower turns & folds fall off
       float headFalloff = 0.56 + 1.08 * smoothstep(0.162, 0.280, vTorchSelfLocalPos.y);
-      // Q3 Trial 47 + 54 + 66 + 68 + 74: pitch-soaked charred woven burlap inside the iron cage — crisp warp/weft hemp weave across lower & upper folds, soot-charred upper burlap (no smooth caramel wash), and tight smoldering ember seams tucked between threads (DS T1)
+      // Order 495el (DS T1): matte tan-olive woven burlap/hemp cloth packed inside the iron cage — balanced coarse warp/weft cloth weave,
+      // soft dark soot smudges near the upper rim, zero harsh glowing horizontal bark/ember cracks
       if (headLinenMask > 0.001) {
         float bAngle = atan(vTorchSelfLocalPos.z, vTorchSelfLocalPos.x);
-        float weftThread = 0.5 + 0.5 * sin(vTorchSelfLocalPos.y * 360.0 + sin(bAngle * 9.0) * 1.1);
-        float warpThread = 0.5 + 0.5 * sin(bAngle * 48.0 + sin(vTorchSelfLocalPos.y * 65.0) * 0.7);
-        float burlapWeave = mix(0.58, 1.24, 0.58 * weftThread + 0.42 * warpThread);
-        float threadGap = 1.0 - smoothstep(0.25, 0.72, 0.58 * weftThread + 0.42 * warpThread);
-        float upperChar = smoothstep(0.204, 0.258, vTorchSelfLocalPos.y);
-        float pitchGrad = smoothstep(0.168, 0.224, vTorchSelfLocalPos.y);
-        float topCharDark = 1.0 - 0.78 * upperChar;
-        float tarSoot = mix(0.48, 0.84, pitchGrad) * topCharDark;
+        float weftThread = 0.5 + 0.5 * sin(vTorchSelfLocalPos.y * 420.0 + sin(bAngle * 11.0) * 0.8);
+        float warpThread = 0.5 + 0.5 * sin(bAngle * 56.0 + sin(vTorchSelfLocalPos.y * 85.0) * 0.6);
+        float burlapWeave = mix(0.76, 1.14, 0.50 * weftThread + 0.50 * warpThread);
+        float sootPatch = 0.5 + 0.30 * sin(bAngle * 5.0 + vTorchSelfLocalPos.y * 90.0) + 0.20 * cos(bAngle * 9.0 - vTorchSelfLocalPos.y * 140.0);
+        float upperRimSoot = smoothstep(0.244, 0.278, vTorchSelfLocalPos.y) * (0.55 + 0.45 * sootPatch);
+        float clothShade = mix(0.74, 1.0, smoothstep(0.168, 0.214, vTorchSelfLocalPos.y)) * (1.0 - 0.52 * upperRimSoot);
         float linenLum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
-        float upperBlowoutCap = mix(1.0, 1.0 / (1.0 + linenLum * 10.0), upperChar);
-        outgoingLight *= mix(1.0, (0.065 + 0.48 * tarSoot) * upperBlowoutCap * mix(1.0, burlapWeave, 0.55 + 0.35 * upperChar), headLinenMask);
-        outgoingLight += baseAlb * headLinenMask * topWrap * camShade * headFalloff * (0.78 * tarSoot) * burlapWeave * vec3(1.14, 0.60, 0.20);
-        float emberBand = smoothstep(0.194, 0.260, vTorchSelfLocalPos.y);
-        if (emberBand > 0.001) {
-          float w1 = sin(vTorchSelfLocalPos.x * 112.0 + vTorchSelfLocalPos.y * 64.0 + vTorchSelfLocalPos.z * 88.0);
-          float w2 = cos(vTorchSelfLocalPos.x * 74.0 - vTorchSelfLocalPos.y * 124.0 + vTorchSelfLocalPos.z * 96.0);
-          float w3 = sin(vTorchSelfLocalPos.x * 164.0 + vTorchSelfLocalPos.z * 148.0 - vTorchSelfLocalPos.y * 54.0);
-          float seamField = 0.45 * w1 + 0.35 * w2 + 0.20 * w3;
-          float seamRaw = clamp(1.0 - abs(seamField) * 6.2, 0.0, 1.0);
-          float emberSeam = seamRaw * seamRaw * seamRaw * emberBand * (0.35 + 0.65 * threadGap);
-          float coreGlow = smoothstep(0.244, 0.282, vTorchSelfLocalPos.y) * (0.30 + 0.70 * threadGap) * clamp(0.45 + 0.55 * w1 * w2, 0.0, 1.0);
-          // Discrete glowing ember specks scattered on the charred wrap inside the cage (deterministic 3D cell hash)
-          vec3 eGrid = vTorchSelfLocalPos * vec3(62.0, 56.0, 62.0);
-          vec3 eCell = floor(eGrid);
-          vec3 eFrac = fract(eGrid) - 0.5;
-          float eHash1 = fract(sin(dot(eCell, vec3(127.1, 311.7, 74.7))) * 43758.5453);
-          float eHash2 = fract(sin(dot(eCell, vec3(269.5, 183.3, 246.1))) * 43758.5453);
-          float eHash3 = fract(sin(dot(eCell, vec3(113.5, 271.9, 124.6))) * 43758.5453);
-          vec3 eJitter = (vec3(eHash1, eHash2, eHash3) - 0.5) * 0.48;
-          float eDist = length(eFrac - eJitter);
-          float eKeep = step(0.68, fract(eHash1 * 17.3 + eHash2 * 9.1));
-          float emberSpeckCore = eKeep * (1.0 - smoothstep(0.04, 0.14, eDist)) * emberBand;
-          float emberSpeckHalo = eKeep * (1.0 - smoothstep(0.08, 0.28, eDist)) * emberBand;
-          outgoingLight += headLinenMask * (
-            coreGlow * 0.12 * vec3(2.20, 0.40, 0.02) +
-            emberSeam * 0.34 * vec3(2.80, 0.54, 0.03) +
-            emberSpeckHalo * 0.55 * vec3(2.50, 0.48, 0.02) +
-            emberSpeckCore * 1.55 * vec3(3.60, 1.35, 0.14)
-          );
-        }
+        float upperBlowoutCap = mix(1.0, 1.0 / (1.0 + linenLum * 5.0), smoothstep(0.210, 0.268, vTorchSelfLocalPos.y));
+        outgoingLight *= mix(1.0, (0.22 + 0.42 * clothShade) * upperBlowoutCap * mix(1.0, burlapWeave, 0.48), headLinenMask);
+        outgoingLight += baseAlb * headLinenMask * topWrap * camShade * headFalloff * (0.62 * clothShade) * burlapWeave * vec3(1.06, 0.88, 0.58);
       }
       // Forged black iron cage (metallic): dark charcoal body with narrow warm-flame bevel & rivet glints (no pale outer Fresnel halo)
       if (headIronMask > 0.001) {
@@ -384,12 +355,12 @@ void main() {`,
         float ironSpec2 = ndh2_16 * ndh2_16;
         outgoingLight *= mix(1.0, topRingDarken * grazingDarken * backCageShade, headIronMask);
         float ironLum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
-        // Q3 Trial 79 + Order 495ej: balance forged pewter-iron cage straps so dark wrought iron retains readable metallic bevel & hoop sheen (DS T1)
-        float ironCapScale = mix(13.0, 22.0, max(topRingMask, max(grazingMask, 1.0 - backCageShade)));
+        // Order 495el (DS T1): rough hand-forged weathered dark iron straps (less flat cool-grey floor, crisp localized bevel glints)
+        float ironCapScale = mix(16.0, 26.0, max(topRingMask, max(grazingMask, 1.0 - backCageShade)));
         outgoingLight *= mix(1.0, 1.0 / (1.0 + ironLum * ironCapScale), headIronMask);
         outgoingLight += headIronMask * headFalloff * backCageShade * (
-          baseAlb * (0.032 * topRingDarken * topWrap * camShade) * vec3(0.84, 0.86, 0.90) +
-          (ironSpec1 * 0.080 + ironSpec2 * 0.048) * mix(1.0, 0.44, topRingMask) * vec3(1.12, 0.96, 0.80)
+          baseAlb * (0.016 * topRingDarken * topWrap * camShade) * vec3(0.82, 0.82, 0.84) +
+          (ironSpec1 * 0.086 + ironSpec2 * 0.052) * mix(1.0, 0.46, topRingMask) * vec3(1.14, 0.96, 0.78)
         );
       }
       // Q3 Trial 61 + 77 + Order 495ej: Tarnished machined antique-brass collar (DS T1) — deeper bronze patina, dark recessed lathe seams, burnished champagne specular ribbon, and subtle antique-brass rivets
@@ -465,38 +436,32 @@ void main() {`,
             (leatherSpec * (0.14 + 0.06 * leatherPebble) + topLipBevel * camShade * 0.038) * vec3(1.48, 0.80, 0.28)
           );
         }
-        // Q3 Trial 45 + 63 + 72 + 83: DS T1 mottled scorched-oak torch shaft — irregular soot-charred black-umber bands
-        // below the brass collar and above the stitched leather lip framing warm golden-walnut exposed oak grain in the middle
+        // Order 495el (DS T1): rough soot-charred weathered oak shaft (no regular vertical fluting or bright golden sheen)
         if (woodMask > 0.001) {
           float shaftAngle = atan(vTorchSelfLocalPos.z, vTorchSelfLocalPos.x);
-          float grainWarp = sin(vTorchSelfLocalPos.y * 44.0 + shaftAngle * 3.0) * 0.95
-                          + sin(vTorchSelfLocalPos.y * 102.0 - shaftAngle * 6.0) * 0.35;
-          float f1 = 0.5 + 0.5 * sin(shaftAngle * 26.0 + grainWarp);
-          float f2 = 0.5 + 0.5 * sin(shaftAngle * 59.0 - vTorchSelfLocalPos.y * 34.0 + grainWarp * 0.7);
-          float crackBase = 0.5 + 0.5 * sin(shaftAngle * 35.0 + vTorchSelfLocalPos.y * 18.0 + grainWarp * 1.1);
-          float crack2 = crackBase * crackBase;
-          float crack = crack2 * crack2 * crackBase;
-          float woodGrain = mix(0.58, 1.24, f1 * 0.45 + f2 * 0.55) * (1.0 - crack * 0.56);
-          // Irregular organic scorch patches matching DS T1: heavy soot-blackened oak under the brass collar & above the leather wrap,
-          // opening to a warm rubbed-walnut oak patch across the middle shaft
-          float scorchNoise = 0.5 + 0.32 * sin(shaftAngle * 3.0 + vTorchSelfLocalPos.y * 38.0 + 0.9)
-                            + 0.18 * cos(shaftAngle * 7.0 - vTorchSelfLocalPos.y * 62.0);
-          float topChar = smoothstep(0.074 - 0.014 * scorchNoise, 0.114, vTorchSelfLocalPos.y);
-          float botChar = 1.0 - smoothstep(0.042, 0.068 + 0.014 * scorchNoise, vTorchSelfLocalPos.y);
-          float sideChar = smoothstep(0.32, 0.78, scorchNoise) * 0.48;
-          float charFactor = clamp(max(max(topChar, botChar * 0.88), sideChar), 0.0, 1.0);
-          float charKeep = mix(1.0, 0.11, charFactor);
-          float leatherEdgeAO = mix(0.42, 1.0, smoothstep(0.038, 0.052, vTorchSelfLocalPos.y));
+          float grainWarp = sin(vTorchSelfLocalPos.y * 52.0 + shaftAngle * 3.0) * 1.15
+                          + sin(vTorchSelfLocalPos.y * 116.0 - shaftAngle * 5.0) * 0.45;
+          float f1 = 0.5 + 0.5 * sin(shaftAngle * 9.0 + grainWarp);
+          float f2 = 0.5 + 0.5 * sin(shaftAngle * 23.0 - vTorchSelfLocalPos.y * 42.0 + grainWarp * 0.7);
+          float woodGrain = mix(0.76, 1.12, f1 * 0.48 + f2 * 0.52);
+          float scorchNoise = 0.5 + 0.32 * sin(shaftAngle * 3.0 + vTorchSelfLocalPos.y * 40.0 + 0.9)
+                            + 0.18 * cos(shaftAngle * 7.0 - vTorchSelfLocalPos.y * 66.0);
+          float topChar = smoothstep(0.058 - 0.014 * scorchNoise, 0.108, vTorchSelfLocalPos.y);
+          float botChar = 1.0 - smoothstep(0.040, 0.062 + 0.012 * scorchNoise, vTorchSelfLocalPos.y);
+          float sideChar = smoothstep(0.30, 0.76, scorchNoise) * 0.52;
+          float charFactor = clamp(max(max(topChar, botChar * 0.82), sideChar), 0.0, 1.0);
+          float charKeep = mix(1.0, 0.14, charFactor);
+          float leatherEdgeAO = mix(0.45, 1.0, smoothstep(0.038, 0.052, vTorchSelfLocalPos.y));
           float walnutPatch = (1.0 - charFactor) * leatherEdgeAO;
           vec3 hWoodCyl = normalize(tVDir + vec3(-0.18, 0.26, 0.95));
           float ndhW = max(0.0, dot(nView, hWoodCyl));
           float ndhW2 = ndhW * ndhW;
           float ndhW4 = ndhW2 * ndhW2;
-          float woodSatin = ndhW4 * ndhW4 * (0.28 + 0.72 * walnutPatch);
-          outgoingLight *= mix(vec3(1.0), vec3(0.54, 0.34, 0.16) * charKeep * leatherEdgeAO, woodMask * 0.88);
+          float woodSatin = ndhW4 * ndhW4 * (0.18 + 0.52 * walnutPatch);
+          outgoingLight *= mix(vec3(1.0), vec3(0.46, 0.32, 0.18) * charKeep * leatherEdgeAO, woodMask * 0.90);
           outgoingLight += woodMask * charKeep * leatherEdgeAO * woodGrain * (
-            (baseAlb * 1.95 + vec3(0.0075, 0.0028, 0.0005)) * (0.45 + 0.85 * walnutPatch) * camShade * vec3(1.42, 0.68, 0.20) +
-            woodSatin * 0.14 * vec3(1.42, 0.86, 0.38)
+            (baseAlb * 1.35 + vec3(0.0045, 0.0022, 0.0008)) * (0.42 + 0.64 * walnutPatch) * camShade * vec3(1.06, 0.66, 0.30) +
+            woodSatin * 0.040 * vec3(1.18, 0.82, 0.44)
           );
         }
       }
@@ -563,12 +528,13 @@ void main() {`,
           float b2 = b1 * b1; float b4 = b2 * b2; float b8 = b4 * b4; float specBroad = b8 * b8 * b4;
           float s1 = max(0.0, dot(nView, tHFlame));
           float s2 = s1 * s1; float s4 = s2 * s2; float s8 = s4 * s4; float specSharp = s8 * s8 * s8 * s8;
-          float hammerVar = 0.76 + 0.24 * sin(vTorchSelfLocalPos.y * 240.0 + vTorchSelfLocalPos.x * 180.0);
-          outgoingLight += cageIronMask * hammerVar * sideWallAO * (
-            (0.015 + 0.024 * ndvC * ndvC) * vec3(0.84, 0.86, 0.90) +
-            specBroad * 0.058 * vec3(1.08, 0.96, 0.82) +
-            specSharp * 0.135 * vec3(1.24, 1.12, 0.96) +
-            upYC * upYC * 0.050 * vec3(1.30, 0.80, 0.36)
+          float hammerVar = 0.56 + 0.36 * sin(vTorchSelfLocalPos.y * 240.0 + vTorchSelfLocalPos.x * 180.0)
+                          + 0.24 * cos(vTorchSelfLocalPos.y * 410.0 - vTorchSelfLocalPos.z * 290.0);
+          outgoingLight += cageIronMask * clamp(hammerVar, 0.38, 1.24) * sideWallAO * (
+            (0.008 + 0.015 * ndvC * ndvC) * vec3(0.82, 0.83, 0.85) +
+            specBroad * 0.064 * vec3(1.10, 0.96, 0.80) +
+            specSharp * 0.145 * vec3(1.26, 1.12, 0.94) +
+            upYC * upYC * 0.052 * vec3(1.30, 0.80, 0.36)
           );
           float upperIronMask = smoothstep(0.195, 0.268, vTorchSelfLocalPos.y) * tMetal;
           if (upperIronMask > 0.001) {
@@ -585,19 +551,12 @@ void main() {`,
             );
           }
         }
-        float topMouthLinen = smoothstep(0.236, 0.278, vTorchSelfLocalPos.y) * (1.0 - tMetal);
+        float topMouthLinen = smoothstep(0.252, 0.284, vTorchSelfLocalPos.y) * (1.0 - tMetal);
         if (topMouthLinen > 0.001) {
-          float upCrest = smoothstep(0.14, 0.72, max(0.0, nWorld.y));
-          float mWave = 0.52 + 0.48 * sin(vTorchSelfLocalPos.x * 115.0 + vTorchSelfLocalPos.z * 98.0 + vTorchSelfLocalPos.y * 62.0);
-          float coalCrackle = 0.55 + 0.45 * cos(vTorchSelfLocalPos.x * 260.0 - vTorchSelfLocalPos.z * 230.0 + vTorchSelfLocalPos.y * 140.0);
-          float charCrust = smoothstep(0.234, 0.258, vTorchSelfLocalPos.y) * (1.0 - smoothstep(0.264, 0.284, vTorchSelfLocalPos.y));
-          float emberLip = smoothstep(0.242, 0.274, vTorchSelfLocalPos.y) * (0.38 + 0.62 * upCrest) * mWave * coalCrackle;
-          float mCore = smoothstep(0.262, 0.288, vTorchSelfLocalPos.y) * (0.45 + 0.55 * upCrest);
-          outgoingLight *= mix(1.0, 0.52, charCrust * (1.0 - mCore));
-          outgoingLight += topMouthLinen * (
-            emberLip * 0.46 * vec3(2.25, 0.34, 0.02) +
-            mCore * mWave * 0.58 * vec3(2.75, 1.02, 0.12)
-          );
+          float upCrest = smoothstep(0.18, 0.76, max(0.0, nWorld.y));
+          float mWave = 0.56 + 0.44 * sin(vTorchSelfLocalPos.x * 115.0 + vTorchSelfLocalPos.z * 98.0 + vTorchSelfLocalPos.y * 62.0);
+          float mCore = smoothstep(0.268, 0.290, vTorchSelfLocalPos.y) * (0.40 + 0.60 * upCrest);
+          outgoingLight += topMouthLinen * mCore * mWave * 0.18 * vec3(1.85, 0.92, 0.24);
         }
       }
     } else {
@@ -634,7 +593,8 @@ void main() {`,
           outgoingLight *= mix(1.0, mix(0.38, 1.18, cordCrest), cordMask);
         }
         outgoingLight += rightSideMask * (
-          torchSidePow * (baseAlb * 0.078 + 0.014 * metalRim + cordMask * cordCrest * 0.036) * vec3(1.42, 0.58, 0.11) +
+          torchSidePow * (baseAlb * 0.072 * (1.0 - 0.65 * cordMask) + 0.014 * metalRim) * vec3(1.42, 0.58, 0.11) +
+          torchSidePow * cordMask * cordCrest * 0.015 * vec3(0.76, 0.74, 0.72) +
           (ndhP8 * 0.085 + ndhP32 * 0.24) * metalRim * scrapedBevel * (0.24 + 0.76 * baseAlb) * vec3(1.18, 1.22, 1.30)
         );
       }

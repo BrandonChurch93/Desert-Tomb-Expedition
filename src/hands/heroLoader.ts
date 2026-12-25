@@ -553,43 +553,30 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
         smoothstep01((0.0054 - rivetDist) / 0.0012) *
         (1 - brassRivet);
       const socketShade = 1.0 - 0.88 * socketRing;
-      // Rich oiled dark saddle-chestnut leather body (DS P1) + burnished antique-brass domed rivet studs
-      const br = 2.98 + 1.55 * rivetCrown;
-      const bg = 2.62 + 1.44 * rivetCrown;
-      const bb = 0.64 + 0.48 * rivetCrown;
-      // Re-Judge 180 Gap #2 + Re-Judge 192 Gap #2 (Trial 102 + 121): crisp burnished-steel edge-wear
-      // glint along the retaining collar upper & lower bevel rims to visually tie it to the sharpened claw tips
-      const collarRimTop = Math.exp(-Math.pow((y - 0.1246) / 0.0026, 2));
-      const collarRimBot = Math.exp(-Math.pow((y - 0.1036) / 0.0022, 2));
-      const collarRimBand = Math.max(collarRimTop, 0.78 * collarRimBot);
-      const upperChamferGlint =
-        collarRimBand *
-        (0.45 + 0.55 * smoothstep01((Math.abs(ny) - 0.04) / 0.36)) *
-        (0.68 + 0.32 * Math.sin(Math.atan2(z, x) * 11.0 + x * 240.0)) *
-        (1 - brassRivet);
-      // Q3 Trial 110 + 129 + 138: oiled saddle-leather bend burnish & crisp waxed-linen saddle-stitch thread highlights
+      // Rich oiled saddle-chestnut leather body (DS P1, Order 495el) + prominent domed antique-brass snap studs
+      const br = 3.15 + 1.65 * rivetCrown;
+      const bg = 2.68 + 1.48 * rivetCrown;
+      const bb = 0.62 + 0.46 * rivetCrown;
+      // Oiled saddle-leather bend burnish on protruding ears & subtle waxed-linen stitch highlights (no fake metallic rim glint on leather)
       const strapBendWear =
-        smoothstep01((r - 0.0148) / 0.0026) *
+        smoothstep01((r - 0.0144) / 0.0026) *
         loopEdge *
-        (0.65 + 0.35 * leatherGrain) *
+        (0.68 + 0.32 * leatherGrain) *
         (1 - brassRivet) *
         (1 - socketRing);
       const stitchThread =
         stitchRow *
-        smoothstep01((stitchDash - 0.70) / 0.22) *
+        smoothstep01((stitchDash - 0.72) / 0.22) *
         (1 - brassRivet);
       const lr =
-        (0.28 * edgeShade * socketShade + 0.16 * strapBendWear + 0.18 * stitchThread) * (1 - brassRivet) +
-        br * brassRivet +
-        0.22 * upperChamferGlint;
+        (0.56 * edgeShade * socketShade + 0.24 * strapBendWear + 0.14 * stitchThread) * (1 - brassRivet) +
+        br * brassRivet;
       const lg =
-        (0.105 * edgeShade * socketShade + 0.075 * strapBendWear + 0.13 * stitchThread) * (1 - brassRivet) +
-        bg * brassRivet +
-        0.13 * upperChamferGlint;
+        (0.245 * edgeShade * socketShade + 0.115 * strapBendWear + 0.095 * stitchThread) * (1 - brassRivet) +
+        bg * brassRivet;
       const lb =
-        (0.036 * edgeShade * socketShade + 0.028 * strapBendWear + 0.07 * stitchThread) * (1 - brassRivet) +
-        bb * brassRivet +
-        0.06 * upperChamferGlint;
+        (0.088 * edgeShade * socketShade + 0.042 * strapBendWear + 0.048 * stitchThread) * (1 - brassRivet) +
+        bb * brassRivet;
       cr = cr * (1 - loopMask) + lr * loopMask;
       cg = cg * (1 - loopMask) + lg * loopMask;
       cb = cb * (1 - loopMask) + lb * loopMask;
@@ -641,16 +628,16 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
         ) *
         wrapEndAO *
         palmOil;
-      // Warm dusty-hemp lift on worn exposed cord crowns while keeping crevices & palm grip deep tarred charcoal
-      const dustWarm =
-        (0.085 + 0.115 * lowerExposed) *
+      // Deep matte charcoal-black coarse twine grip (DS P1, Order 495el) with subtle cool-grey strand crest wear
+      const dustCool =
+        (0.016 + 0.022 * lowerExposed) *
         overlapCrown *
         (0.50 * cordCrest * strandWeave + 0.50 * frayFiber) *
-        (1.0 - 0.78 * cordGroove) *
+        (1.0 - 0.82 * cordGroove) *
         wrapEndAO;
-      cr = cr * (1 - wrapMask) + (0.095 * twineShade + dustWarm * 0.48) * wrapMask;
-      cg = cg * (1 - wrapMask) + (0.098 * twineShade + dustWarm * 0.38) * wrapMask;
-      cb = cb * (1 - wrapMask) + (0.110 * twineShade + dustWarm * 0.24) * wrapMask;
+      cr = cr * (1 - wrapMask) + (0.056 * twineShade + dustCool * 0.90) * wrapMask;
+      cg = cg * (1 - wrapMask) + (0.059 * twineShade + dustCool * 0.94) * wrapMask;
+      cb = cb * (1 - wrapMask) + (0.068 * twineShade + dustCool * 1.04) * wrapMask;
     }
 
     colors[i * 3] = cr;
@@ -726,47 +713,39 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         smoothstep01((0.0250 - r) / 0.0032);
       if (woodShaftBand > 0.005) {
         const thetaW = Math.atan2(z, x);
-        const fluteGrain = 0.5 + 0.5 * Math.sin(thetaW * 16.0 + 0.55 * Math.sin(y * 62.0 + thetaW * 2.0));
-        const fineFiber = 0.5 + 0.5 * Math.cos(thetaW * 38.0 - y * 95.0);
-        // Trial 115 + 127 + 133 + 142: deeper hand-hewn gouge-flute relief, seasoned cedar-walnut heartwood crests,
-        // soot/oil-darkened flute valleys, uneven pitch-drip runnels from the collar neck, overhead flame amber sheen & palm-rubbed grip polish
-        const fluteCrest = Math.pow(fluteGrain, 1.45);
-        const fluteValley = Math.pow(1.0 - fluteGrain, 1.65);
-        const adzeScallop = 0.93 + 0.07 * Math.sin(y * 155.0 + thetaW * 7.0) * Math.cos(y * 85.0 - thetaW * 5.0);
-        const growthRing = 0.92 + 0.08 * Math.sin(y * 190.0 + Math.cos(thetaW * 9.0) * 2.2);
-        const palmRub = smoothstep01((0.074 - y) / 0.036) * fluteCrest;
-        const flameWoodCatch =
-          smoothstep01((y - 0.058) / 0.022) *
-          smoothstep01((0.114 - y) / 0.014) *
-          fluteCrest *
-          (0.55 + 0.45 * fineFiber);
+        // Order 495el (DS T1): irregular organic weathered oak grain & broad soot-charred upper shaft (no regular vertical fluting)
+        const grainWarpW = 1.15 * Math.sin(y * 54.0 + thetaW * 3.0) + 0.55 * Math.cos(y * 118.0 - thetaW * 5.0);
+        const fluteGrain = 0.5 + 0.5 * Math.sin(thetaW * 7.0 + grainWarpW);
+        const fineFiber = 0.5 + 0.5 * Math.cos(thetaW * 23.0 - y * 130.0 + grainWarpW * 0.6);
+        const fluteCrest = Math.pow(fluteGrain, 1.25);
+        const fluteValley = Math.pow(1.0 - fluteGrain, 1.35);
+        const adzeScallop = 0.92 + 0.08 * Math.sin(y * 145.0 + thetaW * 5.0) * Math.cos(y * 82.0 - thetaW * 4.0);
+        const growthRing = 0.92 + 0.08 * Math.sin(y * 185.0 + Math.cos(thetaW * 6.0) * 2.4);
+        const palmRub = smoothstep01((0.068 - y) / 0.032) * fluteCrest;
         const grainShade =
-          (0.76 + (0.22 + 0.08 * palmRub) * fluteCrest * (0.70 + 0.30 * fineFiber) - 0.24 * fluteValley) *
+          (0.68 + (0.10 + 0.05 * palmRub) * fluteCrest * (0.68 + 0.32 * fineFiber) - 0.14 * fluteValley) *
           adzeScallop *
           growthRing;
-        // Warm aged-cedar/walnut wood tone with DS T1 weathered honey-oak mid-shaft streaks vs heat-charred collar-neck scorch (Trial 146 + Order 495ej)
         const midHoneyBand =
-          smoothstep01((y - 0.036) / 0.018) *
-          smoothstep01((0.096 - y) / 0.018);
+          smoothstep01((y - 0.034) / 0.016) *
+          smoothstep01((0.082 - y) / 0.018);
         const honeyStreak =
           midHoneyBand *
-          (0.35 + 0.65 * fluteCrest) *
-          smoothstep01((0.5 + 0.5 * Math.sin(thetaW * 9.0 + 0.7 * Math.cos(y * 42.0)) - 0.22) / 0.42);
+          (0.40 + 0.60 * fluteCrest) *
+          smoothstep01((0.5 + 0.5 * Math.sin(thetaW * 5.0 + 0.9 * Math.cos(y * 46.0)) - 0.28) / 0.44);
         const neckScorch =
-          smoothstep01((y - 0.078) / 0.028) *
-          (0.78 + 0.22 * Math.sin(thetaW * 5.0 + y * 48.0));
+          smoothstep01((y - 0.062) / 0.034) *
+          (0.76 + 0.24 * Math.sin(thetaW * 4.0 + y * 52.0));
         const pitchDrip =
-          smoothstep01((y - 0.068) / 0.042) *
+          smoothstep01((y - 0.056) / 0.046) *
           Math.pow(Math.max(0, 0.5 + 0.5 * Math.sin(thetaW * 4.0 + 0.8) * Math.cos(thetaW * 7.0 - 0.4)), 2.2) *
           (0.45 + 0.55 * fluteValley);
-        const chiselRing = Math.exp(-Math.pow((y - 0.109) / 0.0038, 2)) * (0.70 + 0.30 * fluteGrain);
         const woodShade =
-          (grainShade + 0.34 * honeyStreak + 0.12 * midHoneyBand * fluteCrest) *
-          (1.0 - 0.84 * neckScorch - 0.36 * pitchDrip) *
-          (1.0 - 0.24 * chiselRing);
-        const wr = woodShade * (0.90 + 0.18 * fluteCrest + 0.32 * honeyStreak + 0.04 * palmRub + 0.10 * flameWoodCatch - 0.08 * fluteValley);
-        const wg = woodShade * (0.78 + 0.10 * fluteCrest + 0.22 * honeyStreak + 0.02 * palmRub + 0.06 * flameWoodCatch - 0.10 * fluteValley - 0.10 * neckScorch);
-        const wb = woodShade * (0.64 + 0.10 * honeyStreak - 0.12 * fluteValley - 0.16 * neckScorch - 0.02 * flameWoodCatch);
+          (grainShade + 0.16 * honeyStreak) *
+          (1.0 - 0.82 * neckScorch - 0.32 * pitchDrip);
+        const wr = woodShade * (0.76 + 0.08 * fluteCrest + 0.16 * honeyStreak - 0.06 * fluteValley);
+        const wg = woodShade * (0.66 + 0.05 * fluteCrest + 0.11 * honeyStreak - 0.08 * fluteValley - 0.08 * neckScorch);
+        const wb = woodShade * (0.54 + 0.05 * honeyStreak - 0.09 * fluteValley - 0.12 * neckScorch);
         cr = cr * (1 - woodShaftBand) + wr * woodShaftBand;
         cg = cg * (1 - woodShaftBand) + wg * woodShaftBand;
         cb = cb * (1 - woodShaftBand) + wb * woodShaftBand;
@@ -915,55 +894,39 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         cb = cb * (1 - w) + ib * w;
       }
 
-      // 2) Oil-soaked burlap/pitch inner core: DS T1 warm sandy-khaki raw-jute woven burlap pillows bulging
-      //    behind the iron cage bars, with darkened hoop-cinch creases, coarse jute weave contrast,
-      //    and incandescent orange-gold ember-bed glow near the upper crown (Trial 108 + 120 + 135 + 150)
+      // 2) Woven burlap/hemp cloth core (DS T1, Order 495el): matte tan-olive raw sackcloth pillows
+      //    packed behind the iron cage bars, with darkened hoop-cinch folds and soft soot smudges near the top rim
+      //    (no glowing orange bark/ember cracks)
       if (burlapMask > 0.001) {
-        const topChar = smoothstep01((y - 0.254) / 0.032);
-        const lowerPitchChar = smoothstep01((0.194 - y) / 0.020) * smoothstep01((y - 0.170) / 0.008);
+        const topChar = smoothstep01((y - 0.258) / 0.028);
+        const lowerPitchChar = smoothstep01((0.188 - y) / 0.018) * smoothstep01((y - 0.170) / 0.008);
         const midBurlapBand =
-          smoothstep01((y - 0.180) / 0.018) *
-          smoothstep01((0.268 - y) / 0.022);
-        // Coarse raw-jute cross-weave warp/weft texture & subtle bulging burlap pillows between the iron hoops
-        const weaveWarp = 0.5 + 0.5 * Math.sin(y * 340.0 + theta * 2.0);
-        const weaveWeft = 0.5 + 0.5 * Math.cos(theta * 24.0 - y * 90.0);
-        const weaveRib = 0.72 + 0.34 * weaveWarp * (0.55 + 0.45 * weaveWeft);
-        // Cinch darkening near the horizontal hoop bands (y ~ 0.192, 0.228, 0.266) so burlap pillows bulge warmly between them
+          smoothstep01((y - 0.178) / 0.018) *
+          smoothstep01((0.272 - y) / 0.020);
+        // Balanced matte woven burlap warp/weft cloth texture & soft soot mottle
+        const weaveWarp = 0.5 + 0.5 * Math.sin(y * 320.0 + theta * 2.0);
+        const weaveWeft = 0.5 + 0.5 * Math.cos(theta * 28.0 - y * 85.0);
+        const weaveRib = 0.84 + 0.22 * (0.52 * weaveWarp + 0.48 * weaveWeft);
+        const sootMottle =
+          0.5 +
+          0.30 * Math.sin(theta * 5.0 + y * 95.0) +
+          0.20 * Math.cos(theta * 9.0 - y * 145.0);
         const hoopCinch =
           Math.exp(-Math.pow((y - 0.192) / 0.0065, 2)) +
           Math.exp(-Math.pow((y - 0.228) / 0.0070, 2)) +
           Math.exp(-Math.pow((y - 0.266) / 0.0070, 2));
-        const pillowLift = midBurlapBand * Math.max(0, 1.0 - 0.65 * Math.min(1, hoopCinch));
-        const emberFissure = Math.pow(0.5 + 0.5 * Math.cos(theta * 11.0 + y * 220.0) * Math.sin(y * 170.0 - theta * 5.0), 2.2);
-        const crownEmber =
-          smoothstep01((y - 0.232) / 0.026) *
-          smoothstep01((0.288 - y) / 0.014) *
-          (0.45 + 0.55 * emberFissure);
-        const coalCell = Math.pow(
-          0.5 + 0.5 * Math.sin(theta * 9.0 - y * 185.0) * Math.cos(y * 145.0 + theta * 6.0),
-          2.6,
-        );
-        const deepBasketBand =
-          smoothstep01((y - 0.205) / 0.022) *
-          smoothstep01((0.264 - y) / 0.020);
-        const midEmberCrack =
-          deepBasketBand *
-          (0.52 * Math.pow(emberFissure, 1.6) + 0.48 * coalCell) *
-          smoothstep01((0.0418 - r) / 0.0036);
-        const emberCore =
-          deepBasketBand *
-          Math.pow(coalCell * emberFissure, 1.45) *
-          smoothstep01((0.0415 - r) / 0.0034);
-        const charFactorR = (1.0 - 0.26 * topChar) * (1.0 - 0.28 * lowerPitchChar) * (1.0 - 0.24 * Math.min(1, hoopCinch));
-        const charFactorG = (1.0 - 0.32 * topChar) * (1.0 - 0.32 * lowerPitchChar) * (1.0 - 0.26 * Math.min(1, hoopCinch));
-        const charFactorB = (1.0 - 0.36 * topChar) * (1.0 - 0.36 * lowerPitchChar) * (1.0 - 0.28 * Math.min(1, hoopCinch));
-        // Warm sandy-khaki raw-jute burlap albedo lift matching DS T1's light woven sackcloth inside the iron cage
-        const juteR = 1.45 + 1.55 * pillowLift;
-        const juteG = 1.38 + 1.42 * pillowLift;
-        const juteB = 1.18 + 1.12 * pillowLift;
-        const br = juteR * weaveRib * charFactorR + 2.55 * crownEmber + 2.10 * midEmberCrack + 2.00 * emberCore;
-        const bg = juteG * weaveRib * charFactorG + 0.84 * crownEmber + 0.62 * midEmberCrack + 1.05 * emberCore;
-        const bb = juteB * weaveRib * charFactorB + 0.09 * crownEmber + 0.05 * midEmberCrack + 0.16 * emberCore;
+        const pillowLift = midBurlapBand * Math.max(0, 1.0 - 0.58 * Math.min(1, hoopCinch));
+        const rimSoot = topChar * (0.55 + 0.45 * sootMottle);
+        const charFactorR = (1.0 - 0.48 * rimSoot) * (1.0 - 0.22 * lowerPitchChar) * (1.0 - 0.26 * Math.min(1, hoopCinch));
+        const charFactorG = (1.0 - 0.50 * rimSoot) * (1.0 - 0.24 * lowerPitchChar) * (1.0 - 0.28 * Math.min(1, hoopCinch));
+        const charFactorB = (1.0 - 0.52 * rimSoot) * (1.0 - 0.26 * lowerPitchChar) * (1.0 - 0.30 * Math.min(1, hoopCinch));
+        // Muted tan-olive / warm khaki woven hemp sackcloth matching DS T1
+        const juteR = 1.62 + 1.15 * pillowLift;
+        const juteG = 1.54 + 1.06 * pillowLift;
+        const juteB = 1.24 + 0.82 * pillowLift;
+        const br = juteR * weaveRib * charFactorR;
+        const bg = juteG * weaveRib * charFactorG;
+        const bb = juteB * weaveRib * charFactorB;
         const w = headMask * burlapMask;
         cr = cr * (1 - w) + br * w;
         cg = cg * (1 - w) + bg * w;
