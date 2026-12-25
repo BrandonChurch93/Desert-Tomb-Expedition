@@ -1963,8 +1963,8 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
     // so the domed golden boss, 16 sun rays, and inlays sit clear of the palm/wrist/sleeve and angle toward
     // the explorer's view and left-hand torchlight (both XR and desktop). Every other pose restores default.
     if (pose === 'disc') {
-      toolMount.position.set(-mirror * 0.068, 0.086, -0.078);
-      toolMount.rotation.set(-0.22, -mirror * 0.42, mirror * 0.10);
+      toolMount.position.set(-mirror * 0.072, 0.112, -0.092);
+      toolMount.rotation.set(0.24, -mirror * 0.36, mirror * 0.08);
     } else {
       toolMount.position.set(0, -0.032, -0.056);
       toolMount.rotation.set(0, 0, 0);
