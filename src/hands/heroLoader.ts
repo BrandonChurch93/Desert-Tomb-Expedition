@@ -500,13 +500,13 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
         0.12 * Math.sin(x * 780.0 + y * 140.0) +
         0.06 * Math.cos(x * 1340.0 - z * 220.0);
       const clawTone =
-        (0.68 + 0.32 * tipBright + 0.22 * outerEdgeGleam) *
-        (1.0 - 0.64 * bevelShoulder) *
-        (1.0 - 0.66 * slotShadow) *
+        (0.34 + 0.56 * tipBright + 0.26 * outerEdgeGleam) *
+        (1.0 - 0.68 * bevelShoulder) *
+        (1.0 - 0.76 * slotShadow) *
         grindScratch;
-      cr = cr * (1 - clawMask) + 0.36 * clawTone * clawMask;
-      cg = cg * (1 - clawMask) + 0.42 * clawTone * clawMask;
-      cb = cb * (1 - clawMask) + 0.52 * clawTone * clawMask;
+      cr = cr * (1 - clawMask) + 0.32 * clawTone * clawMask;
+      cg = cg * (1 - clawMask) + 0.38 * clawTone * clawMask;
+      cb = cb * (1 - clawMask) + 0.48 * clawTone * clawMask;
     }
 
     // Blend leather belt loop (rich dark oiled saddle-chestnut leather with burnished top/bottom edges,

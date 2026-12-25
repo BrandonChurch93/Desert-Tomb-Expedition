@@ -321,20 +321,22 @@ void main() {`,
       outgoingLight *= mix(vec3(1.0), vec3(0.09, 0.13, 0.10), rimMask);
       // Flame-from-above directional falloff: upper turns catch stronger warm flame light, lower turns & folds fall off
       float headFalloff = 0.56 + 1.08 * smoothstep(0.162, 0.280, vTorchSelfLocalPos.y);
-      // Order 495em (DS T1): soft continuous tan-olive woven burlap/hemp cloth packed inside the iron cage —
-      // fine cloth weave lifting dark GLB horizontal troughs into continuous matte khaki sackcloth with soft top-rim soot
+      // Order 495eo (DS T1): continuous matte tan-olive woven burlap/hemp cloth packed inside the iron cage —
+      // compress GLB horizontal dash contrast into broad soft cloth folds with fine weave and upper-rim soot
       if (headLinenMask > 0.001) {
         float bAngle = atan(vTorchSelfLocalPos.z, vTorchSelfLocalPos.x);
-        float weftThread = 0.5 + 0.5 * sin(vTorchSelfLocalPos.y * 640.0 + sin(bAngle * 13.0) * 0.7);
-        float warpThread = 0.5 + 0.5 * sin(bAngle * 72.0 + sin(vTorchSelfLocalPos.y * 95.0) * 0.5);
-        float burlapWeave = mix(0.90, 1.06, 0.50 * weftThread + 0.50 * warpThread);
+        float weftThread = 0.5 + 0.5 * sin(vTorchSelfLocalPos.y * 680.0 + sin(bAngle * 13.0) * 0.7);
+        float warpThread = 0.5 + 0.5 * sin(bAngle * 76.0 + sin(vTorchSelfLocalPos.y * 95.0) * 0.5);
+        float burlapWeave = mix(0.92, 1.06, 0.50 * weftThread + 0.50 * warpThread);
+        float clothFold = 0.86 + 0.14 * sin(bAngle * 7.0 + vTorchSelfLocalPos.y * 55.0);
         float sootPatch = 0.5 + 0.30 * sin(bAngle * 5.0 + vTorchSelfLocalPos.y * 90.0) + 0.20 * cos(bAngle * 9.0 - vTorchSelfLocalPos.y * 140.0);
         float upperRimSoot = smoothstep(0.244, 0.278, vTorchSelfLocalPos.y) * (0.55 + 0.45 * sootPatch);
         float clothShade = mix(0.76, 1.0, smoothstep(0.168, 0.214, vTorchSelfLocalPos.y)) * (1.0 - 0.52 * upperRimSoot);
         float linenLum = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
         float upperBlowoutCap = mix(1.0, 1.0 / (1.0 + linenLum * 5.0), smoothstep(0.210, 0.268, vTorchSelfLocalPos.y));
-        outgoingLight *= mix(1.0, (0.24 + 0.38 * clothShade) * upperBlowoutCap * mix(1.0, burlapWeave, 0.36), headLinenMask);
-        outgoingLight += (baseAlb * 0.84 + vec3(0.030, 0.024, 0.015)) * headLinenMask * topWrap * camShade * headFalloff * (0.56 * clothShade) * burlapWeave * vec3(1.04, 0.89, 0.62);
+        vec3 burlapAlb = mix(vec3(0.115, 0.092, 0.056), baseAlb, 0.35);
+        outgoingLight *= mix(1.0, (0.14 + 0.24 * clothShade) * upperBlowoutCap * mix(1.0, burlapWeave, 0.28), headLinenMask);
+        outgoingLight += burlapAlb * headLinenMask * topWrap * camShade * headFalloff * (0.74 * clothShade * clothFold) * burlapWeave * vec3(1.02, 0.88, 0.62);
       }
       // Forged black iron cage (metallic): dark charcoal body with narrow warm-flame bevel & rivet glints (no pale outer Fresnel halo)
       if (headIronMask > 0.001) {
@@ -392,15 +394,16 @@ void main() {`,
         float brassRim = fRim * fRim * fRim * max(0.0, nWorld.y);
         float nzPos = max(0.0, nView.z);
         float nzSq = nzPos * nzPos;
-        vec3 lipPatinaTint = mix(vec3(1.0), vec3(0.52, 0.72, 0.58), verdigrisLip);
-        outgoingLight *= mix(vec3(1.0), vec3((0.18 + 0.56 * nzSq) * latheSeam) * lipPatinaTint, brassMask);
-        outgoingLight += baseAlb * brassMask * latheSeam * brushGrain * lipPatinaTint * clamp(0.32 + 0.68 * nWorld.y, 0.16, 1.0) * (nzSq * 0.88 + nzPos * 0.12) * 0.22 * vec3(0.84, 0.62, 0.22);
-        outgoingLight += brassMask * latheSeam * brushGrain * (
-          baseAlb * (brassBroad * 0.34 + brassSide * 0.26) * vec3(1.14, 0.86, 0.34) +
-          (brassSharp * 0.52 + brassRim * 0.30) * vec3(1.45, 1.16, 0.56)
+        float patinaMottle = 0.74 + 0.26 * sin(rAng * 17.0 + vTorchSelfLocalPos.y * 260.0) * cos(rAng * 11.0 - vTorchSelfLocalPos.y * 190.0);
+        vec3 lipPatinaTint = mix(vec3(1.0), vec3(0.36, 0.44, 0.34), verdigrisLip);
+        outgoingLight *= mix(vec3(1.0), vec3((0.15 + 0.48 * nzSq) * latheSeam * patinaMottle) * lipPatinaTint, brassMask);
+        outgoingLight += baseAlb * brassMask * latheSeam * brushGrain * patinaMottle * lipPatinaTint * clamp(0.32 + 0.68 * nWorld.y, 0.16, 1.0) * (nzSq * 0.88 + nzPos * 0.12) * 0.20 * vec3(0.76, 0.54, 0.18);
+        outgoingLight += brassMask * latheSeam * brushGrain * patinaMottle * (
+          baseAlb * (brassBroad * 0.26 + brassSide * 0.22) * vec3(1.02, 0.74, 0.28) +
+          (brassSharp * 0.34 + brassRim * 0.22) * vec3(1.18, 0.88, 0.38)
         );
         outgoingLight += brassMask * rivetHead * (
-          (brassSharp * brassSharp * 0.42 + max(brassSharp, brassSide) * 0.26 + max(0.0, nWorld.y) * 0.14) * vec3(1.38, 1.06, 0.44)
+          (brassSharp * brassSharp * 0.34 + max(brassSharp, brassSide) * 0.22 + max(0.0, nWorld.y) * 0.12) * vec3(1.18, 0.88, 0.36)
         );
       }
       // Dark charred wood shaft (Y = 0.040..0.122) & stitched cognac-brown leather grip wrap (Y = -0.105..0.040, DS T1)
