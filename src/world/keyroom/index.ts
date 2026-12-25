@@ -10,6 +10,7 @@ import {
   countGeometryTriangles,
   makeTransform,
 } from './geometry';
+import { gateBridgeSpill, gateBridgeSpillUnder } from './bridgeSpillGate';
 import { createKeyroomMaterials } from './materials';
 import {
   KEYROOM_AREA_ID,
@@ -181,7 +182,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     const spec = KEYROOM_TORCHES[i];
     const isRightKeyTorch = spec.id === 'torch_right_wall';
     const light = new THREE.PointLight(
-      isRightKeyTorch ? 0xffa648 : 0xffc272,
+      // Paler flame colours: with the Bridge's orange fire light held back at the entry wall (bridgeSpillGate.ts),
+      // the two torches alone light the room and its limestone reads pale, not orange (Order 495ei).
+      isRightKeyTorch ? 0xffd8a8 : 0xffe0b8,
       KEYROOM_TORCH_LIGHT.baseIntensity * (isRightKeyTorch ? 0.94 : 0.68),
       KEYROOM_TORCH_LIGHT.distance * (isRightKeyTorch ? 1.15 : 0.78),
       1.45,
@@ -224,6 +227,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   let heroCounterweightWeathered = false;
   let heroTombKeyPolished = false;
   const clonedShellMaterials: THREE.Material[] = [];
+  // Every material made for the room after the first build also gets the Bridge-light gate (Order 495ei).
+  const keepShellMaterial = (m: THREE.Material): void => {
+    gateBridgeSpill(m);
+    clonedShellMaterials.push(m);
+  };
   const tmpMatrix = new THREE.Matrix4();
 
   // Darken the pale cream counterweight drum on hero_keyroom_gears_assembly via bone-weighted vertex colors
@@ -391,7 +399,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
         cloned.needsUpdate = true;
-        clonedShellMaterials.push(cloned);
+        keepShellMaterial(cloned);
         obj.material = cloned;
       }
       applied = true;
@@ -465,7 +473,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           }
         }
         cloned.needsUpdate = true;
-        clonedShellMaterials.push(cloned);
+        keepShellMaterial(cloned);
         obj.material = cloned;
         applied = true;
       }
@@ -679,6 +687,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   let loadedRubbleSand: LoadedKeyroomRubbleSandAsset | null = null;
   let loadedDustMote: MadeMoteCard | null = null;
 
+  // Everything built in code is on the group by now: gate its lit materials against the Bridge's fire light (Order 495ei).
+  gateBridgeSpillUnder(group);
+
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
       ? Promise.all([loadBridgeKeyroom(), atlas.ready])
@@ -705,7 +716,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 normalScale: new THREE.Vector2(1.85, 1.85),
                 color: 0x9c9284,
               });
-              clonedShellMaterials.push(slabLimestoneMat);
+              keepShellMaterial(slabLimestoneMat);
               origSlabMesh.material = slabLimestoneMat;
             }
             if (origSpikesMesh) {
@@ -723,7 +734,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 warmSpikeMat.roughness = 0.48;
                 warmSpikeMat.metalness = 0.44;
                 warmSpikeMat.needsUpdate = true;
-                clonedShellMaterials.push(warmSpikeMat);
+                keepShellMaterial(warmSpikeMat);
                 origSpikesMesh.material = warmSpikeMat;
               }
             }
@@ -798,7 +809,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       side: srcMat.side,
                     });
                     weatheredBySrc.set(cacheKey, weathered);
-                    clonedShellMaterials.push(weathered);
+                    keepShellMaterial(weathered);
                     if (
                       nodeName === 'bk_keyroom_shell' &&
                       srcMat.name === 'bk_sandstone_blocks' &&
@@ -1533,7 +1544,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                   side: THREE.DoubleSide,
                   depthWrite: false,
                 });
-                clonedShellMaterials.push(bakedWebMat);
+                keepShellMaterial(bakedWebMat);
                 cobwebsMesh.material = bakedWebMat;
                 cobwebsMesh.userData = {
                   ...cobwebsMesh.userData,
@@ -1568,6 +1579,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 };
               }
             }
+            // The Blender-made room parts wear their own materials: gate them too (Order 495ei).
+            gateBridgeSpillUnder(group, clonedShellMaterials);
             return true;
           })
           .catch((err) => {
@@ -1590,6 +1603,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   )
     .then((handle) => {
       smallScorpions = handle;
+      if (handle) gateBridgeSpillUnder(group);
       handle?.update(lastTime, creatureScatterStartTime);
       return handle !== null;
     })
