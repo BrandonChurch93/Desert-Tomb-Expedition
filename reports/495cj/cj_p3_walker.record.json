@@ -1,0 +1,188 @@
+{
+  "project": "Desert Tomb Expedition",
+  "madeAtMountainTime": "Dec 24, 2026, 5:05:02 PM MST",
+  "commit": "445aab3f57d78303705405a20f36c6a476a05b09",
+  "branch": "candidate/film-madelight-once-495cj",
+  "workingTreeClean": true,
+  "codeHash": "2634cdbdb9b4ca28cc50982e3b6fb20a4add4e5c109578353ba18d07fa525ac3",
+  "machine": {
+    "hostname": "space-sandbox",
+    "platform": "linux",
+    "arch": "x64",
+    "release": "6.1.155",
+    "cpus": 4,
+    "cpuModel": "Intel(R) Xeon(R) Processor @ 2.90GHz",
+    "memGb": 7.8,
+    "node": "v20.20.2"
+  },
+  "what": "tools/record-walk.mjs",
+  "command": "node tools/record-walk.mjs --from-tick 16341 --ticks 504 --size 320x180 --fps 5 --tier film --camera walker --kings-schedule tools/film-kings-schedule.json --frames-dir /home/user/workspace/escape_work/out/work/495cj/cj_p3_walker",
+  "tier": "film",
+  "seed": null,
+  "size": "320x180",
+  "fps": 5,
+  "tickHz": 60,
+  "fromTick": 16341,
+  "ticks": 504,
+  "framesAsked": 42,
+  "framesWritten": 42,
+  "firstFrameTick": 16341,
+  "lastFrameTick": 16833,
+  "startState": {
+    "tick": 16341,
+    "stateId": "keyroom_trap_active",
+    "areaId": "6",
+    "walker": [
+      -0.5378385754204525,
+      -3.5,
+      -69.3018489458978
+    ]
+  },
+  "endState": {
+    "tick": 16833,
+    "stateId": "gallery_entry",
+    "areaId": "7",
+    "walker": [
+      -1.8659171244533945,
+      -3.5,
+      -75.33127209224678
+    ]
+  },
+  "eyes": [
+    {
+      "name": "walker",
+      "source": "the walker's eye",
+      "firstTick": 16341,
+      "lastTick": 16833,
+      "frames": 42,
+      "firstCamera": null,
+      "lastCamera": null,
+      "pageOpenedAfresh": false
+    }
+  ],
+  "pieceStart": {
+    "rule": "tools/lib/film-kings.mjs",
+    "schedule": {
+      "file": "film-kings-schedule.json",
+      "sha256": "009fb4e1eff3fe990970ca6d67cc102fd54464bb8fa292f2d60b818ed68cd830",
+      "fromTick": 15046,
+      "toTick": 22450,
+      "changes": 81
+    },
+    "starts": [
+      {
+        "tick": 16341,
+        "covered": true,
+        "warmTicks": [],
+        "by": "tier",
+        "tableTierAtOpen": "film",
+        "kings": 17,
+        "onLighterModel": 0,
+        "tableTier": [
+          "film"
+        ],
+        "wrong": []
+      }
+    ]
+  },
+  "cameraFile": null,
+  "secondsPerFrame": {
+    "mean": 5.031,
+    "median": 5.368,
+    "min": 1.775,
+    "max": 37.935,
+    "first": 37.935
+  },
+  "secondsOfEachFrame": [
+    37.935,
+    2.087,
+    1.789,
+    1.895,
+    1.815,
+    1.916,
+    1.867,
+    1.849,
+    1.934,
+    1.888,
+    1.799,
+    1.858,
+    1.87,
+    1.963,
+    1.859,
+    1.826,
+    1.775,
+    1.796,
+    10.521,
+    6.817,
+    6.414,
+    6.034,
+    5.754,
+    5.709,
+    5.691,
+    5.772,
+    5.719,
+    5.741,
+    5.875,
+    6.091,
+    5.617,
+    5.47,
+    5.814,
+    5.678,
+    5.646,
+    5.431,
+    5.312,
+    5.405,
+    5.241,
+    5.368,
+    5.142,
+    5.32
+  ],
+  "wallSeconds": 234.612,
+  "pageErrors": [],
+  "chromium": {
+    "executablePath": "/home/user/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell",
+    "revision": "1255",
+    "kind": "chromium headless shell",
+    "version": "Google Chrome for Testing 159.0.8154.6",
+    "browserVersion": "159.0.8154.6",
+    "flags": [
+      "--use-angle=swiftshader",
+      "--use-gl=angle",
+      "--enable-unsafe-swiftshader",
+      "--ignore-gpu-blocklist",
+      "--force-color-profile=srgb",
+      "--force-device-scale-factor=1",
+      "--disable-gpu-vsync",
+      "--disable-background-timer-throttling",
+      "--disable-renderer-backgrounding",
+      "--disable-backgrounding-occluded-windows",
+      "--hide-scrollbars",
+      "--mute-audio"
+    ]
+  },
+  "outsideLaunchFlags": [],
+  "droppedLaunchFlags": [],
+  "launchFlags": [
+    "--use-angle=swiftshader",
+    "--use-gl=angle",
+    "--enable-unsafe-swiftshader",
+    "--ignore-gpu-blocklist",
+    "--force-color-profile=srgb",
+    "--force-device-scale-factor=1",
+    "--disable-gpu-vsync",
+    "--disable-background-timer-throttling",
+    "--disable-renderer-backgrounding",
+    "--disable-backgrounding-occluded-windows",
+    "--hide-scrollbars",
+    "--mute-audio"
+  ],
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+  "sound": "none: the clip has no sound stream",
+  "clip": null,
+  "rawFrames": {
+    "folder": "cj_p3_walker",
+    "files": 42,
+    "name": "frame-%06d.png",
+    "encodeLater": "ffmpeg -framerate 5 -i frame-%06d.png -an -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart <out.mp4>"
+  }
+}
