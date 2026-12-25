@@ -171,8 +171,9 @@ describe('Order 495ea (b): canyon walls at night show beds and a moon rim', () =
     expect(ESCAPE_ROCK_NIGHT_RELIEF_GLSL).toContain('moonLuma += vEscRockBed.z * escRock * escDetail;');
   });
 
-  it('keeps the costly work off the picture points: two noise reads per picture point, the rest per wall point', () => {
-    expect((ESCAPE_ROCK_NIGHT_RELIEF_GLSL.match(/escRockNoise\(/g) ?? []).length).toBe(2);
+  it('keeps the costly work off the picture points: one noise read per picture point, the rest per wall point', () => {
+    expect((ESCAPE_ROCK_NIGHT_RELIEF_GLSL.match(/escRockNoise\(/g) ?? []).length).toBe(1);
+    expect(ESCAPE_ROCK_NIGHT_RELIEF_GLSL).not.toContain('sin(');
     expect(ESCAPE_ROCK_NIGHT_RELIEF_GLSL).not.toContain('normalize(');
     expect(ESCAPE_ROCK_NIGHT_RELIEF_GLSL).not.toContain('pow(');
     expect(ESCAPE_ROCK_NIGHT_RELIEF_GLSL).not.toContain('cameraPosition');
@@ -186,7 +187,7 @@ describe('Order 495ea (b): canyon walls at night show beds and a moon rim', () =
 
   it('the rock program has a new key, the other night modes keep theirs', () => {
     const src = readSource('./nightSky.ts');
-    expect(src).toContain("mode === 'rock' ? 'v6' : 'v4'");
+    expect(src).toContain("mode === 'rock' ? 'v7' : 'v4'");
   });
 });
 

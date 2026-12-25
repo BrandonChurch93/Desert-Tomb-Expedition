@@ -516,7 +516,7 @@ float escRockNoise(vec2 p) {
  *  - beds: level layers of rock, each with its own tone, a dark seam at its foot and a lit lip above the seam;
  *    the layers rise and fall a little along the wall, thin sheets run inside each layer, and faint upright
  *    joints break a layer into blocks;
- *  - grain: a finer mottling and a broad one, so a bed is not one flat tone;
+ *  - grain: a fine mottling (per picture point) and a broad one (per wall point), so a bed is not one flat tone;
  *  - moon face: faces turned to the moon (the same way the night light `camp_sunset_sun` shines);
  *  - rim: faces seen edge-on, so ribs and the lip of the gap carry a cool line;
  *  - height: the upper wall takes more than the foot, which stays in the canyon's shadow.
@@ -550,16 +550,15 @@ export const ESCAPE_ROCK_NIGHT_RELIEF_GLSL = `  {
     vec2 escUv = vEscRockUv;
     float escBedY = vEscRockBed.x;
     float escBroad = vEscRockBed.y;
-    float escGrain = escRockNoise(escUv * vec2(3.10, 9.00) + 17.0);
-    float escFine = escRockNoise(escUv * vec2(12.0, 34.0) + 5.0);
+    float escGrain = escRockNoise(escUv * vec2(4.60, 13.0) + 17.0);
     float escBedF = fract(escBedY);
     float escBedTone = escRockHash(vec2(floor(escBedY), 3.7));
     float escSeam = 1.0 - smoothstep(0.0, 0.08, escBedF);
     float escLip = smoothstep(0.06, 0.12, escBedF) * (1.0 - smoothstep(0.12, 0.30, escBedF));
-    float escLam = 0.5 + 0.5 * sin(escUv.y * 23.0 + escBroad * 5.0 + escGrain * 2.0);
+    float escLam = abs(fract(escUv.y * 3.66 + escBroad * 0.80 + escGrain * 0.32) - 0.5) * 2.0;
     float escJoint = 1.0 - smoothstep(0.0, 0.035, abs(fract(escUv.x * 0.38 + escBedTone * 3.1 + escBroad * 0.30) - 0.5));
     float escRock = (0.72 + 0.44 * escBedTone) * (1.0 + 0.35 * escLip) * (1.0 - 0.50 * escSeam)
-      * (1.0 - 0.22 * escJoint) * (0.82 + 0.36 * escLam) * (0.66 + 0.68 * escGrain) * (0.84 + 0.32 * escFine) * (0.80 + 0.40 * escBroad);
+      * (1.0 - 0.22 * escJoint) * (0.82 + 0.36 * escLam) * (0.58 + 0.84 * escGrain) * (0.80 + 0.40 * escBroad);
     float escDetail = clamp(0.50 + rockLuma * 22.0, 0.50, 1.20);
     moonLuma += vEscRockBed.z * escRock * escDetail;
   }`;
@@ -599,8 +598,8 @@ function ensureUnlitNightMoonlight(
   mat.userData.escapeUnlitNightUniform = nightBlendUniform;
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey?.bind(mat);
-  // Order 495ea: the rock grade changed (strata and a moon rim), so its program key moved on (v6); the others keep v4.
-  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-escape-unlit-${mode}-night-${mode === 'rock' ? 'v6' : 'v4'}`;
+  // Order 495ea: the rock grade changed (strata and a moon rim), so its program key moved on (v7); the others keep v4.
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-escape-unlit-${mode}-night-${mode === 'rock' ? 'v7' : 'v4'}`;
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevCompile) prevCompile(shader, renderer);
     shader.uniforms.uEscapeUnlitNightBlend = nightBlendUniform;
