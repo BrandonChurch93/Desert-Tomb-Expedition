@@ -22,10 +22,12 @@
 //   --camera     the eye every frame is drawn through (Order 495ar): walker (the default: the walker's own eye, the
 //                recorder as it was) or a named film camera of src/capture/filmShots.ts (S01 to S13b), or a name of
 //                the --camera-file. A film camera runs its whole move over the piece: its start at the first frame,
-//                its end at the last
+//                its end at the last frame of the piece drawn at film.fps (Ruling 538zy: the camera is placed by
+//                tick, never by frame number; a clip of more frames a second holds the end on the ticks after it)
 //   --cuts       several eyes in one run, as tick:name pairs in rising tick order, for example
 //                7920:walker,7980:S04,8040:walker. Each holds from its tick to the tick before the next one; the first
 //                tick must be --from-tick. A film camera runs its whole move over its own stretch
+//   --move-fps   the frames a second whose frames a camera's move spans (default: config film.fps)
 //   --camera-file a JSON file of proposed cameras ({ "cameras": [{ "id", "startPos", "endPos", "startLookAt",
 //                "endLookAt", "vfovDeg" }] }), sampled by the same rule as the film cameras; a name found there wins
 //
@@ -78,7 +80,7 @@ export const WALKER_EYE = 'walker';
  * The stretches of a piece, one for each eye: `--camera name` is one stretch over all frames, `--cuts tick:name,...`
  * is one for each pair. Each stretch holds the frames (indices into `plan`) it covers; a stretch with no frame is an error.
  */
-export function planCuts({ plan, camera, cuts }) {
+export function planCuts({ plan, camera, cuts, movePlan = plan }) {
   if (camera !== undefined && cuts !== undefined) throw new Error('record-walk: give --camera or --cuts, not both');
   const first = plan[0]; const last = plan[plan.length - 1];
   let pairs;
@@ -99,13 +101,31 @@ export function planCuts({ plan, camera, cuts }) {
     const until = i + 1 < pairs.length ? pairs[i + 1].tick : Infinity;
     const frames = []; for (let k = 0; k < plan.length; k++) if (plan[k] >= c.tick && plan[k] < until) frames.push(k);
     if (!frames.length) throw new Error(`record-walk: the cut ${c.tick}:${c.name} holds no frame`);
-    return { name: c.name, fromTick: c.tick, firstFrame: frames[0], lastFrame: frames[frames.length - 1], firstTick: plan[frames[0]], lastTick: plan[frames[frames.length - 1]], frames: frames.length };
+    // Ruling 538zy: a camera's move spans the ticks this stretch shows when drawn at the move's own frames a second.
+    const grid = movePlan.filter((t) => t >= c.tick && t < until);
+    const moveFirstTick = grid.length ? grid[0] : plan[frames[0]]; const moveLastTick = grid.length ? grid[grid.length - 1] : moveFirstTick;
+    return { name: c.name, fromTick: c.tick, firstFrame: frames[0], lastFrame: frames[frames.length - 1], firstTick: plan[frames[0]], lastTick: plan[frames[frames.length - 1]], frames: frames.length, moveFirstTick, moveLastTick };
   });
 }
 
-/** How far along its move a film camera stands at frame k of its stretch: 0 at the first frame, 1 at the last (0 for a stretch of one frame). */
-export function moveT(cut, k) {
-  return cut.lastFrame > cut.firstFrame ? (k - cut.firstFrame) / (cut.lastFrame - cut.firstFrame) : 0;
+/**
+ * How far along its move a film camera stands at a tick (Ruling 538zy): 0 at the stretch's first move tick, 1 at its
+ * last, held at 0 before and at 1 after (0 for a span of one tick). A function of the tick alone, so a tick shows the
+ * same camera at any frames a second. At the move's own frames a second this is, bit for bit, the old rule by frame
+ * number: (k - firstFrame) / (lastFrame - firstFrame).
+ */
+export function moveT(cut, tick) {
+  const span = cut.moveLastTick - cut.moveFirstTick;
+  if (!(span > 0)) return 0;
+  const t = (tick - cut.moveFirstTick) / span;
+  return t < 0 ? 0 : t > 1 ? 1 : t;
+}
+
+/** The ticks a camera's move is laid over: the frames of the same ticks drawn at moveFps (at least one). */
+export function planMoveTicks({ ticks, moveFps, tickHz, fromTick = 0 }) {
+  if (!Number.isFinite(moveFps) || moveFps <= 0) throw new Error(`record-walk: --move-fps must be a number above 0 (got ${moveFps})`);
+  const frames = Math.max(1, Math.round((ticks * moveFps) / tickHz));
+  return Array.from({ length: frames }, (_, k) => fromTick + Math.round((k * tickHz) / moveFps));
 }
 
 /** A camera of the --camera-file at t in [0, 1]: the rule of sampleFilmShotCamera in src/capture/filmShots.ts (an eased straight move). */
@@ -190,7 +210,8 @@ export async function main(argv = process.argv.slice(2)) {
   const framesDir = a['frames-dir'] ? resolve(String(a['frames-dir'])) : null;
   if (!outPath && !framesDir) throw new Error('record-walk: give --out <file.mp4>, --frames-dir <dir>, or both');
   const plan = planFrames({ ticks, fps, tickHz, fromTick });
-  const cuts = planCuts({ plan, camera: a.camera, cuts: a.cuts });
+  const moveFps = Number(a['move-fps'] ?? config.film?.fps ?? fps);
+  const cuts = planCuts({ plan, camera: a.camera, cuts: a.cuts, movePlan: moveFps === fps ? plan : planMoveTicks({ ticks, moveFps, tickHz, fromTick }) });
   const cameraFile = a['camera-file'] ? resolve(String(a['camera-file'])) : null;
   const fileCameras = cameraFile ? readCameraFile(cameraFile) : new Map();
   const anyCamera = cuts.some((c) => c.name !== WALKER_EYE);
@@ -305,7 +326,7 @@ export async function main(argv = process.argv.slice(2)) {
       }
       if (plan[k] > tick) { await stepTicks(plan[k] - tick); tick = plan[k]; }
       if (cut.name !== WALKER_EYE) {
-        const t = moveT(cut, k);
+        const t = moveT(cut, plan[k]);
         const cam = fileCameras.has(cut.name) ? sampleFileCamera(fileCameras.get(cut.name), t) : await call('filmCamera', cut.name, t);
         await call('setCamera', cam.pos, cam.lookAt, cam.vfovDeg);
         cameraSet = true;
@@ -341,12 +362,13 @@ export async function main(argv = process.argv.slice(2)) {
     command: `node tools/record-walk.mjs ${argv.join(' ')}`,
     codeHash: code,
     tier, seed, size: `${size.width}x${size.height}`, fps, tickHz, fromTick, ticks,
+    cameraPlacedBy: 'tick', moveFps,
     framesAsked: plan.length,
     framesWritten: written,
     firstFrameTick: plan[0],
     lastFrameTick: plan[plan.length - 1],
     startState, endState,
-    eyes: cuts.map((c) => ({ name: c.name, source: c.source ?? 'the walker\'s eye', firstTick: c.firstTick, lastTick: c.lastTick, frames: c.frames, firstCamera: c.firstCamera ?? null, lastCamera: c.lastCamera ?? null, pageOpenedAfresh: c.pageOpenedAfresh === true })),
+    eyes: cuts.map((c) => ({ name: c.name, source: c.source ?? 'the walker\'s eye', firstTick: c.firstTick, lastTick: c.lastTick, frames: c.frames, moveFirstTick: c.moveFirstTick, moveLastTick: c.moveLastTick, firstCamera: c.firstCamera ?? null, lastCamera: c.lastCamera ?? null, pageOpenedAfresh: c.pageOpenedAfresh === true })),
     pieceStart: kingsSchedule ? { rule: 'tools/lib/film-kings.mjs', schedule: { file: kingsSchedule.file, sha256: kingsSchedule.sha256, fromTick: kingsSchedule.fromTick, toTick: kingsSchedule.toTick, changes: kingsSchedule.flips.length }, starts: pieceStarts } : null,
     cameraFile: cameraFile ? { file: cameraFile.slice(cameraFile.lastIndexOf('/') + 1), sha256: await sha256File(cameraFile) } : null,
     secondsPerFrame: seconds.length
