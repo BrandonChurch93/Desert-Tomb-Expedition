@@ -325,6 +325,11 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       }
       built.flameCoreMesh.instanceMatrix.needsUpdate = true;
       built.flameOuterMesh.instanceMatrix.needsUpdate = true;
+      // Order 495cu (a): three.js keeps an instanced mesh's bounding sphere from the first draw and sorts see-through
+      // meshes by its centre, so the draw order hung on the tick a page happened to draw first. Dropped here, the
+      // sphere is worked out again from the places just written (the same is done for the mirrors below).
+      built.flameCoreMesh.boundingSphere = null;
+      built.flameOuterMesh.boundingSphere = null;
     }
 
     // Floating dust motes drifting slowly through the sun shaft and firelight (day only)
@@ -340,6 +345,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         built.dustMotesMesh.setMatrixAt(i, tmpMatrix);
       }
       built.dustMotesMesh.instanceMatrix.needsUpdate = true;
+      built.dustMotesMesh.boundingSphere = null; // Order 495cu (a): as for the flames above
     }
   };
 
