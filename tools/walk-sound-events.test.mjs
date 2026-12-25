@@ -13,6 +13,19 @@ import {
   sliceFilmCutEvents,
 } from './walk-sound-events.mjs';
 
+const PRIVATE_SFX_DIR = join(REPO_ROOT, 'audio/private/sfx/ship');
+const MISSING_PRIVATE_AUDIO_LINE =
+  'Missing git-ignored private audio folder: audio/private/sfx/ship (absent or empty)';
+
+function hasPrivateAudioFiles(dir) {
+  if (!existsSync(dir)) return false;
+  try {
+    return readdirSync(dir).length > 0;
+  } catch {
+    return false;
+  }
+}
+
 describe('Order 495cq: tools/walk-sound-events.mjs pure-Node sound-event logger', () => {
   it('parseArgs parses --take, --sfx-dir, --json, and --help', () => {
     const parsed = parseArgs(['--take', 'out/work/test-take', '--json']);
@@ -130,14 +143,21 @@ describe('Order 495cq: tools/walk-sound-events.mjs pure-Node sound-event logger'
     }
   }, 60_000);
 
-  it('classifyMissingEvents flags U01/U02/H25 as missing even if a WAV exists', () => {
-    const sfxDir = join(REPO_ROOT, 'audio/private/sfx/ship');
+  it('classifyMissingEvents flags U01/U02/H25 as missing even if a WAV exists', (ctx) => {
+    if (!hasPrivateAudioFiles(PRIVATE_SFX_DIR)) {
+      if (process.env.REQUIRE_PRIVATE_AUDIO === '1') {
+        throw new Error(MISSING_PRIVATE_AUDIO_LINE);
+      }
+      console.warn(MISSING_PRIVATE_AUDIO_LINE);
+      ctx.skip();
+      return;
+    }
     const out = classifyMissingEvents(
       [
         { cue: 'A01', kind: 'loop', tick: 0, timeS: 0, silent: false, areaId: '1', stateId: 'camp', reason: 'bed' },
         { cue: 'U01', kind: 'shot', tick: 10, timeS: 0.16, silent: false, areaId: '1', stateId: 'camp', reason: 'msg' },
       ],
-      { sfxDir },
+      { sfxDir: PRIVATE_SFX_DIR },
     );
     expect(out.presentCount).toBe(1);
     expect(out.missingCount).toBe(1);
