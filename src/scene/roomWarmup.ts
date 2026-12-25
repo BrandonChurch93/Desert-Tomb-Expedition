@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { finishDoorwayMasonry } from '../world/escape/doorwayMasonry';
+import { GALLERY_LIGHTING_CONFIG } from '../world/gallery/lighting';
 
 /**
  * Ruling 529d Part A — Incremental `compileAsync` shader warmup for rooms behind a closed door.
@@ -716,6 +717,60 @@ export function buildBurialDoorwayMasonryWarmupProxy(): { mesh: THREE.Mesh; disp
   return { mesh, dispose: () => { geom.dispose(); mat.dispose(); map.dispose(); normalMap.dispose(); orm.dispose(); } };
 }
 
+const CROSSING_OFFSCREEN_MAT_NAMES = new Set([
+  'escape_hero_toppling_column_pbr', 'hands_forged_iron_holder_glb',
+  'tomb_prop_offering_bowl_pbr', 'escape_fallen_king2_phong',
+]);
+
+/** Pre-links `CubemapToCubeUV` and `PMREMGGXConvolution` matching Gallery's `zoneCubeTarget` LOD_MAX (Order 495dj). */
+export function prelinkPmremCubeShaders(renderer: WarmupRendererLike): (() => void) | null {
+  const gl = renderer as unknown as Partial<THREE.WebGLRenderer>;
+  if (typeof gl.getContext !== 'function' || typeof gl.setRenderTarget !== 'function' || typeof gl.getRenderTarget !== 'function') return null;
+  const prevTarget = gl.getRenderTarget();
+  const cubeTarget = new THREE.WebGLCubeRenderTarget(GALLERY_LIGHTING_CONFIG.filmPerGoldCaptureSize, { type: THREE.HalfFloatType });
+  cubeTarget.texture.colorSpace = THREE.LinearSRGBColorSpace;
+  const pmrem = new THREE.PMREMGenerator(gl as THREE.WebGLRenderer);
+  let out: THREE.WebGLRenderTarget | null = null;
+  try { out = pmrem.fromCubemap(cubeTarget.texture); } finally { out?.dispose(); cubeTarget.dispose(); gl.setRenderTarget(prevTarget); }
+  return () => pmrem.dispose();
+}
+
+/** Pre-links the 4 offscreen (`tm0:k14`) crossing cube-face materials in-place (Order 495dj). */
+function prelinkCrossingOffscreenK14(ctx: EngineWarmupStepContext, req: EngineRoomWarmupSlotRequest): void {
+  if (typeof ctx.renderer.setRenderTarget !== 'function' || typeof ctx.renderer.getRenderTarget !== 'function') return;
+  const seen = new Set<string>();
+  const targets: THREE.Object3D[] = [];
+  ctx.scene.traverse((obj) => {
+    const m = (obj as THREE.Mesh).material;
+    if (!m) return;
+    for (const mat of Array.isArray(m) ? m : [m]) {
+      if (mat && CROSSING_OFFSCREEN_MAT_NAMES.has(mat.name) && !seen.has(mat.name)) { seen.add(mat.name); targets.push(obj); }
+    }
+  });
+  if (targets.length === 0) return;
+  const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType });
+  const prevTarget = ctx.renderer.getRenderTarget();
+  const prevTm = ctx.renderer.toneMapping;
+  const savedVis = revealHiddenAncestors(ctx.scene, targets);
+  const savedMasks: Array<{ obj: THREE.Object3D; mask: number }> = [];
+  try {
+    req.onBeforeSlice?.();
+    ctx.renderer.setRenderTarget(rt);
+    ctx.renderer.toneMapping = THREE.NoToneMapping;
+    for (const obj of targets) {
+      if (obj.layers.mask === 0) { savedMasks.push({ obj, mask: obj.layers.mask }); obj.layers.mask = ctx.camera.layers.mask; }
+      ctx.renderer.compile(obj, ctx.camera, ctx.scene);
+    }
+  } finally {
+    req.onAfterSlice?.();
+    ctx.renderer.toneMapping = prevTm;
+    ctx.renderer.setRenderTarget(prevTarget);
+    for (const e of savedMasks) e.obj.layers.mask = e.mask;
+    for (const e of savedVis) e.obj.visible = e.visible;
+    rt.dispose();
+  }
+}
+
 const SCORPION_WARMUP_FOG_EXP2 = new THREE.FogExp2(0x140f0a, 0.015);
 
 interface PendingCompileSlice {
@@ -803,6 +858,8 @@ export class EngineWarmupQueue {
   private lastSteppedFrameToken = -1;
   private totalCompileSlices = 0;
   private totalJitSlices = 0;
+  private pmremPrelinkDispose: (() => void) | null = null;
+  private pmremPrelinked = false;
 
   enqueueDeferredObject(
     root: THREE.Object3D,
@@ -869,6 +926,9 @@ export class EngineWarmupQueue {
     this.deferredJobs = [];
     for (const slot of this.roomSlots.values()) slot.syntheticDispose?.();
     this.roomSlots.clear();
+    this.pmremPrelinkDispose?.();
+    this.pmremPrelinkDispose = null;
+    this.pmremPrelinked = false;
     this.pendingCompile = null;
     this.lastSteppedFrameToken = -1;
     for (const job of dangling) {
@@ -1232,6 +1292,11 @@ export class EngineWarmupQueue {
         includeUntagged,
       );
       if (req.id === 'burialK14' || req.id === 'pillarsBridgeK14') {
+        if (!this.pmremPrelinked) {
+          this.pmremPrelinked = true;
+          this.pmremPrelinkDispose = prelinkPmremCubeShaders(ctx.renderer);
+        }
+        prelinkCrossingOffscreenK14(ctx, req);
         const proxy = buildBurialDoorwayMasonryWarmupProxy();
         state.syntheticDispose = proxy.dispose;
         state.queue.unshift(proxy.mesh);
