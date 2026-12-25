@@ -452,4 +452,26 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     mesh.geometry.dispose();
     mat.dispose();
   });
+
+  it('compiles detached doorway-masonry proxy in burialK14 without attaching to scene or worldRoot', () => {
+    const q = new EngineWarmupQueue();
+    const worldRoot = new THREE.Group();
+    const compiled: THREE.Object3D[] = [];
+    const renderer: WarmupRendererLike = {
+      compile: vi.fn(),
+      compileAsync: (obj) => { compiled.push(obj); return Promise.resolve(obj); },
+    };
+    const res = q.stepFrame({
+      frameToken: 1, renderer, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), worldRoot,
+      allowMainTargetFallback: true, activeRoomSlots: [{ id: 'burialK14', areaIds: ['8'], batchSize: 4 }],
+    });
+    expect(res.phase).toBe('compile');
+    expect(compiled).toHaveLength(1);
+    const proxy = compiled[0] as THREE.Mesh;
+    expect(proxy.parent).toBeNull();
+    expect(worldRoot.children).toHaveLength(0);
+    expect((proxy.material as THREE.MeshStandardMaterial).customProgramCacheKey()).toBe('escape-doorway-masonry-v7');
+    expect(proxy.geometry.attributes.uv1).toBeDefined();
+    q.reset();
+  });
 });

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { finishDoorwayMasonry } from '../world/escape/doorwayMasonry';
 
 /**
  * Ruling 529d Part A — Incremental `compileAsync` shader warmup for rooms behind a closed door.
@@ -689,6 +690,30 @@ interface RoomSlotState {
   warmedLightSig: string | null;
   warmedObjectKeys: WeakMap<THREE.Object3D, string>;
   jitWarmedKeys: Set<string>;
+  syntheticDispose?: (() => void) | null;
+}
+
+/** Detached 1x1-texture warmup proxy for `escape_hero_doorway_masonry_pbr` (Order 495dc). */
+export function buildBurialDoorwayMasonryWarmupProxy(): { mesh: THREE.Mesh; dispose: () => void } {
+  const geom = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+  if (geom.attributes.uv && !geom.attributes.uv1) geom.setAttribute('uv1', geom.attributes.uv);
+  const mkTex = (rgba: number[], cs: THREE.ColorSpace) => {
+    const t = new THREE.DataTexture(new Uint8Array(rgba), 1, 1);
+    t.colorSpace = cs;
+    t.needsUpdate = true;
+    return t;
+  };
+  const map = mkTex([128, 128, 128, 255], THREE.SRGBColorSpace);
+  const normalMap = mkTex([128, 128, 255, 255], THREE.NoColorSpace);
+  const orm = mkTex([255, 255, 0, 255], THREE.NoColorSpace);
+  const mat = new THREE.MeshStandardMaterial({
+    name: 'escape_hero_doorway_masonry_pbr',
+    map, normalMap, aoMap: orm, aoMapIntensity: 0.85, roughnessMap: orm, metalnessMap: orm,
+  });
+  finishDoorwayMasonry(mat);
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.name = 'escape_hero_doorway_masonry_warmup_proxy';
+  return { mesh, dispose: () => { geom.dispose(); mat.dispose(); map.dispose(); normalMap.dispose(); orm.dispose(); } };
 }
 
 const SCORPION_WARMUP_FOG_EXP2 = new THREE.FogExp2(0x140f0a, 0.015);
@@ -842,6 +867,7 @@ export class EngineWarmupQueue {
   reset(): void {
     const dangling = this.deferredJobs;
     this.deferredJobs = [];
+    for (const slot of this.roomSlots.values()) slot.syntheticDispose?.();
     this.roomSlots.clear();
     this.pendingCompile = null;
     this.lastSteppedFrameToken = -1;
@@ -1196,6 +1222,8 @@ export class EngineWarmupQueue {
     }
 
     if (state.warmedLightSig !== sig) {
+      state.syntheticDispose?.();
+      state.syntheticDispose = null;
       state.queue = collectWarmupMeshesForAreas(
         ctx.worldRoot,
         req.areaIds,
@@ -1203,6 +1231,11 @@ export class EngineWarmupQueue {
         envMapOnly,
         includeUntagged,
       );
+      if (req.id === 'burialK14' || req.id === 'pillarsBridgeK14') {
+        const proxy = buildBurialDoorwayMasonryWarmupProxy();
+        state.syntheticDispose = proxy.dispose;
+        state.queue.unshift(proxy.mesh);
+      }
       state.cursor = 0;
       state.warmedLightSig = sig;
       state.warmedObjectKeys = new WeakMap<THREE.Object3D, string>();
