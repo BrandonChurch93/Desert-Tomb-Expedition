@@ -49,11 +49,11 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
   const sandCurtain = new THREE.MeshLambertMaterial({
     name: 'escape_sand_curtain',
     map: atlas.sandCurtain,
-    color: 0xfff3d4,
-    emissive: new THREE.Color(0xdcb978),
-    emissiveIntensity: 0.72,
+    color: 0xffda78,
+    emissive: new THREE.Color(0xf2b644),
+    emissiveIntensity: 1.18,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.78,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -141,10 +141,10 @@ diffuseColor.a *= smoothstep(0.06, 0.46, vEscapeCurtainUvY) * smoothstep(0.98, 0
   const dustHazeSheet = new THREE.MeshBasicMaterial({
     name: 'escape_dust_haze_sheet',
     map: atlas.dustHaze,
-    color: 0xf4dfb4,
+    color: 0xf0be62,
     vertexColors: true,
     transparent: true,
-    opacity: 0.34,
+    opacity: 0.25,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
