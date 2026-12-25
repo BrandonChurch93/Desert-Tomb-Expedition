@@ -720,7 +720,57 @@ export function buildBurialDoorwayMasonryWarmupProxy(): { mesh: THREE.Mesh; disp
 const CROSSING_OFFSCREEN_MAT_NAMES = new Set([
   'escape_hero_toppling_column_pbr', 'hands_forged_iron_holder_glb',
   'tomb_prop_offering_bowl_pbr', 'escape_fallen_king2_phong',
+  'explorer_hands_mpfb_pbr', 'explorer_cuff_canvas_pbr',
+  'explorer_cuff_leather_pbr',
 ]);
+
+const BURIAL_K14_HIDDEN_WARMUP_MAT_NAMES = new Set([
+  'burial_far_doorway_blocker_mat',
+  'escape_hero_sand_mounds_pbr',
+  'escape_fallen_king2_phong',
+  'escape_hero_toppling_column_pbr',
+  'escape_hero_falling_blocks_pbr',
+  'bridge_flame_plume_baked',
+  'ramp_night_lintel_seal_mat',
+]);
+
+const PILLARS_BRIDGE_PRIORITY_AREAS = new Set(['6', '7', '8']);
+
+function effectiveAreaIdOf(obj: THREE.Object3D): string | undefined {
+  let cur: THREE.Object3D | null = obj;
+  while (cur) {
+    const aid = cur.userData?.areaId;
+    if (typeof aid === 'string') return aid;
+    cur = cur.parent;
+  }
+  return undefined;
+}
+
+function hasBurialHiddenWarmupMat(obj: THREE.Object3D): boolean {
+  const m = (obj as THREE.Mesh).material;
+  if (!m) return false;
+  for (const mat of Array.isArray(m) ? m : [m]) {
+    if (mat && BURIAL_K14_HIDDEN_WARMUP_MAT_NAMES.has(mat.name)) return true;
+  }
+  return false;
+}
+
+function collectBurialHiddenWarmupMeshes(scene: THREE.Object3D): THREE.Object3D[] {
+  const seen = new Set<string>();
+  const out: THREE.Object3D[] = [];
+  scene.traverse((obj) => {
+    const m = (obj as THREE.Mesh).material;
+    if (!m) return;
+    for (const mat of Array.isArray(m) ? m : [m]) {
+      if (!mat || !BURIAL_K14_HIDDEN_WARMUP_MAT_NAMES.has(mat.name)) continue;
+      const key = mat.name === 'bridge_flame_plume_baked' ? meshVariantKey(obj) : mat.name;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(obj);
+    }
+  });
+  return out;
+}
 
 /** Pre-links `CubemapToCubeUV` and `PMREMGGXConvolution` matching Gallery's `zoneCubeTarget` LOD_MAX (Order 495dj). */
 export function prelinkPmremCubeShaders(renderer: WarmupRendererLike): (() => void) | null {
@@ -735,26 +785,50 @@ export function prelinkPmremCubeShaders(renderer: WarmupRendererLike): (() => vo
   return () => pmrem.dispose();
 }
 
-/** Pre-links the 4 offscreen (`tm0:k14`) crossing cube-face materials in-place (Order 495dj). */
-function prelinkCrossingOffscreenK14(ctx: EngineWarmupStepContext, req: EngineRoomWarmupSlotRequest): void {
+const VARIANT_KEYED_OFFSCREEN_MAT_NAMES = new Set([
+  'hands_forged_iron_holder_glb',
+  'tomb_prop_offering_bowl_pbr',
+]);
+
+/** Pre-links offscreen (`tm0:k14`/`tm0:k0`) cube-face materials matching Gallery's `zoneCubeCamera` state (Orders 495dj, 495dq). */
+function prelinkCrossingOffscreenK14(
+  ctx: EngineWarmupStepContext,
+  req: EngineRoomWarmupSlotRequest,
+  alreadyPrelinked?: Set<string>,
+): void {
   if (typeof ctx.renderer.setRenderTarget !== 'function' || typeof ctx.renderer.getRenderTarget !== 'function') return;
-  const seen = new Set<string>();
+  const seen = alreadyPrelinked ?? new Set<string>();
   const targets: THREE.Object3D[] = [];
+  const firePointsKey = '__gallery_env_capture_fire_points__';
   ctx.scene.traverse((obj) => {
+    if (obj.name === 'gallery_env_capture_fire_points' && !seen.has(firePointsKey)) {
+      const childMesh = obj.children.find((c) => (c as THREE.Mesh).isMesh);
+      if (childMesh) { seen.add(firePointsKey); targets.push(childMesh); }
+      return;
+    }
     const m = (obj as THREE.Mesh).material;
     if (!m) return;
     for (const mat of Array.isArray(m) ? m : [m]) {
-      if (mat && CROSSING_OFFSCREEN_MAT_NAMES.has(mat.name) && !seen.has(mat.name)) { seen.add(mat.name); targets.push(obj); }
+      if (!mat || !CROSSING_OFFSCREEN_MAT_NAMES.has(mat.name)) continue;
+      const key = VARIANT_KEYED_OFFSCREEN_MAT_NAMES.has(mat.name) ? meshVariantKey(obj) : mat.name;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      targets.push(obj);
     }
   });
   if (targets.length === 0) return;
   const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType });
+  rt.texture.colorSpace = THREE.LinearSRGBColorSpace;
   const prevTarget = ctx.renderer.getRenderTarget();
   const prevTm = ctx.renderer.toneMapping;
+  const xr = ctx.renderer.xr as { enabled?: boolean } | undefined;
+  const hadXrEnabled = xr !== undefined && typeof xr.enabled === 'boolean';
+  const prevXr = hadXrEnabled ? xr.enabled : undefined;
   const savedVis = revealHiddenAncestors(ctx.scene, targets);
   const savedMasks: Array<{ obj: THREE.Object3D; mask: number }> = [];
   try {
     req.onBeforeSlice?.();
+    if (hadXrEnabled) xr.enabled = false;
     ctx.renderer.setRenderTarget(rt);
     ctx.renderer.toneMapping = THREE.NoToneMapping;
     for (const obj of targets) {
@@ -763,6 +837,7 @@ function prelinkCrossingOffscreenK14(ctx: EngineWarmupStepContext, req: EngineRo
     }
   } finally {
     req.onAfterSlice?.();
+    if (hadXrEnabled) xr.enabled = prevXr;
     ctx.renderer.toneMapping = prevTm;
     ctx.renderer.setRenderTarget(prevTarget);
     for (const e of savedMasks) e.obj.layers.mask = e.mask;
@@ -860,6 +935,7 @@ export class EngineWarmupQueue {
   private totalJitSlices = 0;
   private pmremPrelinkDispose: (() => void) | null = null;
   private pmremPrelinked = false;
+  private offscreenPrelinked = new Set<string>();
 
   enqueueDeferredObject(
     root: THREE.Object3D,
@@ -929,6 +1005,7 @@ export class EngineWarmupQueue {
     this.pmremPrelinkDispose?.();
     this.pmremPrelinkDispose = null;
     this.pmremPrelinked = false;
+    this.offscreenPrelinked.clear();
     this.pendingCompile = null;
     this.lastSteppedFrameToken = -1;
     for (const job of dangling) {
@@ -1291,12 +1368,33 @@ export class EngineWarmupQueue {
         envMapOnly,
         includeUntagged,
       );
+      if (req.id === 'pillarsBridgeK14') {
+        const ahead: THREE.Object3D[] = [];
+        const rest: THREE.Object3D[] = [];
+        for (const obj of state.queue) {
+          const aid = effectiveAreaIdOf(obj);
+          if (aid !== undefined && PILLARS_BRIDGE_PRIORITY_AREAS.has(aid)) ahead.push(obj);
+          else rest.push(obj);
+        }
+        state.queue = ahead.concat(rest);
+      }
       if (req.id === 'burialK14' || req.id === 'pillarsBridgeK14') {
         if (!this.pmremPrelinked) {
           this.pmremPrelinked = true;
           this.pmremPrelinkDispose = prelinkPmremCubeShaders(ctx.renderer);
         }
-        prelinkCrossingOffscreenK14(ctx, req);
+        prelinkCrossingOffscreenK14(ctx, req, this.offscreenPrelinked);
+        const queued = new Set(state.queue);
+        const hiddenToPrepend: THREE.Object3D[] = [];
+        for (const hiddenMesh of collectBurialHiddenWarmupMeshes(ctx.scene)) {
+          if (!queued.has(hiddenMesh)) {
+            queued.add(hiddenMesh);
+            hiddenToPrepend.push(hiddenMesh);
+          }
+        }
+        if (hiddenToPrepend.length > 0) {
+          state.queue.unshift(...hiddenToPrepend);
+        }
         const proxy = buildBurialDoorwayMasonryWarmupProxy();
         state.syntheticDispose = proxy.dispose;
         state.queue.unshift(proxy.mesh);
@@ -1306,13 +1404,26 @@ export class EngineWarmupQueue {
       state.warmedObjectKeys = new WeakMap<THREE.Object3D, string>();
       state.jitWarmedKeys.clear();
     } else if (state.cursor >= state.queue.length) {
-      const fresh = collectWarmupMeshesForAreas(
+      if (req.id === 'burialK14' || req.id === 'pillarsBridgeK14') {
+        prelinkCrossingOffscreenK14(ctx, req, this.offscreenPrelinked);
+      }
+      const candidates = collectWarmupMeshesForAreas(
         ctx.worldRoot,
         req.areaIds,
         hiddenNames,
         envMapOnly,
         includeUntagged,
-      ).filter((obj) => {
+      );
+      if (req.id === 'burialK14' || req.id === 'pillarsBridgeK14') {
+        const seenCand = new Set(candidates);
+        for (const hiddenMesh of collectBurialHiddenWarmupMeshes(ctx.scene)) {
+          if (!seenCand.has(hiddenMesh)) {
+            seenCand.add(hiddenMesh);
+            candidates.push(hiddenMesh);
+          }
+        }
+      }
+      const fresh = candidates.filter((obj) => {
         const prevKey = state.warmedObjectKeys.get(obj);
         return prevKey === undefined || prevKey !== objectMaterialStateKey(obj);
       });
@@ -1324,13 +1435,20 @@ export class EngineWarmupQueue {
 
     if (state.cursor >= state.queue.length) return 0;
 
-    const batchSize = Math.max(1, req.batchSize);
+    const batchSize = Math.max(
+      1,
+      req.id === 'pillarsBridgeK14'
+        ? Math.max(req.batchSize, DEFAULT_WARMUP_BATCH_SIZE * 2)
+        : req.batchSize,
+    );
     const slice: THREE.Object3D[] = [];
     let needsHidden = false;
     while (state.cursor < state.queue.length && slice.length < batchSize) {
       const obj = state.queue[state.cursor];
       state.cursor += 1;
-      const isNamedHidden = hiddenNameSet !== null && hiddenNameSet.has(obj.name);
+      const isNamedHidden =
+        (hiddenNameSet !== null && hiddenNameSet.has(obj.name)) ||
+        ((req.id === 'burialK14' || req.id === 'pillarsBridgeK14') && hasBurialHiddenWarmupMat(obj));
       if (!obj.visible && !isNamedHidden) {
         state.warmedObjectKeys.set(obj, objectMaterialStateKey(obj));
         continue;
@@ -1343,7 +1461,7 @@ export class EngineWarmupQueue {
 
     this.dispatchCompileAsync(
       slice,
-      null,
+      needsHidden ? ctx.scene : null,
       needsHidden,
       Boolean(req.requiresMainTarget),
       req.onBeforeSlice,

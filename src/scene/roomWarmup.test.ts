@@ -503,4 +503,122 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     expect(renderer.toneMapping).toBe(THREE.ACESFilmicToneMapping);
     q.reset(); mesh.geometry.dispose(); mat.dispose();
   });
+
+  it('Order 495dq: pillarsBridgeK14 prioritizes Areas 6-8 ahead of 4-5 and drains in batches of at least 8', () => {
+    const q = new EngineWarmupQueue();
+    const scene = new THREE.Scene();
+    const worldRoot = new THREE.Group();
+    scene.add(worldRoot);
+    const makeAreaMesh = (areaId: string, matName: string) => {
+      const g = new THREE.Group();
+      g.userData.areaId = areaId;
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ name: matName }));
+      g.add(mesh);
+      worldRoot.add(g);
+      return mesh;
+    };
+    const m4 = makeAreaMesh('4', 'pillars_a4_mat');
+    const m5 = makeAreaMesh('5', 'bridge_a5_mat');
+    const m6 = makeAreaMesh('6', 'keyroom_a6_mat');
+    const m7 = makeAreaMesh('7', 'gallery_a7_mat');
+    const m8 = makeAreaMesh('8', 'burial_a8_mat');
+    const compiled: string[] = [];
+    const renderer: WarmupRendererLike = {
+      toneMapping: THREE.ACESFilmicToneMapping,
+      compile: () => new Set(),
+      compileAsync: (obj) => {
+        const mat = (obj as THREE.Mesh).material as THREE.Material;
+        compiled.push(mat.name);
+        return Promise.resolve(obj);
+      },
+    };
+    q.stepFrame({
+      frameToken: 1, renderer, scene, camera: new THREE.PerspectiveCamera(), worldRoot,
+      allowMainTargetFallback: true,
+      activeRoomSlots: [{ id: 'pillarsBridgeK14', areaIds: ['4', '5', '6', '7', '8'], batchSize: 1 }],
+    });
+    // Proxy + all 5 meshes fit in the >=8 batch on frame 1, with Areas 6-8 before 4-5
+    expect(compiled.length).toBe(6);
+    expect(compiled.indexOf('keyroom_a6_mat')).toBeLessThan(compiled.indexOf('pillars_a4_mat'));
+    expect(compiled.indexOf('gallery_a7_mat')).toBeLessThan(compiled.indexOf('pillars_a4_mat'));
+    expect(compiled.indexOf('burial_a8_mat')).toBeLessThan(compiled.indexOf('bridge_a5_mat'));
+    q.reset();
+    for (const m of [m4, m5, m6, m7, m8]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
+  });
+
+  it('Order 495dq: burialK14 reveals hidden Escape/Burial materials during compileAsync and restores visibility in finally', () => {
+    const q = new EngineWarmupQueue();
+    const scene = new THREE.Scene();
+    const worldRoot = new THREE.Group();
+    const hiddenParent = new THREE.Group();
+    hiddenParent.visible = false;
+    const mat = new THREE.MeshStandardMaterial({ name: 'escape_hero_sand_mounds_pbr' });
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat);
+    mesh.visible = false;
+    hiddenParent.add(mesh);
+    worldRoot.add(hiddenParent);
+    scene.add(worldRoot);
+    const seen: Array<{ name: string; parentVis: boolean; meshVis: boolean }> = [];
+    const renderer: WarmupRendererLike = {
+      toneMapping: THREE.ACESFilmicToneMapping,
+      compile: () => new Set(),
+      compileAsync: (obj) => {
+        const m = (obj as THREE.Mesh).material as THREE.Material;
+        seen.push({ name: m.name, parentVis: hiddenParent.visible, meshVis: mesh.visible });
+        return Promise.resolve(obj);
+      },
+    };
+    // Frame 1 compiles proxy + hidden mesh (batchSize 2)
+    q.stepFrame({
+      frameToken: 1, renderer, scene, camera: new THREE.PerspectiveCamera(), worldRoot,
+      allowMainTargetFallback: true,
+      activeRoomSlots: [{ id: 'burialK14', areaIds: ['8'], batchSize: 2 }],
+    });
+    expect(seen).toContainEqual({ name: 'escape_hero_sand_mounds_pbr', parentVis: true, meshVis: true });
+    expect(hiddenParent.visible).toBe(false);
+    expect(mesh.visible).toBe(false);
+    q.reset(); mesh.geometry.dispose(); mat.dispose();
+  });
+
+  it('Order 495dq: prelinkCrossingOffscreenK14 disables xr.enabled, prelinks distinct material variants, and restores xr.enabled in finally', () => {
+    const q = new EngineWarmupQueue();
+    const scene = new THREE.Scene();
+    const g2 = new THREE.Group(); g2.userData.areaId = '2';
+    const holderEarly = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ name: 'hands_forged_iron_holder_glb' }));
+    holderEarly.name = 'holder_early';
+    g2.add(holderEarly); scene.add(g2);
+    const g7 = new THREE.Group(); g7.userData.areaId = '7';
+    const holderGallery = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ name: 'hands_forged_iron_holder_glb', vertexColors: true }));
+    holderGallery.name = 'holder_gallery';
+    g7.add(holderGallery); scene.add(g7);
+    const handsMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ name: 'explorer_hands_mpfb_pbr' }));
+    handsMesh.name = 'hands_mesh';
+    scene.add(handsMesh);
+
+    let curTarget: THREE.WebGLRenderTarget | null = null;
+    const xr = { enabled: true, isPresenting: true };
+    const seen: Array<{ objName: string; xrEnabled: boolean; colorSpace: string | undefined }> = [];
+    const renderer: WarmupRendererLike = {
+      toneMapping: THREE.ACESFilmicToneMapping,
+      xr,
+      getRenderTarget: () => curTarget,
+      setRenderTarget: (t) => { curTarget = t; },
+      compile: (obj) => {
+        seen.push({ objName: obj.name, xrEnabled: xr.enabled, colorSpace: curTarget?.texture.colorSpace });
+        return new Set();
+      },
+      compileAsync: (obj) => Promise.resolve(obj),
+    };
+    q.stepFrame({
+      frameToken: 1, renderer, scene, camera: new THREE.PerspectiveCamera(), worldRoot: new THREE.Group(),
+      allowMainTargetFallback: true, activeRoomSlots: [{ id: 'pillarsBridgeK14', areaIds: ['5'], batchSize: 1 }],
+    });
+    expect(seen).toContainEqual({ objName: 'holder_early', xrEnabled: false, colorSpace: THREE.LinearSRGBColorSpace });
+    expect(seen).toContainEqual({ objName: 'holder_gallery', xrEnabled: false, colorSpace: THREE.LinearSRGBColorSpace });
+    expect(seen).toContainEqual({ objName: 'hands_mesh', xrEnabled: false, colorSpace: THREE.LinearSRGBColorSpace });
+    expect(xr.enabled).toBe(true);
+    expect(curTarget).toBeNull();
+    q.reset();
+    for (const m of [holderEarly, holderGallery, handsMesh]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
+  });
 });
