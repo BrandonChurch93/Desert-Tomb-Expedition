@@ -123,9 +123,9 @@ export async function attachTreasuryBanglesBeads(
     aoMap: orm,
     aoMapIntensity: 0.9,
     roughnessMap: orm,
-    roughness: 1.0,
+    roughness: 0.78,
     metalnessMap: orm,
-    metalness: 1.0,
+    metalness: 0.55,
   });
 
   let meshCount = 0;

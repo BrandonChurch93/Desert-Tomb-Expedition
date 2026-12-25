@@ -254,9 +254,9 @@ export const TREASURY_SCONCE = {
   // R13 isolated local physical falloff (no dynamic shadows, no extra lamp, no exposure shift)
   // Warm pale ivory-amber torchlight so grey-taupe carved stone stays cool grey-taupe while gold gleams.
   lightColor: 0xffddb8,
-  baseIntensity: 6.4,
-  distance: 5.65,
-  decay: 2.35,
+  baseIntensity: 18.0,
+  distance: 6.45,
+  decay: 1.55,
   primaryFlickerHz: 6.2,
   secondaryFlickerHz: 11.7,
   flickerAmplitude: 0.14,
