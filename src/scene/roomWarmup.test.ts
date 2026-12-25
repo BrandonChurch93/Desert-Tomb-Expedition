@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  buildEscapeNightSkyWarmupProxies,
+  buildOffscreenFirePointWarmupProxy,
   collectWarmupMeshesForAreas,
   EngineWarmupQueue,
   PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
@@ -532,5 +534,38 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     wVis.add(aVis);
     const collectedVis = collectWarmupMeshesForAreas(wVis, ['7'], [], false, false, ctx);
     expect(collectedVis.map((o) => o.name)).toEqual(['vis_mat_mesh']);
+  });
+
+  it('builds detached fire-point and escape night-sky warmup proxies with 1x1 stand-in sky texture (Order 495cv-b)', () => {
+    const fp = buildOffscreenFirePointWarmupProxy();
+    expect(fp.objects.length).toBe(1);
+    const fpMesh = fp.objects[0] as THREE.Mesh;
+    expect(fpMesh.parent).toBeNull();
+    expect((fpMesh.material as THREE.MeshBasicMaterial).toneMapped).toBe(false);
+    fp.dispose();
+
+    const ctx = {
+      fog: new THREE.Fog(0x000000, 1, 50),
+      toneMapping: THREE.CustomToneMapping,
+      outputColorSpace: THREE.SRGBColorSpace,
+      offscreenTarget: false,
+      lightSig: 'p14',
+    };
+    const night = buildEscapeNightSkyWarmupProxies(ctx);
+    expect(night.objects.length).toBeGreaterThanOrEqual(3);
+    for (const obj of night.objects) {
+      let root: THREE.Object3D = obj;
+      while (root.parent) root = root.parent;
+      expect(root instanceof THREE.Scene).toBe(false);
+    }
+    const skyProxy = night.objects.find((o) => o.name === 'escape_night_sky_dome') as THREE.Mesh | undefined;
+    expect(skyProxy).toBeDefined();
+    const skyMat = skyProxy!.material as THREE.MeshBasicMaterial;
+    expect(skyMat.transparent).toBe(true);
+    const skyImg = skyMat.map?.image as { width?: number; height?: number } | undefined;
+    expect(skyImg?.width).toBe(1);
+    expect(skyImg?.height).toBe(1);
+    expect(skyMat.map?.colorSpace).toBe(THREE.SRGBColorSpace);
+    night.dispose();
   });
 });

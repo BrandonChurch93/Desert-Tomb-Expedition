@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { createExteriorNightFraming } from '../world/escape/exteriorNightFraming';
+import { createNightSkyDome, createNightStarfieldPoints } from '../world/escape/nightSky';
 
 /**
  * Ruling 529d Part A — Incremental `compileAsync` shader warmup for rooms behind a closed door.
@@ -883,6 +885,149 @@ interface RoomSlotState {
   warmedLightSig: string | null;
   warmedObjectKeys: WeakMap<THREE.Object3D, string>;
   jitWarmedKeys: Set<string>;
+  syntheticDispose: (() => void) | null;
+}
+
+export interface DetachedWarmupProxyBundle {
+  objects: THREE.Object3D[];
+  dispose: () => void;
+}
+
+/**
+ * Order 495cv / 495cy: Detached proxy matching `gallery_env_capture_fire_points`
+ * (`src/world/gallery/lighting.ts:836-845`), which stays out of the scene tree between
+ * CubeCamera captures per Ruling 538qz item 2. Compiled against `scene` without being
+ * attached to `worldRoot` or `scene`, and retained until `reset()` or `slotSig` rebuild
+ * so Three.js `WebGLPrograms` keeps the compiled program cached.
+ */
+export function buildOffscreenFirePointWarmupProxy(): DetachedWarmupProxyBundle {
+  const geom = new THREE.SphereGeometry(0.11, 10, 8);
+  const mat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(1, 1, 1),
+    toneMapped: false,
+  });
+  const mesh = new THREE.Mesh(geom, mat);
+  mesh.name = 'warmup_proxy_gallery_fire_point';
+  mesh.frustumCulled = false;
+  return {
+    objects: [mesh],
+    dispose: () => {
+      geom.dispose();
+      mat.dispose();
+    },
+  };
+}
+
+/**
+ * Order 495cv / 495cy: Detached proxies matching the lazily-constructed Escape night-sky dome,
+ * starfield, and exterior night framing (`EscapeNightAtmosphereController.apply` in
+ * `src/world/escape/nightSky.ts:1376-1414`), which first mount at `z = -69.5`
+ * (`ESCAPE_NIGHT_Z_START = -70.0`). Mirrors `transparent = true` set on mount, never
+ * attaches to `worldRoot` or `scene`, swaps only the detached warm-up stand-in's sky
+ * texture for a 1x1 sRGB DataTexture (4 bytes; the real Escape sky dome is untouched),
+ * and retains materials until `reset()` or `slotSig` rebuild so Three.js keeps the
+ * compiled WebGLPrograms cached.
+ */
+export function buildEscapeNightSkyWarmupProxies(
+  programVariantCtx?: ProgramVariantContext,
+  seenKeys?: Set<string>,
+): DetachedWarmupProxyBundle {
+  const disposers: Array<() => void> = [];
+  const rawObjects: THREE.Object3D[] = [];
+
+  try {
+    const skyDome = createNightSkyDome();
+    const skyMat = skyDome.material as THREE.MeshBasicMaterial;
+    skyMat.transparent = true;
+    // Swap the 1024x256 DataTexture on the detached warm-up stand-in only for a 1x1
+    // sRGB DataTexture so the compiled program variant (USE_MAP + SRGBColorSpace) is
+    // identical at 4 bytes of RAM without touching the real Escape sky dome.
+    const tinyTex = new THREE.DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1, THREE.RGBAFormat);
+    tinyTex.colorSpace = THREE.SRGBColorSpace;
+    tinyTex.generateMipmaps = false;
+    tinyTex.needsUpdate = true;
+    skyMat.map?.dispose();
+    skyMat.map = tinyTex;
+    rawObjects.push(skyDome);
+    disposers.push(() => {
+      skyDome.geometry.dispose();
+      tinyTex.dispose();
+      skyMat.dispose();
+    });
+  } catch {
+    // Non-fatal if canvas/texture unavailable in minimal headless test environments.
+  }
+
+  try {
+    const starfield = createNightStarfieldPoints(1);
+    rawObjects.push(starfield);
+    disposers.push(() => {
+      starfield.geometry.dispose();
+      if (Array.isArray(starfield.material)) {
+        for (const m of starfield.material) m.dispose();
+      } else {
+        starfield.material.dispose();
+      }
+    });
+  } catch {
+    // Non-fatal in minimal test environments.
+  }
+
+  try {
+    const framing = createExteriorNightFraming(1);
+    framing.group.traverse((node) => {
+      if (!(node instanceof THREE.Mesh)) return;
+      const mat = node.material;
+      if (mat instanceof THREE.Material) {
+        if (
+          !node.name.includes('collapse_dust') &&
+          !node.name.includes('mist') &&
+          !node.name.includes('shadow')
+        ) {
+          mat.transparent = true;
+        }
+      }
+      rawObjects.push(node);
+    });
+    disposers.push(() => framing.dispose());
+  } catch {
+    // Non-fatal in minimal test environments.
+  }
+
+  const deduped: THREE.Object3D[] = [];
+  const keys = seenKeys ?? new Set<string>();
+  for (const obj of rawObjects) {
+    const matField = (obj as THREE.Mesh).material;
+    const mats = Array.isArray(matField) ? matField : matField ? [matField] : [];
+    let hasNew = false;
+    for (const m of mats) {
+      if (!m || m.visible === false) continue;
+      const key = programVariantCtx
+        ? programVariantKey(obj, m, programVariantCtx)
+        : materialVariantKey(obj, m);
+      if (!keys.has(key)) {
+        keys.add(key);
+        hasNew = true;
+      }
+    }
+    if (hasNew) deduped.push(obj);
+  }
+
+  let disposed = false;
+  return {
+    objects: deduped,
+    dispose: () => {
+      if (disposed) return;
+      disposed = true;
+      for (const fn of disposers) {
+        try {
+          fn();
+        } catch {
+          // ignore
+        }
+      }
+    },
+  };
 }
 
 const SCORPION_WARMUP_FOG_EXP2 = new THREE.FogExp2(0x140f0a, 0.015);
@@ -1036,6 +1181,10 @@ export class EngineWarmupQueue {
   reset(): void {
     const dangling = this.deferredJobs;
     this.deferredJobs = [];
+    for (const slot of this.roomSlots.values()) {
+      slot.syntheticDispose?.();
+      slot.syntheticDispose = null;
+    }
     this.roomSlots.clear();
     this.pendingCompile = null;
     this.lastSteppedFrameToken = -1;
@@ -1365,6 +1514,7 @@ export class EngineWarmupQueue {
         warmedLightSig: null,
         warmedObjectKeys: new WeakMap<THREE.Object3D, string>(),
         jitWarmedKeys: new Set<string>(),
+        syntheticDispose: null,
       };
       this.roomSlots.set(id, state);
     }
@@ -1415,7 +1565,9 @@ export class EngineWarmupQueue {
     };
 
     if (state.warmedLightSig !== slotSig) {
-      state.queue = collectWarmupMeshesForAreas(
+      state.syntheticDispose?.();
+      state.syntheticDispose = null;
+      const baseQueue = collectWarmupMeshesForAreas(
         ctx.worldRoot,
         req.areaIds,
         hiddenNames,
@@ -1423,10 +1575,30 @@ export class EngineWarmupQueue {
         includeUntagged,
         programVariantCtx,
       );
+      const seenSlotKeys = new Set<string>();
+      for (const obj of baseQueue) {
+        for (const k of objectProgramKeys(obj)) seenSlotKeys.add(k);
+      }
+      const proxyDisposers: Array<() => void> = [];
+      if (!envMapOnly && (req.areaIds.includes('9') || req.areaIds.includes('8'))) {
+        const nightProxies = buildEscapeNightSkyWarmupProxies(programVariantCtx, seenSlotKeys);
+        if (nightProxies.objects.length > 0) {
+          baseQueue.push(...nightProxies.objects);
+          proxyDisposers.push(nightProxies.dispose);
+        } else {
+          nightProxies.dispose();
+        }
+      }
+      state.queue = baseQueue;
       state.cursor = 0;
       state.warmedLightSig = slotSig;
       state.warmedObjectKeys = new WeakMap<THREE.Object3D, string>();
       state.jitWarmedKeys.clear();
+      if (proxyDisposers.length > 0) {
+        state.syntheticDispose = () => {
+          for (const fn of proxyDisposers) fn();
+        };
+      }
     } else if (state.cursor >= state.queue.length) {
       const fresh = collectWarmupMeshesForAreas(
         ctx.worldRoot,
