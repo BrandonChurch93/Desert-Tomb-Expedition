@@ -6,6 +6,7 @@ import {
   PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
   RoomWarmupQueue,
   visibleLightSignature,
+  type WarmupRendererLike,
 } from './roomWarmup';
 import { ScorpionRig } from '../creatures/scorpion';
 
@@ -378,5 +379,77 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     expect(shadowVisibleDuringJitDraw).toBe(true);
     expect(shadow.visible).toBe(false);
     rig.dispose();
+  });
+
+  it('warms FogExp2 and direct-framebuffer CustomToneMapping variants for scorpion_root and restores state', async () => {
+    const scene = new THREE.Scene();
+    const origFog = new THREE.Fog(0x111111, 1, 50);
+    scene.fog = origFog;
+    const camera = new THREE.PerspectiveCamera();
+    const root = new THREE.Group();
+    root.name = 'scorpion_root';
+    const mat = new THREE.MeshPhysicalMaterial();
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat);
+    mesh.name = 'scorpion_claw_test';
+    root.add(mesh);
+    scene.add(root);
+
+    const prevTarget = new THREE.WebGLRenderTarget(16, 16);
+    let currentTarget: THREE.WebGLRenderTarget | null = prevTarget;
+    const compileStates: Array<{ isExp2: boolean; targetIsNull: boolean; toneMapping: THREE.ToneMapping | undefined }> = [];
+    let renderCalls = 0;
+
+    const renderer: WarmupRendererLike = {
+      toneMapping: THREE.NoToneMapping,
+      compile: vi.fn(),
+      compileAsync: vi.fn((obj: THREE.Object3D) => {
+        compileStates.push({
+          isExp2: scene.fog instanceof THREE.FogExp2,
+          targetIsNull: currentTarget === null,
+          toneMapping: renderer.toneMapping,
+        });
+        return Promise.resolve(obj);
+      }),
+      getRenderTarget: vi.fn(() => currentTarget),
+      setRenderTarget: vi.fn((t: THREE.WebGLRenderTarget | null) => {
+        currentTarget = t;
+      }),
+      render: vi.fn(() => {
+        renderCalls += 1;
+      }),
+      info: { programs: [] },
+    };
+
+    const queue = new EngineWarmupQueue();
+    const doneP = queue.enqueueDeferredObject(root, { passes: [{ batchSize: 4 }] });
+    for (let f = 1; f <= 30 && !queue.getStats().idle; f++) {
+      queue.stepFrame({
+        frameToken: f,
+        renderer,
+        scene,
+        camera,
+        worldRoot: scene,
+        activeRoomSlots: [],
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+    }
+    await doneP;
+
+    expect(compileStates).toEqual([
+      { isExp2: false, targetIsNull: false, toneMapping: THREE.NoToneMapping },
+      { isExp2: true, targetIsNull: false, toneMapping: THREE.NoToneMapping },
+      { isExp2: true, targetIsNull: true, toneMapping: THREE.CustomToneMapping },
+      { isExp2: false, targetIsNull: true, toneMapping: THREE.CustomToneMapping },
+    ]);
+    // Direct-framebuffer passes skip offscreen JIT draw (passes 1 and 2 draw once each).
+    expect(renderCalls).toBe(2);
+    // Renderer and scene state restored in finally.
+    expect(scene.fog).toBe(origFog);
+    expect(currentTarget).toBe(prevTarget);
+    expect(renderer.toneMapping).toBe(THREE.NoToneMapping);
+    prevTarget.dispose();
+    mesh.geometry.dispose();
+    mat.dispose();
   });
 });
