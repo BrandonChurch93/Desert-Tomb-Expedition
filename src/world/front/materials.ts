@@ -89,7 +89,7 @@ export function applyFrontCanyonShadow(
     mat.userData.frontNightBlendUniform = nightBlendUniform;
   }
   const prevCacheKey = mat.customProgramCacheKey?.bind(mat);
-  const tag = hasFacadeNight ? `_front_canyon_${mode}_night_v3` : `_front_canyon_${mode}_v2`;
+  const tag = hasFacadeNight ? `_front_canyon_${mode}_night_v4` : `_front_canyon_${mode}_v2`;
   mat.customProgramCacheKey = () => `${prevCacheKey ? prevCacheKey() : mat.type}${tag}`;
   mat.onBeforeCompile = (shader) => {
     if (nightBlendUniform) {
@@ -638,7 +638,7 @@ ${hasFacadeNight ? '  canyonTint = mix(canyonTint, vec3(1.0), uFrontNightBlend);
         '#include <tonemapping_fragment>',
         `if (uFrontNightBlend > 0.001) {
   float facadeLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
-  float moonFacadeLuma = max(facadeLuma * 0.34 + 0.038, 0.034);
+  float moonFacadeLuma = max(facadeLuma * 1.15 + 0.004, 0.006);
   vec3 moonFacade = moonFacadeLuma * vec3(0.60, 0.72, 1.02);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, moonFacade, uFrontNightBlend);
 }

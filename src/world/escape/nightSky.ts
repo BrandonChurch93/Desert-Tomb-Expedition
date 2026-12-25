@@ -491,6 +491,79 @@ interface SavedUnlitSandMaterial {
 }
 
 /**
+ * Order 495ea (b): two small helpers for the night rock grade (a hash and a smooth 2D noise built on it).
+ * They go into the fragment stage of the unlit rock material once, beside the uniform.
+ */
+export const ESCAPE_ROCK_NIGHT_HELPERS_GLSL = `float escRockHash(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float escRockNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(escRockHash(i), escRockHash(i + vec2(1.0, 0.0)), u.x),
+    mix(escRockHash(i + vec2(0.0, 1.0)), escRockHash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}`;
+
+/**
+ * Order 495ea (b): what the moon adds to the unlit slot-canyon walls at night, in linear light.
+ *
+ *  - beds: level layers of rock, each with its own tone, a dark seam at its foot and a lit lip above the seam;
+ *    the layers rise and fall a little along the wall, thin sheets run inside each layer, and faint upright
+ *    joints break a layer into blocks;
+ *  - grain: a fine mottling (per picture point) and a broad one (per wall point), so a bed is not one flat tone;
+ *  - moon face: faces turned to the moon (the same way the night light `camp_sunset_sun` shines);
+ *  - rim: faces seen edge-on, so ribs and the lip of the gap carry a cool line;
+ *  - height: the upper wall takes more than the foot, which stays in the canyon's shadow.
+ * The day picture's own detail (`rockLuma`) scales all of it, so the rock picture still shows through.
+ *
+ * To keep the frame time where it was, everything that changes slowly over the wall is worked out once per wall
+ * point (`ESCAPE_ROCK_NIGHT_VERTEX_GLSL`: the broad mottling, where the beds lie, and how much the moon gives:
+ * moon face, rim and height) and handed on; only the fine parts are worked out per picture point
+ * (`ESCAPE_ROCK_NIGHT_RELIEF_GLSL`), which only ever adds to `moonLuma`.
+ */
+export const ESCAPE_ROCK_NIGHT_VERTEX_GLSL = `{
+  vec3 escWp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+  vec3 escWnRaw = mat3(modelMatrix) * normal;
+  float escWnLen = length(escWnRaw);
+  vec3 escWn = escWnLen > 0.0001 ? escWnRaw / escWnLen : vec3(0.0, 1.0, 0.0);
+  vec3 escToEye = normalize(cameraPosition - escWp);
+  vec2 escUv = vec2(escWp.z + escWp.x * 0.62, escWp.y);
+  float escBroad = escRockNoise(escUv * vec2(0.35, 0.90));
+  float escBedY = escWp.y * 1.90 + sin(escWp.y * 1.30 + escBroad * 2.0) * 0.45 + escBroad * 0.40 + sin(escUv.x * 0.33) * 0.18;
+  float escMoonFace = max(dot(escWn, vec3(-0.764, 0.365, 0.531)), 0.0);
+  float escRim = pow(1.0 - abs(dot(escWn, escToEye)), 3.0);
+  float escHeight = smoothstep(-1.0, 9.0, escWp.y);
+  float escLift = 0.0140 + 0.0300 * escHeight
+    + 0.0380 * escMoonFace * (0.35 + 0.65 * escHeight)
+    + 0.0500 * escRim * (0.30 + 0.70 * escHeight);
+  vEscRockUv = escUv;
+  vEscRockBed = vec3(escBedY, escBroad, escLift);
+}`;
+
+export const ESCAPE_ROCK_NIGHT_RELIEF_GLSL = `  {
+    vec2 escUv = vEscRockUv;
+    float escBedY = vEscRockBed.x;
+    float escBroad = vEscRockBed.y;
+    float escGrain = escRockNoise(escUv * vec2(4.60, 13.0) + 17.0);
+    float escBedF = fract(escBedY);
+    float escBedTone = escRockHash(vec2(floor(escBedY), 3.7));
+    float escSeam = 1.0 - smoothstep(0.0, 0.08, escBedF);
+    float escLip = smoothstep(0.06, 0.12, escBedF) * (1.0 - smoothstep(0.12, 0.30, escBedF));
+    float escLam = abs(fract(escUv.y * 3.66 + escBroad * 0.80 + escGrain * 0.32) - 0.5) * 2.0;
+    float escJoint = 1.0 - smoothstep(0.0, 0.035, abs(fract(escUv.x * 0.38 + escBedTone * 3.1 + escBroad * 0.30) - 0.5));
+    float escRock = (0.72 + 0.44 * escBedTone) * (1.0 + 0.35 * escLip) * (1.0 - 0.50 * escSeam)
+      * (1.0 - 0.22 * escJoint) * (0.82 + 0.36 * escLam) * (0.58 + 0.84 * escGrain) * (0.80 + 0.40 * escBroad);
+    float escDetail = clamp(0.50 + rockLuma * 22.0, 0.50, 1.20);
+    moonLuma += vEscRockBed.z * escRock * escDetail;
+  }`;
+
+/**
  * Installs a reversible night-only shader hook on unlit MeshBasicMaterial exterior
  * canyon rock walls or canyon floor sand (or Camp's custom-shader cliff sandstone)
  * so warm daytime vertex-lit / sunset-atmosphere textures convert cleanly to moonlit
@@ -525,7 +598,8 @@ function ensureUnlitNightMoonlight(
   mat.userData.escapeUnlitNightUniform = nightBlendUniform;
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey?.bind(mat);
-  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-escape-unlit-${mode}-night-v4`;
+  // Order 495ea: the rock grade changed (strata and a moon rim), so its program key moved on (v7); the others keep v4.
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'mat'}-escape-unlit-${mode}-night-${mode === 'rock' ? 'v7' : 'v4'}`;
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevCompile) prevCompile(shader, renderer);
     shader.uniforms.uEscapeUnlitNightBlend = nightBlendUniform;
@@ -588,7 +662,31 @@ varying float vEscapeNightWorldZ;`,
 uniform float uEscapeUnlitNightBlend;`,
     );
     if (mode === 'rock') {
+      // Order 495ea (b): the walls carried no light of their own at night and read as flat black. Where the beds
+      // lie and how much the moon gives are worked out per wall point and handed to the fragment stage, so the
+      // night grade can lay bedding and a moon rim on the walls.
+      // They are read only inside `uEscapeUnlitNightBlend > 0.001`: the day picture does not change.
+      shader.vertexShader = shader.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+varying vec2 vEscRockUv;
+varying vec3 vEscRockBed;
+${ESCAPE_ROCK_NIGHT_HELPERS_GLSL}`,
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+${ESCAPE_ROCK_NIGHT_VERTEX_GLSL}`,
+        );
       shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+varying vec2 vEscRockUv;
+varying vec3 vEscRockBed;
+${ESCAPE_ROCK_NIGHT_HELPERS_GLSL}`,
+        )
         .replace(
           '#include <color_fragment>',
           `#include <color_fragment>
@@ -601,6 +699,7 @@ if (uEscapeUnlitNightBlend > 0.001) {
           `if (uEscapeUnlitNightBlend > 0.001) {
   float rockLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
   float moonLuma = max(rockLuma * 0.110 + 0.0038, 0.0034);
+${ESCAPE_ROCK_NIGHT_RELIEF_GLSL}
   vec3 moonRock = moonLuma * vec3(0.60, 0.72, 1.04);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, moonRock, uEscapeUnlitNightBlend);
 }
