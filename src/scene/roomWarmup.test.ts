@@ -4,6 +4,7 @@ import {
   collectWarmupMeshesForAreas,
   EngineWarmupQueue,
   PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
+  programVariantKey,
   RoomWarmupQueue,
   visibleLightSignature,
   XR_GALLERY_CUBE_NO_TONE_HIDDEN_WARMUP_NAMES,
@@ -409,5 +410,85 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     const names = collected.map((o) => o.name);
     expect(names).toContain('keyroom_wall_test');
     expect(names).toContain('corridors_portals_major');
+  });
+
+  it('deduplicates meshes by full programVariantKey across distinct material instances (Order 495cd commit b)', () => {
+    const world = new THREE.Group();
+    const area = new THREE.Group();
+    area.userData = { areaId: '8' };
+    const m1 = new THREE.MeshStandardMaterial({ color: 0x112233, roughness: 0.4 });
+    const m2 = new THREE.MeshStandardMaterial({ color: 0xaabbcc, roughness: 0.9 });
+    const mMap = new THREE.MeshStandardMaterial({ map: new THREE.Texture() });
+    const mesh1 = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m1);
+    const mesh2 = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m2);
+    const mesh3 = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mMap);
+    mesh1.name = 'same_prog_1';
+    mesh2.name = 'same_prog_2';
+    mesh3.name = 'with_map';
+    area.add(mesh1, mesh2, mesh3);
+    world.add(area);
+
+    const ctx = {
+      fog: new THREE.Fog(0x000000, 1, 50),
+      toneMapping: THREE.CustomToneMapping,
+      outputColorSpace: THREE.SRGBColorSpace,
+      offscreenTarget: false,
+      lightSig: 'p2',
+    };
+    const collected = collectWarmupMeshesForAreas(world, ['8'], [], false, false, false, ctx);
+    expect(collected.map((o) => o.name)).toEqual(['same_prog_1', 'with_map']);
+
+    // Distinct keys for every program-changing dimension
+    const baseKey = programVariantKey(mesh1, m1, ctx);
+    const inst = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), m1, 2);
+    expect(programVariantKey(inst, m1, ctx)).not.toBe(baseKey);
+
+    const skinned = new THREE.SkinnedMesh(new THREE.BoxGeometry(1, 1, 1), m1);
+    expect(programVariantKey(skinned, m1, ctx)).not.toBe(baseKey);
+
+    const gColor = new THREE.BoxGeometry(1, 1, 1);
+    gColor.setAttribute('color', new THREE.BufferAttribute(new Float32Array(72), 3));
+    expect(programVariantKey(new THREE.Mesh(gColor, m1), m1, ctx)).not.toBe(baseKey);
+
+    const gTan = new THREE.BoxGeometry(1, 1, 1);
+    gTan.setAttribute('tangent', new THREE.BufferAttribute(new Float32Array(96), 4));
+    expect(programVariantKey(new THREE.Mesh(gTan, m1), m1, ctx)).not.toBe(baseKey);
+
+    const gUv1 = new THREE.BoxGeometry(1, 1, 1);
+    gUv1.setAttribute('uv1', new THREE.BufferAttribute(new Float32Array(48), 2));
+    expect(programVariantKey(new THREE.Mesh(gUv1, m1), m1, ctx)).not.toBe(baseKey);
+
+    const gMorph = new THREE.BoxGeometry(1, 1, 1);
+    gMorph.morphAttributes.position = [new THREE.BufferAttribute(new Float32Array(72), 3)];
+    expect(programVariantKey(new THREE.Mesh(gMorph, m1), m1, ctx)).not.toBe(baseKey);
+
+    const mRecv = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), m1);
+    mRecv.receiveShadow = true;
+    expect(programVariantKey(mRecv, m1, ctx)).not.toBe(baseKey);
+
+    expect(programVariantKey(mesh1, m1, { ...ctx, fog: new THREE.FogExp2(0x000000, 0.02) })).not.toBe(baseKey);
+    expect(programVariantKey(mesh1, m1, { ...ctx, offscreenTarget: true })).not.toBe(baseKey);
+    expect(programVariantKey(mesh1, m1, { ...ctx, toneMapping: THREE.NoToneMapping })).not.toBe(baseKey);
+    expect(programVariantKey(mesh1, m1, { ...ctx, lightSig: 'p4' })).not.toBe(baseKey);
+
+    const mAdditive = new THREE.MeshStandardMaterial({ blending: THREE.AdditiveBlending });
+    expect(programVariantKey(mesh1, mAdditive, ctx)).not.toBe(baseKey);
+    const mA2C = new THREE.MeshStandardMaterial({ alphaToCoverage: true });
+    expect(programVariantKey(mesh1, mA2C, ctx)).not.toBe(baseKey);
+
+    // Invisible materials must not steal a programVariantKey representative slot
+    const wVis = new THREE.Group();
+    const aVis = new THREE.Group();
+    aVis.userData = { areaId: '7' };
+    const mInvis = new THREE.MeshStandardMaterial({ visible: false });
+    const mVis = new THREE.MeshStandardMaterial({ visible: true });
+    const invisMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mInvis);
+    invisMesh.name = 'invis_mat_mesh';
+    const visMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mVis);
+    visMesh.name = 'vis_mat_mesh';
+    aVis.add(invisMesh, visMesh);
+    wVis.add(aVis);
+    const collectedVis = collectWarmupMeshesForAreas(wVis, ['7'], [], false, false, true, ctx);
+    expect(collectedVis.map((o) => o.name)).toEqual(['vis_mat_mesh']);
   });
 });
