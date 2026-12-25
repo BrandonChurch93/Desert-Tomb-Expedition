@@ -106,13 +106,16 @@ function buildSculptedCliffGeometry(
  * with eroded cleavage planes, sedimentary bedding ribs, and welded smooth
  * vertex normals (eliminating low-poly triangular facets in s13a and s13b).
  */
-function buildAngularBoulderGeometry(
+export function buildAngularBoulderGeometry(
   sx: number,
   sy: number,
   sz: number,
   seed: number,
   detail = 2,
   chipped = false,
+  // Order 495ea (c): `faceted` breaks the boulder along flat faces and keeps those faces crisp, so it reads as
+  // split rock and not as a smooth lump. Off by default: every other caller gets the shape it had.
+  faceted = false,
 ): THREE.BufferGeometry {
   // Subdivided icosahedron base gives organic weathered-sandstone curvature without sharp poly facets
   const base = new THREE.IcosahedronGeometry(0.60, detail);
@@ -144,6 +147,20 @@ function buildAngularBoulderGeometry(
   const phaseB = rand() * Math.PI * 2;
   const phaseC = rand() * Math.PI * 2;
 
+  // Order 495ea (c): the break faces of a faceted boulder. They are drawn from the same seed AFTER the three
+  // phases, so a boulder that is not faceted reads exactly the numbers it read before.
+  const breakFaces: Array<{ nx: number; ny: number; nz: number; d: number }> = [];
+  if (faceted) {
+    for (let p = 0; p < 7; p++) {
+      const u = p === 0 ? 0.50 + rand() * 0.35 : rand() * 1.5 - 0.5;
+      const theta = rand() * Math.PI * 2;
+      const r = Math.sqrt(Math.max(0, 1 - u * u));
+      breakFaces.push({ nx: Math.cos(theta) * r, ny: u, nz: Math.sin(theta) * r, d: 0.30 + rand() * 0.14 });
+    }
+  }
+  const wobble = faceted ? 0.30 : 1;
+  const onFace = new Uint8Array(faceted ? pos.count : 0);
+
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
     let y = pos.getY(i);
@@ -160,15 +177,28 @@ function buildAngularBoulderGeometry(
         z -= pl.nz * excess;
       }
     }
+    // A faceted boulder is then split flat along its break faces: every point beyond a face is laid onto it.
+    // `onFace` remembers the last face a point was laid onto (0 = none).
+    for (let fi = 0; fi < breakFaces.length; fi++) {
+      const pl = breakFaces[fi];
+      const proj = x * pl.nx + y * pl.ny + z * pl.nz;
+      if (proj > pl.d) {
+        const excess = proj - pl.d;
+        x -= pl.nx * excess;
+        y -= pl.ny * excess;
+        z -= pl.nz * excess;
+        onFace[i] = fi + 1;
+      }
+    }
 
     // Terraced sedimentary bedding ledges + wind-carved sandstone ribs & crags
     const strataStep =
-      Math.sin(y * 13.5 + phaseA) * 0.058 +
+      (Math.sin(y * 13.5 + phaseA) * 0.058 +
       Math.cos(x * 6.2 - z * 5.8 + phaseB) * 0.048 +
-      Math.sin((x - z) * 9.5 + y * 5.2 + phaseC) * 0.032;
+      Math.sin((x - z) * 9.5 + y * 5.2 + phaseC) * 0.032) * wobble;
     x *= 1 + strataStep;
     z *= 1 + strataStep;
-    y += Math.sin(x * 7.2 + z * 6.4 + phaseC) * 0.028 + Math.cos(x * 13.0 - z * 11.5 + phaseA) * 0.014;
+    y += (Math.sin(x * 7.2 + z * 6.4 + phaseC) * 0.028 + Math.cos(x * 13.0 - z * 11.5 + phaseA) * 0.014) * wobble;
 
     if (chipped) {
       // Crisp chipped sandstone spall ledges & angular rim fractures along upper shoulder
@@ -211,6 +241,7 @@ function buildAngularBoulderGeometry(
 
   const index = base.getIndex();
   const triCount = index ? Math.floor(index.count / 3) : Math.floor(vertCount / 3);
+  const faceNormals = new Float32Array(faceted ? vertCount * 3 : 0);
   const v0 = new THREE.Vector3();
   const v1 = new THREE.Vector3();
   const v2 = new THREE.Vector3();
@@ -234,6 +265,16 @@ function buildAngularBoulderGeometry(
       nyAcc[b] += fn.y;
       nzAcc[b] += fn.z;
     }
+    if (faceted && !index && onFace[i0] !== 0 && onFace[i0] === onFace[i1] && onFace[i0] === onFace[i2]) {
+      // A triangle that lies wholly on one break face keeps that face's own facing, so the face stays flat and
+      // its edge crisp; every other triangle keeps the smooth facing.
+      const fl = fn.length() || 1;
+      for (const idx of [i0, i1, i2]) {
+        faceNormals[idx * 3] = fn.x / fl;
+        faceNormals[idx * 3 + 1] = fn.y / fl;
+        faceNormals[idx * 3 + 2] = fn.z / fl;
+      }
+    }
   }
 
   const normals = new Float32Array(vertCount * 3);
@@ -244,6 +285,15 @@ function buildAngularBoulderGeometry(
     normals[i * 3] = nxAcc[b] / len;
     normals[i * 3 + 1] = nyAcc[b] / len;
     normals[i * 3 + 2] = nzAcc[b] / len;
+    if (faceted && !index && (faceNormals[i * 3] !== 0 || faceNormals[i * 3 + 1] !== 0 || faceNormals[i * 3 + 2] !== 0)) {
+      const mx = normals[i * 3] * 0.12 + faceNormals[i * 3] * 0.88;
+      const my = normals[i * 3 + 1] * 0.12 + faceNormals[i * 3 + 1] * 0.88;
+      const mz = normals[i * 3 + 2] * 0.12 + faceNormals[i * 3 + 2] * 0.88;
+      const ml = Math.hypot(mx, my, mz) || 1;
+      normals[i * 3] = mx / ml;
+      normals[i * 3 + 1] = my / ml;
+      normals[i * 3 + 2] = mz / ml;
+    }
     const px = pos.getX(i);
     const py = pos.getY(i);
     const pz = pos.getZ(i);
@@ -1302,7 +1352,8 @@ varying vec3 vMrEmisAdd;`,
     [0.94, 0.56, 0.78, 2.00, -0.98, 9.40, -0.74, (seed ^ 706) >>> 0],
   ];
   for (const [sx, sy, sz, px, py, pz, ry, s] of s13aBoulderSpecs) {
-    const b = buildAngularBoulderGeometry(sx, sy, sz, s);
+    // Order 495ea (c): split rock with crisp break faces, not smooth lumps.
+    const b = buildAngularBoulderGeometry(sx, sy, sz, s, 2, false, true);
     b.rotateY(ry);
     b.translate(px, py, pz);
     s13aCliffParts.push(b);
