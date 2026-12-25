@@ -1332,6 +1332,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
       const mat = materials.get(srcName);
       (m.material as THREE.Material).dispose();
       if (mat) m.material = mat;
+      if (srcName === 'burial_gold' && meshName.startsWith('burial_sarcophagus')) m.renderOrder = 1; // Order 495dr: the sarcophagus's gold is drawn after its granite on every page load; the two tie in depth and three.js otherwise orders them by material id, which follows which picture arrived first
       m.castShadow = false;
       m.receiveShadow = false;
       m.userData = {
