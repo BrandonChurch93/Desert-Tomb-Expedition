@@ -304,6 +304,10 @@ function assembleRampUnit(
       geom.dustMotes.setMatrixAt(i, dummyMat);
     }
     geom.dustMotes.instanceMatrix.needsUpdate = true;
+    // Order 495da: three.js keeps an instanced mesh's bounding sphere from the first draw, leaves the mesh out of a view
+    // that misses that sphere and sorts see-through meshes by its centre. Dropped here, the sphere is worked out again
+    // from the places just written (as in the Hall of Pillars, Order 495cu a).
+    geom.dustMotes.boundingSphere = null;
   };
 
   const update = (t: number): void => {
