@@ -205,6 +205,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
   }
 
   const exitHazeMesh = built.meshes.find((m) => m.name === 'keyroom_exit_haze') ?? null;
+  const sunbeamsMesh = built.meshes.find((m) => m.name === 'keyroom_sunbeams') ?? null;
   // True when any wall torch burns: the dust in their light, the lit sand and the doorway haze show.
   let areTorchesLit = options.torchesLit ?? true;
   // Each wall torch on its own, in the order of `KEYROOM_TORCHES`: the walker lights them one at a time.
@@ -383,10 +384,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
         cloned.vertexColors = true;
-        cloned.color.setRGB(1.0, 0.96, 0.92);
-        cloned.roughness = 0.36;
-        cloned.metalness = 0.50;
-        cloned.envMapIntensity = 2.15;
+        cloned.color.setRGB(1.38, 1.26, 1.12);
+        cloned.roughness = 0.28;
+        cloned.metalness = 0.36;
+        cloned.envMapIntensity = 2.4;
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
         cloned.needsUpdate = true;
@@ -396,6 +397,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       applied = true;
     });
     if (applied) {
+      // Scale up and step the bronze gear assembly slightly forward in the wall niche so it fills the frame with 3D relief (Order 495dy)
+      assembly.scale.multiplyScalar(1.24);
+      assembly.position.x += 0.09;
       heroCounterweightWeathered = true;
     }
   };
@@ -558,6 +562,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     if (exitHazeMesh) {
       exitHazeMesh.visible = areTorchesLit;
     }
+    if (sunbeamsMesh) {
+      sunbeamsMesh.visible = areTorchesLit;
+    }
   };
 
   const update = (t: number): void => {
@@ -629,7 +636,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     const lit = torchLit.some(Boolean);
     areTorchesLit = lit;
     materials.sandCurtain.emissiveIntensity = lit ? (loadedSharedSandMaps ? 0.26 : 0.62) : 0.0;
-    materials.exitHaze.opacity = lit ? 0.26 : 0.0;
+    materials.exitHaze.opacity = lit ? 0.28 : 0.0;
     applyTorchState(lastTime);
   };
 
@@ -678,10 +685,17 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           .then(async ([loaded]) => {
             if (disposed) return false;
             blender = applyKeyroomBlender({ group, meshes: built.meshes }, loaded.keyroom, loaded.material);
-            // Keep the Blender-made ceiling spikes (keyroom.ceiling-spikes, Ruling 535a(1)) swapped by
-            // applyKeyroomBlender and clear their stand-in flags now that the made GLB + baked maps are active.
+            // Keep BOTH the Blender-made overhead stone slab (bk_keyroom_slab covering the full spike field)
+            // and the Blender-made ceiling spikes visible so zero spikes float without an overhead slab (Order 495dy).
             if (origSlabMesh) {
-              origSlabMesh.visible = false;
+              origSlabMesh.visible = true;
+              origSlabMesh.userData = {
+                ...origSlabMesh.userData,
+                isStandIn: false,
+                standin: false,
+                blenderMade: true,
+                partId: 'keyroom.spiked-ceiling-slab',
+              };
             }
             if (origSpikesMesh) {
               origSpikesMesh.userData = {
@@ -690,6 +704,17 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 standin: false,
                 blenderMade: true,
               };
+              // Warm antique-bronze tint to tame overly saturated lime-green cast on bk_keyroom_spike (Order 495dy)
+              const spikeMat = Array.isArray(origSpikesMesh.material) ? origSpikesMesh.material[0] : origSpikesMesh.material;
+              if (spikeMat instanceof THREE.MeshStandardMaterial) {
+                const warmSpikeMat = spikeMat.clone();
+                warmSpikeMat.color.setHex(0xb89668);
+                warmSpikeMat.roughness = 0.56;
+                warmSpikeMat.metalness = 0.38;
+                warmSpikeMat.needsUpdate = true;
+                clonedShellMaterials.push(warmSpikeMat);
+                origSpikesMesh.material = warmSpikeMat;
+              }
             }
             const bkPedestal = group.getObjectByName('bk_keyroom_pedestal');
             if (bkPedestal) {
@@ -1314,6 +1339,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               if (slabMesh instanceof THREE.Mesh) {
                 slabMesh.geometry.dispose();
                 slabMesh.geometry = slabMonolithAsset.geometry;
+                // Lift dress 3 cm above bk_keyroom_slab underside (y=-0.003) so undersides never z-fight (Order 495dy)
+                slabMesh.position.y = 0.03;
                 materials.sandstoneSlab.map = slabMonolithAsset.albedoMap;
                 materials.sandstoneSlab.normalMap = slabMonolithAsset.normalMap;
                 materials.sandstoneSlab.needsUpdate = true;
