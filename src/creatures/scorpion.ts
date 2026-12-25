@@ -861,16 +861,16 @@ export class ScorpionRig {
     pushContouredShadowStrip(-wingX, flatY, uForX(-wingX), wingX, flatY, uForX(wingX));
     pushContouredShadowStrip(wingX, flatY, uForX(wingX), shadowHalfW, outerY, uMax);
 
-    // 7b. Low-hugging displaced sand-disturbance collars anchored directly around the frontmost & mid tarsus tips
-    // 6 compact FrontSide quads (3 per side), hugging the flagstone surface tightly, zero added draws.
+    // 7b. Billowing kicked-up sand-dust plumes anchored directly around the planted tarsus tips (SR3 09 Scorpion A)
+    // 6 FrontSide quads (3 per side), zero added draws, zero added vertices.
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const s = sideIdx === 0 ? -1 : 1;
-      // Front-foot disturbed sand scuff & displaced pebbles centered tightly on F0 (|x|=2.04, z=+1.34)
-      pushFxQuad(s * 2.04, 0.055, 1.34, 0.62, 0.36, -1.08, s * -0.14, 0.506, 0.994, 0.78, 0.67, 0.54);
-      // Mid-foot disturbed sand scuff centered tightly on F1 (|x|=2.24, z=+0.54)
-      pushFxQuad(s * 2.24, 0.055, 0.54, 0.58, 0.32, -1.08, s * -0.10, 0.506, 0.994, 0.76, 0.65, 0.52);
-      // Rear-foot disturbed sand collar hugging F2/F3 (|x|=2.06, z=-0.76)
-      pushFxQuad(s * 2.06, 0.050, -0.76, 0.52, 0.28, -1.08, 0, 0.506, 0.994, 0.74, 0.63, 0.50);
+      // Front-foot kicked-up sand cloud centered on F0 (|x|=1.92, z=+1.32)
+      pushFxQuad(s * 1.92, 0.40, 1.32, 2.15, 1.25, -0.26, s * -0.18, 0.506, 0.994, 0.95, 0.80, 0.58);
+      // Mid-foot kicked-up sand cloud centered on F1 (|x|=2.14, z=+0.52)
+      pushFxQuad(s * 2.14, 0.38, 0.52, 1.95, 1.12, -0.28, s * -0.12, 0.506, 0.994, 0.92, 0.77, 0.56);
+      // Rear-foot sand plume hugging F2/F3 (|x|=1.95, z=-0.68)
+      pushFxQuad(s * 1.95, 0.34, -0.68, 1.75, 1.00, -0.30, 0, 0.506, 0.994, 0.88, 0.74, 0.53);
     }
 
     const shadowGeo = new THREE.BufferGeometry();
