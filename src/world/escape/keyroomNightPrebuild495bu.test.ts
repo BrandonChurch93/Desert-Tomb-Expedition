@@ -41,9 +41,13 @@ describe('Order 495bu Part B: Key Room run-out night-sky prebuild under area 9',
     expect(stars!.visible).toBe(false);
     expect(framing!.visible).toBe(false);
 
-    // Hands' xrAheadAllRoomsK14 / xrEscapeSunHemiK14 scanner (includeHidden: true on area '9')
-    // must discover skyDome, starfield, and the framing meshes before z = -70.0.
-    const discovered = collectWarmupMeshesForAreas(worldRoot, ['9'], [], false, false, true);
+    // Area-9 hidden warmup scanner (on 134th: 5-arg collectWarmupMeshesForAreas with hiddenNames)
+    // must discover skyDome, starfield, and the framing meshes while they stay hidden under area '9'.
+    const discovered = collectWarmupMeshesForAreas(
+      worldRoot,
+      ['9'],
+      ['escape_night_sky_dome', 'escape_night_stars', 'escape_night_desert_framing'],
+    );
     const discoveredNames = new Set(discovered.map((o) => o.name));
     expect(discoveredNames.has('escape_night_sky_dome')).toBe(true);
     expect(discoveredNames.has('escape_night_stars')).toBe(true);
