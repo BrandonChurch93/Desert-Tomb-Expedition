@@ -33,6 +33,8 @@
 //                --fps make it (its frames, its eyes, each camera's move); the run starts by the piece-start rule at
 //                the first tick listed, steps the walk undrawn over the ticks left out, and names each frame by its
 //                number in the piece. Raw frames only (--frames-dir)
+//                A run whose first tick lies past the first frame its page draws in the one run of the piece
+//                draws that frame once first, at its tick and with its eye, and keeps nothing of it (the lead-in)
 //   --camera-file a JSON file of proposed cameras ({ "cameras": [{ "id", "startPos", "endPos", "startLookAt",
 //                "endLookAt", "vfovDeg" }] }), sampled by the same rule as the film cameras; a name found there wins
 //
@@ -91,6 +93,31 @@ export function parseTickList(text) {
   }
   for (let i = 1; i < ticks.length; i++) if (ticks[i] <= ticks[i - 1]) throw new Error(`record-walk: --only-ticks must rise (${ticks[i - 1]} then ${ticks[i]})`);
   return ticks;
+}
+
+/**
+ * The frame at which the page that draws frame k makes its first draw in the one run of the piece: the piece's first
+ * frame, or the first frame of the latest cut back to the walker's eye (the page opens afresh there).
+ *
+ * A run that starts alone at a later frame makes one draw there first, never kept: the lead-in (Order 495cf(b), the
+ * Lead's mail of 5:59 PM Dec 24, point 4). Some of what a page draws is settled at its first draw and kept; MEASURED on
+ * piece 12 (S04), a page that drew first at a later tick stood up to 59 pixels of 320x180 off the one run, by 1 of
+ * 255, on every frame after, and a page that drew first at the piece's first tick stood 0 off.
+ */
+export function pageFirstFrame(cuts, k) {
+  let first = cuts[0].firstFrame; let cameraSet = false;
+  for (const c of cuts) {
+    if (c.firstFrame > k) break;
+    if (c.name !== WALKER_EYE) cameraSet = true;
+    else if (cameraSet) { first = c.firstFrame; cameraSet = false; }
+  }
+  return first;
+}
+
+/** The lead-in of a run whose first drawn frame is k: the frame and tick of the one discarded draw, or null when k is the page's own first frame. */
+export function leadInFor(cuts, plan, k) {
+  const f = pageFirstFrame(cuts, k);
+  return f < k ? { frame: f, tick: plan[f] } : null;
 }
 
 /** The frames of the plan a run draws: all of them, or those whose ticks --only-ticks lists (each must be a frame's tick). */
@@ -247,7 +274,7 @@ export async function main(argv = process.argv.slice(2)) {
   const fileCameras = cameraFile ? readCameraFile(cameraFile) : new Map();
   const anyCamera = cuts.some((c) => c.name !== WALKER_EYE);
   const kingsSchedule = a['kings-schedule'] ? readKingsSchedule(resolve(String(a['kings-schedule']))) : null;
-  const pieceStarts = [];
+  const pieceStarts = []; const leadIns = [];
   if (outPath) mkdirSync(dirname(outPath), { recursive: true });
   if (framesDir) mkdirSync(framesDir, { recursive: true });
 
@@ -304,14 +331,41 @@ export async function main(argv = process.argv.slice(2)) {
     const stepTo = async (target) => { while (tick < target) { const n = Math.min(600, target - tick); await stepTicks(n); tick += n; } };
     // The piece-start rule: with a kings' schedule, the way to a first tick draws (unrecorded, at the walker's eye)
     // where the schedule says, then checks the kings' table. Without one it is the undrawn run-up, unchanged.
+    // The lead-in: a run that starts alone past its page's first frame draws that first frame once, at its tick and
+    // with its eye, as the one run does, and keeps nothing of it: no pixels are read, no file is written.
+    let cameraSet = false;
+    // The one place a film camera is set for frame k of the piece: for a frame that is kept and for the lead-in alike.
+    const setEye = async (cut, k) => {
+      const t = moveT(cut, plan[k]);
+      const cam = fileCameras.has(cut.name) ? sampleFileCamera(fileCameras.get(cut.name), t) : await call('filmCamera', cut.name, t);
+      if (!cam) throw new Error(`record-walk: no camera is named "${cut.name}" (frame ${k}, tick ${plan[k]})`);
+      await call('setCamera', cam.pos, cam.lookAt, cam.vfovDeg);
+      cameraSet = true;
+      return cam;
+    };
+    const drawLeadIn = async (lead, target) => {
+      await stepTo(lead.tick);
+      const t0 = nowS();
+      const c = cuts.find((x) => lead.frame >= x.firstFrame && lead.frame <= x.lastFrame);
+      if (c.name !== WALKER_EYE) await setEye(c, lead.frame);
+      await call('draw');
+      const row = { tick: lead.tick, frame: lead.frame, eye: c.name, beforeTick: target, kept: false, seconds: Math.round((nowS() - t0) * 1000) / 1000 };
+      leadIns.push(row);
+      console.log(`record-walk: lead-in before tick ${target}: one draw at tick ${lead.tick} (the page's first frame in the one run, eye ${c.name}), not kept; ${row.seconds.toFixed(3)} s`);
+    };
     const runUpTo = async (target) => {
-      if (!kingsSchedule) { await stepTo(target); return; }
+      const lead = leadInFor(cuts, plan, plan.indexOf(target));
+      if (!kingsSchedule) { if (lead) await drawLeadIn(lead, target); await stepTo(target); return; }
       const readKings = () => page.evaluate(() => (typeof window.__DTE_KING_LOD_STATE__ === 'function' ? window.__DTE_KING_LOD_STATE__() : []));
       // The tier the table reads as the page opens decides: rough follows the schedule, any other tier is all full models.
       const want = kingsStartRule(kingsSchedule, target, (await readKings()).map((k) => k.tier));
-      for (const w of want.warmTicks) { await stepTo(w); await call('draw'); }
+      // In tick order: the warm-up draws before the lead-in's tick, the lead-in, the warm-up draws from it on. The
+      // kings' table is checked below as ever, so a lead-in that moved a king's model stops the run.
+      let led = !lead;
+      for (const w of want.warmTicks) { if (!led && w >= lead.tick) { await drawLeadIn(lead, target); led = true; } await stepTo(w); await call('draw'); }
+      if (!led) await drawLeadIn(lead, target);
       await stepTo(target);
-      const start = { tick: target, covered: want.covered, warmTicks: want.warmTicks, by: want.by, tableTierAtOpen: want.tableTier };
+      const start = { tick: target, covered: want.covered, warmTicks: want.warmTicks, by: want.by, tableTierAtOpen: want.tableTier, leadInTick: lead ? lead.tick : null };
       if (!want.covered) start.why = want.why;
       else {
         const table = await readKings();
@@ -336,7 +390,7 @@ export async function main(argv = process.argv.slice(2)) {
       }
       console.log(`record-walk: eyes ${cuts.map((c) => `${c.name} for ticks ${c.firstTick} to ${c.lastTick} (${c.frames} frames, ${c.source})`).join('; ')}`);
     }
-    let cut = cuts[0]; let cameraSet = false;
+    let cut = cuts[0];
     const snap = async () => { const s = await call('state'); return { tick: s.tick, stateId: s.stateId, areaId: s.areaId, walker: [s.walker.x, s.walker.y, s.walker.z] }; };
     startState = await snap();
     if (startState.tick !== plan[firstDrawn]) throw new Error(`record-walk: the walk stands at tick ${startState.tick}, the first frame asks tick ${plan[firstDrawn]}`);
@@ -351,16 +405,14 @@ export async function main(argv = process.argv.slice(2)) {
           await openWalk();
           tick = (await call('state')).tick;
           if (tick !== 0) throw new Error(`record-walk: the walk opens at tick ${tick}, not 0`);
+          cameraSet = false;
           await runUpTo(plan[k]);
-          cameraSet = false; cut.pageOpenedAfresh = true;
+          cut.pageOpenedAfresh = true;
         }
       }
       if (plan[k] > tick) { await stepTicks(plan[k] - tick); tick = plan[k]; }
       if (cut.name !== WALKER_EYE) {
-        const t = moveT(cut, plan[k]);
-        const cam = fileCameras.has(cut.name) ? sampleFileCamera(fileCameras.get(cut.name), t) : await call('filmCamera', cut.name, t);
-        await call('setCamera', cam.pos, cam.lookAt, cam.vfovDeg);
-        cameraSet = true;
+        const cam = await setEye(cut, k);
         if (k === cut.firstFrame) cut.firstCamera = { pos: cam.pos, lookAt: cam.lookAt, vfovDeg: cam.vfovDeg };
         if (k === cut.lastFrame) cut.lastCamera = { pos: cam.pos, lookAt: cam.lookAt, vfovDeg: cam.vfovDeg };
       }
@@ -397,6 +449,7 @@ export async function main(argv = process.argv.slice(2)) {
     framesAsked: drawn.length,
     framesWritten: written,
     onlyTicks: onlyTicks ? { asked: String(a['only-ticks']), framesOfThePiece: plan.length, firstTick: plan[firstDrawn], lastTick: plan[lastDrawn], frames: drawn } : null,
+    leadIn: leadIns.length ? { why: 'a run that starts alone past its page\'s first frame draws that frame once first, as the one run does; nothing of it is kept (Order 495cf(b))', draws: leadIns } : null,
     firstFrameTick: plan[0],
     lastFrameTick: plan[plan.length - 1],
     startState, endState,

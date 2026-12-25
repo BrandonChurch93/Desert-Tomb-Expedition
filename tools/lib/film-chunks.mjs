@@ -6,6 +6,10 @@
 // (tools/lib/film-kings.mjs) at its first tick, steps the walk undrawn over the ticks left out, and names each frame
 // by its number in the piece, so the chunks' frames go side by side into the piece's folder.
 //
+// A chunk that starts past the piece's first tick is led in by one draw at that first tick, never kept (the recorder's
+// lead-in): a page keeps some of what its first draw settled, and the one run's first draw is the piece's first frame.
+// The start allowance of a chunk has to hold that draw too.
+//
 // The pass of the film's own frames a second (the 30 pass: the frames a 30-frames-a-second piece holds) comes first,
 // then the ticks in between (Ruling 538zz). No chunk is planned over 20 minutes at the frame time that was MEASURED on
 // the head, size, tier and machine recorded: that time is given, never assumed.
@@ -76,7 +80,7 @@ export function needsChunks(piece, { fps, gridFps, frameSeconds, maxSeconds = CH
 }
 
 /** After a chunk is drawn: its record against the plan. Returns the list of what is wrong (empty when it passes). */
-export function checkChunkRecord(chunk, record, piece, plan, { kingsExpected = false, dir = null } = {}) {
+export function checkChunkRecord(chunk, record, piece, plan, { kingsExpected = false, dir = null, leadInExpected = false } = {}) {
   const wrong = [];
   const want = (ok, text) => { if (!ok) wrong.push(text); };
   want(record.framesAsked === chunk.count && record.framesWritten === chunk.count, `frames asked ${record.framesAsked}, written ${record.framesWritten}, the chunk needs ${chunk.count}`);
@@ -92,8 +96,22 @@ export function checkChunkRecord(chunk, record, piece, plan, { kingsExpected = f
     const ps = record.pieceStart;
     want(ps && Array.isArray(ps.starts) && ps.starts.length >= 1 && ps.starts[0].tick === chunk.firstTick && ps.starts.every((s) => !s.wrong || s.wrong.length === 0), 'the piece-start rule was not applied at the chunk\'s first tick, or a king wore the wrong model at the start');
   }
+  if (leadInExpected) {
+    const led = record.leadIn?.draws ?? [];
+    if (chunk.firstTick === piece.firstTick) want(led.length === 0, `a chunk at the piece's first tick was led in by ${led.length} draw${led.length === 1 ? '' : 's'}; it needs none`);
+    else want(led.length === 1 && led[0].tick === piece.firstTick && led[0].beforeTick === chunk.firstTick && led[0].kept === false && led[0].eye === piece.eye,
+      `the lead-in is ${led.length ? led.map((d) => `tick ${d.tick} before ${d.beforeTick}, eye ${d.eye}${d.kept === false ? '' : ', kept'}`).join('; ') : 'not told'}; a chunk that starts at tick ${chunk.firstTick} needs one draw at the piece's first tick ${piece.firstTick}, eye ${piece.eye}, not kept`);
+  }
   if (dir) { const missing = chunk.frames.filter((k) => !existsSync(join(dir, frameName(k)))); want(missing.length === 0, `${missing.length} of the chunk's frames are not in its folder`); }
   return wrong;
+}
+
+/** A piece put together (its chunks.json): the chunks past the piece's first tick that were not led in. Empty when all were. */
+export function manifestLeadInWrong(manifest, piece) {
+  const rows = Array.isArray(manifest?.chunks) ? manifest.chunks : null;
+  if (!rows) return ['the piece has no list of chunks'];
+  return rows.filter((c) => c.firstTick !== piece.firstTick && !(Array.isArray(c.leadIn) && c.leadIn.length === 1 && c.leadIn[0].tick === piece.firstTick && c.leadIn[0].kept === false))
+    .map((c) => `chunk ${c.n} (ticks ${c.firstTick} to ${c.lastTick}) was not led in by one draw at the piece's first tick ${piece.firstTick}`);
 }
 
 /**
@@ -115,7 +133,7 @@ export function assemblePiece({ pieceDir, piece, plan, chunks, frameSeconds, max
       seconds[k] = Array.isArray(r.secondsOfEachFrame) ? r.secondsOfEachFrame[j] ?? null : null;
     });
     rows.push({ n: c.n, pass: c.pass, folder: c.folder, onlyTicks: c.onlyTicks, firstTick: c.firstTick, lastTick: c.lastTick, frames: c.count, firstFrame: c.firstFrame, lastFrame: c.lastFrame,
-      plannedSeconds: c.estimateSeconds, wallSeconds: r.wallSeconds ?? null, recordSha256: sha256(readFileSync(join(from, 'record.json'))), pieceStart: r.pieceStart?.starts ?? null, frameSha256: hashes });
+      plannedSeconds: c.estimateSeconds, wallSeconds: r.wallSeconds ?? null, recordSha256: sha256(readFileSync(join(from, 'record.json'))), pieceStart: r.pieceStart?.starts ?? null, leadIn: r.leadIn?.draws ?? null, frameSha256: hashes });
   }
   if (seen.size !== piece.frames) throw new Error(`film-chunks: the chunks of piece ${piece.n} hold ${seen.size} frames, the piece needs ${piece.frames}`);
   const manifest = {

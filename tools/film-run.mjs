@@ -58,7 +58,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PNG } from 'pngjs';
 import { kingsAt, readKingsSchedule } from './lib/film-kings.mjs';
-import { CHUNK_RULE, PASS_BETWEEN, PASS_GRID, assemblePiece, checkChunkRecord, chunkFrameCount, freshChunkDir, needsChunks, planChunks } from './lib/film-chunks.mjs';
+import { CHUNK_RULE, PASS_BETWEEN, PASS_GRID, assemblePiece, checkChunkRecord, chunkFrameCount, freshChunkDir, manifestLeadInWrong, needsChunks, planChunks } from './lib/film-chunks.mjs';
 import { PERFORM_REPORT, ROUTE_RULING, routeNote, checkMix, encodeFrames, frameHashes, highestPreviewNumber, joinOpening, performTake, planCuts, previewFileName, previewNumbersSeen, probe, putSoundUnder, takeNote, wholeFilmView } from './lib/film-preview.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -325,15 +325,18 @@ function printChunks(plan, jobs, rule) {
 }
 
 /** Draws pieces in chunks: the grid pass of every piece, then the ticks in between, then each piece put together. False if one fails. */
-export async function drawInChunks({ plan, jobs, rule, redo, kingsExpected, run }) {
+export async function drawInChunks({ plan, jobs, rule, redo, kingsExpected, run, leadInExpected = false }) {
   const pieceOpts = (p) => ({ kingsExpected: kingsExpected && p.kingsCovered });
-  const check = (job, c) => { const dir = join(job.dir, c.folder); const rec = join(dir, 'record.json'); return existsSync(rec) ? checkChunkRecord(c, readJson(rec), job.p, plan, { ...pieceOpts(job.p), dir }) : ['no record was written']; };
+  const check = (job, c) => { const dir = join(job.dir, c.folder); const rec = join(dir, 'record.json'); return existsSync(rec) ? checkChunkRecord(c, readJson(rec), job.p, plan, { ...pieceOpts(job.p), dir, leadInExpected }) : ['no record was written']; };
   for (const job of jobs) {
     const rec = join(job.dir, 'record.json'); const man = join(job.dir, 'chunks.json');
-    job.done = !redo && existsSync(rec) && checkPieceRecord(job.p, readJson(rec), plan, pieceOpts(job.p)).length === 0;
+    job.done = !redo && existsSync(rec) && checkPieceRecord(job.p, readJson(rec), plan, pieceOpts(job.p)).length === 0
+      && (!leadInExpected || (existsSync(man) && manifestLeadInWrong(readJson(man), job.p).length === 0));
     if (job.done) { console.log(`film-run: piece ${pad2(job.p.n)} ${job.p.shot} is drawn and passes; left alone`); continue; }
-    // A redo starts the piece afresh; so does a folder left by one whole run. Chunks that pass are otherwise kept.
+    // A redo starts the piece afresh; so does a folder left by one whole run. Chunks that pass are otherwise kept;
+    // a piece put together from chunks that were not led in is put together anew from chunks that are.
     if (existsSync(job.dir) && (redo || (existsSync(rec) && !existsSync(man)))) rmSync(job.dir, { recursive: true });
+    else if (leadInExpected && existsSync(rec)) rmSync(rec);
   }
   for (const pass of rule.passes) {
     for (const job of jobs) {
@@ -354,8 +357,8 @@ export async function drawInChunks({ plan, jobs, rule, redo, kingsExpected, run 
     if (job.done) continue;
     const open = job.chunks.filter((c) => !rule.passes.includes(c.pass));
     if (open.length) { console.log(`film-run: piece ${pad2(job.p.n)} ${job.p.shot}: the ${plan.gridFps} pass is drawn; ${open.length} chunk${open.length === 1 ? '' : 's'} in between ${open.length === 1 ? 'is' : 'are'} not, so the piece has no record yet`); continue; }
-    const { records } = assemblePiece({ pieceDir: job.dir, piece: job.p, plan, chunks: job.chunks, frameSeconds: rule.frameSeconds, maxSeconds: rule.maxSeconds, startSeconds: rule.startSeconds });
-    const wrong = [...checkPieceRecord(job.p, readJson(join(job.dir, 'record.json')), plan, pieceOpts(job.p)), ...checkSameAcross(records)];
+    const { records, manifest } = assemblePiece({ pieceDir: job.dir, piece: job.p, plan, chunks: job.chunks, frameSeconds: rule.frameSeconds, maxSeconds: rule.maxSeconds, startSeconds: rule.startSeconds });
+    const wrong = [...checkPieceRecord(job.p, readJson(join(job.dir, 'record.json')), plan, pieceOpts(job.p)), ...checkSameAcross(records), ...(leadInExpected ? manifestLeadInWrong(manifest, job.p) : [])];
     if (wrong.length) { console.error(`film-run: piece ${pad2(job.p.n)} ${job.p.shot} FAILS once its chunks are put together: ${wrong.join('; ')}`); process.exitCode = 1; return false; }
     console.log(`film-run: piece ${pad2(job.p.n)} ${job.p.shot} passes: ${job.p.frames} frames from ${job.chunks.length} chunks; ${join(job.dir, 'chunks.json')}`);
   }
@@ -391,7 +394,7 @@ export async function main(argv = process.argv.slice(2)) {
 
   if (a.draw) {
     const jobs = chunkRule ? chunkJobs(plan, pickPieces(plan, a.draw), chunkRule, takeDir) : [];
-    if (jobs.length && !(await drawInChunks({ plan, jobs, rule: chunkRule, redo: a.redo === true, kingsExpected, run: runNode }))) return plan;
+    if (jobs.length && !(await drawInChunks({ plan, jobs, rule: chunkRule, redo: a.redo === true, kingsExpected, run: runNode, leadInExpected: true }))) return plan;
     for (const p of pickPieces(plan, a.draw)) {
       if (jobs.some((j) => j.p === p)) continue;
       const dir = join(takeDir, 'pieces', p.folder); const rec = join(dir, 'record.json');
