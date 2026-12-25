@@ -91,6 +91,83 @@ export interface LoadCorridorsOptions {
   readonly yieldFrame?: () => Promise<void>;
 }
 
+/**
+ * Order 495ey: Portal 4 (`bridge_to_keyroom`, z in [-66.0, -65.0]) darkest-state unlit fill.
+ * Same cool hue (`[0.0055, 0.007, 0.011]`) and same point-light falloff switch marks (`0.08` / `0.30`)
+ * as `src/world/keyroom/unlitFill.ts` (`candidate/keyroom-floor-495ew @ 2eb34610`).
+ */
+export const PORTAL4_UNLIT_FILL_TINT: readonly [number, number, number] = [0.0055, 0.007, 0.011];
+export const PORTAL4_UNLIT_FILL_FULL_BELOW = 0.08;
+export const PORTAL4_UNLIT_FILL_OFF_ABOVE = 0.3;
+export const PORTAL4_UNLIT_SAMPLE_POINTS: readonly (readonly [number, number, number])[] = [
+  [0, -2.0, -65.5],
+  [0, -2.0, -66.5],
+];
+
+const _p4LightWorldPos = new THREE.Vector3();
+const _p4SceneLightsCache = new WeakMap<THREE.Object3D, { lights: THREE.PointLight[]; frame: number }>();
+
+function p4PointLightFalloff(d: number, cutoff: number, decay: number): number {
+  let falloff = 1 / Math.max(Math.pow(d, decay), 0.01);
+  if (cutoff > 0) {
+    const t = Math.min(1, Math.max(0, 1 - Math.pow(d / cutoff, 4)));
+    falloff *= t * t;
+  }
+  return falloff;
+}
+
+function p4IsWorldVisible(obj: THREE.Object3D): boolean {
+  let cur: THREE.Object3D | null = obj;
+  while (cur) {
+    if (!cur.visible) return false;
+    cur = cur.parent;
+  }
+  return true;
+}
+
+/**
+ * Computes Portal 4 darkest-state fill share in `[0, 1]` from live `THREE.PointLight`s in `scene`.
+ * Returns `0` immediately whenever any active point light is inside Bridge/Portal 4/Key Room
+ * (`z in [-70.5, -53.5]`) or when attenuated fire light at Portal 4 reaches `PORTAL4_UNLIT_FILL_OFF_ABOVE`.
+ */
+export function computePortal4UnlitFillShare(
+  lights: readonly THREE.PointLight[],
+): number {
+  let most = 0;
+  for (const l of lights) {
+    if (!(l.intensity > 0) || !p4IsWorldVisible(l)) continue;
+    const lum = (0.2126 * l.color.r + 0.7152 * l.color.g + 0.0722 * l.color.b) * l.intensity;
+    if (!(lum > 0)) continue;
+    _p4LightWorldPos.setFromMatrixPosition(l.matrixWorld);
+    if (_p4LightWorldPos.z >= -70.5 && _p4LightWorldPos.z <= -53.5) {
+      return 0;
+    }
+    for (const pt of PORTAL4_UNLIT_SAMPLE_POINTS) {
+      const dx = _p4LightWorldPos.x - pt[0];
+      const dy = _p4LightWorldPos.y - pt[1];
+      const dz = _p4LightWorldPos.z - pt[2];
+      const contrib = lum * p4PointLightFalloff(Math.sqrt(dx * dx + dy * dy + dz * dz), l.distance, l.decay);
+      if (contrib > most) most = contrib;
+    }
+  }
+  if (!(most < PORTAL4_UNLIT_FILL_OFF_ABOVE)) return 0;
+  if (most <= PORTAL4_UNLIT_FILL_FULL_BELOW) return 1;
+  return (PORTAL4_UNLIT_FILL_OFF_ABOVE - most) / (PORTAL4_UNLIT_FILL_OFF_ABOVE - PORTAL4_UNLIT_FILL_FULL_BELOW);
+}
+
+function getScenePointLights(scene: THREE.Object3D, frame: number): THREE.PointLight[] {
+  const cached = _p4SceneLightsCache.get(scene);
+  if (cached && cached.lights.length > 0 && (frame === cached.frame || frame - cached.frame < 30)) {
+    return cached.lights;
+  }
+  const lights: THREE.PointLight[] = [];
+  scene.traverse((o) => {
+    if ((o as THREE.PointLight).isPointLight) lights.push(o as THREE.PointLight);
+  });
+  _p4SceneLightsCache.set(scene, { lights, frame });
+  return lights;
+}
+
 export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise<LoadedCorridors> {
   const base = options.baseUrl ?? CORRIDORS_BASE_URL;
   const yieldStep = options.yieldFrame;
@@ -323,8 +400,10 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
     // soft high-radiance highlight roll-off (smooth knee) gated to close carried-torch range (<= 2.2 m from camera)
     // so close carried torchlight does not blow out the sandstone reveals to flat yellow-white while leaving all
     // fixed judged views bit-identical (0 px diff).
+    const p4UnlitFillUniform = { value: 0 };
     if (m.name === 'corridors_portals_minor') {
       mat.onBeforeCompile = (shader): void => {
+        shader.uniforms.uPortal4UnlitFill = p4UnlitFillUniform;
         shader.vertexShader = shader.vertexShader
           .replace('#include <common>', '#include <common>\nvarying vec3 vCorrMinorWorldPos;')
           .replace(
@@ -332,12 +411,19 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
             '#include <worldpos_vertex>\nvCorrMinorWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
           );
         shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\nvarying vec3 vCorrMinorWorldPos;')
+          .replace('#include <common>', '#include <common>\nvarying vec3 vCorrMinorWorldPos;\nuniform float uPortal4UnlitFill;')
           .replace(
             '#include <opaque_fragment>',
             `{
   if (vCorrMinorWorldPos.z >= -66.02 && vCorrMinorWorldPos.z <= -64.98 && abs(vCorrMinorWorldPos.x) <= 1.0) {
     outgoingLight *= 0.39;
+    if (uPortal4UnlitFill > 0.0) {
+      float p4StoneLuma = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+      float p4StonePat = mix(0.45, 1.55, clamp(p4StoneLuma * 2.4, 0.0, 1.0));
+      float p4SillMask = 1.0 - smoothstep(-3.44, -3.22, vCorrMinorWorldPos.y);
+      float p4Strength = mix(0.52, 0.78, p4SillMask);
+      outgoingLight += vec3(0.0055, 0.007, 0.011) * (p4Strength * p4StonePat * uPortal4UnlitFill);
+    }
   }
   if (vCorrMinorWorldPos.z >= -105.02 && vCorrMinorWorldPos.z <= -104.48 && abs(vCorrMinorWorldPos.x) <= 1.25) {
     float p6Luma = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722));
@@ -361,6 +447,15 @@ export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise
           );
       };
       mat.customProgramCacheKey = (): string => 'corridors_portals_minor_torch_knee_p4_p6_v4';
+    }
+    if (m.name === 'corridors_portals_minor') {
+      const prevOnBeforeRender = m.onBeforeRender;
+      m.onBeforeRender = (renderer, scene, camera, geometry, material, group): void => {
+        p4UnlitFillUniform.value = computePortal4UnlitFillShare(
+          getScenePointLights(scene, renderer.info.render.frame),
+        );
+        prevOnBeforeRender.call(m, renderer, scene, camera, geometry, material, group);
+      };
     }
     // The ORM sheet carries occlusion in red: use it where the file did not already name it.
     if (!mat.aoMap && mat.roughnessMap) mat.aoMap = mat.roughnessMap;
