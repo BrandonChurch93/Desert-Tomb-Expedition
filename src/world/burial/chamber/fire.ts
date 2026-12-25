@@ -382,10 +382,10 @@ export function createBurialTrenchFire(
   geometry.setAttribute('aSeed', new THREE.InstancedBufferAttribute(seeds, 1));
   geometry.setAttribute('aIgnite', new THREE.InstancedBufferAttribute(ignites, 1));
 
-  // CHOSEN: two layers, after the gallery's torch fire: a rich amber-gold body and a bright incandescent white-gold heart (S10)
+  // CHOSEN: two layers, after the gallery's torch fire: a rich amber-gold body and a bright incandescent white-gold heart (S10, Order 495ec)
   const layers = [
-    { name: 'burial_chamber_flame_body', scale: 0.96, heightScale: 1.0, base: 0xffc852, mid: 0xf4600e, tip: 0xb82204, opacity: 0.72, intensity: 2.15, wobble: 0.34 },
-    { name: 'burial_chamber_flame_heart', scale: 0.42, heightScale: 0.56, base: 0xfffef0, mid: 0xffd65c, tip: 0xee520a, opacity: 0.78, intensity: 2.45, wobble: 0.2 },
+    { name: 'burial_chamber_flame_body', scale: 1.18, heightScale: 1.0, base: 0xffc852, mid: 0xf4600e, tip: 0xb82204, opacity: 0.86, intensity: 2.55, wobble: 0.34 },
+    { name: 'burial_chamber_flame_heart', scale: 0.54, heightScale: 0.70, base: 0xfffef0, mid: 0xffd65c, tip: 0xee520a, opacity: 0.86, intensity: 2.85, wobble: 0.2 },
   ];
   const materials: THREE.ShaderMaterial[] = [];
   const m4 = new THREE.Matrix4();
@@ -421,7 +421,7 @@ export function createBurialTrenchFire(
     tongues.forEach((t, i) => {
       q.setFromAxisAngle(up, t.turn);
       const isBackRow = t.position[2] < -111.5;
-      const rowHeightBoost = isBackRow ? 1.54 : 1.00;
+      const rowHeightBoost = isBackRow ? 2.12 : 1.24;
       m4.compose(
         new THREE.Vector3(t.position[0], t.position[1], t.position[2]),
         q,
@@ -490,10 +490,11 @@ export function createBurialTrenchFire(
     }
   }
 
-  // Broad, soft translucent rising smoke veil softening the upper back wall and barrel vault (S10).
+  // Broad, soft translucent rising smoke veil softening the upper back wall and barrel vault (S10, Order 495ec).
   // Drawn from the built GLB card + baked RGBA WebP map (`burial.chamber-smoke-veil`); with no asset, nothing is drawn.
   const veilMaterials: THREE.ShaderMaterial[] = [];
   let smokeVeilMat: THREE.MeshBasicMaterial | null = null;
+  let vaultSmokeMat: THREE.MeshBasicMaterial | null = null;
   if (smokeVeilAsset) {
     smokeVeilMat = new THREE.MeshBasicMaterial({
       map: smokeVeilAsset.map,
@@ -504,7 +505,8 @@ export function createBurialTrenchFire(
     });
     const veilMesh = new THREE.Mesh(smokeVeilAsset.geometry, smokeVeilMat);
     veilMesh.name = 'burial_chamber_smoke_veil';
-    veilMesh.position.set(0, -0.82, -111.74);
+    veilMesh.position.set(0, -0.28, -111.72);
+    veilMesh.scale.set(1.12, 1.42, 1.0);
     veilMesh.renderOrder = 5;
     veilMesh.userData = {
       kind: 'effect',
@@ -515,6 +517,32 @@ export function createBurialTrenchFire(
       standin: false,
     };
     group.add(veilMesh);
+
+    // Upper barrel-vault smoke plume reusing the same built smoke-veil geometry & WebP map (+0 textures/shaders/bytes)
+    vaultSmokeMat = new THREE.MeshBasicMaterial({
+      map: smokeVeilAsset.map,
+      color: 0xc4beb8,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+      side: THREE.FrontSide,
+      toneMapped: false,
+    });
+    const vaultSmokeMesh = new THREE.Mesh(smokeVeilAsset.geometry, vaultSmokeMat);
+    vaultSmokeMesh.name = 'burial_chamber_vault_smoke';
+    vaultSmokeMesh.position.set(0, 0.34, -109.75);
+    vaultSmokeMesh.rotation.x = 0.24;
+    vaultSmokeMesh.scale.set(1.18, 1.12, 1.0);
+    vaultSmokeMesh.renderOrder = 5;
+    vaultSmokeMesh.userData = {
+      kind: 'effect',
+      unit: 'burial',
+      areaId: '8',
+      partId: 'burial.chamber-smoke-veil',
+      isStandIn: false,
+      standin: false,
+    };
+    group.add(vaultSmokeMesh);
   }
 
   // Soft warm amber firelight mist drifting across the south doorway opening when viewed from inside Burial (Re-Judge 210 Gap #3 / T173; backface-culled from Gallery/walker).
@@ -618,6 +646,9 @@ export function createBurialTrenchFire(
       if (smokeVeilMat) {
         smokeVeilMat.opacity = 1.0 + 0.04 * Math.sin(timeS * 0.45);
       }
+      if (vaultSmokeMat) {
+        vaultSmokeMat.opacity = 0.72 + 0.05 * Math.cos(timeS * 0.37);
+      }
       if (builtDoorwayHazeMat) {
         builtDoorwayHazeMat.opacity = 1.0 + 0.04 * Math.sin(timeS * 0.55);
       }
@@ -628,6 +659,7 @@ export function createBurialTrenchFire(
       fallbackDoorwayHazeGeometry?.dispose();
       builtDoorwayHazeMat?.dispose();
       smokeVeilMat?.dispose();
+      vaultSmokeMat?.dispose();
       smokeVeilAsset?.dispose();
       for (const m of materials) m.dispose();
       for (const m of hazeMaterials) m.dispose();
