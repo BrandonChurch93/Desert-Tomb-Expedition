@@ -15,7 +15,7 @@ function cleaveRandom(seed: number): () => number {
 /** Blocks smaller than this many triangles (the little chips) are left as they are. */
 export const DOORWAY_CLEAVE_MIN_TRIANGLES = 100;
 /** How many break faces each block gets. */
-export const DOORWAY_CLEAVE_PLANES = 5;
+export const DOORWAY_CLEAVE_PLANES = 7;
 
 /**
  * Order 495ea (c): the fallen blocks of `doorway_masonry.glb` are neat boxes and read as a pile of cubes.
@@ -134,7 +134,7 @@ export function cleaveDoorwayBlocks(geom: THREE.BufferGeometry): void {
         if (d > reach) reach = d;
       }
       if (reach <= 0) continue;
-      const cut = reach * (0.62 + rand() * 0.22);
+      const cut = reach * (0.52 + rand() * 0.26);
       for (const i of verts) {
         const d = (pos.getX(i) - cx) * nx + (pos.getY(i) - cy) * ny + (pos.getZ(i) - cz) * nz;
         if (d > cut) {
