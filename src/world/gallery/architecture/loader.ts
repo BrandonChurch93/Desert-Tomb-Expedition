@@ -1389,6 +1389,7 @@ export async function loadGalleryArchitecture(
   // Add deterministic small limestone rubble chunks tucked along the 16 plinth bases,
   // sharing the plinth material & baked firelight rectangles.
   const plinthMesh = meshes.find((m) => m.name === 'arch_plinth');
+  if (plinthMesh) plinthMesh.renderOrder = 1; // Order 495dr: the plinths are drawn after the kings on every page load; a king's foot and its plinth tie in depth and three.js otherwise orders them by material id, which follows which loader finished first
   if (plinthMesh && !Array.isArray(plinthMesh.material)) {
     const rubbleMesh = buildPlinthRubbleMesh(placement.placements, plinthMesh.material);
     if (rubbleMesh) {
