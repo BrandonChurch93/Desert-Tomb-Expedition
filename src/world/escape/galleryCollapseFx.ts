@@ -648,7 +648,7 @@ export class EscapeGalleryCollapseController {
       vertexColors: true,
       ...(dustFalloffTex ? { map: dustFalloffTex } : { color: 0xc8a06a }),
       transparent: true,
-      opacity: 0.46,
+      opacity: 0.36,
       depthWrite: false,
       side: THREE.DoubleSide,
     });

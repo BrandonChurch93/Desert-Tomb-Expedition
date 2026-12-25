@@ -370,6 +370,8 @@ export function applyEscapeHeroAsset(
  * Leaves floor-resting chunks (`y < -1.55`) untouched; 0 extra draw calls/textures.
  */
 function finishFallingBlocks(m: THREE.MeshStandardMaterial): void {
+  m.normalScale.set(1.85, 1.85);
+  m.aoMapIntensity = 1.25;
   m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v7';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
@@ -672,6 +674,10 @@ function stripInteriorDoorwayFrame(geometry: THREE.BufferGeometry): void {
       break;
     case 'broken_pillar_drums':
     case 'doorway_frame': {
+      if (loaded.spec.id === 'broken_pillar_drums') {
+        loaded.material.normalScale.set(1.9, 1.9);
+        loaded.material.aoMapIntensity = 1.3;
+      }
       if (loaded.spec.id === 'doorway_frame') {
         stripInteriorDoorwayFrame(loaded.geometry);
       }

@@ -934,9 +934,9 @@ function buildFallingCeilingChunks(
     rotY: number;
     rotZ: number;
   }> = [
-    { x: -1.15, z: -98.2, scale: 1.48, phase: 0.38, speed: 0.36, rotX: -1.595, rotY: -1.53, rotZ: -0.02 },
-    { x: 0.95, z: -96.2, scale: 1.42, phase: 0.22, speed: 0.34, rotX: -1.535, rotY: -2.23, rotZ: 0.65 },
-    { x: -1.75, z: -96.8, scale: 1.32, phase: 0.56, speed: 0.32, rotX: -1.665, rotY: -1.43, rotZ: -0.12 },
+    { x: -1.15, z: -98.2, scale: 1.14, phase: 0.38, speed: 0.36, rotX: -1.595, rotY: -1.53, rotZ: -0.02 },
+    { x: 0.95, z: -96.2, scale: 1.08, phase: 0.22, speed: 0.34, rotX: -1.535, rotY: -2.23, rotZ: 0.65 },
+    { x: -1.75, z: -96.8, scale: 0.98, phase: 0.56, speed: 0.32, rotX: -1.665, rotY: -1.43, rotZ: -0.12 },
   ];
 
   const seeds: FallingPieceSeed[] = [];
@@ -970,8 +970,8 @@ function buildFallingCeilingChunks(
         startY: 2.75,
         endY: -2.56,
         z: h.z,
-        scaleX: h.scale,
-        scaleY: h.scale * 0.92,
+        scaleX: h.scale * 1.1,
+        scaleY: h.scale * 0.72,
         scaleZ: h.scale * 0.96,
         rotX: h.rotX,
         rotY: h.rotY,
@@ -1047,12 +1047,12 @@ function buildFallingRubbleBlocks(
 
   // Shattered sandstone floor slabs & broken rubble clusters resting on the Area 7 floor (SR3 12)
   const restingSlabs: Array<[number, number, number, number, number, number, number, number, number]> = [
-    [1.95, -2.62, -100.6, 1.05, 0.24, 0.85, -0.14, -0.45, 0.24],
-    [-2.05, -2.63, -100.4, 0.95, 0.22, 0.80, 0.16, 0.35, -0.20],
-    [2.30, -2.59, -98.6, 1.00, 0.28, 0.82, 0.26, 0.80, -0.32],
-    [-1.45, -2.64, -98.8, 0.90, 0.22, 0.78, -0.12, 0.20, 0.16],
-    [1.65, -2.60, -96.8, 0.95, 0.26, 0.80, 0.22, -0.60, 0.20],
-    [-1.60, -2.62, -95.4, 0.92, 0.24, 0.78, 0.18, -0.50, -0.22],
+    [1.95, -2.63, -100.6, 1.08, 0.17, 0.72, -0.22, -0.52, 0.31],
+    [-2.05, -2.64, -100.4, 0.96, 0.16, 0.66, 0.24, 0.42, -0.28],
+    [2.30, -2.60, -98.6, 0.92, 0.21, 0.68, 0.34, 0.88, -0.38],
+    [-1.45, -2.65, -98.8, 0.86, 0.16, 0.64, -0.18, 0.28, 0.24],
+    [1.65, -2.61, -96.8, 0.94, 0.19, 0.68, 0.28, -0.68, 0.26],
+    [-1.60, -2.63, -95.4, 0.88, 0.18, 0.64, 0.24, -0.58, -0.30],
   ];
 
   // Keep central sprint aisle (|x| < 1.0) mostly clear for resting pieces while rubble falls along flanks
