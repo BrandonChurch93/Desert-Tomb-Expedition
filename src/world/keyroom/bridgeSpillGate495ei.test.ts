@@ -19,12 +19,14 @@ import {
   KEYROOM_ENTRY_WALL_GATE_Z,
   KEYROOM_GATE_MARK_BEGIN,
   KEYROOM_GATE_MARK_END,
+  KEYROOM_GATE_UNIFORM,
   KEYROOM_PALE_TORCHES,
 } from './bridgeSpillGate';
 
 const PARS = '#include <lights_pars_begin>';
-const LIT = `#include <common>\n${PARS}\nvoid main() {}\n`;
-const WRAPPED = '#define getPointLightInfo keyroomGetPointLightInfo';
+const BEGIN = '#include <lights_fragment_begin>';
+const LIT = `#include <common>\n${PARS}\nvoid main() {\n${BEGIN}\n}\n`;
+const REACH_TEST = 'if ( pointLight.distance == 0.0 || dot( keyroomToLight, keyroomToLight ) < pointLight.distance * pointLight.distance ) {';
 type FakeShader = THREE.WebGLProgramParametersWithUniforms;
 const fakeShader = (fragmentShader: string): FakeShader =>
   ({ fragmentShader, vertexShader: '#include <common>\n#include <begin_vertex>\n', uniforms: {} }) as unknown as FakeShader;
@@ -71,22 +73,65 @@ describe('Key Room Bridge-light gate (Order 495ei)', () => {
     expect(KEYROOM_BRIDGE_SPILL_DEPTH_M).toBeLessThan(KEYROOM_BOUNDS.length / 2);
   });
 
-  it("the chunk wraps three's own getPointLightInfo and scales only held lights", () => {
+  it("the chunk is three's own light step with the reach test, the hold and the pale tint in its point-light loop, nothing else", () => {
+    const stock = THREE.ShaderChunk.lights_fragment_begin;
     const chunk = keyroomBridgeSpillChunk();
-    expect(chunk.trim().startsWith(KEYROOM_GATE_MARK_BEGIN)).toBe(true);
-    expect(chunk.trim().endsWith(KEYROOM_GATE_MARK_END)).toBe(true);
-    expect(chunk).toContain('#if NUM_POINT_LIGHTS > 0');
-    expect(chunk).toContain('uniform float keyroomBridgeHold;');
-    expect(chunk).toContain('void keyroomGetPointLightInfo(');
-    expect(chunk.indexOf('getPointLightInfo( pointLight, geometryPosition, light );')).toBeLessThan(chunk.indexOf(WRAPPED));
-    expect(chunk).toContain('float keyroomDeep = smoothstep( 0.0, 1.500, -65.900 - keyroomFragZ );');
-    expect(chunk).toContain('float keyroomWalled = smoothstep( -65.900, -64.600, keyroomLightZ ) * keyroomDeep;');
-    expect(chunk).toContain(`light.color *= 1.0 - keyroomBridgeHold * keyroomWalled * ${(1 - KEYROOM_BRIDGE_SPILL).toFixed(4)};`);
-    // three still words the call the wrapper stands in for the same way.
-    expect(THREE.ShaderChunk.lights_fragment_begin).toContain('getPointLightInfo( pointLight, geometryPosition, directLight );');
-    expect(THREE.ShaderChunk.lights_pars_begin).toContain(
-      'void getPointLightInfo( const in PointLight pointLight, const in vec3 geometryPosition, out IncidentLight light )',
+    expect(chunk).not.toBeNull();
+    const text = chunk as string;
+    expect(text.startsWith(KEYROOM_GATE_MARK_BEGIN)).toBe(true);
+    expect(text.endsWith(KEYROOM_GATE_MARK_END)).toBe(true);
+    expect(text).toContain(
+      'float keyroomDeep = smoothstep( 0.0, 1.500, -65.900 - dot( viewMatrix[ 2 ].xyz, geometryPosition - viewMatrix[ 3 ].xyz ) );',
     );
+    expect(text).toContain(`float keyroomSurfaceHold = keyroomBridgeHold * ${(1 - KEYROOM_BRIDGE_SPILL).toFixed(4)} * keyroomDeep;`);
+    expect(text).toContain('float keyroomGateInView = -65.900 + dot( viewMatrix[ 2 ].xyz, viewMatrix[ 3 ].xyz );');
+    const HOLD =
+      'directLight.color *= 1.0 - keyroomSurfaceHold * smoothstep( 0.0, 1.300, dot( viewMatrix[ 2 ].xyz, pointLight.position ) - keyroomGateInView );';
+    expect(text).toContain(HOLD);
+    expect(text).toContain(REACH_TEST);
+    // Order inside the loop: reach test, three's own light read, the hold, then the surface is lit.
+    const read = text.indexOf('getPointLightInfo( pointLight, geometryPosition, directLight );');
+    const hold = text.indexOf(HOLD);
+    expect(text.indexOf(REACH_TEST)).toBeGreaterThan(0);
+    expect(text.indexOf(REACH_TEST)).toBeLessThan(read);
+    expect(read).toBeLessThan(hold);
+    expect(hold).toBeLessThan(text.indexOf('RE_Direct( directLight', hold));
+    // Taking the added lines out gives three's own chunk back, line for line.
+    const added = (line: string): boolean => line.includes('keyroom') || line.includes('World z from view space') || line === '\t\t}';
+    const back = text
+      .split('\n')
+      .slice(1, -1)
+      .filter((line) => !added(line))
+      .join('\n');
+    const own = stock
+      .split('\n')
+      .filter((line) => line !== '\t\t}')
+      .join('\n');
+    expect(back).toBe(own);
+    expect(text.split('{').length - text.split('}').length).toBe(stock.split('{').length - stock.split('}').length);
+    expect(text.split('\n').filter((line) => line === '\t\t}').length).toBe(stock.split('\n').filter((line) => line === '\t\t}').length + 1);
+    // The loop is still three's unrolled one, so every point light is still read by its own index.
+    expect(text.split('#pragma unroll_loop_start').length).toBe(stock.split('#pragma unroll_loop_start').length);
+    // If three ever words its loop differently there is no chunk, and no material is gated.
+    expect(keyroomBridgeSpillChunk(undefined, undefined, undefined, undefined, stock.replace('pointLights[ i ]', 'pointLights[ j ]'))).toBeNull();
+    expect(stock).toContain('getPointLightInfo( pointLight, geometryPosition, directLight );');
+  });
+
+  it("a light out of reach adds nothing in three's own falloff, so skipping it changes no pixel", () => {
+    // three: falloff = 1 / max( d^decay, 0.01 ) * pow2( saturate( 1 - pow4( d / reach ) ) ) for reach > 0.
+    expect(THREE.ShaderChunk.lights_pars_begin).toContain('getDistanceAttenuation( lightDistance, pointLight.distance, pointLight.decay )');
+    const falloff = (d: number, reach: number, decay: number): number => {
+      const base = 1 / Math.max(Math.pow(d, decay), 0.01);
+      if (reach <= 0) return base;
+      const cut = Math.min(1, Math.max(0, 1 - Math.pow(d / reach, 4)));
+      return base * cut * cut;
+    };
+    for (const reach of [1, 8.97, 13.225, 18]) {
+      for (const d of [reach, reach * 1.0001, reach * 2, reach * 10]) expect(falloff(d, reach, 1.45)).toBe(0);
+      expect(falloff(reach * 0.99, reach, 1.45)).toBeGreaterThan(0);
+    }
+    // A light with no reach limit (distance 0) is never skipped.
+    expect(REACH_TEST.startsWith('if ( pointLight.distance == 0.0 ||')).toBe(true);
   });
 
   it('the world z used by the chunk is right: column 2 of the view rotation dotted with (view position - translation)', () => {
@@ -157,16 +202,20 @@ describe('Key Room Bridge-light gate (Order 495ei)', () => {
     expect(hasBridgeSpillGate(lambert)).toBe(true);
     const shader = compileShader(lambert, LIT);
     const out = shader.fragmentShader;
-    expect(out.split('void keyroomGetPointLightInfo(').length - 1).toBe(1);
-    expect(out.split('uniform float keyroomBridgeHold;').length - 1).toBe(1);
-    expect(out.indexOf(PARS)).toBeLessThan(out.indexOf(KEYROOM_GATE_MARK_BEGIN));
-    expect(out.indexOf(KEYROOM_GATE_MARK_END)).toBeLessThan(out.indexOf('void main()'));
+    expect(out.split(KEYROOM_GATE_MARK_BEGIN).length - 1).toBe(1);
+    expect(out.split(KEYROOM_GATE_UNIFORM).length - 1).toBe(1);
+    expect(out).not.toContain(BEGIN);
+    expect(out.indexOf(PARS)).toBeLessThan(out.indexOf(KEYROOM_GATE_UNIFORM));
+    expect(out.indexOf(KEYROOM_GATE_UNIFORM)).toBeLessThan(out.indexOf('void main()'));
+    expect(out.indexOf('void main()')).toBeLessThan(out.indexOf(KEYROOM_GATE_MARK_BEGIN));
+    expect(out.indexOf(KEYROOM_GATE_MARK_END)).toBeLessThan(out.lastIndexOf('}'));
     // Every gated material reads the one shared hold.
     expect((shader.uniforms as Record<string, unknown>).keyroomBridgeHold).toBe(keyroomBridgeHold);
     expect(compile(lambert, out)).toBe(out);
     expect(lambert.customProgramCacheKey().endsWith(`|${KEYROOM_BRIDGE_SPILL_KEY}`)).toBe(true);
-    // A shader with no point-light chunk is passed through unchanged.
+    // A shader without both of three's light chunks is passed through unchanged.
     expect(compile(lambert, 'void main() {}')).toBe('void main() {}');
+    expect(compile(lambert, `${PARS}\nvoid main() {}`)).toBe(`${PARS}\nvoid main() {}`);
 
     const standard = new THREE.MeshStandardMaterial();
     standard.onBeforeCompile = (s): void => {
@@ -176,7 +225,7 @@ describe('Key Room Bridge-light gate (Order 495ei)', () => {
     expect(gateBridgeSpill(standard)).toBe(true);
     const out2 = compile(standard, LIT);
     expect(out2.startsWith('// earlier step\n')).toBe(true);
-    expect(out2).toContain('void keyroomGetPointLightInfo(');
+    expect(out2).toContain(KEYROOM_GATE_MARK_BEGIN);
     expect(standard.customProgramCacheKey()).toBe(`earlier_key_v3|${KEYROOM_BRIDGE_SPILL_KEY}`);
 
     const basic = new THREE.MeshBasicMaterial();
@@ -202,8 +251,10 @@ describe('Key Room Bridge-light gate (Order 495ei)', () => {
     expect(ungated).toEqual([]);
     for (const m of lit) {
       const out = compile(m, LIT);
-      expect(out).toContain(WRAPPED);
-      expect(out).toContain('uniform float keyroomBridgeHold;');
+      expect(out).toContain(KEYROOM_GATE_MARK_BEGIN);
+      expect(out).toContain(REACH_TEST);
+      expect(out).toContain(KEYROOM_GATE_UNIFORM);
+      expect(out).not.toContain(BEGIN);
       expect(m.customProgramCacheKey().endsWith(`|${KEYROOM_BRIDGE_SPILL_KEY}`)).toBe(true);
     }
     const haze = unit.group.getObjectByName('keyroom_exit_haze') as THREE.Mesh | null;
@@ -213,9 +264,9 @@ describe('Key Room Bridge-light gate (Order 495ei)', () => {
     const curtains = unit.group.getObjectByName('keyroom_sand_curtains') as THREE.Mesh | null;
     const curtainMat = curtains!.material as THREE.MeshLambertMaterial;
     expect(curtainMat.customProgramCacheKey()).toBe(`keyroom_sand_curtain_nearfade_v1|${KEYROOM_BRIDGE_SPILL_KEY}`);
-    const curtainOut = compile(curtainMat, `${PARS}\n#include <tonemapping_fragment>\n`);
+    const curtainOut = compile(curtainMat, `${PARS}\nvoid main() {\n${BEGIN}\n#include <tonemapping_fragment>\n}\n`);
     expect(curtainOut).toContain('float camDist = length(vViewPosition);');
-    expect(curtainOut).toContain('void keyroomGetPointLightInfo(');
+    expect(curtainOut).toContain(KEYROOM_GATE_MARK_BEGIN);
     unit.dispose();
   });
 
@@ -262,7 +313,7 @@ describe('Key Room Bridge-light gate (Order 495ei)', () => {
       expect(b).toBeGreaterThan(g);
       // It is weighted by the surface's depth into the room: on the Bridge the factor is exactly 1.
       expect(chunk).toContain(
-        `if ( abs( pointLight.distance - ${torch.reachM.toFixed(3)} ) < 0.001 ) light.color *= mix( vec3( 1.0 ), vec3( ${r.toFixed(5)}, ${g.toFixed(5)}, ${b.toFixed(5)} ), keyroomDeep );`,
+        `if ( abs( pointLight.distance - ${torch.reachM.toFixed(3)} ) < 0.001 ) directLight.color *= mix( vec3( 1.0 ), vec3( ${r.toFixed(5)}, ${g.toFixed(5)}, ${b.toFixed(5)} ), keyroomDeep );`,
       );
     }
     expect(KEYROOM_PALE_TORCHES[0].reachM.toFixed(3)).not.toBe(KEYROOM_PALE_TORCHES[1].reachM.toFixed(3));
