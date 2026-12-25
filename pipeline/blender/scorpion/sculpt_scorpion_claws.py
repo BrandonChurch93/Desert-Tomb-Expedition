@@ -245,33 +245,34 @@ def build_lofted_tube_mesh(
 
 def build_palm_and_fixed_finger(side_sign: float, material) -> bpy.types.Object:
     """
-    Sculpts `scorpion_claw_palm_mesh_L/R` (elongated armored manus + long,
-    straighter, forward-pointing upper fixed finger with open gape & bold
-    serrated inner biting edge — Order 495cs Step 2).
+    Sculpts `scorpion_claw_palm_mesh_L/R` (heavy bulbous keeled manus + thick-based,
+    gently inward-curving fixed upper finger of ~1 palm length with hooked tip,
+    moderately open gape, and subtle DS S3 inner tubercles — Order 495cs Step 2 v2).
 
     Rig-space coordinates:
-      ax = |x| in [-0.03, 1.42]:
-        -0.03..0.09 : beveled wrist cuff seated into forearm socket
-         0.09..0.60 : elongated, muscular, less-spherical armored palm (length 0.51
-                      vs width 0.36, bold dorsal/lateral/ventral carinae, smooth granulation)
-         0.60..1.42 : long, straighter, forward-pointing upper fixed finger (0.82 m),
-                      angled cleanly open upward with a wide V-gape, bold triangular
-                      serrated inner biting teeth, and a short hooked fang tip.
+      ax = |x| in [-0.03, 1.15]:
+        -0.03..0.08 : beveled wrist cuff seated into forearm socket
+         0.08..0.60 : heavy, bulbous, muscular armored palm (length 0.52 m, bold
+                      dorsal/lateral/ventral carinae keels, clearly wider than fingers)
+         0.60..1.15 : fixed upper finger (~0.55 m, ~1.05x palm length), thick at
+                      base and tapering continuously to a hooked tip that curves
+                      gently inward to nearly meet the movable tip, with subtle
+                      rounded DS S3 biting tubercles that do not drive the silhouette.
     """
     side = "R" if side_sign > 0 else "L"
     name = f"scorpion_claw_palm_mesh_{side}"
 
-    # 58 longitudinal stations (dense along serrated biting edge & hooked tip)
+    # 58 longitudinal stations (smooth C1 flow from heavy bulbous palm into thick tapered finger)
     u_stations = (
         linspace(-0.03, 0.08, 5)
-        + linspace(0.11, 0.56, 17)
-        + linspace(0.59, 1.28, 28)
-        + linspace(1.31, 1.42, 8)
+        + linspace(0.11, 0.60, 19)
+        + linspace(0.63, 1.09, 26)
+        + linspace(1.11, 1.20, 8)
     )
     n_v = 36
 
-    # Bold chitinous serration teeth along the lower-inner biting edge of fixed finger (DS S3)
-    fixed_teeth = [0.68, 0.78, 0.88, 0.99, 1.10, 1.21]
+    # Subtle, low rounded biting tubercles along lower-inner edge (DS S3: do not drive silhouette)
+    fixed_teeth = [0.71, 0.78, 0.85, 0.92, 0.99, 1.06]
 
     rings_rig: list[list[tuple[float, float, float]]] = []
     uvs: list[list[tuple[float, float]]] = []
@@ -279,61 +280,69 @@ def build_palm_and_fixed_finger(side_sign: float, material) -> bpy.types.Object:
     for idx_u, ax in enumerate(u_stations):
         u_param = idx_u / float(len(u_stations) - 1)
 
-        # ---- 1. Centerline (cy = dorsal/ventral, cz = inner(+)/outer(-)) ----
-        if ax <= 0.60:
-            t_p = max(0.0, ax / 0.60)
-            # Elongated armored palm rising smoothly toward upper fixed finger root
-            cy = 0.025 * math.sin(math.pi * t_p) + 0.082 * smoothstep(0.34, 0.60, ax)
-            cz = 0.042 * smoothstep(0.12, 0.60, ax)
+        # ---- 1. C1-continuous Centerline (cy = dorsal/ventral, cz = inner(+)/outer(-)) ----
+        # Palm runs 0.00..0.62 (length ~0.58 m); fixed finger runs 0.62..1.20 (length ~0.58 m = 1.0x palm)
+        if ax <= 0.62:
+            t_p = max(0.0, ax / 0.62)
+            cy = 0.030 * math.sin(math.pi * t_p) + 0.088 * smoothstep(0.26, 0.62, ax)
+            cz = 0.048 * smoothstep(0.10, 0.62, ax)
         else:
-            t_f = max(0.0, min(1.0, (ax - 0.60) / 0.82))
-            # Long, straighter, forward-pointing upper finger angled open upward (wide gape),
-            # with a crisp short downward predatory fang hook only at the distal tip (DS S3)
-            cy = 0.082 + 0.095 * t_f + 0.018 * math.sin(math.pi * t_f) - 0.068 * (t_f ** 4.2)
-            cz = 0.042 + 0.052 * t_f - 0.040 * (t_f ** 3.6)
+            t_f = max(0.0, min(1.0, (ax - 0.62) / 0.58))
+            # Gentle upward arch then smooth inward/downward curve to a hooked tip
+            # that nearly meets the lower tip (moderately open DS S3 gape)
+            cy = 0.088 + 0.082 * math.sin(math.pi * (t_f ** 0.84)) - 0.022 * t_f - 0.044 * (t_f ** 3.0)
+            # Gentle inward (+Z) curve in dorsal view (DS S1)
+            cz = 0.048 + 0.072 * (t_f ** 1.45)
 
-        # ---- 2. Asymmetric Dorsal / Ventral / Inner / Outer radii ----
+        # ---- 2. C1-continuous Asymmetric Dorsal / Ventral / Inner / Outer radii ----
+        # Exact matching radii at palm-to-finger junction ax = 0.62 (zero notch/step!)
+        r_up_junc = 0.122
+        r_dn_junc = 0.098
+        r_in_junc = 0.104
+        r_out_junc = 0.108
+
         if ax < 0.0:
             t_cap = max(0.0, (ax + 0.03) / 0.03)
-            r_base = 0.045 + 0.086 * math.sqrt(t_cap)
+            r_base = 0.045 + 0.090 * math.sqrt(t_cap)
             r_up = r_dn = r_in = r_out = r_base
-        elif ax <= 0.60:
-            # Longer, sleeker, less-spherical armored manus (DS S3 / DS S1 elongated oval)
-            wrist_s = smoothstep(0.0, 0.16, ax)
-            belly = math.sin(math.pi * max(0.0, min(1.0, (ax - 0.02) / 0.62))) ** 0.72
-            taper_to_finger = smoothstep(0.46, 0.62, ax)
+        elif ax <= 0.62:
+            # Larger, heavier, bulbous armored manus clearly wider than finger bases (DS S3 / DS S1)
+            # Smoothly blends to exact junction radii at ax = 0.62 with zero notch!
+            t_p = ax / 0.62
+            belly = math.sin(math.pi * t_p) ** 0.68
+            blend_junc = smoothstep(0.36, 0.62, ax)
             collar = 0.015 * bump(ax, 0.075, 0.045)
 
-            r_up_palm = 0.126 + 0.082 * belly + collar
-            r_dn_palm = 0.118 + 0.062 * belly + collar
-            r_in_palm = 0.124 + 0.086 * belly + collar
-            r_out_palm = 0.124 + 0.082 * belly + collar
+            r_up_base = 0.132 + 0.128 * belly + collar
+            r_dn_base = 0.126 + 0.114 * belly + collar
+            r_in_base = 0.130 + 0.134 * belly + collar
+            r_out_base = 0.132 + 0.142 * belly + collar
 
-            # Smooth transition into muscular fixed-finger base at ax = 0.60
-            r_up = r_up_palm * (1.0 - taper_to_finger * 0.56) * (0.92 + 0.08 * wrist_s)
-            r_dn = r_dn_palm * (1.0 - taper_to_finger * 0.62) * (0.92 + 0.08 * wrist_s)
-            r_in = r_in_palm * (1.0 - taper_to_finger * 0.64) * (0.92 + 0.08 * wrist_s)
-            r_out = r_out_palm * (1.0 - taper_to_finger * 0.64) * (0.92 + 0.08 * wrist_s)
+            r_up = r_up_base * (1.0 - blend_junc) + r_up_junc * blend_junc
+            r_dn = r_dn_base * (1.0 - blend_junc) + r_dn_junc * blend_junc
+            r_in = r_in_base * (1.0 - blend_junc) + r_in_junc * blend_junc
+            r_out = r_out_base * (1.0 - blend_junc) + r_out_junc * blend_junc
         else:
-            t_f = max(0.0, min(1.0, (ax - 0.60) / 0.82))
-            # Long, straight, predatory pincer blade tapering cleanly to sharp fang tip
-            tip_taper = (1.0 - t_f) ** 0.86
-            r_up = 0.008 + 0.078 * tip_taper
-            r_dn = 0.008 + 0.064 * tip_taper
-            r_in = 0.007 + 0.068 * tip_taper
-            r_out = 0.007 + 0.066 * tip_taper
-            if t_f > 0.93:
-                end_f = max(0.0, (1.0 - t_f) / 0.07)
-                scale_end = 0.22 + 0.78 * math.sqrt(end_f)
+            t_f = max(0.0, min(1.0, (ax - 0.62) / 0.58))
+            # Starts at exact junction radii and tapers continuously to sharp hooked tip
+            tip_taper = (1.0 - t_f) ** 0.84
+            root_flare = (1.0 - t_f) ** 2.2
+            r_up = 0.008 + (r_up_junc - 0.008) * (0.76 * tip_taper + 0.24 * root_flare)
+            r_dn = 0.008 + (r_dn_junc - 0.008) * (0.76 * tip_taper + 0.24 * root_flare)
+            r_in = 0.007 + (r_in_junc - 0.007) * (0.76 * tip_taper + 0.24 * root_flare)
+            r_out = 0.007 + (r_out_junc - 0.007) * (0.76 * tip_taper + 0.24 * root_flare)
+            if t_f > 0.92:
+                end_f = max(0.0, (1.0 - t_f) / 0.08)
+                scale_end = 0.20 + 0.80 * math.sqrt(end_f)
                 r_up *= scale_end
                 r_dn *= scale_end
                 r_in *= scale_end
                 r_out *= scale_end
 
         # Region masks
-        palm_mask = smoothstep(0.07, 0.16, ax) * (1.0 - smoothstep(0.54, 0.68, ax))
-        finger_mask = smoothstep(0.58, 0.70, ax) * (1.0 - smoothstep(1.24, 1.38, ax))
-        grain_mask = smoothstep(0.08, 0.18, ax) * (1.0 - smoothstep(0.74, 1.04, ax))
+        palm_mask = smoothstep(0.07, 0.16, ax) * (1.0 - smoothstep(0.56, 0.72, ax))
+        finger_mask = smoothstep(0.58, 0.70, ax) * (1.0 - smoothstep(1.04, 1.17, ax))
+        grain_mask = smoothstep(0.08, 0.18, ax) * (1.0 - smoothstep(0.74, 1.00, ax))
 
         ring_pts: list[tuple[float, float, float]] = []
         ring_uv: list[tuple[float, float]] = []
@@ -348,20 +357,20 @@ def build_palm_and_fixed_finger(side_sign: float, material) -> bpy.types.Object:
             ry_loc = r_up if cp >= 0.0 else r_dn
             rz_loc = r_in if sp >= 0.0 else r_out
 
-            # Subtle armored superellipse squaring on elongated palm (DS S3)
-            sq = 1.0 + 0.060 * palm_mask * ((cp * cp - sp * sp) ** 2 - 0.5)
+            # Faceted armored superellipse keeling on heavy palm (DS S3 / DS S1)
+            sq = 1.0 + 0.085 * palm_mask * ((cp * cp - sp * sp) ** 2 - 0.5)
             y_off = ry_loc * cp * sq
             z_off = rz_loc * sp * sq
 
-            # ---- 3. Bold longitudinal carinae (DS S1 / DS S3) ----
-            carina_angles = [0.42, -0.58, -1.62, -2.55]
-            carina_weights = [0.020, 0.022, 0.016, 0.014]
+            # ---- 3. Bold longitudinal carinae / keels (DS S1 / DS S3) ----
+            carina_angles = [0.46, -0.56, -1.58, -2.52]
+            carina_weights = [0.026, 0.028, 0.022, 0.018]
             carina_disp = 0.0
             for ang, w_c in zip(carina_angles, carina_weights):
                 dphi = math.atan2(math.sin(phi - ang), math.cos(phi - ang))
-                ridge = math.exp(-(dphi * dphi) / (2.0 * 0.22 * 0.22))
-                bead = 0.82 + 0.18 * math.sin(ax * 58.0 + ang * 3.0)
-                carina_disp += w_c * ridge * bead * (palm_mask + 0.26 * finger_mask)
+                ridge = math.exp(-(dphi * dphi) / (2.0 * 0.21 * 0.21))
+                bead = 0.84 + 0.16 * math.sin(ax * 58.0 + ang * 3.0)
+                carina_disp += w_c * ridge * bead * (palm_mask + 0.28 * finger_mask)
 
             # ---- 4. Smoothly band-limited organic granulation (DS S1) ----
             dorsal_outer = smoothstep(-0.35, 0.45, cp) * 0.7 + smoothstep(-0.2, 0.6, -sp) * 0.3
@@ -370,16 +379,16 @@ def build_palm_and_fixed_finger(side_sign: float, material) -> bpy.types.Object:
                 gx = ax
                 gy = cy + y_off
                 gz = cz + z_off
-                gran = 0.014 * organic_granules(gx, gy, gz) * grain_mask * dorsal_outer
+                gran = 0.015 * organic_granules(gx, gy, gz) * grain_mask * dorsal_outer
 
-            # ---- 5. Bold serrated chitinous biting teeth along lower inner edge (phi ~ pi, -Y) ----
+            # ---- 5. Subtle DS S3 rounded biting tubercles along lower inner edge (phi ~ pi, -Y) ----
             bite_dphi = math.atan2(math.sin(phi - math.pi), math.cos(phi - math.pi))
-            bite_ang = math.exp(-(bite_dphi * bite_dphi) / (2.0 * 0.26 * 0.26))
+            bite_ang = math.exp(-(bite_dphi * bite_dphi) / (2.0 * 0.30 * 0.30))
             tooth_disp = 0.0
-            if bite_ang > 0.05 and 0.62 <= ax <= 1.28:
+            if bite_ang > 0.05 and 0.65 <= ax <= 1.12:
                 for idx_t, tx in enumerate(fixed_teeth):
-                    t_amp = 0.032 * (1.0 - 0.32 * (idx_t / float(len(fixed_teeth) - 1)))
-                    tooth_disp += t_amp * bump(ax, tx, 0.036) * bite_ang
+                    t_amp = 0.011 * (1.0 - 0.30 * (idx_t / float(len(fixed_teeth) - 1)))
+                    tooth_disp += t_amp * bump(ax, tx, 0.028) * bite_ang
 
             rad_norm = math.hypot(y_off, z_off)
             if rad_norm > 1e-6:
@@ -393,7 +402,7 @@ def build_palm_and_fixed_finger(side_sign: float, material) -> bpy.types.Object:
             z_final = cz + z_off + nz_dir * total_disp
 
             ring_pts.append((side_sign * ax, y_final, z_final))
-            # Match palm texel density (~250 texels/m) on slender fixed finger so normalMap stays sharp
+            # Match palm texel density (~250 texels/m) on fixed finger so normalMap stays sharp
             v_rep = 2.0 if ax > 0.64 else 4.0
             ring_uv.append(island_uv(u_param, v_param, u_repeats=3.0, v_repeats=v_rep))
 
@@ -407,24 +416,24 @@ def build_movable_finger(side_sign: float, material) -> bpy.types.Object:
     """
     Sculpts `scorpion_claw_movable_mesh_L/R` (articulated lower/outer pincer jaw).
 
-    Long, straighter, forward-pointing lower jaw angled cleanly open downward
-    for a wide V-gape, with bold serrated upper inner teeth and a short upward
-    predatory fang hook at the tip — countering the rig's live
-    `movableFingerGroup.rotation.z = s * MOVABLE_RIG_ROT_Z` inside local coords
-    so rig pivots and animations stay 100% unchanged (Order 495cs Step 2).
+    Thick-based, smoothly tapering lower finger (~1 palm length) curving gently
+    inward and upward to a hooked tip that nearly meets the fixed finger tip
+    across a moderately open DS S3 gape, with subtle rounded inner tubercles —
+    countering the rig's live `movableFingerGroup.rotation.z = s * MOVABLE_RIG_ROT_Z`
+    inside local coords so rig pivots and animations stay 100% unchanged.
     """
     side = "R" if side_sign > 0 else "L"
     name = f"scorpion_claw_movable_mesh_{side}"
 
-    # 42 longitudinal stations (dense along serrated upper biting edge)
+    # 40 longitudinal stations
     t_stations = (
         linspace(-0.08, 0.04, 5)
-        + linspace(0.08, 0.88, 30)
+        + linspace(0.08, 0.88, 28)
         + linspace(0.91, 1.00, 7)
     )
     n_v = 28
 
-    mov_teeth = [0.22, 0.34, 0.46, 0.58, 0.70, 0.81]
+    mov_teeth = [0.24, 0.35, 0.46, 0.57, 0.68, 0.79]
 
     # Exact inverse rotation around Z to counter live rig `rotation.z = s * MOVABLE_RIG_ROT_Z`
     inv_ang = -side_sign * MOVABLE_RIG_ROT_Z
@@ -438,29 +447,30 @@ def build_movable_finger(side_sign: float, material) -> bpy.types.Object:
         u_param = idx_u / float(len(t_stations) - 1)
 
         # ---- 1. Desired curve in PALM space relative to pivot (s*0.48, -0.06, -0.05) ----
-        # Total reach from pivot: dx in [-0.07, +0.92] -> palm ax in [0.41, 1.40]
+        # Total reach from pivot: dx in [-0.056, +0.70] -> palm ax in [0.424, 1.18] (~1 palm length)
         if t < 0.0:
-            dx = 0.92 * t
-            dy = 0.014 * (t / -0.08)
-            dz = 0.022 * (t / -0.08)
+            dx = 0.70 * t
+            dy = 0.018 * (t / -0.08)
+            dz = 0.025 * (t / -0.08)
         else:
-            dx = 0.92 * t
-            # Straight, forward-pointing lower jaw angled cleanly open downward (wide V-gape),
-            # staying safely above paving, with a short upward predatory fang hook at the tip!
-            dy = -0.018 - 0.115 * t - 0.020 * math.sin(math.pi * t) + 0.072 * (t ** 4.2)
-            dz = -0.022 * math.sin(math.pi * t) + 0.072 * t
+            dx = 0.70 * t
+            # Gentle downward belly for a moderately open DS S3 gape, curving smoothly
+            # upward into a hooked tip that nearly meets the upper finger tip (0 vertices below paving!)
+            dy = -0.010 - 0.086 * math.sin(math.pi * (t ** 0.85)) + 0.036 * t + 0.048 * (t ** 3.0)
+            # Gentle inward (+Z) curve in dorsal view matching fixed finger (DS S1)
+            dz = 0.020 * math.sin(math.pi * t) + 0.118 * (t ** 1.25)
 
         # Tangent vector in palm space for clean cross-section orientation
         eps = 0.01
         t_next = min(1.0, t + eps)
         if t_next < 0.0:
-            dx2 = 0.92 * t_next
-            dy2 = 0.014 * (t_next / -0.08)
-            dz2 = 0.022 * (t_next / -0.08)
+            dx2 = 0.70 * t_next
+            dy2 = 0.018 * (t_next / -0.08)
+            dz2 = 0.025 * (t_next / -0.08)
         else:
-            dx2 = 0.92 * t_next
-            dy2 = -0.018 - 0.115 * t_next - 0.020 * math.sin(math.pi * t_next) + 0.072 * (t_next ** 4.2)
-            dz2 = -0.022 * math.sin(math.pi * t_next) + 0.072 * t_next
+            dx2 = 0.70 * t_next
+            dy2 = -0.010 - 0.086 * math.sin(math.pi * (t_next ** 0.85)) + 0.036 * t_next + 0.048 * (t_next ** 3.0)
+            dz2 = 0.020 * math.sin(math.pi * t_next) + 0.118 * (t_next ** 1.25)
 
         tx = side_sign * (dx2 - dx)
         ty = dy2 - dy
@@ -478,18 +488,19 @@ def build_movable_finger(side_sign: float, material) -> bpy.types.Object:
         if side_sign < 0:
             vx, vy, vz = -vx, -vy, -vz
 
-        # ---- 2. Cross-section radii ----
+        # ---- 2. Cross-section radii (thick muscular base, continuous taper to hooked tip) ----
         if t < 0.0:
             base_s = math.sqrt(max(0.0, 1.0 - (t / -0.08) ** 2))
-            r_y = 0.040 + 0.068 * base_s
-            r_z = 0.040 + 0.064 * base_s
+            r_y = 0.045 + 0.078 * base_s
+            r_z = 0.045 + 0.074 * base_s
         else:
-            taper = (1.0 - t) ** 0.86
-            r_y = 0.008 + 0.074 * taper
-            r_z = 0.007 + 0.066 * taper
-            if t > 0.93:
-                end_f = max(0.0, (1.0 - t) / 0.07)
-                scale_end = 0.22 + 0.78 * math.sqrt(end_f)
+            taper = (1.0 - t) ** 0.78
+            root_flare = (1.0 - t) ** 2.4
+            r_y = 0.009 + 0.082 * taper + 0.030 * root_flare
+            r_z = 0.008 + 0.074 * taper + 0.028 * root_flare
+            if t > 0.92:
+                end_f = max(0.0, (1.0 - t) / 0.08)
+                scale_end = 0.20 + 0.80 * math.sqrt(end_f)
                 r_y *= scale_end
                 r_z *= scale_end
 
@@ -506,20 +517,20 @@ def build_movable_finger(side_sign: float, material) -> bpy.types.Object:
 
             # Outer ventral keel ridge
             dphi_k = math.atan2(math.sin(phi - (-2.35)), math.cos(phi - (-2.35)))
-            keel = 0.013 * math.exp(-(dphi_k * dphi_k) / (2.0 * 0.28 * 0.28)) * (1.0 - max(0.0, t) * 0.7)
+            keel = 0.015 * math.exp(-(dphi_k * dphi_k) / (2.0 * 0.28 * 0.28)) * (1.0 - max(0.0, t) * 0.7)
 
-            # Bold serrated chitinous biting teeth along upper inner edge (phi ~ 0.0, +Y)
+            # Subtle DS S3 rounded biting tubercles along upper inner edge (phi ~ 0.0, +Y)
             dphi_b = math.atan2(math.sin(phi), math.cos(phi))
-            bite_ang = math.exp(-(dphi_b * dphi_b) / (2.0 * 0.26 * 0.26))
+            bite_ang = math.exp(-(dphi_b * dphi_b) / (2.0 * 0.30 * 0.30))
             tooth = 0.0
-            if bite_ang > 0.05 and 0.14 <= t <= 0.88:
+            if bite_ang > 0.05 and 0.16 <= t <= 0.86:
                 for idx_t, tt in enumerate(mov_teeth):
-                    t_amp = 0.030 * (1.0 - 0.34 * (idx_t / float(len(mov_teeth) - 1)))
-                    tooth += t_amp * bump(t, tt, 0.040) * bite_ang
+                    t_amp = 0.010 * (1.0 - 0.30 * (idx_t / float(len(mov_teeth) - 1)))
+                    tooth += t_amp * bump(t, tt, 0.036) * bite_ang
 
             gran = 0.0
             if grain_mask > 0.001 and sp < 0.2:
-                gran = 0.009 * organic_granules(dx + 0.48, dy - 0.06, dz - 0.05) * grain_mask
+                gran = 0.010 * organic_granules(dx + 0.48, dy - 0.06, dz - 0.05) * grain_mask
 
             u_off = (r_y + keel + tooth + gran) * cp
             v_off = (r_z + keel * 0.7 + gran) * sp
