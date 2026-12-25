@@ -967,7 +967,15 @@ function buildEntrySlabAndSealSocket(
     sPos.setXYZ(i, nx, ny, nz);
   }
   sealSandGeom.computeVertexNormals();
+  // Provide white vertex colors and uv1 so swapping to vertexColors:true sandDriftsMat
+  // (front_sand_drifts_lambert) renders sunlit desert sand instead of black (Order 495dy).
+  const sealColors = new Float32Array(sPos.count * 3);
+  sealColors.fill(1.0);
+  sealSandGeom.setAttribute('color', new THREE.BufferAttribute(sealColors, 3));
   const sealSandBufGeom = mergeGeometryParts([{ geometry: sealSandGeom }]);
+  if (sealSandBufGeom.attributes.uv && !sealSandBufGeom.attributes.uv1) {
+    sealSandBufGeom.setAttribute('uv1', sealSandBufGeom.attributes.uv.clone());
+  }
   const doorSealSand = tagFrontMesh(
     new THREE.Mesh(sealSandBufGeom, materials.rippledSand),
     'Wind-blown sand over the door seal',
