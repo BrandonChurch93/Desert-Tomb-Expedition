@@ -388,9 +388,9 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
       0.22 * Math.cos(y * 340.0 - z * 260.0 + x * 150.0);
     const scalePit = smoothstep01((0.46 - forgeDimple) / 0.28);
     const forgeTone = 1.0 - 0.54 * scalePit;
-    let cr = 0.22 * forgeTone;
-    let cg = 0.46 * forgeTone;
-    let cb = 1.16 * forgeTone;
+    let cr = 0.24 * forgeTone;
+    let cg = 0.36 * forgeTone;
+    let cb = 0.68 * forgeTone;
 
     // 4) Q3 Trial 75 + 86 + 145: Signature DS P1 dark forged charcoal-iron body with localized bright scraped bare-steel
     // masonry gouge patch along the upper gooseneck shoulder, outer bend arch, and sharp octagonal bevel ridges
@@ -500,13 +500,13 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
         0.12 * Math.sin(x * 780.0 + y * 140.0) +
         0.06 * Math.cos(x * 1340.0 - z * 220.0);
       const clawTone =
-        (0.72 + 0.34 * tipBright + 0.24 * outerEdgeGleam) *
-        (1.0 - 0.52 * bevelShoulder) *
-        (1.0 - 0.52 * slotShadow) *
+        (0.68 + 0.32 * tipBright + 0.22 * outerEdgeGleam) *
+        (1.0 - 0.64 * bevelShoulder) *
+        (1.0 - 0.66 * slotShadow) *
         grindScratch;
-      cr = cr * (1 - clawMask) + 0.44 * clawTone * clawMask;
-      cg = cg * (1 - clawMask) + 0.52 * clawTone * clawMask;
-      cb = cb * (1 - clawMask) + 0.68 * clawTone * clawMask;
+      cr = cr * (1 - clawMask) + 0.36 * clawTone * clawMask;
+      cg = cg * (1 - clawMask) + 0.42 * clawTone * clawMask;
+      cb = cb * (1 - clawMask) + 0.52 * clawTone * clawMask;
     }
 
     // Blend leather belt loop (rich dark oiled saddle-chestnut leather with burnished top/bottom edges,
@@ -579,17 +579,17 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
         smoothstep01((stitchDash - 0.70) / 0.22) *
         (1 - brassRivet);
       const lr =
-        (0.44 * edgeShade * socketShade + 0.26 * strapBendWear + 0.28 * stitchThread) * (1 - brassRivet) +
+        (0.36 * edgeShade * socketShade + 0.20 * strapBendWear + 0.22 * stitchThread) * (1 - brassRivet) +
         br * brassRivet +
-        0.58 * upperChamferGlint;
+        0.26 * upperChamferGlint;
       const lg =
-        (0.20 * edgeShade * socketShade + 0.14 * strapBendWear + 0.21 * stitchThread) * (1 - brassRivet) +
+        (0.15 * edgeShade * socketShade + 0.10 * strapBendWear + 0.16 * stitchThread) * (1 - brassRivet) +
         bg * brassRivet +
-        0.84 * upperChamferGlint;
+        0.16 * upperChamferGlint;
       const lb =
-        (0.09 * edgeShade * socketShade + 0.05 * strapBendWear + 0.13 * stitchThread) * (1 - brassRivet) +
+        (0.06 * edgeShade * socketShade + 0.04 * strapBendWear + 0.09 * stitchThread) * (1 - brassRivet) +
         bb * brassRivet +
-        1.32 * upperChamferGlint;
+        0.08 * upperChamferGlint;
       cr = cr * (1 - loopMask) + lr * loopMask;
       cg = cg * (1 - loopMask) + lg * loopMask;
       cb = cb * (1 - loopMask) + lb * loopMask;
@@ -648,9 +648,9 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
         (0.50 * cordCrest * strandWeave + 0.50 * frayFiber) *
         (1.0 - 0.78 * cordGroove) *
         wrapEndAO;
-      cr = cr * (1 - wrapMask) + (0.145 * twineShade + dustWarm * 1.28) * wrapMask;
-      cg = cg * (1 - wrapMask) + (0.166 * twineShade + dustWarm * 1.02) * wrapMask;
-      cb = cb * (1 - wrapMask) + (0.210 * twineShade + dustWarm * 0.60) * wrapMask;
+      cr = cr * (1 - wrapMask) + (0.095 * twineShade + dustWarm * 0.48) * wrapMask;
+      cg = cg * (1 - wrapMask) + (0.098 * twineShade + dustWarm * 0.38) * wrapMask;
+      cb = cb * (1 - wrapMask) + (0.110 * twineShade + dustWarm * 0.24) * wrapMask;
     }
 
     colors[i * 3] = cr;
@@ -761,12 +761,12 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
           (0.45 + 0.55 * fluteValley);
         const chiselRing = Math.exp(-Math.pow((y - 0.109) / 0.0038, 2)) * (0.70 + 0.30 * fluteGrain);
         const woodShade =
-          (grainShade + 0.78 * honeyStreak + 0.22 * midHoneyBand * fluteCrest) *
-          (1.0 - 0.68 * neckScorch - 0.30 * pitchDrip) *
+          (grainShade + 0.56 * honeyStreak + 0.18 * midHoneyBand * fluteCrest) *
+          (1.0 - 0.80 * neckScorch - 0.34 * pitchDrip) *
           (1.0 - 0.24 * chiselRing);
-        const wr = woodShade * (1.28 + 0.22 * fluteCrest + 0.42 * honeyStreak + 0.05 * palmRub + 0.14 * flameWoodCatch - 0.08 * fluteValley);
-        const wg = woodShade * (1.10 + 0.12 * fluteCrest + 0.30 * honeyStreak + 0.02 * palmRub + 0.08 * flameWoodCatch - 0.11 * fluteValley - 0.10 * neckScorch);
-        const wb = woodShade * (0.84 + 0.12 * honeyStreak - 0.13 * fluteValley - 0.18 * neckScorch - 0.02 * flameWoodCatch);
+        const wr = woodShade * (0.90 + 0.18 * fluteCrest + 0.32 * honeyStreak + 0.04 * palmRub + 0.10 * flameWoodCatch - 0.08 * fluteValley);
+        const wg = woodShade * (0.78 + 0.10 * fluteCrest + 0.22 * honeyStreak + 0.02 * palmRub + 0.06 * flameWoodCatch - 0.10 * fluteValley - 0.10 * neckScorch);
+        const wb = woodShade * (0.64 + 0.10 * honeyStreak - 0.12 * fluteValley - 0.16 * neckScorch - 0.02 * flameWoodCatch);
         cr = cr * (1 - woodShaftBand) + wr * woodShaftBand;
         cg = cg * (1 - woodShaftBand) + wg * woodShaftBand;
         cb = cb * (1 - woodShaftBand) + wb * woodShaftBand;
@@ -825,25 +825,25 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
         // Subtle oxidized bronze-verdigris hint inside deep collar seam & rivet-base crevices
         const creviceOxide = Math.min(1, upperTarnish * 0.45 + rivetBaseRing * 0.55) * (0.5 + 0.5 * patina) * collarBand;
         const brassShade =
-          (1.0 - tarnish * 0.90) * hammerMottle +
-          0.13 * midBellyPolish +
-          0.34 * rivetProud +
-          0.20 * lowerBevelGleam +
-          0.42 * upperRimGleam;
+          (0.78 * (1.0 - tarnish * 0.90)) * hammerMottle +
+          0.10 * midBellyPolish +
+          0.30 * rivetProud +
+          0.15 * lowerBevelGleam +
+          0.24 * upperRimGleam;
         cr *= brassShade * (1.0 + 0.06 * rivetProud - 0.06 * creviceOxide);
         cg *=
-          (1.0 - tarnish * 0.95) * hammerMottle +
-          0.10 * midBellyPolish +
-          0.27 * rivetProud +
-          0.16 * lowerBevelGleam +
-          0.32 * upperRimGleam +
-          0.03 * creviceOxide;
-        cb *=
-          (1.0 - tarnish * 1.00) * hammerMottle * (1.0 - 0.08 * midBellyPolish) +
-          0.06 * rivetProud +
-          0.03 * lowerBevelGleam +
-          0.06 * upperRimGleam +
+          (0.74 * (1.0 - tarnish * 0.95)) * hammerMottle +
+          0.08 * midBellyPolish +
+          0.23 * rivetProud +
+          0.12 * lowerBevelGleam +
+          0.19 * upperRimGleam +
           0.025 * creviceOxide;
+        cb *=
+          (0.68 * (1.0 - tarnish * 1.00)) * hammerMottle * (1.0 - 0.08 * midBellyPolish) +
+          0.05 * rivetProud +
+          0.025 * lowerBevelGleam +
+          0.04 * upperRimGleam +
+          0.02 * creviceOxide;
       }
     }
 
