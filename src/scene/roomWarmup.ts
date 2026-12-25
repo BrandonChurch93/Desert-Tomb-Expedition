@@ -144,6 +144,7 @@ export function collectWarmupMeshesForAreas(
   hiddenNames: readonly string[] = [],
   envMapOnly = false,
   includeUntagged = false,
+  programVariantCtx?: ProgramVariantContext,
 ): THREE.Object3D[] {
   const targetSet = new Set(areaIds);
   const hiddenNameSet = hiddenNames.length > 0 ? new Set(hiddenNames) : null;
@@ -184,11 +185,22 @@ export function collectWarmupMeshesForAreas(
       };
       if (meshLike.isMesh || meshLike.isPoints || meshLike.isLine || meshLike.isSprite) {
         const mats = Array.isArray(meshLike.material) ? meshLike.material : [meshLike.material];
+        const geomGroups = Array.isArray(meshLike.material)
+          ? (meshLike.geometry as THREE.BufferGeometry | undefined)?.groups
+          : undefined;
+        const activeMatIndices =
+          geomGroups && geomGroups.length > 0
+            ? new Set(geomGroups.map((g) => g.materialIndex))
+            : null;
         let hasNewKey = false;
-        for (const m of mats) {
-          if (!m) continue;
+        for (let mi = 0; mi < mats.length; mi++) {
+          if (activeMatIndices !== null && !activeMatIndices.has(mi)) continue;
+          const m = mats[mi];
+          if (!m || m.visible === false) continue;
           if (envMapOnly && !(m as THREE.MeshStandardMaterial).envMap) continue;
-          const key = materialVariantKey(obj, m);
+          const key = programVariantCtx
+            ? programVariantKey(obj, m, programVariantCtx)
+            : materialVariantKey(obj, m);
           if (!seenKeys.has(key)) {
             seenKeys.add(key);
             hasNewKey = true;
@@ -259,9 +271,191 @@ export type WarmupRendererLike = Pick<THREE.WebGLRenderer, 'compile' | 'compileA
   getRenderTarget?: () => THREE.WebGLRenderTarget | null;
   setRenderTarget?: (target: THREE.WebGLRenderTarget | null) => void;
   toneMapping?: THREE.ToneMapping;
+  outputColorSpace?: string;
   shadowMap?: { autoUpdate: boolean };
   xr?: { enabled: boolean; isPresenting?: boolean };
 };
+
+export interface ProgramVariantContext {
+  fog?: THREE.Fog | THREE.FogExp2 | null;
+  toneMapping?: THREE.ToneMapping;
+  outputColorSpace?: string;
+  offscreenTarget?: boolean;
+  lightSig?: string;
+}
+
+const PROGRAM_TEXTURE_SLOTS = [
+  'map',
+  'alphaMap',
+  'lightMap',
+  'aoMap',
+  'bumpMap',
+  'normalMap',
+  'displacementMap',
+  'emissiveMap',
+  'metalnessMap',
+  'roughnessMap',
+  'anisotropyMap',
+  'clearcoatMap',
+  'clearcoatNormalMap',
+  'clearcoatRoughnessMap',
+  'iridescenceMap',
+  'iridescenceThicknessMap',
+  'sheenColorMap',
+  'sheenRoughnessMap',
+  'specularMap',
+  'specularColorMap',
+  'specularIntensityMap',
+  'transmissionMap',
+  'thicknessMap',
+  'gradientMap',
+  'matcap',
+] as const;
+
+function fnv1aHash(str: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16);
+}
+
+/**
+ * Order 495cd(b) / 495cy: Full Three.js WebGL program-variant key so warm-up compiles exactly one
+ * representative mesh per distinct linked WebGL program instead of once per `material.uuid`.
+ * Mirrors `WebGLPrograms.getProgramCacheKey` across shader identity, defines, map slots + UV
+ * channels, geometry attributes (instancing, skinning, vertex colors/alphas, normals, tangents,
+ * uv/uv1/uv2/uv3, morphs), shadow receiving, fog type, target tone-mapping/output color space,
+ * and active light signature.
+ */
+export function programVariantKey(
+  obj: THREE.Object3D,
+  mat: THREE.Material,
+  ctx?: ProgramVariantContext,
+): string {
+  const meshLike = obj as THREE.Mesh & {
+    isInstancedMesh?: boolean;
+    instanceColor?: unknown;
+    morphTexture?: unknown;
+    isBatchedMesh?: boolean;
+    isSkinnedMesh?: boolean;
+    isPoints?: boolean;
+    isLine?: boolean;
+    isSprite?: boolean;
+  };
+  const m = mat as unknown as Record<string, unknown>;
+  const customKey =
+    typeof mat.customProgramCacheKey === 'function' ? mat.customProgramCacheKey() : '';
+  const isShaderMat = m.isShaderMaterial === true || m.isRawShaderMaterial === true;
+  const hasAnonCompileHook =
+    !isShaderMat && mat.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile && !customKey;
+  const shaderIdentity = isShaderMat
+    ? `sh:${fnv1aHash(
+        `${String(m.vertexShader ?? '')}\0${String(m.fragmentShader ?? '')}\0${String(m.glslVersion ?? '')}`,
+      )}`
+    : hasAnonCompileHook
+      ? `u:${mat.uuid}`
+      : '';
+
+  // Material defines (sorted)
+  let definesKey = '';
+  const defs = (mat as THREE.ShaderMaterial).defines;
+  if (defs && typeof defs === 'object') {
+    const keys = Object.keys(defs).sort();
+    for (let i = 0; i < keys.length; i++) {
+      const k = keys[i];
+      definesKey += `${k}=${String(defs[k])};`;
+    }
+  }
+
+  // Geometry attributes & morph targets
+  const geom = meshLike.geometry as THREE.BufferGeometry | undefined;
+  const attrs = geom?.attributes;
+  const hasPosition = attrs?.position ? 1 : 0;
+  const colorSize = attrs?.color ? attrs.color.itemSize : 0;
+  const hasNormal = attrs?.normal ? 1 : 0;
+  const hasTangent = attrs?.tangent ? 1 : 0;
+  const hasUv = attrs?.uv ? 1 : 0;
+  const hasUv1 = attrs?.uv1 ? 1 : 0;
+  const hasUv2 = attrs?.uv2 ? 1 : 0;
+  const hasUv3 = attrs?.uv3 ? 1 : 0;
+  const morphPos = geom?.morphAttributes?.position?.length ?? 0;
+  const morphNorm = geom?.morphAttributes?.normal?.length ?? 0;
+  const morphCol = geom?.morphAttributes?.color?.length ?? 0;
+  const morphRel = geom?.morphTargetsRelative ? 1 : 0;
+
+  // Map slots + UV channel
+  let mapsKey = '';
+  for (let i = 0; i < PROGRAM_TEXTURE_SLOTS.length; i++) {
+    const slot = PROGRAM_TEXTURE_SLOTS[i];
+    const tex = m[slot] as THREE.Texture | null | undefined;
+    if (tex && tex.isTexture) {
+      mapsKey += `${i}:${tex.channel ?? 0},`;
+    }
+  }
+  const envTex = m.envMap as THREE.Texture | null | undefined;
+  const envCubeUvH =
+    envTex && envTex.isTexture && envTex.mapping === THREE.CubeUVReflectionMapping
+      ? ((envTex.image as { height?: number } | undefined)?.height ?? 0)
+      : 0;
+  const envKey = envTex && envTex.isTexture ? `1:${envTex.mapping}:${envCubeUvH}` : '0';
+
+  const kind = meshLike.isPoints ? 'P' : meshLike.isLine ? 'L' : meshLike.isSprite ? 'S' : 'M';
+  const fogKey = ctx
+    ? ctx.fog instanceof THREE.FogExp2
+      ? 'exp2'
+      : ctx.fog
+        ? 'lin'
+        : 'none'
+    : '';
+  const targetKey = ctx
+    ? ctx.offscreenTarget
+      ? 'off:tm0:lin'
+      : `dir:tm${ctx.toneMapping ?? 0}:${ctx.outputColorSpace ?? ''}`
+    : '';
+  const lightKey = ctx?.lightSig ?? '';
+
+  const clipCount = Array.isArray(mat.clippingPlanes) ? mat.clippingPlanes.length : 0;
+  // Matches Three.js WebGLPrograms.getParameters: opaque depends on blending & alphaToCoverage.
+  const alphaToCoverage = mat.alphaToCoverage === true ? 1 : 0;
+  const opaque = !mat.transparent && mat.blending === THREE.NormalBlending && !mat.alphaToCoverage ? 1 : 0;
+  const precision = mat.precision ?? '';
+  const normalTex = m.normalMap as THREE.Texture | null | undefined;
+  const packedNormal =
+    normalTex && normalTex.isTexture && normalTex.format === THREE.RGFormat ? 1 : 0;
+  const shaderLights = m.lights === true ? 1 : 0;
+  const shaderClipping = m.clipping === true ? 1 : 0;
+  const clearcoat = typeof m.clearcoat === 'number' && m.clearcoat > 0 ? 1 : 0;
+  const iridescence = typeof m.iridescence === 'number' && m.iridescence > 0 ? 1 : 0;
+  const anisotropy = typeof m.anisotropy === 'number' && m.anisotropy > 0 ? 1 : 0;
+  const sheen = typeof m.sheen === 'number' && m.sheen > 0 ? 1 : 0;
+  const transmission = typeof m.transmission === 'number' && m.transmission > 0 ? 1 : 0;
+  const dispersion = typeof m.dispersion === 'number' && m.dispersion > 0 ? 1 : 0;
+  const flatShading = m.flatShading === true ? 1 : 0;
+  const sizeAttenuation = m.sizeAttenuation === true ? 1 : 0;
+  const normalMapType = typeof m.normalMapType === 'number' ? m.normalMapType : 0;
+  const combine = typeof m.combine === 'number' ? m.combine : 0;
+  const depthPacking = typeof m.depthPacking === 'number' ? m.depthPacking : 0;
+  const wireframe = m.wireframe === true ? 1 : 0;
+
+  return (
+    `${mat.type}|ck:${customKey}|id:${shaderIdentity}|d:${definesKey}|pr:${precision}` +
+    `|k:${kind}:i${meshLike.isInstancedMesh ? 1 : 0}:ic${meshLike.isInstancedMesh && meshLike.instanceColor ? 1 : 0}` +
+    `:im${meshLike.isInstancedMesh && meshLike.morphTexture ? 1 : 0}:b${meshLike.isBatchedMesh ? 1 : 0}` +
+    `:sk${meshLike.isSkinnedMesh ? 1 : 0}:rs${obj.receiveShadow ? 1 : 0}` +
+    `|g:p${hasPosition}:c${colorSize}:n${hasNormal}:t${hasTangent}:u${hasUv}${hasUv1}${hasUv2}${hasUv3}` +
+    `:m${morphPos},${morphNorm},${morphCol},${morphRel}` +
+    `|m:s${mat.side}:tr${mat.transparent ? 1 : 0}:op${opaque}:ac${alphaToCoverage}:fs${mat.forceSinglePass ? 1 : 0}` +
+    `:at${mat.alphaTest > 0 ? 1 : 0}:ah${mat.alphaHash ? 1 : 0}:vc${mat.vertexColors ? 1 : 0}` +
+    `:fg${m.fog === true ? 1 : 0}:tm${mat.toneMapped ? 1 : 0}:dt${mat.dithering ? 1 : 0}` +
+    `:pa${mat.premultipliedAlpha ? 1 : 0}:fl${flatShading}:sa${sizeAttenuation}` +
+    `:nm${normalMapType}:pn${packedNormal}:cb${combine}:dp${depthPacking}:wf${wireframe}` +
+    `:sl${shaderLights}:sc${shaderClipping}:cl${clipCount}:${mat.clipIntersection ? 1 : 0}` +
+    `:p${clearcoat}${iridescence}${anisotropy}${sheen}${transmission}${dispersion}` +
+    `|e:${envKey}|mp:${mapsKey}|ctx:${fogKey}|${targetKey}|${lightKey}`
+  );
+}
 
 function materialVariantKey(obj: THREE.Object3D, mat: THREE.Material): string {
   const meshLike = obj as THREE.Mesh & { isInstancedMesh?: boolean; isSkinnedMesh?: boolean };
@@ -1195,16 +1389,42 @@ export class EngineWarmupQueue {
       req.onAfterSlice?.();
     }
 
-    if (state.warmedLightSig !== sig) {
+    const programVariantCtx: ProgramVariantContext = {
+      fog: ctx.scene.fog,
+      toneMapping: ctx.renderer.toneMapping,
+      outputColorSpace: ctx.renderer.outputColorSpace ?? '',
+      offscreenTarget: false,
+      lightSig: sig,
+    };
+    const fogTag =
+      programVariantCtx.fog instanceof THREE.FogExp2
+        ? 'exp2'
+        : programVariantCtx.fog
+          ? 'lin'
+          : 'none';
+    const targetTag = `dir:tm${programVariantCtx.toneMapping ?? 0}:${programVariantCtx.outputColorSpace ?? ''}`;
+    const slotSig = `${sig}|f:${fogTag}|t:${targetTag}`;
+    const objectProgramKeys = (obj: THREE.Object3D): string[] => {
+      const matField = (obj as THREE.Mesh).material;
+      const mats = Array.isArray(matField) ? matField : matField ? [matField] : [];
+      const keys: string[] = [];
+      for (const m of mats) {
+        if (m) keys.push(programVariantKey(obj, m, programVariantCtx));
+      }
+      return keys;
+    };
+
+    if (state.warmedLightSig !== slotSig) {
       state.queue = collectWarmupMeshesForAreas(
         ctx.worldRoot,
         req.areaIds,
         hiddenNames,
         envMapOnly,
         includeUntagged,
+        programVariantCtx,
       );
       state.cursor = 0;
-      state.warmedLightSig = sig;
+      state.warmedLightSig = slotSig;
       state.warmedObjectKeys = new WeakMap<THREE.Object3D, string>();
       state.jitWarmedKeys.clear();
     } else if (state.cursor >= state.queue.length) {
@@ -1214,7 +1434,12 @@ export class EngineWarmupQueue {
         hiddenNames,
         envMapOnly,
         includeUntagged,
+        programVariantCtx,
       ).filter((obj) => {
+        const pKeys = objectProgramKeys(obj);
+        if (pKeys.length > 0 && pKeys.every((k) => state.jitWarmedKeys.has(k))) {
+          return false;
+        }
         const prevKey = state.warmedObjectKeys.get(obj);
         return prevKey === undefined || prevKey !== objectMaterialStateKey(obj);
       });
@@ -1237,6 +1462,11 @@ export class EngineWarmupQueue {
         state.warmedObjectKeys.set(obj, objectMaterialStateKey(obj));
         continue;
       }
+      const pKeys = objectProgramKeys(obj);
+      if (pKeys.length > 0 && pKeys.every((k) => state.jitWarmedKeys.has(k))) {
+        state.warmedObjectKeys.set(obj, objectMaterialStateKey(obj));
+        continue;
+      }
       slice.push(obj);
       if (isNamedHidden) needsHidden = true;
     }
@@ -1253,7 +1483,9 @@ export class EngineWarmupQueue {
       () => {
         for (const obj of slice) {
           state.warmedObjectKeys.set(obj, objectMaterialStateKey(obj));
-          state.jitWarmedKeys.add(meshVariantKey(obj));
+          for (const k of objectProgramKeys(obj)) {
+            state.jitWarmedKeys.add(k);
+          }
         }
       },
       ctx,
