@@ -25,6 +25,7 @@
 // the wall, and nothing outside the room may change.
 import * as THREE from 'three';
 import { KEYROOM_BOUNDS, KEYROOM_TORCH_LIGHT } from './spec';
+import { applyKeyroomUnlitFill, noteKeyroomPointLights } from './unlitFill';
 
 /** World z of the gate plane: just outside the room face of the entry wall (room z-span is [-70, -66]). */
 export const KEYROOM_ENTRY_WALL_GATE_Z = KEYROOM_BOUNDS.max[2] + 0.1;
@@ -220,6 +221,7 @@ export function gateBridgeSpill(material: THREE.Material | null | undefined): bo
     uniforms.keyroomPointLights = {
       get value(): unknown {
         const frame = (renderer as THREE.WebGLRenderer | undefined)?.info?.render?.frame;
+        noteKeyroomPointLights(uniforms.pointLights?.value);
         return keyroomPointLightFeed(uniforms.pointLights?.value, typeof frame === 'number' ? frame : undefined);
       },
     };
@@ -227,6 +229,9 @@ export function gateBridgeSpill(material: THREE.Material | null | undefined): bo
   material.onBeforeRender = (renderer, scene, camera, geometry, object, group): void => {
     earlierRender.call(material, renderer, scene, camera, geometry, object, group);
     view.camera = camera;
+    // The dim floor fill of the room with no fire light at all (Order 495et); off whenever a fire reaches the room.
+    const frame = (renderer as THREE.WebGLRenderer | undefined)?.info?.render?.frame;
+    applyKeyroomUnlitFill(material, camera, keyroomBridgeHold.value, typeof frame === 'number' ? frame : undefined);
   };
   material.customProgramCacheKey = (): string =>
     `${ownKey ? earlierKey.call(material) : earlierCompile.toString()}|${KEYROOM_BRIDGE_SPILL_KEY}`;
