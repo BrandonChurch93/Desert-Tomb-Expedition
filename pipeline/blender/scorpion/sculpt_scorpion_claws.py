@@ -131,15 +131,21 @@ def rig_to_blender_coords(x: float, y: float, z: float) -> Vector:
     return Vector((x, -y, -z))
 
 
-def island_uv(u_param: float, v_param: float) -> tuple[float, float]:
+def island_uv(
+    u_param: float,
+    v_param: float,
+    u_repeats: float = 3.0,
+    v_repeats: float = 4.0,
+) -> tuple[float, float]:
     """
-    Seamless 4x ping-pong UV inside the cleanest glossy dark-chitin island.
-    Matches the forearm/body mottling texel density while staying strictly inside
-    `[UV_U_MIN, UV_U_MAX] x [UV_V_GLTF_MIN, UV_V_GLTF_MAX]` (0.000% gutter, 0 seam).
+    Seamless ping-pong UV inside the cleanest glossy dark-chitin island.
+    Matches the forearm/palm mottling texel density (~250 texels/m) across palm,
+    wrist collar, and slender fingers so normalMap/roughnessMap stay on crisp mip
+    levels while staying strictly inside `[UV_U_MIN, UV_U_MAX] x [UV_V_GLTF_MIN, UV_V_GLTF_MAX]`
+    (0.000% gutter, 0 seam).
     """
-    # 4x seamless triangle-wave ping-pong along both U (length) and V (circumference)
-    v_wave = 1.0 - abs(2.0 * ((v_param * 4.0) % 1.0) - 1.0)
-    u_wave = 1.0 - abs(2.0 * ((max(0.0, min(1.0, u_param)) * 3.0) % 1.0) - 1.0)
+    v_wave = 1.0 - abs(2.0 * ((v_param * v_repeats) % 1.0) - 1.0)
+    u_wave = 1.0 - abs(2.0 * ((max(0.0, min(1.0, u_param)) * u_repeats) % 1.0) - 1.0)
     u_tex = UV_U_MIN + (UV_U_MAX - UV_U_MIN) * v_wave
     v_gltf = UV_V_GLTF_MIN + (UV_V_GLTF_MAX - UV_V_GLTF_MIN) * u_wave
     return (u_tex, 1.0 - v_gltf)
@@ -389,7 +395,9 @@ def build_palm_and_fixed_finger(side_sign: float, material) -> bpy.types.Object:
             z_final = cz + z_off + nz_dir * total_disp
 
             ring_pts.append((side_sign * ax, y_final, z_final))
-            ring_uv.append(island_uv(u_param, v_param))
+            # Match palm texel density (~250 texels/m) on slender fixed finger so normalMap stays sharp
+            v_rep = 2.0 if ax > 0.56 else 4.0
+            ring_uv.append(island_uv(u_param, v_param, u_repeats=2.5, v_repeats=v_rep))
 
         rings_rig.append(ring_pts)
         uvs.append(ring_uv)
@@ -537,7 +545,8 @@ def build_movable_finger(side_sign: float, material) -> bpy.types.Object:
             lz = pz_rel
 
             ring_pts.append((lx, ly, lz))
-            ring_uv.append(island_uv(u_param, v_param))
+            # Match palm texel density (~250 texels/m) on movable finger (0.000% gutter, sharp normalMap)
+            ring_uv.append(island_uv(u_param, v_param, u_repeats=1.5, v_repeats=2.0))
 
         rings_rig.append(ring_pts)
         uvs.append(ring_uv)
