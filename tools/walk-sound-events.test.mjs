@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -143,24 +143,39 @@ describe('Order 495cq: tools/walk-sound-events.mjs pure-Node sound-event logger'
     }
   }, 60_000);
 
-  it('classifyMissingEvents flags U01/U02/H25 as missing even if a WAV exists', (ctx) => {
-    if (!hasPrivateAudioFiles(PRIVATE_SFX_DIR)) {
-      if (process.env.REQUIRE_PRIVATE_AUDIO === '1') {
-        throw new Error(MISSING_PRIVATE_AUDIO_LINE);
-      }
-      console.warn(MISSING_PRIVATE_AUDIO_LINE);
-      ctx.skip();
-      return;
+  it('classifyMissingEvents flags U01/U02/H25 as missing even if a WAV exists', () => {
+    const check = (sfxDir) => {
+      const out = classifyMissingEvents(
+        [
+          { cue: 'A01', kind: 'loop', tick: 0, timeS: 0, silent: false, areaId: '1', stateId: 'camp', reason: 'bed' },
+          { cue: 'U01', kind: 'shot', tick: 10, timeS: 0.16, silent: false, areaId: '1', stateId: 'camp', reason: 'msg' },
+        ],
+        { sfxDir },
+      );
+      expect(out.presentCount).toBe(1);
+      expect(out.missingCount).toBe(1);
+      expect(out.missingEvents[0].cue).toBe('U01');
+    };
+
+    // Order 495ed: the case no longer depends on the git-ignored private folder. It runs
+    // against its own temporary folder, where both names exist as empty placeholder files
+    // (the lookup only asks whether a file exists), so U01 really is "missing even if a WAV exists".
+    const fixture = mkdtempSync(join(tmpdir(), 'walk-sound-events-495ed-'));
+    try {
+      for (const name of ['A01.wav', 'U01.wav']) writeFileSync(join(fixture, name), '');
+      expect(resolveCueWavPath(fixture, 'A01')).toBe(join(fixture, 'A01.wav'));
+      expect(resolveCueWavPath(fixture, 'U01')).toBeNull();
+      check(fixture);
+    } finally {
+      rmSync(fixture, { recursive: true, force: true });
     }
-    const out = classifyMissingEvents(
-      [
-        { cue: 'A01', kind: 'loop', tick: 0, timeS: 0, silent: false, areaId: '1', stateId: 'camp', reason: 'bed' },
-        { cue: 'U01', kind: 'shot', tick: 10, timeS: 0.16, silent: false, areaId: '1', stateId: 'camp', reason: 'msg' },
-      ],
-      { sfxDir: PRIVATE_SFX_DIR },
-    );
-    expect(out.presentCount).toBe(1);
-    expect(out.missingCount).toBe(1);
-    expect(out.missingEvents[0].cue).toBe('U01');
+
+    // The private folder is still checked whenever it is there (as before Order 495ed),
+    // and REQUIRE_PRIVATE_AUDIO=1 still fails loudly when it is not (Order 495dt).
+    if (hasPrivateAudioFiles(PRIVATE_SFX_DIR)) {
+      check(PRIVATE_SFX_DIR);
+    } else if (process.env.REQUIRE_PRIVATE_AUDIO === '1') {
+      throw new Error(MISSING_PRIVATE_AUDIO_LINE);
+    }
   });
 });
