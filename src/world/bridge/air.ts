@@ -43,10 +43,13 @@ function loadAirTexture(url: string): Promise<THREE.Texture> {
 export function createBridgeLitAir(seed: number): BridgeLitAirRig {
   // Plane 0: compact threshold haze quad inside the far doorway (left half of atlas, u in [0, 0.5])
   // Planes 1 & 2: two overhead golden dust-shaft planes (right half of atlas, u in [0.5, 1.0])
+  // Planes 3 & 4: subtle mid-chasm firelit dust-haze veils bridging the abyss (left half of atlas, Order 495ec)
   const planes: Array<{ z: number; y: number; w: number; h: number; u0: number; u1: number }> = [
     { z: -65.35, y: -2.35, w: 1.55, h: 2.55, u0: 0.002, u1: 0.498 },
     { z: -64.35, y: -0.50, w: 3.7, h: 5.4, u0: 0.502, u1: 0.998 },
     { z: -63.05, y: -0.40, w: 3.3, h: 4.8, u0: 0.502, u1: 0.998 },
+    { z: -61.55, y: -2.95, w: 4.6, h: 2.2, u0: 0.002, u1: 0.498 },
+    { z: -59.85, y: -3.15, w: 4.8, h: 2.1, u0: 0.002, u1: 0.498 },
   ];
 
   const positions: number[] = [];
@@ -83,7 +86,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
 
   const mat = new THREE.MeshBasicMaterial({
     name: 'bridge_lit_air_glow_mat',
-    color: 0xffffff,
+    color: 0xffecd0,
     transparent: true,
     opacity: 0,
     depthWrite: false,
@@ -119,7 +122,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
       return;
     }
     const wisp = 0.94 + 0.06 * Math.sin(lastTimeS * 0.63 + seedPhase);
-    mat.opacity = 0.34 * clamped * wisp;
+    mat.opacity = 0.44 * clamped * wisp;
     mesh.visible = true;
   };
 
