@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  buildEscapeNightSkyWarmupProxies,
+  buildOffscreenFirePointWarmupProxy,
   collectWarmupMeshesForAreas,
   EngineWarmupQueue,
   PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
@@ -490,5 +492,25 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     wVis.add(aVis);
     const collectedVis = collectWarmupMeshesForAreas(wVis, ['7'], [], false, false, true, ctx);
     expect(collectedVis.map((o) => o.name)).toEqual(['vis_mat_mesh']);
+  });
+
+  it('Order 495cv: builds detached fire-point and Escape night-sky warmup proxies without modifying scene tree', () => {
+    const fp = buildOffscreenFirePointWarmupProxy();
+    expect(fp.objects.length).toBe(1);
+    const fpMesh = fp.objects[0] as THREE.Mesh;
+    expect(fpMesh.parent).toBeNull();
+    expect((fpMesh.material as THREE.MeshBasicMaterial).toneMapped).toBe(false);
+    fp.dispose();
+
+    const night = buildEscapeNightSkyWarmupProxies();
+    // Expect sky dome (toneMapped:false, transparent:true), starfield (ShaderMaterial), and exterior framing meshes
+    expect(night.objects.length).toBeGreaterThanOrEqual(5);
+    const names = night.objects.map((o) => o.name);
+    expect(names).toContain('escape_night_sky_dome');
+    expect(names).toContain('escape_night_stars');
+    const sky = night.objects.find((o) => o.name === 'escape_night_sky_dome') as THREE.Mesh;
+    expect((sky.material as THREE.MeshBasicMaterial).transparent).toBe(true);
+    expect((sky.material as THREE.MeshBasicMaterial).toneMapped).toBe(false);
+    night.dispose();
   });
 });
