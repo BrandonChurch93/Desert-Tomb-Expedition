@@ -28,6 +28,11 @@
 //                7920:walker,7980:S04,8040:walker. Each holds from its tick to the tick before the next one; the first
 //                tick must be --from-tick. A film camera runs its whole move over its own stretch
 //   --move-fps   the frames a second whose frames a camera's move spans (default: config film.fps)
+//   --only-ticks draw only these ticks of the piece (Order 495cf(b), a chunk): single ticks and ranges
+//                first-last/step, rising, for example 7920-8128/2,8130. The piece stays what --from-tick, --ticks and
+//                --fps make it (its frames, its eyes, each camera's move); the run starts by the piece-start rule at
+//                the first tick listed, steps the walk undrawn over the ticks left out, and names each frame by its
+//                number in the piece. Raw frames only (--frames-dir)
 //   --camera-file a JSON file of proposed cameras ({ "cameras": [{ "id", "startPos", "endPos", "startLookAt",
 //                "endLookAt", "vfovDeg" }] }), sampled by the same rule as the film cameras; a name found there wins
 //
@@ -72,6 +77,29 @@ export function planFrames({ ticks, fps, tickHz, fromTick = 0 }) {
   const frames = Math.round((ticks * fps) / tickHz);
   if (frames < 1) throw new Error(`record-walk: ${ticks} ticks at ${fps} frames a second give no frame`);
   return Array.from({ length: frames }, (_, k) => fromTick + Math.round((k * tickHz) / fps));
+}
+
+/** The ticks of --only-ticks: single ticks and ranges first-last/step, rising. */
+export function parseTickList(text) {
+  const ticks = [];
+  for (const part of String(text).split(',')) {
+    const m = /^(\d+)(?:-(\d+)(?:\/(\d+))?)?$/.exec(part.trim());
+    if (!m) throw new Error(`record-walk: --only-ticks wants ticks and ranges first-last/step, for example 7920-8128/2,8130 (got "${part}")`);
+    const first = Number(m[1]); const last = m[2] === undefined ? first : Number(m[2]); const step = m[3] === undefined ? 1 : Number(m[3]);
+    if (last < first || step < 1) throw new Error(`record-walk: the --only-ticks range "${part}" does not rise`);
+    for (let t = first; t <= last; t += step) ticks.push(t);
+  }
+  for (let i = 1; i < ticks.length; i++) if (ticks[i] <= ticks[i - 1]) throw new Error(`record-walk: --only-ticks must rise (${ticks[i - 1]} then ${ticks[i]})`);
+  return ticks;
+}
+
+/** The frames of the plan a run draws: all of them, or those whose ticks --only-ticks lists (each must be a frame's tick). */
+export function pickFrames(plan, onlyTicks = null) {
+  if (!onlyTicks) return plan.map((_, k) => k);
+  const at = new Map(); plan.forEach((t, k) => { if (!at.has(t)) at.set(t, k); });
+  const missing = onlyTicks.filter((t) => !at.has(t));
+  if (missing.length) throw new Error(`record-walk: --only-ticks names ${missing.length} tick${missing.length === 1 ? '' : 's'} the piece shows no frame at (${missing.slice(0, 5).join(', ')}${missing.length > 5 ? ', ...' : ''}); its frames stand at ticks ${plan[0]} to ${plan[plan.length - 1]}`);
+  return onlyTicks.map((t) => at.get(t));
 }
 
 export const WALKER_EYE = 'walker';
@@ -212,6 +240,9 @@ export async function main(argv = process.argv.slice(2)) {
   const plan = planFrames({ ticks, fps, tickHz, fromTick });
   const moveFps = Number(a['move-fps'] ?? config.film?.fps ?? fps);
   const cuts = planCuts({ plan, camera: a.camera, cuts: a.cuts, movePlan: moveFps === fps ? plan : planMoveTicks({ ticks, moveFps, tickHz, fromTick }) });
+  const onlyTicks = a['only-ticks'] !== undefined ? parseTickList(a['only-ticks']) : null;
+  if (onlyTicks && outPath) throw new Error('record-walk: --only-ticks writes raw frames only: give --frames-dir, not --out');
+  const drawn = pickFrames(plan, onlyTicks); const firstDrawn = drawn[0]; const lastDrawn = drawn[drawn.length - 1];
   const cameraFile = a['camera-file'] ? resolve(String(a['camera-file'])) : null;
   const fileCameras = cameraFile ? readCameraFile(cameraFile) : new Map();
   const anyCamera = cuts.some((c) => c.name !== WALKER_EYE);
@@ -292,7 +323,7 @@ export async function main(argv = process.argv.slice(2)) {
       console.log(`record-walk: piece start at tick ${target}: ${want.warmTicks.length} warm-up draws${want.covered ? `; ${start.kings} kings, ${start.onLighterModel} on the lighter model; ${start.wrong.length ? 'NOT as the continuous run has them' : want.by === 'tier' ? `all on the full model, as tier ${want.tableTier} keeps them` : 'as the schedule has them'}` : `; ${want.why}`}`);
       if (want.covered && start.wrong.length) throw new Error(`record-walk: at tick ${target} these kings do not wear the model the continuous run has: ${start.wrong.map((x) => `${x.id} (schedule ${x.expected}, page ${x.read})`).join(', ')}`);
     };
-    await runUpTo(plan[0]);
+    await runUpTo(plan[firstDrawn]);
     // The eyes of this run. The film cameras are asked of the page only when one is named, so a run at the walker's
     // eye makes the calls it always made.
     if (anyCamera) {
@@ -308,13 +339,13 @@ export async function main(argv = process.argv.slice(2)) {
     let cut = cuts[0]; let cameraSet = false;
     const snap = async () => { const s = await call('state'); return { tick: s.tick, stateId: s.stateId, areaId: s.areaId, walker: [s.walker.x, s.walker.y, s.walker.z] }; };
     startState = await snap();
-    if (startState.tick !== plan[0]) throw new Error(`record-walk: the walk stands at tick ${startState.tick}, the first frame asks tick ${plan[0]}`);
+    if (startState.tick !== plan[firstDrawn]) throw new Error(`record-walk: the walk stands at tick ${startState.tick}, the first frame asks tick ${plan[firstDrawn]}`);
 
     if (outPath) enc = openEncoder(outPath, size.width, size.height, fps);
-    for (let k = 0; k < plan.length; k++) {
+    for (const k of drawn) {
       const t0 = nowS();
       if (k > cut.lastFrame) {
-        cut = cuts[cuts.indexOf(cut) + 1];
+        while (k > cut.lastFrame) cut = cuts[cuts.indexOf(cut) + 1];
         if (cut.name === WALKER_EYE && cameraSet) {
           // Back to the walker's eye: the page opened afresh, the walk stepped undrawn to this frame's tick.
           await openWalk();
@@ -342,12 +373,12 @@ export async function main(argv = process.argv.slice(2)) {
       if (framesDir) writePng(join(framesDir, `frame-${String(k).padStart(6, '0')}.png`), px);
       written += 1;
       seconds.push(nowS() - t0);
-      if (k < 3 || (k + 1) % 20 === 0 || k === plan.length - 1) {
-        console.log(`record-walk: frame ${k + 1} of ${plan.length}, tick ${plan[k]}, ${seconds[k].toFixed(3)} s; ${(nowS() - tStart).toFixed(1)} s so far`);
+      if (written <= 3 || written % 20 === 0 || k === lastDrawn) {
+        console.log(`record-walk: frame ${k + 1} of ${plan.length}, tick ${plan[k]}, ${seconds[written - 1].toFixed(3)} s; ${(nowS() - tStart).toFixed(1)} s so far`);
       }
     }
     endState = await snap();
-    if (endState.tick !== plan[plan.length - 1]) throw new Error(`record-walk: the walk ended at tick ${endState.tick}, the last frame asks tick ${plan[plan.length - 1]}`);
+    if (endState.tick !== plan[lastDrawn]) throw new Error(`record-walk: the walk ended at tick ${endState.tick}, the last frame asks tick ${plan[lastDrawn]}`);
   } finally {
     if (enc) { try { await enc.finish(); } catch (e) { console.error(String(e.message || e)); process.exitCode = 1; } }
     await b.browser.close();
@@ -363,8 +394,9 @@ export async function main(argv = process.argv.slice(2)) {
     codeHash: code,
     tier, seed, size: `${size.width}x${size.height}`, fps, tickHz, fromTick, ticks,
     cameraPlacedBy: 'tick', moveFps,
-    framesAsked: plan.length,
+    framesAsked: drawn.length,
     framesWritten: written,
+    onlyTicks: onlyTicks ? { asked: String(a['only-ticks']), framesOfThePiece: plan.length, firstTick: plan[firstDrawn], lastTick: plan[lastDrawn], frames: drawn } : null,
     firstFrameTick: plan[0],
     lastFrameTick: plan[plan.length - 1],
     startState, endState,
@@ -388,8 +420,8 @@ export async function main(argv = process.argv.slice(2)) {
   });
   const recordPath = outPath ? `${outPath}.record.json` : join(framesDir, 'record.json');
   writeJson(recordPath, record);
-  console.log(`record-walk: frames asked ${plan.length}, frames written ${written}; ${record.wallSeconds} s; page errors ${pageErrors.length}; record ${recordPath}`);
-  if (written !== plan.length) process.exitCode = 1;
+  console.log(`record-walk: frames asked ${drawn.length}, frames written ${written}; ${record.wallSeconds} s; page errors ${pageErrors.length}; record ${recordPath}`);
+  if (written !== drawn.length) process.exitCode = 1;
   else if (pageErrors.length && !process.exitCode) process.exitCode = 3;
   return record;
 }

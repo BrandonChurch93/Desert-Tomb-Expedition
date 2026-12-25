@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // node tools/film-run.mjs --plan [--tier film --size 1920x1080] [--fps 60]
 // node tools/film-run.mjs --draw <all | send:N | 18,19,...> --take <folder> [--tier film --size 1920x1080] [--fps 60] [--redo]
+//                         [--chunk-frame-seconds S [--chunk-minutes 20] [--chunk-start-seconds 60] [--pass grid]]
 // node tools/film-run.mjs --join --take <folder> [--pieces 18,19] [--review-stop-1-released]
 //                         [--sound <mix.wav>] [--opening <frames folder>] [--number NN]
 // node tools/film-run.mjs --judge <pieceFolderA> <pieceFolderB>
@@ -18,6 +19,16 @@
 //             <take>/pieces/<nn>-<shot>. A send is 4 pieces (Ruling 538wt): send:1 is pieces 1 to 4. A piece whose
 //             record already passes is left alone unless --redo. Each piece starts by the piece-start rule
 //             (tools/lib/film-kings.mjs) when the shot map names a kings' schedule.
+//             --chunk-frame-seconds S draws in chunks (Order 495cf(b); tools/lib/film-chunks.mjs): S is the time of
+//             one frame as MEASURED on the head, size, tier and machine recorded. A piece whose one run would pass
+//             --chunk-minutes (20) at that time, and every piece drawn at more frames a second than film.fps, is drawn
+//             as several runs of the recorder with --only-ticks, none planned over the limit (a start allowance of
+//             --chunk-start-seconds, 60, is counted in). The pass of the film's own frames a second (the 30 pass) is
+//             drawn first for every piece, then the ticks in between (Ruling 538zz); --pass grid stops after the
+//             first. Each chunk starts alone by the piece-start rule; one whose record passes is left alone, so a
+//             draw that stopped is taken up where it stopped. When a piece's chunks are all there its frames are put
+//             side by side in its folder with chunks.json (the tick ranges and every frame's sha256) and a record.
+//             With --plan the chunks are printed and nothing is drawn.
 //   --join    checks every piece's record, numbers the frames on into one row in film order (<take>/row), writes the
 //             manifest and encodes the row once. With all pieces and --review-stop-1-released the file is the film
 //             body; without the flag, or with --pieces, it is a test clip and is named so. No film take is kept
@@ -47,6 +58,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PNG } from 'pngjs';
 import { kingsAt, readKingsSchedule } from './lib/film-kings.mjs';
+import { CHUNK_RULE, PASS_BETWEEN, PASS_GRID, assemblePiece, checkChunkRecord, chunkFrameCount, freshChunkDir, needsChunks, planChunks } from './lib/film-chunks.mjs';
 import { PERFORM_REPORT, ROUTE_RULING, routeNote, checkMix, encodeFrames, frameHashes, highestPreviewNumber, joinOpening, performTake, planCuts, previewFileName, previewNumbersSeen, probe, putSoundUnder, takeNote, wholeFilmView } from './lib/film-preview.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -175,14 +187,20 @@ export function frameTicks(record) {
   return Array.from({ length: record.framesWritten }, (_, k) => record.fromTick + Math.round((k * record.tickHz) / record.fps));
 }
 
+/** The frames a drawn folder holds, from its record: the tick and the file number of each. A chunk holds some of its piece's. */
+export function framesOf(record) {
+  if (record.onlyTicks && Array.isArray(record.onlyTicks.frames)) return record.onlyTicks.frames.map((k) => ({ tick: record.fromTick + Math.round((k * record.tickHz) / record.fps), k }));
+  return frameTicks(record).map((tick, k) => ({ tick, k }));
+}
+
 const frameName = (k) => `frame-${String(k).padStart(6, '0')}.png`;
 const readPng = (p) => { const png = PNG.sync.read(readFileSync(p)); return { width: png.width, height: png.height, data: png.data }; };
 
 function judgeFolders(dirA, dirB) {
   const ra = readJson(join(dirA, 'record.json')); const rb = readJson(join(dirB, 'record.json'));
-  const ta = frameTicks(ra); const tb = new Map(frameTicks(rb).map((t, k) => [t, k]));
+  const tb = new Map(framesOf(rb).map((f) => [f.tick, f.k]));
   const rows = [];
-  ta.forEach((tick, ka) => {
+  framesOf(ra).forEach(({ tick, k: ka }) => {
     if (!tb.has(tick)) return;
     const a = readPng(join(dirA, frameName(ka))); const b = readPng(join(dirB, frameName(tb.get(tick))));
     if (a.width !== b.width || a.height !== b.height) throw new Error(`film-run: the frames at tick ${tick} are ${a.width}x${a.height} and ${b.width}x${b.height}`);
@@ -276,6 +294,74 @@ export function makePreview({ plan, takeDir, body, sound = null, opening = null,
   return record;
 }
 
+/** The chunk rule of a call: null without --chunk-frame-seconds. */
+export function chunkRuleOf(a) {
+  if (a['chunk-frame-seconds'] === undefined) {
+    if (a['chunk-minutes'] !== undefined || a['chunk-start-seconds'] !== undefined || a.pass !== undefined) throw new Error('film-run: --chunk-minutes, --chunk-start-seconds and --pass go with --chunk-frame-seconds (the frame time MEASURED on the head recorded)');
+    return null;
+  }
+  const rule = {
+    frameSeconds: Number(a['chunk-frame-seconds']),
+    maxSeconds: a['chunk-minutes'] === undefined ? CHUNK_RULE.maxSeconds : Number(a['chunk-minutes']) * 60,
+    startSeconds: a['chunk-start-seconds'] === undefined ? CHUNK_RULE.startSeconds : Number(a['chunk-start-seconds']),
+  };
+  if (a.pass !== undefined && String(a.pass) !== PASS_GRID) throw new Error(`film-run: --pass takes ${PASS_GRID} (the pass of the film's own frames a second alone); without it both passes are drawn`);
+  chunkFrameCount(rule);
+  return { ...rule, passes: a.pass === undefined ? [PASS_GRID, PASS_BETWEEN] : [PASS_GRID] };
+}
+
+/** The pieces of a draw that go in chunks, each with its chunks. */
+export function chunkJobs(plan, pieces, rule, takeDir) {
+  return pieces.filter((p) => needsChunks(p, { fps: plan.fps, gridFps: plan.gridFps, ...rule })).map((p) => {
+    const dir = join(takeDir, 'pieces', p.folder);
+    return { p, dir, chunks: planChunks(p, { fps: plan.fps, gridFps: plan.gridFps, tickHz: plan.tickHz, frameSeconds: rule.frameSeconds, maxSeconds: rule.maxSeconds, startSeconds: rule.startSeconds, pieceDir: dir }) };
+  });
+}
+
+function printChunks(plan, jobs, rule) {
+  const all = jobs.flatMap((j) => j.chunks); const most = chunkFrameCount(rule);
+  console.log(`film-run: chunks at ${rule.frameSeconds} s a frame (given as MEASURED), limit ${rule.maxSeconds / 60} min a chunk with ${rule.startSeconds} s for its start: at most ${most} frames a chunk; ${jobs.length} of ${plan.pieces.length} pieces go in chunks, ${all.length} chunks (${all.filter((c) => c.pass === PASS_GRID).length} in the ${plan.gridFps} pass, ${all.filter((c) => c.pass === PASS_BETWEEN).length} in between)`);
+  for (const j of jobs) for (const c of j.chunks) console.log(`  ${pad2(j.p.n)} ${j.p.shot.padEnd(10)} chunk ${pad2(c.n)} ${c.pass.padEnd(7)} ticks ${c.onlyTicks.padEnd(18)} ${String(c.count).padStart(4)} frames  planned ${(c.estimateSeconds / 60).toFixed(1)} min`);
+}
+
+/** Draws pieces in chunks: the grid pass of every piece, then the ticks in between, then each piece put together. False if one fails. */
+export async function drawInChunks({ plan, jobs, rule, redo, kingsExpected, run }) {
+  const pieceOpts = (p) => ({ kingsExpected: kingsExpected && p.kingsCovered });
+  const check = (job, c) => { const dir = join(job.dir, c.folder); const rec = join(dir, 'record.json'); return existsSync(rec) ? checkChunkRecord(c, readJson(rec), job.p, plan, { ...pieceOpts(job.p), dir }) : ['no record was written']; };
+  for (const job of jobs) {
+    const rec = join(job.dir, 'record.json'); const man = join(job.dir, 'chunks.json');
+    job.done = !redo && existsSync(rec) && checkPieceRecord(job.p, readJson(rec), plan, pieceOpts(job.p)).length === 0;
+    if (job.done) { console.log(`film-run: piece ${pad2(job.p.n)} ${job.p.shot} is drawn and passes; left alone`); continue; }
+    // A redo starts the piece afresh; so does a folder left by one whole run. Chunks that pass are otherwise kept.
+    if (existsSync(job.dir) && (redo || (existsSync(rec) && !existsSync(man)))) rmSync(job.dir, { recursive: true });
+  }
+  for (const pass of rule.passes) {
+    for (const job of jobs) {
+      if (job.done) continue;
+      for (const c of job.chunks.filter((x) => x.pass === pass)) {
+        const name = `piece ${pad2(job.p.n)} ${job.p.shot} chunk ${c.n} of ${job.chunks.length} (${c.pass}, ticks ${c.firstTick} to ${c.lastTick}, ${c.count} frames)`;
+        if (check(job, c).length === 0) { console.log(`film-run: ${name} is drawn and passes; left alone`); continue; }
+        freshChunkDir(join(job.dir, c.folder));
+        console.log(`film-run: ${name}, planned ${(c.estimateSeconds / 60).toFixed(1)} min: node ${c.command.join(' ')}`);
+        const code = await run(c.command);
+        const wrong = check(job, c);
+        if (code !== 0 || wrong.length) { console.error(`film-run: ${name} FAILS (recorder exit ${code}): ${wrong.join('; ') || 'see the recorder\'s lines above'}`); process.exitCode = 1; return false; }
+        console.log(`film-run: ${name} passes`);
+      }
+    }
+  }
+  for (const job of jobs) {
+    if (job.done) continue;
+    const open = job.chunks.filter((c) => !rule.passes.includes(c.pass));
+    if (open.length) { console.log(`film-run: piece ${pad2(job.p.n)} ${job.p.shot}: the ${plan.gridFps} pass is drawn; ${open.length} chunk${open.length === 1 ? '' : 's'} in between ${open.length === 1 ? 'is' : 'are'} not, so the piece has no record yet`); continue; }
+    const { records } = assemblePiece({ pieceDir: job.dir, piece: job.p, plan, chunks: job.chunks, frameSeconds: rule.frameSeconds, maxSeconds: rule.maxSeconds, startSeconds: rule.startSeconds });
+    const wrong = [...checkPieceRecord(job.p, readJson(join(job.dir, 'record.json')), plan, pieceOpts(job.p)), ...checkSameAcross(records)];
+    if (wrong.length) { console.error(`film-run: piece ${pad2(job.p.n)} ${job.p.shot} FAILS once its chunks are put together: ${wrong.join('; ')}`); process.exitCode = 1; return false; }
+    console.log(`film-run: piece ${pad2(job.p.n)} ${job.p.shot} passes: ${job.p.frames} frames from ${job.chunks.length} chunks; ${join(job.dir, 'chunks.json')}`);
+  }
+  return true;
+}
+
 const runNode = (argv) => new Promise((done) => { const c = spawn(process.execPath, argv, { cwd: ROOT, stdio: 'inherit' }); c.on('close', (code) => done(code ?? 1)); });
 
 export async function main(argv = process.argv.slice(2)) {
@@ -292,13 +378,22 @@ export async function main(argv = process.argv.slice(2)) {
   const fpsAsked = a.fps === undefined ? null : Number(a.fps);
   if (fpsAsked !== null && !(Number.isInteger(fpsAsked) && fpsAsked > 0)) throw new Error(`film-run: --fps ${a.fps} is not a whole number of frames a second`);
   const plan = loadPlan({ size: a.size ? String(a.size) : null, tier: a.tier ? String(a.tier) : null, fps: fpsAsked, takeDir: takeDir ?? '<take>' });
-  if (!a.draw && !a.join) { printPlan(plan); if (!plan.ok) process.exitCode = 1; return plan; }
+  const chunkRule = chunkRuleOf(a);
+  if (!a.draw && !a.join) {
+    printPlan(plan);
+    if (chunkRule && plan.ok) printChunks(plan, chunkJobs(plan, plan.pieces, chunkRule, takeDir ?? '<take>'), chunkRule);
+    if (!plan.ok) process.exitCode = 1;
+    return plan;
+  }
   if (!plan.ok) { printPlan(plan); throw new Error('film-run: the plan does not hold; nothing is drawn or joined'); }
   if (!takeDir) throw new Error('film-run: --take <folder> is needed');
   const kingsExpected = plan.pieces.some((p) => p.command.includes('--kings-schedule'));
 
   if (a.draw) {
+    const jobs = chunkRule ? chunkJobs(plan, pickPieces(plan, a.draw), chunkRule, takeDir) : [];
+    if (jobs.length && !(await drawInChunks({ plan, jobs, rule: chunkRule, redo: a.redo === true, kingsExpected, run: runNode }))) return plan;
     for (const p of pickPieces(plan, a.draw)) {
+      if (jobs.some((j) => j.p === p)) continue;
       const dir = join(takeDir, 'pieces', p.folder); const rec = join(dir, 'record.json');
       if (!a.redo && existsSync(rec) && checkPieceRecord(p, readJson(rec), plan, { kingsExpected: kingsExpected && p.kingsCovered }).length === 0) { console.log(`film-run: piece ${pad2(p.n)} ${p.shot} is drawn and passes; left alone`); continue; }
       if (existsSync(dir)) rmSync(dir, { recursive: true });
