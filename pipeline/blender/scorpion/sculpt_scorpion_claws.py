@@ -234,33 +234,32 @@ def build_lofted_mesh(
 def generate_claw_palm_rings():
     """
     Sculpts the Right claw palm (manus) + fixed lower/outer pincer finger in
-    Three.js rig space:
-      X in [-0.04, 1.19]  (seated wrist collar -> hooked fixed-finger tip)
+    Three.js rig space (v5):
+      X in [-0.04, 1.07]
+        - Broad, heavy, inflated armored palm: X in [-0.04, 0.62] (length 0.66)
+        - Stout, muscular fixed lower finger:  X in [ 0.62, 1.07] (length 0.45 = 0.68x palm)
       Y = dorsal (+Y) / ventral (-Y)
       Z = front/camera (+Z) / back/outer (-Z)
 
-    Rig reference (`src/creatures/scorpion.ts`):
+    Rig reference (`src/creatures/scorpion.ts`, unchanged):
       palmMesh.scale = (1.16, 1.24, 1.28)
-      movableFingerGroup.position = (0.48, -0.06, -0.05) -> palm local pivot:
-      (0.414, -0.048, -0.039)
+      movableFingerGroup.position = (0.48, -0.06, -0.05)
     """
-    # Dense longitudinal stations so palm carinae, hinge lip, and serrated teeth are crisp
     xs = (
         linspace(-0.04, 0.14, 8)[:-1]
-        + linspace(0.14, 0.52, 18)[:-1]
-        + linspace(0.52, 1.03, 32)[:-1]
-        + linspace(1.03, 1.13, 7)
+        + linspace(0.14, 0.62, 22)[:-1]
+        + linspace(0.62, 0.99, 28)[:-1]
+        + linspace(0.99, 1.07, 7)
     )
     n_seg = 44
 
-    # 6 organic chitin biting tubercles along the upper (+Y) inner crest of the fixed finger (DS S3)
+    # 5 tighter chitin biting tubercles along the upper (+Y) inner crest of the fixed finger
     teeth = [
-        (0.585, 0.028, 0.030),
-        (0.665, 0.027, 0.028),
-        (0.742, 0.024, 0.026),
-        (0.818, 0.021, 0.024),
-        (0.888, 0.017, 0.022),
-        (0.952, 0.014, 0.019),
+        (0.665, 0.017, 0.024),
+        (0.735, 0.016, 0.023),
+        (0.802, 0.014, 0.021),
+        (0.865, 0.012, 0.019),
+        (0.922, 0.009, 0.017),
     ]
 
     rings = []
@@ -269,34 +268,32 @@ def generate_claw_palm_rings():
 
     for x in xs:
         u_param = (x - x_min) / (x_max - x_min)
-        finger_t = smoothstep(0.44, 0.61, x)
-        dist_t = max(0.0, min(1.0, (x - 0.53) / (1.13 - 0.53)))
+        finger_t = smoothstep(0.50, 0.68, x)
+        dist_t = max(0.0, min(1.0, (x - 0.60) / (1.07 - 0.60)))
 
         # Centerline:
-        # Palm sits taut and armored; lower fixed finger sweeps gently down (DS S3)
-        # then hooks cleanly UPWARD & slightly forward (+Z) at the predatory tip,
-        # staying inside the verified fall-pose paving clearance envelope.
-        palm_yc = -0.012 * smoothstep(0.12, 0.38, x)
-        finger_yc = -0.046 - 0.112 * math.sin(dist_t * math.pi * 0.72) + 0.092 * (dist_t ** 2.7)
+        # Heavy palm sits broad and taut; stout lower fixed finger sweeps gently down
+        # and hooks decisively UPWARD & slightly forward (+Z) at tip.
+        palm_yc = 0.008 * smoothstep(0.10, 0.44, x)
+        finger_yc = -0.044 - 0.066 * math.sin(dist_t * math.pi * 0.72) + 0.080 * (dist_t ** 2.3)
         y_c = palm_yc * (1.0 - finger_t) + finger_yc * finger_t
 
-        palm_zc = 0.022 * smoothstep(0.08, 0.40, x) * (1.0 - 0.25 * smoothstep(0.40, 0.56, x))
-        finger_zc = 0.028 + 0.062 * (dist_t ** 1.7)
+        palm_zc = 0.024 * smoothstep(0.08, 0.46, x) * (1.0 - 0.20 * smoothstep(0.46, 0.64, x))
+        finger_zc = 0.026 + 0.052 * (dist_t ** 1.65)
         z_c = palm_zc * (1.0 - finger_t) + finger_zc * finger_t
 
         # Cross-section half-axes:
-        # Tauter vertical height (less spherical balloon!) + strong armored breadth (DS S3 + DS S1)
-        wrist_cuff = 0.022 * bump(x, 0.115, 0.045) - 0.014 * bump(x, 0.055, 0.032)
-        palm_u = max(0.0, min(1.0, (x - 0.04) / 0.56))
-        # Flat-topped armored plateau across mid-palm rather than a peaked sine sphere
-        palm_plateau = math.sin(palm_u * math.pi) ** 0.65
-        palm_ry = 0.128 + 0.098 * palm_plateau + wrist_cuff
-        palm_rz = 0.135 + 0.145 * palm_plateau + wrist_cuff * 1.15
+        # Broad, heavy, inflated armored manus (DS S1 & DS S3) staying inside fall-pose paving clearance
+        wrist_cuff = 0.022 * bump(x, 0.105, 0.046) - 0.014 * bump(x, 0.048, 0.032)
+        palm_u = max(0.0, min(1.0, (x - 0.01) / 0.65))
+        palm_dome = math.sin(palm_u * math.pi) ** 0.56
+        palm_ry = 0.128 + 0.112 * palm_dome + wrist_cuff
+        palm_rz = 0.144 + 0.194 * palm_dome + wrist_cuff * 1.15
 
-        # Sleeker, muscular lower fixed finger tapering smoothly to razor-sharp acuminate tip
-        taper = (1.0 - dist_t) ** 0.86
-        fin_ry = 0.0015 + 0.100 * taper
-        fin_rz = 0.0014 + 0.094 * (taper ** 0.94)
+        # Stout, thick-based fixed finger tapering powerfully to hooked acuminate tip
+        taper = (1.0 - dist_t) ** 0.78
+        fin_ry = 0.0020 + 0.126 * taper
+        fin_rz = 0.0018 + 0.122 * (taper ** 0.92)
 
         ry = palm_ry * (1.0 - finger_t) + fin_ry * finger_t
         rz = palm_rz * (1.0 - finger_t) + fin_rz * finger_t
@@ -314,51 +311,46 @@ def generate_claw_palm_rings():
             sy = -math.cos(theta)  # -1 ventral, +1 dorsal
             sz = math.sin(theta)   # +1 front/camera, -1 back/outer
 
-            # Armored faceted shield cross-section (squared shoulders, flatter dorsal & front plates)
+            # Heavy armored faceted manus cross-section (inflated shoulders, crisp flat facets)
             palm_w = (1.0 - finger_t) * smoothstep(0.06, 0.20, x)
-            sq_y = math.copysign(abs(sy) ** (1.0 - 0.24 * palm_w), sy)
-            sq_z = math.copysign(abs(sz) ** (1.0 - 0.20 * palm_w), sz)
+            sq_y = math.copysign(abs(sy) ** (1.0 - 0.18 * palm_w), sy)
+            sq_z = math.copysign(abs(sz) ** (1.0 - 0.18 * palm_w), sz)
 
             py = sq_y * ry
             pz = sq_z * rz
 
-            # --- 1. Bold Longitudinal Armored Carinae (Keel Ridges, DS S1 & DS S3) ---
-            # Main dorsal-outer carina (theta ~ 1.26*pi)
-            d_outer_keel = math.exp(-((theta - 1.26 * math.pi) / 0.18) ** 2)
-            # Secondary dorso-front brow ridge (theta ~ 0.76*pi)
-            d_front_keel = math.exp(-((theta - 0.76 * math.pi) / 0.18) ** 2)
-            # Crisp mid-front armored carina sweeping obliquely toward the lower finger (theta ~ 0.48*pi -> 0.40*pi)
-            mid_theta = (0.50 - 0.10 * smoothstep(0.15, 0.75, x)) * math.pi
-            mid_front_ridge = math.exp(-((theta - mid_theta) / 0.14) ** 2)
-            # Flanking armor bevel channels above & below the mid-front carina (breaks up front face!)
-            mid_flank_up = math.exp(-((theta - (mid_theta + 0.14 * math.pi)) / 0.10) ** 2)
-            mid_flank_dn = math.exp(-((theta - (mid_theta - 0.14 * math.pi)) / 0.10) ** 2)
-            # Flattened dorsal shield bevel between the two dorsal carinae
-            d_shield_flat = math.exp(-((theta - 1.00 * math.pi) / 0.20) ** 2)
-            # Crisp ventral-front bevel & lower keel (theta ~ 0.16*pi & 1.82*pi)
-            v_outer_keel = math.exp(-((theta - 1.82 * math.pi) / 0.21) ** 2)
-            v_front_keel = math.exp(-((theta - 0.16 * math.pi) / 0.19) ** 2)
+            # --- 1. Clear Dorsal, Front & Ventral Carinae (Keel Ridges, DS S1 & DS S3) ---
+            d_outer_keel = math.exp(-((theta - 1.24 * math.pi) / 0.12) ** 2)
+            d_front_keel = math.exp(-((theta - 0.76 * math.pi) / 0.12) ** 2)
+            mid_theta = (0.50 - 0.10 * smoothstep(0.16, 0.78, x)) * math.pi
+            mid_front_ridge = math.exp(-((theta - mid_theta) / 0.10) ** 2)
+            mid_flank_up = math.exp(-((theta - (mid_theta + 0.13 * math.pi)) / 0.09) ** 2)
+            mid_flank_dn = math.exp(-((theta - (mid_theta - 0.13 * math.pi)) / 0.09) ** 2)
+            d_shield_flat = math.exp(-((theta - 1.00 * math.pi) / 0.18) ** 2)
+            v_outer_keel = math.exp(-((theta - 1.80 * math.pi) / 0.14) ** 2)
+            v_front_keel = math.exp(-((theta - 0.20 * math.pi) / 0.13) ** 2)
+            v_belly_flat = math.exp(-((theta - 0.00 * math.pi) / 0.18) ** 2)
 
-            keel_env = smoothstep(0.07, 0.20, x) * (1.0 - smoothstep(0.72, 0.94, dist_t))
+            keel_env = smoothstep(0.06, 0.19, x) * (1.0 - smoothstep(0.70, 0.93, dist_t))
             radial_keel = (
-                0.045 * d_outer_keel
-                + 0.038 * d_front_keel
-                + 0.028 * mid_front_ridge * (1.0 - 0.45 * finger_t)
-                - 0.014 * (mid_flank_up + mid_flank_dn) * palm_w
-                - 0.022 * d_shield_flat * palm_w
-                + 0.030 * v_outer_keel
-                + 0.020 * v_front_keel
+                0.052 * d_outer_keel
+                + 0.046 * d_front_keel
+                + 0.042 * mid_front_ridge * (1.0 - 0.40 * finger_t)
+                - 0.020 * (mid_flank_up + mid_flank_dn) * palm_w
+                - 0.026 * d_shield_flat * palm_w
+                + 0.036 * v_outer_keel
+                + 0.030 * v_front_keel
+                - 0.022 * v_belly_flat * palm_w
             ) * keel_env
 
-            # --- 2. Tight Articular Hinge Collar & Seated Socket at Movable Finger Exit ---
-            # Hugs the movableFingerGroup exit (`x ~ 0.50`, dorsal-inner flank) with zero dorsal crater
-            dx_h = (x - 0.505) / 0.085
+            # --- 2. Seated Articular Hinge Collar at Movable Finger Exit ---
+            dx_h = (x - 0.56) / 0.095
             dth_h = math.atan2(math.sin(theta - 1.02 * math.pi), math.cos(theta - 1.02 * math.pi)) / 0.34
             r_h = math.sqrt(dx_h * dx_h + dth_h * dth_h)
-            socket_recess = -0.024 * max(0.0, 1.0 - r_h * r_h) ** 1.5 if r_h < 1.0 else 0.0
-            socket_rim = 0.014 * math.exp(-((r_h - 1.05) / 0.24) ** 2) * smoothstep(0.36, 0.44, x)
+            socket_recess = -0.026 * max(0.0, 1.0 - r_h * r_h) ** 1.5 if r_h < 1.0 else 0.0
+            socket_rim = 0.018 * math.exp(-((r_h - 1.05) / 0.24) ** 2) * smoothstep(0.40, 0.49, x)
 
-            # --- 3. Fixed Finger Biting Crest, Flank Grooves & Rounded Serrated Tubercles (DS S3) ---
+            # --- 3. Fixed Finger Biting Crest, Flank Grooves & Smaller Serrated Tubercles ---
             bite_crest = math.exp(-((theta - 1.00 * math.pi) / 0.24) ** 2)
             bite_groove = (
                 math.exp(-((theta - 0.80 * math.pi) / 0.14) ** 2)
@@ -368,26 +360,24 @@ def generate_claw_palm_rings():
             for tx, th, tw in teeth:
                 tooth_h += th * bump(x, tx, tw)
             blade_fade = 1.0 - smoothstep(0.75, 0.93, dist_t)
-            py += (0.015 * finger_t * blade_fade + tooth_h) * bite_crest
+            py += (0.012 * finger_t * blade_fade + tooth_h) * bite_crest
             radial_groove = -0.012 * finger_t * blade_fade * bite_groove
 
-            # --- 4. Form-Following Chitin Granulation & Carina Micro-Beading (DS S1 Detail Reference) ---
-            # Strong across dorsal brow AND front/outer armored shield plates, fading cleanly on fingers
+            # --- 4. Form-Following Chitin Granulation & Carina Micro-Beading (DS S1) ---
             front_dorsal_w = 0.55 + 0.45 * max(0.0, sy * 0.55 + sz * 0.45)
             gran_mask = (
-                smoothstep(0.08, 0.19, x)
-                * (1.0 - smoothstep(0.58, 0.90, x))
+                smoothstep(0.07, 0.19, x)
+                * (1.0 - smoothstep(0.64, 0.90, x))
                 * front_dorsal_w
                 * (1.0 - smoothstep(0.0, 1.0, max(0.0, 1.0 - r_h)))
             )
             gran = fbm_granules(x, py + y_c, pz + z_c)
-            # Crisp longitudinal tubercle beading along the dorsal & mid-front carinae (DS S1!)
             carina_beads = (
-                (d_outer_keel + 0.95 * d_front_keel + 0.95 * mid_front_ridge)
+                (d_outer_keel + 0.95 * d_front_keel + 0.95 * mid_front_ridge + 0.75 * v_outer_keel)
                 * (0.5 + 0.5 * math.sin(x * 92.0))
-                * 0.0090
+                * 0.0110
             )
-            radial_gran = (0.0175 * gran + carina_beads) * gran_mask
+            radial_gran = (0.0190 * gran + carina_beads) * gran_mask
 
             dr = radial_keel + socket_recess + socket_rim + radial_groove + radial_gran
             py += sy * dr
@@ -405,31 +395,28 @@ def generate_claw_palm_rings():
 
 def generate_claw_movable_rings():
     """
-    Sculpts the Right articulated movable upper/inner pincer finger in Three.js rig space:
-      X in [-0.06, 0.79] (seated hinge condyle -> strong downward-hooked upper jaw tip)
-      In hiss pose (`src/creatures/scorpion.ts` line 1770):
-        movableFingerGroup.rotation.z = +0.62 rad (tilts +X UPWARD by ~35 deg)
-      Matching DS S3 Shape Reference:
-        - Muscular armored upper jaw continuous with the palm's dorsal brow
-        - Pronounced dorsal outer spine ridge & lateral armor bevel
-        - Smoothly sculpted serrated biting tubercles along the lower (-Y) opposing edge
-        - Strong downward-hooked acuminate tip opposing the lower fixed finger
+    Sculpts the Right articulated movable upper/inner pincer finger in Three.js rig space (v5):
+      X in [-0.06, 0.59]
+        - Seated hinge condyle: X in [-0.06, 0.14]
+        - Stout exposed upper blade: X in [0.14, 0.59] (length 0.45 = 0.68x palm)
+      Rig applies `movableFingerGroup.rotation.z = +0.60..+0.64 rad` (+34..+37 deg);
+      sculpting a downward-angled stout blade yields a tight, heavy predatory gape
+      at rest/hiss matching DS S3 & DS S1 (zero wide-open 'tongs' look).
     """
     xs = (
         linspace(-0.06, 0.08, 7)[:-1]
-        + linspace(0.08, 0.63, 30)[:-1]
-        + linspace(0.63, 0.73, 7)
+        + linspace(0.08, 0.56, 30)[:-1]
+        + linspace(0.56, 0.64, 7)
     )
     n_seg = 32
 
-    # 6 organic biting tubercles along the LOWER (-Y) opposing edge (DS S3)
+    # 5 tighter chitin biting tubercles along the LOWER (-Y) opposing edge
     teeth = [
-        (0.145, 0.026, 0.028),
-        (0.222, 0.025, 0.027),
-        (0.298, 0.023, 0.025),
-        (0.372, 0.020, 0.023),
-        (0.445, 0.017, 0.021),
-        (0.515, 0.013, 0.018),
+        (0.165, 0.016, 0.023),
+        (0.238, 0.015, 0.022),
+        (0.310, 0.013, 0.020),
+        (0.380, 0.011, 0.019),
+        (0.448, 0.008, 0.016),
     ]
 
     rings = []
@@ -438,18 +425,19 @@ def generate_claw_movable_rings():
 
     for x in xs:
         u_param = (x - x_min) / (x_max - x_min)
-        t = max(0.0, min(1.0, (x - 0.01) / (0.73 - 0.01)))
+        t = max(0.0, min(1.0, (x - 0.01) / (0.64 - 0.01)))
 
-        # Centerline: arches slightly upward through mid-blade, then hooks decisively
-        # DOWNWARD (-Y) and forward (+Z) at the predatory tip (DS S3)
-        y_c = 0.042 * math.sin(t * math.pi * 0.74) - 0.178 * (t ** 2.35)
-        z_c = 0.016 + 0.056 * (t ** 1.65)
+        # Centerline: angles gently downward in local space so under the rig's +0.62 rad
+        # hiss rotation the upper jaw closes to a compact, stout crushing V-gape
+        # (serrations clearly visible, opposing hooked tips aligned).
+        y_c = 0.026 * math.sin(t * math.pi * 0.68) - 0.072 * t - 0.110 * (t ** 2.35)
+        z_c = 0.018 + 0.048 * (t ** 1.65)
 
-        # Seated articular condyle at base, muscular armored blade tapering smoothly to razor-sharp tip
-        knuckle = bump(x, 0.010, 0.075)
-        taper = (1.0 - t) ** 0.84
-        ry = 0.0015 + 0.115 * taper + 0.026 * knuckle
-        rz = 0.0014 + 0.105 * (taper ** 0.92) + 0.022 * knuckle
+        # Heavy seated articular condyle + thick, muscular blade tapering to hooked tip
+        knuckle = bump(x, 0.015, 0.085)
+        taper = (1.0 - t) ** 0.78
+        ry = 0.0020 + 0.138 * taper + 0.028 * knuckle
+        rz = 0.0018 + 0.128 * (taper ** 0.90) + 0.024 * knuckle
 
         if x < -0.02:
             cap_s = 0.58 + 0.42 * smoothstep(-0.06, -0.02, x)
@@ -468,8 +456,8 @@ def generate_claw_movable_rings():
             pz = sz * rz
 
             # Crisp dorsal outer spine ridge (+Y, theta = pi) & lateral bevel
-            d_ridge = math.exp(-((theta - 1.00 * math.pi) / 0.24) ** 2)
-            lat_ridge = math.exp(-((theta - 0.65 * math.pi) / 0.20) ** 2)
+            d_ridge = math.exp(-((theta - 1.00 * math.pi) / 0.22) ** 2)
+            lat_ridge = math.exp(-((theta - 0.65 * math.pi) / 0.18) ** 2)
             dth_bite = math.atan2(math.sin(theta), math.cos(theta))
             bite_crest = math.exp(-(dth_bite / 0.25) ** 2)
             bite_groove = (
@@ -483,18 +471,18 @@ def generate_claw_movable_rings():
 
             blade_env = smoothstep(0.04, 0.14, x)
             blade_fade = 1.0 - smoothstep(0.75, 0.93, t)
-            py -= (0.014 * blade_env * blade_fade + tooth_h) * bite_crest
-            py += 0.026 * d_ridge * blade_env * blade_fade
-            pz += 0.014 * lat_ridge * blade_env * blade_fade
+            py -= (0.011 * blade_env * blade_fade + tooth_h) * bite_crest
+            py += 0.036 * d_ridge * blade_env * blade_fade
+            pz += 0.020 * lat_ridge * blade_env * blade_fade
 
             # Form-following chitin granulation on proximal dorsal/front half (DS S1)
             gran_mask = (
                 smoothstep(0.02, 0.12, x)
-                * (1.0 - smoothstep(0.38, 0.66, x))
+                * (1.0 - smoothstep(0.32, 0.54, x))
                 * (0.45 + 0.55 * max(0.0, sy * 0.55 + sz * 0.45))
             )
             gran = fbm_granules(x + 2.3, py + y_c, pz + z_c)
-            dr = (0.0125 * gran) * gran_mask - 0.010 * blade_env * blade_fade * bite_groove
+            dr = (0.0140 * gran) * gran_mask - 0.011 * blade_env * blade_fade * bite_groove
             py += sy * dr
             pz += sz * dr
 
