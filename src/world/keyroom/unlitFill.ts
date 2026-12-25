@@ -18,8 +18,11 @@
 import * as THREE from 'three';
 import { KEYROOM_BOUNDS } from './spec';
 
-/** The fill at full share: linear RGB added as emissive. Cool and dim (0.6 of the Gallery's unlit floor). */
-export const KEYROOM_UNLIT_FLOOR: readonly [number, number, number] = [0.0033, 0.0042, 0.0066];
+/**
+ * The fill at full share: linear RGB added as emissive. Cool and dim: the Gallery Hall's own unlit floor
+ * (`unlitEmissiveFloor` in `src/world/gallery/architecture/loader.ts`), the yardstick of the order.
+ */
+export const KEYROOM_UNLIT_FLOOR: readonly [number, number, number] = [0.0055, 0.007, 0.011];
 
 /** Fire light (luminance times three's falloff) at or below which the fill is on in full. */
 export const KEYROOM_UNLIT_FILL_FULL_BELOW = 0.08;
