@@ -46,16 +46,16 @@ describe('Order 495er / Ruling 70 + 73: burial mask hero load awaits neck gorget
     vi.spyOn(texLoader, 'loadAsync').mockImplementation((url: string) => {
       requestedUrls.push(url);
       if (url.includes('mask_gorget_albedo.webp')) {
-        return new Promise((resolve) => {
+        return new Promise<THREE.Texture>((resolve) => {
           resolveGorgetAlbedo = resolve;
-        });
+        }) as never;
       }
       if (url.includes('mask_gorget_orm.webp')) {
-        return new Promise((resolve) => {
+        return new Promise<THREE.Texture>((resolve) => {
           resolveGorgetOrm = resolve;
-        });
+        }) as never;
       }
-      return Promise.resolve(new THREE.Texture());
+      return Promise.resolve(new THREE.Texture()) as never;
     });
 
     let settled = false;
@@ -115,9 +115,9 @@ describe('Order 495er / Ruling 70 + 73: burial mask hero load awaits neck gorget
 
     const texLoader = new THREE.TextureLoader();
     vi.spyOn(texLoader, 'loadAsync').mockImplementation((url: string) => {
-      if (url.includes('mask_gorget_albedo.webp')) return Promise.resolve(gorgetAlbedo);
-      if (url.includes('mask_gorget_orm.webp')) return Promise.resolve(gorgetOrm);
-      return Promise.resolve(new THREE.Texture());
+      if (url.includes('mask_gorget_albedo.webp')) return Promise.resolve(gorgetAlbedo) as never;
+      if (url.includes('mask_gorget_orm.webp')) return Promise.resolve(gorgetOrm) as never;
+      return Promise.resolve(new THREE.Texture()) as never;
     });
 
     const loaded = await loadHeroTool(MASK_SPEC, '/assets/tools', gltfLoader, texLoader);
