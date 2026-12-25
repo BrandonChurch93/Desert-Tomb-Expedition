@@ -452,4 +452,55 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     mesh.geometry.dispose();
     mat.dispose();
   });
+
+  it('compiles detached doorway-masonry proxy in burialK14 without attaching to scene or worldRoot', () => {
+    const q = new EngineWarmupQueue();
+    const worldRoot = new THREE.Group();
+    const compiled: THREE.Object3D[] = [];
+    const renderer: WarmupRendererLike = {
+      compile: vi.fn(),
+      compileAsync: (obj) => { compiled.push(obj); return Promise.resolve(obj); },
+    };
+    const res = q.stepFrame({
+      frameToken: 1, renderer, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), worldRoot,
+      allowMainTargetFallback: true, activeRoomSlots: [{ id: 'burialK14', areaIds: ['8'], batchSize: 4 }],
+    });
+    expect(res.phase).toBe('compile');
+    expect(compiled).toHaveLength(1);
+    const proxy = compiled[0] as THREE.Mesh;
+    expect(proxy.parent).toBeNull();
+    expect(worldRoot.children).toHaveLength(0);
+    expect((proxy.material as THREE.MeshStandardMaterial).customProgramCacheKey()).toBe('escape-doorway-masonry-v7');
+    expect(proxy.geometry.attributes.uv1).toBeDefined();
+    q.reset();
+  });
+
+  it('pre-links crossing offscreen K14 materials with NoToneMapping and restores state in finally', () => {
+    const q = new EngineWarmupQueue();
+    const scene = new THREE.Scene();
+    const hidden = new THREE.Group();
+    hidden.visible = false;
+    const mat = new THREE.MeshStandardMaterial({ name: 'escape_hero_toppling_column_pbr' });
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat);
+    hidden.add(mesh);
+    scene.add(hidden);
+    let curTarget: THREE.WebGLRenderTarget | null = null;
+    const seen: Array<{ name: string; tm: THREE.ToneMapping | undefined; rt: boolean }> = [];
+    const renderer: WarmupRendererLike = {
+      toneMapping: THREE.ACESFilmicToneMapping,
+      getRenderTarget: () => curTarget,
+      setRenderTarget: (t) => { curTarget = t; },
+      compile: (obj) => { seen.push({ name: ((obj as THREE.Mesh).material as THREE.Material).name, tm: renderer.toneMapping, rt: curTarget !== null }); return new Set(); },
+      compileAsync: (obj) => Promise.resolve(obj),
+    };
+    q.stepFrame({
+      frameToken: 1, renderer, scene, camera: new THREE.PerspectiveCamera(), worldRoot: new THREE.Group(),
+      allowMainTargetFallback: true, activeRoomSlots: [{ id: 'pillarsBridgeK14', areaIds: ['5'], batchSize: 2 }],
+    });
+    expect(seen).toEqual([{ name: 'escape_hero_toppling_column_pbr', tm: THREE.NoToneMapping, rt: true }]);
+    expect(hidden.visible).toBe(false);
+    expect(curTarget).toBeNull();
+    expect(renderer.toneMapping).toBe(THREE.ACESFilmicToneMapping);
+    q.reset(); mesh.geometry.dispose(); mat.dispose();
+  });
 });
