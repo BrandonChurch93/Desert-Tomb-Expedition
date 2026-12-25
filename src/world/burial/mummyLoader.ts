@@ -398,6 +398,7 @@ export function mountBurialProp(
       mesh.material = material;
       mesh.castShadow = id === 'mummy';
       mesh.receiveShadow = id === 'mummy';
+      if (id === 'treasure_piles') mesh.renderOrder = 1; // Order 495ds: the offering mounds are drawn after the chests on every page load; the two tie in depth at one pixel and three.js otherwise orders them by material id
       meshes.push(mesh);
     }
   });
