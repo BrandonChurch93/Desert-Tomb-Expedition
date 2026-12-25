@@ -70,6 +70,41 @@ import { baseRecord, checkDisk, codeHash, writeJson } from './lib/record.mjs';
 import { args, nowS, parseSize, writePng } from './lib/session.mjs';
 import { kingsMismatch, kingsStartRule, readKingsSchedule } from './lib/film-kings.mjs';
 
+export const RECORDER_GUARD_EXIT_CODE = 4;
+
+/** True iff buf is non-empty and every byte is 0 (RGBA including alpha). */
+export function isAllZeroPixels(buf) {
+  if (!buf || buf.length === 0) return false;
+  for (let i = 0; i < buf.length; i++) if (buf[i] !== 0) return false;
+  return true;
+}
+
+export function readMemAvailableMb() {
+  try {
+    const m = /MemAvailable:\s+(\d+)\s+kB/.exec(readFileSync('/proc/meminfo', 'utf8'));
+    return m ? Math.floor(Number(m[1]) / 1024) : null;
+  } catch { return null; }
+}
+
+/** In-recorder read-back guard (Order 495dd Step 2): all-zero always on; --min-draw-seconds optional. No retry. */
+export function checkReadbackGuard({ data, frameIndex, tick, drawSeconds, minDrawSeconds = null, memAvailableMb = readMemAvailableMb(), contextLost = null }) {
+  const memText = memAvailableMb === null ? 'UNKNOWN' : `${memAvailableMb} MB`;
+  const ctxText = contextLost === null ? 'UNKNOWN' : String(contextLost);
+  if (isAllZeroPixels(data)) {
+    return {
+      ok: false, reason: 'all-zero', code: RECORDER_GUARD_EXIT_CODE,
+      message: `record-walk: GUARD STOP (all-zero readback): frame ${frameIndex}, tick ${tick}, draw ${drawSeconds.toFixed(3)} s, MemAvailable ${memText}, gl.isContextLost()=${ctxText}`,
+    };
+  }
+  if (minDrawSeconds !== null && drawSeconds < minDrawSeconds) {
+    return {
+      ok: false, reason: 'fast-draw', code: RECORDER_GUARD_EXIT_CODE,
+      message: `record-walk: GUARD STOP (draw ${drawSeconds.toFixed(3)} s < floor ${minDrawSeconds} s): frame ${frameIndex}, tick ${tick}, MemAvailable ${memText}, gl.isContextLost()=${ctxText}`,
+    };
+  }
+  return { ok: true };
+}
+
 /** The tick each frame shows: frame k shows fromTick + round(k * tickHz / fps); frames = round(ticks * fps / tickHz). */
 export function planFrames({ ticks, fps, tickHz, fromTick = 0 }) {
   for (const [name, v] of [['ticks', ticks], ['fps', fps], ['tickHz', tickHz]]) {
@@ -274,6 +309,10 @@ export async function main(argv = process.argv.slice(2)) {
   const fileCameras = cameraFile ? readCameraFile(cameraFile) : new Map();
   const anyCamera = cuts.some((c) => c.name !== WALKER_EYE);
   const kingsSchedule = a['kings-schedule'] ? readKingsSchedule(resolve(String(a['kings-schedule']))) : null;
+  const minDrawSeconds = a['min-draw-seconds'] !== undefined ? Number(a['min-draw-seconds']) : null;
+  if (minDrawSeconds !== null && (!Number.isFinite(minDrawSeconds) || minDrawSeconds <= 0)) {
+    throw new Error(`record-walk: --min-draw-seconds must be a positive number (got ${a['min-draw-seconds']})`);
+  }
   const pieceStarts = []; const leadIns = [];
   if (outPath) mkdirSync(dirname(outPath), { recursive: true });
   if (framesDir) mkdirSync(framesDir, { recursive: true });
@@ -300,7 +339,7 @@ export async function main(argv = process.argv.slice(2)) {
   };
   const tStart = nowS();
   const seconds = [];
-  let written = 0; let enc = null; let startState = null; let endState = null; let renderer = 'UNKNOWN';
+  let written = 0; let enc = null; let startState = null; let endState = null; let renderer = 'UNKNOWN'; let guardFail = null;
   try {
     const openWalk = async () => {
       await page.goto(`${server.url}?mode=capture&tier=${tier}&scene=blockout${seed === null ? '' : `&seed=${seed}`}`);
@@ -421,6 +460,14 @@ export async function main(argv = process.argv.slice(2)) {
       if (px.width !== size.width || px.height !== size.height || px.data.length !== size.width * size.height * 4) {
         throw new Error(`record-walk: frame ${k} came back ${px.width}x${px.height} with ${px.data.length} bytes, not ${size.width}x${size.height}`);
       }
+      const drawSeconds = nowS() - t0;
+      if (isAllZeroPixels(px.data) || (minDrawSeconds !== null && drawSeconds < minDrawSeconds)) {
+        let contextLost = null;
+        try { contextLost = await page.evaluate(() => { const c = document.querySelector('canvas'); const g = c && (c.getContext('webgl2') || c.getContext('webgl')); return g ? g.isContextLost() : null; }); } catch { /* UNKNOWN */ }
+        guardFail = checkReadbackGuard({ data: px.data, frameIndex: k, tick: plan[k], drawSeconds, minDrawSeconds, contextLost });
+        console.error(guardFail.message);
+        break;
+      }
       if (enc) await enc.writeFrame(px.data);
       if (framesDir) writePng(join(framesDir, `frame-${String(k).padStart(6, '0')}.png`), px);
       written += 1;
@@ -429,13 +476,16 @@ export async function main(argv = process.argv.slice(2)) {
         console.log(`record-walk: frame ${k + 1} of ${plan.length}, tick ${plan[k]}, ${seconds[written - 1].toFixed(3)} s; ${(nowS() - tStart).toFixed(1)} s so far`);
       }
     }
-    endState = await snap();
-    if (endState.tick !== plan[lastDrawn]) throw new Error(`record-walk: the walk ended at tick ${endState.tick}, the last frame asks tick ${plan[lastDrawn]}`);
+    if (!guardFail) {
+      endState = await snap();
+      if (endState.tick !== plan[lastDrawn]) throw new Error(`record-walk: the walk ended at tick ${endState.tick}, the last frame asks tick ${plan[lastDrawn]}`);
+    }
   } finally {
     if (enc) { try { await enc.finish(); } catch (e) { console.error(String(e.message || e)); process.exitCode = 1; } }
     await b.browser.close();
     await server.close();
   }
+  if (guardFail) { process.exitCode = guardFail.code; return null; }
 
   const pageErrors = b.consoleLines.filter((l) => l.startsWith('[pageerror]'));
   const sorted = [...seconds].sort((x, y) => x - y);
