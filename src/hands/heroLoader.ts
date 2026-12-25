@@ -952,6 +952,30 @@ export async function loadHeroTool(
 
   const glbUrl = `${resolvedBase}/${spec.glb}`;
   const isSharedTombKey = spec.id === 'key';
+  // Order 495er / Ruling 70: in browser sessions, start loading the burnished-gold neck gorget GLB +
+  // baked WebP PBR maps in parallel with mask.glb and await them before loadHeroTool() resolves so
+  // the hero mask is never mounted or drawn for a single frame without its collar piece.
+  // Failure falls back to null (mask usable without collar on an error path only).
+  const gorgetPromise: Promise<[Awaited<ReturnType<GLTFLoader['loadAsync']>>, THREE.Texture, THREE.Texture] | null> =
+    spec.id === 'mask' && typeof document !== 'undefined'
+      ? Promise.allSettled([
+          gltfLoader.loadAsync(`${resolvedBase}/mask_gorget.glb`),
+          loadPbrTexture(texLoader, `${resolvedBase}/mask_gorget_albedo.webp`, THREE.SRGBColorSpace),
+          loadPbrTexture(texLoader, `${resolvedBase}/mask_gorget_orm.webp`, THREE.NoColorSpace),
+        ]).then(([gRes, aRes, oRes]) => {
+          if (gRes.status === 'fulfilled' && aRes.status === 'fulfilled' && oRes.status === 'fulfilled') {
+            return [gRes.value, aRes.value, oRes.value];
+          }
+          if (gRes.status === 'fulfilled') {
+            gRes.value.scene.traverse((obj) => {
+              if (obj instanceof THREE.Mesh) obj.geometry?.dispose();
+            });
+          }
+          if (aRes.status === 'fulfilled') aRes.value.dispose();
+          if (oRes.status === 'fulfilled') oRes.value.dispose();
+          return null;
+        })
+      : Promise.resolve(null);
   const [gltf, swapGltf] = await Promise.all([
     isSharedTombKey
       ? loadSharedTombKeyGlb(glbUrl, gltfLoader)
@@ -1182,73 +1206,52 @@ varying vec3 vMaskLocalPos;`,
     }
   });
 
-  let disposed = false;
-
-  // Order 495er pickup continuity: mount the existing burnished-gold neck gorget GLB + baked WebP PBR maps
-  // asynchronously after loadHeroTool() resolves so single-promise unit test stubs never hang, while still
-  // sealing the under-chin hollow into the collar in browser sessions (0 new files, guarded against disposal).
-  if (spec.id === 'mask' && typeof window !== 'undefined') {
-    void Promise.all([
-      gltfLoader.loadAsync(`${resolvedBase}/mask_gorget.glb`),
-      loadPbrTexture(texLoader, `${resolvedBase}/mask_gorget_albedo.webp`, THREE.SRGBColorSpace),
-      loadPbrTexture(texLoader, `${resolvedBase}/mask_gorget_orm.webp`, THREE.NoColorSpace),
-    ])
-      .then(([gorgetGltf, gorgetAlbedo, gorgetOrm]) => {
-        if (disposed) {
-          gorgetAlbedo.dispose();
-          gorgetOrm.dispose();
-          gorgetGltf.scene.traverse((obj) => {
-            if (obj instanceof THREE.Mesh) obj.geometry?.dispose();
-          });
-          return;
+  const gorgetAssets = await gorgetPromise;
+  if (gorgetAssets) {
+    const [gorgetGltf, gorgetAlbedo, gorgetOrm] = gorgetAssets;
+    const gorgetMat = new THREE.MeshStandardMaterial({
+      name: 'hero_tool_mask_neck_gorget',
+      map: gorgetAlbedo,
+      roughnessMap: gorgetOrm,
+      metalnessMap: gorgetOrm,
+      aoMap: gorgetOrm,
+      aoMapIntensity: 0.75,
+      roughness: 1.0,
+      metalness: 1.0,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0.0,
+    });
+    applyNearLightKnee(gorgetMat, NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, 'tool', 1.0);
+    disposables.push(gorgetMat, gorgetAlbedo, gorgetOrm);
+    const gorgetRoot = gorgetGltf.scene;
+    gorgetRoot.name = 'hero_tool_mask_gold_neck_root';
+    gorgetRoot.position.set(0, 0.028, 0.098);
+    gorgetRoot.rotation.x = -0.05;
+    const maskStandIn = isPartStandIn('hands.in-the-hand-gold-burial-mask');
+    gorgetRoot.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        const geom = obj.geometry;
+        if (geom.attributes.uv && !geom.attributes.uv1) {
+          geom.setAttribute('uv1', geom.attributes.uv);
         }
-        const gorgetMat = new THREE.MeshStandardMaterial({
-          name: 'hero_tool_mask_neck_gorget',
-          map: gorgetAlbedo,
-          roughnessMap: gorgetOrm,
-          metalnessMap: gorgetOrm,
-          aoMap: gorgetOrm,
-          aoMapIntensity: 0.75,
-          roughness: 1.0,
-          metalness: 1.0,
-          emissive: new THREE.Color(0x000000),
-          emissiveIntensity: 0.0,
-        });
-        applyNearLightKnee(gorgetMat, NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, 'tool', 1.0);
-        disposables.push(gorgetMat, gorgetAlbedo, gorgetOrm);
-        const gorgetRoot = gorgetGltf.scene;
-        gorgetRoot.name = 'hero_tool_mask_gold_neck_root';
-        gorgetRoot.position.set(0, 0.028, 0.098);
-        gorgetRoot.rotation.x = -0.05;
-        const maskStandIn = isPartStandIn('hands.in-the-hand-gold-burial-mask');
-        gorgetRoot.traverse((obj) => {
-          if (obj instanceof THREE.Mesh) {
-            const geom = obj.geometry;
-            if (geom.attributes.uv && !geom.attributes.uv1) {
-              geom.setAttribute('uv1', geom.attributes.uv);
-            }
-            obj.name = 'hero_tool_mask_gold_neck';
-            obj.material = gorgetMat;
-            obj.castShadow = true;
-            obj.receiveShadow = true;
-            obj.userData = {
-              ...obj.userData,
-              unit: 'hands',
-              toolId: 'mask',
-              partId: 'hands.in-the-hand-gold-burial-mask',
-              builtBy: 'blender',
-              heroTool: true,
-              isStandIn: maskStandIn,
-              standin: maskStandIn,
-            };
-            disposables.push(geom);
-          }
-        });
-        root.add(gorgetRoot);
-      })
-      .catch(() => {
-        // Optional gorget companion (e.g. minimal unit-test stub): primary mask hero still mounts cleanly.
-      });
+        obj.name = 'hero_tool_mask_gold_neck';
+        obj.material = gorgetMat;
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+        obj.userData = {
+          ...obj.userData,
+          unit: 'hands',
+          toolId: 'mask',
+          partId: 'hands.in-the-hand-gold-burial-mask',
+          builtBy: 'blender',
+          heroTool: true,
+          isStandIn: maskStandIn,
+          standin: maskStandIn,
+        };
+        disposables.push(geom);
+      }
+    });
+    root.add(gorgetRoot);
   }
 
   return {
@@ -1257,7 +1260,6 @@ varying vec3 vMaskLocalPos;`,
     material,
     ...(geometrySwaps ? { geometrySwaps } : {}),
     dispose: () => {
-      disposed = true;
       for (const d of disposables) d.dispose();
     },
   };
