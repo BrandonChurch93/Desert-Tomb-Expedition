@@ -498,6 +498,7 @@ export class Engine {
   async init(container: HTMLElement): Promise<void> {
     this.world = await World.create(container as HTMLDivElement, { xr: false, features: { locomotion: false, grabbing: false, physics: false, sceneUnderstanding: false, spatialUI: false } } as any);
     const r: THREE.WebGLRenderer = this.world.renderer;
+    r.setOpaqueSort((await import('./stableOpaqueSort')).stableOpaqueSort); // Order 495dw: opaque draw order by the recorded list, the same on every page load
     r.setAnimationLoop(null); // the fixed clock steps the world; the SDK's own loop is stopped
     r.setPixelRatio(1);
     r.toneMapping = THREE.NoToneMapping;
