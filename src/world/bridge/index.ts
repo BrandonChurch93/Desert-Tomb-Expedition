@@ -355,6 +355,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
 
     geom.flameCores.instanceMatrix.needsUpdate = true;
     geom.flameOuters.instanceMatrix.needsUpdate = true;
+    // Order 495da: three.js keeps an instanced mesh's bounding sphere from the first draw, leaves the mesh out of a view
+    // that misses that sphere and sorts see-through meshes by its centre. Dropped here, the sphere is worked out again
+    // from the places just written (as in the Hall of Pillars, Order 495cu a).
+    // On the Bridge an unlit flame is written with no size, so a sphere kept from a first draw before the fires were lit
+    // had no size either and the lit flames were left out of every view that missed the unit's origin.
+    geom.flameCores.boundingSphere = null;
+    geom.flameOuters.boundingSphere = null;
 
     lastFireFactor = anyLit ? Math.min(1.25, totalFireWeight) : 0;
     materials.setFireEnvScale(lastFireFactor);
@@ -390,6 +397,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
       geom.dustMotes.setMatrixAt(i, dummyMat);
     }
     geom.dustMotes.instanceMatrix.needsUpdate = true;
+    // Order 495da: three.js keeps an instanced mesh's bounding sphere from the first draw, leaves the mesh out of a view
+    // that misses that sphere and sorts see-through meshes by its centre. Dropped here, the sphere is worked out again
+    // from the places just written (as in the Hall of Pillars, Order 495cu a).
+    geom.dustMotes.boundingSphere = null;
   };
 
   let lastTimeS = 0;
