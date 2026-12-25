@@ -132,7 +132,7 @@ describe('Order 495bo: a stepped capture page moves the scene by the walk tick',
     }
   });
 
-  it('the Gallery is handed the walk time for its fire and for its made light, not a held 0', () => {
+  it('the Gallery is handed the walk time for its fire and a held 0 for its made light (Order 495cj)', () => {
     const scene = new BlockoutScene(showcaseConfig.seed);
     try {
       const h = makeHarness(scene, 'capture', true);
@@ -142,7 +142,7 @@ describe('Order 495bo: a stepped capture page moves the scene by the walk tick',
       expect(calls.length).toBeGreaterThan(0);
       const [timeS, madeS] = calls[calls.length - 1]!;
       expect(timeS).toBeCloseTo(90 * TICK_S, 9);
-      expect(madeS).toBeCloseTo(90 * TICK_S, 9);
+      expect(madeS).toBe(0);
       // and the walk tick 16,821 gives 280.35 s
       expect(16821 * TICK_S).toBeCloseTo(280.35, 9);
     } finally {

@@ -741,15 +741,15 @@ export class Engine {
     // units' updates run once for each new tick, as the film frame runs them: the same ticks give the same pixels.
     // No wall clock is read. The film frame and the still test views keep their own time.
     // A walk state with no tick (a test's stand-in) moves nothing, as before.
-    // Ruling 538zl, Order 495bo: a capture page that a tool has stepped (the film recorder: `step`, then `draw`)
-    // takes the walk tick as the scene's time too, so fire, dust and the Gallery's light pictures are those of the
-    // tick drawn, not of the page's first draw. Its made light follows the same time (the held time of 538nr is
-    // live play's alone), so `setLiveSceneTick` is not called for it. Stepped means: the walk's own time stands at
-    // its tick (walk/simulation.ts sets it at each tick it steps). A fixed view sets the tick alone, so it is as before.
+    // Ruling 538zl, Order 495bo & Order 495cj: a capture page that a tool has stepped (the film recorder: `step`, then `draw`)
+    // takes the walk tick as the scene's time too, so fire and dust are those of the tick drawn, not of the page's first draw.
+    // Order 495cj: `setLiveSceneTick` is also called for stepped capture, so Gallery's made light and cubemap captures stay
+    // held at time 0 per lit-torch set (as in live play under 538nr) instead of recapturing every frame. Stepped means: the
+    // walk's own time stands at its tick (walk/simulation.ts sets it at each tick it steps). A fixed view sets the tick alone, so it is as before.
     const steppedCapture = this.mode === 'capture' && this.clock.stepped && s.tick > 0 && Math.round(s.elapsedSeconds * (s.tickHz || 60)) === s.tick;
     if ((this.mode === 'live' || steppedCapture) && !this.filmFrameSync && !this.readingTestView && !this.activePhase3View && Number.isFinite(s.tick)) {
       const tickS = 1 / (s.tickHz || 60);
-      if (this.mode === 'live') this.blockout.setLiveSceneTick(s.tick, tickS);
+      this.blockout.setLiveSceneTick(s.tick, tickS);
       if (this.liveSteppedTick !== s.tick) {
         this.liveSteppedTick = s.tick;
         this.blockout.step(s.tick, tickS);
