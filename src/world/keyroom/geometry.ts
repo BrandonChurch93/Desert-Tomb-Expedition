@@ -1879,6 +1879,29 @@ export function buildKeyroomGeometry(
     { solidName: 'Far-door atmospheric dust haze and light shafts', kind: 'effect' },
   ).position.set(0.08, -2.36, -69.42);
 
+  // 13d. Diagonal volumetric golden sunbeams cutting from upper-right ceiling gap across spikes & key pedestal (S07, Order 495dy)
+  const sunbeamParts: GeometryPart[] = [
+    {
+      geometry: new THREE.PlaneGeometry(0.66, 3.45),
+      matrix: makeTransform(0.45, -1.78, -68.15, 0.06, -0.18, -0.44),
+    },
+    {
+      geometry: new THREE.PlaneGeometry(0.54, 3.25),
+      matrix: makeTransform(-0.18, -1.96, -67.65, 0.08, -0.12, -0.42),
+    },
+    {
+      geometry: new THREE.PlaneGeometry(0.60, 3.35),
+      matrix: makeTransform(1.02, -1.72, -68.72, 0.05, -0.24, -0.46),
+    },
+  ];
+  const sunbeamsMesh = registerMesh(
+    'keyroom_sunbeams',
+    mergeGeometryParts(sunbeamParts),
+    materials.exitHaze,
+    { solidName: 'Diagonal golden sunbeams through ceiling shaft', kind: 'effect' },
+  );
+  sunbeamsMesh.renderOrder = 4;
+
   // ---------------------------------------------------------------------------
   // 14. Instanced Falling Sand Grains & Drifting Air Motes (animated in update)
   // ---------------------------------------------------------------------------

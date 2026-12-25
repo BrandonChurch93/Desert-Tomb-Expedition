@@ -252,9 +252,9 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const exitHaze = new THREE.MeshBasicMaterial({
     name: 'keyroom_exit_haze',
     map: atlas.exitHaze,
-    color: 0xebd2a4,
+    color: 0xffdf9e,
     transparent: true,
-    opacity: 0.40,
+    opacity: 0.28,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,
