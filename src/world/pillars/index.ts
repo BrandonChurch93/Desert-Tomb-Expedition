@@ -312,15 +312,19 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         const wave = Math.sin(t * 9.5 + f.phase) * 0.5 + Math.cos(t * 15.2 + f.phase * 1.7) * 0.5;
         const swayX = Math.sin(t * 6.8 + f.phase) * 0.022;
         const swayZ = Math.cos(t * 5.9 + f.phase * 1.3) * 0.022;
-        // The race: a flame the fire has not reached is drawn at no size; it stands up as the fire comes to it
+        // The race: a flame the fire has not reached is drawn at no size; it stands up as the fire comes to it.
+        // Keep oil-trough flames compact and hugging the stone bed per SR1 04 rather than tall foreground ribbons (Order 495dy).
         const burn = flameBurn(i);
-        const sy = f.scaleY * (0.86 + wave * 0.24) * burn;
-        const sx = f.scaleX * (0.94 + wave * 0.08) * burn;
+        const sy = f.scaleY * (f.isTrough ? 0.58 : 1.0) * (0.86 + wave * 0.24) * burn;
+        const sx = f.scaleX * (f.isTrough ? 0.88 : 1.0) * (0.94 + wave * 0.08) * burn;
 
         tmpMatrix.copy(makeTransform(f.x + swayX * 0.5, f.y, f.z + swayZ * 0.5, 0, f.phase, 0, sx, sy, sx));
         built.flameCoreMesh.setMatrixAt(i, tmpMatrix);
 
-        tmpMatrix.copy(makeTransform(f.x + swayX, f.y + 0.09, f.z + swayZ, 0, f.phase + 0.5, 0, sx * 1.15, sy * 1.12, sx * 1.15));
+        const outerYOff = f.isTrough ? 0.03 : 0.09;
+        const outerSx = sx * (f.isTrough ? 0.94 : 1.15);
+        const outerSy = sy * (f.isTrough ? 0.92 : 1.12);
+        tmpMatrix.copy(makeTransform(f.x + swayX, f.y + outerYOff, f.z + swayZ, 0, f.phase + 0.5, 0, outerSx, outerSy, outerSx));
         built.flameOuterMesh.setMatrixAt(i, tmpMatrix);
       }
       built.flameCoreMesh.instanceMatrix.needsUpdate = true;
