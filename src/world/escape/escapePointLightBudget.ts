@@ -196,6 +196,52 @@ export interface EscapeInPassWarmupOptions {
   readonly collectLidOpenMeshes?: (scene: THREE.Scene) => readonly THREE.Object3D[];
 }
 
+const WARMUP_TEXTURE_KEYS = [
+  'map',
+  'alphaMap',
+  'roughnessMap',
+  'metalnessMap',
+  'bumpMap',
+  'normalMap',
+  'emissiveMap',
+  'aoMap',
+  'envMap',
+] as const;
+
+function initObjectMaterialTextures(renderer: THREE.WebGLRenderer, obj: THREE.Object3D): void {
+  if (typeof renderer.initTexture !== 'function') return;
+  const matField = (obj as { material?: THREE.Material | THREE.Material[] }).material;
+  if (!matField) return;
+  const mats = Array.isArray(matField) ? matField : [matField];
+  for (const mat of mats) {
+    if (!mat) continue;
+    const rec = mat as unknown as Record<string, unknown>;
+    for (const key of WARMUP_TEXTURE_KEYS) {
+      const tex = rec[key];
+      if (tex && typeof tex === 'object' && (tex as THREE.Texture).isTexture) {
+        try {
+          renderer.initTexture(tex as THREE.Texture);
+        } catch {
+          // Ignore transient upload errors; Three.js uploads on first draw.
+        }
+      }
+    }
+    const uniforms = (mat as { uniforms?: Record<string, { value?: unknown }> }).uniforms;
+    if (uniforms) {
+      for (const u of Object.values(uniforms)) {
+        const val = u?.value;
+        if (val && typeof val === 'object' && (val as THREE.Texture).isTexture) {
+          try {
+            renderer.initTexture(val as THREE.Texture);
+          } catch {
+            // Ignore transient upload errors; Three.js uploads on first draw.
+          }
+        }
+      }
+    }
+  }
+}
+
 export interface EscapeInPassWarmupHandle {
   readonly driver: THREE.Mesh;
   readonly getRemaining: () => number;
@@ -657,6 +703,7 @@ export function createEscapeInPassWarmupDriver(
         batch.push(targetMesh);
         try {
           renderer.compile(targetMesh, camera, scene);
+          initObjectMaterialTextures(renderer, targetMesh);
         } catch {
           // Fallback to first-draw compile if a transient mesh cannot compile yet.
         }
@@ -732,6 +779,7 @@ export function createEscapeInPassWarmupDriver(
           const targetMesh = lidOpenQueue.shift()!;
           try {
             renderer.compile(targetMesh, camera, scene);
+            initObjectMaterialTextures(renderer, targetMesh);
           } catch {
             // Fallback to first-draw compile if a transient mesh cannot compile yet.
           }
