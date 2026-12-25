@@ -708,10 +708,10 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
   // Deep shadowed slot-canyon walls use vertexColors + baked PBR maps (swapped in-place with zero re-link)
   const canyonRock = new THREE.MeshBasicMaterial({
     name: 'front_canyon_rock',
-    color: 0xb49c88,
+    color: 0x8e7464,
     map: dummyWhiteSrgbTex,
     aoMap: dummyWhiteLinearTex,
-    aoMapIntensity: 0.35,
+    aoMapIntensity: 0.45,
     vertexColors: true,
   });
   canyonRock.customProgramCacheKey = () => 'MeshBasicMaterial_front_canyon_micrograin_v1';
@@ -738,6 +738,9 @@ float cgN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
     float nF = wF > 0.001 ? (cgN(vCgPos * vec3(34.0, 58.0, 34.0)) - 0.5) : 0.0;
     gl_FragColor.rgb *= (1.0 + nM * 0.24 * wM + nF * 0.20 * wF);
   }
+  // Deepen foreground slot-canyon wall shadow framing around the sunlit tomb court (S02, Order 495dy).
+  float canyonFrame = mix(1.0, 0.34, smoothstep(8.2, 14.8, vCgPos.z));
+  gl_FragColor.rgb *= canyonFrame;
 }
 #include <tonemapping_fragment>`,
       );

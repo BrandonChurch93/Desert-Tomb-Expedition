@@ -22,6 +22,12 @@ describe('Tomb Front — door seal wind-blown sand cover & brush feedback (Rulin
       expect(sand!.position.z).toBeGreaterThanOrEqual(sz);
       expect(sand!.position.z).toBeLessThan(sz + 0.08);
 
+      // Order 495dy: must carry non-zero vertex colors so vertexColors:true sandDriftsMat never renders pure black
+      const geom = (sand as unknown as { geometry: { attributes: { color?: { count: number; getX(i: number): number } } } }).geometry;
+      expect(geom.attributes.color).toBeTruthy();
+      expect(geom.attributes.color!.count).toBeGreaterThan(0);
+      expect(geom.attributes.color!.getX(0)).toBeGreaterThan(0.5);
+
       unit.setDoorSealBrushed(true);
       expect(sand!.visible).toBe(false);
 
