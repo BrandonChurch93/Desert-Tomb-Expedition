@@ -1,6 +1,6 @@
 # GPU and headset measurements, job 494xa
 
-Written 4:28 PM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
+Written 5:14 PM MST, Thursday, December 24, 2026, by the GPU and headset measurer (`/root/gpu_headset_measurer`) for the lead (`/root`). Measure only: nothing in the game was changed.
 
 ## Read this first
 
@@ -26,7 +26,7 @@ Written 4:28 PM MST, Thursday, December 24, 2026, by the GPU and headset measure
 | Picture size | 320x180 unless a row says 3360x1760 | MEASURED |
 | Link | not throttled unless a row gives a speed; throttled runs add 20 ms delay | MEASURED |
 
-What was sent to the GPU: 258 jobs came back with a result (244 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 65,215 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,600 s for a run with hardware drawing (12,000 s for the one walk of job 494zs; 1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
+What was sent to the GPU: 259 jobs came back with a result (245 with hardware drawing on a T4, 14 with drawing forced to software on the same machine type). Together they ran 65,755 s on the T4 with hardware drawing (longest single job 867 s) and 26,363 s with software drawing (longest 9,491 s). Every job had a time limit set before it started: 1,500 to 3,600 s for a run with hardware drawing (12,000 s for the one walk of job 494zs; 1,800 s for proofs and short tests), 7,000 to 14,000 s for a software-drawing run. Each new kind of job had a short proof run first (about 35 to 60 s). Six early whole-walk jobs failed in under 2 s (tool files, key pictures or the build record were missing in the job image) and were resent; they produced no figures.
 
 No job was still running when this was written. The longest job of all was tracked hands on software drawing with no wall torch: 9,491 s (limit 14,000 s, sent 3:11 PM MST, back 5:49 PM MST).
 
@@ -2186,6 +2186,55 @@ D. Stills at tick 16,821, walker's eye, 1920x1080, mailed to the lead with MAIL 
 
 What happened between the send and the read: the two calls to wait at 2:18 PM were refused ("modal.exception.PermissionDeniedError: session credential is unavailable or its authorization changed; reconnect the connector"), one retry at 2:19 PM was refused ("Managed GPU unavailable: bootstrap returned \"brokered_sandbox_required\". Tell the user and start no GPU work."), and Ruling 538zu halted every GPU call. The CPU compare started as a fallback gave no complete pair: my own machine ran out of memory (MY ERROR: three film-tier software recorders side by side on 8 GB), so the CPU figures are UNKNOWN. Under order 495cc the four results were read at 4:24 PM with one call per job, each in one try, and no job was sent again.
 
+### Order 495ci. The "after, walker's eye" piece-start proof run again on `1b2f7b8c` (film fix and runner on the 133rd), against the `5018f17c` frames
+
+Order of 4:57 PM Dec 24: halt 538zu lifted for exactly one job. Page drawing by a recorder on a cloud Tesla T4, film tier, 1920x1080, 30 frames a second, every frame written as PNG. Not a headset session and not a physical Quest; a T4 is not the chip of a Quest 3; real Quest 3 UNKNOWN. Diagnostics; admits nothing; the Judge rules. One call, `fc-01MAN815P4N3XKSP0YWGRJRFQG`, one T4 (4 cores, 8 GB), limit 3,000 s, one try, sent 5:01 PM, read back 5:10 PM with one call to wait. Tool seconds 539.5. Renderer string in every piece: `ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)`. Every piece exit 0, all frames written, 0 page errors; GPU memory at most 2,403 MiB.
+
+- Build: `candidate/film-fix-runner-on-133-495ca` @ `1b2f7b8cbbe27eea0b9c04d6c46745a4634ecbe5`; dist of a real checkout, laid and hashed on the T4 (1,006 of 1,006); page code `03f2349872cded9ec38547052a93e4e6a7a5fc63d602d3ed3b0da219c7cf8b30`, page file `assets/index-hGkVHlvd.js`. Against `5018f17c`: no file under `src/` differs (git); of the 1,006 dist files 3 differ (build record, `index.html`, the page file), and the two page files differ in 64 bytes only, the code-hash stamp.
+- The same four pieces and three judged pairs as the 495bt run `fc-01MAMYG5D4ART838ZRMZJZ87BS`: N = no draw before (from tick 16,821, 7 frames), W = first draw 15,046, R = the run-up line (1 frame), C = continuous from tick 16,341 (247 frames), all with `--kings-schedule tools/film-kings-schedule.json`.
+- Recorders (sha256 as read on the T4): N and C by the head's own `tools/record-walk.mjs`, `56e0e98a97c132a2d2481266f7036be108b35da79a29689507479fa597ca9124` (the same bytes as `5018f17c`'s); W and R by Gallery Hall's scratch `tools/_bo_diag_record.mjs`, `2ddbdfa4a86cf05dd0edf3c354443aebc8815f5e1cdafa533436d1c8ccd0078c` (`BJ_WARM=15046`; empty for R), as in 495bt. Judge: this head's own `tools/film-run.mjs`, `ba93b46eb6b89821f2394751a6c7eab68e0b1fe9e3b211563fdf3fd5aa1dc264` (not the file of `5018f17c`), with its `tools/lib/film-preview.mjs`. Tools of mine: `tools/measure-494xa/send-495ci.sh`, `compare_heads_ci.py` (the compare of the two jobs' frames, no GPU and no browser), and the job and report reader of 495bt.
+
+Against the `5018f17c` frames, walker's eye, differing pixels of 2,073,600 / largest difference of 255:
+
+| page | tick 16,821 | tick 16,833 | frames the same to the byte (sha256 read on both T4s) |
+|---|---|---|---|
+| N, no draw before | 0 / 0 | 0 / 0 | 6 of 7 |
+| W, first draw 15,046 | 0 / 0 | 0 / 0 | 7 of 7 |
+| C, continuous from 16,341 | 0 / 0 | 0 / 0 | 220 of 247 (5 of the 7 ticks from 16,821) |
+
+- All six cells are the same to the byte. The three stills at tick 16,821 are again one file, sha256 `ec1fba69d4f538a3a0731d9d13b73d18ee3e2f01fc8afce7fbeb5cf0441b5197`.
+- Not the same bytes as on `5018f17c`: N at tick 16,825; C at ticks 16,823 and 16,829 and at 25 ticks between 16,571 and 16,777. For the three inside 16,821 to 16,833 the size is 1 px, largest 1 (read through pages that are the same to the byte: new W = old W = old N, and new C = new W, with the judges' rows). For the 25 earlier C frames the pixel count is UNKNOWN: those frames came back from neither job, only their sha256.
+- Inside the new head: W against N 0 / 0 at both ticks (6 of 7 the same bytes; tick 16,825: 1 px, largest 1); N against C the same; W against C the same bytes at all 7 ticks. The most seen anywhere is 1 px, largest 1.
+
+Seconds a frame and run-up, this job beside the `5018f17c` job:
+
+| what | `1b2f7b8c` (5:01 PM) | `5018f17c` (2:15 PM) |
+|---|---|---|
+| continuous page, 247 frames: mean s a frame; sum | 1.266; 312.7 s | 0.984; 243.0 s |
+| the 60 frames from tick 16,581 inside that page, mean | 1.258 | 0.983 |
+| piece from 16,821: frames 2 to 7 mean; first frame | 1.269; 26.7 s | 1.030; 22.4 s |
+| run-up to tick 16,821 at one tick a call, no draw | 20.6 s | 16.0 s |
+| the same with the one draw at 15,046 in it | 31.5 s | 25.5 s |
+| tool start to the start of frame 1, page N | 39.0 s | 31.6 s |
+| whole job, tool seconds | 539.5 | 423.8 |
+| host memory as the machine reads it | 109 GB | 352 GB |
+
+- This job was about 27 percent slower in every part with the same page code and the same recorder bytes. It ran on another host; that the host is the cause is my reading (STATED). It is the spread from one T4 machine to the next.
+- The 60-frame S08 piece (the 1.226 s a frame of order 495bt) was not part of this job: on this head UNKNOWN.
+
+Estimate for the whole film, ordered with 495ci, no GPU used, all STATED (arithmetic on the lead's two figures, 1.226 s a frame and 16 s of run-up a piece, 32 pieces):
+
+| film | T4 seconds in all | wall on 1 GPU | on 4 GPUs | on 8 GPUs |
+|---|---|---|---|---|
+| 1080p60 preview, 9,840 frames | 12,576 s (12,064 frames + 512 run-up) | 3 h 30 min | 52 min | 26 min |
+| even frames only, 4,920 frames | 6,544 s (6,032 + 512) | 1 h 49 min | 27 min | 14 min |
+
+- The T4 seconds are the same on 1, 4 or 8 machines. The walls assume an even split; the piece lengths are UNKNOWN to me.
+- Range from the spread measured on Dec 24: about 10,200 to 14,600 s for the 9,840 frames, about 5,300 to 8,300 s for the 4,920.
+- Left out by the two figures: page load before the run-up (tool start to frame 1 was 26 to 39 s) and each piece's first frame (9.8 s at tick 16,581; 22 to 27 s at 16,821); the 16 s is the run-up to tick 16,821 and is less for earlier pieces; the 1.226 s already holds one first frame in 60. My own sum with those parts: about 12,100 s and 6,800 s.
+- 60 frames a second at film detail in the Gallery is not measured on this head; the same cost per frame is assumed. Making the mp4 and bringing the film back are not in the estimate (PNG frames are about 1.4 MB each: about 13.7 GB for 9,840).
+- No credit forecast is given: the platform shows no rate and no charge per job and its counter lags. The counter's readings stand in the send lines below.
+
 ### Order 495aq task 3. Do pieces cut at a shot boundary join clean on a T4 (tick 16,581)
 
 Orders of 8:55 AM Dec 24. Page drawing on a cloud Tesla T4 with the recorder `tools/record-walk.mjs` of `candidate/record-walk-494zx` @ `a0bb2eec`, film detail, 1920x1080, 60 fps, every frame written as PNG; dist of a real checkout, laid and hashed on the T4 (1,006 of 1,006). Not a headset session and not a physical Quest; a T4 is not the chip of a Quest 3; real Quest 3 UNKNOWN. Test clips only, no film take kept. Tools: `tools/measure-494xa/job_join.py` (the job), `submit-join.sh`, `join_unpack.py`, `compare-frames.mjs` (the compare on the T4), `frame_compare.py`. Renderer in all four runs: `ANGLE (NVIDIA Corporation, Tesla T4/PCIe/SSE2, OpenGL ES 3.2)`. All figures MEASURED; exit 0 and 0 page errors in every piece.
@@ -2363,6 +2412,7 @@ The runs in the second table, in order: the 121st, controllers ; the 121st + hol
 - 1:16 PM Dec 24, order 495bh (Hands' second re-cut, `144060dd`): one script with 2 runs, each accepted in one try. 321.3 s and 143.9 s of tool time on a T4 each (limit 3,600 s each), and 1 call to wait for both. Spend as the platform states it: 129,433 before, 129,656 after (it lags). Nothing in flight at the end. No refusal. Counts made again from the logs (the running figure of 276 in the line above was 2 short, my error; by the logs it was 278): 259 accepted job calls (258 submit logs with a call id and the first proof frame), 253 back, 6 failed at once on Dec 23, 0 cancelled, 0 running, 0 sent twice, 22 calls to wait logged (earlier ones UNKNOWN); 281 apps.
 - 1:40 PM Dec 24, order 495br (cause run on `144060dd`, program list on): one script with 2 runs, each accepted in one try. 358.8 s and 163.7 s of tool time on a T4 each (limit 3,600 s each), and 1 call to wait for both. Spend as the platform states it: 130,291 before, 130,924 after (it lags). Nothing in flight at the end. No refusal. By the logs: 261 accepted job calls (260 submit logs with a call id and the first proof frame), 255 back, 6 failed at once on Dec 23, 0 cancelled, 0 running, 0 sent twice, 23 calls to wait logged (earlier ones UNKNOWN); 284 apps.
 - 2:15 PM Dec 24, order 495bt (first-draw compare of Gallery film pieces, `5018f17c` against the 132nd): one script with 4 runs, each accepted in one try. 423.8 s, 510.7 s, 340.1 s and 415.2 s of tool time on a T4 each (limit 3,000 s each). The 2 calls to wait at 2:18 PM and 1 retry at 2:19 PM were refused (texts in the section of order 495bt); Ruling 538zu then halted every GPU call. Read back under order 495cc at 4:24 PM with 4 calls, one per job, each in one try. Spend as the platform states it: 132,280 before (2:14 PM), 134,755 after (4:24 PM; it lags). Nothing in flight at the end. By the logs: 265 accepted job calls (264 submit logs with a call id and the first proof frame), 259 back, 6 failed at once on Dec 23, 0 cancelled, 0 running, 0 sent twice, 30 calls to wait logged (3 of them refused; earlier ones UNKNOWN); 294 apps.
+- 5:01 PM Dec 24, order 495ci (the after, walker's-eye proof again on `1b2f7b8c`; halt 538zu lifted for this one job, then on again): one script with 1 run, accepted in one try. 539.5 s of tool time on a T4 (limit 3,000 s), and 1 call to wait. Spend as the platform states it: 135,152 before (5:01 PM), 135,266 after (5:11 PM; it lags). Nothing in flight at the end. No refusal. By the logs: 266 accepted job calls (265 submit logs with a call id and the first proof frame), 260 back, 6 failed at once on Dec 23, 0 cancelled, 0 running, 0 sent twice, 31 calls to wait logged (3 of them refused; earlier ones UNKNOWN); 296 apps.
 - Steady GPU time per frame inside the Treasury at 3360x1760, median on the T4: 4.05 ms on 494yf and 5.21 ms on 494xw (send (ii), by overlay); 3.92 ms on the 125th, 5.97 ms on the 126th with its fixed count and 4.87 ms on the 126th with `?fixedLights=0` (the send of 4:19 AM). It was not measured on the 121st or on the 123rd alone.
 
 ## What is UNKNOWN or open
