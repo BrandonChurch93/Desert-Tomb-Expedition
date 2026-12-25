@@ -958,11 +958,16 @@ function fixDiscSunRayWinding(geom: THREE.BufferGeometry): void {
     const i0 = idx.getX(t);
     const i1 = idx.getX(t + 1);
     const i2 = idx.getX(t + 2);
-    const cx = (pos.getX(i0) + pos.getX(i1) + pos.getX(i2)) / 3;
-    const cy = (pos.getY(i0) + pos.getY(i1) + pos.getY(i2)) / 3;
-    const cz = (pos.getZ(i0) + pos.getZ(i1) + pos.getZ(i2)) / 3;
+    const ax = pos.getX(i0), ay = pos.getY(i0), az = pos.getZ(i0);
+    const bx = pos.getX(i1), by = pos.getY(i1), bz = pos.getZ(i1);
+    const cx0 = pos.getX(i2), cy0 = pos.getY(i2), cz0 = pos.getZ(i2);
+    const cx = (ax + bx + cx0) / 3;
+    const cy = (ay + by + cy0) / 3;
+    const cz = (az + bz + cz0) / 3;
     const r = Math.hypot(cx, cy);
-    if (r > 0.052 && r < 0.132 && Math.abs(cz) > 0.0155) {
+    const nz = (bx - ax) * (cy0 - ay) - (by - ay) * (cx0 - ax);
+    const inward = (cz > 0 && nz < -1e-9) || (cz < 0 && nz > 1e-9);
+    if (inward && r > 0.052 && r < 0.132 && Math.abs(cz) > 0.0155) {
       idx.setX(t + 1, i2);
       idx.setX(t + 2, i1);
       flippedVerts.add(i0);
