@@ -207,6 +207,7 @@ const SHAFT_VERTEX = /* glsl */ `
   uniform float uLowLevel;
   uniform float uLengthFalloff;
   uniform float uStreakStrength;
+  uniform float uEndFlare;
   varying vec3 vNormalView;
   varying vec3 vViewDir;
   varying vec3 vWorld;
@@ -217,7 +218,9 @@ const SHAFT_VERTEX = /* glsl */ `
 
   void main() {
     vUv = uv;
-    vec4 wp = modelMatrix * vec4(position, 1.0);
+    // Gently widen horizontal mirror-beam envelopes along their cylinder normal so they read as wide misty light cones (Order 495dy)
+    float widen = uEndFlare > 0.001 ? mix(0.085, 0.145, abs(uv.y * 2.0 - 1.0)) : 0.0;
+    vec4 wp = modelMatrix * vec4(position + normal * widen, 1.0);
     vWorld = wp.xyz;
     vec4 mv = viewMatrix * wp;
     vNormalView = normalize(normalMatrix * normal);
@@ -284,10 +287,10 @@ const SHAFT_FRAGMENT = /* glsl */ `
     float tightCore = 0.0;
     float spanDip = 1.0;
     if (isMirrorBeam) {
-      // Feathered dusty outer envelope + slender warm sunlit core thread (reads as light in air, never a solid bar)
-      float outerHalo = pow(ndv, uRimPower * 0.44) * mix(0.26, 0.40, nearTight);
-      tightCore = pow(ndv, uRimPower * mix(2.15, 1.70, nearTight)) * 0.96;
-      rim = (outerHalo + tightCore) * smoothstep(0.0, 0.72, ndv);
+      // Wide feathered dusty volumetric cone + gentle warm sunlit core (soft misty beam, never a thin laser; Order 495dy)
+      float outerHalo = pow(ndv, uRimPower * 0.72) * mix(0.32, 0.48, nearTight);
+      tightCore = pow(ndv, uRimPower * mix(1.75, 1.50, nearTight)) * 0.52;
+      rim = (outerHalo + tightCore) * smoothstep(0.0, 0.56, ndv);
       // Natural mid-span dissipation: brightest near mirror reflections, airier across the open aisle
       if (bakedProfile) {
         spanDip = beamProfile.r;
@@ -296,12 +299,12 @@ const SHAFT_FRAGMENT = /* glsl */ `
         spanDip = mix(0.60, 1.0, endBias * endBias);
       }
     } else {
-      // Softer, wider-feathered side edges in both forward and reverse views so the descending sunbeam dissolves into dusty air
+      // Airy, luminous descending ceiling sunbeam dissolving softly into dusty hall air (Order 495dy)
       float effRimPower = mix(uRimPower * 1.44, uRimPower, sunFwd);
       float outerRim = pow(ndv, effRimPower);
-      float oculusHot = 1.0 - smoothstep(0.0, 0.44, vUv.y);
-      float coreRim = outerRim * outerRim * mix(0.38, 0.78 + 0.72 * oculusHot, sunFwd);
-      rim = (outerRim + coreRim) * smoothstep(0.0, mix(0.84, 0.74, sunFwd), ndv);
+      float oculusHot = 1.0 - smoothstep(0.0, 0.48, vUv.y);
+      float coreRim = outerRim * outerRim * mix(0.42, 0.86 + 0.82 * oculusHot, sunFwd);
+      rim = (outerRim + coreRim) * mix(1.0, 1.08, sunFwd) * smoothstep(0.0, mix(0.82, 0.64, sunFwd), ndv);
     }
     // Soft warm golden scatter bloom at the beam endpoints where horizontal rays strike each mirror face
     float flare = 0.0;

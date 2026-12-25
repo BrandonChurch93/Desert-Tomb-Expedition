@@ -405,32 +405,32 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
     heightScale: 0.82,
   });
 
-  // Light in dusty air: luminous sunlit shaft pouring from ceiling oculus to near-right mirror, god-ray striations
+  // Light in dusty air: luminous sunlit shaft pouring from ceiling oculus to near-right mirror, god-ray striations (Order 495dy)
   const sunShaft = createShaftMaterial({
     name: 'pillars_sun_shaft',
     color: 0xfff6e0,
-    opacity: 0.78,
-    rimPower: 2.85,
+    opacity: 0.82,
+    rimPower: 2.35,
     fadeLowY: -3.2,
     fadeHighY: 5.3,
-    lowLevel: 0.68,
-    lengthFalloff: 0.14,
-    endFeather: 0.045,
-    streakStrength: 0.92,
+    lowLevel: 0.42,
+    lengthFalloff: 0.28,
+    endFeather: 0.24,
+    streakStrength: 0.88,
   });
 
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
     color: 0xfff6dc,
     opacity: 0.46,
-    rimPower: 3.8,
+    rimPower: 2.15,
     fadeLowY: -10,
     fadeHighY: -9,
     lowLevel: 1.0,
-    lengthFalloff: 0.22,
+    lengthFalloff: 0.20,
     endFeather: 0.16,
     streakStrength: 0.44,
-    endFlare: 2.15,
+    endFlare: 2.8,
   });
 
   const dustMote = softenMoteMaterial(
