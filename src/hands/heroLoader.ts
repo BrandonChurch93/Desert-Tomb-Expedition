@@ -569,13 +569,13 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
         smoothstep01((stitchDash - 0.72) / 0.22) *
         (1 - brassRivet);
       const lr =
-        (0.56 * edgeShade * socketShade + 0.24 * strapBendWear + 0.14 * stitchThread) * (1 - brassRivet) +
+        (0.42 * edgeShade * socketShade + 0.19 * strapBendWear + 0.12 * stitchThread) * (1 - brassRivet) +
         br * brassRivet;
       const lg =
-        (0.245 * edgeShade * socketShade + 0.115 * strapBendWear + 0.095 * stitchThread) * (1 - brassRivet) +
+        (0.175 * edgeShade * socketShade + 0.085 * strapBendWear + 0.082 * stitchThread) * (1 - brassRivet) +
         bg * brassRivet;
       const lb =
-        (0.088 * edgeShade * socketShade + 0.042 * strapBendWear + 0.048 * stitchThread) * (1 - brassRivet) +
+        (0.058 * edgeShade * socketShade + 0.030 * strapBendWear + 0.042 * stitchThread) * (1 - brassRivet) +
         bb * brassRivet;
       cr = cr * (1 - loopMask) + lr * loopMask;
       cg = cg * (1 - loopMask) + lg * loopMask;
@@ -635,9 +635,9 @@ function tintPrybarMaterials(geometry: THREE.BufferGeometry): void {
         (0.50 * cordCrest * strandWeave + 0.50 * frayFiber) *
         (1.0 - 0.82 * cordGroove) *
         wrapEndAO;
-      cr = cr * (1 - wrapMask) + (0.056 * twineShade + dustCool * 0.90) * wrapMask;
-      cg = cg * (1 - wrapMask) + (0.059 * twineShade + dustCool * 0.94) * wrapMask;
-      cb = cb * (1 - wrapMask) + (0.068 * twineShade + dustCool * 1.04) * wrapMask;
+      cr = cr * (1 - wrapMask) + (0.044 * twineShade + dustCool * 0.72) * wrapMask;
+      cg = cg * (1 - wrapMask) + (0.047 * twineShade + dustCool * 0.78) * wrapMask;
+      cb = cb * (1 - wrapMask) + (0.056 * twineShade + dustCool * 0.90) * wrapMask;
     }
 
     colors[i * 3] = cr;

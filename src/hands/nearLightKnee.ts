@@ -449,19 +449,19 @@ void main() {`,
           float topChar = smoothstep(0.058 - 0.014 * scorchNoise, 0.108, vTorchSelfLocalPos.y);
           float botChar = 1.0 - smoothstep(0.040, 0.062 + 0.012 * scorchNoise, vTorchSelfLocalPos.y);
           float sideChar = smoothstep(0.30, 0.76, scorchNoise) * 0.52;
-          float charFactor = clamp(max(max(topChar, botChar * 0.82), sideChar), 0.0, 1.0);
-          float charKeep = mix(1.0, 0.14, charFactor);
-          float leatherEdgeAO = mix(0.45, 1.0, smoothstep(0.038, 0.052, vTorchSelfLocalPos.y));
+          float charFactor = clamp(max(max(topChar, botChar * 0.78), sideChar * 0.78), 0.0, 1.0);
+          float charKeep = mix(1.0, 0.24, charFactor);
+          float leatherEdgeAO = mix(0.48, 1.0, smoothstep(0.038, 0.052, vTorchSelfLocalPos.y));
           float walnutPatch = (1.0 - charFactor) * leatherEdgeAO;
           vec3 hWoodCyl = normalize(tVDir + vec3(-0.18, 0.26, 0.95));
           float ndhW = max(0.0, dot(nView, hWoodCyl));
           float ndhW2 = ndhW * ndhW;
           float ndhW4 = ndhW2 * ndhW2;
-          float woodSatin = ndhW4 * ndhW4 * (0.18 + 0.52 * walnutPatch);
-          outgoingLight *= mix(vec3(1.0), vec3(0.46, 0.32, 0.18) * charKeep * leatherEdgeAO, woodMask * 0.90);
+          float woodSatin = ndhW4 * ndhW4 * (0.20 + 0.55 * walnutPatch);
+          outgoingLight *= mix(vec3(1.0), vec3(0.52, 0.36, 0.20) * charKeep * leatherEdgeAO, woodMask * 0.88);
           outgoingLight += woodMask * charKeep * leatherEdgeAO * woodGrain * (
-            (baseAlb * 1.35 + vec3(0.0045, 0.0022, 0.0008)) * (0.42 + 0.64 * walnutPatch) * camShade * vec3(1.06, 0.66, 0.30) +
-            woodSatin * 0.040 * vec3(1.18, 0.82, 0.44)
+            (baseAlb * 1.85 + vec3(0.0068, 0.0034, 0.0012)) * (0.48 + 0.72 * walnutPatch) * camShade * vec3(1.12, 0.72, 0.34) +
+            woodSatin * 0.048 * vec3(1.20, 0.86, 0.48)
           );
         }
       }
