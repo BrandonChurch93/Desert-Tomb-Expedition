@@ -151,21 +151,21 @@ export function makeScorpionChitin(
     // Deep jet-obsidian albedo multiplier so specular glints and warm torch-gold
     // rim highlights pop against rich black armored plates (SR3 09 Scorpion A).
     color: claw
-      ? new THREE.Color(0.24, 0.21, 0.19)
+      ? new THREE.Color(0.60, 0.58, 0.60)
       : telson
         ? new THREE.Color(0.52, 0.42, 0.36)
         : chelicera
           ? new THREE.Color(0.56, 0.44, 0.34)
           : new THREE.Color(0.64, 0.64, 0.66),
     normalMap: normal,
-    normalScale: new THREE.Vector2(1, 1).multiplyScalar(claw ? 0.34 : telson ? 0.95 : leg ? 1.55 : chelicera ? 1.35 : 1.40),
+    normalScale: new THREE.Vector2(1, 1).multiplyScalar(claw ? 1.25 : telson ? 0.95 : leg ? 1.55 : chelicera ? 1.35 : 1.40),
     aoMap: orm,
     aoMapIntensity: telson ? 0.55 : chelicera ? 0.62 : 0.72,
     roughnessMap: orm,
     roughness: 1,
     metalness: 0,
     ior: claw ? 1.72 : telson ? 1.82 : chelicera ? 1.78 : 1.66,
-    specularIntensity: claw ? 0.90 : 1.0,
+    specularIntensity: 1.0,
     // Keep clearcoat at 0 so MeshPhysicalMaterial skips the second GGX BRDF + second PMREM
     // lookup per light/pixel in SwiftShader; glossy roughness + enhanced specular + polynomial
     // warm torch-gold Fresnel rim deliver the wet-obsidian sheen at zero extra BRDF cost.
@@ -292,12 +292,12 @@ export function makeScorpionChitin(
         // Distal curved pincer tips on fixed (|x| > 0.84) and movable (|x| > 0.46, slender) fingers
         clawTip = clamp(smoothstep(0.84, 1.08, axClaw) + smoothstep(0.46, 0.61, axClaw) * slender, 0.0, 1.0);
         float ridgeMask = smoothstep(-0.20, 0.48, clawGrain);
-        float targetRough = mix(0.32, 0.10, ridgeMask);
-        targetRough = clamp(targetRough + clawPit * 0.12 - clawKeel * 0.10 - clawTip * 0.08, 0.09, 0.86);
+        float targetRough = mix(0.24, 0.09, ridgeMask);
+        targetRough = clamp(targetRough + clawPit * 0.08 - clawKeel * 0.06 - clawTip * 0.06, 0.08, 0.48);
         float clawFarRough = smoothstep(1.45, 2.45, _clawCamDist) * (1.0 - smoothstep(6.5, 9.0, _clawCamDist));
-        float baseRough = mix(roughnessFactor, targetRough, clawNear * 0.65);
-        baseRough = mix(baseRough, clamp(baseRough * 0.78 - 0.02, 0.09, 0.36), clawFarRough);
-        float clawTargetRough = clamp(baseRough - clawKeel * 0.08 - clawTip * 0.06 + clawSocket * 0.44, 0.09, 0.88);
+        float baseRough = mix(roughnessFactor, targetRough, clawNear * 0.60);
+        baseRough = mix(baseRough, clamp(baseRough * 0.76 - 0.02, 0.08, 0.30), clawFarRough);
+        float clawTargetRough = clamp(baseRough - clawKeel * 0.06 - clawTip * 0.05 + clawSocket * 0.44, 0.08, 0.88);
         roughnessFactor = _clawFarFade < 1.0 ? mix(roughnessFactor, clawTargetRough, _clawFarFade) : clawTargetRough;
       }` : telson ? `
       float telsonNeedle = smoothstep(0.34, 0.56, vTelsonObjPos.y);
@@ -452,33 +452,26 @@ export function makeScorpionChitin(
     );
     const outChunk = '#include <opaque_fragment>';
     const isShellSurface = !claw && !telson && !chelicera;
-    const rimScale = claw ? 'mix(0.86, 1.04, clawFar)' : telson ? '2.40' : chelicera ? '2.10' : 'mix(1.65, 0.42, combatClose)';
-    const diffKneeThreshold = claw ? 'mix(0.014, 0.024, clawFar)' : telson ? '0.11' : chelicera ? '0.095' : 'mix(0.14, 0.026, combatClose)';
-    const diffKneeHeadroom = claw ? 'mix(0.018, 0.032, clawFar)' : telson ? '0.16' : chelicera ? '0.14' : 'mix(0.20, 0.036, combatClose)';
-    const chromaKeep = claw ? 'mix(0.56, 0.54, clawFar)' : telson ? '0.38' : chelicera ? '0.52' : 'mix(0.30, 0.64, combatClose)';
-    const specKneeThreshold = claw ? 'mix(0.24, mix(0.52, 0.72, clawFar), smoothstep(1.10, 2.25, camDist))' : telson ? '0.82' : chelicera ? '0.86' : 'mix(0.68, 0.14, combatClose)';
-    const specKneeHeadroom = claw ? 'mix(0.22, mix(0.46, 0.64, clawFar), smoothstep(1.10, 2.25, camDist))' : telson ? '0.78' : chelicera ? '0.80' : 'mix(0.62, 0.13, combatClose)';
+    const rimScale = claw ? 'mix(1.35, 1.55, clawFar)' : telson ? '2.40' : chelicera ? '2.10' : 'mix(1.65, 0.42, combatClose)';
+    const diffKneeThreshold = claw ? 'mix(0.030, 0.080, clawFar)' : telson ? '0.11' : chelicera ? '0.095' : 'mix(0.14, 0.026, combatClose)';
+    const diffKneeHeadroom = claw ? 'mix(0.040, 0.120, clawFar)' : telson ? '0.16' : chelicera ? '0.14' : 'mix(0.20, 0.036, combatClose)';
+    const chromaKeep = claw ? 'mix(0.46, 0.42, clawFar)' : telson ? '0.38' : chelicera ? '0.52' : 'mix(0.30, 0.64, combatClose)';
+    const specKneeThreshold = claw ? 'mix(0.56, 0.72, clawFar)' : telson ? '0.82' : chelicera ? '0.86' : 'mix(0.68, 0.14, combatClose)';
+    const specKneeHeadroom = claw ? 'mix(0.50, 0.66, clawFar)' : telson ? '0.78' : chelicera ? '0.80' : 'mix(0.62, 0.13, combatClose)';
     const indirectSpecExpr = claw
-      ? 'reflectedLight.indirectSpecular * mix(vec3(1.16, 0.84, 0.44), vec3(1.16, 0.80, 0.40), clawFar) * mix(0.36, mix(1.05, 1.02, clawFar), smoothstep(0.85, 2.20, camDist)) * (mix(0.42, 0.30, clawFar) + mix(0.92, 1.15, clawFar) * glossMask)'
+      ? 'reflectedLight.indirectSpecular * vec3(1.10, 0.78, 0.38) * (1.05 + 0.55 * glossMask)'
       : telson
         ? 'reflectedLight.indirectSpecular * vec3(1.10, 0.88, 0.62) * (1.15 + 0.65 * glossMask + 0.85 * telsonNeedle)'
         : chelicera
           ? 'reflectedLight.indirectSpecular * vec3(1.08, 0.88, 0.64) * (1.10 + 0.70 * glossMask + 0.80 * chelTip)'
           : 'reflectedLight.indirectSpecular * mix(vec3(1.0), vec3(1.04, 0.70, 0.34), combatClose * 0.88) * mix(1.20 + 0.50 * glossMask, 0.14 + 0.20 * glossMask, combatClose)';
     const clawGrainMod = claw ? `
-        // Deep jet-obsidian wrist/elbow sockets + smooth taut obsidian palm curvature, warm amber-chitin sheen, zero chalky clay or fleck hotspots
+        // Glossy jet-obsidian chitin matching body & tail, with warm amber mottling & dark wrist sockets
         float ridgeGlint = smoothstep(-0.22, 0.50, clawGrain);
         float clawCurve = smoothstep(-0.42, 0.72, nView.y * 0.78 + nView.x * 0.36);
-        float clawEdgePop = clawKeel * 0.32 + clawTip * 0.36;
-        float clawMidBridge = smoothstep(0.95, 1.55, camDist) * (1.0 - smoothstep(1.95, 2.65, camDist));
-        diffPart *= mix(vec3(1.0), vec3(0.46, 0.34, 0.22), clawFar * 0.90) * mix(vec3(1.0), vec3(0.56, 0.38, 0.20) * (0.36 + 0.44 * clawCurve) * (0.88 + 0.14 * ridgeGlint) * (1.0 - clawPit * 0.38), clawNear * 0.94) * (1.0 + clawKeel * 0.08 + clawTip * 0.08) * mix(1.0, 0.10, clawSocket);
-        specPart *= (mix(1.0, mix(0.56, 1.20, ridgeGlint) * (0.42 + 1.10 * glossMask) * (1.0 - clawPit * 0.34) * (0.76 + 0.52 * clawCurve), clawNear * 0.92) + clawEdgePop) * mix(1.0, 0.10, clawSocket);
-        if (clawMidBridge > 0.001) {
-          diffPart *= mix(vec3(1.0), vec3(0.48, 0.34, 0.18), clawMidBridge);
-          specPart *= mix(vec3(1.0), mix(vec3(0.84, 0.72, 0.56), vec3(1.18, 0.88, 0.48), clamp(clawKeel + clawTip, 0.0, 1.0)), clawMidBridge);
-        }
-        float specLumClaw = dot(specPart, vec3(0.2126, 0.7152, 0.0722));
-        specPart = mix(specPart, vec3(specLumClaw) * mix(vec3(1.14, 0.86, 0.48), vec3(1.18, 0.80, 0.40), clawFar), clamp(clawNear * 0.84 + clawEdgePop * 0.35 + clawFar * 0.84, 0.0, 0.88));` : telson ? `
+        float clawEdgePop = clawKeel * 0.28 + clawTip * 0.32;
+        diffPart *= mix(vec3(1.0), vec3(0.42, 0.32, 0.22) * (0.45 + 0.42 * clawCurve) * (0.90 + 0.12 * ridgeGlint) * (1.0 - clawPit * 0.28), clawNear * 0.70) * (1.0 + clawKeel * 0.08 + clawTip * 0.08) * mix(1.0, 0.10, clawSocket);
+        specPart *= (mix(1.0, mix(0.80, 1.32, ridgeGlint) * (0.72 + 0.68 * glossMask) * (1.0 - clawPit * 0.20), clawNear * 0.65) + clawEdgePop) * mix(1.0, 0.10, clawSocket);` : telson ? `
         // Wet obsidian-amber venom sheen + deep articulated stinger-base socket, sub-aculeus neck groove & lethal dark-obsidian needle tip
         float telsonClose = 1.0 - smoothstep(6.5, 9.0, camDist);
         diffPart *= mix(vec3(0.84, 0.76, 0.72), vec3(0.76, 0.48, 0.24), clamp(telsonNeedle * 0.85 + telsonBarb * 0.55, 0.0, 1.0)) * mix(vec3(1.0), vec3(0.24, 0.13, 0.06), telsonNeedle * telsonClose) * mix(1.0, 0.26, telsonTip * telsonClose) * mix(1.0, 0.08, telsonBase) * mix(1.0, 0.08, telsonNeckGroove * telsonClose);
@@ -572,9 +565,9 @@ export function makeScorpionChitin(
         vec3 dustTint = ${claw ? 'vec3(0.72, 0.56, 0.36)' : 'vec3(0.84, 0.72, 0.54)'} * dorsalDust * rimDrive * closeDamp * ${claw ? '0.015' : chelicera ? '0.02 * (1.0 - isEyeMesh)' : '0.02'};`}
 
         // Crisp wet-obsidian specular sheen with per-surface shoulder knee + near-camera torch glare clamp
-        float nearCamDamp = ${claw ? 'mix(0.30, 1.0, smoothstep(0.55, 1.65, camDist))' : isShellSurface ? 'mix(0.22, 1.0, smoothstep(0.65, 3.60, camDist))' : 'mix(0.60, 1.0, smoothstep(0.55, 1.40, camDist))'};
-        float glossMask = 1.0 - smoothstep(${claw ? '0.10, 0.36' : telson || chelicera ? '0.05, 0.34' : '0.16, 0.54'}, roughnessFactor);
-        vec3 specPart = (reflectedLight.directSpecular * ${telson ? 'vec3(1.12, 0.88, 0.56) * 2.05' : chelicera ? 'vec3(1.10, 0.90, 0.62) * 1.95' : claw ? 'mix(vec3(1.02, 0.86, 0.64), vec3(1.18, 0.80, 0.40), clawFar) * mix(0.95, mix(1.58, 0.78 + 1.10 * glossMask, clawFar), smoothstep(1.10, 2.25, camDist))' : 'vec3(1.02, 0.86, 0.64) * 1.65'}
+        float nearCamDamp = ${claw ? 'mix(0.68, 1.0, smoothstep(0.55, 1.45, camDist))' : isShellSurface ? 'mix(0.22, 1.0, smoothstep(0.65, 3.60, camDist))' : 'mix(0.60, 1.0, smoothstep(0.55, 1.40, camDist))'};
+        float glossMask = 1.0 - smoothstep(${claw ? '0.10, 0.42' : telson || chelicera ? '0.05, 0.34' : '0.16, 0.54'}, roughnessFactor);
+        vec3 specPart = (reflectedLight.directSpecular * ${telson ? 'vec3(1.12, 0.88, 0.56) * 2.05' : chelicera ? 'vec3(1.10, 0.90, 0.62) * 1.95' : claw ? 'vec3(1.06, 0.84, 0.54) * 1.65' : 'vec3(1.02, 0.86, 0.64) * 1.65'}
           + ${indirectSpecExpr}) * nearCamDamp${leg ? ' * (1.0 + 0.72 * legRidge + 0.45 * legProximalCrest * legCloseMask - 0.35 * legJointCrevice) * mix(vec3(1.0), vec3(0.88, 0.64, 0.36), legDistalShin * legCloseMask) * mix(1.0, 0.52, legUnderShadow * legCloseMask) * mix(1.0, 0.18, legSocket)' : tail ? ' * (1.0 + 0.78 * tailKeel + 0.55 * tailLip + 0.76 * tailCarina * tailCloseMask) * mix(1.0, 0.28, tailSulcus * tailCloseMask) * mix(1.0, 0.05, tailSocket)' : !claw && !telson && !chelicera ? ' * (1.0 + 0.32 * ridgeGloss + (0.42 * plateLip + 0.68 * prosomaRidge + 0.20 * plateCrown * ridgeGloss) * bodyCloseMask) * mix(1.0, 0.14, deepSeam * bodyCloseMask) * mix(1.0, 0.26, ocularFurrow * bodyCloseMask) * mix(1.0, 0.12, browCrease * bodyCloseMask)' : ''};${clawGrainMod}
         float specMax = max(max(specPart.r, specPart.g), specPart.b);
         float _specThresh = ${specKneeThreshold};
@@ -1032,15 +1025,13 @@ export async function loadScorpionHeroIntoRig(
       // Convert the clone once (including normals), not the animated joint.
       const geo = scorpionJointGeometry(obj.geometry);
       const surfaceKind = scorpionSurfaceForPart(key);
-      if (key.startsWith('scorpion_claw_palm_mesh_')) {
-        fairClawPalmSurface(geo);
-      } else if (key.startsWith('scorpion_claw_movable_mesh_')) {
+      if (key.startsWith('scorpion_claw_movable_mesh_')) {
         recessDetachedClawDenticles(geo);
       } else if (key === 'scorpion_leg_femur_mesh' || key === 'scorpion_leg_tibia_mesh') {
         roundLegJointCaps(geo, key === 'scorpion_leg_femur_mesh');
       }
       if (surfaceKind === 'claw') {
-        smoothSplitClawNormals(geo, 6, -0.15);
+        smoothSplitClawNormals(geo, 3, 0.10);
       } else if (surfaceKind === 'telson') {
         smoothSplitClawNormals(geo, 2, 0.18);
       } else if (surfaceKind === 'leg') {
