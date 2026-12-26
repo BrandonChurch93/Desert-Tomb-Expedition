@@ -746,26 +746,26 @@ export class ScorpionRig {
           const fine = dustNoise(nx * 24.0 + 11.3, ny * 24.0 + 7.9);
           const detail = turb * 0.48 + med * 0.34 + fine * 0.18;
           // Three overlapping rounded billowing cloud lobes rising from the floor up around the lower legs
-          const centerLobe = Math.exp(-((nx / 0.56) ** 2 * 2.0 + ((ny + 0.34) / 0.36) ** 2 * 2.3));
-          const leftBillow = Math.exp(-(((nx + 0.40) / 0.36) ** 2 * 2.4 + ((ny + 0.20) / 0.34) ** 2 * 2.4));
-          const rightBillow = Math.exp(-(((nx - 0.40) / 0.36) ** 2 * 2.4 + ((ny + 0.22) / 0.32) ** 2 * 2.4));
-          const upperWisp = Math.exp(-(((nx - 0.06) / 0.52) ** 2 * 2.2 + ((ny - 0.14) / 0.34) ** 2 * 2.6)) * 0.62;
-          const cloudShape = 0.92 * centerLobe + 0.78 * leftBillow + 0.76 * rightBillow + upperWisp;
-          const edgeMask = Math.max(0, 1 - r2) ** 0.85 * Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 6);
-          const cloudField = cloudShape * (0.52 + 0.82 * detail);
-          const billowAlpha = clamp((cloudField - 0.14) / 0.46, 0, 1) * 0.90;
+          const centerLobe = Math.exp(-((nx / 0.60) ** 2 * 1.85 + ((ny + 0.30) / 0.40) ** 2 * 2.1));
+          const leftBillow = Math.exp(-(((nx + 0.42) / 0.38) ** 2 * 2.2 + ((ny + 0.16) / 0.36) ** 2 * 2.2));
+          const rightBillow = Math.exp(-(((nx - 0.42) / 0.38) ** 2 * 2.2 + ((ny + 0.18) / 0.34) ** 2 * 2.2));
+          const upperWisp = Math.exp(-(((nx - 0.04) / 0.56) ** 2 * 2.0 + ((ny - 0.18) / 0.38) ** 2 * 2.3)) * 0.76;
+          const cloudShape = 0.98 * centerLobe + 0.86 * leftBillow + 0.84 * rightBillow + upperWisp;
+          const edgeMask = Math.max(0, 1 - r2) ** 0.78 * Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 6);
+          const cloudField = cloudShape * (0.58 + 0.84 * detail);
+          const billowAlpha = clamp((cloudField - 0.11) / 0.40, 0, 1) * 0.96;
           // Scattered crisp kicked-up sand flecks & dark-amber grains spraying outward around the billow
-          const pebbleBand = Math.exp(-(((rr - 0.66) / 0.25) ** 2)) * (ny > -0.78 && ny < 0.52 ? 1 : 0);
+          const pebbleBand = Math.exp(-(((rr - 0.68) / 0.27) ** 2)) * (ny > -0.78 && ny < 0.58 ? 1 : 0);
           const pebbleNoise = dustNoise(nx * 32.0 + 3.1, ny * 32.0 + 9.7);
-          const pebble = pebbleBand > 0.18 && pebbleNoise > 0.76 ? 0.94 : 0;
-          const alpha = clamp(Math.max(billowAlpha * edgeMask, pebble * edgeMask), 0, 0.94);
-          // Torchlit 3D dust shading: warm golden-tan desert sand billows matching SR3 09 Scorpion A
-          const floorShade = clamp((-ny - 0.48) / 0.42, 0, 1) * 0.26;
-          const billowLit = clamp((0.46 + (ny + 0.44) * 0.42 + (med - 0.44) * 0.52 + (turb - 0.46) * 0.28) * (1 - floorShade), 0.34, 1.0);
-          const isPebble = pebble > 0.1 && billowAlpha < 0.26;
-          atlasData[idx] = isPebble ? 68 : Math.round(168 + 84 * billowLit);
-          atlasData[idx + 1] = isPebble ? 44 : Math.round(126 + 86 * billowLit);
-          atlasData[idx + 2] = isPebble ? 24 : Math.round(78 + 70 * billowLit);
+          const pebble = pebbleBand > 0.16 && pebbleNoise > 0.73 ? 0.96 : 0;
+          const alpha = clamp(Math.max(billowAlpha * edgeMask, pebble * edgeMask), 0, 0.98);
+          // Torchlit 3D dust shading: rich warm golden-tan desert sand billows matching SR3 09 Scorpion A
+          const floorShade = clamp((-ny - 0.48) / 0.42, 0, 1) * 0.24;
+          const billowLit = clamp((0.50 + (ny + 0.44) * 0.44 + (med - 0.44) * 0.52 + (turb - 0.46) * 0.28) * (1 - floorShade), 0.38, 1.0);
+          const isPebble = pebble > 0.1 && billowAlpha < 0.28;
+          atlasData[idx] = isPebble ? 52 : Math.round(196 + 59 * billowLit);
+          atlasData[idx + 1] = isPebble ? 34 : Math.round(154 + 72 * billowLit);
+          atlasData[idx + 2] = isPebble ? 16 : Math.round(100 + 64 * billowLit);
           atlasData[idx + 3] = Math.round(alpha * 255);
         }
       }
@@ -795,6 +795,7 @@ export class ScorpionRig {
       r: number,
       g: number,
       b: number,
+      a = 1.0,
     ): void => {
       const base = fxPositions.length / 3;
       const hw = w * 0.5;
@@ -816,7 +817,7 @@ export class ScorpionRig {
         fxPositions.push(cx + x2, cy + y1, cz + z2);
         fxNormals.push(0, 1, 0);
         fxUvs.push(u, v);
-        fxColors.push(r, g, b);
+        fxColors.push(r, g, b, a);
       }
       fxIndices.push(base, base + 1, base + 2, base, base + 2, base + 3);
     };
@@ -845,7 +846,7 @@ export class ScorpionRig {
         fxPositions.push(vx, vy, vz);
         fxNormals.push(0, 1, 0);
         fxUvs.push(u, v);
-        fxColors.push(1.0, 1.0, 1.0);
+        fxColors.push(1.0, 1.0, 1.0, 1.0);
       }
       fxIndices.push(base, base + 1, base + 2, base, base + 2, base + 3);
     };
@@ -859,23 +860,28 @@ export class ScorpionRig {
     pushContouredShadowStrip(-wingX, flatY, uForX(-wingX), wingX, flatY, uForX(wingX));
     pushContouredShadowStrip(wingX, flatY, uForX(wingX), shadowHalfW, outerY, uMax);
 
-    // 7b. Billowing kicked-up sand-dust plumes anchored directly around the planted tarsus tips (SR3 09 Scorpion A)
-    // 6 FrontSide quads (3 per side), zero added draws, zero added vertices.
+    // 7b. Heavier billowing kicked-up sand-dust plumes anchored around the planted tarsus tips (SR3 09 Scorpion A)
+    // + backlit golden-amber gallery mist veils behind the silhouette (same batched mesh: 0 extra draws, 0 extra textures)
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const s = sideIdx === 0 ? -1 : 1;
-      // Front-foot kicked-up sand cloud centered on F0 (|x|=1.92, z=+1.32)
-      pushFxQuad(s * 1.92, 0.58, 1.32, 2.65, 1.70, -0.22, s * -0.18, 0.506, 0.994, 1.0, 0.96, 0.88);
-      // Mid-foot kicked-up sand cloud centered on F1 (|x|=2.14, z=+0.52)
-      pushFxQuad(s * 2.14, 0.52, 0.52, 2.40, 1.50, -0.24, s * -0.12, 0.506, 0.994, 1.0, 0.94, 0.84);
+      // Front-foot kicked-up sand cloud centered on F0 (|x|=1.92, z=+1.35)
+      pushFxQuad(s * 1.92, 0.78, 1.38, 3.20, 2.08, -0.16, s * -0.16, 0.506, 0.994, 1.0, 0.96, 0.86, 1.0);
+      // Mid-foot kicked-up sand cloud centered on F1 (|x|=2.16, z=+0.54)
+      pushFxQuad(s * 2.16, 0.70, 0.54, 2.90, 1.84, -0.18, s * -0.12, 0.506, 0.994, 1.0, 0.94, 0.84, 0.98);
       // Rear-foot sand plume hugging F2/F3 (|x|=1.95, z=-0.68)
-      pushFxQuad(s * 1.95, 0.45, -0.68, 2.10, 1.30, -0.26, 0, 0.506, 0.994, 0.98, 0.92, 0.80);
+      pushFxQuad(s * 1.95, 0.62, -0.68, 2.55, 1.62, -0.20, 0, 0.506, 0.994, 0.98, 0.91, 0.80, 0.92);
+      // Low inner-belly kicked-up sand drift under the anterior legs & pedipalps
+      pushFxQuad(s * 1.12, 0.48, 1.02, 2.30, 1.36, -0.22, s * -0.10, 0.506, 0.994, 1.0, 0.93, 0.82, 0.74);
     }
+    // Backlit warm golden-amber gallery mist veils behind the scorpion carapace & raised tail silhouette
+    pushFxQuad(0, 1.62, -1.62, 6.80, 3.30, -0.06, 0, 0.506, 0.994, 1.0, 0.84, 0.56, 0.42);
+    pushFxQuad(0, 2.04, -2.35, 8.00, 3.90, -0.04, 0, 0.506, 0.994, 1.0, 0.78, 0.48, 0.34);
 
     const shadowGeo = new THREE.BufferGeometry();
     shadowGeo.setAttribute('position', new THREE.Float32BufferAttribute(fxPositions, 3));
     shadowGeo.setAttribute('normal', new THREE.Float32BufferAttribute(fxNormals, 3));
     shadowGeo.setAttribute('uv', new THREE.Float32BufferAttribute(fxUvs, 2));
-    shadowGeo.setAttribute('color', new THREE.Float32BufferAttribute(fxColors, 3));
+    shadowGeo.setAttribute('color', new THREE.Float32BufferAttribute(fxColors, 4));
     shadowGeo.setIndex(fxIndices);
 
     const shadowMat = new THREE.MeshBasicMaterial({
