@@ -238,7 +238,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     // meeting edges move beyond that footprint, no gold intercepts its light.
     const contact = 1 - THREE.MathUtils.smoothstep(farDoorOffset, 0, 0.24);
     materials.sunSealGold.emissiveIntensity = isBeamActive && !isEscapeNight
-      ? contact * (2.15 + Math.sin(t * 2.4) * 0.06) : 0;
+      ? contact * (3.35 + Math.sin(t * 2.4) * 0.08) : 0;
   };
 
   const tmpMatrix = new THREE.Matrix4();
@@ -273,15 +273,15 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     const legsDrawn = beamLegsDrawn();
     built.mirrorBeamMesh.visible = legsDrawn > 0;
     built.mirrorBeamMesh.geometry.setDrawRange(0, legsDrawn * beamCornersPerLeg);
-    materials.polishedMirrorBronze.emissive.setHex(showBeam ? 0xfff2cc : isEscapeNight ? 0x6a7890 : 0xd8a85c);
-    materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 2.15 : isEscapeNight ? 0.06 : 0.34;
-    materials.farDoorSurround.emissiveIntensity = showBeam ? 0.86 : 0.0;
+    materials.polishedMirrorBronze.emissive.setHex(showBeam ? 0xfff8e2 : isEscapeNight ? 0x6a7890 : 0xd8a85c);
+    materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 3.10 : isEscapeNight ? 0.06 : 0.34;
+    materials.farDoorSurround.emissiveIntensity = showBeam ? 1.05 : 0.0;
     updateSealLight(t);
 
     // Oil trough, sconce, and brazier fires
     built.flameCoreMesh.visible = isTroughsLit;
     built.flameOuterMesh.visible = isTroughsLit;
-    materials.patinatedBronze.emissiveIntensity = isTroughsLit ? 0.02 : 0.0;
+    materials.patinatedBronze.emissiveIntensity = isTroughsLit ? 0.03 : 0.0;
     materials.darkOilBed.emissiveIntensity = isTroughsLit ? 0.58 * Math.min(1, Math.max(0, troughFireProgress)) : 0.0;
 
     for (let i = 0; i < troughLights.length; i++) {

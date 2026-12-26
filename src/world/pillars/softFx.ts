@@ -287,10 +287,10 @@ const SHAFT_FRAGMENT = /* glsl */ `
     float tightCore = 0.0;
     float spanDip = 1.0;
     if (isMirrorBeam) {
-      // Wide feathered dusty volumetric cone + gentle warm sunlit core (soft misty beam, never a thin laser; Order 495dy)
-      float outerHalo = pow(ndv, uRimPower * 0.72) * mix(0.32, 0.48, nearTight);
-      tightCore = pow(ndv, uRimPower * mix(1.75, 1.50, nearTight)) * 0.52;
-      rim = (outerHalo + tightCore) * smoothstep(0.0, 0.56, ndv);
+      // Soft, airy dusty volumetric cone + warm sunlit core (dissolves smoothly at top/bottom edges, never a hard bar; SR1 04)
+      float outerHalo = pow(ndv, uRimPower * 1.12) * mix(0.26, 0.40, nearTight);
+      tightCore = pow(ndv, uRimPower * mix(2.35, 2.05, nearTight)) * 0.56;
+      rim = (outerHalo + tightCore) * smoothstep(0.0, 0.72, ndv);
       // Natural mid-span dissipation: brightest near mirror reflections, airier across the open aisle
       if (bakedProfile) {
         spanDip = beamProfile.r;
@@ -299,12 +299,12 @@ const SHAFT_FRAGMENT = /* glsl */ `
         spanDip = mix(0.60, 1.0, endBias * endBias);
       }
     } else {
-      // Airy, luminous descending ceiling sunbeam dissolving softly into dusty hall air (Order 495dy)
-      float effRimPower = mix(uRimPower * 1.44, uRimPower, sunFwd);
+      // Airy, luminous descending ceiling sunbeam pouring strongly down onto the near-right mirror (Order 495hj)
+      float effRimPower = mix(uRimPower * 1.38, uRimPower, sunFwd);
       float outerRim = pow(ndv, effRimPower);
-      float oculusHot = 1.0 - smoothstep(0.0, 0.48, vUv.y);
-      float coreRim = outerRim * outerRim * mix(0.42, 0.86 + 0.82 * oculusHot, sunFwd);
-      rim = (outerRim + coreRim) * mix(1.0, 1.08, sunFwd) * smoothstep(0.0, mix(0.82, 0.64, sunFwd), ndv);
+      float oculusHot = 1.0 - smoothstep(0.0, 0.54, vUv.y);
+      float coreRim = outerRim * outerRim * mix(0.50, 1.08 + 0.85 * oculusHot, sunFwd);
+      rim = (outerRim * 1.10 + coreRim) * mix(1.0, 1.18, sunFwd) * smoothstep(0.0, mix(0.78, 0.56, sunFwd), ndv);
     }
     // Soft warm golden scatter bloom at the beam endpoints where horizontal rays strike each mirror face
     float flare = 0.0;
@@ -324,7 +324,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
     // Delicate reverse-view attenuation: keep descending sunbeam airy and soften mirror beams in both walk directions
     float revProximity = smoothstep(5.5, 18.5, vCamDistSq);
     float revSide = smoothstep(-0.5, 0.5, cameraPosition.z - vWorld.z);
-    float sunNearFade = mix(0.28, 1.0, smoothstep(5.0, 26.0, vCamDistSq));
+    float sunNearFade = mix(0.78, 1.0, smoothstep(4.0, 18.0, vCamDistSq));
     float backAtten = isMirrorBeam
       ? mix(revProximity * revProximity * 0.68, mix(0.42, 1.0, nearTight), revSide)
       : mix(0.26, 1.0, sunFwd) * sunNearFade;

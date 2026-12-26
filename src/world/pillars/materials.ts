@@ -105,6 +105,19 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
       float pool3 = (1.0 - smoothstep(0.28, 1.04, d3)) * 0.42;
       return clamp(pool1 + pool2 + pool3, 0.0, 1.0);
     }
+    float pFloorHash(vec2 p) {
+      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+    }
+    float pFloorNoise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(pFloorHash(i), pFloorHash(i + vec2(1.0, 0.0)), u.x),
+        mix(pFloorHash(i + vec2(0.0, 1.0)), pFloorHash(i + vec2(1.0, 1.0)), u.x),
+        u.y
+      );
+    }
   `;
   const applyFloorContactAo = (mat: THREE.Material) => {
     mat.onBeforeCompile = (shader) => {
@@ -123,8 +136,17 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
           #include <map_fragment>
           float cAo = pillarsFloorContactAo(vContactWorldPos.xz);
           float sPool = pillarsFloorSunPool(vContactWorldPos.xz) * uSunPoolIntensity * smoothstep(0.25, 0.85, cAo);
+          // Fine dusty desert sand drifts, weathered sandstone grit & tiny scattered rubble chips across aisle flagstones (SR1 04)
+          vec2 _fxz = vContactWorldPos.xz;
+          float _sandWave = pFloorNoise(_fxz * 0.95 + vec2(2.3, -1.7)) * 0.62 + pFloorNoise(_fxz * 2.8 + vec2(-1.1, 3.4)) * 0.38;
+          float _fineGrit = pFloorNoise(_fxz * 24.0) * 0.55 + pFloorHash(floor(_fxz * 78.0)) * 0.45;
+          float _pebble = smoothstep(0.84, 0.95, pFloorHash(floor(_fxz * 26.0 + vec2(4.1, 7.3))));
+          float _edgeSand = smoothstep(1.05, 2.25, abs(_fxz.x)) * 0.52;
+          float _sandMask = clamp((smoothstep(0.38, 0.78, _sandWave) * 0.44 + _edgeSand) * (0.45 + 0.55 * cAo), 0.0, 0.74);
+          vec3 _dustSandCol = vec3(0.66, 0.54, 0.39) * (0.86 + 0.28 * _fineGrit);
+          diffuseColor.rgb = mix(diffuseColor.rgb * (0.84 + 0.32 * _fineGrit), _dustSandCol, _sandMask) * mix(1.0, 0.42, _pebble * 0.72);
           float farSealZone = step(vContactWorldPos.z, -48.0);
-          vec3 poolDiffTint = mix(vec3(0.75, 0.82, 0.92), vec3(0.96, 0.78, 0.46), farSealZone);
+          vec3 poolDiffTint = mix(vec3(1.24, 1.08, 0.82), vec3(1.28, 1.00, 0.58), farSealZone);
           diffuseColor.rgb *= cAo * (vec3(1.0) + sPool * poolDiffTint);
           `,
         )
@@ -132,20 +154,21 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
           '#include <emissivemap_fragment>',
           `
           #include <emissivemap_fragment>
-          vec3 poolEmTint = mix(vec3(0.34, 0.31, 0.25), vec3(0.46, 0.34, 0.18), farSealZone);
+          vec3 poolEmTint = mix(vec3(0.58, 0.46, 0.26), vec3(0.66, 0.46, 0.22), farSealZone);
           totalEmissiveRadiance += diffuseColor.rgb * sPool * poolEmTint;
           `,
         );
     };
-    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v3';
+    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v5';
   };
 
   const sandstoneFloor = new THREE.MeshStandardMaterial({
     name: 'pillars_sandstone_floor',
-    color: new THREE.Color(0xc2ccd6),
+    color: new THREE.Color(0xd6c6ad),
     roughness: 0.88,
     metalness: 0.03,
   });
+  applyFloorContactAo(sandstoneFloor);
 
   // Wall material bound at load to existing image-file stone maps (bridge_keyroom/blocks_{albedo,normal,orm}.png)
   // plus offline-script-made second-UV mask (hall_walls_soot_mask.png). Only bounce light & atmospheric veil stay in code.
@@ -169,13 +192,46 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform float uSunPoolIntensity;\nuniform sampler2D uWallMaskMap;\nvarying vec3 vWallWorldPos;\nvarying vec2 vWallUv1;',
+        `#include <common>
+uniform float uSunPoolIntensity;
+uniform sampler2D uWallMaskMap;
+varying vec3 vWallWorldPos;
+varying vec2 vWallUv1;
+float pWallHash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+float pWallNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(pWallHash(i), pWallHash(i + vec2(1.0, 0.0)), u.x),
+    mix(pWallHash(i + vec2(0.0, 1.0)), pWallHash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}`,
       )
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
   vec4 wallMask = texture2D(uWallMaskMap, vWallUv1);
-  diffuseColor.rgb *= wallMask.rgb;`,
+  diffuseColor.rgb *= wallMask.rgb;
+  // Weathered sandstone ashlar block courses on the far end wall above & around the door surround (SR1 04)
+  if (vWallWorldPos.z < -52.1 && vWallWorldPos.z > -53.04) {
+    float _row = vWallWorldPos.y * 1.65;
+    float _rIdx = floor(_row);
+    float _rf = fract(_row);
+    float _col = vWallWorldPos.x * 0.82 + mod(_rIdx, 2.0) * 0.5;
+    float _cIdx = floor(_col);
+    float _cf = fract(_col);
+    float _hJoint = smoothstep(0.0, 0.055, _rf) * smoothstep(0.0, 0.055, 1.0 - _rf);
+    float _vJoint = smoothstep(0.0, 0.038, _cf) * smoothstep(0.0, 0.038, 1.0 - _cf);
+    float _joint = mix(0.38, 1.0, _hJoint * _vJoint);
+    float _blockTone = 0.78 + 0.34 * pWallHash(vec2(_cIdx, _rIdx));
+    float _grain = 0.82 + 0.36 * pWallNoise(vWallWorldPos.xy * 6.5);
+    float _soot = 1.0 - 0.38 * pWallNoise(vWallWorldPos.xy * 1.35 + vec2(2.1, -1.4));
+    diffuseColor.rgb *= vec3(0.84, 0.74, 0.60) * _joint * _blockTone * _grain * _soot;
+  }`,
       )
       .replace(
         '#include <roughnessmap_fragment>',
@@ -200,16 +256,16 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
   if (vWallWorldPos.z < -52.1 && vWallWorldPos.z > -53.04 && uSunPoolIntensity > 0.001) {
     float notFarDoorJamb = 1.0 - (1.0 - smoothstep(1.42, 1.48, abs(vWallWorldPos.x))) * (1.0 - smoothstep(1.42, 1.48, vWallWorldPos.y));
     float farWallMask = (1.0 - smoothstep(-52.8, -52.1, vWallWorldPos.z)) * smoothstep(-53.04, -53.005, vWallWorldPos.z) * notFarDoorJamb;
-    // Dusty sunlit atmospheric veil across the far end wall (veil in code)
-    float farX = 1.0 - smoothstep(1.8, 5.2, abs(vWallWorldPos.x)) * 0.34;
-    float beamSide = 1.0 + smoothstep(-0.8, 3.2, vWallWorldPos.x) * 0.44;
-    float farY = 1.0 - smoothstep(3.8, 5.8, vWallWorldPos.y) * 0.16;
-    float corniceDip = mix(0.84, 1.0, smoothstep(2.65, 3.15, vWallWorldPos.y));
-    float upperZone = step(2.55, vWallWorldPos.y);
-    float farLift = mix(1.0, corniceDip, upperZone);
-    vec3 dustyStone = max(diffuseColor.rgb, vec3(0.032, 0.026, 0.019));
-    totalEmissiveRadiance += (dustyStone * vec3(2.35, 1.92, 1.42) + vec3(0.048, 0.038, 0.025))
-      * farWallMask * farX * beamSide * farY * farLift * uSunPoolIntensity;
+    // Moody weathered sandstone atmospheric veil across the far end wall (no flat beige wash; SR1 04)
+    float farX = 1.0 - smoothstep(1.4, 4.6, abs(vWallWorldPos.x)) * 0.44;
+    float beamSide = 1.0 + smoothstep(-0.6, 2.8, vWallWorldPos.x) * 0.36;
+    float farCeilAo = 1.0 - smoothstep(3.10, 5.20, vWallWorldPos.y) * 0.42;
+    float corniceShadow = mix(0.68, 1.0, smoothstep(2.45, 3.05, vWallWorldPos.y));
+    float upperZone = step(2.35, vWallWorldPos.y);
+    float farLift = mix(1.0, corniceShadow, upperZone);
+    vec3 dustyStone = max(diffuseColor.rgb, vec3(0.024, 0.019, 0.013));
+    totalEmissiveRadiance += (dustyStone * vec3(1.52, 1.16, 0.78) + vec3(0.014, 0.010, 0.006))
+      * farWallMask * farX * beamSide * farCeilAo * farLift * uSunPoolIntensity;
   }
   if (vWallWorldPos.z > -28.65 && uSunPoolIntensity > 0.001) {
     float nearWallMask = smoothstep(-28.65, -28.15, vWallWorldPos.z);
@@ -225,7 +281,7 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
   }`,
       );
   };
-  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-image-maps-v1';
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-image-maps-v2';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_debris_sandstone',
@@ -272,36 +328,98 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
-        '#include <common>\nuniform sampler2D uCeilMaskMap;\nvarying vec3 vCeilWorldPos;\nvarying vec3 vCeilWorldNorm;\nvarying vec2 vCeilUv1;',
+        `#include <common>
+uniform sampler2D uCeilMaskMap;
+varying vec3 vCeilWorldPos;
+varying vec3 vCeilWorldNorm;
+varying vec2 vCeilUv1;
+float pCeilHash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+}
+float pCeilNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(pCeilHash(i), pCeilHash(i + vec2(1.0, 0.0)), u.x),
+    mix(pCeilHash(i + vec2(0.0, 1.0)), pCeilHash(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}`,
       )
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-      diffuseColor.rgb *= texture2D(uCeilMaskMap, vCeilUv1).rgb;`,
+      diffuseColor.rgb *= texture2D(uCeilMaskMap, vCeilUv1).rgb;
+      // Weathered ochre-sandstone megalithic roof blocks & chiseled slab joints (replaces clean grey plaster; SR1 04)
+      {
+        float _cz = vCeilWorldPos.z * 0.72;
+        float _zIdx = floor(_cz);
+        float _zf = fract(_cz);
+        float _cx = vCeilWorldPos.x * 0.56 + mod(_zIdx, 2.0) * 0.5;
+        float _xIdx = floor(_cx);
+        float _xf = fract(_cx);
+        float _zJoint = smoothstep(0.0, 0.048, _zf) * smoothstep(0.0, 0.048, 1.0 - _zf);
+        float _xJoint = smoothstep(0.0, 0.042, _xf) * smoothstep(0.0, 0.042, 1.0 - _xf);
+        float _slabJoint = mix(0.32, 1.0, _zJoint * _xJoint);
+        float _slabTone = 0.74 + 0.38 * pCeilHash(vec2(_xIdx, _zIdx));
+        float _chisel = 0.78 + 0.44 * pCeilNoise(vCeilWorldPos.xz * 4.8);
+        float _sootPatch = 1.0 - 0.44 * pCeilNoise(vCeilWorldPos.xz * 0.85 + vec2(3.7, -2.1));
+        diffuseColor.rgb *= vec3(0.86, 0.70, 0.52) * _slabJoint * _slabTone * _chisel * _sootPatch;
+      }`,
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-      // Softly feathered dusty pale-ivory daylight bounce spreading from the roof skylight rim (bounce light in code)
-      vec3 holeDelta = (vCeilWorldPos - vec3(0.28, 5.5, -39.55)) * vec3(0.54, 1.35, 0.44);
+      // Warm dusty sunlit sandstone bounce around the jagged roof oculus, falling off into deep carved stone shadow (SR1 04)
+      vec3 holeDelta = (vCeilWorldPos - vec3(0.28, 5.5, -39.55)) * vec3(0.58, 1.35, 0.48);
       float holeDistSq = dot(holeDelta, holeDelta);
-      float nearHalo = 2.65 / (1.0 + holeDistSq * 0.48);
-      float broadWash = 1.52 / (1.0 + holeDistSq * 0.056);
-      float rimBounce = nearHalo + broadWash;
-      vec3 bounceTint = mix(vec3(0.92, 0.93, 0.94), vec3(1.0, 0.99, 0.97), clamp(nearHalo * 0.42, 0.0, 1.0));
+      float nearHalo = 1.75 / (1.0 + holeDistSq * 0.72);
+      float broadWash = 0.54 / (1.0 + holeDistSq * 0.14);
+      float farDepth = mix(0.42, 1.0, smoothstep(-53.0, -41.5, vCeilWorldPos.z));
+      float sideShadow = 1.0 - smoothstep(1.8, 4.8, abs(vCeilWorldPos.x)) * 0.38;
+      float rimBounce = (nearHalo + broadWash) * farDepth * sideShadow;
+      vec3 bounceTint = mix(vec3(0.82, 0.62, 0.40), vec3(1.04, 0.90, 0.68), clamp(nearHalo * 0.52, 0.0, 1.0));
       float ceilVertFace = 1.0 - smoothstep(0.25, 0.70, abs(vCeilWorldNorm.y));
       float beamSoffit = 1.0 - smoothstep(4.96, 5.22, vCeilWorldPos.y);
-      float beamBounceBoost = 1.0 + beamSoffit * 0.24 + ceilVertFace * 0.14;
-      totalEmissiveRadiance *= (diffuseColor.rgb + vec3(0.036, 0.036, 0.036)) * bounceTint * rimBounce * beamBounceBoost;`,
+      float beamBounceBoost = 1.0 + beamSoffit * 0.18 + ceilVertFace * 0.12;
+      totalEmissiveRadiance *= (diffuseColor.rgb + vec3(0.008, 0.006, 0.004)) * bounceTint * rimBounce * beamBounceBoost;`,
       );
   };
-  ceilingStone.customProgramCacheKey = () => 'pillars-ceiling-image-maps-v1';
+  ceilingStone.customProgramCacheKey = () => 'pillars-ceiling-image-maps-v2';
 
   const gildedColumn = new THREE.MeshStandardMaterial({
     name: 'pillars_gilded_column',
-    roughness: 0.42,
-    metalness: 0.72,
+    roughness: 0.36,
+    metalness: 0.70,
   });
+  gildedColumn.onBeforeCompile = (shader) => {
+    shader.uniforms.uSunPoolIntensity = sunPoolUniform;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vColWorldPos;\nvarying vec3 vColWorldNorm;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvColWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvColWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uSunPoolIntensity;\nvarying vec3 vColWorldPos;\nvarying vec3 vColWorldNorm;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        if (uSunPoolIntensity > 0.001) {
+          // Antique hammered gold-leaf grazing sheen on gilded drums & capitals (preserves lapis blue star bands & lotus paint; SR1 04)
+          float _goldMask = smoothstep(1.22, 1.58, diffuseColor.r / max(diffuseColor.b, 0.015)) * smoothstep(0.10, 0.24, diffuseColor.g);
+          vec3 _vDir = normalize(cameraPosition - vColWorldPos);
+          vec3 _n = normalize(vColWorldNorm);
+          float _fres = pow(1.0 - clamp(abs(dot(_n, _vDir)), 0.0, 1.0), 2.2);
+          float _oculusLift = smoothstep(-44.0, -34.0, vColWorldPos.z) * smoothstep(-0.5, 4.2, vColWorldPos.y) * clamp(dot(_n, normalize(vec3(-0.35, 0.78, -0.52))), 0.0, 1.0);
+          float _troughFire = smoothstep(1.4, -2.6, vColWorldPos.y) * clamp(dot(_n, normalize(vec3(-sign(vColWorldPos.x), -0.35, 0.25))), 0.0, 1.0);
+          vec3 _goldSheen = vec3(0.32, 0.24, 0.08) * _fres + vec3(0.38, 0.30, 0.14) * _oculusLift + vec3(0.28, 0.16, 0.04) * _troughFire;
+          totalEmissiveRadiance += diffuseColor.rgb * _goldSheen * _goldMask * uSunPoolIntensity;
+        }`,
+      );
+  };
+  gildedColumn.customProgramCacheKey = () => 'pillars-gilded-column-sheen-v1';
 
   // Sun seal gold: baked hammered-gold albedo map bound at load (hall_sun_seal_albedo.png), beam-driven solar glint
   const sunSealGold = new THREE.MeshStandardMaterial({
@@ -314,16 +432,44 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
   });
 
   // Patinated bronze: baked offline maps (hall_bronze_{albedo,roughness,bump}.png) + baked vertex colors
+  // Directional sunlit/firelight Fresnel rim catch keeps stands 3D-sculpted verdigris bronze (never flat cutout or black silhouette; SR1 04)
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_patinated_bronze',
     bumpScale: 0.048,
-    color: 0xa68964,
-    roughness: 0.46,
-    metalness: 0.56,
+    color: 0x8a9c80,
+    roughness: 0.34,
+    metalness: 0.54,
     emissive: new THREE.Color(0xc89a5c),
     emissiveIntensity: 0.0,
     vertexColors: true,
   });
+  patinatedBronze.onBeforeCompile = (shader) => {
+    shader.uniforms.uSunPoolIntensity = sunPoolUniform;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBzWorldPos;\nvarying vec3 vBzWorldNorm;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvBzWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvBzWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uSunPoolIntensity;\nvarying vec3 vBzWorldPos;\nvarying vec3 vBzWorldNorm;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        if (uSunPoolIntensity > 0.001) {
+          vec3 _vDir = normalize(cameraPosition - vBzWorldPos);
+          vec3 _n = normalize(vBzWorldNorm);
+          float _fres = pow(1.0 - clamp(abs(dot(_n, _vDir)), 0.0, 1.0), 2.15);
+          float _topSun = clamp(dot(_n, normalize(vec3(-0.22, 0.86, -0.46))), 0.0, 1.0);
+          float _troughSide = clamp(dot(_n, normalize(vec3(sign(vBzWorldPos.x), 0.18, 0.35))), 0.0, 1.0);
+          float _nearRightSun = (1.0 - smoothstep(0.6, 2.8, length(vBzWorldPos.xz - vec2(2.0, -32.34)))) * smoothstep(-2.4, -0.6, vBzWorldPos.y);
+          // 3D-sculpted verdigris-bronze with crisp sunlit golden-ivory Fresnel rim & trough fire bounce (zero flat cutout lift; SR1 04)
+          vec3 _rimCol = vec3(0.56, 0.48, 0.28) * _fres + vec3(0.48, 0.42, 0.24) * _topSun * (0.35 + 0.65 * _fres) + vec3(0.24, 0.14, 0.05) * _troughSide;
+          totalEmissiveRadiance += diffuseColor.rgb * _rimCol * (1.0 + 0.55 * _nearRightSun) * uSunPoolIntensity;
+        }`,
+      );
+  };
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-rim-v3';
 
   // Polished antique bronze mirror plate: baked oval sheen & solar strike emissive maps (hall_mirror_face_{albedo,emissive}.png)
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
@@ -405,32 +551,32 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
     heightScale: 0.82,
   });
 
-  // Light in dusty air: luminous sunlit shaft pouring from ceiling oculus to near-right mirror, god-ray striations (Order 495dy)
+  // Light in dusty air: luminous sunlit shaft pouring from ceiling oculus to near-right mirror, god-ray striations (Order 495hj)
   const sunShaft = createShaftMaterial({
     name: 'pillars_sun_shaft',
     color: 0xfff6e0,
     opacity: 0.82,
-    rimPower: 2.35,
+    rimPower: 1.72,
     fadeLowY: -3.2,
     fadeHighY: 5.3,
-    lowLevel: 0.42,
-    lengthFalloff: 0.28,
-    endFeather: 0.24,
+    lowLevel: 0.86,
+    lengthFalloff: 0.08,
+    endFeather: 0.14,
     streakStrength: 0.88,
   });
 
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
     color: 0xfff6dc,
-    opacity: 0.46,
-    rimPower: 2.15,
+    opacity: 0.54,
+    rimPower: 2.55,
     fadeLowY: -10,
     fadeHighY: -9,
     lowLevel: 1.0,
-    lengthFalloff: 0.20,
+    lengthFalloff: 0.16,
     endFeather: 0.16,
-    streakStrength: 0.44,
-    endFlare: 2.8,
+    streakStrength: 0.48,
+    endFlare: 3.6,
   });
 
   const dustMote = softenMoteMaterial(
