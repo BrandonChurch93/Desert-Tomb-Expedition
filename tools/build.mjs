@@ -7,11 +7,15 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSyn
 import { basename, join } from 'node:path';
 import { loadConfig } from './lib/config.mjs';
 import { prunePlayOnlyDist } from './lib/play-only.mjs';
-import { ROOT, baseRecord, codeHash, packsDigest, writeJson } from './lib/record.mjs';
+import { ROOT, assertPinnedPacks, baseRecord, codeHash, packsDigest, writeJson } from './lib/record.mjs';
 
 const playOnly = process.argv.includes('--play-only');
 const started = process.hrtime.bigint();
 loadConfig(); // fails loudly, naming the key, before anything is built
+
+// Order 495ja (Ruling 130): verify private sound packs against audio/pack-digests.json before copying or running Vite.
+// When packs are absent from audio/private/packs/, keep today's behavior (skip copy and let Vite build).
+const packPinCheck = assertPinnedPacks(ROOT);
 
 // Ruling 538ro (494rr): copy private sound packs into public/audio/ before Vite builds when present.
 const privatePacksDir = join(ROOT, 'audio', 'private', 'packs');
@@ -50,6 +54,12 @@ const record = baseRecord({
   what: playOnly ? 'npm run build:play-only' : 'npm run build',
   codeHash: code,
   packs,
+  packPin: {
+    status: packPinCheck.status,
+    privateRepoCommit: packPinCheck.privateRepoCommit,
+    pinned: packPinCheck.pinned,
+    present: packPinCheck.present,
+  },
   buildSeconds: Math.round(seconds * 10) / 10,
   ...(playOnlySummary ? { playOnly: playOnlySummary.manifest } : {}),
 });

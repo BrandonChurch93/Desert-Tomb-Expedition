@@ -32,6 +32,7 @@ export const BUILD_INPUT_FILES = [
   'tsconfig.json',
   'vite.config.ts',
   'audio/packs.json',
+  'audio/pack-digests.json',
   'tools/build.mjs',
   'tools/lib/config.mjs',
   'tools/lib/notices.mjs',
@@ -75,6 +76,75 @@ export function packsDigest(root = ROOT) {
     h.update('\0');
   }
   return { count: packFiles.length, bytes, sha256: h.digest('hex') };
+}
+
+/** Read pinned per-pack SHA-256 digests from audio/pack-digests.json (Order 495ja). */
+export function readPackPin(root = ROOT) {
+  const pinPath = join(root, 'audio', 'pack-digests.json');
+  if (!existsSync(pinPath)) return null;
+  return JSON.parse(readFileSync(pinPath, 'utf8'));
+}
+
+/**
+ * Compare sound packs present in audio/private/packs/ against audio/pack-digests.json.
+ * Returns { status, privateRepoCommit, pinned, present, mismatches, missing }.
+ */
+export function verifyPackDigests(root = ROOT, { packDir = join(root, 'audio', 'private', 'packs'), pin = readPackPin(root) } = {}) {
+  if (!pin || !pin.packs) {
+    return { status: 'unpinned', privateRepoCommit: null, pinned: null, present: {}, mismatches: [], missing: [] };
+  }
+  const pinned = pin.packs;
+  const privateRepoCommit = pin.privateRepoCommit ?? null;
+  if (!existsSync(packDir)) {
+    return { status: 'absent', privateRepoCommit, pinned, present: {}, mismatches: [], missing: [] };
+  }
+  const packFiles = readdirSync(packDir).filter((f) => /^pack_.*\.mp3$/i.test(f)).sort();
+  if (packFiles.length === 0) {
+    return { status: 'absent', privateRepoCommit, pinned, present: {}, mismatches: [], missing: [] };
+  }
+  const present = {};
+  for (const name of packFiles) {
+    present[name] = sha256(readFileSync(join(packDir, name)));
+  }
+  const mismatches = [];
+  const missing = [];
+  for (const [name, expected] of Object.entries(pinned)) {
+    if (!(name in present)) {
+      missing.push(name);
+    } else if (present[name] !== expected) {
+      mismatches.push({ file: name, expected, actual: present[name] });
+    }
+  }
+  for (const name of packFiles) {
+    if (!(name in pinned)) {
+      mismatches.push({ file: name, expected: null, actual: present[name] });
+    }
+  }
+  const status = mismatches.length === 0 && missing.length === 0 ? 'match' : 'mismatch';
+  return { status, privateRepoCommit, pinned, present, mismatches, missing };
+}
+
+/**
+ * Throw before Vite builds if packs are present in audio/private/packs/ and differ from audio/pack-digests.json.
+ * When packs are absent, returns the verification record without throwing (preserving today's silent-pack fallback).
+ */
+export function assertPinnedPacks(root = ROOT, opts = {}) {
+  const pin = opts.pin ?? readPackPin(root);
+  const result = verifyPackDigests(root, { ...opts, pin });
+  if (result.status === 'mismatch') {
+    const repo = pin?.privateRepo ?? 'Desert-Tomb-Expedition-Sound';
+    const commit = result.privateRepoCommit ?? 'UNKNOWN';
+    const branch = pin?.privateRepoBranch ? ` (branch ${pin.privateRepoBranch})` : '';
+    const details = [
+      ...result.mismatches.map((m) => `  - ${m.file}: expected ${m.expected ?? '<unpinned>'}, got ${m.actual}`),
+      ...result.missing.map((f) => `  - ${f}: missing from audio/private/packs/`),
+    ].join('\n');
+    throw new Error(
+      `Sound pack SHA-256 mismatch against audio/pack-digests.json:\n${details}\n` +
+      `Check out ${repo} commit ${commit}${branch} into audio/private/ before building.`,
+    );
+  }
+  return result;
 }
 
 /** One hash over tracked build inputs: src/, public/ (excluding git-ignored public/audio/), config/, world/, parts/, index.html, audio/packs.json, configs, and build pipeline (Ruling 538yc). */

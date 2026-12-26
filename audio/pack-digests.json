@@ -1,0 +1,11 @@
+{
+  "privateRepo": "Desert-Tomb-Expedition-Sound",
+  "privateRepoBranch": "candidate/sound-495it",
+  "privateRepoCommit": "613ba9948bc4a0cf63095ee391e6cf4e8fc1913c",
+  "packs": {
+    "pack_beds.mp3": "1eac643f899775f444575a8eaf288b3687a14ea0d860aef2e6d384ceccc8520b",
+    "pack_core.mp3": "4f795847b3cae913908c9627b45d28d219e7e98f2d2b46a7e62a95516ebbd2db",
+    "pack_creatures_escape.mp3": "448b89b1e03744c1f02b5adbadb1263f2b2d4de88f2319c2f373f3873afa21e6",
+    "pack_mechanisms.mp3": "7129f0e31d53f80834670209ab65271b7a7da5fde346da5637ffdfd4e9239dc4"
+  }
+}
