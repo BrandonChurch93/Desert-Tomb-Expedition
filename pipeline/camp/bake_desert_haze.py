@@ -110,27 +110,27 @@ def bake() -> None:
     edge_u = np.power(edge_u, 1.35)
 
     # Vertical envelope:
-    # - Soft ground-kiss entry near v = 0.03..0.28
-    # - Organic noise-modulated upper dissolve well before v = 0.97
-    bottom_fade = smoothstep(0.03, 0.28, V)
-    top_ceiling = 0.68 + 0.26 * (billow - 0.35) + 0.10 * warp_y1
-    top_fade = 1.0 - smoothstep(0.16, np.clip(top_ceiling, 0.42, 0.93), V)
-    top_guard = smoothstep(0.985, 0.82, V)
+    # - Deeply feathered ground-kiss entry near v = 0.10..0.48 so low sand mist dissolves seamlessly
+    # - Organic noise-modulated upper dissolve well before v = 0.96
+    bottom_fade = smoothstep(0.10, 0.48, V)
+    top_ceiling = 0.66 + 0.24 * (billow - 0.35) + 0.08 * warp_y1
+    top_fade = 1.0 - smoothstep(0.18, np.clip(top_ceiling, 0.44, 0.92), V)
+    top_guard = smoothstep(0.98, 0.80, V)
 
-    alpha = np.clip(edge_u * bottom_fade * top_fade * top_guard * raw_density * 1.48, 0.0, 1.0)
+    alpha = np.clip(edge_u * bottom_fade * top_fade * top_guard * raw_density * 1.18, 0.0, 1.0)
 
     # Directional sunset forward-scattering:
-    # Upper & right-facing sunlit wisps glow warm golden-amber (#ffd27a) over warm ochre-sand (#d88a3e)
+    # Warm sunlit sand-gold (#ffcf86) over warm desert ochre (#dca058) — no cool whitish-gray cast
     dy = np.gradient(billow, axis=0)
     dx = np.gradient(billow, axis=1)
-    crest_light = np.clip(0.5 + 1.6 * (-dy) + 0.9 * dx, 0.0, 1.0)
-    sun_scatter = np.clip(0.24 + 0.46 * V + 0.22 * U + 0.24 * crest_light - 0.18 * raw_density, 0.0, 1.0)
+    crest_light = np.clip(0.5 + 1.4 * (-dy) + 0.8 * dx, 0.0, 1.0)
+    sun_scatter = np.clip(0.20 + 0.44 * V + 0.20 * U + 0.20 * crest_light - 0.16 * raw_density, 0.0, 1.0)
 
-    r = 234.0 + (255.0 - 234.0) * sun_scatter
-    g = 202.0 + (240.0 - 202.0) * sun_scatter
-    b = 152.0 + (206.0 - 152.0) * sun_scatter
+    r = 236.0 + (255.0 - 236.0) * sun_scatter
+    g = 186.0 + (214.0 - 186.0) * sun_scatter
+    b = 114.0 + (148.0 - 114.0) * sun_scatter
 
-    # Slight photographic mist softening via Gaussian blur on alpha & color
+    # Silky photographic mist softening via wider Gaussian blur on alpha & color
     rgb_img = Image.fromarray(
         np.stack(
             [
@@ -141,10 +141,10 @@ def bake() -> None:
             axis=-1,
         ),
         mode="RGB",
-    ).filter(ImageFilter.GaussianBlur(radius=1.0))
+    ).filter(ImageFilter.GaussianBlur(radius=1.6))
 
     alpha_u8 = np.clip(np.round(alpha * 255.0), 0, 255).astype(np.uint8)
-    alpha_img = Image.fromarray(alpha_u8, mode="L").filter(ImageFilter.GaussianBlur(radius=1.3))
+    alpha_img = Image.fromarray(alpha_u8, mode="L").filter(ImageFilter.GaussianBlur(radius=2.6))
     # Guarantee exact 0 alpha on the 2-px outer border for clamp-to-edge cleanliness
     a_arr = np.array(alpha_img, dtype=np.uint8)
     a_arr[:2, :] = 0

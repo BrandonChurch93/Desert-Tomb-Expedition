@@ -179,7 +179,7 @@ export function createCampMaterials(
     name: 'camp_desert_haze',
     map: fallbackHaze,
     transparent: true,
-    opacity: 0.26,
+    opacity: 0.22,
     depthWrite: false,
     side: THREE.DoubleSide,
   });

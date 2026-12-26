@@ -297,12 +297,20 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     campLampLight.intensity = 0;
   }
 
+  // Warm bounced sunset rim light nestled at the canyon mouth to soften vertical cutout walls & bathe the interior gap (Cand 6)
+  const canyonRimBaseIntensity = 22.0;
+  const canyonRimLight = new THREE.PointLight(0xffa446, canyonRimBaseIntensity, 17.0, 1.5);
+  canyonRimLight.name = 'camp_canyon_mouth_rim_light';
+  canyonRimLight.position.set(4.59, CAMP_BOUNDS.floorLevel + 3.8, 28.8);
+  canyonRimLight.userData = { lightGroup: 'sun', unit: CAMP_UNIT, areaId: CAMP_AREA_ID };
+
   group.add(sunLight);
   group.add(sunLight.target);
   group.add(skyLight);
   group.add(campLampLight);
+  group.add(canyonRimLight);
 
-  const lights: THREE.Light[] = [sunLight, skyLight, campLampLight];
+  const lights: THREE.Light[] = [sunLight, skyLight, campLampLight, canyonRimLight];
 
   // Precompute deterministic budget statistics
   let triangles = 0;
@@ -378,7 +386,10 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
 
   const syncCampDaylightScope = (root: THREE.Object3D, camera?: THREE.Camera): void => {
     const nightBlend = readEscapeNightBlend(root);
-    materials.sunbeam.opacity = baseSunbeamOpacity * Math.max(0, 1 - nightBlend);
+    const dayWeight = Math.max(0, 1 - nightBlend);
+    canyonRimLight.intensity = canyonRimBaseIntensity * dayWeight;
+    canyonRimLight.visible = nightBlend < 0.99;
+    materials.sunbeam.opacity = baseSunbeamOpacity * dayWeight;
     sunbeamsMesh.visible = nightBlend < 0.99;
     const showGroundShadows = campPropsLoaded && nightBlend < 0.05;
     groundShadowMesh.visible = showGroundShadows;
