@@ -1451,15 +1451,15 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       Math.max(0, (Math.abs(sx) - 1.05) / 0.48),
                       Math.max(0, (Math.abs(sz) - 0.85) / 0.45),
                     );
-                    const spikeBedAO = sny < -0.5 ? 0.24 : 0.0;
-                    const frontRimLift = (sz > 0.65 && sy < 0.16) ? 0.14 : 0.0;
+                    const spikeBedAO = sny < -0.5 ? 0.22 : 0.0;
+                    const frontRimLift = ((sz > 0.55 || sx > 0.80) && sy < 0.18) ? 0.26 : 0.0;
                     const shade = Math.max(
                       0.14,
-                      Math.min(0.92, 0.72 - topRecess * 0.56 - edgeProx * 0.24 - spikeBedAO + frontRimLift),
+                      Math.min(1.04, 0.74 - topRecess * 0.56 - edgeProx * 0.22 - spikeBedAO + frontRimLift),
                     );
-                    sCols[i * 3] = shade * 1.02;
-                    sCols[i * 3 + 1] = shade * 0.92;
-                    sCols[i * 3 + 2] = shade * 0.80;
+                    sCols[i * 3] = shade * 1.04;
+                    sCols[i * 3 + 1] = shade * 1.00;
+                    sCols[i * 3 + 2] = shade * 0.92;
                   }
                   slabGeo.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
                 }
@@ -1552,10 +1552,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       0.42,
                       Math.min(1.42, 0.96 + roughChip * 0.78 + topBevel + rightLight - leftShade - baseAO - seamA * 0.72 - seamB * 0.72 - seamC * 0.78 - keyWell),
                     );
-                    // Bleached cream-limestone tint so the dark verdigris key pops cleanly in silhouette
-                    pCols[i * 3] = shade * (1.03 + rightLight * 0.06);
-                    pCols[i * 3 + 1] = shade * 1.03;
-                    pCols[i * 3 + 2] = shade * (0.98 - leftShade * 0.04);
+                    // Cool-neutral bleached limestone tint neutralizing orange terracotta albedo on shaft & top (S07)
+                    pCols[i * 3] = shade * (0.90 + rightLight * 0.05);
+                    pCols[i * 3 + 1] = shade * 1.00;
+                    pCols[i * 3 + 2] = shade * (1.12 - leftShade * 0.04);
                   }
                   pedGeo.setAttribute('color', new THREE.BufferAttribute(pCols, 3));
                 }
@@ -1706,9 +1706,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 const bakedWebMat = new THREE.MeshLambertMaterial({
                   name: 'keyroom_cobweb_baked',
                   map: remainingAssets.cobwebThreadsMap,
-                  color: 0xe4dcd0,
+                  color: 0xf4efe6,
                   transparent: true,
-                  opacity: 0.72,
+                  opacity: 0.86,
                   side: THREE.DoubleSide,
                   depthWrite: false,
                 });
