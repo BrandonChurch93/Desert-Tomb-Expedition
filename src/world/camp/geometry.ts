@@ -300,33 +300,27 @@ export function buildDesertHazeGeometry(
   const cfg = CAMP_TIER_CONFIG[tier];
   const stream = rng.stream('camp-haze');
 
-  // Wide, low wind-streaked golden desert sand-drift veils across the dune valley, cliff base,
-  // lower tent skirt, and foreground open crate base (S01: smooth horizontal mist, no circular puffs)
+  // Wide, softly feathered warm golden desert sand-drift veils (Cand 6: remove stacked foreground
+  // ribbons so ground mist blends seamlessly into the sand, and add warm sunset canyon-mouth haze)
   const ribbonParts: GeometryPart[] = [];
   const fgLowVeils: Array<{ x: number; y: number; z: number; len: number; h: number; yaw: number }> = [
-    // Low sunlit wind-blown sand-haze veil hugging the foreground open crate base (both sides, camera-facing angle)
-    { x: 22.38, y: CAMP_BOUNDS.floorLevel + 0.21, z: 54.52, len: 3.3, h: 0.54, yaw: 0.58 },
-    { x: 21.82, y: CAMP_BOUNDS.floorLevel + 0.18, z: 53.95, len: 3.6, h: 0.48, yaw: 0.42 },
-    // Low sunlit wind-blown sand-haze veil drifting along the lower canvas tent skirt & shovel/crate foot
-    { x: 18.85, y: CAMP_BOUNDS.floorLevel + 0.25, z: 52.85, len: 4.5, h: 0.68, yaw: 0.44 },
-    { x: 17.65, y: CAMP_BOUNDS.floorLevel + 0.23, z: 53.85, len: 3.8, h: 0.62, yaw: 0.52 },
+    // Two widely spaced, softly feathered low sand-mist veils (no overlapping diagonal stripe)
+    { x: 22.35, y: CAMP_BOUNDS.floorLevel + 0.18, z: 54.45, len: 5.2, h: 0.72, yaw: 0.48 },
+    { x: 18.05, y: CAMP_BOUNDS.floorLevel + 0.24, z: 53.35, len: 6.0, h: 0.88, yaw: 0.36 },
   ];
   const wispSpecs: Array<{ x: number; y: number; z: number; len: number; h: number; yaw: number }> =
     tier === 'film'
       ? [
           ...fgLowVeils,
-          // Low warm dust drifting along the tent's left base and guy-line skirts
-          { x: 16.8, y: CAMP_BOUNDS.floorLevel + 0.34, z: 53.0, len: 6.4, h: 1.05, yaw: 0.22 },
           // Dust veil drifting past tent mouth & behind stacked crates / petrol cans
           { x: 19.6, y: CAMP_BOUNDS.floorLevel + 0.44, z: 50.4, len: 7.4, h: 1.25, yaw: 0.24 },
-          // Low warm backlit dust hugging right edge of foreground open crate & sunlit sand
-          { x: 22.8, y: CAMP_BOUNDS.floorLevel + 0.30, z: 54.5, len: 6.2, h: 0.95, yaw: 0.26 },
           // Wide sunlit golden wind-drift sheet sweeping across mid-ground dune valley & right cliff foot
           { x: 19.6, y: CAMP_BOUNDS.floorLevel + 1.05, z: 42.6, len: 13.5, h: 2.85, yaw: 0.24 },
           { x: 24.4, y: CAMP_BOUNDS.floorLevel + 0.78, z: 45.2, len: 11.2, h: 2.10, yaw: 0.19 },
-          // Soft translucent sunset haze veil inside the canyon gap mouth & staggered low cliff-base drift (z >= 27.5, clear of straight corridor)
-          { x: 5.8, y: CAMP_BOUNDS.floorLevel + 2.5, z: 27.5, len: 9.2, h: 5.2, yaw: 0.46 },
-          { x: 13.8, y: CAMP_BOUNDS.floorLevel + 1.25, z: 35.4, len: 14.2, h: 3.10, yaw: 0.16 },
+          // Warm golden sunset atmospheric haze veils layered inside the canyon mouth opening (softens flat interior wall)
+          { x: 4.59, y: CAMP_BOUNDS.floorLevel + 3.4, z: 27.6, len: 6.4, h: 8.2, yaw: 0.61 },
+          { x: 3.65, y: CAMP_BOUNDS.floorLevel + 3.6, z: 26.2, len: 5.8, h: 8.6, yaw: 0.61 },
+          { x: 15.2, y: CAMP_BOUNDS.floorLevel + 0.90, z: 36.8, len: 15.5, h: 2.25, yaw: 0.22 },
           // Distant rear-horizon golden wind-haze veils softening the sandstone mesa shoulders & silhouettes in 03-camp-back-rough (frustum-culled in camp.test)
           { x: 20.5, y: CAMP_BOUNDS.floorLevel + 12.5, z: 66.0, len: 105.0, h: 28.0, yaw: 0.27 },
           { x: 22.0, y: CAMP_BOUNDS.floorLevel + 7.5, z: 72.0, len: 92.0, h: 24.0, yaw: 0.26 },
@@ -341,12 +335,11 @@ export function buildDesertHazeGeometry(
         ]
       : [
           ...fgLowVeils,
-          { x: 16.8, y: CAMP_BOUNDS.floorLevel + 0.34, z: 53.0, len: 6.4, h: 1.05, yaw: 0.22 },
-          { x: 22.8, y: CAMP_BOUNDS.floorLevel + 0.30, z: 54.5, len: 6.2, h: 0.95, yaw: 0.26 },
           { x: 19.6, y: CAMP_BOUNDS.floorLevel + 1.05, z: 42.6, len: 13.5, h: 2.85, yaw: 0.24 },
-          // Soft translucent sunset haze veil inside the canyon gap mouth & staggered low cliff-base drift on rough tier too
-          { x: 5.8, y: CAMP_BOUNDS.floorLevel + 2.5, z: 27.5, len: 9.2, h: 5.2, yaw: 0.46 },
-          { x: 13.8, y: CAMP_BOUNDS.floorLevel + 1.25, z: 35.4, len: 14.2, h: 3.10, yaw: 0.16 },
+          // Warm golden sunset atmospheric haze veils layered inside the canyon mouth opening on rough tier too
+          { x: 4.59, y: CAMP_BOUNDS.floorLevel + 3.4, z: 27.6, len: 6.4, h: 8.2, yaw: 0.61 },
+          { x: 3.65, y: CAMP_BOUNDS.floorLevel + 3.6, z: 26.2, len: 5.8, h: 8.6, yaw: 0.61 },
+          { x: 15.2, y: CAMP_BOUNDS.floorLevel + 0.90, z: 36.8, len: 15.5, h: 2.25, yaw: 0.22 },
           // Distant rear-horizon golden wind-haze veils softening the sandstone mesa shoulders & silhouettes in 03-camp-back-rough (frustum-culled in camp.test)
           { x: 20.5, y: CAMP_BOUNDS.floorLevel + 12.5, z: 66.0, len: 105.0, h: 28.0, yaw: 0.27 },
           { x: 22.0, y: CAMP_BOUNDS.floorLevel + 7.5, z: 72.0, len: 92.0, h: 24.0, yaw: 0.26 },
