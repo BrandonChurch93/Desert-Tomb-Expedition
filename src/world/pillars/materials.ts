@@ -436,9 +436,9 @@ float pCeilNoise(vec2 p) {
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_patinated_bronze',
     bumpScale: 0.048,
-    color: 0x86a082,
+    color: 0x8a9c80,
     roughness: 0.34,
-    metalness: 0.52,
+    metalness: 0.54,
     emissive: new THREE.Color(0xc89a5c),
     emissiveIntensity: 0.0,
     vertexColors: true,
@@ -459,18 +459,17 @@ float pCeilNoise(vec2 p) {
         if (uSunPoolIntensity > 0.001) {
           vec3 _vDir = normalize(cameraPosition - vBzWorldPos);
           vec3 _n = normalize(vBzWorldNorm);
-          float _fres = pow(1.0 - clamp(abs(dot(_n, _vDir)), 0.0, 1.0), 1.85);
+          float _fres = pow(1.0 - clamp(abs(dot(_n, _vDir)), 0.0, 1.0), 2.15);
           float _topSun = clamp(dot(_n, normalize(vec3(-0.22, 0.86, -0.46))), 0.0, 1.0);
           float _troughSide = clamp(dot(_n, normalize(vec3(sign(vBzWorldPos.x), 0.18, 0.35))), 0.0, 1.0);
           float _nearRightSun = (1.0 - smoothstep(0.6, 2.8, length(vBzWorldPos.xz - vec2(2.0, -32.34)))) * smoothstep(-2.4, -0.6, vBzWorldPos.y);
-          // Luminous verdigris-bronze base readability + warm golden-ivory solar rim on bezel & turned pedestal (SR1 04)
-          vec3 _verdigrisLift = vec3(0.09, 0.14, 0.10) * (0.45 + 0.55 * _fres);
-          vec3 _rimCol = vec3(0.68, 0.58, 0.34) * _fres + vec3(0.62, 0.52, 0.30) * _topSun * (0.45 + 0.55 * _fres) + vec3(0.32, 0.18, 0.07) * _troughSide;
-          totalEmissiveRadiance += (diffuseColor.rgb * (_rimCol * (1.0 + 0.65 * _nearRightSun)) + _verdigrisLift) * uSunPoolIntensity;
+          // 3D-sculpted verdigris-bronze with crisp sunlit golden-ivory Fresnel rim & trough fire bounce (zero flat cutout lift; SR1 04)
+          vec3 _rimCol = vec3(0.56, 0.48, 0.28) * _fres + vec3(0.48, 0.42, 0.24) * _topSun * (0.35 + 0.65 * _fres) + vec3(0.24, 0.14, 0.05) * _troughSide;
+          totalEmissiveRadiance += diffuseColor.rgb * _rimCol * (1.0 + 0.55 * _nearRightSun) * uSunPoolIntensity;
         }`,
       );
   };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-rim-v2';
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-rim-v3';
 
   // Polished antique bronze mirror plate: baked oval sheen & solar strike emissive maps (hall_mirror_face_{albedo,emissive}.png)
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
