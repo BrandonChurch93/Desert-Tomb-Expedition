@@ -355,67 +355,47 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
     const [sx, sy, sz, rx, rz, yaw] = slabBankSpecs[si];
     const c = Math.cos(yaw);
     const s = Math.sin(yaw);
-    // Warm golden sand-dust accumulation banking up around the slab perimeter (Re-Judge 148 Gap 3)
+    // Subtle settled sand-grit banking around slab bases (trimmed so foreground slabs stay crisp)
     pushQuad(
-      sx + 0.08 * c, sy + 0.018, sz + 0.08 * s,
-      rx * 1.18 * c, 0.028, rx * 1.18 * s,
-      -rz * 1.18 * s, 0.022, rz * 1.18 * c,
-      [1.04, 0.82, 0.52],
-      [0.92, 0.70, 0.42],
+      sx + 0.06 * c, sy + 0.012, sz + 0.06 * s,
+      rx * 1.06 * c, 0.018, rx * 1.06 * s,
+      -rz * 1.06 * s, 0.014, rz * 1.06 * c,
+      [0.86, 0.68, 0.44],
+      [0.74, 0.56, 0.34],
     );
-    // Tight dark crevice contact-shadow collar tucked right under the slab rim
-    // (softened slightly on slabs 0 & 2 — nearest right & left foreground — so settled ochre sand blends the shadow rim; T111 & T115)
-    const rimShadow: [number, number, number] =
-      si === 0 ? [0.36, 0.25, 0.14] : si === 2 ? [0.34, 0.24, 0.13] : [0.20, 0.13, 0.07];
+    // Crisp dark crevice contact-shadow collar tucked directly under every foreground slab rim
+    // so broken sandstone edges snap cleanly off the floor (Order 495fp / Ruling 81)
+    const rimShadow: [number, number, number] = [0.09, 0.06, 0.03];
     pushQuad(
-      sx - 0.04 * c, sy + 0.004, sz - 0.04 * s,
-      rx * 0.76 * c, 0, rx * 0.76 * s,
-      -rz * 0.76 * s, 0, rz * 0.76 * c,
+      sx - 0.03 * c, sy + 0.004, sz - 0.03 * s,
+      rx * 0.84 * c, 0, rx * 0.84 * s,
+      -rz * 0.84 * s, 0, rz * 0.84 * c,
       rimShadow,
       rimShadow,
     );
-    if (si === 0 || si === 2) {
-      // Light dusting of settled ochre sand grazing the top bevel of the nearest right & left foreground broken slabs
-      pushQuad(
-        sx - 0.06 * c, sy + 0.072, sz - 0.06 * s,
-        rx * 0.96 * c, 0.016, rx * 0.96 * s,
-        -rz * 0.92 * s, 0.014, rz * 0.92 * c,
-        [1.08, 0.86, 0.55],
-        [0.96, 0.74, 0.44],
-      );
-    }
   }
 
-  // Two low-lying warm torchlit dust-haze falloff veils bridging the foreground
-  // slabs smoothly into the mid-gallery collapse plume (no horizontal slab-slicing plane)
-  pushQuad(-0.30, -2.42, -101.65, 3.25, 0, 0.22, 0, 0.46, 0);
-  pushQuad(0.35, -2.30, -100.35, 3.35, 0, -0.18, 0, 0.62, 0);
+  // Low-lying warm torchlit dust-haze falloff veils pulled behind the foreground rubble
+  // & fallen king (z <= -99.8) so the nearest broken slabs and statue shards read razor-sharp
+  pushQuad(-0.25, -2.38, -99.85, 3.15, 0, 0.18, 0, 0.42, 0);
+  pushQuad(0.30, -2.26, -98.20, 3.25, 0, -0.16, 0, 0.56, 0);
 
-  // Warm golden dust-haze rim veil grazing the upper edge of the far-left foreground
-  // fallen limestone slabs (x ≈ +1.95 z ≈ -100.6 and x ≈ +1.46 z ≈ -102.52; +X is camera-left
-  // in s12) so their upper rims soften naturally into the hazy gold collapse plume (Re-Judge 161 Gap 3)
+  // Subtle golden dust-haze rim veil grazing only the mid-left slab (z ≈ -100.8)
   pushQuad(
-    1.80, -2.35, -100.90,
-    1.48, 0, 0.16,
-    0, 0.38, 0,
-    [1.06, 0.86, 0.56],
-    [0.98, 0.78, 0.48],
+    1.80, -2.36, -100.65,
+    1.30, 0, 0.14,
+    0, 0.32, 0,
+    [0.94, 0.76, 0.48],
+    [0.84, 0.66, 0.40],
   );
+  // Warm golden sand-impact dust plume hugging the right mid-foreground impact cone
+  // (x ≈ -1.92 z ≈ -100.35) where the right sand cascade splashes down
   pushQuad(
-    1.42, -2.54, -102.66,
-    1.08, 0, 0.12,
-    0, 0.25, 0,
-    [0.94, 0.75, 0.48],
-    [0.82, 0.64, 0.40],
-  );
-  // Warm golden sand-impact dust plume hugging the right-foreground fallen limestone slab
-  // (x ≈ -2.05 z ≈ -100.4; -X is camera-right in s12) where the right sand curtain splashes down
-  pushQuad(
-    -1.92, -1.98, -100.68,
-    1.80, 0, -0.18,
-    0, 0.92, 0,
-    [1.14, 0.90, 0.56],
-    [0.98, 0.76, 0.44],
+    -1.92, -2.02, -100.35,
+    1.65, 0, -0.16,
+    0, 0.84, 0,
+    [1.02, 0.82, 0.52],
+    [0.88, 0.68, 0.40],
   );
   // Warm amber-gold backlit dust billow around the crash base of the toppling mid-gallery column
   // (x ≈ -0.55, z ≈ -94.2) so the leaning column anchors into a dramatic torchlit collapse plume (SR3 12 B)
@@ -526,6 +506,101 @@ interface SavedGallerySandMound {
  * escape collapse (`0.05 < progress < 0.85`), plus reversible night-escape
  * brightness matching on `gallery_sand_mound` while `active` is true.
  */
+/**
+ * Builds one merged low-poly geometry (~252 tris, 1 draw call) of crisp, angular
+ * gilded-bronze, enamel scale (lapis/turquoise/crimson), and fractured sandstone
+ * shards scattered around the fallen king and foreground broken flagstones (SR3 12 B).
+ */
+function buildFallenStatueShardsGeometry(): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+
+  // Deterministic LCG for repeatable shard scatter across every run
+  let seed = 0x51a2d9f3;
+  const rnd = (): number => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+
+  // Palette: gilded bronze, lapis enamel, turquoise enamel, crimson enamel, dark-edged sandstone
+  const palette: ReadonlyArray<[number, number, number]> = [
+    [0.92, 0.72, 0.26], // gilded gold chip
+    [0.84, 0.62, 0.20], // burnished bronze shard
+    [0.14, 0.28, 0.56], // lapis enamel scale
+    [0.12, 0.48, 0.48], // turquoise enamel scale
+    [0.58, 0.14, 0.12], // crimson enamel scale
+    [0.44, 0.35, 0.25], // dark fractured sandstone splinter
+    [0.62, 0.51, 0.38], // chiseled limestone chip
+  ];
+
+  // Anchor clusters around the fallen king's waist break, outstretched hand, and foreground slabs
+  const anchors: ReadonlyArray<[number, number, number, number]> = [
+    // [cx, cz, spreadX, spreadZ]
+    [0.35, -102.95, 0.95, 0.48], // right beside fallen king waist & hand
+    [-0.45, -102.65, 0.85, 0.45], // center aisle foreground flagstones
+    [1.15, -102.85, 0.65, 0.42], // camera-left near fallen king head & slab
+    [-1.15, -102.75, 0.68, 0.44], // camera-right near foreground slab
+    [0.10, -101.85, 1.35, 0.52], // mid-foreground between slabs & feet
+  ];
+
+  const floorY = -2.748;
+  const shardCount = 42;
+  for (let i = 0; i < shardCount; i++) {
+    const [ax, az, sx, sz] = anchors[i % anchors.length];
+    const cx = ax + (rnd() - 0.5) * 2 * sx;
+    const cz = az + (rnd() - 0.5) * 2 * sz;
+    const yaw = rnd() * Math.PI * 2;
+    const isStone = i % 3 === 0;
+    const rx = isStone ? 0.055 + rnd() * 0.085 : 0.028 + rnd() * 0.048;
+    const rz = isStone ? 0.040 + rnd() * 0.068 : 0.022 + rnd() * 0.042;
+    const h = isStone ? 0.028 + rnd() * 0.042 : 0.012 + rnd() * 0.022;
+    const col = isStone
+      ? palette[5 + (i % 2)]
+      : palette[i % 5];
+
+    const c = Math.cos(yaw);
+    const s = Math.sin(yaw);
+    const baseIdx = positions.length / 3;
+
+    // 4-corner irregular base + sharp off-center ridge apex (6 tris per shard)
+    const pts: Array<[number, number, number]> = [
+      [-rx * (0.7 + rnd() * 0.4), 0, -rz * (0.6 + rnd() * 0.4)],
+      [rx * (0.7 + rnd() * 0.4), 0, -rz * (0.5 + rnd() * 0.5)],
+      [rx * (0.6 + rnd() * 0.5), 0, rz * (0.7 + rnd() * 0.4)],
+      [-rx * (0.6 + rnd() * 0.4), 0, rz * (0.6 + rnd() * 0.5)],
+      [(rnd() - 0.5) * rx * 0.6, h, (rnd() - 0.5) * rz * 0.6],
+    ];
+    for (let k = 0; k < pts.length; k++) {
+      const [lx, ly, lz] = pts[k];
+      positions.push(cx + lx * c - lz * s, floorY + ly, cz + lx * s + lz * c);
+      const shade = k === 4 ? 1.16 : 0.72 + rnd() * 0.16;
+      colors.push(
+        Math.min(1, col[0] * shade),
+        Math.min(1, col[1] * shade),
+        Math.min(1, col[2] * shade),
+      );
+    }
+    // Side facets + bottom cap
+    indices.push(
+      baseIdx + 0, baseIdx + 1, baseIdx + 4,
+      baseIdx + 1, baseIdx + 2, baseIdx + 4,
+      baseIdx + 2, baseIdx + 3, baseIdx + 4,
+      baseIdx + 3, baseIdx + 0, baseIdx + 4,
+      baseIdx + 0, baseIdx + 3, baseIdx + 2,
+      baseIdx + 0, baseIdx + 2, baseIdx + 1,
+    );
+  }
+
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geo.setIndex(indices);
+  geo.computeVertexNormals();
+  geo.computeBoundingSphere();
+  return geo;
+}
+
 export class EscapeGalleryCollapseController {
   private fxGroup: THREE.Group | null = null;
   private flagMesh: THREE.Mesh | null = null;
@@ -614,12 +689,12 @@ export class EscapeGalleryCollapseController {
     };
     group.add(glowMesh);
 
-    const flagColor = new THREE.Color(0xded4c2).multiplyScalar(ESCAPE_FLAGSTONE_COLOR_SCALE);
+    const flagColor = new THREE.Color(0xcfbba0).multiplyScalar(ESCAPE_FLAGSTONE_COLOR_SCALE);
     const flagMat = new THREE.MeshLambertMaterial({
       color: flagColor,
       vertexColors: true,
-      emissive: new THREE.Color(0x302b22),
-      emissiveIntensity: 0.16,
+      emissive: new THREE.Color(0x181410),
+      emissiveIntensity: 0.02,
       ...(this.loadedAssets ? { map: this.loadedAssets.flagstonesMap } : {}),
     });
     this.disposables.push(flagMat);
@@ -641,6 +716,28 @@ export class EscapeGalleryCollapseController {
     this.flagMesh = flagMesh;
     group.add(flagMesh);
 
+    // Crisp angular gilded-bronze, lapis/turquoise/crimson enamel, and fractured sandstone
+    // shards scattered around the fallen king and foreground rubble slabs (Order 495fp / Ruling 81).
+    const shardGeo = buildFallenStatueShardsGeometry();
+    this.disposables.push(shardGeo);
+    const shardMat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.36,
+      metalness: 0.44,
+      flatShading: true,
+    });
+    this.disposables.push(shardMat);
+    const shardMesh = new THREE.Mesh(shardGeo, shardMat);
+    shardMesh.name = 'escape_fallen_statue_shards';
+    shardMesh.userData = {
+      unit: 'escape',
+      areaId: '9',
+      partId: 'escape.king-lying-broken-across-the-aisle',
+      isStandIn: false,
+      standin: false,
+    };
+    group.add(shardMesh);
+
     const dustFalloffTex = createForegroundDustFalloffTexture();
     if (dustFalloffTex) this.disposables.push(dustFalloffTex);
     const dustFalloffMat = new THREE.MeshBasicMaterial({
@@ -648,7 +745,7 @@ export class EscapeGalleryCollapseController {
       vertexColors: true,
       ...(dustFalloffTex ? { map: dustFalloffTex } : { color: 0xc8a06a }),
       transparent: true,
-      opacity: 0.36,
+      opacity: 0.25,
       depthWrite: false,
       side: THREE.DoubleSide,
     });
@@ -715,6 +812,7 @@ export class EscapeGalleryCollapseController {
       'escape_torch_flames',
       'escape_foreground_dust_falloff',
       'escape_foreground_flagstones',
+      'escape_fallen_statue_shards',
       'escape_ceiling_collapse_depth',
     ];
     const out: THREE.Object3D[] = [];
