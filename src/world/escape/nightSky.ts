@@ -103,17 +103,25 @@ export function computeEscapeNightBlend(
 }
 
 export const ESCAPE_NIGHT_SPEC = {
-  fogColorHex: 0x101e38,
+  fogColorHex: 0x091120,
   fogNear: 58,
   fogFar: 196,
   fogExpDensity: 0.0082,
-  hemiSkyHex: 0x80a2d4,
-  hemiGroundHex: 0x52627c,
-  hemiIntensity: 1.25,
-  moonColorHex: 0xc2d8fc,
-  moonIntensity: 2.35,
-  moonPosition: [-5.5, 22.0, 38.0] as readonly [number, number, number],
-  moonTarget: [0, -0.8, 12] as readonly [number, number, number],
+  // Deep nocturnal indigo fill for S13a so the high-left moonlit key carves crisp
+  // light-and-shadow contrast instead of flat grey-blue (Order 495ff).
+  hemiSkyHex: 0x32476b,
+  hemiGroundHex: 0x0c121e,
+  hemiIntensity: 0.18,
+  // Preserved open-desert starlight fill for Dig Camp at night (S13b, eyeZ >= 19 m).
+  s13bHemiSkyHex: 0x80a2d4,
+  s13bHemiGroundHex: 0x52627c,
+  s13bHemiIntensity: 1.25,
+  // Crisp raking high-upper-left moonlit key matching SR4 13a Front Falls Take 2
+  // without blowing out the upper cliff rock above the cornice into chalky white.
+  moonColorHex: 0xdde8f8,
+  moonIntensity: 2.85,
+  moonPosition: [-24.0, 24.0, 13.0] as readonly [number, number, number],
+  moonTarget: [0.0, 3.0, 2.5] as readonly [number, number, number],
   // Grazing high-left-side moon angle for s13b (progress >= 0.93..1.00)
   // so distant twin mesas and canyon rock ridges catch a faint silver-blue rim
   // and clean 3D plane separation without front-lighting normal-map strata bands.
@@ -121,10 +129,12 @@ export const ESCAPE_NIGHT_SPEC = {
   s13bMoonIntensity: 2.40,
   s13bMoonPosition: [-46.0, 22.0, 32.0] as readonly [number, number, number],
   s13bMoonTarget: [14.0, 0.0, 52.0] as readonly [number, number, number],
-  facadeSpotColorHex: 0xa2bce6,
-  facadeSpotIntensity: 11.5,
-  facadeSpotPosition: [-2.2, 6.2, 10.5] as readonly [number, number, number],
-  facadeSpotTarget: [0.0, 4.8, 1.0] as readonly [number, number, number],
+  // Restrained low-intensity distance-attenuated moon accent placed below cornice height
+  // so the upper cliff never washes chalky-bright while directional shadows stay crisp.
+  facadeSpotColorHex: 0xd4e2f6,
+  facadeSpotIntensity: 3.8,
+  facadeSpotPosition: [-14.0, 6.0, 14.0] as readonly [number, number, number],
+  facadeSpotTarget: [0.5, 2.2, 1.5] as readonly [number, number, number],
   campLampColorHex: 0xffad4e,
   campLampIntensity: 11.5,
   campLampDistance: 34.0,
@@ -535,13 +545,16 @@ export const ESCAPE_ROCK_NIGHT_VERTEX_GLSL = `{
   vec3 escToEye = normalize(cameraPosition - escWp);
   vec2 escUv = vec2(escWp.z + escWp.x * 0.62, escWp.y);
   float escBroad = escRockNoise(escUv * vec2(0.35, 0.90));
-  float escBedY = escWp.y * 1.90 + sin(escWp.y * 1.30 + escBroad * 2.0) * 0.45 + escBroad * 0.40 + sin(escUv.x * 0.33) * 0.18;
-  float escMoonFace = max(dot(escWn, vec3(-0.764, 0.365, 0.531)), 0.0);
-  float escRim = pow(1.0 - abs(dot(escWn, escToEye)), 3.0);
-  float escHeight = smoothstep(-1.0, 9.0, escWp.y);
-  float escLift = 0.0140 + 0.0300 * escHeight
-    + 0.0380 * escMoonFace * (0.35 + 0.65 * escHeight)
-    + 0.0500 * escRim * (0.30 + 0.70 * escHeight);
+  float escBedY = escWp.y * 0.85 + escBroad * 0.65;
+  // High-upper-left raking moon direction matching ESCAPE_NIGHT_SPEC.moonPosition -> moonTarget.
+  float escMoonFace = max(dot(escWn, vec3(-0.715, 0.626, 0.313)), 0.0);
+  // Crisp narrow moonlit rim along protruding inner canyon ridges (SR4 13a).
+  float escRim = pow(1.0 - abs(dot(escWn, escToEye)), 3.8);
+  float escHeight = smoothstep(-0.8, 9.0, escWp.y);
+  // Keep canyon wall shadows deep near-black; confine lift strictly to moon-grazed faces and inner rims.
+  float escLift = 0.0008 + 0.0024 * escHeight
+    + 0.0240 * escMoonFace * (0.30 + 0.70 * escHeight)
+    + 0.0680 * escRim * (0.35 + 0.65 * escHeight);
   vEscRockUv = escUv;
   vEscRockBed = vec3(escBedY, escBroad, escLift);
 }`;
@@ -551,15 +564,9 @@ export const ESCAPE_ROCK_NIGHT_RELIEF_GLSL = `  {
     float escBedY = vEscRockBed.x;
     float escBroad = vEscRockBed.y;
     float escGrain = escRockNoise(escUv * vec2(4.60, 13.0) + 17.0);
-    float escBedF = fract(escBedY);
-    float escBedTone = escRockHash(vec2(floor(escBedY), 3.7));
-    float escSeam = 1.0 - smoothstep(0.0, 0.08, escBedF);
-    float escLip = smoothstep(0.06, 0.12, escBedF) * (1.0 - smoothstep(0.12, 0.30, escBedF));
-    float escLam = abs(fract(escUv.y * 3.66 + escBroad * 0.80 + escGrain * 0.32) - 0.5) * 2.0;
-    float escJoint = 1.0 - smoothstep(0.0, 0.035, abs(fract(escUv.x * 0.38 + escBedTone * 3.1 + escBroad * 0.30) - 0.5));
-    float escRock = (0.72 + 0.44 * escBedTone) * (1.0 + 0.35 * escLip) * (1.0 - 0.50 * escSeam)
-      * (1.0 - 0.22 * escJoint) * (0.82 + 0.36 * escLam) * (0.58 + 0.84 * escGrain) * (0.80 + 0.40 * escBroad);
-    float escDetail = clamp(0.50 + rockLuma * 22.0, 0.50, 1.20);
+    // Natural broken rock grain and broad mottling without artificial horizontal stripe bands (Order 495ff).
+    float escRock = (0.55 + 0.90 * escGrain) * (0.72 + 0.56 * escBroad) * (0.94 + 0.06 * fract(escBedY));
+    float escDetail = clamp(0.45 + rockLuma * 18.0, 0.45, 1.25);
     moonLuma += vEscRockBed.z * escRock * escDetail;
   }`;
 
@@ -698,9 +705,9 @@ if (uEscapeUnlitNightBlend > 0.001) {
           '#include <tonemapping_fragment>',
           `if (uEscapeUnlitNightBlend > 0.001) {
   float rockLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
-  float moonLuma = max(rockLuma * 0.110 + 0.0038, 0.0034);
+  float moonLuma = max(rockLuma * 0.036 + 0.0010, 0.0008);
 ${ESCAPE_ROCK_NIGHT_RELIEF_GLSL}
-  vec3 moonRock = moonLuma * vec3(0.60, 0.72, 1.04);
+  vec3 moonRock = moonLuma * vec3(0.72, 0.80, 0.98);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, moonRock, uEscapeUnlitNightBlend);
 }
 #include <tonemapping_fragment>`,
@@ -1102,6 +1109,14 @@ interface SavedSceneState {
   sunIntensity: number | null;
   sunVisible: boolean | null;
   sunCastShadow: boolean | null;
+  sunShadowBounds: {
+    left: number;
+    right: number;
+    top: number;
+    bottom: number;
+    near: number;
+    far: number;
+  } | null;
   hemiLight: THREE.HemisphereLight | null;
   hemiColor: THREE.Color | null;
   hemiGroundColor: THREE.Color | null;
@@ -1143,11 +1158,16 @@ export class EscapeNightAtmosphereController {
   private nightApplied = false;
   private currentBlend = 0;
   private currentOutdoorFactor = 1;
+  private currentS13bSwing = 0;
   private lateFrontSandRegistered = false;
   private saved: SavedSceneState | null = null;
   private readonly tmpNightFogColor = new THREE.Color(ESCAPE_NIGHT_SPEC.fogColorHex);
   private readonly tmpNightHemiSky = new THREE.Color(ESCAPE_NIGHT_SPEC.hemiSkyHex);
   private readonly tmpNightHemiGround = new THREE.Color(ESCAPE_NIGHT_SPEC.hemiGroundHex);
+  private readonly tmpS13bHemiSky = new THREE.Color(ESCAPE_NIGHT_SPEC.s13bHemiSkyHex);
+  private readonly tmpS13bHemiGround = new THREE.Color(ESCAPE_NIGHT_SPEC.s13bHemiGroundHex);
+  private readonly tmpTargetHemiSky = new THREE.Color();
+  private readonly tmpTargetHemiGround = new THREE.Color();
   private readonly tmpNightLampColor = new THREE.Color(ESCAPE_NIGHT_SPEC.campLampColorHex);
   private readonly tmpNightGroundColor = new THREE.Color(0x6d788b);
   private readonly tmpNightUnlitRockColor = new THREE.Color(0x365ce0);
@@ -1315,6 +1335,10 @@ export class EscapeNightAtmosphereController {
     const raw = typeof enableOrBlend === 'boolean' ? (enableOrBlend ? 1 : 0) : enableOrBlend;
     const blend = Math.max(0, Math.min(1, raw));
     const clampedOutdoor = Math.max(0, Math.min(1, outdoorFactor));
+    const s13bSwing =
+      eyeZ !== null && eyeZ !== undefined
+        ? Math.max(0, Math.min(1, (eyeZ - 19.0) / 4.5))
+        : 0;
     if (blend <= 0.001) {
       this.restore();
       return;
@@ -1322,7 +1346,8 @@ export class EscapeNightAtmosphereController {
     if (
       this.nightApplied &&
       Math.abs(blend - this.currentBlend) < 1e-4 &&
-      Math.abs(clampedOutdoor - this.currentOutdoorFactor) < 1e-4
+      Math.abs(clampedOutdoor - this.currentOutdoorFactor) < 1e-4 &&
+      Math.abs(s13bSwing - this.currentS13bSwing) < 1e-4
     ) {
       if (!this.lateFrontSandRegistered && this.saved) {
         const lateScene = findAncestorScene(anchor);
@@ -1500,6 +1525,16 @@ export class EscapeNightAtmosphereController {
         sunIntensity: sunLight ? sunLight.intensity : null,
         sunVisible: sunLight ? sunLight.visible : null,
         sunCastShadow: sunLight ? sunLight.castShadow : null,
+        sunShadowBounds: sunLight
+          ? {
+              left: sunLight.shadow.camera.left,
+              right: sunLight.shadow.camera.right,
+              top: sunLight.shadow.camera.top,
+              bottom: sunLight.shadow.camera.bottom,
+              near: sunLight.shadow.camera.near,
+              far: sunLight.shadow.camera.far,
+            }
+          : null,
         hemiLight,
         hemiColor: hemiLight ? hemiLight.color.clone() : null,
         hemiGroundColor: hemiLight ? hemiLight.groundColor.clone() : null,
@@ -1677,12 +1712,18 @@ export class EscapeNightAtmosphereController {
         if (s.sunColor) s.sunLight.color.copy(s.sunColor);
         if (s.sunPosition) s.sunLight.position.copy(s.sunPosition);
         if (s.sunTargetPosition) s.sunLight.target.position.copy(s.sunTargetPosition);
+        if (s.sunShadowBounds) {
+          const cam = s.sunLight.shadow.camera;
+          cam.left = s.sunShadowBounds.left;
+          cam.right = s.sunShadowBounds.right;
+          cam.top = s.sunShadowBounds.top;
+          cam.bottom = s.sunShadowBounds.bottom;
+          cam.near = s.sunShadowBounds.near;
+          cam.far = s.sunShadowBounds.far;
+          cam.updateProjectionMatrix();
+        }
       } else {
         const moonFade = Math.min(1, (blend - 0.5) * 2);
-        const s13bSwing =
-          eyeZ !== null && eyeZ !== undefined
-            ? Math.max(0, Math.min(1, (eyeZ - 19.0) / 4.5))
-            : 0;
         const moonColorHex =
           s13bSwing > 0.5 ? ESCAPE_NIGHT_SPEC.s13bMoonColorHex : ESCAPE_NIGHT_SPEC.moonColorHex;
         const moonIntensity =
@@ -1706,17 +1747,33 @@ export class EscapeNightAtmosphereController {
           ESCAPE_NIGHT_SPEC.moonTarget[2] +
             (ESCAPE_NIGHT_SPEC.s13bMoonTarget[2] - ESCAPE_NIGHT_SPEC.moonTarget[2]) * s13bSwing,
         );
+        if (s.sunShadowBounds) {
+          const cam = s.sunLight.shadow.camera;
+          cam.left = -12 + (s.sunShadowBounds.left + 12) * s13bSwing;
+          cam.right = 12 + (s.sunShadowBounds.right - 12) * s13bSwing;
+          cam.top = 14 + (s.sunShadowBounds.top - 14) * s13bSwing;
+          cam.bottom = -6 + (s.sunShadowBounds.bottom + 6) * s13bSwing;
+          cam.near = 1 + (s.sunShadowBounds.near - 1) * s13bSwing;
+          cam.far = 75 + (s.sunShadowBounds.far - 75) * s13bSwing;
+          cam.updateProjectionMatrix();
+        }
       }
     }
     // Confine cool sky-blue hemisphere shift on scene-global `camp_open_sky` to outdoors
     // (`outdoorFactor` ramps 0->1 across the tomb doorway z in [-2.0, +0.5]) so closed
     // interior rooms like the Treasury never pick up cool sky-blue tint (Ruling 538cp).
+    // Blend from S13a's deep nocturnal shadow fill into S13b's open-desert starlight fill via `s13bSwing`.
     const hemiBlend = blend * clampedOutdoor;
     if (s.hemiLight && s.hemiColor && s.hemiGroundColor && s.hemiIntensity !== null) {
-      s.hemiLight.color.lerpColors(s.hemiColor, this.tmpNightHemiSky, hemiBlend);
-      s.hemiLight.groundColor.lerpColors(s.hemiGroundColor, this.tmpNightHemiGround, hemiBlend);
+      this.tmpTargetHemiSky.lerpColors(this.tmpNightHemiSky, this.tmpS13bHemiSky, s13bSwing);
+      this.tmpTargetHemiGround.lerpColors(this.tmpNightHemiGround, this.tmpS13bHemiGround, s13bSwing);
+      const targetHemiIntensity =
+        ESCAPE_NIGHT_SPEC.hemiIntensity +
+        (ESCAPE_NIGHT_SPEC.s13bHemiIntensity - ESCAPE_NIGHT_SPEC.hemiIntensity) * s13bSwing;
+      s.hemiLight.color.lerpColors(s.hemiColor, this.tmpTargetHemiSky, hemiBlend);
+      s.hemiLight.groundColor.lerpColors(s.hemiGroundColor, this.tmpTargetHemiGround, hemiBlend);
       s.hemiLight.intensity =
-        s.hemiIntensity + (ESCAPE_NIGHT_SPEC.hemiIntensity - s.hemiIntensity) * hemiBlend;
+        s.hemiIntensity + (targetHemiIntensity - s.hemiIntensity) * hemiBlend;
     }
     if (s.lampLight && s.lampIntensity !== null && s.lampDistance !== null && s.lampDecay !== null && s.lampColor) {
       s.lampLight.intensity =
@@ -1746,6 +1803,7 @@ export class EscapeNightAtmosphereController {
     this.nightApplied = true;
     this.currentBlend = blend;
     this.currentOutdoorFactor = clampedOutdoor;
+    this.currentS13bSwing = s13bSwing;
   }
 
   public restore(): void {
@@ -1801,6 +1859,16 @@ export class EscapeNightAtmosphereController {
       if (s.sunTargetPosition) s.sunLight.target.position.copy(s.sunTargetPosition);
       if (s.sunVisible !== null) s.sunLight.visible = s.sunVisible;
       if (s.sunCastShadow !== null) s.sunLight.castShadow = s.sunCastShadow;
+      if (s.sunShadowBounds) {
+        const cam = s.sunLight.shadow.camera;
+        cam.left = s.sunShadowBounds.left;
+        cam.right = s.sunShadowBounds.right;
+        cam.top = s.sunShadowBounds.top;
+        cam.bottom = s.sunShadowBounds.bottom;
+        cam.near = s.sunShadowBounds.near;
+        cam.far = s.sunShadowBounds.far;
+        cam.updateProjectionMatrix();
+      }
     }
     if (s.hemiLight && s.hemiColor && s.hemiGroundColor && s.hemiIntensity !== null) {
       s.hemiLight.color.copy(s.hemiColor);
@@ -1826,6 +1894,7 @@ export class EscapeNightAtmosphereController {
     this.nightApplied = false;
     this.currentBlend = 0;
     this.currentOutdoorFactor = 1;
+    this.currentS13bSwing = 0;
     this.lateFrontSandRegistered = false;
   }
 
