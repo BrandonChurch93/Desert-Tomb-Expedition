@@ -49,7 +49,7 @@ export async function loadTombDoor(): Promise<LoadedTombDoor> {
 
   const material = new THREE.MeshLambertMaterial({
     name: 'front_tomb_door_sandstone_pbr',
-    color: new THREE.Color(0xf0c6a6),
+    color: new THREE.Color(0xd6dce4),
     map: albedoMap,
     normalMap,
     normalScale: new THREE.Vector2(1.85, 1.85),
@@ -58,7 +58,7 @@ export async function loadTombDoor(): Promise<LoadedTombDoor> {
     vertexColors: true,
   });
   applyFrontCanyonShadow(material, 'canyonShadowOnly', 'facade');
-  const dayTint = new THREE.Color(0xf0c6a6);
+  const dayTint = new THREE.Color(0xd6dce4);
   const nightTint = new THREE.Color(0xffffff);
 
   const group = new THREE.Group();
@@ -70,6 +70,9 @@ export async function loadTombDoor(): Promise<LoadedTombDoor> {
   gltf.scene.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
       const geo = obj.geometry;
+      if (geo.attributes.uv && !geo.attributes.uv1) {
+        geo.setAttribute('uv1', geo.attributes.uv);
+      }
       if (geo.attributes.uv && !geo.attributes.uv2) {
         geo.setAttribute('uv2', geo.attributes.uv);
       }

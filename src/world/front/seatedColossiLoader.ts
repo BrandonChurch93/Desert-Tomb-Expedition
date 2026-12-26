@@ -49,19 +49,19 @@ export async function loadSeatedColossi(): Promise<LoadedSeatedColossi> {
 
   const material = new THREE.MeshStandardMaterial({
     name: 'front_colossi_sandstone_pbr',
-    color: new THREE.Color(0xf2c8aa),
+    color: new THREE.Color(0xede4da),
     map: albedoMap,
     normalMap,
-    normalScale: new THREE.Vector2(1.75, 1.75),
+    normalScale: new THREE.Vector2(2.15, 2.15),
     roughnessMap: ormMap,
     aoMap: ormMap,
-    aoMapIntensity: 1.45,
+    aoMapIntensity: 1.65,
     roughness: 1.0,
     metalness: 0.0,
     vertexColors: true,
   });
   applyFrontCanyonShadow(material, 'canyonShadowOnly', 'facade');
-  const dayTint = new THREE.Color(0xf2c8aa);
+  const dayTint = new THREE.Color(0xede4da);
   const nightTint = new THREE.Color(0xffffff);
 
   const group = new THREE.Group();
@@ -73,7 +73,10 @@ export async function loadSeatedColossi(): Promise<LoadedSeatedColossi> {
   gltf.scene.traverse((obj) => {
     if (obj instanceof THREE.Mesh) {
       const geo = obj.geometry;
-      // Ensure uv2 exists for aoMap
+      // Ensure uv1 & uv2 exist for aoMap
+      if (geo.attributes.uv && !geo.attributes.uv1) {
+        geo.setAttribute('uv1', geo.attributes.uv);
+      }
       if (geo.attributes.uv && !geo.attributes.uv2) {
         geo.setAttribute('uv2', geo.attributes.uv);
       }

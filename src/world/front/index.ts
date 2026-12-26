@@ -371,11 +371,11 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
             // 1. Carved tomb facade (front.tomb-front-carved-face-in-the-cliff-with-a-star-)
             // Pure canyon shadow mask only (zero procedural surface pass; 100% Rule 56(iv) map-backed).
             if (tombFacadeAsset) {
-              const facadeDayTint = new THREE.Color(0xf0c6a6);
+              const facadeDayTint = new THREE.Color(0xd6dce4);
               const facadeNightTint = new THREE.Color(0xffffff);
               const tombFacadeMat = new THREE.MeshLambertMaterial({
                 name: 'front_tomb_facade_lambert',
-                color: 0xf0c6a6,
+                color: 0xd6dce4,
                 map: tombFacadeAsset.albedoMap,
                 normalMap: tombFacadeAsset.normalMap,
                 normalScale: new THREE.Vector2(1.95, 1.95),
@@ -413,7 +413,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               sandDriftsMat.normalScale.set(1.45, 1.45);
               sandDriftsMat.aoMap = sandDriftsAsset.ormMap;
               sandDriftsMat.aoMapIntensity = 0.95;
-              const sandDayTint = new THREE.Color(0xf5d0b0);
+              const sandDayTint = new THREE.Color(0xdce0e4);
               const sandNightTint = new THREE.Color(0xffffff);
               sandDriftsMat.color.copy(sandDayTint);
               const sandMesh = new THREE.Mesh(sandDriftsAsset.geometry, sandDriftsMat);
@@ -502,12 +502,13 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               materials.canyonRock.aoMap = slotCanyonAsset.ormMap;
               materials.canyonRock.aoMapIntensity = 0.95;
               materials.canyonRock.userData.normalMap = slotCanyonAsset.normalMap;
-              const canyonDayTint = new THREE.Color(0x9a7a68);
+              const canyonDayTint = new THREE.Color(0x766760);
               const canyonNightTint = new THREE.Color(0xffffff);
               materials.canyonRock.color.copy(canyonDayTint);
               slotCanyonWalls.onBeforeRender = (_renderer, scene) => {
                 const nb = readFrontEscapeNightBlend(scene);
                 materials.canyonRock.color.copy(canyonDayTint).lerp(canyonNightTint, nb);
+                setFrontMaterialNightBlend(materials.canyonRock, nb);
               };
             } else if (slotCanyonWalls && looseRocksAsset) {
               const mergedCanyonGeo = mergeIndexedGeometryParts([

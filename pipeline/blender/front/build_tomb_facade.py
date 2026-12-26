@@ -676,21 +676,32 @@ def build_cavetto_cornice(mb: MeshBuilder) -> None:
 
 
 def build_upper_cliff_pylon(mb: MeshBuilder) -> None:
-    """Monumental natural stratified sandstone cliff bedrock rising above the tomb brow (y = 4.24..13.40)."""
+    """Monumental natural stratified sandstone cliff bedrock rising above the tomb brow with a rugged sky notch."""
     x_min, x_max = -4.25, 4.25
-    y_min, y_max = 4.24, 13.40
+    y_min = 4.24
     nx_segs = 36
-    ny_segs = 44
+    ny_segs = 28
     base_v = len(mb.pos)
     bottom_row_pts: list[tuple[float, float, float]] = []
 
+    def cliff_crest_y(wx: float) -> float:
+        # Rugged natural canyon-rim notch: dips to y ~ 4.76..4.90 across |x| < 1.5 m
+        # (stays cleanly above front.test's y=4.61 top frame edge so day view stays solid rock,
+        # while opening a dramatic starry night sky notch above the brow in escape.s13a where y_top=5.43!)
+        ax = abs(wx)
+        shoulder = smoothstep(1.05, 3.35, ax)
+        crag = fbm2(wx * 1.15 + 3.7, 9.2, 3) * 0.24
+        asym = 0.14 * math.sin(wx * 0.65 + 0.5)
+        return clamp(4.78 + shoulder * 2.15 + crag + asym, 4.72, 7.60)
+
     for iy in range(ny_segs + 1):
         ty = iy / ny_segs
-        wy = y_min + (y_max - y_min) * ty
         for ix in range(nx_segs + 1):
             tx = ix / nx_segs
             wx = x_min + (x_max - x_min) * tx
             ax = abs(wx)
+            y_crest = cliff_crest_y(wx)
+            wy = y_min + (y_crest - y_min) * ty
 
             # Flanking cliff cheeks align cleanly to cheek_front_z(4.36) ~= 0.752 at y = 4.24..4.36
             # (eliminating the 0.29 m open floating-sheet overhang gap above both ends of the cornice).
@@ -702,14 +713,14 @@ def build_upper_cliff_pylon(mb: MeshBuilder) -> None:
             crack_x = abs(math.sin((wx + fbm2(wx * 0.5, wy * 0.35, 2) * 0.45) * 1.45))
             v_fissure = -smoothstep(0.10, 0.0, crack_x) * 0.14
             # Smooth tie-in right at y = 4.24..4.95 where it meets the brow top ledge and lower cheeks
-            base_blend = smoothstep(0.0, 0.09, ty)
+            base_blend = smoothstep(0.0, 0.12, ty)
             wz = 0.62 + cheek_proj + (st + macro_rock + v_fissure) * base_blend
 
             # Baked cliff illumination & strata crevice AO
             brow_shelf_ao = smoothstep(5.15, 4.24, wy) * 0.20
             cheek_ao = smoothstep(2.35, 3.65, ax) * 0.38
             strata_ao = clamp(-(st + v_fissure) * 1.45, 0.0, 0.28)
-            high_sun = smoothstep(5.0, 9.5, wy) * 0.14
+            high_sun = smoothstep(4.6, 6.8, wy) * 0.12
             diag_sun = clamp((-wx * 0.18 + (wy - 4.5) * 0.14) * 0.45 + 0.42, 0.0, 1.0) * 0.10
             cliff_ao = min(0.56, brow_shelf_ao + cheek_ao + strata_ao)
             sh = (1.0 - cliff_ao) * (1.0 + high_sun + diag_sun)
@@ -783,39 +794,90 @@ def generate_pbr_maps(out_dir: Path, size: int = 1024) -> None:
     yy = np.linspace(0.0, 2.0 * np.pi, size, endpoint=False, dtype=np.float32)[:, None]
     xx = np.linspace(0.0, 2.0 * np.pi, size, endpoint=False, dtype=np.float32)[None, :]
 
-    # Subtle horizontal sedimentary sandstone bedding + fine dressed chisel tooling
-    bed = 0.5 + 0.5 * np.sin(yy * 7.0 + n1 * 2.2 + np.sin(yy * 17.0) * 0.28)
+    # Subtle horizontal sedimentary sandstone bedding + weathered stress fissures + fine dressed chisel tooling
+    bed = 0.5 + 0.5 * np.sin(yy * 7.0 + n1 * 2.4 + np.sin(yy * 17.0) * 0.30)
     chisel = 0.5 + 0.5 * np.sin(xx * 42.0 - yy * 14.0 + n3 * 2.4)
-    pits = np.clip((n4 * 0.55 + n5 * 0.45 - 0.72) * 2.8, 0.0, 1.0)
+    pits = np.clip((n4 * 0.55 + n5 * 0.45 - 0.68) * 3.1, 0.0, 1.0)
+
+    # Authentic horizontal sedimentary bedding joints + jagged piecewise-linear sandstone stress fractures
+    # (zero closed contour loops: fractures are real open-ended geological crack lines)
+    cracks = np.zeros((size, size), dtype=np.float32)
+    # 1. Irregular horizontal sedimentary bedding seams (gentle warp < 0.06 rad, never wrapping)
+    y_norm = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)[:, None]
+    x_norm = np.linspace(0.0, 1.0, size, endpoint=False, dtype=np.float32)[None, :]
+    for y_pos, width, strength in ((0.17, 0.0045, 0.55), (0.44, 0.0055, 0.72), (0.71, 0.0040, 0.48), (0.89, 0.0050, 0.62)):
+        warp = (n1 - 0.5) * 0.022 + (n2 - 0.5) * 0.008
+        dy_j = np.abs(((y_norm + warp - y_pos + 0.5) % 1.0) - 0.5)
+        seam_mask = np.clip((n1 * 0.6 + n2 * 0.4 - 0.22) * 2.1, 0.0, 1.0)
+        cracks = np.maximum(cracks, np.exp(-((dy_j / width) ** 2)) * strength * seam_mask)
+
+    # 2. Deterministic open-ended jagged sandstone fracture lines (tapered at both ends)
+    rng_c = np.random.default_rng(6299)
+    for _ in range(18):
+        x0 = float(rng_c.uniform(0.0, 1.0))
+        y0 = float(rng_c.uniform(0.0, 1.0))
+        angle = float(rng_c.choice([0.0, 0.5 * math.pi, 0.25 * math.pi, -0.28 * math.pi]) + rng_c.uniform(-0.22, 0.22))
+        length = float(rng_c.uniform(0.10, 0.34))
+        steps = 24
+        px, py = x0, y0
+        half_w = float(rng_c.uniform(1.4, 2.8))
+        depth = float(rng_c.uniform(0.45, 0.88))
+        for si in range(steps):
+            t_s = si / max(1, steps - 1)
+            taper = math.sin(t_s * math.pi) ** 0.7
+            ang_j = angle + float(rng_c.uniform(-0.38, 0.38))
+            nx_p = px + math.cos(ang_j) * (length / steps)
+            ny_p = py + math.sin(ang_j) * (length / steps)
+            # Rasterize short jagged segment onto tileable grid
+            n_sub = max(3, int(math.hypot(nx_p - px, ny_p - py) * size * 1.4))
+            for k in range(n_sub):
+                fk = k / max(1, n_sub - 1)
+                cx_i = int((px + (nx_p - px) * fk) * size) % size
+                cy_i = int((py + (ny_p - py) * fk) * size) % size
+                r_px = int(math.ceil(half_w)) + 1
+                for oy in range(-r_px, r_px + 1):
+                    for ox in range(-r_px, r_px + 1):
+                        d2 = (ox * ox + oy * oy) / (half_w * half_w)
+                        if d2 < 2.2:
+                            val = math.exp(-d2 * 1.35) * depth * taper
+                            yy_i = (cy_i + oy) % size
+                            xx_i = (cx_i + ox) % size
+                            if val > cracks[yy_i, xx_i]:
+                                cracks[yy_i, xx_i] = val
+            px, py = nx_p, ny_p
+
+    spall = np.clip((n2 * 0.55 + n3 * 0.45 - 0.66) * 3.0, 0.0, 1.0) * (0.20 + 0.80 * cracks)
 
     h = np.clip(
-        0.52
-        + (n1 - 0.5) * 0.14
-        + (n2 - 0.5) * 0.11
-        + (n3 - 0.5) * 0.095
-        + (n4 - 0.5) * 0.075
-        + (n5 - 0.5) * 0.050
-        + (bed - 0.5) * 0.070
-        + (chisel - 0.5) * 0.022
-        - pits * 0.045,
+        0.54
+        + (n1 - 0.5) * 0.15
+        + (n2 - 0.5) * 0.12
+        + (n3 - 0.5) * 0.10
+        + (n4 - 0.5) * 0.080
+        + (n5 - 0.5) * 0.055
+        + (bed - 0.5) * 0.095
+        + (chisel - 0.5) * 0.024
+        - pits * 0.070
+        - cracks * 0.22
+        - spall * 0.08,
         0.0,
         1.0,
     )
 
-    # Warm sunlit Egyptian sandstone calibrated to SR2 02 Tomb Front (~RGB 206, 165, 122) & F8 door
-    tone = 0.92 + h * 0.15 - pits * 0.045
-    r = np.clip(208.0 * tone + (n2 - 0.5) * 8.0 + (n4 - 0.5) * 4.5 + (bed - 0.5) * 5.0, 68, 244)
-    g = np.clip(167.0 * tone + (n2 - 0.5) * 6.5 + (n4 - 0.5) * 3.8 + (bed - 0.5) * 3.8, 48, 224)
-    b = np.clip(123.0 * tone + (n1 - 0.5) * 5.5 + (n4 - 0.5) * 3.0, 32, 192)
+    # Weathered sunlit Egyptian desert sandstone calibrated to SR2 02 Tomb Front (less flat orange, richer stone patina)
+    tone = 0.90 + h * 0.18 - pits * 0.060 - cracks * 0.24 - spall * 0.08
+    r = np.clip(206.0 * tone + (n2 - 0.5) * 11.0 + (n4 - 0.5) * 5.5 + (bed - 0.5) * 7.0, 52, 244)
+    g = np.clip(170.0 * tone + (n2 - 0.5) * 9.0 + (n4 - 0.5) * 4.5 + (bed - 0.5) * 5.2, 40, 224)
+    b = np.clip(134.0 * tone + (n1 - 0.5) * 7.5 + (n4 - 0.5) * 3.8, 30, 196)
 
     albedo = np.stack([r, g, b], axis=-1).astype(np.uint8)
     Image.fromarray(albedo, mode="RGB").quantize(
         colors=192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
     ).save(out_dir / "tomb_facade_albedo.png", optimize=True)
 
-    # Tangent-space normal map matching F8 tomb door tactile grain strength at 1.0 m
-    dx = (np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)) * 2.15
-    dy = (np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)) * 2.15
+    # Tangent-space normal map with crisp carved stone fissures, bedding ledges & tactile sandstone grain
+    dx = (np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)) * 2.85
+    dy = (np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)) * 2.85
     nz = np.ones_like(h)
     inv = 1.0 / np.sqrt(dx * dx + dy * dy + nz * nz)
     n_rgb = np.stack([
@@ -827,10 +889,10 @@ def generate_pbr_maps(out_dir: Path, size: int = 1024) -> None:
         colors=192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
     ).save(out_dir / "tomb_facade_normal.png", optimize=True)
 
-    # ORM map: R = AO (0.76..1.0), G = Roughness (0.85..0.96 matte sandstone), B = Metalness (0)
-    trough = np.clip((0.50 - h) * 2.4, 0.0, 1.0)
-    ao = np.clip((0.97 - trough * 0.22 - pits * 0.08) * 255.0, 175, 255)
-    rough = np.clip((0.88 + trough * 0.06 - (n1 - 0.5) * 0.04) * 255.0, 210, 248)
+    # ORM map: R = AO (deeper in fissures & pits), G = Roughness (matte weathered sandstone), B = Metalness (0)
+    trough = np.clip((0.52 - h) * 2.5, 0.0, 1.0)
+    ao = np.clip((0.97 - trough * 0.24 - pits * 0.10 - cracks * 0.34) * 255.0, 128, 255)
+    rough = np.clip((0.88 + trough * 0.07 + cracks * 0.06 - (n1 - 0.5) * 0.04) * 255.0, 210, 252)
     metal = np.zeros_like(ao)
     orm_rgb = np.stack([ao, rough, metal], axis=-1).astype(np.uint8)
     Image.fromarray(orm_rgb, mode="RGB").quantize(
