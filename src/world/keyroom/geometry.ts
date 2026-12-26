@@ -1365,8 +1365,8 @@ export function buildKeyroomGeometry(
         + Math.exp(-(jointZ * jointZ) / (0.028 * 0.028)) * 0.34;
 
       // Darken recessed interior reveals, underside of lintel/sill, and wall-contact seam for deep carved 3D relief (S07)
-      const inwardDark = Math.max(0, (-2.46 - vx) / 0.30) * 0.64;
-      const underDark = Math.max(0, -ny) * 0.42;
+      const inwardDark = Math.max(0, (-2.44 - vx) / 0.28) * 0.82;
+      const underDark = Math.max(0, -ny) * 0.56;
       // Pale dusty limestone outer sill ledge, front sill lip, and torch-facing (-Z) jamb catch warm firelight while near (+Z) jamb sits in richer shadow (S07)
       const outerSillBand = vy < -2.60 && ny > 0.5
         ? Math.max(0, Math.min(1, (vx + 2.74) / 0.34))
@@ -1879,25 +1879,52 @@ export function buildKeyroomGeometry(
     { solidName: 'Far-door atmospheric dust haze and light shafts', kind: 'effect' },
   ).position.set(0.08, -2.36, -69.42);
 
-  // 13d. Diagonal volumetric golden sunbeams cutting from upper-right ceiling gap across spikes & key pedestal (S07, Order 495dy)
+  // 13d. Crisp diagonal golden light shafts slanting down-left from the right wall torch / upper-right gap (S07, Order 495fn)
+  // Subdivided ribbons with Gaussian lateral falloff baked into vertex colors AFTER mergeGeometryParts (using plane UVs).
   const sunbeamParts: GeometryPart[] = [
+    // Primary crisp shaft slanting down-left from the right-wall torch across the far exit doorway
     {
-      geometry: new THREE.PlaneGeometry(0.66, 3.45),
-      matrix: makeTransform(0.45, -1.78, -68.15, 0.06, -0.18, -0.44),
+      geometry: new THREE.PlaneGeometry(0.28, 3.15, 6, 8),
+      matrix: makeTransform(0.42, -2.18, -69.18, 0.02, -0.18, -0.64),
     },
+    // Upper parallel crisp shaft grazing the upper exit lintel & doorway
     {
-      geometry: new THREE.PlaneGeometry(0.54, 3.25),
-      matrix: makeTransform(-0.18, -1.96, -67.65, 0.08, -0.12, -0.42),
+      geometry: new THREE.PlaneGeometry(0.22, 2.95, 6, 8),
+      matrix: makeTransform(0.58, -1.78, -69.28, 0.02, -0.20, -0.62),
     },
+    // Lower parallel crisp shaft cutting toward the right floor & pedestal base
     {
-      geometry: new THREE.PlaneGeometry(0.60, 3.35),
-      matrix: makeTransform(1.02, -1.72, -68.72, 0.05, -0.24, -0.46),
+      geometry: new THREE.PlaneGeometry(0.24, 2.85, 6, 8),
+      matrix: makeTransform(0.34, -2.56, -69.05, 0.02, -0.16, -0.65),
+    },
+    // Fine accent shaft from upper-right gap across the right third
+    {
+      geometry: new THREE.PlaneGeometry(0.18, 2.75, 6, 8),
+      matrix: makeTransform(0.76, -2.12, -68.92, 0.03, -0.24, -0.60),
     },
   ];
+  const sunbeamGeo = mergeGeometryParts(sunbeamParts);
+  {
+    const uv = sunbeamGeo.attributes.uv as THREE.BufferAttribute;
+    const cols = new Float32Array(uv.count * 3);
+    for (let i = 0; i < uv.count; i++) {
+      const u = uv.getX(i) * 2 - 1; // -1..1 across shaft width
+      const v = uv.getY(i); // 0 (bottom) .. 1 (top)
+      // Sharp narrow beam core dropping cleanly to zero at ribbon edges
+      const lateral = Math.pow(Math.max(0, 1 - u * u), 2.2);
+      // Taper smoothly at both ends, brighter toward the upper-right light source
+      const vertical = Math.pow(Math.sin(Math.min(1, Math.max(0, v)) * Math.PI), 0.78) * (0.38 + 0.62 * v);
+      const intensity = lateral * vertical;
+      cols[i * 3] = intensity * 1.08;
+      cols[i * 3 + 1] = intensity * 0.88;
+      cols[i * 3 + 2] = intensity * 0.52;
+    }
+    sunbeamGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  }
   const sunbeamsMesh = registerMesh(
     'keyroom_sunbeams',
-    mergeGeometryParts(sunbeamParts),
-    materials.exitHaze,
+    sunbeamGeo,
+    materials.sunbeam,
     { solidName: 'Diagonal golden sunbeams through ceiling shaft', kind: 'effect' },
   );
   sunbeamsMesh.renderOrder = 4;
