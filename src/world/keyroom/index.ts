@@ -403,9 +403,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       applied = true;
     });
     if (applied) {
-      // Scale up and step the bronze gear assembly slightly forward in the wall niche so it fills the frame with 3D relief (Order 495dy)
-      assembly.scale.multiplyScalar(1.24);
-      assembly.position.x += 0.09;
+      // Scale up the bronze gear assembly and seat it deeper in the dark-iron niche for dramatic relief (Order 495fn)
+      assembly.scale.multiplyScalar(1.38);
+      assembly.position.x += 0.03;
       heroCounterweightWeathered = true;
     }
   };
@@ -422,12 +422,12 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
-        // Powdery matte celadon-verdigris patina over weathered antique bronze (S07),
-        // with pale chalky sage-mint dust on upward/torch-facing crests and deep dark bronze on undersides
-        cloned.metalness = 0.16;
-        cloned.roughness = 0.58;
-        cloned.envMapIntensity = 1.85;
-        cloned.color.setRGB(1.42, 1.54, 1.44);
+        // Powdery oxidized verdigris-emerald patina over burnished antique bronze (S07, Order 495fn),
+        // tuned for upright profile viewing so the sun-ray bow & bit teeth read brightly with zero emissive
+        cloned.metalness = 0.14;
+        cloned.roughness = 0.46;
+        cloned.envMapIntensity = 2.35;
+        cloned.color.setRGB(1.78, 2.08, 1.74);
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
 
@@ -446,25 +446,27 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
             const spanX = Math.max(0.05, maxX - minX);
             const colors = new Float32Array(norm.count * 3);
             for (let i = 0; i < norm.count; i++) {
-              // Powdery pale celadon-sage highlight on upward & right-torch ridges, grounded dark cast-bronze underside
+              // Post-upright tilt (rotation.x = -PI/2): local +Y faces camera (+Z) and local -Z points UP (+Y)
               const nx = norm.getX(i);
               const ny = norm.getY(i);
               const nz = norm.getZ(i);
+              const upWorld = -nz;
+              const camFace = Math.abs(ny);
               const xNorm = pos ? Math.max(0, Math.min(1, (pos.getX(i) - minX) / spanX)) : 0.5;
               const endFeature = Math.max(
-                Math.max(0, 1 - xNorm / 0.34), // sun-ray bow end
-                Math.max(0, (xNorm - 0.68) / 0.32), // stepped bit teeth end
+                Math.max(0, 1 - xNorm / 0.36), // sun-ray bow end
+                Math.max(0, (xNorm - 0.66) / 0.34), // stepped bit teeth end
               );
-              const topCatch = Math.max(0, Math.min(1, (ny + 0.22) / 0.88));
-              const underAO = Math.max(0, Math.min(1, (-ny - 0.16) / 0.72));
-              const rightTorch = Math.max(0, nx * 0.54 + ny * 0.76 + Math.abs(nz) * 0.22);
-              const crestGlint = Math.pow(topCatch, 1.85) * (0.50 + 0.50 * endFeature);
-              const rim = (0.78 + topCatch * 0.58 + rightTorch * 0.30 + crestGlint * 0.34) * (1.0 - underAO * 0.48);
-              const patinaMix = Math.min(1, topCatch * 0.88 + rightTorch * 0.26);
-              const bronzeEdge = Math.min(1, crestGlint * 0.48 + Math.max(0, nx) * 0.18);
-              colors[i * 3] = rim * (0.80 + patinaMix * 0.36 + bronzeEdge * 0.30);
-              colors[i * 3 + 1] = rim * (0.90 + patinaMix * 0.40 + bronzeEdge * 0.14);
-              colors[i * 3 + 2] = rim * (0.86 + patinaMix * 0.38 - bronzeEdge * 0.04);
+              const topCatch = Math.max(0, Math.min(1, (upWorld + 0.30) / 0.90));
+              const underAO = Math.max(0, Math.min(1, (-upWorld - 0.25) / 0.75));
+              const rightTorch = Math.max(0, nx * 0.55 + upWorld * 0.65 + camFace * 0.45);
+              const crestGlint = Math.pow(Math.max(topCatch, camFace * 0.75), 1.5) * (0.55 + 0.45 * endFeature);
+              const rim = (0.92 + topCatch * 0.52 + camFace * 0.34 + rightTorch * 0.32 + crestGlint * 0.34) * (1.0 - underAO * 0.35);
+              const patinaMix = Math.min(1, topCatch * 0.70 + camFace * 0.50);
+              const bronzeEdge = Math.min(1, crestGlint * 0.45 + Math.max(0, nx) * 0.20);
+              colors[i * 3] = rim * (0.82 + patinaMix * 0.38 + bronzeEdge * 0.28);
+              colors[i * 3 + 1] = rim * (0.96 + patinaMix * 0.46 + bronzeEdge * 0.14);
+              colors[i * 3 + 2] = rim * (0.88 + patinaMix * 0.40 - bronzeEdge * 0.04);
             }
             obj.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
             cloned.vertexColors = true;
@@ -477,8 +479,49 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       }
     });
     if (applied) {
+      // Scale up and stand the ornate key cleanly upright, resting flush on the pedestal top with zero air gap (Order 495fn)
+      heroKey.scale.multiplyScalar(1.40);
+      heroKey.rotation.x = -Math.PI * 0.5;
+      heroKey.rotation.y = 0.08;
+      heroKey.position.y = 0.018;
       heroTombKeyPolished = true;
     }
+  };
+
+  // Mount a companion right-wall sconce (cloned from the already-built Blender torch in keyroom_wall_torches_built)
+  // on the far-right wall inside the S07 camera frame ([1.28, -1.82, -69.45]), slaved to torchLit[1] so it stays
+  // strictly off in darkest-case unlit scenes and adds zero stand-ins, zero extra lights, and zero gameplay changes (Order 495fn).
+  let visibleRightTorchFlame: THREE.Object3D | null = null;
+  let sourceRightTorchFlame: THREE.Object3D | null = null;
+  const mountVisibleRightWallTorchIfMounted = (): void => {
+    if (visibleRightTorchFlame) return;
+    const torchesRoot = group.getObjectByName('keyroom_wall_torches_built');
+    if (!torchesRoot) return;
+    const srcBracket = torchesRoot.getObjectByName('keyroom_torch_right_wall_bracket_built');
+    const srcTorch = torchesRoot.getObjectByName('keyroom_torch_right_wall_built');
+    if (!srcBracket || !srcTorch) return;
+    sourceRightTorchFlame = srcTorch.getObjectByName('keyroom_torch_right_wall_flame_built') ?? null;
+
+    const companionDz = -69.45 - KEYROOM_TORCHES[1].bracketPos[2];
+    const companionDy = -1.82 - KEYROOM_TORCHES[1].bracketPos[1];
+
+    const bracketClone = srcBracket.clone(true);
+    bracketClone.name = 'keyroom_torch_right_s07_bracket_built';
+    bracketClone.position.z += companionDz;
+    bracketClone.position.y += companionDy;
+    torchesRoot.add(bracketClone);
+
+    const torchClone = srcTorch.clone(true);
+    torchClone.name = 'keyroom_torch_right_s07_built';
+    torchClone.position.z += companionDz;
+    torchClone.position.y += companionDy;
+    const flameClone = torchClone.getObjectByName('keyroom_torch_right_wall_flame_built');
+    if (flameClone) {
+      flameClone.name = 'keyroom_torch_right_s07_flame_built';
+      flameClone.visible = Boolean(torchLit[1]);
+      visibleRightTorchFlame = flameClone;
+    }
+    torchesRoot.add(torchClone);
   };
 
   // Apply cast-iron counterweight weathering and tomb-key patina synchronously the moment
@@ -492,6 +535,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     }
     if (child.name === 'hero_tomb_key' || child.getObjectByName('hero_tomb_key')) {
       polishHeroTombKeyIfMounted();
+    }
+    if (child.name === 'keyroom_wall_torches_built' || child.getObjectByName('keyroom_wall_torches_built')) {
+      mountVisibleRightWallTorchIfMounted();
     }
   });
   built.keyMesh.addEventListener('childadded', (event) => {
@@ -523,6 +569,14 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
 
   const applyTorchState = (t: number): void => {
     setTorchPlumeTime(materials, t);
+    mountVisibleRightWallTorchIfMounted();
+    if (visibleRightTorchFlame) {
+      visibleRightTorchFlame.visible = Boolean(torchLit[1]);
+      if (sourceRightTorchFlame) {
+        visibleRightTorchFlame.scale.copy(sourceRightTorchFlame.scale);
+        visibleRightTorchFlame.rotation.copy(sourceRightTorchFlame.rotation);
+      }
+    }
     // The entry wall holds back the Bridge's fire light only as far as the room's own torches burn.
     setKeyroomBridgeHold(torchLit);
     for (let i = 0; i < KEYROOM_TORCHES.length; i++) {
@@ -643,8 +697,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     for (let i = 0; i < torchLit.length; i++) torchLit[i] = typeof state === 'boolean' ? state : Boolean(state[i]);
     const lit = torchLit.some(Boolean);
     areTorchesLit = lit;
-    materials.sandCurtain.emissiveIntensity = lit ? (loadedSharedSandMaps ? 0.26 : 0.62) : 0.0;
-    materials.exitHaze.opacity = lit ? 0.28 : 0.0;
+    materials.sandCurtain.emissiveIntensity = lit ? (loadedSharedSandMaps ? 0.08 : 0.25) : 0.0;
+    materials.exitHaze.opacity = lit ? 0.08 : 0.0;
+    materials.sunbeam.opacity = lit ? 0.34 : 0.0;
     applyTorchState(lastTime);
   };
 
@@ -953,24 +1008,32 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         const hf = 1 - hDist / 0.44;
                         shade *= 1.0 - 0.46 * hf * hf;
                       }
-                      // Carved left gear-recess interior (vx < -2.56): keep perimeter contact AO at jamb/lintel/sill corners
-                      // while catching warm indirect chamber torchlight on the back masonry behind the bronze gear and counterweight drum
-                      // so verdigris spokes and iron drum read cleanly in silhouette at normal viewing distance (Re-Judge 213 Gap 2)
-                      if (vx < -2.56 && vz > -69.75 && vz < -68.25 && vy > -2.85 && vy < -1.15) {
-                        const recDepth = Math.max(0, Math.min(1, (-2.56 - vx) / 0.24));
-                        const topPocket = Math.max(0, Math.min(1, (vy - -1.55) / 0.40));
-                        const botPocket = Math.max(0, Math.min(1, (-2.48 - vy) / 0.35));
-                        const zEdge = Math.max(0, Math.min(1, (Math.abs(vz - -69.00) - 0.34) / 0.24));
-                        const perimeterAO = Math.min(1, topPocket * 0.72 + botPocket * 0.65 + zEdge * 0.55);
+                      // Warm local firelight wash on the right sandstone wall behind the S07 companion wall torch ([1.28, -1.82, -69.45])
+                      if (vx > 1.24 && Math.abs(ny) < 0.5) {
+                        const rTorchDist = Math.hypot(vy - -1.48, vz - -69.45);
+                        if (rTorchDist < 1.35) {
+                          const rt = Math.pow(1 - rTorchDist / 1.35, 1.6);
+                          shade *= 1.0 + 0.56 * rt;
+                          rTint *= 1.0 + 0.20 * rt;
+                          gTint *= 1.0 + 0.07 * rt;
+                          bTint *= 1.0 - 0.14 * rt;
+                        }
+                      }
+                      // Carved left gear-recess interior (vx < -2.52): deep cobwebbed dark-iron void so the bronze gears
+                      // and counterweight drum read in dramatic 3D silhouette inside an enlarged shadowy alcove (Order 495fn)
+                      if (vx < -2.52 && vz > -69.85 && vz < -68.15 && vy > -2.90 && vy < -1.10) {
+                        const recDepth = Math.max(0, Math.min(1, (-2.52 - vx) / 0.22));
+                        const topPocket = Math.max(0, Math.min(1, (vy - -1.48) / 0.42));
+                        const botPocket = Math.max(0, Math.min(1, (-2.46 - vy) / 0.38));
+                        const zEdge = Math.max(0, Math.min(1, (Math.abs(vz - -69.00) - 0.32) / 0.30));
+                        const perimeterAO = Math.min(1, topPocket * 0.85 + botPocket * 0.78 + zEdge * 0.68);
                         const axleDist = Math.hypot(vy - -1.95, vz - -69.02);
-                        const greaseHalo = Math.exp(-(axleDist * axleDist) / (0.38 * 0.38)) * 0.14;
-                        const cavAO = Math.min(0.68, Math.pow(recDepth, 0.85) * (0.24 + 0.36 * perimeterAO + greaseHalo));
-                        // Warm reflected torchlight wash across the center back wall behind the gear spokes & counterweight drum
-                        const centerGlow = Math.exp(-Math.pow((vy - -2.02) / 0.58, 2) - Math.pow((vz - -69.02) / 0.52, 2)) * Math.pow(recDepth, 0.65);
-                        shade *= (1.0 - cavAO) * (1.0 + 0.68 * centerGlow);
-                        rTint *= (1.0 - 0.08 * cavAO) * (1.0 + 0.18 * centerGlow);
-                        gTint *= (1.0 - 0.10 * cavAO) * (1.0 + 0.07 * centerGlow);
-                        bTint *= (1.0 - 0.14 * cavAO) * (1.0 - 0.10 * centerGlow);
+                        const greaseHalo = Math.exp(-(axleDist * axleDist) / (0.44 * 0.44)) * 0.22;
+                        const cavAO = Math.min(0.86, Math.pow(recDepth, 0.70) * (0.56 + 0.34 * perimeterAO + greaseHalo));
+                        shade *= (1.0 - cavAO);
+                        rTint *= (1.0 - 0.26 * cavAO);
+                        gTint *= (1.0 - 0.22 * cavAO);
+                        bTint *= (1.0 - 0.14 * cavAO);
                       }
                       // Warm sandstone corner grounding, subtle per-block stone value variation, and entry-jamb occlusion on walls flanking the reverse entry doorway (keyroom-back-rough)
                       if (vz > -67.85 && vy > floorY + 0.08 && Math.abs(ny) < 0.5) {
@@ -1329,7 +1392,12 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               const sillMesh = group.getObjectByName('keyroom_recess_sill_stone');
               if (sillMesh instanceof THREE.Mesh) {
                 sillMesh.geometry.dispose();
-                sillMesh.geometry = recessSillAsset.geometry;
+                // Enlarge and deepen the carved stone gear-alcove surround around its center so the recess reads bolder (Order 495fn)
+                const sillGeo = recessSillAsset.geometry;
+                sillGeo.translate(2.55, 2.02, 69.0);
+                sillGeo.scale(1.16, 1.12, 1.14);
+                sillGeo.translate(-2.55, -2.02, -69.0);
+                sillMesh.geometry = sillGeo;
                 materials.recessStone.map = recessSillAsset.albedoMap;
                 materials.recessStone.normalMap = recessSillAsset.normalMap;
                 materials.recessStone.needsUpdate = true;
@@ -1392,9 +1460,52 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               const pedStoneMesh = group.getObjectByName('keyroom_pedestal_stone');
               if (pedStoneMesh instanceof THREE.Mesh) {
                 pedStoneMesh.geometry.dispose();
-                pedStoneMesh.geometry = pedestalAsset.stoneGeometry;
+                // Bake rough hand-hewn sandstone micro-chisel relief, course seams, chipped bevel highlights,
+                // and strong warm-right vs deep-left torchlight contrast into pedestal vertex colors (Order 495fn)
+                const pedGeo = pedestalAsset.stoneGeometry;
+                const pPos = pedGeo.attributes.position as THREE.BufferAttribute | undefined;
+                const pNorm = pedGeo.attributes.normal as THREE.BufferAttribute | undefined;
+                if (pPos && pNorm) {
+                  const pCols = new Float32Array(pPos.count * 3);
+                  for (let i = 0; i < pPos.count; i++) {
+                    const px = pPos.getX(i);
+                    const py = pPos.getY(i);
+                    const pz = pPos.getZ(i);
+                    const pnx = pNorm.getX(i);
+                    const pny = pNorm.getY(i);
+                    const pnz = pNorm.getZ(i);
+                    // Multi-octave deterministic chisel-pit & weathered stone grain
+                    const grainA = Math.sin(px * 27.3 + py * 19.1 + pz * 23.7);
+                    const grainB = Math.cos(px * 53.9 - py * 41.7 + pz * 47.3);
+                    const grainC = Math.sin((px + pz) * 89.1 - py * 73.3);
+                    const roughChip = grainA * 0.12 + grainB * 0.09 + grainC * 0.06;
+                    // Carved horizontal block joints on pedestal shaft & base plinth
+                    const seamA = Math.exp(-Math.pow((py - 0.22) / 0.025, 2)) * 0.24;
+                    const seamB = Math.exp(-Math.pow((py - 0.56) / 0.025, 2)) * 0.22;
+                    const seamC = Math.exp(-Math.pow((py - 0.86) / 0.028, 2)) * 0.28;
+                    // Chipped bevel catchlight along top perimeter rim & right-facing stone arrises
+                    const rimEdge = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.18) / 0.14));
+                    const topBevel = Math.max(0, pny) * rimEdge * 0.20;
+                    // Strong warm-right (+X) torch graze vs deep shadowed left (-X) & dusty plinth floor contact AO
+                    const rightLight = Math.max(0, pnx * 0.65 + pny * 0.45 + pnz * 0.22) * 0.28;
+                    const leftShade = Math.max(0, -pnx) * 0.34;
+                    const baseAO = Math.max(0, 1 - py / 0.32) * 0.30;
+                    // Slight dark weathering ring around key resting center so the ornate key pops in contrast
+                    const keyWell = pny > 0.5 ? Math.exp(-(px * px + pz * pz) / (0.17 * 0.17)) * 0.16 : 0;
+                    const shade = Math.max(
+                      0.26,
+                      Math.min(1.18, 0.84 + roughChip + topBevel + rightLight - leftShade - baseAO - seamA - seamB - seamC - keyWell),
+                    );
+                    pCols[i * 3] = shade * (1.06 + rightLight * 0.12);
+                    pCols[i * 3 + 1] = shade * 0.94;
+                    pCols[i * 3 + 2] = shade * (0.78 - leftShade * 0.08);
+                  }
+                  pedGeo.setAttribute('color', new THREE.BufferAttribute(pCols, 3));
+                }
+                pedStoneMesh.geometry = pedGeo;
                 materials.sandstonePedestal.map = pedestalAsset.albedoMap;
                 materials.sandstonePedestal.normalMap = pedestalAsset.normalMap;
+                materials.sandstonePedestal.vertexColors = true;
                 materials.sandstonePedestal.needsUpdate = true;
                 pedStoneMesh.userData = {
                   ...pedStoneMesh.userData,
@@ -1455,8 +1566,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               loadedSharedSandMaps = sandMaps;
               sandMaps.curtain.repeat.set(1, 1);
               materials.sandCurtain.map = sandMaps.curtain;
-              materials.sandCurtain.opacity = 0.24;
-              materials.sandCurtain.emissiveIntensity = materials.sandCurtain.emissiveIntensity > 0 ? 0.26 : 0.0;
+              materials.sandCurtain.opacity = 0.12;
+              materials.sandCurtain.emissiveIntensity = materials.sandCurtain.emissiveIntensity > 0 ? 0.08 : 0.0;
               materials.sandCurtain.needsUpdate = true;
             }
             if (remainingAssets) {
@@ -1538,9 +1649,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 const bakedWebMat = new THREE.MeshLambertMaterial({
                   name: 'keyroom_cobweb_baked',
                   map: remainingAssets.cobwebThreadsMap,
-                  color: 0xa89578,
+                  color: 0xe4dcd0,
                   transparent: true,
-                  opacity: 0.19,
+                  opacity: 0.72,
                   side: THREE.DoubleSide,
                   depthWrite: false,
                 });

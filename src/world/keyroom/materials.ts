@@ -29,6 +29,7 @@ export interface KeyroomMaterials {
   readonly dustSheet: THREE.MeshBasicMaterial;
   readonly sandCurtain: THREE.MeshLambertMaterial;
   readonly exitHaze: THREE.MeshBasicMaterial;
+  readonly sunbeam: THREE.MeshBasicMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
   readonly keyContactShadow: THREE.MeshBasicMaterial;
   readonly torchSootPlume: THREE.MeshBasicMaterial;
@@ -73,8 +74,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     name: 'keyroom_sandstone_pedestal',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
-    normalScale: new THREE.Vector2(2.1, 2.1),
-    color: 0xc4bcb0,
+    normalScale: new THREE.Vector2(3.2, 3.2),
+    color: 0xb8a68e,
     vertexColors: true,
   });
 
@@ -249,13 +250,25 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   };
   sandCurtain.customProgramCacheKey = (): string => 'keyroom_sand_curtain_nearfade_v1';
 
-  // Soft volumetric dusty haze & diagonal golden torchlight shafts veiling the far exit doorway (S07)
+  // Soft volumetric dusty haze veiling the far exit doorway (S07) — kept subtle so it never washes out the right wall
   const exitHaze = new THREE.MeshBasicMaterial({
     name: 'keyroom_exit_haze',
     map: atlas.exitHaze,
     color: 0xffe6b8,
     transparent: true,
-    opacity: 0.18,
+    opacity: 0.08,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  });
+
+  // Crisp diagonal golden light shafts (vertex-colored Gaussian ribbons, zero diffuse haze texture)
+  const sunbeam = new THREE.MeshBasicMaterial({
+    name: 'keyroom_sunbeam',
+    color: 0xffe4a8,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.34,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,
@@ -318,6 +331,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     dustSheet,
     sandCurtain,
     exitHaze,
+    sunbeam,
     dustMote,
     keyContactShadow,
     torchSootPlume,
@@ -348,6 +362,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     dustSheet,
     sandCurtain,
     exitHaze,
+    sunbeam,
     dustMote,
     keyContactShadow,
     torchSootPlume,
