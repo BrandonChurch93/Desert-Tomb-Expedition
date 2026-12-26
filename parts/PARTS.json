@@ -3340,12 +3340,12 @@
               "sha256": "cfd63257f33ea1361ac6cd005ded162e6114b3d4ae01365713d489d6a2b0eaf1"
             },
             {
-              "path": "public/assets/bridge_keyroom/bridge_iron_chains_albedo.webp",
-              "sha256": "f4bf66d025d53a77798de8741a8c1ba087922d09224ce5c98e3998a0d54bef63"
+              "path": "public/assets/bridge_keyroom/bridge_pendulum_chains_albedo.webp",
+              "sha256": "ba48f695a249edf32ed871c27748a1449ba066bf2650548e5bd39823d0bb878e"
             },
             {
-              "path": "public/assets/bridge_keyroom/bridge_iron_chains_roughness.webp",
-              "sha256": "e9ecfeb6daa69ace2edb3d3e2806643d2213fa46ea8e842c7fc5f07045877b71"
+              "path": "public/assets/bridge_keyroom/bridge_pendulum_chains_roughness.webp",
+              "sha256": "3642f401f982f410270b9e636c8550f7551f176ecbfa0ab1315fbe79af41eb21"
             },
             {
               "path": "public/assets/bridge_keyroom/bridge_iron_chains_bump.webp",
@@ -3353,7 +3353,7 @@
             },
             {
               "path": "src/world/bridge/ironChainsLoader.ts",
-              "sha256": "10e84f7661cb5ef8841e2346a2494c98d6d9eff7302475fed41f10197b25c828"
+              "sha256": "6b97524048af928009f2c2c22937e7aaf5fad12bef370e9f3800817b7a38c933"
             },
             {
               "path": "src/world/bridge/index.ts",
