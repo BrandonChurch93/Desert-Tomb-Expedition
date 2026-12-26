@@ -507,10 +507,62 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             // vertical abyss darkening below y = -3.6 so the pit drops into pitch black as in S06
             const seenBkMats = new Set<THREE.Material>();
             const shellNode = group.getObjectByName('bk_bridge_shell');
+            const bridgeLipUnlitFillUniform = { value: 0 };
+            const lipLightPos = new THREE.Vector3();
+            let lipCachedScene: THREE.Object3D | null = null;
+            let lipCachedLights: THREE.PointLight[] = [];
+            let lipCachedFrame = -1;
+            const computeBridgeLipUnlitShare = (scene: THREE.Object3D, frame: number): number => {
+              if (firesLit.some(Boolean)) return 0;
+              if (lipCachedScene !== scene || lipCachedLights.length === 0 || (frame !== lipCachedFrame && frame - lipCachedFrame >= 30)) {
+                lipCachedLights = [];
+                scene.traverse((o) => {
+                  if ((o as THREE.PointLight).isPointLight) lipCachedLights.push(o as THREE.PointLight);
+                });
+                lipCachedScene = scene;
+                lipCachedFrame = frame;
+              }
+              let most = 0;
+              for (const l of lipCachedLights) {
+                if (!(l.intensity > 0)) continue;
+                let vis = true;
+                let cur: THREE.Object3D | null = l;
+                while (cur) {
+                  if (!cur.visible) { vis = false; break; }
+                  cur = cur.parent;
+                }
+                if (!vis) continue;
+                const lum = (0.2126 * l.color.r + 0.7152 * l.color.g + 0.0722 * l.color.b) * l.intensity;
+                if (!(lum > 0)) continue;
+                lipLightPos.setFromMatrixPosition(l.matrixWorld);
+                if (lipLightPos.z >= -70.5 && lipLightPos.z <= -53.5) return 0;
+                for (const ptZ of [-65.5, -66.5]) {
+                  const dx = lipLightPos.x;
+                  const dy = lipLightPos.y + 2.0;
+                  const dz = lipLightPos.z - ptZ;
+                  const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                  let falloff = 1 / Math.max(Math.pow(d, l.decay), 0.01);
+                  if (l.distance > 0) {
+                    const t = Math.min(1, Math.max(0, 1 - Math.pow(d / l.distance, 4)));
+                    falloff *= t * t;
+                  }
+                  const contrib = lum * falloff;
+                  if (contrib > most) most = contrib;
+                }
+              }
+              if (!(most < 0.3)) return 0;
+              if (most <= 0.08) return 1;
+              return (0.3 - most) / (0.3 - 0.08);
+            };
             if (shellNode) {
               shellNode.traverse((o) => {
                 const mesh = o as THREE.Mesh;
                 if (!mesh.isMesh) return;
+                const prevLipOnBeforeRender = mesh.onBeforeRender;
+                mesh.onBeforeRender = (renderer, scene, camera, geometry, material, renderGroup): void => {
+                  bridgeLipUnlitFillUniform.value = computeBridgeLipUnlitShare(scene, renderer.info.render.frame);
+                  prevLipOnBeforeRender.call(mesh, renderer, scene, camera, geometry, material, renderGroup);
+                };
                 // Apply vertical pit-abyss + near-corner darkening vertex colors on a cloned shell geometry
                 if (mesh.geometry) {
                   const g = mesh.geometry.clone();
@@ -552,6 +604,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                   mat.roughness = 0.96;
                   mat.vertexColors = true;
                   mat.onBeforeCompile = (shader): void => {
+                    shader.uniforms.uBridgeLipUnlitFill = bridgeLipUnlitFillUniform;
                     shader.vertexShader = shader.vertexShader
                       .replace('#include <common>', '#include <common>\nvarying vec3 vBridgeWorldPos;')
                       .replace(
@@ -564,6 +617,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                         /* glsl */ `
                         #include <common>
                         varying vec3 vBridgeWorldPos;
+                        uniform float uBridgeLipUnlitFill;
                         float bkHash21(vec2 p) {
                           p = fract(p * vec2(123.34, 456.21));
                           p += dot(p, p + 45.32);
@@ -876,6 +930,21 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           float threshGrain = 0.80 + 0.20 * macroPatch;
                           vec3 threshGlow = mix(vec3(0.34, 0.185, 0.046), vec3(0.46, 0.255, 0.066), smoothstep(0.55, 2.05, abs(vBridgeWorldPos.x)));
                           totalEmissiveRadiance += (diffuseColor.rgb * 0.72 + vec3(0.09, 0.062, 0.028)) * threshGlow * threshY * threshZ * threshFlank * threshDoorFade * threshGrain * (1.0 - farBrazierSoot * 0.88);
+                        }
+                        // Order 495ey: darkest-state cool stone-patterned fill across the Portal 4 sill + 14 cm doorway lip (z in [-66.02, -64.86])
+                        if (uBridgeLipUnlitFill > 0.0 && vBridgeWorldPos.z >= -66.02 && vBridgeWorldPos.z <= -64.86 && abs(vBridgeWorldPos.x) <= 0.85 && abs(vBridgeWorldPos.y + 3.52) < 0.22) {
+                          float lipY = 1.0 - smoothstep(0.05, 0.22, abs(vBridgeWorldPos.y + 3.52));
+                          float lipX = 1.0 - smoothstep(0.58, 0.85, abs(vBridgeWorldPos.x));
+                          float lipZFade = 1.0 - smoothstep(-65.00, -64.86, vBridgeWorldPos.z);
+                          float sillT = clamp((vBridgeWorldPos.z + 66.00) / 1.05, 0.0, 1.0);
+                          float sillZGrade = mix(0.80, 0.18, sillT * sillT * sillT);
+                          vec2 sillP = vBridgeWorldPos.xz;
+                          float sillMottle = bkNoise2(sillP * 2.4 + vec2(3.1, 1.7)) * 0.55 + bkNoise2(sillP * 6.8 + vec2(7.3, 4.9)) * 0.45;
+                          float sillSeamZ = 1.0 - smoothstep(0.0, 0.05, abs(fract(sillP.y * 2.0) - 0.5));
+                          float sillSeamX = 1.0 - smoothstep(0.0, 0.05, abs(fract(sillP.x * 1.6 + 0.5) - 0.5));
+                          float sillJoint = clamp(max(sillSeamZ, sillSeamX * 0.7), 0.0, 1.0);
+                          float lipStonePat = mix(0.62, 1.38, sillMottle) * (1.0 - 0.24 * sillJoint);
+                          totalEmissiveRadiance += vec3(0.0055, 0.007, 0.011) * (sillZGrade * lipStonePat * lipY * lipX * lipZFade * uBridgeLipUnlitFill);
                         }
                         // Smooth radially graded near-ledge oil-basin firelight bloom climbing the near side walls & entry archway flanks
                         // Preserve mortar-groove & reverse-wall ashlar block contrast instead of washing out with uniform smoothStone
