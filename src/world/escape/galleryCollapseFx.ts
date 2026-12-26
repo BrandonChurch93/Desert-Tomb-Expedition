@@ -551,10 +551,10 @@ function buildFallenStatueShardsGeometry(): THREE.BufferGeometry {
     const cx = ax + (rnd() - 0.5) * 2 * sx;
     const cz = az + (rnd() - 0.5) * 2 * sz;
     const yaw = rnd() * Math.PI * 2;
-    const isStone = i % 3 === 0;
-    const rx = isStone ? 0.055 + rnd() * 0.085 : 0.028 + rnd() * 0.048;
-    const rz = isStone ? 0.040 + rnd() * 0.068 : 0.022 + rnd() * 0.042;
-    const h = isStone ? 0.028 + rnd() * 0.042 : 0.012 + rnd() * 0.022;
+    const isStone = i % 2 === 0;
+    const rx = isStone ? 0.050 + rnd() * 0.075 : 0.018 + rnd() * 0.032;
+    const rz = isStone ? 0.036 + rnd() * 0.060 : 0.014 + rnd() * 0.024;
+    const h = isStone ? 0.028 + rnd() * 0.044 : 0.014 + rnd() * 0.022;
     const col = isStone
       ? palette[5 + (i % 2)]
       : palette[i % 5];
@@ -722,8 +722,8 @@ export class EscapeGalleryCollapseController {
     this.disposables.push(shardGeo);
     const shardMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.36,
-      metalness: 0.44,
+      roughness: 0.32,
+      metalness: 0.52,
       flatShading: true,
     });
     this.disposables.push(shardMat);
@@ -732,7 +732,7 @@ export class EscapeGalleryCollapseController {
     shardMesh.userData = {
       unit: 'escape',
       areaId: '9',
-      partId: 'escape.king-lying-broken-across-the-aisle',
+      partId: 'escape.falling-ceiling-pieces',
       isStandIn: false,
       standin: false,
     };
