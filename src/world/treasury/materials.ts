@@ -103,14 +103,14 @@ export function createTreasuryMaterials(
 
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'treasury_patinated_bronze',
-    color: 0xc2b99a,
+    color: 0x9e8c68,
     map: atlas.patinatedBronze.map,
     roughnessMap: isRough ? null : atlas.patinatedBronze.roughnessMap,
     bumpMap: isRough ? null : atlas.patinatedBronze.bumpMap,
     bumpScale: 0.036,
     vertexColors: true,
-    roughness: 0.34,
-    metalness: 0.44,
+    roughness: 0.44,
+    metalness: 0.84,
   });
 
   const forgedIron = new THREE.MeshStandardMaterial({
@@ -125,10 +125,10 @@ export function createTreasuryMaterials(
     map: atlas.hammeredGold.map,
     roughnessMap: isRough ? null : atlas.hammeredGold.roughnessMap,
     bumpMap: isRough ? null : atlas.hammeredGold.bumpMap,
-    bumpScale: 0.025,
-    color: 0xffd25a,
-    roughness: 0.28,
-    metalness: 0.56,
+    bumpScale: 0.028,
+    color: 0xc2933c,
+    roughness: 0.38,
+    metalness: 0.92,
   });
 
   const dustyGold = new THREE.MeshStandardMaterial({
@@ -136,10 +136,10 @@ export function createTreasuryMaterials(
     map: atlas.hammeredGold.map,
     roughnessMap: isRough ? null : atlas.hammeredGold.roughnessMap,
     bumpMap: isRough ? null : atlas.hammeredGold.bumpMap,
-    bumpScale: 0.03,
-    color: 0xe6c87a,
-    roughness: 0.48,
-    metalness: 0.42,
+    bumpScale: 0.032,
+    color: 0xa68346,
+    roughness: 0.58,
+    metalness: 0.78,
   });
 
   const lapisInlay = new THREE.MeshStandardMaterial({

@@ -252,11 +252,11 @@ export const TREASURY_SCONCE = {
   bracketPos: [5.95, -2.1, -38.6] as const,
   flamePos: [6.02, -1.72, -38.6] as const,
   // R13 isolated local physical falloff (no dynamic shadows, no extra lamp, no exposure shift)
-  // Warm pale ivory-amber torchlight so grey-taupe carved stone stays cool grey-taupe while gold gleams.
-  lightColor: 0xffddb8,
-  baseIntensity: 18.0,
-  distance: 6.45,
-  decay: 1.55,
+  // Deep dark-vault chiaroscuro: tight warm amber torch pool so near offerings & chest glow while rear vault falls into shadow.
+  lightColor: 0xffcfa0,
+  baseIntensity: 10.5,
+  distance: 5.85,
+  decay: 2.15,
   primaryFlickerHz: 6.2,
   secondaryFlickerHz: 11.7,
   flickerAmplitude: 0.14,

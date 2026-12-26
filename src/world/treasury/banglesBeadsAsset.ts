@@ -119,13 +119,13 @@ export async function attachTreasuryBanglesBeads(
     name: 'treasury_bangles_beads_pbr',
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.85, 0.85),
+    normalScale: new THREE.Vector2(0.95, 0.95),
     aoMap: orm,
-    aoMapIntensity: 0.9,
+    aoMapIntensity: 0.95,
     roughnessMap: orm,
-    roughness: 0.78,
+    roughness: 0.88,
     metalnessMap: orm,
-    metalness: 0.55,
+    metalness: 0.94,
   });
 
   let meshCount = 0;

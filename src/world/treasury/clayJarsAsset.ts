@@ -126,14 +126,84 @@ export async function attachTreasuryClayJars(
           name: `${TREASURY_CLAY_JARS_ID}_mat`,
           map: albedo,
           normalMap: normal,
-          normalScale: new THREE.Vector2(1.25, 1.25),
+          normalScale: new THREE.Vector2(1.85, 1.85),
           aoMap: orm,
-          aoMapIntensity: 0.9,
+          aoMapIntensity: 1.0,
           roughnessMap: orm,
           roughness: 1.0,
           metalnessMap: orm,
           metalness: 1.0,
         });
+
+  if (material instanceof THREE.MeshStandardMaterial) {
+    material.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vJarWp;\nvarying vec3 vJarWn;')
+        .replace(
+          '#include <beginnormal_vertex>',
+          '#include <beginnormal_vertex>\nvJarWn = normalize(mat3(modelMatrix) * objectNormal);',
+        )
+        .replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\nvJarWp = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec3 vJarWp;
+          varying vec3 vJarWn;
+          float jarHash21(vec2 p) {
+            p = fract(p * vec2(127.1, 311.7));
+            p += dot(p, p + 34.5);
+            return fract(p.x * p.y);
+          }
+          float jarVNoise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(jarHash21(i), jarHash21(i + vec2(1.0, 0.0)), f.x),
+              mix(jarHash21(i + vec2(0.0, 1.0)), jarHash21(i + vec2(1.0, 1.0)), f.x),
+              f.y
+            );
+          }`,
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+          roughnessFactor = mix(roughnessFactor, 0.96, 0.78);`,
+        )
+        .replace(
+          '#include <metalnessmap_fragment>',
+          `#include <metalnessmap_fragment>
+          metalnessFactor = 0.0;`,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `{
+            // Rough dusty terracotta clay grit, mineral mottling, and matte woven linen collar (SR2 05)
+            vec2 _jp = vec2(vJarWp.x * 2.1 + vJarWp.z * 1.9, vJarWp.y * 2.8);
+            float _nCoarse = jarVNoise(_jp * 4.5);
+            float _nMed = jarVNoise(_jp * 16.0);
+            float _nGrit = jarHash21(floor(_jp * 110.0));
+            float _isCloth = smoothstep(-2.86, -2.76, vJarWp.y);
+            float _weave = 0.88 + 0.24 * abs(fract(vJarWp.x * 46.0 + vJarWp.z * 46.0) * 2.0 - 1.0) * abs(fract(vJarWp.y * 54.0) * 2.0 - 1.0);
+            float _clayGrain = mix(0.76, 1.18, _nCoarse * 0.45 + _nMed * 0.35 + _nGrit * 0.20);
+            float _luma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+            // Crisp dark-recessed crack emphasis + warm dusty terracotta-ochre mottle
+            float _crackD = clamp((0.065 - _luma) * 18.0, 0.0, 1.0) * (1.0 - _isCloth);
+            float _baseAO = 0.42 + 0.58 * clamp((vJarWp.y + 3.50) * 3.2, 0.0, 1.0);
+            float _sideShade = 0.62 + 0.38 * clamp(dot(normalize(vJarWn), normalize(vec3(-0.78, 0.42, -0.45))) * 0.5 + 0.5, 0.0, 1.0);
+            vec3 _terracottaMottle = mix(vec3(0.92, 0.78, 0.62), vec3(1.10, 0.88, 0.66), _nCoarse);
+            vec3 _clothTone = vec3(0.86, 0.80, 0.71) * _weave;
+            outgoingLight *= mix(_terracottaMottle * _clayGrain * (1.0 - 0.36 * _crackD), _clothTone, _isCloth) * _baseAO * _sideShade;
+          }
+          #include <opaque_fragment>`,
+        );
+    };
+    material.customProgramCacheKey = () => 'treasury-clay-jars-rough-v1';
+  }
 
   root.name = `blender_asset_${TREASURY_CLAY_JARS_ID}`;
   const standIn = isPartStandIn(TREASURY_CLAY_JARS_PART_ID);

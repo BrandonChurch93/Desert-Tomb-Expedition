@@ -462,27 +462,28 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           float _chestMask = step(9.20, _twp.x) * step(-3.485, _twp.y) * step(_twp.y, -2.45) * step(-41.65, _twp.z) * step(_twp.z, -38.20) * (1.0 - _outer);
           float _chestH = 0.05 + clamp((_twp.y + 3.49) * 0.90, 0.0, 0.95);
           float _wallY = clamp((_twp.y + 3.50) * 0.3846, 0.0, 1.0);
-          float _depthFall = mix(1.0 - 0.64 * clamp((_twp.x - 10.55) * 1.111, 0.0, 1.0), 1.0 - 0.60 * clamp((_twp.x - 8.75) * 0.3846, 0.0, 1.0), _onN * 0.90);
-          // Balanced back-right chiaroscuro: velvety void left of chest, readable carved relief behind hero chest & right south wall (SR2 05)
-          float _brCorner = clamp((_twp.x - 9.40) * 0.50, 0.0, 1.0) * clamp((_twp.z + 39.85) * 0.48, 0.0, 1.0);
-          float _backEast = _onE * (0.36 + 0.30 * clamp((_twp.z + 40.30) * 0.42, 0.0, 1.0));
-          _depthFall *= (1.0 - 0.36 * max(_brCorner * max(_onS * 0.72, _onE), _backEast * 0.72));
-          // Subtle warm bounce lift on back east wall behind hero chest + ambient readability lift on walls & props (SR2 05)
-          vec2 _hb = vec2((_twp.z + 39.72) * 0.40, (_twp.y + 2.02) * 0.58);
+          float _depthFall = mix(1.0 - 0.78 * clamp((_twp.x - 10.15) * 0.92, 0.0, 1.0), 1.0 - 0.86 * clamp((_twp.x - 8.55) * 0.38, 0.0, 1.0), _onN * 0.92);
+          // Deep dark-vault chiaroscuro: upper-north cornice, back east wall, and rear corners drop into near-black cavern shadow (SR2 05)
+          float _northTopVig = _onN * (0.64 * smoothstep(-1.95, -0.92, _twp.y) + 0.24 * clamp((-3.15 - _twp.y) * 2.2, 0.0, 1.0));
+          float _brCorner = clamp((_twp.x - 9.20) * 0.52, 0.0, 1.0) * clamp((_twp.z + 40.10) * 0.48, 0.0, 1.0);
+          float _backEast = _onE * (0.82 + 0.14 * clamp((_twp.z + 40.30) * 0.42, 0.0, 1.0));
+          _depthFall *= (1.0 - _northTopVig) * (1.0 - 0.82 * max(_brCorner * max(_onS * 0.78, _onE), _backEast));
+          // Very subtle warm bounce rim behind hero chest only — rear vault stays deep velvety black (SR2 05)
+          vec2 _hb = vec2((_twp.z + 39.72) * 0.48, (_twp.y + 2.18) * 0.65);
           float _heroBack = _onE * (1.0 - clamp(dot(_hb, _hb), 0.0, 1.0));
-          _depthFall = max(_depthFall + _heroBack * 0.48, _outer * (0.17 + 0.08 * _onS + 0.34 * _heroBack));
+          _depthFall = max(_depthFall + _heroBack * 0.07, _outer * (0.025 + 0.02 * _onS + 0.05 * _heroBack));
           float _westArchCeil = (1.0 - clamp((_twp.x - 5.65) * 0.72, 0.0, 1.0)) * smoothstep(-1.22, -0.88, _twp.y);
           float _sootPlume = (clamp((_twp.y + 1.66) * 1.35, 0.0, 1.0) * _onW + step(0.5, -_twn.y) * (1.0 - clamp((_twp.x - 5.75) * 0.62, 0.0, 1.0))) * (1.0 - clamp(abs(_twp.z + 38.60) * 0.85, 0.0, 1.0));
           float _corniceJoint = (1.0 - clamp((_twp.x - 5.75) * 1.35, 0.0, 1.0)) * smoothstep(-1.42, -0.95, _twp.y);
-          float _ceilDark = (1.0 - 0.24 * clamp((_twp.y + 1.35) * 2.041, 0.0, 1.0)) * (1.0 - 0.14 * _brCorner) * (1.0 - 0.10 * _westArchCeil) * (1.0 - 0.56 * _sootPlume) * (1.0 - 0.14 * _corniceJoint);
+          float _ceilDark = (1.0 - 0.62 * clamp((_twp.y + 1.48) * 1.75, 0.0, 1.0)) * (1.0 - 0.34 * _brCorner) * (1.0 - 0.24 * _westArchCeil) * (1.0 - 0.68 * _sootPlume) * (1.0 - 0.26 * _corniceJoint);
           float _doorFrame = smoothstep(6.24, 5.72, _twp.x) * smoothstep(2.45, 0.75, abs(_twp.z + 39.75));
-          float _ceilBounce = step(0.5, -_twn.y) * (1.0 - clamp((_twp.x - 6.80) * 0.16, 0.0, 0.65)) * (1.0 - _doorFrame);
-          vec3 _hd = (_twp - vec3(10.75, -2.50, -39.96)) * vec3(0.92, 0.80, 0.90);
-          float _hero = (1.0 - clamp((dot(_hd, _hd) - 0.14) * 0.40, 0.0, 1.0)) * (1.0 - _onE);
-          float _midFloor = step(0.85, _twn.y) * (1.0 - _outer) * (1.0 - clamp((_twp.x - 7.40) * 0.24, 0.0, 1.0));
-          _depthFall *= (1.0 + 0.14 * (1.0 - step(0.85, _twn.y)) + 0.42 * _chestMask * (1.0 - _hero) + 0.16 * _midFloor + 0.85 * _ceilBounce);
-          _depthFall = max(_depthFall, 0.36 * _ceilBounce);
-          _depthFall = mix(_depthFall, max(_depthFall, 0.96), _hero);
+          float _ceilBounce = step(0.5, -_twn.y) * (1.0 - clamp((_twp.x - 6.60) * 0.24, 0.0, 0.85)) * (1.0 - _doorFrame);
+          vec3 _hd = (_twp - vec3(10.62, -2.58, -39.96)) * vec3(0.82, 0.76, 0.82);
+          float _hero = (1.0 - clamp((dot(_hd, _hd) - 0.14) * 0.38, 0.0, 1.0)) * (1.0 - _onE);
+          float _midFloor = step(0.85, _twn.y) * (1.0 - _outer) * (1.0 - clamp(dot((_twp.xz - vec2(8.75, -39.95)) / vec2(1.45, 1.15), (_twp.xz - vec2(8.75, -39.95)) / vec2(1.45, 1.15)), 0.0, 1.0));
+          _depthFall *= (1.0 + 0.10 * (1.0 - step(0.85, _twn.y)) + 0.48 * _chestMask * (1.0 - _hero) + 0.32 * _midFloor + 0.18 * _ceilBounce);
+          _depthFall = max(_depthFall, 0.08 * _ceilBounce);
+          _depthFall = mix(_depthFall, max(_depthFall, 1.08), _hero);
           vec3 _sd = _twp - vec3(6.02, -1.72, -38.60);
           float _sconceSpot = (1.0 - clamp((dot(_sd, _sd) - 0.04) * 0.58, 0.0, 1.0)) * _onW;
           float _westVig = _onW * (0.18 * smoothstep(-1.55, -0.88, _twp.y) + 0.42 * clamp((-2.58 - _twp.y) * 1.30, 0.0, 1.0));
@@ -604,45 +605,51 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               // Preserve lapis blue pigment while balancing carved limestone walls to dry weathered buff-taupe sandstone (SR2 05)
               float isBlue = step(outgoingLight.r * 0.82, outgoingLight.b);
               outgoingLight = mix(outgoingLight, vec3(luma * 1.03, luma * 0.98, luma * 0.89), onOuterWall * 0.58 * (1.0 - 0.90 * isBlue));
-              // Chiseled relief bevel along carved hieroglyphs & ashlar seams with raking sandstone edge highlight & groove depth
+              // Chiseled limestone relief along carved hieroglyphs & ashlar seams: break flat printed-ink fills with rough stone grain & strong raking bevels (SR2 05)
               float _chisel = 0.0;
-              if (depthMul > 0.14${tier === 'rough' ? ' && luma > 0.012' : ''}) {
-                float _dFade = clamp((depthMul - 0.14) * 5.0, 0.0, 1.0);
-                _chisel = clamp((-dFdx(luma) * 2.35 - dFdy(luma) * 1.85) * 6.8, -0.46, 0.56) * _dFade;
-                ${tier === 'rough'
-                  ? `float _flatLift = 1.0 + 0.38 * _dFade * clamp((0.088 - luma) * 18.0, 0.0, 1.0) * (1.0 - clamp(abs(_chisel) * 5.2, 0.0, 1.0)) * (1.0 - isBlue) * onOuterWall;`
-                  : `float _wStreak = 0.94 + 0.12 * abs(fract((vTExtra.z + vTExtra.w) * 3.82 + abs(fract(vTMasks.w * 1.43) * 2.0 - 1.0) * 0.16) * 2.0 - 1.0);
-                float _flatLift = mix(1.0, 1.38 * _wStreak, _dFade * clamp((0.088 - luma) * 18.0, 0.0, 1.0) * clamp((luma - 0.006) * 120.0, 0.0, 1.0) * (1.0 - clamp(abs(_chisel) * 5.2, 0.0, 1.0)) * (1.0 - isBlue) * onOuterWall);`}
-                float _hiGuard = vTExtra.z < 6.5 ? clamp(1.0 - luma * 1.35, 0.22, 1.0) : 1.0;
-                outgoingLight = outgoingLight * (1.0 + _chisel * onOuterWall * (0.55 + 0.45 * _hiGuard)) * _flatLift + vec3(0.026, 0.018, 0.009) * max(_chisel, 0.0) * _hiGuard * onOuterWall * (1.0 - isBlue);
+              if (depthMul > 0.06${tier === 'rough' ? ' && luma > 0.008' : ''}) {
+                float _dFade = clamp((depthMul - 0.06) * 4.5, 0.0, 1.0);
+                float _wyR = -3.50 + vTMasks.w * 2.60;
+                vec2 _wCoord = vec2(vTExtra.z + vTExtra.w * 0.75, _wyR);
+                float _stoneCoarse = tVNoise(_wCoord * 5.5);
+                float _stoneGrain = tVNoise(_wCoord * 28.0);
+                float _stonePit = tHash21(floor(_wCoord * 96.0));
+                float _inRecess = clamp((0.062 - luma) * 24.0, 0.0, 1.0) * (1.0 - isBlue);
+                // Convert dark printed-brown glyph ink into rough chiseled shadowed limestone
+                vec3 _carvedFloor = mix(outgoingLight, vec3(luma * 1.18 + 0.007, luma * 1.10 + 0.006, luma * 0.98 + 0.005) * (0.72 + 0.48 * _stoneGrain), _inRecess * 0.58 * onOuterWall);
+                outgoingLight = _carvedFloor * mix(0.84, 1.12, _stoneCoarse * 0.55 + _stoneGrain * 0.30 + _stonePit * 0.15);
+                float _lumaR = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+                _chisel = clamp((-dFdx(_lumaR) * 3.8 - dFdy(_lumaR) * 2.8) * 11.5, -0.62, 0.95) * _dFade;
+                float _hiGuard = vTExtra.z < 6.5 ? clamp(1.0 - _lumaR * 1.45, 0.22, 1.0) : 1.0;
+                outgoingLight = outgoingLight * (1.0 + _chisel * onOuterWall * (0.62 + 0.38 * _hiGuard)) + vec3(0.052, 0.041, 0.028) * max(_chisel, 0.0) * _hiGuard * onOuterWall * (1.0 - isBlue);
               }
-              // Warm dusty halo rimming the open hero chest (upper-rear chiaroscuro vignette folded into vertex depthMul)
+              // Subtle dusty halo rimming the open hero chest — rear east wall stays deep dark vault (SR2 05)
               if (vTExtra.z > 11.15) {
                 float _wy = -3.50 + vTMasks.w * 2.60;
-                vec2 _bd = vec2((vTExtra.w + 39.65) * 0.56, (_wy + 2.02) * 0.70);
+                vec2 _bd = vec2((vTExtra.w + 39.65) * 0.62, (_wy + 2.15) * 0.78);
                 float _bd2 = dot(_bd, _bd);
                 if (_bd2 < 1.0) {
                   float _rf = 1.0 - _bd2;
                   float _chestRim = clamp((vTExtra.z - 11.15) * 4.0, 0.0, 1.0) * _rf * _rf;
-                  outgoingLight += vec3(0.095, 0.060, 0.024) * _chestRim * (0.76 + 0.72 * clamp(luma * 26.0, 0.0, 1.0)) * onOuterWall;
+                  outgoingLight += vec3(0.022, 0.014, 0.006) * _chestRim * (0.65 + 0.65 * clamp(luma * 22.0, 0.0, 1.0)) * onOuterWall;
                 }
               }
               // Chalky faded Egyptian mineral-lapis pigment in grooves + flaking lower-panel wash on left-wall scorpion relief (SR2 05)
-              if (vTExtra.w < -41.9 && vTExtra.z > 8.02 && vTExtra.z < 8.54) {
+              if (vTExtra.w < -41.9 && vTExtra.z > 7.98 && vTExtra.z < 8.58) {
                 float _wy = -3.50 + vTMasks.w * 2.60;
-                vec2 _lp = (vec2(vTExtra.z, _wy) - vec2(8.28, -2.30)) / vec2(0.24, 0.40);
-                float _lMask = 1.0 - clamp((dot(_lp, _lp) - 0.35) * 1.55, 0.0, 1.0);
+                vec2 _lp = (vec2(vTExtra.z, _wy) - vec2(8.28, -2.28)) / vec2(0.25, 0.42);
+                float _lMask = 1.0 - clamp((dot(_lp, _lp) - 0.30) * 1.45, 0.0, 1.0);
                 if (_lMask > 0.01) {
-                  float _inGroove = clamp((0.036 - luma) * 55.0, 0.0, 1.0);
+                  float _inGroove = clamp((0.068 - luma) * 28.0, 0.0, 1.0);
                   // Flaky dusty cerulean wash concentrated around lower body & tail as in SR2 05
-                  vec2 _wp = (vec2(vTExtra.z, _wy) - vec2(8.27, -2.43)) / vec2(0.16, 0.23);
+                  vec2 _wp = (vec2(vTExtra.z, _wy) - vec2(8.27, -2.42)) / vec2(0.18, 0.25);
                   float _wMask = (1.0 - clamp(dot(_wp, _wp), 0.0, 1.0));
-                  float _flake = 0.68 + 0.32 * abs(fract((vTExtra.z * 19.3 + _wy * 13.7)) * 2.0 - 1.0);
-                  float _wash = _wMask * _wMask * _flake * (1.0 - _inGroove) * 0.42;
-                  vec3 _grooveLapis = vec3(luma * 0.46, luma * 0.72, luma * 0.96);
-                  vec3 _washLapis = vec3(luma * 0.62, luma * 0.82, luma * 0.98);
-                  outgoingLight = mix(outgoingLight, _grooveLapis, _lMask * _inGroove * 0.72);
-                  outgoingLight = mix(outgoingLight, _washLapis, _wash * 0.75);
+                  float _flake = 0.62 + 0.38 * tVNoise(vec2(vTExtra.z, _wy) * 24.0);
+                  float _wash = _wMask * _wMask * _flake * (1.0 - _inGroove) * 0.56;
+                  vec3 _grooveLapis = vec3(luma * 0.32, luma * 0.68, luma * 1.18) + vec3(0.004, 0.012, 0.028);
+                  vec3 _washLapis = vec3(luma * 0.44, luma * 0.78, luma * 1.15) + vec3(0.003, 0.010, 0.022);
+                  outgoingLight = mix(outgoingLight, _grooveLapis, _lMask * _inGroove * 0.80);
+                  outgoingLight = mix(outgoingLight, _washLapis, _wash * 0.82);
                 }
               }
             }
@@ -686,30 +693,30 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                       _jarSand = clamp((_jr - 0.018) * 22.0, 0.0, 1.0) * (1.0 - clamp((_jr - 0.045) * 7.8, 0.0, 1.0));
                     }
                   }
-                  // Organic windblown pale-ochre dust drifts & subtle raking bevel along existing GLB flagstone seams (SR2 05)
-                  vec3 _ochreFloor = mix(outgoingLight, vec3(luma * 1.06, luma * 0.96, luma * 0.81), 0.34);
+                  // Warm dusty stone floor slabs with focused chiaroscuro pool & deep prop contact AO (SR2 05)
+                  vec3 _ochreFloor = mix(outgoingLight, vec3(luma * 1.12, luma * 0.92, luma * 0.70), 0.48) * 0.64;
                   ${tier === 'rough'
                     ? `float _flPat = abs(fract(vTExtra.z * 0.43 + vTExtra.w * 0.31) * 2.0 - 1.0);
                   float _flDrift = clamp((_flPat - 0.36) * 1.56, 0.0, 1.0) * (1.0 - 0.70 * _fAO);
-                  vec3 _sandFloor = mix(_ochreFloor, vec3(luma * 1.24 + 0.046, luma * 1.02 + 0.030, luma * 0.68 + 0.012), _jarSand * (0.58 + 0.40 * _flPat));
-                  outgoingLight = (_sandFloor + vec3(0.028, 0.022, 0.014) * _flDrift) * (1.0 - 0.52 * _fAO);`
+                  vec3 _sandFloor = mix(_ochreFloor, vec3(luma * 0.96 + 0.022, luma * 0.78 + 0.015, luma * 0.52 + 0.006), _jarSand * (0.58 + 0.40 * _flPat));
+                  outgoingLight = (_sandFloor + vec3(0.014, 0.010, 0.006) * _flDrift) * (1.0 - 0.62 * _fAO);`
                     : `float _flPat = abs(fract(vTExtra.z * 0.43 + vTExtra.w * 0.31) * 2.0 - 1.0) * abs(fract(vTExtra.z * 0.67 - vTExtra.w * 0.53 + 0.25) * 2.0 - 1.0);
                   float _flDrift = smoothstep(0.22, 0.78, _flPat) * (1.0 - 0.70 * _fAO);
-                  float _flBevel = clamp((-dFdx(luma) * 1.4 - dFdy(luma) * 1.1) * 5.0, -0.18, 0.24);
-                  vec3 _sandFloor = mix(_ochreFloor * (1.0 + _flBevel), vec3(luma * 1.24 + 0.046, luma * 1.02 + 0.030, luma * 0.68 + 0.012), _jarSand * (0.58 + 0.40 * _flPat));
-                  outgoingLight = (_sandFloor + vec3(0.028, 0.022, 0.014) * _flDrift) * (1.0 - 0.52 * _fAO);`}
+                  float _flBevel = clamp((-dFdx(luma) * 1.6 - dFdy(luma) * 1.2) * 5.5, -0.22, 0.26);
+                  vec3 _sandFloor = mix(_ochreFloor * (1.0 + _flBevel), vec3(luma * 0.96 + 0.022, luma * 0.78 + 0.015, luma * 0.52 + 0.006), _jarSand * (0.58 + 0.40 * _flPat));
+                  outgoingLight = (_sandFloor + vec3(0.014, 0.010, 0.006) * _flDrift) * (1.0 - 0.62 * _fAO);`}
                 }
-                // Ceiling beam/timber grain variation, recessed plank seams, raking bevel catchlight, and doorway lintel cornice soot/dust (guarded: 0 cost off ceiling)
+                // Ceiling stone/timber grain variation receding into deep dark-vault soot shadow (guarded: 0 cost off ceiling)
                 if (vTMasks.w < -0.5${tier === 'rough' ? ' && luma > 0.008' : ''}) {
                   float _bIdx = floor(vTExtra.w * 2.15);
                   float _bf = fract(vTExtra.w * 2.15);
                   float _bSeam = clamp(min(_bf, 1.0 - _bf) * 9.5, 0.0, 1.0);
-                  float _bBevel = 1.0 + 0.30 * smoothstep(0.05, 0.13, _bf) * (1.0 - smoothstep(0.13, 0.24, _bf));
+                  float _bBevel = 1.0 + 0.24 * smoothstep(0.05, 0.13, _bf) * (1.0 - smoothstep(0.13, 0.24, _bf));
                   float _xSeam = clamp(abs(fract(vTExtra.z * 0.78 + fract(_bIdx * 0.37) * 0.5) - 0.5) * 14.0, 0.0, 1.0);
                   float _grain = abs(fract(vTExtra.z * 1.51 + abs(fract(vTExtra.w * 6.05 + _bIdx * 0.27) * 2.0 - 1.0) * 0.16) * 2.0 - 1.0);
                   float _cBand = 1.0 - clamp((vTExtra.z - 5.85) * 0.48, 0.0, 1.0);
                   float _cSoot = _cBand * (0.52 + 0.48 * abs(fract(vTExtra.z * 1.08 + vTExtra.w * 1.30) * 2.0 - 1.0));
-                  outgoingLight *= 1.34 * (0.76 + 0.40 * fract(_bIdx * 0.3717 + 0.19)) * (0.28 + 0.72 * _bSeam) * _bBevel * (0.50 + 0.50 * _xSeam) * (0.82 + 0.36 * _grain) * mix(vec3(1.0), vec3(0.56, 0.52, 0.46), _cSoot * 0.70);
+                  outgoingLight *= 0.56 * (0.76 + 0.40 * fract(_bIdx * 0.3717 + 0.19)) * (0.28 + 0.72 * _bSeam) * _bBevel * (0.50 + 0.50 * _xSeam) * (0.82 + 0.36 * _grain) * mix(vec3(1.0), vec3(0.48, 0.44, 0.38), _cSoot * 0.76);
                 }
                 // Crisp wind-scalloped desert sand ridges & vessel-base shadow pockets on lower-left mound (guarded: 0 cost away from mound)
                 if (vTExtra.y > 0.001) {
@@ -755,16 +762,17 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 }
                 outgoingLight = mix(outgoingLight, _metalTint, vesselMask * 0.86);
               }
-              // Deep burnished antique gold on left-foreground bowls & ewers + warm sand-bounce underside specular sheen (Re-Judge 209 Gap 3)
-              if (onOuterWall < 0.5 && vTExtra.z < 8.35 && vTExtra.w < -40.55 && (metalnessFactor > 0.08 || roughnessFactor < 0.55) && luma > 0.012) {
-                float _gS = clamp(luma * 3.6, 0.0, 1.0);
-                float _gHi = clamp((luma - 0.17) * 5.4, 0.0, 1.0);
+              // Deep tarnished antique bronze-gold on left-foreground bowls & ewers (no plastic-yellow; rich dark umber-bronze shadows + tight burnished specular glints, SR2 05)
+              if (onOuterWall < 0.5 && vTExtra.z < 8.35 && vTExtra.w < -40.55 && (metalnessFactor > 0.08 || roughnessFactor < 0.55) && luma > 0.008) {
+                float _gPatina = tVNoise(vec2(vTExtra.z, vTExtra.w) * 14.0) * 0.6 + tVNoise(vec2(vTExtra.z, vTExtra.w) * 34.0) * 0.4;
+                float _gS = clamp(luma * 3.2, 0.0, 1.0);
+                float _gHi = clamp((luma - 0.19) * 5.8, 0.0, 1.0);
                 float _under = clamp(-vTMasks.w, 0.0, 1.0);
-                float _grazing = clamp((luma - 0.018) * 6.5, 0.0, 1.0) * (1.0 - smoothstep(0.12, 0.26, luma));
-                float _gHammer = 0.62 + 0.76 * pow(abs(fract(vTExtra.z * 21.0 + vTExtra.w * 25.0) * 2.0 - 1.0), 1.6);
-                vec3 _sandBounce = vec3(0.085, 0.048, 0.011) * (0.35 * _grazing + 0.95 * _under * (0.45 + 0.55 * _grazing)) * _gHammer;
-                vec3 _burnGold = vec3(luma * 1.12, luma * 0.57, luma * 0.13) * (0.34 + 0.82 * _gS * _gS) + vec3(0.22, 0.135, 0.032) * _gHi * _gHi + _sandBounce;
-                outgoingLight = mix(outgoingLight, _burnGold, 0.92);
+                float _grazing = clamp((luma - 0.015) * 6.0, 0.0, 1.0) * (1.0 - smoothstep(0.11, 0.24, luma));
+                float _gHammer = 0.52 + 0.68 * _gPatina;
+                vec3 _sandBounce = vec3(0.055, 0.030, 0.008) * (0.28 * _grazing + 0.72 * _under * (0.40 + 0.60 * _grazing)) * _gHammer;
+                vec3 _burnGold = vec3(luma * 0.88, luma * 0.54, luma * 0.17) * (0.22 + 0.78 * _gS * _gS) * mix(0.55, 1.08, _gPatina) + vec3(0.24, 0.165, 0.058) * _gHi * _gHi * _gHi + _sandBounce;
+                outgoingLight = mix(outgoingLight, _burnGold, 0.94);
               }
             }
             if (vTExtra.x > 0.001 && metalnessFactor <= 0.25) {
@@ -828,7 +836,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           #include <opaque_fragment>`,
         );
     };
-    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v8' : `treasury-depth-falloff-v82-${tier === 'rough' ? 'r' : 'f'}`);
+    mat.customProgramCacheKey = () => (isHeroProp ? 'treasury-hero-spot-v9' : `treasury-depth-falloff-v83-${tier === 'rough' ? 'r' : 'f'}`);
     mat.needsUpdate = true;
   };
   applyTreasuryDepthLighting(materials.heroChestWood, true);

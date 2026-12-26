@@ -115,15 +115,16 @@ export async function attachTreasuryCoins(
 
   const mat = new THREE.MeshStandardMaterial({
     name: 'treasury_coins_pbr',
+    color: 0xc49a48,
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.9, 0.9),
+    normalScale: new THREE.Vector2(0.95, 0.95),
     aoMap: orm,
-    aoMapIntensity: 0.85,
+    aoMapIntensity: 0.92,
     roughnessMap: orm,
-    roughness: 0.78,
+    roughness: 0.88,
     metalnessMap: orm,
-    metalness: 0.55,
+    metalness: 0.94,
   });
 
   let meshCount = 0;
