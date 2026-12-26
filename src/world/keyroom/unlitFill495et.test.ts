@@ -102,9 +102,10 @@ describe('Key Room unlit floor fill (Order 495et)', () => {
     const [r, g, b] = KEYROOM_UNLIT_FLOOR;
     expect(b).toBeGreaterThan(g);
     expect(g).toBeGreaterThan(r);
-    expect(r).toBeLessThanOrEqual(0.0055);
-    expect(g).toBeLessThanOrEqual(0.007);
-    expect(b).toBeLessThanOrEqual(0.011);
+    // Order 495ew, lead's ruling of Dec 25 2026: the upper bound is 1.4 times the Gallery's value (was 1 times).
+    expect(r).toBeLessThanOrEqual(0.0055 * 1.4);
+    expect(g).toBeLessThanOrEqual(0.007 * 1.4);
+    expect(b).toBeLessThanOrEqual(0.011 * 1.4);
   });
 
   it('goes on a dark material and comes off leaving exactly what was there', () => {
