@@ -715,21 +715,40 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                       _jarSand = clamp((_jr - 0.018) * 22.0, 0.0, 1.0) * (1.0 - clamp((_jr - 0.045) * 7.8, 0.0, 1.0));
                     }
                   }
-                  // Warm dusty stone floor slabs with deepened flagstone grout crevices & prop contact AO (SR2 05)
-                  vec3 _ochreFloor = mix(outgoingLight, vec3(luma * 1.16, luma * 0.94, luma * 0.68), 0.56) * 0.76;
-                  float _groutX = clamp(min(fract(vTExtra.z * 1.02 + 0.15), 1.0 - fract(vTExtra.z * 1.02 + 0.15)) * 22.0, 0.0, 1.0);
-                  float _groutZ = clamp(min(fract(vTExtra.w * 1.02 + 0.35), 1.0 - fract(vTExtra.w * 1.02 + 0.35)) * 22.0, 0.0, 1.0);
-                  float _groutAO = 0.66 + 0.34 * min(_groutX, _groutZ);
+                  // Warm, dusty, torch-kissed worn sandstone flagstones with blown desert sand drifts & chipped mineral relief (SR2 05)
+                  vec2 _fp = vTExtra.zw;
                   ${tier === 'rough'
-                    ? `float _flPat = abs(fract(vTExtra.z * 0.43 + vTExtra.w * 0.31) * 2.0 - 1.0);
-                  float _flDrift = clamp((_flPat - 0.36) * 1.56, 0.0, 1.0) * (1.0 - 0.70 * _fAO);
-                  vec3 _sandFloor = mix(_ochreFloor * _groutAO, vec3(luma * 0.96 + 0.022, luma * 0.78 + 0.015, luma * 0.52 + 0.006), _jarSand * (0.58 + 0.40 * _flPat));
-                  outgoingLight = (_sandFloor + vec3(0.014, 0.010, 0.006) * _flDrift) * (1.0 - 0.64 * _fAO);`
-                    : `float _flPat = abs(fract(vTExtra.z * 0.43 + vTExtra.w * 0.31) * 2.0 - 1.0) * abs(fract(vTExtra.z * 0.67 - vTExtra.w * 0.53 + 0.25) * 2.0 - 1.0);
-                  float _flDrift = smoothstep(0.22, 0.78, _flPat) * (1.0 - 0.70 * _fAO);
-                  float _flBevel = clamp((-dFdx(luma) * 1.6 - dFdy(luma) * 1.2) * 5.5, -0.22, 0.26);
-                  vec3 _sandFloor = mix(_ochreFloor * _groutAO * (1.0 + _flBevel), vec3(luma * 0.96 + 0.022, luma * 0.78 + 0.015, luma * 0.52 + 0.006), _jarSand * (0.58 + 0.40 * _flPat));
-                  outgoingLight = (_sandFloor + vec3(0.014, 0.010, 0.006) * _flDrift) * (1.0 - 0.64 * _fAO);`}
+                    ? `float _flPat = abs(fract(_fp.x * 0.43 + _fp.y * 0.31) * 2.0 - 1.0);
+                  float _flPat2 = abs(fract(_fp.x * 0.71 - _fp.y * 0.59 + 0.19) * 2.0 - 1.0);
+                  float _moundFeather = clamp(1.0 - length((_fp - vec2(7.05, -41.05)) / vec2(2.65, 2.25)), 0.0, 1.0);
+                  float _sandDrift = clamp((_flPat * _flPat2 * 1.45 + _moundFeather * 0.65 - 0.24) * 1.35, 0.0, 0.82) * (1.0 - 0.70 * _fAO);
+                  vec3 _sandstone = mix(vec3(1.56, 0.90, 0.34), vec3(1.40, 0.78, 0.27), _flPat2) * luma * (0.74 + 0.46 * _flPat);
+                  vec3 _ochreFloor = mix(outgoingLight, _sandstone, 0.92) * 0.80;
+                  vec3 _dustCol = vec3(luma * 1.46 + 0.008, luma * 0.88 + 0.004, luma * 0.34 + 0.001) * (0.86 + 0.28 * _flPat);
+                  vec3 _sandFloor = mix(_ochreFloor, _dustCol, clamp(_sandDrift + _jarSand * 0.24, 0.0, 0.82));
+                  outgoingLight = _sandFloor * (1.0 - 0.70 * _fAO);`
+                    : `float _mWear = tVNoise(_fp * 1.55) * 0.55 + tVNoise(_fp * 4.4 + vec2(2.4, 7.1)) * 0.45;
+                  float _patchWarm = tVNoise(_fp * 1.15 + vec2(6.2, -3.4));
+                  float _grit = tVNoise(_fp * 38.0) * 0.55 + tHash21(floor(_fp * 155.0)) * 0.45;
+                  float _pit = smoothstep(0.68, 0.88, tVNoise(_fp * 24.0 + vec2(1.3, 4.9)));
+                  // Organic hairline fracture cracks & chipped wear pockets breaking up smooth tile faces
+                  float _crack = smoothstep(0.036, 0.0, abs(tVNoise(_fp * 3.6 + vec2(tVNoise(_fp * 7.2) * 0.35)) - 0.5)) * smoothstep(0.30, 0.75, _patchWarm);
+                  float _stoneRelief = (0.68 + 0.56 * _mWear) * (0.82 + 0.36 * _grit) * (1.0 - 0.34 * _pit) * (1.0 - 0.36 * _crack);
+                  // Derivative micro-relief catches raking warm torchlight along worn stone edges and pits
+                  float _flBevel = clamp((-dFdx(luma) * 1.8 - dFdy(luma) * 1.4) * 5.2, -0.24, 0.28);
+                  // True linear-space warm torch-kissed desert sandstone (sRGB ~ #b89062 in torch pool)
+                  vec3 _sandstone = mix(vec3(1.56, 0.90, 0.34), vec3(1.38, 0.76, 0.26), _patchWarm) * luma * _stoneRelief;
+                  vec3 _ochreFloor = mix(outgoingLight, _sandstone, 0.94) * 0.80 * (1.0 + _flBevel);
+                  // Wind-blown dusty sand tongues & rippled drift feathering out from the gold-heap mound and across tile seams
+                  float _moundFeather = clamp(1.0 - length((_fp - vec2(7.05, -41.05)) / vec2(2.65, 2.25)), 0.0, 1.0);
+                  float _sandWave = tVNoise(_fp * 1.25 + vec2(3.1, -1.7)) * 0.62 + tVNoise(_fp * 3.9 + vec2(-1.4, 2.8)) * 0.38;
+                  float _ripple = 0.86 + 0.26 * abs(fract(_fp.x * 5.2 - _fp.y * 2.8 + _sandWave * 1.6) * 2.0 - 1.0);
+                  float _dustPatch = smoothstep(0.36, 0.78, _sandWave) * 0.48 + _moundFeather * 0.62 + _jarSand * 0.22;
+                  float _dustMix = clamp(_dustPatch * (1.0 - 0.68 * _fAO), 0.0, 0.82);
+                  // Slightly dusty ochre sand-drift color with fine sand grain (no bright halo)
+                  vec3 _dustCol = vec3(luma * 1.46 + 0.007, luma * 0.88 + 0.004, luma * 0.34 + 0.001) * _ripple * (0.82 + 0.36 * _grit);
+                  vec3 _sandFloor = mix(_ochreFloor, _dustCol, _dustMix);
+                  outgoingLight = _sandFloor * (1.0 - 0.70 * _fAO);`}
                 }
                 // Ceiling stone slab grain & faint warm bounced torchlight so upper vault reads as dim stone slabs rather than pure black (SR2 05)
                 if (vTMasks.w < -0.5${tier === 'rough' ? ' && luma > 0.008' : ''}) {
