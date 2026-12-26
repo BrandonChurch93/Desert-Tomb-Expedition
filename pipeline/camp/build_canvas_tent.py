@@ -321,10 +321,10 @@ def build_maps():
         + fold_crease * 0.78
     )
     bleach_r = fold_ridge * 0.12 - fold_crease * 0.11 + seam_hl * 0.06 + panel_tint + weave_var + (patch - 0.5) * 0.06
-    # Reference-matched sun-bleached warm cream-ivory cotton canvas (smooth fine grain, deep fold shadow)
-    r_r = np.clip(0.87 * (1.0 - stain_r * 0.35) + bleach_r + eave_dust * 0.03, 0.24, 0.95)
-    r_g = np.clip(0.82 * (1.0 - stain_r * 0.38) + bleach_r * 0.96 + eave_dust * 0.01, 0.20, 0.91)
-    r_b = np.clip(0.73 * (1.0 - stain_r * 0.42) + bleach_r * 0.92 - eave_dust * 0.03, 0.15, 0.84)
+    # Reference-matched sun-bleached dusty oatmeal-linen cotton canvas (smooth fine grain, deep fold shadow)
+    r_r = np.clip(0.85 * (1.0 - stain_r * 0.34) + bleach_r + eave_dust * 0.02, 0.24, 0.94)
+    r_g = np.clip(0.83 * (1.0 - stain_r * 0.36) + bleach_r * 0.98 + eave_dust * 0.01, 0.21, 0.92)
+    r_b = np.clip(0.79 * (1.0 - stain_r * 0.38) + bleach_r * 0.96 - eave_dust * 0.02, 0.18, 0.88)
     albedo[m_roof] = np.stack([r_r, r_g, r_b], axis=-1)[m_roof]
     height[m_roof] = np.clip(
         0.50 + fold_ridge * 0.40 - fold_crease * 0.44 + (fine_grain - 0.5) * 0.045 + (weave - 0.5) * 0.022 + seam_hl * 0.14 - seam_shadow * 0.16 - stitch * 0.08 + (dirt - 0.5) * 0.08,
@@ -355,9 +355,9 @@ def build_maps():
         + wall_crease * 0.80
     )
     bleach_w = wall_ridge * 0.13 - wall_crease * 0.11 + seam_hl * 0.05 + panel_tint + weave_var + (patch - 0.5) * 0.05
-    w_r = np.clip(0.87 * (1.0 - stain_w * 0.35) + bleach_w + sand_stain * 0.03 - deep_hem * 0.07, 0.22, 0.94)
-    w_g = np.clip(0.82 * (1.0 - stain_w * 0.38) + bleach_w * 0.96 + sand_stain * 0.01 - deep_hem * 0.07, 0.18, 0.90)
-    w_b = np.clip(0.73 * (1.0 - stain_w * 0.42) + bleach_w * 0.92 - sand_stain * 0.04 - deep_hem * 0.06, 0.13, 0.83)
+    w_r = np.clip(0.85 * (1.0 - stain_w * 0.34) + bleach_w + sand_stain * 0.02 - deep_hem * 0.06, 0.22, 0.94)
+    w_g = np.clip(0.83 * (1.0 - stain_w * 0.36) + bleach_w * 0.98 + sand_stain * 0.01 - deep_hem * 0.06, 0.20, 0.91)
+    w_b = np.clip(0.79 * (1.0 - stain_w * 0.38) + bleach_w * 0.96 - sand_stain * 0.03 - deep_hem * 0.05, 0.17, 0.87)
     albedo[m_wall] = np.stack([w_r, w_g, w_b], axis=-1)[m_wall]
     height[m_wall] = np.clip(
         0.50 + wall_ridge * 0.40 - wall_crease * 0.44 + (fine_grain - 0.5) * 0.045 + (weave - 0.5) * 0.022 + seam_hl * 0.14 - seam_shadow * 0.16 - stitch * 0.08 + (dirt - 0.5) * 0.08,
@@ -378,13 +378,13 @@ def build_maps():
     rough[m_inner] = 0.97
     ao[m_inner] = 0.34
 
-    # 4. Wood poles & stakes (v >= 0.84, u < 0.54): weathered sun-baked cedar grain
+    # 4. Wood poles & stakes (v >= 0.84, u < 0.54): weathered sun-bleached expedition driftwood
     grain = np.sin(uu * 95.0 * math.pi + np.sin(vv * 18.0 * math.pi) * 1.8) * 0.06
     m_wood = (vv >= 0.84) & (uu < 0.54)
     albedo[m_wood] = np.stack([
-        np.clip(0.38 + grain, 0.14, 0.56),
-        np.clip(0.24 + grain * 0.75, 0.09, 0.38),
-        np.clip(0.14 + grain * 0.50, 0.05, 0.24),
+        np.clip(0.60 + grain, 0.34, 0.78),
+        np.clip(0.51 + grain * 0.85, 0.28, 0.68),
+        np.clip(0.41 + grain * 0.70, 0.21, 0.56),
     ], axis=-1)[m_wood]
     height[m_wood] = np.clip(0.5 + grain * 4.0, 0.0, 1.0)[m_wood]
     rough[m_wood] = 0.86

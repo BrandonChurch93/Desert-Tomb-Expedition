@@ -126,9 +126,9 @@ def bake() -> None:
     crest_light = np.clip(0.5 + 1.6 * (-dy) + 0.9 * dx, 0.0, 1.0)
     sun_scatter = np.clip(0.24 + 0.46 * V + 0.22 * U + 0.24 * crest_light - 0.18 * raw_density, 0.0, 1.0)
 
-    r = 216.0 + (255.0 - 216.0) * sun_scatter
-    g = 138.0 + (210.0 - 138.0) * sun_scatter
-    b = 62.0 + (122.0 - 62.0) * sun_scatter
+    r = 234.0 + (255.0 - 234.0) * sun_scatter
+    g = 202.0 + (240.0 - 202.0) * sun_scatter
+    b = 152.0 + (206.0 - 152.0) * sun_scatter
 
     # Slight photographic mist softening via Gaussian blur on alpha & color
     rgb_img = Image.fromarray(

@@ -36,39 +36,41 @@ def main() -> None:
 
     rgba = np.zeros((h, w, 4), dtype=np.uint8)
 
-    # Left half (u < 0.48): warm golden-apricot upper-right sunset bloom
+    # Left half (u < 0.48): blazing golden-white upper-right sunset bloom
     left = u < 0.48
     bx = (u / 0.48) * 2.0 - 1.0
     by = v * 2.0 - 1.0
     r = np.hypot(bx, by)
-    edge_fade = np.power(np.clip(1.0 - r * r, 0.0, 1.0), 1.65)
-    core = np.exp(-r * r * 8.0)
-    corona = np.exp(-r * 2.3) * 0.66
-    a_left = np.clip((core * 0.60 + corona) * edge_fade, 0.0, 1.0)
+    edge_fade = np.power(np.clip(1.0 - r * r, 0.0, 1.0), 1.45)
+    core = np.exp(-r * r * 6.5)
+    corona = np.exp(-r * 1.95) * 0.78
+    a_left = np.clip((core * 0.78 + corona) * edge_fade, 0.0, 1.0)
 
-    # Right half (u > 0.52): ultra-feathered diagonal golden-hour crepuscular shafts
+    # Right half (u > 0.52): crisp, feathered multi-shaft golden-cream crepuscular sunbeams
     right = u > 0.52
     nx = ((u - 0.52) / 0.48) * 2.0 - 1.0
-    edge_feather = np.power(np.clip(1.0 - nx * nx, 0.0, 1.0), 2.4)
-    envelope = np.exp(-nx * nx * 2.1) * edge_feather
+    edge_feather = np.power(np.clip(1.0 - nx * nx, 0.0, 1.0), 2.0)
+    envelope = np.exp(-nx * nx * 1.75) * edge_feather
     ray_mod = (
-        0.86
-        + 0.10 * np.cos(nx * math.pi * 1.35)
-        + 0.04 * np.sin(nx * math.pi * 2.6 + 0.6)
+        0.58
+        + 0.24 * np.cos(nx * math.pi * 2.2)
+        + 0.14 * np.sin(nx * math.pi * 4.6 + 0.5)
+        + 0.08 * np.cos(nx * math.pi * 7.4 - 0.8)
     )
-    a_right = np.clip(envelope * ray_mod * len_fade, 0.0, 1.0)
+    ray_mod = np.clip(ray_mod, 0.14, 1.0)
+    a_right = np.clip(envelope * ray_mod * len_fade * 1.15, 0.0, 1.0)
 
-    # Guard gutter [0.48..0.52] stays alpha=0 with warm gold RGB
+    # Guard gutter [0.48..0.52] stays alpha=0 with luminous warm cream-gold RGB
     r_ch = np.full((h, w), 255.0, dtype=np.float32)
     g_ch = np.where(
         left,
-        np.minimum(232.0, 182.0 + core * 36.0),
-        np.where(right, 180.0 + v * 28.0, 200.0),
+        np.minimum(248.0, 224.0 + core * 24.0),
+        np.where(right, 222.0 + v * 22.0, 228.0),
     )
     b_ch = np.where(
         left,
-        np.minimum(168.0, 86.0 + core * 58.0),
-        np.where(right, 86.0 + v * 42.0, 115.0),
+        np.minimum(222.0, 166.0 + core * 54.0),
+        np.where(right, 158.0 + v * 46.0, 174.0),
     )
     a_ch = np.where(left, a_left, np.where(right, a_right, 0.0))
 

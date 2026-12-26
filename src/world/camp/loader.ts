@@ -859,7 +859,7 @@ export async function loadCampSandDunes(
     name: 'camp_sand_dunes_pbr',
     map: albedoTex,
     normalMap: normalTex,
-    normalScale: new THREE.Vector2(1.15, 1.15),
+    normalScale: new THREE.Vector2(0.68, 0.68),
     ...(tier === 'film'
       ? { aoMap: ormTex, aoMapIntensity: 0.65, roughnessMap: ormTex, roughness: 1.0 }
       : { roughnessMap: getUnitWhiteMap(), roughness: 0.92 }),
@@ -1204,7 +1204,7 @@ export async function loadCampRedRockCliffs(
     name: 'camp_red_rock_cliffs_baked',
     map: albedoTex,
     normalMap: normalTex,
-    normalScale: new THREE.Vector2(0.45, 0.45),
+    normalScale: new THREE.Vector2(0.95, 0.95),
     ...(tier === 'film' ? { aoMap: ormTex, aoMapIntensity: 0.65 } : {}),
     roughnessMap: ormTex,
     roughness: 0.96,
