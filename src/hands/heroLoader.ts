@@ -159,9 +159,12 @@ export const HERO_TOOL_SPECS: readonly HeroToolSpec[] = [
     glb: 'tomb_key.glb',
     embeddedMaps: true,
     manifest: 'manifest.json',
-    // Aligns tomb_key.glb 0.369 m X-length upright along Y and seats the shaft center inside the right-hand grip
-    localPosition: [0.022, 0.032, 0.006],
-    localRotationY: -0.25,
+    // Order 495ev: align tomb_key.glb (0.369 m X-length, spiked bow at -X, shaft at 0, bit at +X/+Z)
+    // upright-forward in the right hand: shaft seated cleanly inside the fist bore, notched bit above the
+    // thumb pointing forward (-Z) toward the lock, and spiked sun-rayed bow clear below the pinky.
+    localPosition: [-0.016, -0.016, -0.008],
+    localRotationX: -0.32,
+    localRotationY: Math.PI + 0.90,
     localRotationZ: Math.PI / 2,
     standInMeshNames: [
       'key_verdigris_bronze',
@@ -1091,7 +1094,15 @@ export async function loadHeroTool(
         });
     if (isSharedTombKey) {
       material.name = `hero_tool_${spec.id}_pbr`;
-      material.aoMapIntensity = 0.85;
+      // Order 495ev: tomb_key_orm's embedded R (AO) channel is 0.0 across the entire 1024x1024 map;
+      // keeping aoMapIntensity > 0 crushes indirect diffuse & metallic specular to near-black in hand.
+      // Preserve material.aoMap === orm (shared cache contract) while disabling the all-zero AO multiply,
+      // and calibrate aged verdigris-patinated bronze so matte patina + burnished bronze highlights read cleanly.
+      material.aoMapIntensity = 0.0;
+      material.color.setRGB(1.35, 1.38, 1.30);
+      material.metalness = 0.78;
+      material.roughness = 0.84;
+      material.envMapIntensity = 1.35;
     }
     material.emissive.setHex(0x000000);
     material.emissiveIntensity = 0.0;
