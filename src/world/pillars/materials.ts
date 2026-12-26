@@ -523,7 +523,7 @@ float pCeilNoise(vec2 p) {
     fadeHighY: -9,
     lowLevel: 1.0,
     lengthFalloff: 0.16,
-    endFeather: 0.14,
+    endFeather: 0.16,
     streakStrength: 0.48,
     endFlare: 3.6,
   });
