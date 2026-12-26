@@ -128,11 +128,11 @@ export const ESCAPE_NIGHT_SPEC = {
   s13bMoonIntensity: 2.40,
   s13bMoonPosition: [-46.0, 22.0, 32.0] as readonly [number, number, number],
   s13bMoonTarget: [14.0, 0.0, 52.0] as readonly [number, number, number],
-  // Restrained high-left raking moonlight accent (no flat front-on blue flood).
+  // Restrained high-left raking moonlight accent (distance-attenuated so directional shadows stay crisp).
   facadeSpotColorHex: 0xdce8fa,
-  facadeSpotIntensity: 0.9,
-  facadeSpotPosition: [-9.0, 11.5, 10.0] as readonly [number, number, number],
-  facadeSpotTarget: [0.5, 3.2, 1.5] as readonly [number, number, number],
+  facadeSpotIntensity: 3.8,
+  facadeSpotPosition: [-11.0, 14.0, 12.0] as readonly [number, number, number],
+  facadeSpotTarget: [0.5, 3.0, 1.5] as readonly [number, number, number],
   campLampColorHex: 0xffad4e,
   campLampIntensity: 11.5,
   campLampDistance: 34.0,
