@@ -176,7 +176,8 @@ export interface TreasuryUnitResult {
  */
 export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryUnitResult {
   const seed = options.seed ?? TREASURY_DEFAULT_SEED;
-  const tier: TreasuryTier = options.tier ?? 'rough';
+  const tier: TreasuryTier =
+    options.tier ?? (options.shellTier === 'film' || options.figureTier === 'film' ? 'film' : 'rough');
   const rng = new SeededRandom(seed);
   const blenderIo = options.blenderAssets === false ? null : (options.blenderAssets ?? defaultBlenderAssetIo());
   const livePlayNoFallbacks =
