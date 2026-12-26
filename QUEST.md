@@ -1,28 +1,30 @@
 # Desert Tomb Expedition — Quest Stage Hand-Over Notes (`QUEST.md`)
 
-- **Draft basis:** 132nd merge head `0af05b5f3f0e0954d82a4c1c061efd099803e090` (MEASURED)
+- **Draft basis:** Merge 170 (`d3180d8fe05ef89e72ba9f3db94106fc833a6bc8`, MEASURED)
 - **Status:** Draft hand-over for the later Quest stage (`kit/08-BUILD-ORDER.md`, Phase 7; `kit/09-QA-GAUNTLET.md`, line 127; `kit/03-METHOD.md`, On the headset later). This build delivers the showcase world and film first; the Quest-optimized version is a later stage added under `kit/addenda/` after showcase approval (STATED, `AGENTS.md`).
-- **Real Meta Quest 3 status:** **UNKNOWN.** Nobody in this build has run the world on a real Meta Quest 3 headset. Software-headset runs (`iwer` 2.9.2) and cloud GPU runs (NVIDIA Tesla T4) are never a real Quest 3.
+- **Real Meta Quest 3 status:** **UNKNOWN.** Nobody in this build has run the world on a real Meta Quest 3 headset. The software headset (`iwer` 2.9.2) is not a real Quest 3, and cloud GPU runs (NVIDIA Tesla T4) never measure real Quest 3 hardware.
 
 ---
 
 ## 1. Opening the Game in the Meta Quest Browser
 
-- **Final live address:** `[BLANK — insert final public HTTPS live address after Vercel deploy]`
-- **Final public review page:** `[BLANK — insert final public review page address after Phase 7]`
+No live page is published yet; addresses stay blank until the frozen commit is deployed with Brandon's approval:
 
-Steps as built on `0af05b5f` (MEASURED, `src/main.ts`):
+- **Final live address:** `[BLANK — not published; insert final public HTTPS live address after Vercel deploy]`
+- **Final public review page:** `[BLANK — not published; insert final public review page address after Phase 7]`
+
+Steps as built on Merge 170 (`d3180d8fe05e`, MEASURED, `src/main.ts`):
 
 1. Open the HTTPS live address in the Meta Quest Browser. No query parameters are needed: the page defaults to `?mode=live` and the `rough` live tier.
-2. Wait for the loading screen to clear. The `Enter VR` button stays disabled and input is held until `clearLoading` finishes (`src/main.ts:24, 99`).
-3. Press **Enter VR**. The page checks `navigator.xr.isSessionSupported('immersive-vr')` and requests an `immersive-vr` WebXR session with optional features `local-floor`, `bounded-floor`, and `hand-tracking` (`src/main.ts:75, 105`).
+2. Wait for the loading screen to clear. The `Enter VR` button stays disabled and input is held until `clearLoading` finishes (`src/main.ts`).
+3. Press **Enter VR**. The page checks `navigator.xr.isSessionSupported('immersive-vr')` and requests an `immersive-vr` WebXR session with optional features `local-floor`, `bounded-floor`, and `hand-tracking` (`src/main.ts`).
 4. Optional diagnostic readout: append `?mode=probe` to the address for a copyable frame-rate readout (`kit/03-METHOD.md`, The live picture).
 
 ---
 
-## 2. Controls as Built (MEASURED from `0af05b5f`)
+## 2. Controls as Built (MEASURED from Merge 170, `d3180d8fe05e`)
 
-Main hand is the **right** hand (`prybar`, `mask`); other hand is the **left** hand (`torch`) (`src/walk/session-input.ts:40-41`, `config/showcase.json`).
+Main hand is the **right** hand (`prybar`, `mask`); other hand is the **left** hand (`torch`) (`src/walk/session-input.ts`, `config/showcase.json`).
 
 ### Controllers (`kind: 'controller'`, `src/walk/session-input.ts`)
 
@@ -30,14 +32,14 @@ Main hand is the **right** hand (`prybar`, `mask`); other hand is the **left** h
 - **Turn:** Right thumbstick turns. Default is **snap turn** (`45 deg`, fires at `0.5`, rearms below `0.3`); smooth turn (`90 deg/s`) is supported as an option (`config/showcase.json`, `walk.turn`).
 - **Grab / release / holster:** Grip squeeze closes a hand (`>= 0.5`) to grab a tool or interact; opening below `0.3` drops or holsters (near belt/satchel or iron torch holder).
 - **Use:** Trigger (`pinch`) uses a held tool or triggers world interactions.
-- **Restart at the end (canyon mouth):** Hold squeeze or trigger on an **empty** hand unbroken for `120` ticks (`2.0 s` at `60 Hz`). Prompt: `"Squeeze and hold to start again"` (or `"Open one hand, then squeeze and hold to start again"` if both hands are full; `src/walk/live-restart.ts:13, 21, 26`).
+- **Restart at the end (canyon mouth):** Hold squeeze or trigger on an **empty** hand unbroken for `120` ticks (`2.0 s` at `60 Hz`). Prompt: `"Squeeze and hold to start again"` (or `"Open one hand, then squeeze and hold to start again"` if both hands are full; `src/walk/live-restart.ts`).
 
 ### Tracked Hands (`kind: 'hand'`, `src/walk/session-input.ts`)
 
-- **Walk / run (arm-swing locomotion):** Opposing arm swings drive forward walking (`0.3`–`4.0 m/s` swing band, run at `>= 1.5 m/s`, `0.12 s` hold, `0.03 m` opposing dead band); two-hand sideways/backward sweeps step sideways and backward (`src/walk/session-input.ts:50-54`).
-- **Turn (thumb-to-middle pinch):** Thumb-to-middle pinch snaps the rig (`closes >= 0.7`, `opens < 0.3`, repeat `0.4 s`, hand speed `<= 0.35 m/s`, view-cone and palm-facing guards; `src/walk/session-input.ts:56-65`).
+- **Walk / run (arm-swing locomotion):** Opposing arm swings drive forward walking (`0.3`–`4.0 m/s` swing band, run at `>= 1.5 m/s`, `0.12 s` hold, `0.03 m` opposing dead band); two-hand sideways/backward sweeps step sideways and backward (`src/walk/session-input.ts`).
+- **Turn (thumb-to-middle pinch):** Thumb-to-middle pinch snaps the rig (`closes >= 0.7`, `opens < 0.3`, repeat `0.4 s`, hand speed `<= 0.35 m/s`, view-cone and palm-facing guards; `src/walk/session-input.ts`).
 - **Grab / use / release:** Index pinch (`>= 0.5` close, `< 0.3` open) grabs, uses, and holsters/drops on open.
-- **Restart at the end (canyon mouth):** Pinch the air (clear of the waist belt) with an **empty** hand and hold unbroken for `120` ticks (`2.0 s`). Prompt: `"Pinch the air and hold to start again"` (or `"Open one hand, then pinch the air and hold to start again"` if both hands are full; `src/walk/live-restart.ts:14, 22, 26`).
+- **Restart at the end (canyon mouth):** Pinch the air (clear of the waist belt) with an **empty** hand and hold unbroken for `120` ticks (`2.0 s`). Prompt: `"Pinch the air and hold to start again"` (or `"Open one hand, then pinch the air and hold to start again"` if both hands are full; `src/walk/live-restart.ts`).
 
 ### Tool Carriage (`config/showcase.json`, `hands.items`)
 
@@ -51,7 +53,7 @@ Main hand is the **right** hand (`prybar`, `mask`); other hand is the **left** h
 
 ---
 
-## 3. Comfort as Built (MEASURED from `0af05b5f`, Real Quest 3 UNKNOWN)
+## 3. Comfort as Built (MEASURED from Merge 170, Real Quest 3 UNKNOWN)
 
 - **Snap turning by default:** `45 deg` snap turn in headset sessions (`walk.turn.headset = "snap"`), with smooth turning (`90 deg/s`) optional.
 - **Fixed simulation clock:** `60 Hz` deterministic simulation (`clock.tickHz = 60`) with render interpolation between ticks for 72 Hz / 90 Hz headset refresh rates.
@@ -64,26 +66,31 @@ Main hand is the **right** hand (`prybar`, `mask`); other hand is the **left** h
 
 ## 4. Loading, Scene, and Frame-Pace Figures
 
-> **Hardware warning:** The software-headset walks run on a cloud **NVIDIA Tesla T4** datacenter GPU with `iwer` 2.9.2. **A Tesla T4 is not the mobile Qualcomm Snapdragon XR2 Gen 2 chip of a Meta Quest 3**, and `iwer` does not run Quest's multiview render path. T4 numbers measure only desktop/cloud WebGL2 behaviour, never Quest 3 performance.
+> **Hardware warning:** Software-headset runs use `iwer` 2.9.2 on a cloud **NVIDIA Tesla T4** datacenter GPU (or headless workspace Chromium). **The software headset (`iwer`) is not a real Quest 3**, a Tesla T4 is not the mobile Qualcomm Snapdragon XR2 Gen 2 chip of a Meta Quest 3, and `iwer` does not run Quest's multiview render path. Desktop/cloud numbers never measure Quest 3 performance.
 
-### Repo-Measured Figures on `0af05b5f` (MEASURED)
+### Repo-Measured Figures on Merge 170 (`d3180d8fe05e`, MEASURED)
 
-| Metric | Value | Source (MEASURED) |
+| Metric | Value | Where Measured |
 | --- | --- | --- |
-| Code-built scene room culling (camp exit / front doors shut) | `240 -> 50` meshes, `154,435 -> 33,522` tris, `240 -> 50` draw calls | `src/scene/roomCulling.test.ts` on `0af05b5f` |
-| Code-built scene room culling (gallery / burial) | `240 -> 192` meshes, `154,435 -> 125,868` tris, `240 -> 192` draw calls | `src/scene/roomCulling.test.ts` on `0af05b5f` |
-| Fixed live point-light count | `K = 14` constant across live play (`?fixedLights=0` fallback) | `src/scene/fixedLightCount494za.test.ts` on `0af05b5f` |
-| Audio packs (`audio/packs.json`) | `4` packs, `147` cues, `5,892,176 B` (`5.89 MB` decimal, `<= 10 MB` cap) | `audio/packs.json` on `0af05b5f` |
-| Layout route distance | `382 m` total (`240 m` way-in incl. `20.9 m` treasury + `143 m` escape) | `config/showcase.json` (`walk.measured`) |
+| Built `dist/` site total size | `387,464,207 B` (`387.46 MB` <= `400 MB` cap), `1,010` files | `npm run hostcheck` / `npm run dist-check` on `d3180d8fe05e` (workspace) |
+| Built `dist/` first-load entry size | `8,043,852 B` (`8.04 MB` <= `25 MB` cap), `26` entry files | `npm run hostcheck` on `d3180d8fe05e` (workspace) |
+| Largest hosted file in `dist/` | `6,977,376 B` (`6.98 MB` <= `10 MB` cap), `assets/gallery/kings/king8/king8.glb` | `npm run hostcheck` on `d3180d8fe05e` (workspace) |
+| Cold-boot first download (`rough`) | `14,581,051 B` (`14.58 MB` <= `15 MB` cap), `162` files, `0` errors | `node tools/first-download.mjs` on `d3180d8fe05e` (workspace headless Chromium) |
+| Network isolation (plain & `iwer`) | `0` external requests (`161` plain; `360` same-origin + `6` `data:`/`blob:` in `iwer 2.9.2`) | `npm run network-hosts` on `d3180d8fe05e` (workspace headless Chromium) |
+| Code-built scene room culling (`camp exit` / `front`, doors shut) | `241 -> 50` meshes, `156,301 -> 33,596` tris, `241 -> 50` draw calls | `src/scene/roomCulling.test.ts` on `d3180d8fe05e` (Vitest) |
+| Code-built scene room culling (`gallery` / `burial`) | `241 -> 193` meshes, `156,301 -> 127,660` tris, `241 -> 193` draw calls | `src/scene/roomCulling.test.ts` on `d3180d8fe05e` (Vitest) |
+| Fixed live point-light count | `K = 14` constant across live play (`?fixedLights=0` fallback) | `src/scene/fixedLightCount494za.test.ts` on `d3180d8fe05e` (Vitest) |
+| Audio packs (`audio/packs.json`) | `4` packs, `147` cues, `5,892,176 B` (`5.89 MB` decimal; `5,611,376 B` in `dist/audio/`, `<= 10 MB` cap) | `audio/packs.json` & `npm run build` on `d3180d8fe05e` (workspace) |
+| Layout route & scripted walk | `382.16 m` (`239.64 m` way-in + `142.52 m` escape, plus `20.90 m` treasury); `24,533` ticks (`408.88 s` / `6.81 min` at `60 Hz`) | `npm run world` & `npm run walk` on `d3180d8fe05e` (workspace) |
 
-### T4 Software-Headset Walks & Final Frozen Build (Marked Blanks — No Invented Figures)
+### Not Yet Measured on Merge 170 / Frozen Build (UNKNOWN — No Invented Figures)
 
-| Metric | Value / Status | Source |
+| Metric | Value / Status | Where to Measure |
 | --- | --- | --- |
-| T4 software-headset (`iwer`) cold load time (rough tier) | `[BLANK — insert MEASURED seconds]` | `[T4 GPU walk report + commit SHA]` |
-| T4 software-headset (`iwer`) frame pace (median / p95 / p99 ms/frame) | `[BLANK — insert MEASURED ms/frame per area]` | `[T4 GPU walk report + commit SHA]` |
-| T4 software-headset (`iwer`) peak triangles / draw calls / texture MB | `[BLANK — insert MEASURED counts]` | `[T4 GPU walk report + commit SHA]` |
-| Final `dist/` site size (total MB / largest file MB / first-load MB) | `[BLANK — insert MEASURED npm run hostcheck / dist-check]` | `[Frozen commit SHA]` |
+| Workspace browser frame time per tier (`rough` / `preview` / `film`) | **UNKNOWN** on `d3180d8fe05e` (`[BLANK — insert MEASURED ms/frame per tier]`) | Workspace browser `?mode=probe` on frozen commit |
+| T4 software-headset (`iwer`) cold load time (`rough` tier) | **UNKNOWN** on `d3180d8fe05e` (`[BLANK — insert MEASURED seconds]`) | T4 GPU walk report on Merge 170 / frozen commit |
+| T4 software-headset (`iwer`) frame pace (median / p95 / p99 ms/frame) | **UNKNOWN** on `d3180d8fe05e` (`[BLANK — insert MEASURED ms/frame per area]`) | T4 GPU walk report on Merge 170 / frozen commit |
+| T4 software-headset (`iwer`) peak triangles / draw calls / texture MB | **UNKNOWN** on `d3180d8fe05e` (`[BLANK — insert MEASURED counts]`) | T4 GPU walk report on Merge 170 / frozen commit |
 | **Real Meta Quest 3** frame rate, load time, memory, comfort, tracked hands | **UNKNOWN** | Not measured (no real Quest 3 in this build) |
 
 ### Starting Quest Stage Targets (STATED, Not Measured)
