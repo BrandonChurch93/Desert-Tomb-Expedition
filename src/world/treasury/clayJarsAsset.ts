@@ -126,14 +126,105 @@ export async function attachTreasuryClayJars(
           name: `${TREASURY_CLAY_JARS_ID}_mat`,
           map: albedo,
           normalMap: normal,
-          normalScale: new THREE.Vector2(1.25, 1.25),
+          normalScale: new THREE.Vector2(1.45, 1.45),
           aoMap: orm,
-          aoMapIntensity: 0.9,
+          aoMapIntensity: 1.0,
           roughnessMap: orm,
           roughness: 1.0,
           metalnessMap: orm,
           metalness: 1.0,
         });
+
+  if (material instanceof THREE.MeshStandardMaterial) {
+    material.onBeforeCompile = (shader) => {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vJarWp;\nvarying vec3 vJarWn;')
+        .replace(
+          '#include <beginnormal_vertex>',
+          '#include <beginnormal_vertex>\nvJarWn = normalize(mat3(modelMatrix) * objectNormal);',
+        )
+        .replace(
+          '#include <begin_vertex>',
+          '#include <begin_vertex>\nvJarWp = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec3 vJarWp;
+          varying vec3 vJarWn;
+          float jarHash21(vec2 p) {
+            p = fract(p * vec2(127.1, 311.7));
+            p += dot(p, p + 34.5);
+            return fract(p.x * p.y);
+          }
+          float jarVNoise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            return mix(
+              mix(jarHash21(i), jarHash21(i + vec2(1.0, 0.0)), f.x),
+              mix(jarHash21(i + vec2(0.0, 1.0)), jarHash21(i + vec2(1.0, 1.0)), f.x),
+              f.y
+            );
+          }`,
+        )
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          {
+            // Subtle tactile matte terracotta clay, dry mineral mottling & soft aged-linen mouth cloth (SR2 05)
+            vec3 _nrmA = normalize(vJarWn);
+            float _angA = atan(_nrmA.z, _nrmA.x);
+            vec2 _jpA = vec2(_angA * 1.4 + vJarWp.x * 2.4 - vJarWp.z * 2.0, vJarWp.y * 5.2);
+            float _isClothA = smoothstep(-3.04, -2.86, vJarWp.y) * smoothstep(0.58, 0.78, diffuseColor.b / max(diffuseColor.r, 0.001));
+            float _nBlob = jarVNoise(_jpA * 2.4);
+            float _nCrust = jarVNoise(_jpA * 8.5 + vec2(3.1, 1.7));
+            float _nPore = jarVNoise(_jpA * 28.0 + vec2(7.4, 2.9));
+            float _nGritA = jarHash21(floor(_jpA * 140.0));
+            float _pitA = smoothstep(0.76, 0.94, jarVNoise(_jpA * 14.0 + vec2(4.1, 7.3)));
+            // Fine subtle linen weave & gentle fold tone on mouth cloth
+            float _wU = abs(fract(_jpA.x * 38.0) * 2.0 - 1.0);
+            float _wV = abs(fract(_jpA.y * 32.0) * 2.0 - 1.0);
+            float _linen = mix(0.91, 1.06, _wU * 0.5 + _wV * 0.5) * mix(0.88, 1.06, _nBlob);
+            // Warm weathered matte terracotta mottling + fine mineral clay grain + shoulder dust
+            vec3 _mottle = mix(vec3(0.84, 0.71, 0.58), vec3(1.06, 0.89, 0.72), _nBlob);
+            float _gritMul = mix(0.86, 1.09, _nCrust * 0.45 + _nPore * 0.35 + _nGritA * 0.20) * (1.0 - 0.22 * _pitA);
+            float _dustTop = smoothstep(0.24, 0.80, _nrmA.y) * (0.45 + 0.55 * _nCrust) * (1.0 - _isClothA);
+            vec3 _clayCol = mix(diffuseColor.rgb * _mottle * _gritMul, vec3(0.56, 0.48, 0.38) * _gritMul, _dustTop * 0.24);
+            vec3 _clothCol = diffuseColor.rgb * vec3(0.78, 0.72, 0.62) * _linen;
+            diffuseColor.rgb = mix(_clayCol, _clothCol, _isClothA);
+          }`,
+        )
+        .replace(
+          '#include <roughnessmap_fragment>',
+          `#include <roughnessmap_fragment>
+          roughnessFactor = 0.96;`,
+        )
+        .replace(
+          '#include <metalnessmap_fragment>',
+          `#include <metalnessmap_fragment>
+          metalnessFactor = 0.0;`,
+        )
+        .replace(
+          '#include <opaque_fragment>',
+          `{
+            vec3 _nrm = normalize(vJarWn);
+            float _ang = atan(_nrm.z, _nrm.x);
+            vec2 _jp = vec2(_ang * 1.4 + vJarWp.x * 2.4 - vJarWp.z * 2.0, vJarWp.y * 5.2);
+            float _reliefH = jarVNoise(_jp * 8.5 + vec2(3.1, 1.7)) * 0.6 + jarVNoise(_jp * 28.0 + vec2(7.4, 2.9)) * 0.4;
+            float _microBevel = clamp((-dFdx(_reliefH) * 2.2 - dFdy(_reliefH) * 1.6) * 7.5, -0.14, 0.14);
+            float _luma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+            float _crackD = clamp((0.075 - _luma) * 14.0, 0.0, 1.0);
+            float _baseAO = 0.40 + 0.60 * clamp((vJarWp.y + 3.50) * 2.6, 0.0, 1.0);
+            float _sideShade = 0.62 + 0.38 * clamp(dot(_nrm, normalize(vec3(-0.78, 0.36, -0.50))) * 0.5 + 0.5, 0.0, 1.0);
+            outgoingLight *= (1.0 + _microBevel) * (1.0 - 0.24 * _crackD) * _baseAO * _sideShade;
+          }
+          #include <opaque_fragment>`,
+        );
+    };
+    material.customProgramCacheKey = () => 'treasury-clay-jars-rough-v5';
+  }
 
   root.name = `blender_asset_${TREASURY_CLAY_JARS_ID}`;
   const standIn = isPartStandIn(TREASURY_CLAY_JARS_PART_ID);

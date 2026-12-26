@@ -72,6 +72,107 @@ function stripCodeCoinsFromGold(goldMesh: THREE.Mesh): (() => void) | null {
   };
 }
 
+/**
+ * Deterministically regroups the evenly-spaced floor coin islands in `coins.glb`
+ * into organic spills and loose clusters near the sand mound rim and foreground tiles
+ * so the floor reads as naturally dropped treasure rather than a regular polka-dot grid.
+ */
+function scatterCoinIslands(geom: THREE.BufferGeometry): void {
+  const pos = geom.getAttribute('position');
+  const idx = geom.getIndex();
+  if (!pos || !idx || pos.count < 40) return;
+
+  const n = pos.count;
+  const parent = new Int32Array(n);
+  for (let i = 0; i < n; i++) parent[i] = i;
+  const find = (x: number): number => {
+    while (parent[x] !== x) {
+      parent[x] = parent[parent[x]!]!;
+      x = parent[x]!;
+    }
+    return x;
+  };
+  for (let i = 0; i + 2 < idx.count; i += 3) {
+    const a = find(idx.getX(i));
+    const b = find(idx.getX(i + 1));
+    const c = find(idx.getX(i + 2));
+    parent[b] = a;
+    parent[c] = a;
+  }
+
+  const islands = new Map<number, number[]>();
+  for (let i = 0; i < n; i++) {
+    const r = find(i);
+    let list = islands.get(r);
+    if (!list) {
+      list = [];
+      islands.set(r, list);
+    }
+    list.push(i);
+  }
+  if (islands.size < 6) return;
+
+  // Sort islands deterministically by original centroid (x, z)
+  const ordered = Array.from(islands.values())
+    .map((verts) => {
+      let cx = 0;
+      let cz = 0;
+      for (const v of verts) {
+        cx += pos.getX(v);
+        cz += pos.getZ(v);
+      }
+      return { verts, cx: cx / verts.length, cz: cz / verts.length };
+    })
+    .sort((a, b) => a.cx - b.cx || a.cz - b.cz);
+
+  // Organic cluster anchors + loose stragglers inside the original floor scatter footprint
+  const clusters: ReadonlyArray<readonly [number, number, number]> = [
+    [7.58, -40.28, 0.11], // dense spill by foreground sand rim
+    [7.92, -40.58, 0.13], // mid-left clump near bangles
+    [8.22, -40.16, 0.14], // loose foreground cluster
+    [8.55, -40.62, 0.15], // cluster toward chests
+    [8.72, -39.96, 0.18], // sparse stragglers toward right jars
+  ];
+
+  const hash = (k: number): number => {
+    const s = Math.sin(k * 127.1 + 311.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+
+  for (let i = 0; i < ordered.length; i++) {
+    const island = ordered[i]!;
+    // Assign ~75% of coins to tight spills and ~25% as irregular loose singles
+    const isStraggler = i % 4 === 3;
+    const cIdx = i % clusters.length;
+    const [ax, az, rad] = clusters[cIdx]!;
+    const h1 = hash(i * 3 + 1);
+    const h2 = hash(i * 3 + 2);
+    const h3 = hash(i * 3 + 3);
+    const angle = h1 * Math.PI * 2;
+    const dist = (isStraggler ? 0.16 + h2 * 0.24 : Math.sqrt(h2) * rad);
+    const tx = THREE.MathUtils.clamp(ax + Math.cos(angle) * dist, 7.36, 8.95);
+    const tz = THREE.MathUtils.clamp(az + Math.sin(angle) * dist, -41.05, -39.72);
+    const dx = tx - island.cx;
+    const dz = tz - island.cz;
+    // Tiny vertical stagger so overlapping coins in a spill never z-fight
+    const dy = (i % 3) * 0.0018 + h3 * 0.0008;
+    const yaw = (h3 - 0.5) * Math.PI * 2;
+    const cosY = Math.cos(yaw);
+    const sinY = Math.sin(yaw);
+
+    for (const v of island.verts) {
+      const lx = pos.getX(v) - island.cx;
+      const lz = pos.getZ(v) - island.cz;
+      const rx = lx * cosY - lz * sinY;
+      const rz = lx * sinY + lz * cosY;
+      pos.setXYZ(v, island.cx + rx + dx, pos.getY(v) + dy, island.cz + rz + dz);
+    }
+  }
+  pos.needsUpdate = true;
+  geom.computeBoundingSphere();
+  geom.computeBoundingBox();
+}
+
 export async function attachTreasuryCoins(
   group: THREE.Group,
   _atlas: TreasuryTextureAtlas,
@@ -115,15 +216,16 @@ export async function attachTreasuryCoins(
 
   const mat = new THREE.MeshStandardMaterial({
     name: 'treasury_coins_pbr',
+    color: 0xc49a48,
     map: albedo,
     normalMap: normal,
-    normalScale: new THREE.Vector2(0.9, 0.9),
+    normalScale: new THREE.Vector2(0.95, 0.95),
     aoMap: orm,
-    aoMapIntensity: 0.85,
+    aoMapIntensity: 0.92,
     roughnessMap: orm,
-    roughness: 0.78,
+    roughness: 0.88,
     metalnessMap: orm,
-    metalness: 0.55,
+    metalness: 0.94,
   });
 
   let meshCount = 0;
@@ -133,6 +235,7 @@ export async function attachTreasuryCoins(
       meshCount++;
       const geom = node.geometry;
       if (geom instanceof THREE.BufferGeometry) {
+        scatterCoinIslands(geom);
         geometries.push(geom);
         const uv = geom.getAttribute('uv');
         if (uv && !geom.getAttribute('uv2')) {

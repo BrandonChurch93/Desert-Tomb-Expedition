@@ -83,10 +83,10 @@ export async function attachTreasuryCobwebs(
   const material = new THREE.MeshBasicMaterial({
     name: 'treasury_cobwebs_built_mat',
     map: albedo,
-    color: 0xffffff,
+    color: 0xb4a084,
     vertexColors: hasVertexColors,
     transparent: true,
-    opacity: 1.0,
+    opacity: 0.62,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
