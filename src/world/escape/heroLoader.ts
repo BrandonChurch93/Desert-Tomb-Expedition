@@ -516,13 +516,14 @@ if (fbStarMask > 0.01) {
  * 0 extra draw calls, triangles, or textures.
  */
 function finishTopplingColumn(m: THREE.MeshStandardMaterial): void {
-  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v8';
+  m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v9';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
         '#include <common>',
         `#include <common>
 varying vec3 vTcLocalPos;
+varying vec3 vTcWorldNormal;
 varying float vTcLowerBounce;
 varying float vTcCapBounce;
 varying float vTcUpDust;`,
@@ -533,13 +534,14 @@ varying float vTcUpDust;`,
 vTcLocalPos = transformed;
 {
   vec3 tcWn = normalize(mat3(modelMatrix) * objectNormal);
-  float tcLowerShaft = 1.0 - smoothstep(0.15, 2.15, transformed.y);
-  float tcDustFace = clamp(0.48 - tcWn.y * 0.52, 0.0, 1.0);
-  vTcLowerBounce = tcLowerShaft * (0.42 + 0.58 * tcDustFace);
-  float tcUpperCap = smoothstep(2.15, 2.55, transformed.y);
-  float tcUnderFace = clamp(0.32 - tcWn.y * 0.78, 0.0, 1.0);
+  vTcWorldNormal = tcWn;
+  float tcLowerShaft = 1.0 - smoothstep(0.15, 2.25, transformed.y);
+  float tcDustFace = clamp(0.55 - tcWn.y * 0.45, 0.0, 1.0);
+  vTcLowerBounce = tcLowerShaft * (0.48 + 0.52 * tcDustFace);
+  float tcUpperCap = smoothstep(1.90, 2.45, transformed.y);
+  float tcUnderFace = clamp(0.52 + abs(tcWn.x) * 0.35 - tcWn.y * 0.25, 0.0, 1.0);
   vTcCapBounce = tcUpperCap * tcUnderFace;
-  vTcUpDust = smoothstep(0.22, 0.88, tcWn.y);
+  vTcUpDust = smoothstep(0.28, 0.90, tcWn.y);
 }`,
       );
     s.fragmentShader = s.fragmentShader
@@ -547,6 +549,7 @@ vTcLocalPos = transformed;
         '#include <common>',
         `#include <common>
 varying vec3 vTcLocalPos;
+varying vec3 vTcWorldNormal;
 varying float vTcLowerBounce;
 varying float vTcCapBounce;
 varying float vTcUpDust;`,
@@ -554,22 +557,22 @@ varying float vTcUpDust;`,
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-// Warm gilded-ochre shaft matching the flanking torchlit Gallery of Kings columns
+// Warm torchlit gilded-ochre shaft matching the flanking Gallery of Kings columns (SR3 12)
 float tcLum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
 float tcMaxC = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
 float tcMinC = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
 float tcDesat = 1.0 - smoothstep(0.03, 0.16, tcMaxC - tcMinC);
-vec3 tcWarmSand = diffuseColor.rgb * vec3(1.20, 0.98, 0.66);
-// Ground bleached/chalky pale limestone and smooth break-face texels into weathered ochre sandstone
-float tcBleach = smoothstep(0.18, 0.44, tcLum) * (0.55 + 0.45 * tcDesat);
-tcWarmSand = mix(tcWarmSand, vec3(0.30, 0.19, 0.09), tcBleach * 0.80);
+vec3 tcWarmSand = diffuseColor.rgb * vec3(1.36, 1.12, 0.76);
+// Ground bleached/chalky pale limestone into luminous warm ochre sandstone instead of dark mud
+float tcBleach = smoothstep(0.18, 0.46, tcLum) * (0.50 + 0.50 * tcDesat);
+tcWarmSand = mix(tcWarmSand, vec3(0.54, 0.37, 0.18), tcBleach * 0.68);
 // Fractured limestone cleavage striations and stress-crack crevices on the snapped shaft break face
 float tcShaftBreak = (1.0 - smoothstep(1.88, 2.02, vTcLocalPos.y)) * smoothstep(0.22, 0.56, tcLum);
 float tcCleav = 0.5 + 0.5 * sin(vTcLocalPos.y * 19.0 + vTcLocalPos.x * 13.0 + sin(vTcLocalPos.z * 11.0) * 1.4);
 float tcCrack = smoothstep(0.90, 0.99, abs(sin(vTcLocalPos.x * 9.5 - vTcLocalPos.y * 7.2 + vTcLocalPos.z * 8.4)));
-vec3 tcBreakTint = mix(vec3(0.21, 0.13, 0.06), vec3(0.38, 0.25, 0.12), tcCleav);
-tcBreakTint = mix(tcBreakTint, vec3(0.10, 0.06, 0.025), tcCrack * 0.72);
-tcWarmSand = mix(tcWarmSand, tcBreakTint, tcShaftBreak * 0.76);
+vec3 tcBreakTint = mix(vec3(0.38, 0.25, 0.12), vec3(0.64, 0.48, 0.26), tcCleav);
+tcBreakTint = mix(tcBreakTint, vec3(0.14, 0.085, 0.035), tcCrack * 0.68);
+tcWarmSand = mix(tcWarmSand, tcBreakTint, tcShaftBreak * 0.70);
 // Object-space axial painted Egyptian capital: neck collar (1.94..2.40), lotus bell (2.40..2.74), abacus (2.74..3.25)
 float tcY = vTcLocalPos.y;
 float tcAng = atan(vTcLocalPos.z, vTcLocalPos.x);
@@ -580,23 +583,26 @@ float tcBandCollar = smoothstep(1.94, 2.02, tcY) * (1.0 - smoothstep(2.36, 2.42,
 float tcBandBell = smoothstep(2.36, 2.44, tcY) * (1.0 - smoothstep(2.70, 2.76, tcY));
 float tcBandAbacus = smoothstep(2.70, 2.78, tcY) * (1.0 - smoothstep(3.16, 3.24, tcY));
 float tcBandBase = smoothstep(0.04, 0.14, tcY) * (1.0 - smoothstep(0.46, 0.58, tcY));
-float tcDustBreak = clamp(tcLum * 1.25, 0.30, 0.78);
-vec3 tcGold = vec3(0.62, 0.41, 0.10) * tcDustBreak;
-vec3 tcCrimson = vec3(0.44, 0.12, 0.06) * tcDustBreak;
-vec3 tcLapis = vec3(0.05, 0.14, 0.32) * tcDustBreak;
-vec3 tcTurq = vec3(0.08, 0.31, 0.26) * tcDustBreak;
-vec3 tcBronzeGroove = vec3(0.16, 0.10, 0.04) * tcDustBreak;
-// Lotus bell: crisp lapis & gold fluted petals with dark bronze-umber grooves (no muddy lavender blend)
-vec3 tcBellColor = mix(tcLapis, tcGold, smoothstep(0.32, 0.68, tcPetal));
-tcBellColor = mix(tcBellColor, tcBronzeGroove, tcGroove * 0.65);
-vec3 tcAbacusColor = mix(tcCrimson, tcGold, smoothstep(0.35, 0.78, tcPetal));
-vec3 tcCollarColor = mix(tcGold, mix(tcCrimson, tcTurq, step(0.5, fract(tcY * 6.0))), step(0.45, fract(tcY * 11.0)));
+float tcDustBreak = clamp(tcLum * 1.15 + 0.42, 0.64, 1.0);
+vec3 tcGold = vec3(0.95, 0.67, 0.18) * tcDustBreak;
+vec3 tcCrimson = vec3(0.72, 0.17, 0.07) * tcDustBreak;
+vec3 tcLapis = vec3(0.07, 0.21, 0.48) * tcDustBreak;
+vec3 tcTurq = vec3(0.10, 0.46, 0.36) * tcDustBreak;
+vec3 tcBronzeGroove = vec3(0.20, 0.12, 0.04) * tcDustBreak;
+// Lotus bell: vibrant lapis & burnished gold fluted petals with dark bronze-umber grooves
+float tcBellGoldMask = smoothstep(0.32, 0.68, tcPetal);
+vec3 tcBellColor = mix(tcLapis, tcGold, tcBellGoldMask);
+tcBellColor = mix(tcBellColor, tcBronzeGroove, tcGroove * 0.62);
+float tcAbacusGoldMask = smoothstep(0.35, 0.78, tcPetal);
+vec3 tcAbacusColor = mix(tcCrimson, tcGold, tcAbacusGoldMask);
+float tcCollarBandMask = step(0.45, fract(tcY * 11.0));
+vec3 tcCollarColor = mix(tcGold, mix(tcCrimson, tcTurq, step(0.5, fract(tcY * 6.0))), tcCollarBandMask);
 vec3 tcBaseColor = mix(tcTurq, tcGold, smoothstep(0.4, 0.7, tcPetal));
 diffuseColor.rgb = mix(diffuseColor.rgb, tcWarmSand, 0.88);
-diffuseColor.rgb = mix(diffuseColor.rgb, tcBellColor, tcBandBell * 0.88);
-diffuseColor.rgb = mix(diffuseColor.rgb, tcAbacusColor, tcBandAbacus * 0.78);
-diffuseColor.rgb = mix(diffuseColor.rgb, tcCollarColor, tcBandCollar * 0.78);
-diffuseColor.rgb = mix(diffuseColor.rgb, tcBaseColor, tcBandBase * 0.56);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcBellColor, tcBandBell * 0.92);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcAbacusColor, tcBandAbacus * 0.86);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcCollarColor, tcBandCollar * 0.86);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcBaseColor, tcBandBase * 0.65);
 // Carved architectural fillet recesses and gilded trim lips framing the collar, lotus bell, and star abacus
 float tcSeam1 = 1.0 - smoothstep(0.012, 0.036, abs(tcY - 1.98));
 float tcSeam2 = 1.0 - smoothstep(0.012, 0.036, abs(tcY - 2.39));
@@ -606,25 +612,28 @@ float tcLip1 = 1.0 - smoothstep(0.010, 0.030, abs(tcY - 2.025));
 float tcLip2 = 1.0 - smoothstep(0.010, 0.030, abs(tcY - 2.435));
 float tcLip3 = 1.0 - smoothstep(0.012, 0.034, abs(tcY - 2.775));
 float tcFilletGold = clamp(tcLip1 + tcLip2 + tcLip3, 0.0, 1.0);
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.08, 0.045, 0.018), tcFilletDark * 0.72);
-diffuseColor.rgb = mix(diffuseColor.rgb, tcGold * 1.18, tcFilletGold * 0.52);
-// Fine settled golden collapse dust on upward-facing capital ledges, fluted grooves, and broken shaft bevels
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.10, 0.055, 0.020), tcFilletDark * 0.70);
+diffuseColor.rgb = mix(diffuseColor.rgb, tcGold * 1.22, tcFilletGold * 0.72);
+float tcGoldMask = clamp(tcBandBell * tcBellGoldMask + tcBandAbacus * tcAbacusGoldMask + tcBandCollar * (1.0 - tcCollarBandMask) + tcFilletGold, 0.0, 1.0);
+// Fine settled golden collapse dust on upward-facing capital ledges and broken shaft bevels
 float tcDustGrain = 0.5 + 0.5 * sin(vTcLocalPos.x * 29.0 + vTcLocalPos.z * 23.0) * cos(tcY * 37.0 - vTcLocalPos.x * 17.0);
-float tcSettleMask = clamp(vTcUpDust * (0.42 + 0.34 * tcDustGrain) + tcGroove * (tcBandBell + tcBandAbacus) * 0.22 * vTcUpDust, 0.0, 0.62) * (1.0 - tcShaftBreak * 0.55);
-diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.44, 0.31, 0.15), tcSettleMask * 0.62);`,
+float tcSettleMask = clamp(vTcUpDust * (0.36 + 0.28 * tcDustGrain) + tcGroove * (tcBandBell + tcBandAbacus) * 0.18 * vTcUpDust, 0.0, 0.48) * (1.0 - tcShaftBreak * 0.55);
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.46, 0.24), tcSettleMask * 0.48);`,
       )
       .replace(
         '#include <roughnessmap_fragment>',
         `#include <roughnessmap_fragment>
-roughnessFactor = max(roughnessFactor, 0.78);`,
+roughnessFactor = mix(max(roughnessFactor, 0.64), 0.34, tcGoldMask);`,
       )
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-float tcFresnel = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 2.8);
-totalEmissiveRadiance += vec3(0.10, 0.052, 0.012) * (vec3(0.35) + diffuseColor.rgb * 0.65) * tcFresnel
-  + vec3(0.135, 0.078, 0.026) * (vec3(0.28) + diffuseColor.rgb * 0.72) * vTcLowerBounce
-  + vec3(0.085, 0.044, 0.012) * (vec3(0.26) + diffuseColor.rgb * 0.74) * vTcCapBounce;`,
+float tcFresnel = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 2.4);
+float tcTorchSide = smoothstep(-0.2, 0.85, abs(vTcWorldNormal.x));
+totalEmissiveRadiance += vec3(0.18, 0.100, 0.026) * (vec3(0.32) + diffuseColor.rgb * 0.68) * tcFresnel
+  + vec3(0.16, 0.095, 0.030) * (vec3(0.28) + diffuseColor.rgb * 0.72) * vTcLowerBounce
+  + vec3(0.13, 0.076, 0.022) * (vec3(0.24) + diffuseColor.rgb * 0.76) * vTcCapBounce * (0.65 + 0.35 * tcTorchSide)
+  + vec3(0.075, 0.046, 0.010) * tcGoldMask * (0.40 + 0.60 * tcFresnel);`,
       );
   };
   m.needsUpdate = true;
