@@ -86,25 +86,38 @@ export function readPackPin(root = ROOT) {
 }
 
 /**
- * Compare sound packs present in audio/private/packs/ against audio/pack-digests.json.
+ * Compare sound packs that the build will ship against audio/pack-digests.json.
+ * Checks audio/private/packs/ first (the copy source in tools/build.mjs) and falls back to
+ * public/audio/ so stale packs in public/audio/ cannot reach dist/ unpinned when
+ * audio/private/packs/ is absent (Order 495jb).
  * Returns { status, privateRepoCommit, pinned, present, mismatches, missing }.
  */
-export function verifyPackDigests(root = ROOT, { packDir = join(root, 'audio', 'private', 'packs'), pin = readPackPin(root) } = {}) {
+export function verifyPackDigests(root = ROOT, { packDir = null, pin = readPackPin(root) } = {}) {
   if (!pin || !pin.packs) {
     return { status: 'unpinned', privateRepoCommit: null, pinned: null, present: {}, mismatches: [], missing: [] };
   }
   const pinned = pin.packs;
   const privateRepoCommit = pin.privateRepoCommit ?? null;
-  if (!existsSync(packDir)) {
-    return { status: 'absent', privateRepoCommit, pinned, present: {}, mismatches: [], missing: [] };
+  const candidates = packDir
+    ? [packDir]
+    : [join(root, 'audio', 'private', 'packs'), join(root, 'public', 'audio')];
+  let resolvedDir = null;
+  let packFiles = [];
+  for (const dir of candidates) {
+    if (!existsSync(dir)) continue;
+    const found = readdirSync(dir).filter((f) => /^pack_.*\.mp3$/i.test(f)).sort();
+    if (found.length > 0) {
+      resolvedDir = dir;
+      packFiles = found;
+      break;
+    }
   }
-  const packFiles = readdirSync(packDir).filter((f) => /^pack_.*\.mp3$/i.test(f)).sort();
-  if (packFiles.length === 0) {
+  if (!resolvedDir || packFiles.length === 0) {
     return { status: 'absent', privateRepoCommit, pinned, present: {}, mismatches: [], missing: [] };
   }
   const present = {};
   for (const name of packFiles) {
-    present[name] = sha256(readFileSync(join(packDir, name)));
+    present[name] = sha256(readFileSync(join(resolvedDir, name)));
   }
   const mismatches = [];
   const missing = [];

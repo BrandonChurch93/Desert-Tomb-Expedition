@@ -93,7 +93,7 @@ export const PACK_GAIN_COMP_DB: Readonly<Record<string, number>> = {
   H04: 1.0,
   H07: 0.75,
   H09: 1.5,
-  H10: 0.5,
+  H10: 1.25,
   H16: 0.25,
   H21: 1.0,
   U05: 1.0,
