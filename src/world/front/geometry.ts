@@ -947,30 +947,38 @@ function buildEntrySlabAndSealSocket(
 
   // Wind-blown sand cover seated over the bronze seal socket (Ruling 538re).
   // Kept as a top-level mesh (not parented to entrySlab) so it stays visible when the
-  // fallback entrySlab is hidden behind tomb_door_slab.glb, and clears via setDoorSealBrushed(true).
-  const sealSandGeom = new THREE.SphereGeometry(0.45, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.5);
+  // Low, feathered wind-packed sand crescent tucked cleanly inside the lower half of the recessed solar socket ring
+  // so the carved solar rays peek out cleanly above it (instead of an isolated round lump on the flat door).
+  const sealSandGeom = new THREE.SphereGeometry(0.325, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.5);
   sealSandGeom.rotateX(Math.PI * 0.5);
   const sPos = sealSandGeom.attributes.position;
   for (let i = 0; i < sPos.count; i++) {
     const x = sPos.getX(i);
     const y = sPos.getY(i);
     const z = sPos.getZ(i);
-    const r = Math.hypot(x, y);
+    const rNorm = Math.min(1, Math.hypot(x, y) / 0.325);
     const ang = Math.atan2(y, x);
-    // Irregular wind-drifted outline + gravity thickening toward lower socket recess
-    const driftScale = 1.0 + 0.08 * Math.sin(ang * 3.0 + 0.7) + 0.05 * Math.cos(ang * 5.0 - 0.4);
-    const nx = x * driftScale * 1.04;
-    const ny = y * driftScale * 0.96 - 0.02 * (1 - Math.min(1, r / 0.45));
-    const lowerBias = 1.0 + Math.max(0, -y / 0.45) * 0.35;
-    const ripple = 1.0 + 0.14 * Math.sin(x * 18.0 + y * 9.0);
-    const nz = z * 0.11 * lowerBias * ripple;
+    // Asymmetric wind-drifted crescent tucked inside the lower socket rim (revealing upper 2/3 of solar rays)
+    const driftScale = 1.0 + 0.05 * Math.sin(ang * 3.0 + 0.7) + 0.03 * Math.cos(ang * 5.0 - 0.4);
+    const nx = x * driftScale * 0.98;
+    const ny = (y > 0 ? y * 0.38 : y * 0.88) * driftScale - 0.035;
+    // Feathered taper to 0 at perimeter so sand blends smoothly into the carved socket recess
+    const edgeTaper = Math.pow(Math.max(0, 1.0 - rNorm * rNorm), 0.78);
+    const lowerFill = 0.62 + Math.max(0, -y / 0.325) * 0.52;
+    const ripple = 1.0 + 0.09 * Math.sin(x * 22.0 + y * 14.0);
+    const nz = z * 0.036 * edgeTaper * lowerFill * ripple;
     sPos.setXYZ(i, nx, ny, nz);
   }
   sealSandGeom.computeVertexNormals();
-  // Provide white vertex colors and uv1 so swapping to vertexColors:true sandDriftsMat
-  // (front_sand_drifts_lambert) renders sunlit desert sand instead of black (Order 495dy).
+  // Provide warm sunlit sandstone-sand vertex colors and uv1 so vertexColors:true sandDriftsMat blends cleanly
   const sealColors = new Float32Array(sPos.count * 3);
-  sealColors.fill(1.0);
+  for (let i = 0; i < sPos.count; i++) {
+    const rNorm = Math.min(1, Math.hypot(sPos.getX(i), sPos.getY(i) + 0.08) / 0.38);
+    const shade = 0.96 - 0.14 * rNorm;
+    sealColors[i * 3] = shade;
+    sealColors[i * 3 + 1] = shade * 0.97;
+    sealColors[i * 3 + 2] = shade * 0.94;
+  }
   sealSandGeom.setAttribute('color', new THREE.BufferAttribute(sealColors, 3));
   const sealSandBufGeom = mergeGeometryParts([{ geometry: sealSandGeom }]);
   if (sealSandBufGeom.attributes.uv && !sealSandBufGeom.attributes.uv1) {

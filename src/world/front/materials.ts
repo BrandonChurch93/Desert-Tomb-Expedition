@@ -35,12 +35,12 @@ export function readFrontEscapeNightBlend(root: THREE.Object3D | null | undefine
   return 0;
 }
 
-const SAND_WISP_DAY_COLOR = new THREE.Color(0xf2d096);
+const SAND_WISP_DAY_COLOR = new THREE.Color(0xf6ecdc);
 const SAND_WISP_NIGHT_COLOR = new THREE.Color(0xa8bad4);
-const SAND_WISP_DAY_EMISSIVE = new THREE.Color(0x000000);
+const SAND_WISP_DAY_EMISSIVE = new THREE.Color(0x2a2319);
 const SAND_WISP_NIGHT_EMISSIVE = new THREE.Color(0x3e4b63);
-const SAND_WISP_DAY_OPACITY = 0.42;
-const SAND_WISP_NIGHT_OPACITY = 0.18;
+const SAND_WISP_DAY_OPACITY = 0.28;
+const SAND_WISP_NIGHT_OPACITY = 0.16;
 
 /**
  * Syncs `uFrontNightBlend` on a material hooked with `applyFrontCanyonShadow(..., 'facade')`.
@@ -620,7 +620,7 @@ ${surfaceDetailGlsl}
                * smoothstep(-2.65, -2.10, wx);
   }
   float sunFactor = fgSun * (1.0 - facadeBand * ${bandWeightExpr});
-${sandRippleApply}  vec3 deepShadow = ${isUnified ? 'vFrontSand > 0.5 ? mix(vec3(0.085, 0.086, 0.105), vec3(0.048, 0.048, 0.062), clamp((wz - 3.8) * 0.25, 0.0, 1.0)) : vec3(0.16, 0.16, 0.195)' : hasFacadeNight ? 'vec3(0.16, 0.16, 0.195)' : 'vec3(0.085, 0.086, 0.105)'};
+${sandRippleApply}  vec3 deepShadow = ${isUnified ? 'vFrontSand > 0.5 ? mix(vec3(0.098, 0.068, 0.104), vec3(0.056, 0.038, 0.062), clamp((wz - 3.8) * 0.25, 0.0, 1.0)) : vec3(0.16, 0.15, 0.195)' : hasFacadeNight ? 'vec3(0.16, 0.15, 0.195)' : 'vec3(0.098, 0.068, 0.104)'};
 ${isUnified ? `  if (vFrontSand > 0.5 && wz > 12.8) {
     // Warm backlit desert-exit bounce along the far canyon floor so it merges softly into the sunlit bend
     float exitSandT = clamp((wz - 12.8) * 0.22, 0.0, 1.0);

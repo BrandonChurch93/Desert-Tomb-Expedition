@@ -30,23 +30,23 @@ from typing import List, Tuple
 REPO_ROOT = Path(__file__).resolve().parents[3]
 OUT_GLB = REPO_ROOT / "public" / "assets" / "front" / "sand_wisps.glb"
 
-# 6 organically clustered falling-sand trickles along the brow cornice lip (world y ~ 4.32..4.36, z ~ 0.81..0.86)
-# Mesh origin in geometry.ts is (baseX=0.0, baseY=4.68, baseZ=1.18), so local_y = world_y - 4.68, local_z = world_z - 1.18.
+# 6 wide, gauzy wind-drifted sand-mist veils pouring off the brow cornice lip (world y ~ 4.32..4.36, z ~ 0.81..0.86)
+# Soft edge-feathered plumes (no hard vertical stripe borders) matching SR2 02 Tomb Front sunlit drifting sand mist.
 # (anchor_x, top_y_local, top_z_local, width, height, sway_phase, wind_drift_x, arc_z, alpha_scale)
 STREAMS: Tuple[Tuple[float, float, float, float, float, float, float, float, float], ...] = (
-    (-1.68, -0.34, -0.35, 0.145, 1.90, 0.4, 0.11, 0.10, 0.78),
-    (-1.40, -0.33, -0.34, 0.085, 1.48, 1.9, 0.08, 0.08, 0.56),
-    (-0.34, -0.32, -0.35, 0.155, 2.18, 2.7, 0.13, 0.12, 0.74),
-    ( 0.60, -0.33, -0.35, 0.140, 2.02, 4.1, 0.12, 0.11, 0.76),
-    ( 0.88, -0.34, -0.34, 0.090, 1.56, 5.2, 0.09, 0.09, 0.54),
-    ( 1.72, -0.35, -0.35, 0.130, 1.72, 1.1, 0.10, 0.09, 0.66),
+    (-1.45, -0.34, -0.34, 0.36, 2.05, 0.4, 0.22, 0.14, 0.42),
+    (-0.85, -0.33, -0.34, 0.30, 1.70, 1.9, 0.18, 0.12, 0.34),
+    (-0.18, -0.32, -0.34, 0.44, 2.38, 2.7, 0.26, 0.16, 0.48),
+    ( 0.45, -0.33, -0.34, 0.42, 2.25, 4.1, 0.24, 0.15, 0.46),
+    ( 0.96, -0.34, -0.34, 0.32, 1.76, 5.2, 0.18, 0.12, 0.32),
+    ( 1.52, -0.35, -0.34, 0.34, 1.85, 1.1, 0.20, 0.12, 0.36),
 )
 
-# Crossed 2-vane angles (radians around Y) so every stream has 3D thickness from all walkable angles
-VANE_ANGLES: Tuple[float, float] = (-0.8203047484373349, 0.8203047484373349)  # +/- 47 deg
+# Crossed 2-vane angles (radians around Y) so every veil has soft 3D depth from all walkable angles
+VANE_ANGLES: Tuple[float, float] = (-0.75, 0.75)
 
-NX = 2  # horizontal quads per vane
-NY = 8  # vertical quads per vane -> 6 * 2 * 2 * 8 * 2 = 384 tris total
+NX = 4  # horizontal quads per vane for smooth edge-to-center Gaussian alpha feathering
+NY = 8  # vertical quads per vane -> 6 * 2 * 4 * 8 * 2 = 768 tris total
 
 
 def smoothstep(edge0: float, edge1: float, x: float) -> float:
@@ -131,11 +131,14 @@ def build_streams() -> Tuple[
                 alpha = top_fade * bot_fade * alpha_scale
 
                 r = 1.00
-                g = 0.96 - 0.03 * t_fall
-                b = 0.88 - 0.04 * t_fall
+                g = 0.98 - 0.02 * t_fall
+                b = 0.94 - 0.03 * t_fall
 
                 for ix in range(NX + 1):
                     u = ix / NX
+                    s = (u - 0.5) * 2.0  # [-1, 1]
+                    # Smooth horizontal edge feathering -> zero hard vertical stripe borders
+                    edge_fade = max(0.0, 1.0 - s * s) ** 1.45
                     p = grid_pos[iy][ix]
                     p_l = grid_pos[iy][max(0, ix - 1)]
                     p_r = grid_pos[iy][min(NX, ix + 1)]
@@ -153,7 +156,7 @@ def build_streams() -> Tuple[
                     normals.append(nrm)
                     v_uv = (1.0 - v) * (height / 1.75) + phase * 0.19 + vane_idx * 0.37
                     uvs.append((u, v_uv))
-                    colors.append((r, g, b, alpha))
+                    colors.append((r, g, b, alpha * edge_fade))
 
             stride = NX + 1
             for iy in range(NY):

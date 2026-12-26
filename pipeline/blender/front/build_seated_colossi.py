@@ -420,7 +420,7 @@ def add_loft_smooth(mb, rings, uv_scale=0.42):
     mb.indices.append(t + base)
 
 
-def build_tube_rings(points, radii, n_seg=18, oval_x=1.0, oval_y=1.0):
+def build_tube_rings(points, radii, n_seg=18, oval_x=1.0, oval_y=1.0, squareness=1.0):
     pts = [np.asarray(p, dtype=np.float32) for p in points]
     n_pts = len(pts)
     rings = []
@@ -457,7 +457,11 @@ def build_tube_rings(points, radii, n_seg=18, oval_x=1.0, oval_y=1.0):
         ring = []
         for s in range(n_seg):
             ang = 2.0 * math.pi * s / n_seg
-            ring.append(p + nv * (math.cos(ang) * r * oval_x) + bv * (math.sin(ang) * r * oval_y))
+            ca, sa = math.cos(ang), math.sin(ang)
+            if squareness != 1.0:
+                ca = math.copysign(abs(ca) ** squareness, ca)
+                sa = math.copysign(abs(sa) ** squareness, sa)
+            ring.append(p + nv * (ca * r * oval_x) + bv * (sa * r * oval_y))
         rings.append(ring)
     return rings
 
@@ -547,9 +551,9 @@ def add_sculpted_head(mb, cx):
     broader squared pharaonic jawline, domed stone helmet cap, horizontal brow diadem,
     and smooth cheek/ear lappets.
     """
-    head_cy = 1.69
-    head_cz = 1.02
-    rx, ry, rz = 0.198, 0.246, 0.222
+    head_cy = 1.72
+    head_cz = 1.03
+    rx, ry, rz = 0.226, 0.272, 0.242
 
     u_seg, v_seg = 42, 30
     rings = []
@@ -567,76 +571,81 @@ def add_sculpted_head(mb, cx):
             ny = sp
             nz = cp * math.cos(theta)
 
-            x = nx * rx
+            # Subtle planar squaring of the monumental stone cranium & jaw
+            sx = math.copysign(abs(nx) ** 0.88, nx)
+            sz = math.copysign(abs(nz) ** 0.90, nz)
+            x = sx * rx
             y = ny * ry
-            z = nz * rz
+            z = sz * rz
 
             if ny < 0.0:
                 jaw_t = min(1.0, abs(ny))
-                x *= 1.0 - 0.11 * (jaw_t ** 1.65)
+                # Broader, squared monumental pharaonic jawline (less taper than an oval)
+                x *= 1.0 - 0.07 * (jaw_t ** 1.85)
                 if nz > 0.0:
-                    z *= 1.0 - 0.05 * (jaw_t ** 1.6)
+                    z *= 1.0 - 0.04 * (jaw_t ** 1.6)
             elif ny > 0.35:
                 dome_t = (ny - 0.35) / 0.65
-                y += 0.058 * (dome_t ** 1.15)
+                y += 0.062 * (dome_t ** 1.15)
                 x *= 1.0 + 0.04 * math.sin(dome_t * math.pi)
                 z *= 1.0 + 0.02 * math.sin(dome_t * math.pi)
 
             if nz > 0.55 and abs(nx) > 0.28 and ny < 0.32:
-                z -= 0.010 * (nz - 0.55)
+                z -= 0.014 * (nz - 0.55)
 
             if nz > 0.18:
                 front = min(1.0, (nz - 0.18) / 0.48)
                 ax = abs(nx)
 
-                # 1. Arched chiseled royal brow ridge
-                brow_y = 0.295 - 0.028 * min(1.0, (ax / 0.56) ** 2)
-                brow = math.exp(-((ny - brow_y) / 0.058) ** 2) * math.exp(-(ax / 0.62) ** 2)
-                z += 0.028 * brow * front
+                # 1. Strong architectural chiseled royal brow ridge
+                brow_y = 0.295 - 0.024 * min(1.0, (ax / 0.58) ** 2)
+                brow = math.exp(-((ny - brow_y) / 0.055) ** 2) * math.exp(-(ax / 0.65) ** 2)
+                z += 0.038 * brow * front
 
-                # 2. Clean carved orbital socket cradling sculpted almond stone eyes
+                # 2. Deeply carved orbital socket cradling sculpted stone eyes
                 eye_cx = 0.295
                 eye_cy = 0.135
-                dx_e = (ax - eye_cx) / 0.145
+                dx_e = (ax - eye_cx) / 0.150
                 dy_e = (ny - eye_cy) / 0.068
                 eye_sock = math.exp(-(dy_e ** 2) * 0.85 - (dx_e ** 2) * 0.85)
-                z -= 0.024 * eye_sock * front
+                z -= 0.034 * eye_sock * front
 
-                # 3. High sculpted Egyptian cheekbones (clean planar transition, zero cheek blotch)
-                cheek = math.exp(-((ny + 0.015) / 0.115) ** 2) * math.exp(-((ax - 0.45) / 0.17) ** 2)
-                cheek_hollow = math.exp(-((ny + 0.22) / 0.135) ** 2) * math.exp(-((ax - 0.46) / 0.155) ** 2)
-                z += (0.022 * cheek - 0.006 * cheek_hollow) * front
-                x += math.copysign(0.010 * cheek * front, nx)
+                # 3. Broad planar Egyptian cheekbones + sculpted cheek plane (solemn, non-puffy)
+                cheek = math.exp(-((ny - 0.015) / 0.105) ** 2) * math.exp(-((ax - 0.48) / 0.16) ** 2)
+                cheek_hollow = math.exp(-((ny + 0.25) / 0.135) ** 2) * math.exp(-((ax - 0.45) / 0.16) ** 2)
+                z += (0.022 * cheek - 0.014 * cheek_hollow) * front
+                x += math.copysign(0.013 * cheek * front, nx)
 
                 # 4. Crisp architectural straight nose bridge & sculpted nostril alae
                 if -0.22 < ny < 0.30:
-                    nose_w = 0.084 + 0.034 * max(0.0, (-ny + 0.04) / 0.24)
-                    nose_h = math.exp(-((ax / nose_w) ** 2.6))
+                    nose_w = 0.088 + 0.036 * max(0.0, (-ny + 0.04) / 0.24)
+                    nose_h = math.exp(-((ax / nose_w) ** 2.8))
                     if ny >= -0.135:
                         t_n = (0.28 - ny) / 0.415
-                        nose_prof = max(0.0, min(1.0, t_n)) ** 0.72
+                        nose_prof = max(0.0, min(1.0, t_n)) ** 0.70
                     else:
                         nose_prof = max(0.0, 1.0 - ((-0.135 - ny) / 0.072) ** 1.7)
-                    z += 0.058 * nose_h * nose_prof * front
+                    z += 0.066 * nose_h * nose_prof * front
 
-                    nostril = math.exp(-((ny + 0.145) / 0.042) ** 2) * math.exp(-((ax - 0.122) / 0.058) ** 2)
-                    z += 0.016 * nostril * front
+                    nostril = math.exp(-((ny + 0.145) / 0.042) ** 2) * math.exp(-((ax - 0.125) / 0.058) ** 2)
+                    z += 0.019 * nostril * front
 
                 # 5. Subtle philtrum hollow
                 phil = math.exp(-((ny + 0.225) / 0.040) ** 2) * math.exp(-(ax / 0.066) ** 2)
-                z -= 0.006 * phil * front
+                z -= 0.008 * phil * front
 
-                # 6. Full carved upper & lower royal lips + crisp mouth parting cleft
-                lip_w = math.exp(-((ax / 0.305) ** 2.4))
-                upper_lip = math.exp(-((ny + 0.285) / 0.036) ** 2) * lip_w
-                mouth_line = math.exp(-((ny + 0.338) / 0.019) ** 2) * lip_w
-                lower_lip = math.exp(-((ny + 0.392) / 0.042) ** 2) * lip_w
-                z += (0.036 * upper_lip - 0.022 * mouth_line + 0.038 * lower_lip) * front
+                # 6. Solemn, stern horizontal royal lips + flat mouth parting cleft (zero smiling upturn)
+                lip_w = math.exp(-((ax / 0.285) ** 2.8))
+                corner_droop = 0.022 * min(1.0, (ax / 0.28) ** 2)
+                upper_lip = math.exp(-((ny + 0.295 + corner_droop * 0.5) / 0.034) ** 2) * lip_w
+                mouth_line = math.exp(-((ny + 0.348 + corner_droop) / 0.018) ** 2) * lip_w
+                lower_lip = math.exp(-((ny + 0.404 + corner_droop * 0.6) / 0.040) ** 2) * lip_w
+                z += (0.030 * upper_lip - 0.026 * mouth_line + 0.032 * lower_lip) * front
 
-                # 7. Gentle under-lip hollow & noble squared pharaonic chin
-                chin_hollow = math.exp(-((ny + 0.495) / 0.050) ** 2) * math.exp(-(ax / 0.21) ** 2)
-                chin_boss = math.exp(-((ny + 0.64) / 0.12) ** 2) * math.exp(-(ax / 0.27) ** 2)
-                z += (-0.009 * chin_hollow + 0.028 * chin_boss) * front
+                # 7. Under-lip hollow & heavy squared pharaonic chin
+                chin_hollow = math.exp(-((ny + 0.505) / 0.050) ** 2) * math.exp(-(ax / 0.22) ** 2)
+                chin_boss = math.exp(-((ny + 0.65) / 0.12) ** 2) * math.exp(-(ax / 0.31) ** 2)
+                z += (-0.014 * chin_hollow + 0.038 * chin_boss) * front
 
             ring.append([cx + x, head_cy + y, head_cz + z])
         rings.append(ring)
@@ -645,9 +654,9 @@ def add_sculpted_head(mb, cx):
 
     # Smooth sculpted pharaonic almond stone eyeballs + crisp upper & lower carved stone eyelids
     for side in (-1.0, 1.0):
-        ex = cx + side * 0.056
-        ey = head_cy + 0.033
-        ez = head_cz + 0.184
+        ex = cx + side * 0.064
+        ey = head_cy + 0.036
+        ez = head_cz + 0.198
         eye_rings = []
         for iv in range(1, 7):
             phi = -0.5 * math.pi + math.pi * iv / 7.0
@@ -655,55 +664,55 @@ def add_sculpted_head(mb, cx):
             er = []
             for iu in range(10):
                 th = math.pi + 2.0 * math.pi * iu / 10.0
-                er.append([ex + cp * math.sin(th) * 0.028, ey + sp * 0.015, ez + cp * math.cos(th) * 0.014])
+                er.append([ex + cp * math.sin(th) * 0.031, ey + sp * 0.017, ez + cp * math.cos(th) * 0.015])
             eye_rings.append(er)
         add_loft_smooth(mb, eye_rings, uv_scale=0.68)
 
         # Arched upper stone eyelid rim (Egyptian cosmetic line)
         up_pts = [
-            [ex - side * 0.032, ey + 0.002, ez - 0.002],
-            [ex - side * 0.011, ey + 0.016, ez + 0.011],
-            [ex + side * 0.013, ey + 0.015, ez + 0.010],
-            [ex + side * 0.036, ey + 0.004, ez - 0.005],
+            [ex - side * 0.035, ey + 0.002, ez - 0.002],
+            [ex - side * 0.012, ey + 0.018, ez + 0.012],
+            [ex + side * 0.014, ey + 0.017, ez + 0.011],
+            [ex + side * 0.039, ey + 0.004, ez - 0.005],
         ]
-        lp, lr = catmull_rom_resample(up_pts, [0.005, 0.0085, 0.0085, 0.0045], 6)
+        lp, lr = catmull_rom_resample(up_pts, [0.0055, 0.0095, 0.0095, 0.0050], 6)
         add_loft_smooth(mb, build_tube_rings(lp, lr, n_seg=6), uv_scale=0.68)
 
         # Clean lower stone eyelid rim
         lo_pts = [
-            [ex - side * 0.030, ey - 0.001, ez - 0.002],
-            [ex - side * 0.008, ey - 0.012, ez + 0.009],
-            [ex + side * 0.012, ey - 0.011, ez + 0.008],
-            [ex + side * 0.032, ey - 0.001, ez - 0.004],
+            [ex - side * 0.033, ey - 0.001, ez - 0.002],
+            [ex - side * 0.009, ey - 0.013, ez + 0.010],
+            [ex + side * 0.013, ey - 0.012, ez + 0.009],
+            [ex + side * 0.035, ey - 0.001, ez - 0.004],
         ]
-        lp2, lr2 = catmull_rom_resample(lo_pts, [0.004, 0.006, 0.006, 0.004], 5)
+        lp2, lr2 = catmull_rom_resample(lo_pts, [0.0045, 0.0065, 0.0065, 0.0045], 5)
         add_loft_smooth(mb, build_tube_rings(lp2, lr2, n_seg=6), uv_scale=0.68)
 
     # Clean horizontal stone helmet brow rim (36 segs, seamless back seam)
     band_rings = []
     n_b = 36
-    for dy, dr in [(-0.024, 0.0), (-0.017, 0.013), (-0.008, 0.016), (0.008, 0.016), (0.017, 0.013), (0.024, 0.0)]:
+    for dy, dr in [(-0.026, 0.0), (-0.018, 0.015), (-0.008, 0.019), (0.008, 0.019), (0.018, 0.015), (0.026, 0.0)]:
         ring = []
         for s in range(n_b):
             ang = -0.5 * math.pi + 2.0 * math.pi * s / n_b
             bx = cx + math.cos(ang) * (rx * 1.02 + dr)
             bz = head_cz + math.sin(ang) * (rz * 1.00 + dr)
-            by = head_cy + 0.105 + dy
+            by = head_cy + 0.118 + dy
             ring.append([bx, by, bz])
         band_rings.append(ring)
     add_loft_smooth(mb, band_rings, uv_scale=0.45)
 
-    # Smooth carved stone cheek/ear lappets (resampled 9 stations x 16 segs)
+    # Broad carved stone cheek/ear lappets framing the stern jaw
     for side in (-1.0, 1.0):
         lap_pts = [
-            [cx + side * 0.175, head_cy + 0.125, head_cz - 0.01],
-            [cx + side * 0.210, head_cy + 0.040, head_cz - 0.01],
-            [cx + side * 0.212, head_cy - 0.080, head_cz + 0.00],
-            [cx + side * 0.205, head_cy - 0.195, head_cz + 0.01],
-            [cx + side * 0.195, head_cy - 0.270, head_cz + 0.02],
+            [cx + side * 0.198, head_cy + 0.135, head_cz - 0.01],
+            [cx + side * 0.236, head_cy + 0.045, head_cz - 0.01],
+            [cx + side * 0.238, head_cy - 0.085, head_cz + 0.00],
+            [cx + side * 0.228, head_cy - 0.215, head_cz + 0.01],
+            [cx + side * 0.218, head_cy - 0.295, head_cz + 0.02],
         ]
-        lp, lr = catmull_rom_resample(lap_pts, [0.046, 0.062, 0.068, 0.064, 0.052], 7)
-        add_loft_smooth(mb, build_tube_rings(lp, lr, n_seg=12, oval_x=0.72, oval_y=1.28), uv_scale=0.45)
+        lp, lr = catmull_rom_resample(lap_pts, [0.052, 0.070, 0.076, 0.072, 0.058], 7)
+        add_loft_smooth(mb, build_tube_rings(lp, lr, n_seg=12, oval_x=0.72, oval_y=1.32, squareness=0.80), uv_scale=0.45)
 
 
 def add_sunburst_crown(mb, cx):
@@ -765,22 +774,22 @@ def add_torso_and_collar(mb, cx):
     flowing seamlessly down through the carved shendyt waist belt (ZERO 8-vertex
     waist box step!) and up through the rounded shoulder yoke and sloping trapezius.
     """
-    # (y, half_width, front_z, back_z, pec, stern)
+    # (y, half_width, front_z, back_z, pec, stern) — broad V-tapered monumental chest & squared shoulder yoke
     raw_slices = [
-        (0.16, 0.40, 1.18, 0.65, 0.00, 0.00),    # lower shendyt hip skirt seated smoothly into lap
-        (0.24, 0.39, 1.16, 0.66, 0.00, 0.00),    # upper hip / lower belt
-        (0.32, 0.395, 1.185, 0.66, 0.00, 0.00),  # subtle carved shendyt belt ridge (continuous!)
-        (0.38, 0.385, 1.165, 0.66, 0.00, 0.00),  # upper belt taper into waist
-        (0.46, 0.365, 1.135, 0.66, 0.00, 0.00),  # sculpted waist
-        (0.58, 0.360, 1.145, 0.66, 0.00, 0.010), # lower ribs
-        (0.72, 0.395, 1.165, 0.65, 0.018, 0.018),
-        (0.88, 0.445, 1.210, 0.65, 0.044, 0.028),
-        (1.02, 0.495, 1.248, 0.65, 0.064, 0.034),
-        (1.13, 0.515, 1.215, 0.66, 0.040, 0.022), # tucked inside rounded deltoid cap (zero shoulder crease!)
-        (1.20, 0.475, 1.168, 0.68, 0.014, 0.010), # smooth rounded shoulder crest
-        (1.26, 0.405, 1.130, 0.71, 0.00, 0.00),   # continuous sloping trapezius
-        (1.33, 0.320, 1.100, 0.74, 0.00, 0.00),   # upper trapezius into neck
-        (1.41, 0.180, 1.080, 0.78, 0.00, 0.00),   # neck base
+        (0.16, 0.390, 1.180, 0.65, 0.00, 0.00),    # lower shendyt hip skirt seated smoothly into lap
+        (0.24, 0.380, 1.160, 0.66, 0.00, 0.00),    # upper hip / lower belt
+        (0.32, 0.388, 1.190, 0.66, 0.00, 0.00),    # crisp carved shendyt belt ridge
+        (0.38, 0.365, 1.155, 0.66, 0.00, 0.00),    # upper belt taper into waist
+        (0.46, 0.340, 1.125, 0.66, 0.00, 0.00),    # trimmer sculpted architectural waist
+        (0.58, 0.352, 1.138, 0.66, 0.00, 0.016),   # lower ribs / solar plexus
+        (0.72, 0.405, 1.160, 0.65, 0.022, 0.026),  # ribcage flare
+        (0.86, 0.470, 1.215, 0.65, 0.068, 0.040),  # sharp lower-pectoral undercut shelf
+        (1.01, 0.525, 1.262, 0.65, 0.092, 0.046),  # broad monumental pectoral blocks
+        (1.13, 0.555, 1.235, 0.66, 0.056, 0.028),  # broad squared shoulder yoke
+        (1.20, 0.530, 1.190, 0.68, 0.022, 0.014),  # crisp collarbone / shoulder crest
+        (1.26, 0.435, 1.140, 0.71, 0.00, 0.00),    # strong sculpted trapezius
+        (1.33, 0.330, 1.105, 0.74, 0.00, 0.00),    # upper trapezius into neck
+        (1.42, 0.190, 1.085, 0.78, 0.00, 0.00),    # sturdy monumental neck base
     ]
 
     # Resample smoothly to 18 vertical rings via Catmull-Rom interpolation
@@ -811,62 +820,67 @@ def add_torso_and_collar(mb, cx):
             # Seam at ang = -pi/2 (-Z back of torso) -> front chest 100% seamless!
             ang = -0.5 * math.pi + 2.0 * math.pi * s / n_seg
             ca, sa = math.cos(ang), math.sin(ang)
-            sx = math.copysign(abs(ca) ** 0.86, ca)
-            sz = math.copysign(abs(sa) ** 0.88, sa)
+            # Squared architectural stone planes (eliminates round barrel-torso silhouette)
+            sx = math.copysign(abs(ca) ** 0.68, ca)
+            sz = math.copysign(abs(sa) ** 0.72, sa)
             px = cx + sx * hw
             pz = cz + sz * rz
             if sa > 0.15 and pec > 0.0:
                 ax = abs(sx)
-                pec_lobe = math.exp(-((ax - 0.42) / 0.30) ** 2) * sa
-                stern_dip = math.exp(-(ax / 0.15) ** 2) * sa
+                pec_lobe = math.exp(-((ax - 0.45) / 0.28) ** 2) * sa
+                stern_dip = math.exp(-(ax / 0.13) ** 2) * sa
                 pz += max(0.0, pec) * pec_lobe - max(0.0, stern) * stern_dip
+            # Subtle horizontal clavicle / collarbone chisel ridge across upper chest
+            if sa > 0.25 and 1.12 < y < 1.24:
+                clav = math.exp(-((y - 1.185) / 0.026) ** 2) * math.exp(-((abs(sx) - 0.36) / 0.34) ** 2)
+                pz += 0.022 * clav * sa
             ring.append([px, y, pz])
         rings.append(ring)
     add_loft_smooth(mb, rings, uv_scale=0.68)
 
-    # Smooth muscular neck (6 stations x 18 segs)
-    neck_pts = [[cx, 1.35, 0.94], [cx, 1.46, 0.98], [cx, 1.58, 1.00]]
-    np_r, nr_r = catmull_rom_resample(neck_pts, [0.170, 0.144, 0.136], 6)
-    add_loft_smooth(mb, build_tube_rings(np_r, nr_r, n_seg=18), uv_scale=0.68)
+    # Sturdy monumental neck (6 stations x 18 segs)
+    neck_pts = [[cx, 1.36, 0.94], [cx, 1.48, 0.99], [cx, 1.60, 1.01]]
+    np_r, nr_r = catmull_rom_resample(neck_pts, [0.182, 0.156, 0.148], 6)
+    add_loft_smooth(mb, build_tube_rings(np_r, nr_r, n_seg=18, squareness=0.88), uv_scale=0.68)
 
 
 def add_continuous_arms(mb, cx):
     """
-    Monumental thickened continuous Catmull-Rom lofted arms (16 stations x 18 segs)
-    with a rounded deltoid shoulder flare enveloping the torso shoulder yoke
-    (zero facet banding, zero hard shoulder crease, zero UV-seam contour bands).
+    Monumental chiseled stone arms (16 stations x 18 segs) with broad squared deltoid
+    shoulder caps, crisp 90-degree architectural seated elbows, planar forearms resting
+    firmly along the thighs, and bold carved stone hands resting squarely on the knees.
     """
     for side in (-1.0, 1.0):
         pts = [
-            [cx + side * 0.28, 1.14, 0.91],  # seated deep inside torso shoulder yoke
-            [cx + side * 0.44, 1.10, 0.94],  # broad rounded deltoid cap
-            [cx + side * 0.50, 0.97, 0.96],  # thick upper bicep tucked close to ribs
-            [cx + side * 0.51, 0.74, 0.97],  # mid-arm
-            [cx + side * 0.50, 0.50, 1.00],  # lower bicep
-            [cx + side * 0.48, 0.39, 1.08],  # sturdy elbow bend
-            [cx + side * 0.42, 0.38, 1.24],  # thick upper forearm resting along thigh
-            [cx + side * 0.35, 0.37, 1.42],  # mid forearm
-            [cx + side * 0.27, 0.36, 1.55],  # wrist
-            [cx + side * 0.23, 0.34, 1.64],  # palm resting flat atop knee
+            [cx + side * 0.32, 1.17, 0.92],  # seated deep inside broad shoulder yoke
+            [cx + side * 0.50, 1.15, 0.95],  # broad squared deltoid shoulder cap
+            [cx + side * 0.55, 0.98, 0.96],  # chiseled upper arm
+            [cx + side * 0.54, 0.72, 0.97],  # mid upper arm
+            [cx + side * 0.52, 0.46, 0.98],  # lower upper arm above elbow
+            [cx + side * 0.50, 0.38, 1.03],  # crisp architectural 90-deg seated elbow
+            [cx + side * 0.43, 0.37, 1.22],  # strong planar forearm resting on thigh
+            [cx + side * 0.36, 0.36, 1.42],  # mid forearm
+            [cx + side * 0.27, 0.35, 1.56],  # wrist
+            [cx + side * 0.23, 0.33, 1.65],  # palm resting flat atop knee
         ]
-        radii = [0.168, 0.164, 0.150, 0.138, 0.130, 0.124, 0.114, 0.100, 0.084, 0.076]
+        radii = [0.172, 0.172, 0.156, 0.142, 0.132, 0.126, 0.118, 0.104, 0.088, 0.080]
         ap, ar = catmull_rom_resample(pts, radii, 16)
-        add_loft_smooth(mb, build_tube_rings(ap, ar, n_seg=18, oval_x=1.08, oval_y=0.92), uv_scale=0.68)
+        add_loft_smooth(mb, build_tube_rings(ap, ar, n_seg=18, oval_x=1.08, oval_y=0.92, squareness=0.76), uv_scale=0.68)
 
-        # Beveled sculpted palm + 5 smooth carved fingers draping over the front knee
+        # Beveled sculpted palm + 5 bold carved stone fingers resting squarely atop the knee
         hx = cx + side * 0.230
-        mb.add_beveled_solid(*build_beveled_box(hx, 0.335, 1.62, 0.145, 0.056, 0.135, bevel=0.016), uv_scale=0.45)
+        mb.add_beveled_solid(*build_beveled_box(hx, 0.335, 1.63, 0.162, 0.062, 0.148, bevel=0.016), uv_scale=0.45)
         for fi in range(5):
             fu = (fi - 2.0) / 2.0
-            fx = hx + fu * 0.056
-            flen = 0.095 if fi in (1, 2, 3) else 0.076
+            fx = hx + fu * 0.062
+            flen = 0.102 if fi in (1, 2, 3) else 0.082
             f_pts = [
-                [fx, 0.336, 1.67],
-                [fx, 0.322, 1.67 + flen * 0.58],
-                [fx, 0.292, 1.67 + flen],
+                [fx, 0.336, 1.68],
+                [fx, 0.322, 1.68 + flen * 0.58],
+                [fx, 0.290, 1.68 + flen],
             ]
-            fp, fr = catmull_rom_resample(f_pts, [0.017, 0.015, 0.012], 4)
-            add_loft_smooth(mb, build_tube_rings(fp, fr, n_seg=6), uv_scale=0.5)
+            fp, fr = catmull_rom_resample(f_pts, [0.019, 0.017, 0.014], 4)
+            add_loft_smooth(mb, build_tube_rings(fp, fr, n_seg=6, squareness=0.82), uv_scale=0.5)
 
 
 def add_continuous_legs_and_throne(mb, cx):

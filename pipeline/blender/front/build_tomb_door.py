@@ -509,37 +509,77 @@ def generate_pbr_maps(out_dir: Path, res: int = 512) -> List[Path]:
 
     yy = np.linspace(0, 2 * math.pi, res, endpoint=False)[:, None]
     xx = np.linspace(0, 2 * math.pi, res, endpoint=False)[None, :]
-    # Subtle horizontal sedimentary sandstone bedding + fine sandstone grain (no coarse blotchy pits)
+    # Subtle horizontal sedimentary sandstone bedding + ancient fissures + fine sandstone grain
     bed = 0.5 + 0.5 * np.sin(yy * 5.0 + n1 * 2.4 + np.sin(yy * 13.0) * 0.30)
     chisel = 0.5 + 0.5 * np.sin(xx * 32.0 - yy * 11.0 + n3 * 2.8)
-    pits = np.clip((n4 * 0.55 + n5 * 0.45 - 0.72) * 3.0, 0.0, 1.0)
+    pits = np.clip((n4 * 0.55 + n5 * 0.45 - 0.68) * 3.1, 0.0, 1.0)
+    # Open-ended sandstone bedding joints + jagged stress fractures (zero closed contour loops)
+    cracks = np.zeros((res, res), dtype=np.float32)
+    y_norm = np.linspace(0.0, 1.0, res, endpoint=False, dtype=np.float32)[:, None]
+    for y_pos, width, strength in ((0.22, 0.0055, 0.50), (0.58, 0.0060, 0.62), (0.84, 0.0050, 0.46)):
+        warp = (n1 - 0.5) * 0.020 + (n2 - 0.5) * 0.008
+        dy_j = np.abs(((y_norm + warp - y_pos + 0.5) % 1.0) - 0.5)
+        seam_mask = np.clip((n1 * 0.6 + n2 * 0.4 - 0.25) * 2.0, 0.0, 1.0)
+        cracks = np.maximum(cracks, np.exp(-((dy_j / width) ** 2)) * strength * seam_mask)
+    rng_c = np.random.default_rng(5299)
+    for _ in range(10):
+        px = float(rng_c.uniform(0.0, 1.0))
+        py = float(rng_c.uniform(0.0, 1.0))
+        angle = float(rng_c.choice([0.0, 0.5 * math.pi, 0.30 * math.pi, -0.32 * math.pi]) + rng_c.uniform(-0.20, 0.20))
+        length = float(rng_c.uniform(0.12, 0.34))
+        steps = 18
+        half_w = float(rng_c.uniform(1.1, 2.0))
+        depth = float(rng_c.uniform(0.42, 0.78))
+        for si in range(steps):
+            t_s = si / max(1, steps - 1)
+            taper = math.sin(t_s * math.pi) ** 0.7
+            ang_j = angle + float(rng_c.uniform(-0.34, 0.34))
+            nx_p = px + math.cos(ang_j) * (length / steps)
+            ny_p = py + math.sin(ang_j) * (length / steps)
+            n_sub = max(3, int(math.hypot(nx_p - px, ny_p - py) * res * 1.4))
+            for k in range(n_sub):
+                fk = k / max(1, n_sub - 1)
+                cx_i = int((px + (nx_p - px) * fk) * res) % res
+                cy_i = int((py + (ny_p - py) * fk) * res) % res
+                r_px = int(math.ceil(half_w)) + 1
+                for oy in range(-r_px, r_px + 1):
+                    for ox in range(-r_px, r_px + 1):
+                        d2 = (ox * ox + oy * oy) / (half_w * half_w)
+                        if d2 < 2.2:
+                            val = math.exp(-d2 * 1.35) * depth * taper
+                            yy_i = (cy_i + oy) % res
+                            xx_i = (cx_i + ox) % res
+                            if val > cracks[yy_i, xx_i]:
+                                cracks[yy_i, xx_i] = val
+            px, py = nx_p, ny_p
 
     height = np.clip(
-        0.52
+        0.54
         + (n1 - 0.5) * 0.16
         + (n2 - 0.5) * 0.13
         + (n3 - 0.5) * 0.11
         + (n4 - 0.5) * 0.08
         + (n5 - 0.5) * 0.05
-        + (bed - 0.5) * 0.075
-        + (chisel - 0.5) * 0.025
-        - pits * 0.055,
+        + (bed - 0.5) * 0.085
+        + (chisel - 0.5) * 0.028
+        - pits * 0.070
+        - cracks * 0.22,
         0.0,
         1.0,
     )
 
-    # Warm carved golden-ochre sandstone calibrated to tomb_facade_albedo.png (~[206, 165, 121])
-    tone = 0.92 + height * 0.15 - pits * 0.05
-    r = np.clip(208.0 * tone + (n2 - 0.5) * 7.5 + (n4 - 0.5) * 5.0 + (bed - 0.5) * 5.0, 0, 255).astype(np.uint8)
-    g = np.clip(167.0 * tone + (n2 - 0.5) * 6.0 + (n4 - 0.5) * 4.0 + (bed - 0.5) * 3.5, 0, 255).astype(np.uint8)
-    b = np.clip(123.0 * tone + (n1 - 0.5) * 5.0 + (n4 - 0.5) * 3.0, 0, 255).astype(np.uint8)
+    # Weathered carved sandstone harmonized with tomb_facade_albedo.png
+    tone = 0.90 + height * 0.18 - pits * 0.06 - cracks * 0.25
+    r = np.clip(206.0 * tone + (n2 - 0.5) * 10.0 + (n4 - 0.5) * 5.0 + (bed - 0.5) * 6.5, 0, 255).astype(np.uint8)
+    g = np.clip(170.0 * tone + (n2 - 0.5) * 8.0 + (n4 - 0.5) * 4.0 + (bed - 0.5) * 4.8, 0, 255).astype(np.uint8)
+    b = np.clip(134.0 * tone + (n1 - 0.5) * 6.5 + (n4 - 0.5) * 3.5, 0, 255).astype(np.uint8)
     albedo_path = out_dir / "tomb_door_albedo.png"
     Image.fromarray(np.stack([r, g, b], axis=-1), mode="RGB").quantize(
         colors=192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE
     ).save(albedo_path, optimize=True)
 
-    dhdx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 1.75
-    dhdy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 1.75
+    dhdx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * 2.65
+    dhdy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * 2.65
     nx_n, ny_n, nz_n = -dhdx, -dhdy, np.ones_like(height)
     inv = 1.0 / np.sqrt(nx_n * nx_n + ny_n * ny_n + nz_n * nz_n)
     normal_path = out_dir / "tomb_door_normal.png"
@@ -555,8 +595,8 @@ def generate_pbr_maps(out_dir: Path, res: int = 512) -> List[Path]:
         mode="RGB",
     ).quantize(colors=192, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE).save(normal_path, optimize=True)
 
-    ao = np.clip((0.90 + height * 0.10 - pits * 0.09) * 255.0, 170, 255).astype(np.uint8)
-    rough = np.clip((0.87 + (1.0 - height) * 0.08 + pits * 0.04) * 255.0, 214, 252).astype(np.uint8)
+    ao = np.clip((0.91 + height * 0.09 - pits * 0.10 - cracks * 0.32) * 255.0, 128, 255).astype(np.uint8)
+    rough = np.clip((0.87 + (1.0 - height) * 0.08 + pits * 0.04 + cracks * 0.05) * 255.0, 214, 252).astype(np.uint8)
     metal = np.zeros((res, res), dtype=np.uint8)
     orm_path = out_dir / "tomb_door_orm.png"
     Image.fromarray(np.stack([ao, rough, metal], axis=-1), mode="RGB").quantize(
