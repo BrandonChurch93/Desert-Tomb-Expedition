@@ -32,6 +32,7 @@ case "$set_" in
   all) ROWS="$STILLS $PIECES" ;;
   *) echo "unknown set $set_"; exit 2 ;;
 esac
+[ -n "${ROWS_OVERRIDE:-}" ] && ROWS="$ROWS_OVERRIDE"   # order 495fk: a part of a set, so two halves can run side by side
 cd "$co" || exit 2
 echo "card-job-495fi: head $(git rev-parse HEAD 2>/dev/null || echo UNKNOWN) | $(grep -o '"codeHash"[^,]*' dist/build-record.json) | set $set_ | $SIZE tier $TIER | draw $DRAW | limit $LIMIT s a row | $(TZ=America/Denver date)" | tee -a "$out/rows.txt"
 bad=0
