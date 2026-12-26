@@ -735,39 +735,37 @@ export class ScorpionRig {
           atlasData[idx + 2] = Math.round(shB + (duB - shB) * dustMix);
           atlasData[idx + 3] = Math.round(alpha * 255);
         } else {
-          // Right half: crisp, low-hugging displaced sand-clump collar & dark-umber foot-impact rim (no fuzzy puffs)
+          // Right half: multi-lobed billowing warm-tan desert sand-dust plume + kicked-up sand grains (SR3 09 Scorpion A)
           const nx = ((x - atlasH) / (atlasH - 1)) * 2 - 1;
           const r2 = nx * nx + ny * ny;
           const rx = nx;
-          const ry = ny + 0.52;
+          const ry = ny + 0.36;
           const rr = Math.sqrt(rx * rx + ry * ry) + 1e-4;
-          const turb = dustFbm(nx * 7.5 + 4.5, ny * 7.5 + 2.1);
-          const fine = dustNoise(nx * 22.0 + 11.3, ny * 22.0 + 7.9);
-          const detail = turb * 0.56 + fine * 0.44;
-          // Dense displaced sand-clump mound hugging the flagstone tightly around the tarsus tip
-          const baseMound = Math.exp(-((nx / 0.50) ** 2 * 2.6 + ((ny + 0.52) / 0.24) ** 2 * 3.0));
-          // Compact left & right heaped sand-ridge shoulders pushed outward by the planted tarsus
-          const leftClump = Math.exp(-(((nx + 0.34) / 0.24) ** 2 * 3.4 + ((ny + 0.36) / 0.22) ** 2 * 3.2));
-          const rightClump = Math.exp(-(((nx - 0.34) / 0.24) ** 2 * 3.4 + ((ny + 0.36) / 0.22) ** 2 * 3.2));
-          const moundShape = 0.96 * baseMound + 0.78 * leftClump + 0.78 * rightClump;
-          // Crisp clumped silhouette (high-contrast smoothstep edge, eliminating translucent cotton haze)
-          const clumpField = moundShape * (0.58 + 0.88 * detail);
-          const clumpAlpha = clamp((clumpField - 0.26) / 0.28, 0, 1);
-          const edgeMask = Math.max(0, 1 - r2) ** 1.15 * Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 6);
-          // Scattered crisp sandstone pebbles & dark-amber sand crumbs displaced right beside the foot tip
-          const pebbleBand = Math.exp(-(((rr - 0.56) / 0.22) ** 2)) * (ny > -0.78 && ny < 0.12 ? 1 : 0);
-          const pebbleNoise = dustNoise(nx * 30.0 + 3.1, ny * 30.0 + 9.7);
-          const pebble = pebbleBand > 0.24 && pebbleNoise > 0.80 ? 0.94 : 0;
-          const alpha = clamp(Math.max(clumpAlpha * 0.92 * edgeMask, pebble * edgeMask), 0, 0.96);
-          // Grounded shading: deep dark-umber tarsus socket & flagstone contact crease -> warm sunlit sandstone crest
-          const socketShade = Math.exp(-((nx / 0.32) ** 2 * 2.4 + ((ny + 0.48) / 0.32) ** 2 * 2.2));
-          const floorCrease = clamp((-ny - 0.40) / 0.38, 0, 1);
-          const darkContact = Math.max(socketShade * 0.94, floorCrease * 0.78);
-          const lit = clamp((0.24 + (ny + 0.54) * 0.66 + (detail - 0.48) * 0.60) * (1 - darkContact * 0.88), 0.02, 0.94);
-          const isPebble = pebble > 0.1 && clumpAlpha < 0.32;
-          atlasData[idx] = isPebble ? 84 : Math.round(52 + 158 * lit);
-          atlasData[idx + 1] = isPebble ? 56 : Math.round(34 + 132 * lit);
-          atlasData[idx + 2] = isPebble ? 30 : Math.round(18 + 86 * lit);
+          const turb = dustFbm(nx * 4.8 + 4.5, ny * 4.8 + 2.1);
+          const med = dustFbm(nx * 9.5 + 1.7, ny * 9.5 + 6.3);
+          const fine = dustNoise(nx * 24.0 + 11.3, ny * 24.0 + 7.9);
+          const detail = turb * 0.48 + med * 0.34 + fine * 0.18;
+          // Three overlapping rounded billowing cloud lobes rising from the floor up around the lower legs
+          const centerLobe = Math.exp(-((nx / 0.56) ** 2 * 2.0 + ((ny + 0.34) / 0.36) ** 2 * 2.3));
+          const leftBillow = Math.exp(-(((nx + 0.40) / 0.36) ** 2 * 2.4 + ((ny + 0.20) / 0.34) ** 2 * 2.4));
+          const rightBillow = Math.exp(-(((nx - 0.40) / 0.36) ** 2 * 2.4 + ((ny + 0.22) / 0.32) ** 2 * 2.4));
+          const upperWisp = Math.exp(-(((nx - 0.06) / 0.52) ** 2 * 2.2 + ((ny - 0.14) / 0.34) ** 2 * 2.6)) * 0.62;
+          const cloudShape = 0.92 * centerLobe + 0.78 * leftBillow + 0.76 * rightBillow + upperWisp;
+          const edgeMask = Math.max(0, 1 - r2) ** 0.85 * Math.max(0, 1 - Math.max(Math.abs(nx), Math.abs(ny)) ** 6);
+          const cloudField = cloudShape * (0.52 + 0.82 * detail);
+          const billowAlpha = clamp((cloudField - 0.14) / 0.46, 0, 1) * 0.90;
+          // Scattered crisp kicked-up sand flecks & dark-amber grains spraying outward around the billow
+          const pebbleBand = Math.exp(-(((rr - 0.66) / 0.25) ** 2)) * (ny > -0.78 && ny < 0.52 ? 1 : 0);
+          const pebbleNoise = dustNoise(nx * 32.0 + 3.1, ny * 32.0 + 9.7);
+          const pebble = pebbleBand > 0.18 && pebbleNoise > 0.76 ? 0.94 : 0;
+          const alpha = clamp(Math.max(billowAlpha * edgeMask, pebble * edgeMask), 0, 0.94);
+          // Torchlit 3D dust shading: warm golden-tan desert sand billows matching SR3 09 Scorpion A
+          const floorShade = clamp((-ny - 0.48) / 0.42, 0, 1) * 0.26;
+          const billowLit = clamp((0.46 + (ny + 0.44) * 0.42 + (med - 0.44) * 0.52 + (turb - 0.46) * 0.28) * (1 - floorShade), 0.34, 1.0);
+          const isPebble = pebble > 0.1 && billowAlpha < 0.26;
+          atlasData[idx] = isPebble ? 68 : Math.round(168 + 84 * billowLit);
+          atlasData[idx + 1] = isPebble ? 44 : Math.round(126 + 86 * billowLit);
+          atlasData[idx + 2] = isPebble ? 24 : Math.round(78 + 70 * billowLit);
           atlasData[idx + 3] = Math.round(alpha * 255);
         }
       }
@@ -866,11 +864,11 @@ export class ScorpionRig {
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const s = sideIdx === 0 ? -1 : 1;
       // Front-foot kicked-up sand cloud centered on F0 (|x|=1.92, z=+1.32)
-      pushFxQuad(s * 1.92, 0.40, 1.32, 2.15, 1.25, -0.26, s * -0.18, 0.506, 0.994, 0.95, 0.80, 0.58);
+      pushFxQuad(s * 1.92, 0.58, 1.32, 2.65, 1.70, -0.22, s * -0.18, 0.506, 0.994, 1.0, 0.96, 0.88);
       // Mid-foot kicked-up sand cloud centered on F1 (|x|=2.14, z=+0.52)
-      pushFxQuad(s * 2.14, 0.38, 0.52, 1.95, 1.12, -0.28, s * -0.12, 0.506, 0.994, 0.92, 0.77, 0.56);
+      pushFxQuad(s * 2.14, 0.52, 0.52, 2.40, 1.50, -0.24, s * -0.12, 0.506, 0.994, 1.0, 0.94, 0.84);
       // Rear-foot sand plume hugging F2/F3 (|x|=1.95, z=-0.68)
-      pushFxQuad(s * 1.95, 0.34, -0.68, 1.75, 1.00, -0.30, 0, 0.506, 0.994, 0.88, 0.74, 0.53);
+      pushFxQuad(s * 1.95, 0.45, -0.68, 2.10, 1.30, -0.26, 0, 0.506, 0.994, 0.98, 0.92, 0.80);
     }
 
     const shadowGeo = new THREE.BufferGeometry();
