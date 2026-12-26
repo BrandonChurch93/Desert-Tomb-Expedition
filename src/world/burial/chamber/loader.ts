@@ -494,12 +494,20 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 vec2 _svM1 = abs( fract( _svP * 0.42 + vec2( _svP.y * 0.19, -_svP.x * 0.17 ) ) * 2.0 - 1.0 );
                 vec2 _svM2 = abs( fract( _svP * 1.35 + vec2( -_svP.y * 0.37, _svP.x * 0.31 ) ) * 2.0 - 1.0 );
                 float _svMottle = ( _svM1.x * 0.55 + _svM1.y * 0.45 ) * 0.62 + ( _svM2.x * 0.50 + _svM2.y * 0.50 ) * 0.38;
-                // Subtle mineral-pigment variation & gentle vault-apex deepening while preserving deep royal lapis-lazuli blue
+                // Subtle mineral-pigment variation & deep midnight-indigo celestial vault above the frieze (suppresses warm fire-light browning on the arched lunette so it seamlessly joins the barrel vault, S10 / Order 495hf)
+                float _svAboveFrieze = smoothstep( -0.62, -0.44, vBurialWorldPos.y );
                 float _svApexShade = 0.84 + 0.20 * _svLow;
-                reflectedLight.indirectDiffuse *= mix( 1.0, ( 0.88 + 0.24 * _svMottle ) * _svApexShade, _svPlaster );
+                reflectedLight.directDiffuse *= mix( 1.0, 0.18, _svPlaster * _svAboveFrieze );
+                reflectedLight.indirectDiffuse *= mix( 1.0, ( 0.88 + 0.24 * _svMottle ) * _svApexShade * mix( 1.0, 0.35, _svAboveFrieze ), _svPlaster );
+                float _svZenX = exp( -vBurialWorldPos.x * vBurialWorldPos.x * 0.42 );
+                float _svZenY = smoothstep( -0.58, 0.42, vBurialWorldPos.y );
+                float _svCorner = clamp( ( abs( vBurialWorldPos.x ) - 1.50 ) * 0.48, 0.0, 1.0 );
+                vec3 _svIndigo = mix( vec3( 0.012, 0.024, 0.056 ), vec3( 0.068, 0.112, 0.195 ), _svZenX * _svZenY * 0.78 );
+                _svIndigo *= ( 1.0 - _svCorner * 0.58 ) * ( 0.86 + 0.28 * _svMottle );
+                reflectedLight.indirectDiffuse += _svIndigo * _svPlaster * _svAboveFrieze;
                 // Whisper of warm firelight bounce strictly along the lowest 0.28 m cornice lip above the gilded frieze (keeps lapis blue crisp)
                 float _svCornice = clamp( 1.0 - ( vBurialWorldPos.y + 0.20 ) * 2.8, 0.0, 1.0 );
-                reflectedLight.indirectDiffuse += vec3( 0.009, 0.0055, 0.0025 ) * _svCornice * _svCornice * ( 0.70 + 0.30 * _svMottle ) * _svPlaster;
+                reflectedLight.indirectDiffuse += vec3( 0.009, 0.0055, 0.0025 ) * _svCornice * _svCornice * ( 0.70 + 0.30 * _svMottle ) * _svPlaster * ( 1.0 - _svAboveFrieze * 0.75 );
               }
             }`
           : '';
@@ -1250,29 +1258,37 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
           shader.fragmentShader = shader.fragmentShader.replace(
             '#include <map_fragment>',
             `#include <map_fragment>
-            // Aged Egyptian lapis-blue vault plaster grain, upper-corner soot vignette, and weathered hand-gilded star patina (S10 / T116, zero-trig speed pass)
+            // Deep velvety midnight-indigo vault plaster, smoky outer corners, soft cool-blue zenith atmospheric glow, and weathered antique-gold stars (S10 / Order 495hf)
             vec2 _stP = vec2( vBurialWorldPos.x + vBurialWorldPos.y * 0.45, vBurialWorldPos.z - vBurialWorldPos.y * 0.35 );
             vec2 _stW1 = abs( fract( _stP * 0.23 + vec2( _stP.y * 0.14, -_stP.x * 0.11 ) ) * 2.0 - 1.0 );
             vec2 _stW2 = abs( fract( _stP * 1.08 + vec2( -_stP.y * 0.42, _stP.x * 0.37 ) ) * 2.0 - 1.0 );
             float _stM1 = _stW1.x * 0.56 + _stW1.y * 0.44;
             float _stM2 = _stW2.x * 0.52 + _stW2.y * 0.48;
             float _stPlaster = _stM1 * 0.62 + _stM2 * 0.38;
-            // Corner smoke/soot vignette strongest where walls meet ceiling corners (S10 smoky upper corners)
-            float _stEdgeX = clamp( ( abs( vBurialWorldPos.x ) - 1.8 ) * 0.392, 0.0, 1.0 );
-            float _stEdgeZ = max( clamp( ( -109.5 - vBurialWorldPos.z ) * 0.339, 0.0, 1.0 ), clamp( ( vBurialWorldPos.z + 107.2 ) * 0.377, 0.0, 1.0 ) );
-            float _stCorner = clamp( _stEdgeX * _stEdgeZ * 0.92 + max( _stEdgeX, _stEdgeZ ) * 0.30, 0.0, 1.0 );
-            float _stSoot = 1.0 - _stCorner * ( 0.46 + 0.24 * ( 1.0 - _stM1 ) );
-            // Distinguish gold-leaf stars & frieze borders from matte lapis-indigo background
+            // Deeper corner smoke/soot vignette where walls meet the vaulted ceiling corners (S10)
+            float _stEdgeX = clamp( ( abs( vBurialWorldPos.x ) - 1.45 ) * 0.45, 0.0, 1.0 );
+            float _stEdgeZ = max( clamp( ( -109.2 - vBurialWorldPos.z ) * 0.34, 0.0, 1.0 ), clamp( ( vBurialWorldPos.z + 107.2 ) * 0.38, 0.0, 1.0 ) );
+            float _stCorner = clamp( _stEdgeX * _stEdgeZ * 0.88 + max( _stEdgeX, _stEdgeZ * 0.65 ) * 0.42, 0.0, 1.0 );
+            float _stSoot = 1.0 - _stCorner * ( 0.64 + 0.22 * ( 1.0 - _stM1 ) );
+            // Distinguish gold-leaf stars & frieze borders from deep midnight-indigo background
             float _stGold = clamp( ( diffuseColor.r + diffuseColor.g - diffuseColor.b * 1.35 - 0.05 ) * 5.88, 0.0, 1.0 );
             // Antique star-to-star gold leaf tarnish & uneven age wear
             vec2 _stWr = abs( fract( vBurialWorldPos.xz * 0.58 + vec2( vBurialWorldPos.z * 0.31, -vBurialWorldPos.x * 0.26 ) ) * 2.0 - 1.0 );
             float _stWear = _stWr.x * 0.55 + _stWr.y * 0.45;
-            vec3 _stLapisCol = diffuseColor.rgb * mix( vec3( 0.56, 0.62, 0.74 ), vec3( 1.16, 1.14, 1.18 ), _stPlaster );
-            // Subtle warm tomb-smoke & mineral dust veil rising across the lower frieze and central vault
-            float _stDust = clamp( ( 2.00 - vBurialWorldPos.y ) * 0.588, 0.0, 1.0 ) * ( 0.40 + 0.60 * _stM2 );
-            _stLapisCol = mix( _stLapisCol, _stLapisCol * vec3( 1.08, 0.96, 0.86 ) + vec3( 0.022, 0.017, 0.012 ), _stDust * 0.65 );
-            vec3 _stGoldCol = diffuseColor.rgb * mix( vec3( 0.42, 0.35, 0.24 ), vec3( 1.16, 1.02, 0.74 ), 0.18 + 0.82 * _stWear );
-            diffuseColor.rgb = mix( _stLapisCol, _stGoldCol, _stGold ) * _stSoot;`,
+            vec3 _stLapisCol = diffuseColor.rgb * mix( vec3( 0.18, 0.28, 0.54 ), vec3( 0.46, 0.58, 0.88 ), _stPlaster );
+            // Soft cool silvery-blue atmospheric zenith glow high in the center of the starry vault (S10)
+            float _stZenX = exp( -vBurialWorldPos.x * vBurialWorldPos.x * 0.48 );
+            float _stZenY = smoothstep( -0.52, 0.55, vBurialWorldPos.y );
+            float _stCloud = 0.55 + 0.45 * sin( vBurialWorldPos.x * 1.35 + sin( vBurialWorldPos.y * 2.1 + vBurialWorldPos.z * 0.7 ) * 1.1 );
+            float _stZenGlow = _stZenX * _stZenY * _stCloud;
+            _stLapisCol += vec3( 0.055, 0.088, 0.145 ) * _stZenGlow;
+            // Warm smoky dust veil strictly along the lower frieze transition above the gold walls
+            float _stDust = clamp( ( -0.50 - vBurialWorldPos.y ) * 2.6, 0.0, 1.0 ) * ( 0.45 + 0.55 * _stM2 );
+            _stLapisCol = mix( _stLapisCol, _stLapisCol * vec3( 1.06, 0.92, 0.78 ) + vec3( 0.014, 0.010, 0.006 ), _stDust * 0.45 );
+            // Softly mute bright sticker-like stars in deep smoky corners and upper mist while keeping warm gold-leaf glints
+            float _stStarVis = ( 0.60 + 0.40 * _stSoot ) * ( 1.0 - 0.28 * _stZenGlow );
+            vec3 _stGoldCol = diffuseColor.rgb * mix( vec3( 0.52, 0.38, 0.18 ), vec3( 1.18, 0.95, 0.54 ), 0.22 + 0.78 * _stWear ) * _stStarVis;
+            diffuseColor.rgb = mix( _stLapisCol * _stSoot, _stGoldCol, _stGold );`,
           );
         }
         // Very low unlit-only chamber floor (Burial materials only; fades in north of z=-99 so Gallery views stay 0 px; zero PointLights; 0 px when lit)
@@ -1297,7 +1313,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 : isTrim
                   ? 'burial.chamber.trimFrieze.v2'
                   : isStar
-                    ? 'burial.chamber.starVault.v1'
+                    ? 'burial.chamber.starVault.v2'
                     : 'burial.chamber.metalShare';
       disposables.push(mat);
       materials.set(name, mat);
@@ -1365,11 +1381,13 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
   }
 
   let vaultMatRef: THREE.MeshBasicMaterial | null = null;
+  const vaultLitUniform = { value: 0 };
   const diskFireLit = { value: 0 };
   const setFiresLit = (lit: boolean, flicker = 1): void => {
     const v = burialLightIntensity(manifest.light.scale, lit, flicker);
     for (const m of materials.values()) m.lightMapIntensity = v;
     diskFireLit.value = lit ? Math.max(0, flicker) : 0;
+    vaultLitUniform.value = lit ? Math.max(0, flicker) : 0;
     const starMat = materials.get('burial_star');
     if (starMat) {
       if (!starMat.emissiveMap && starMat.map) {
@@ -1377,11 +1395,11 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
         starMat.needsUpdate = true;
       }
       starMat.lightMapIntensity = v * 0.14;
-      starMat.emissive.setHex(lit ? 0x5a7cb8 : 0x000000);
-      starMat.emissiveIntensity = lit ? 0.84 : 0;
+      starMat.emissive.setHex(lit ? 0x162b52 : 0x000000);
+      starMat.emissiveIntensity = lit ? 0.44 : 0;
     }
     if (vaultMatRef) {
-      vaultMatRef.color.setHex(lit ? 0x6286c4 : 0x425b84);
+      vaultMatRef.color.setHex(lit ? 0x446498 : 0x142034);
     }
   };
   setFiresLit(options.lit ?? false);
@@ -1515,11 +1533,51 @@ varying vec3 vDiskWorldNormal;`,
   if (starBase) {
     const vaultMat = new THREE.MeshBasicMaterial({
       name: 'burial_star_vault_cove',
-      color: new THREE.Color(options.lit ? 0x6286c4 : 0x425b84),
+      color: new THREE.Color(options.lit ? 0x446498 : 0x142034),
       map: starBase.map,
       vertexColors: true,
       side: THREE.FrontSide,
     });
+    vaultMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uVaultLit = vaultLitUniform;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vVaultWorldPos;')
+        .replace(
+          '#include <worldpos_vertex>',
+          `#include <worldpos_vertex>
+          vVaultWorldPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;`,
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uVaultLit;\nvarying vec3 vVaultWorldPos;')
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          // Deep midnight-indigo celestial barrel vault with smoky side-coves, warm antique-gold stars, and soft cool-blue zenith atmospheric mist (S10 / Order 495hf)
+          float _vGold = clamp( ( diffuseColor.r + diffuseColor.g - diffuseColor.b * 1.35 - 0.05 ) * 5.88, 0.0, 1.0 );
+          float _vSide = clamp( ( abs( vVaultWorldPos.x ) - 1.25 ) * 0.58, 0.0, 1.0 );
+          float _vEnd = clamp( ( -109.6 - vVaultWorldPos.z ) * 0.32, 0.0, 1.0 );
+          float _vVignette = 1.0 - clamp( _vSide * 0.72 + _vSide * _vEnd * 0.34, 0.0, 0.86 );
+          vec3 _vNight = diffuseColor.rgb * vec3( 0.20, 0.30, 0.58 ) * _vVignette;
+          // Delicate cool silvery-blue atmospheric zenith mist & upper-vault cloud wisps (zero when unlit)
+          float _vZenX = exp( -vVaultWorldPos.x * vVaultWorldPos.x * 0.44 );
+          float _vZenZ = exp( -( vVaultWorldPos.z + 110.3 ) * ( vVaultWorldPos.z + 110.3 ) * 0.16 );
+          float _vZenY = smoothstep( -0.48, 0.58, vVaultWorldPos.y );
+          float _vW1 = 0.5 + 0.5 * sin( vVaultWorldPos.x * 1.45 + sin( vVaultWorldPos.z * 0.95 + vVaultWorldPos.y * 1.6 ) * 1.25 );
+          float _vW2 = 0.5 + 0.5 * cos( vVaultWorldPos.x * 2.85 - vVaultWorldPos.z * 1.70 + _vW1 * 1.8 );
+          float _vCloud = 0.50 + 0.50 * ( _vW1 * 0.65 + _vW2 * 0.35 );
+          float _vZenMist = _vZenX * ( 0.42 + 0.58 * _vZenZ ) * _vZenY * _vCloud * clamp( uVaultLit, 0.0, 1.25 );
+          _vNight += vec3( 0.068, 0.105, 0.168 ) * _vZenMist;
+          // Subtle warm fire-smoke haze strictly along the lower cornice transition above the gold walls
+          float _vLowSmoke = smoothstep( -0.18, -0.72, vVaultWorldPos.y ) * ( 0.55 + 0.45 * _vW2 ) * clamp( uVaultLit, 0.0, 1.2 );
+          _vNight += vec3( 0.036, 0.022, 0.010 ) * _vLowSmoke * ( 1.0 - _vSide * 0.55 );
+          // Warm antique-gold stars softly veiled in deep corners and zenith mist (avoids flat sticker look)
+          vec2 _vStarVar = abs( fract( vVaultWorldPos.xz * 0.64 + vec2( vVaultWorldPos.z * 0.27, -vVaultWorldPos.x * 0.31 ) ) * 2.0 - 1.0 );
+          float _vStarDim = 0.48 + 0.52 * ( _vStarVar.x * 0.55 + _vStarVar.y * 0.45 );
+          vec3 _vStarCol = diffuseColor.rgb * vec3( 1.28, 0.94, 0.46 ) * _vStarDim * ( 0.45 + 0.55 * _vVignette ) * ( 1.0 - 0.25 * _vZenMist );
+          diffuseColor.rgb = mix( _vNight, _vStarCol, _vGold );`,
+        );
+    };
+    vaultMat.customProgramCacheKey = () => 'burial.chamber.vaultCove.v2';
     vaultMatRef = vaultMat;
     disposables.push(vaultMat);
 

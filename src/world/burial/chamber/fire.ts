@@ -490,9 +490,10 @@ export function createBurialTrenchFire(
     }
   }
 
-  // Broad, soft translucent rising smoke veil softening the upper back wall and barrel vault (S10, Order 495ec).
+  // Broad, soft translucent rising smoke veil softening the upper back wall and barrel vault (S10, Order 495ec / 495hf).
   // Drawn from the built GLB card + baked RGBA WebP map (`burial.chamber-smoke-veil`); with no asset, nothing is drawn.
   const veilMaterials: THREE.ShaderMaterial[] = [];
+  const smokeTimeUniform = { value: 0 };
   let smokeVeilMat: THREE.MeshBasicMaterial | null = null;
   let vaultSmokeMat: THREE.MeshBasicMaterial | null = null;
   if (smokeVeilAsset) {
@@ -503,10 +504,46 @@ export function createBurialTrenchFire(
       side: THREE.FrontSide,
       toneMapped: false,
     });
+    smokeVeilMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uSmokeTime = smokeTimeUniform;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 vSmokeUv;')
+        .replace('#include <uv_vertex>', '#include <uv_vertex>\nvSmokeUv = uv;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uSmokeTime;\nvarying vec2 vSmokeUv;')
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          // Billowing fire-lit amber smoke rising off the back perimeter oil trough & transitioning to delicate cool vault wisps (S10 / Order 495hf)
+          vec2 _su = vSmokeUv;
+          float _st = uSmokeTime * 0.16;
+          float _edgeX = smoothstep( 0.03, 0.26, _su.x ) * smoothstep( 0.97, 0.74, _su.x );
+          float _edgeY = smoothstep( 0.03, 0.24, _su.y ) * smoothstep( 0.97, 0.66, _su.y );
+          float _mask = _edgeX * _edgeY;
+          float _w1 = 0.5 + 0.5 * sin( _su.x * 11.0 + sin( _su.y * 7.5 - _st * 1.4 ) * 1.85 );
+          float _w2 = 0.5 + 0.5 * cos( _su.x * 21.5 - _su.y * 14.0 + _st * 1.9 + _w1 * 2.4 );
+          float _w3 = 0.5 + 0.5 * sin( _su.x * 38.0 + _su.y * 25.0 - _st * 2.6 - _w2 * 1.9 );
+          float _w4 = 0.5 + 0.5 * cos( _su.x * 62.0 - _su.y * 41.0 + _st * 3.1 + _w3 * 1.5 );
+          float _billow = _w1 * 0.42 + _w2 * 0.30 + _w3 * 0.18 + _w4 * 0.10;
+          float _plume = smoothstep( 0.34, 0.88, _billow );
+          // Keep the central hammered-gold sun disk crisp and clear while rich warm smoke curls up on both flanks
+          float _diskClear = 1.0 - 0.84 * exp( -( _su.x - 0.5 ) * ( _su.x - 0.5 ) * 28.0 - ( _su.y - 0.30 ) * ( _su.y - 0.30 ) * 18.0 );
+          // Vertical thermal gradient: warm fire-lit amber below -> cool charcoal-slate mid-veil -> silky silvery-blue mist at upper frieze
+          vec3 _warmAmber = vec3( 0.86, 0.44, 0.13 );
+          vec3 _midSmoke = vec3( 0.28, 0.24, 0.22 );
+          vec3 _coolMist = vec3( 0.40, 0.50, 0.65 );
+          vec3 _col = mix( _warmAmber, _midSmoke, smoothstep( 0.10, 0.46, _su.y ) );
+          _col = mix( _col, _coolMist, smoothstep( 0.44, 0.80, _su.y ) );
+          float _alpha = _mask * _plume * _diskClear * ( 0.18 + 0.16 * smoothstep( 0.44, 0.08, _su.y ) );
+          diffuseColor.rgb = mix( _col, diffuseColor.rgb * 0.45 + _col * 0.78, clamp( diffuseColor.a, 0.0, 0.42 ) );
+          diffuseColor.a = clamp( max( diffuseColor.a * 0.30, _alpha ), 0.0, 0.32 );`,
+        );
+    };
+    smokeVeilMat.customProgramCacheKey = () => 'burial.chamber.smokeVeil.v2';
     const veilMesh = new THREE.Mesh(smokeVeilAsset.geometry, smokeVeilMat);
     veilMesh.name = 'burial_chamber_smoke_veil';
-    veilMesh.position.set(0, -0.28, -111.72);
-    veilMesh.scale.set(1.12, 1.42, 1.0);
+    veilMesh.position.set(0, -0.58, -111.72);
+    veilMesh.scale.set(1.16, 1.38, 1.0);
     veilMesh.renderOrder = 5;
     veilMesh.userData = {
       kind: 'effect',
@@ -521,18 +558,52 @@ export function createBurialTrenchFire(
     // Upper barrel-vault smoke plume reusing the same built smoke-veil geometry & WebP map (+0 textures/shaders/bytes)
     vaultSmokeMat = new THREE.MeshBasicMaterial({
       map: smokeVeilAsset.map,
-      color: 0xc4beb8,
+      color: 0xd8e2ee,
       transparent: true,
-      opacity: 0.72,
+      opacity: 0.78,
       depthWrite: false,
       side: THREE.FrontSide,
       toneMapped: false,
     });
+    vaultSmokeMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uSmokeTime = smokeTimeUniform;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 vSmokeUv;')
+        .replace('#include <uv_vertex>', '#include <uv_vertex>\nvSmokeUv = uv;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uSmokeTime;\nvarying vec2 vSmokeUv;')
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+          // Delicate, wispy cool silvery-blue smoke tendrils under the midnight-indigo starry vault (S10 / Order 495hf)
+          vec2 _vu = vSmokeUv;
+          float _vt = uSmokeTime * 0.12;
+          float _radX = ( _vu.x - 0.5 ) * 2.0;
+          float _radY = ( _vu.y - 0.50 ) * 2.0;
+          float _rad = sqrt( _radX * _radX * 0.96 + _radY * _radY * 1.18 );
+          float _edge = ( 1.0 - smoothstep( 0.22, 0.94, _rad ) ) * smoothstep( 0.04, 0.22, _vu.y ) * smoothstep( 0.96, 0.74, _vu.y );
+          float _c1 = 0.5 + 0.5 * sin( _vu.x * 9.5 + cos( _vu.y * 6.8 - _vt ) * 1.9 );
+          float _c2 = 0.5 + 0.5 * cos( _vu.x * 19.5 - _vu.y * 13.0 + _vt * 1.35 + _c1 * 2.4 );
+          float _c3 = 0.5 + 0.5 * sin( _vu.x * 35.0 + _vu.y * 23.0 - _vt * 1.8 - _c2 * 1.8 );
+          float _c4 = 0.5 + 0.5 * cos( _vu.x * 58.0 - _vu.y * 37.0 + _vt * 2.2 + _c3 * 1.4 );
+          float _cloud = smoothstep( 0.34, 0.90, _c1 * 0.40 + _c2 * 0.30 + _c3 * 0.20 + _c4 * 0.10 );
+          float _zen = exp( -( _vu.x - 0.5 ) * ( _vu.x - 0.5 ) * 8.5 ) * smoothstep( 0.18, 0.85, _vu.y );
+          vec3 _warmBase = vec3( 0.24, 0.30, 0.40 );
+          vec3 _coolCloud = vec3( 0.38, 0.48, 0.64 );
+          vec3 _zenBright = vec3( 0.58, 0.68, 0.82 );
+          vec3 _vCol = mix( _warmBase, _coolCloud, smoothstep( 0.10, 0.52, _vu.y ) );
+          _vCol = mix( _vCol, _zenBright, _zen * 0.55 );
+          float _vAlpha = _edge * _cloud * ( 0.13 + 0.13 * _zen );
+          diffuseColor.rgb = _vCol;
+          diffuseColor.a = clamp( _vAlpha, 0.0, 0.23 );`,
+        );
+    };
+    vaultSmokeMat.customProgramCacheKey = () => 'burial.chamber.vaultSmoke.v2';
     const vaultSmokeMesh = new THREE.Mesh(smokeVeilAsset.geometry, vaultSmokeMat);
     vaultSmokeMesh.name = 'burial_chamber_vault_smoke';
-    vaultSmokeMesh.position.set(0, 0.34, -109.75);
-    vaultSmokeMesh.rotation.x = 0.24;
-    vaultSmokeMesh.scale.set(1.18, 1.12, 1.0);
+    vaultSmokeMesh.position.set(0, 0.22, -109.85);
+    vaultSmokeMesh.rotation.x = 0.22;
+    vaultSmokeMesh.scale.set(1.22, 1.18, 1.0);
     vaultSmokeMesh.renderOrder = 5;
     vaultSmokeMesh.userData = {
       kind: 'effect',
@@ -640,6 +711,7 @@ export function createBurialTrenchFire(
     },
     update(timeS: number): void {
       if (!lit) return;
+      smokeTimeUniform.value = timeS;
       for (const m of materials) m.uniforms.uPhase.value = timeS * 3.1;
       for (const m of hazeMaterials) m.uniforms.uPhase.value = timeS;
       for (const m of veilMaterials) m.uniforms.uPhase.value = timeS;
@@ -647,7 +719,7 @@ export function createBurialTrenchFire(
         smokeVeilMat.opacity = 1.0 + 0.04 * Math.sin(timeS * 0.45);
       }
       if (vaultSmokeMat) {
-        vaultSmokeMat.opacity = 0.72 + 0.05 * Math.cos(timeS * 0.37);
+        vaultSmokeMat.opacity = 0.78 + 0.05 * Math.cos(timeS * 0.37);
       }
       if (builtDoorwayHazeMat) {
         builtDoorwayHazeMat.opacity = 1.0 + 0.04 * Math.sin(timeS * 0.55);
