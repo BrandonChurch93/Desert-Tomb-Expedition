@@ -16,7 +16,10 @@
 // The page is opened with ?mode=live&tier=rough, as every drive of this repository does. The drawing path is the one
 // tools/lib/browser.mjs gives (software drawing unless its flag list is changed by the caller).
 // Prints one line per step (PASS or STOP), then SUMMARY and RESULT; writes out/work/495iu/run-desktop.json.
-// The SUMMARY names the page size READ BACK from the page, the game ticks and the route time (ticks / tick rate).
+// The SUMMARY names what was READ BACK from the page itself, never the switch: window (innerWidth x innerHeight), the
+// game's canvas (drawing size and size on the page), tier, renderer; then the game ticks and the route time (ticks /
+// tick rate). The renderer is read twice: from the page's own info() where it gives one, and after the walk from a
+// canvas that is never put on the page (its context is given back at once), so nothing of the game is touched.
 // Exit 0 only when the canyon mouth was reached with 0 page errors.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -163,10 +166,37 @@ async function lightWallTorches() {
   return true;
 }
 
+// What the page itself says about its size, tier and renderer. `probe` also asks a canvas that is never put on the page.
+async function readPage(probe) {
+  return page.evaluate((withProbe) => {
+    const c = document.querySelector('canvas');
+    let info = null;
+    try { info = typeof window.__DTE__?.info === 'function' ? window.__DTE__.info() : null; } catch { /* no info() in this mode */ }
+    let probed = null;
+    if (withProbe) {
+      try {
+        const g = document.createElement('canvas').getContext('webgl2');
+        const x = g.getExtension('WEBGL_debug_renderer_info');
+        probed = String(x ? g.getParameter(x.UNMASKED_RENDERER_WEBGL) : g.getParameter(g.RENDERER));
+        g.getExtension('WEBGL_lose_context')?.loseContext();
+      } catch (e) { probed = `not read: ${e?.message ?? e}`; }
+    }
+    return {
+      width: window.innerWidth, height: window.innerHeight, devicePixelRatio: window.devicePixelRatio,
+      canvas: c ? { width: c.width, height: c.height, onPageWidth: c.clientWidth, onPageHeight: c.clientHeight } : null,
+      tierInAddress: new URLSearchParams(location.search).get('tier'),
+      tier: info?.tier ?? null, format: info?.format ?? null, code: info?.hashes?.code ?? null,
+      renderer: info?.gl?.renderer ?? info?.renderer ?? info?.caps?.unmaskedRenderer ?? null,
+      rendererProbed: probed,
+    };
+  }, probe);
+}
+
 try {
   await page.goto(`${server.url}?mode=live&tier=rough`, { timeout: 0 }); // no limit: a throttled link may need minutes
   await page.evaluate(() => window.__DTE__.ready);
-  out.pageRead = await page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
+  out.pageRead = await readPage(false);
+  console.log(`494XA-DESKTOP | PAGE_READ | ${JSON.stringify(out.pageRead)}`);
   const legs = await runAreas1To5Desktop(page, { checkRelease: true, log: (...a) => console.log(`494XA-DESKTOP | ${a.join(' | ').slice(0, 260)}`) });
   let s = await st();
   logStep('4', 'areas_1_to_5', legs.farDoorOpened?.passedThroughOk === true, `${at(s)} torch=${s.inv.torch.location} lit=${s.inv.torch.lit} prybar=${s.inv.prybar.location}`);
@@ -336,8 +366,9 @@ try {
   console.log(`494XA-DESKTOP | ERROR | ${out.error} | ${out.last}`);
 } finally {
   out.wallSeconds = Math.round((Date.now() - t0) / 100) / 10;
+  try { out.pageReadAtEnd = await Promise.race([readPage(true), sleep(15000).then(() => null)]); } catch { /* page gone */ }
   out.pageErrors = b.consoleLines ? b.consoleLines.filter((l) => l.startsWith('[pageerror]')).length : null;
-  console.log(`494XA-DESKTOP | SUMMARY | completed=${out.completed} | setBacks=${out.setBacks} | ticks=${out.gameTicks ?? null} | gameS=${out.gameSeconds ?? null} | wallS=${out.wallSeconds} | pageErrors=${out.pageErrors} | page=${out.pageRead ? `${out.pageRead.width}x${out.pageRead.height}` : 'not read'} | mask=${JSON.stringify(out.mask || null)}`);
+  console.log(`494XA-DESKTOP | SUMMARY | completed=${out.completed} | setBacks=${out.setBacks} | ticks=${out.gameTicks ?? null} | gameS=${out.gameSeconds ?? null} | wallS=${out.wallSeconds} | pageErrors=${out.pageErrors} | page=${out.pageRead ? `${out.pageRead.width}x${out.pageRead.height}` : 'not read'} | canvas=${out.pageRead?.canvas ? `${out.pageRead.canvas.width}x${out.pageRead.canvas.height}` : 'not read'} | tier=${out.pageRead?.tier ?? `${out.pageRead?.tierInAddress ?? 'not read'} (address)`} | renderer=${out.pageReadAtEnd?.renderer ?? out.pageReadAtEnd?.rendererProbed ?? 'not read'} | pageAtEnd=${out.pageReadAtEnd ? `${out.pageReadAtEnd.width}x${out.pageReadAtEnd.height}` : 'not read'} | mask=${JSON.stringify(out.mask || null)}`);
   console.log(`494XA-DESKTOP | RESULT | ${JSON.stringify(out).slice(0, 6000)}`);
   try { mkdirSync(OUT_DIR, { recursive: true }); writeFileSync(join(OUT_DIR, 'run-desktop.json'), JSON.stringify(out, null, 2)); } catch (e) { console.log(`494XA-DESKTOP | result file not written | ${e?.message ?? e}`); }
   await Promise.race([b.browser.close(), sleep(15000)]);
