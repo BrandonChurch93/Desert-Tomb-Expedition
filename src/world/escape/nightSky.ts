@@ -109,17 +109,17 @@ export const ESCAPE_NIGHT_SPEC = {
   fogExpDensity: 0.0082,
   // Deep nocturnal indigo fill for S13a so the high-left moonlit key carves crisp
   // light-and-shadow contrast instead of flat grey-blue (Order 495ff).
-  hemiSkyHex: 0x3b5278,
-  hemiGroundHex: 0x101724,
-  hemiIntensity: 0.24,
+  hemiSkyHex: 0x344a70,
+  hemiGroundHex: 0x0d1320,
+  hemiIntensity: 0.20,
   // Preserved open-desert starlight fill for Dig Camp at night (S13b, eyeZ >= 19 m).
   s13bHemiSkyHex: 0x80a2d4,
   s13bHemiGroundHex: 0x52627c,
   s13bHemiIntensity: 1.25,
-  // Crisp high-upper-left moonlit key matching SR4 13a Front Falls Take 2.
-  moonColorHex: 0xe6effc,
-  moonIntensity: 4.60,
-  moonPosition: [-16.0, 26.0, 18.0] as readonly [number, number, number],
+  // Crisp raking high-upper-left moonlit key matching SR4 13a Front Falls Take 2.
+  moonColorHex: 0xe4eefc,
+  moonIntensity: 3.45,
+  moonPosition: [-24.0, 24.0, 13.0] as readonly [number, number, number],
   moonTarget: [0.0, 3.0, 2.5] as readonly [number, number, number],
   // Grazing high-left-side moon angle for s13b (progress >= 0.93..1.00)
   // so distant twin mesas and canyon rock ridges catch a faint silver-blue rim
@@ -130,8 +130,8 @@ export const ESCAPE_NIGHT_SPEC = {
   s13bMoonTarget: [14.0, 0.0, 52.0] as readonly [number, number, number],
   // Restrained high-left raking moonlight accent (no flat front-on blue flood).
   facadeSpotColorHex: 0xdce8fa,
-  facadeSpotIntensity: 2.2,
-  facadeSpotPosition: [-7.0, 10.5, 11.5] as readonly [number, number, number],
+  facadeSpotIntensity: 0.9,
+  facadeSpotPosition: [-9.0, 11.5, 10.0] as readonly [number, number, number],
   facadeSpotTarget: [0.5, 3.2, 1.5] as readonly [number, number, number],
   campLampColorHex: 0xffad4e,
   campLampIntensity: 11.5,
@@ -544,15 +544,15 @@ export const ESCAPE_ROCK_NIGHT_VERTEX_GLSL = `{
   vec2 escUv = vec2(escWp.z + escWp.x * 0.62, escWp.y);
   float escBroad = escRockNoise(escUv * vec2(0.35, 0.90));
   float escBedY = escWp.y * 0.85 + escBroad * 0.65;
-  // High-upper-left moon direction matching ESCAPE_NIGHT_SPEC.moonPosition -> moonTarget.
-  float escMoonFace = max(dot(escWn, vec3(-0.501, 0.720, 0.485)), 0.0);
+  // High-upper-left raking moon direction matching ESCAPE_NIGHT_SPEC.moonPosition -> moonTarget.
+  float escMoonFace = max(dot(escWn, vec3(-0.715, 0.626, 0.313)), 0.0);
   // Crisp narrow moonlit rim along protruding inner canyon ridges (SR4 13a).
-  float escRim = pow(1.0 - abs(dot(escWn, escToEye)), 4.5);
+  float escRim = pow(1.0 - abs(dot(escWn, escToEye)), 3.8);
   float escHeight = smoothstep(-0.8, 9.0, escWp.y);
   // Keep canyon wall shadows deep near-black; confine lift strictly to moon-grazed faces and inner rims.
-  float escLift = 0.0010 + 0.0028 * escHeight
-    + 0.0180 * escMoonFace * (0.25 + 0.75 * escHeight)
-    + 0.0460 * escRim * (0.25 + 0.75 * escHeight);
+  float escLift = 0.0008 + 0.0024 * escHeight
+    + 0.0240 * escMoonFace * (0.30 + 0.70 * escHeight)
+    + 0.0680 * escRim * (0.35 + 0.65 * escHeight);
   vEscRockUv = escUv;
   vEscRockBed = vec3(escBedY, escBroad, escLift);
 }`;
