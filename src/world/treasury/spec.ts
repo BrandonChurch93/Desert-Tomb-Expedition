@@ -254,9 +254,9 @@ export const TREASURY_SCONCE = {
   // R13 isolated local physical falloff (no dynamic shadows, no extra lamp, no exposure shift)
   // Deep dark-vault chiaroscuro: tight warm amber torch pool so near offerings & chest glow while rear vault falls into shadow.
   lightColor: 0xffc684,
-  baseIntensity: 14.5,
-  distance: 6.15,
-  decay: 2.02,
+  baseIntensity: 16.2,
+  distance: 6.25,
+  decay: 1.98,
   primaryFlickerHz: 6.2,
   secondaryFlickerHz: 11.7,
   flickerAmplitude: 0.14,
