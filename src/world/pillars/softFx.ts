@@ -287,10 +287,10 @@ const SHAFT_FRAGMENT = /* glsl */ `
     float tightCore = 0.0;
     float spanDip = 1.0;
     if (isMirrorBeam) {
-      // Wide feathered dusty volumetric cone + gentle warm sunlit core (soft misty beam, never a thin laser; Order 495dy)
-      float outerHalo = pow(ndv, uRimPower * 0.72) * mix(0.32, 0.48, nearTight);
-      tightCore = pow(ndv, uRimPower * mix(1.75, 1.50, nearTight)) * 0.52;
-      rim = (outerHalo + tightCore) * smoothstep(0.0, 0.56, ndv);
+      // Soft, airy dusty volumetric cone + warm sunlit core (dissolves smoothly at top/bottom edges, never a hard bar; SR1 04)
+      float outerHalo = pow(ndv, uRimPower * 1.12) * mix(0.26, 0.40, nearTight);
+      tightCore = pow(ndv, uRimPower * mix(2.35, 2.05, nearTight)) * 0.56;
+      rim = (outerHalo + tightCore) * smoothstep(0.0, 0.72, ndv);
       // Natural mid-span dissipation: brightest near mirror reflections, airier across the open aisle
       if (bakedProfile) {
         spanDip = beamProfile.r;

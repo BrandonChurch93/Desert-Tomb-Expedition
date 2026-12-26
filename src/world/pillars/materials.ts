@@ -105,6 +105,19 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
       float pool3 = (1.0 - smoothstep(0.28, 1.04, d3)) * 0.42;
       return clamp(pool1 + pool2 + pool3, 0.0, 1.0);
     }
+    float pFloorHash(vec2 p) {
+      return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+    }
+    float pFloorNoise(vec2 p) {
+      vec2 i = floor(p);
+      vec2 f = fract(p);
+      vec2 u = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(pFloorHash(i), pFloorHash(i + vec2(1.0, 0.0)), u.x),
+        mix(pFloorHash(i + vec2(0.0, 1.0)), pFloorHash(i + vec2(1.0, 1.0)), u.x),
+        u.y
+      );
+    }
   `;
   const applyFloorContactAo = (mat: THREE.Material) => {
     mat.onBeforeCompile = (shader) => {
@@ -123,8 +136,17 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
           #include <map_fragment>
           float cAo = pillarsFloorContactAo(vContactWorldPos.xz);
           float sPool = pillarsFloorSunPool(vContactWorldPos.xz) * uSunPoolIntensity * smoothstep(0.25, 0.85, cAo);
+          // Fine dusty desert sand drifts, weathered sandstone grit & tiny scattered rubble chips across aisle flagstones (SR1 04)
+          vec2 _fxz = vContactWorldPos.xz;
+          float _sandWave = pFloorNoise(_fxz * 0.95 + vec2(2.3, -1.7)) * 0.62 + pFloorNoise(_fxz * 2.8 + vec2(-1.1, 3.4)) * 0.38;
+          float _fineGrit = pFloorNoise(_fxz * 24.0) * 0.55 + pFloorHash(floor(_fxz * 78.0)) * 0.45;
+          float _pebble = smoothstep(0.84, 0.95, pFloorHash(floor(_fxz * 26.0 + vec2(4.1, 7.3))));
+          float _edgeSand = smoothstep(1.05, 2.25, abs(_fxz.x)) * 0.52;
+          float _sandMask = clamp((smoothstep(0.38, 0.78, _sandWave) * 0.44 + _edgeSand) * (0.45 + 0.55 * cAo), 0.0, 0.74);
+          vec3 _dustSandCol = vec3(0.66, 0.54, 0.39) * (0.86 + 0.28 * _fineGrit);
+          diffuseColor.rgb = mix(diffuseColor.rgb * (0.84 + 0.32 * _fineGrit), _dustSandCol, _sandMask) * mix(1.0, 0.42, _pebble * 0.72);
           float farSealZone = step(vContactWorldPos.z, -48.0);
-          vec3 poolDiffTint = mix(vec3(1.18, 1.02, 0.74), vec3(1.22, 0.94, 0.54), farSealZone);
+          vec3 poolDiffTint = mix(vec3(1.24, 1.08, 0.82), vec3(1.28, 1.00, 0.58), farSealZone);
           diffuseColor.rgb *= cAo * (vec3(1.0) + sPool * poolDiffTint);
           `,
         )
@@ -132,12 +154,12 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
           '#include <emissivemap_fragment>',
           `
           #include <emissivemap_fragment>
-          vec3 poolEmTint = mix(vec3(0.56, 0.44, 0.24), vec3(0.62, 0.44, 0.22), farSealZone);
+          vec3 poolEmTint = mix(vec3(0.58, 0.46, 0.26), vec3(0.66, 0.46, 0.22), farSealZone);
           totalEmissiveRadiance += diffuseColor.rgb * sPool * poolEmTint;
           `,
         );
     };
-    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v4';
+    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v5';
   };
 
   const sandstoneFloor = new THREE.MeshStandardMaterial({
