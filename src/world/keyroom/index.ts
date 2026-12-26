@@ -372,16 +372,16 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
             0,
             Math.min(1, Math.max(0, nx) * 0.80 + Math.max(0, ny) * 0.50 + Math.abs(nz) * 0.30),
           );
-          // Powdery cool verdigris settles in recessed spokes; dark oily grime pools in axle bore & tooth-root valleys; outer teeth crests & hub ring burnish to warm antique bronze (S07)
+          // Deep dark-iron recessed shadow in spokes/axle bore with burnished weathered antique-bronze teeth & rim (S07)
           const toothTip = Math.max(0, Math.min(1, (radial - 0.80) / 0.20));
-          const toothRootGrease = Math.exp(-Math.pow((radial - 0.72) / 0.055, 2)) * 0.34;
-          const webRecess = Math.max(0, 1 - Math.abs(radial - 0.44) / 0.20) * 0.28;
-          const verdMask = (1 - toothTip * 0.78) * (1 - axleGrease * 0.85) * (0.38 + 0.62 * patinaWave) * (0.42 + 0.44 * (1 - toothBand) + 0.14 * rimBand);
-          const bronzeLift = Math.min(1.45, (toothTip * 1.12 + toothBand * 0.56 + rimBand * 0.36 + hubRing * 0.82 + topBand * 0.26) * (0.38 + 0.62 * rimFacing));
-          const baseShade = (0.44 + 0.58 * rimFacing + 0.18 * topBand) * (1 - webRecess) * (1 - toothRootGrease) * (1 - axleGrease * 0.78);
-          colors[i * 3] = baseShade * (0.86 - verdMask * 0.22) + bronzeLift * 1.02;
-          colors[i * 3 + 1] = baseShade * (0.94 + verdMask * 0.14) + bronzeLift * 0.86;
-          colors[i * 3 + 2] = baseShade * (0.72 + verdMask * 0.30) + bronzeLift * 0.52;
+          const toothRootGrease = Math.exp(-Math.pow((radial - 0.72) / 0.055, 2)) * 0.52;
+          const webRecess = Math.max(0, 1 - Math.abs(radial - 0.44) / 0.22) * 0.58;
+          const patinaHint = (1 - toothTip * 0.90) * (1 - axleGrease * 0.92) * (0.25 + 0.75 * patinaWave) * (0.35 * (1 - toothBand));
+          const bronzeLift = Math.min(2.10, (toothTip * 1.65 + toothBand * 0.76 + rimBand * 0.44 + hubRing * 1.08 + topBand * 0.28) * (0.34 + 0.66 * rimFacing));
+          const baseShade = (0.14 + 0.38 * rimFacing + 0.10 * topBand) * (1 - webRecess) * (1 - toothRootGrease) * (1 - axleGrease * 0.88);
+          colors[i * 3] = baseShade * (0.82 - patinaHint * 0.12) + bronzeLift * 1.32;
+          colors[i * 3 + 1] = baseShade * (0.76 + patinaHint * 0.10) + bronzeLift * 1.02;
+          colors[i * 3 + 2] = baseShade * (0.62 + patinaHint * 0.12) + bronzeLift * 0.58;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -390,10 +390,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
         cloned.vertexColors = true;
-        cloned.color.setRGB(1.06, 1.08, 0.94);
-        cloned.roughness = 0.38;
-        cloned.metalness = 0.44;
-        cloned.envMapIntensity = 1.85;
+        cloned.color.setRGB(1.18, 1.04, 0.84);
+        cloned.roughness = 0.36;
+        cloned.metalness = 0.42;
+        cloned.envMapIntensity = 2.2;
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
         cloned.needsUpdate = true;
@@ -697,7 +697,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     for (let i = 0; i < torchLit.length; i++) torchLit[i] = typeof state === 'boolean' ? state : Boolean(state[i]);
     const lit = torchLit.some(Boolean);
     areTorchesLit = lit;
-    materials.sandCurtain.emissiveIntensity = lit ? (loadedSharedSandMaps ? 0.15 : 0.25) : 0.0;
+    materials.sandCurtain.emissiveIntensity = lit ? (loadedSharedSandMaps ? 0.22 : 0.25) : 0.0;
     materials.exitHaze.opacity = lit ? 0.15 : 0.0;
     materials.sunbeam.opacity = lit ? 0.15 : 0.0;
     applyTorchState(lastTime);
@@ -1434,7 +1434,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               const slabMesh = group.getObjectByName('keyroom_slab_monolith_dress');
               if (slabMesh instanceof THREE.Mesh) {
                 slabMesh.geometry.dispose();
-                // Bake deep recessed ceiling-cavity perimeter & spike-field underside occlusion into the monolith slab (Order 495gw)
+                // Sculpt sunlit beveled pale limestone front/right side-faces on the heavy spiked monolith slab
+                // while keeping its spike-bed underside occluded and upper stepped tier receding into the dark ceiling shaft (Order 495hi c5)
                 const slabGeo = slabMonolithAsset.geometry;
                 const sPos = slabGeo.attributes.position as THREE.BufferAttribute | undefined;
                 const sNorm = slabGeo.attributes.normal as THREE.BufferAttribute | undefined;
@@ -1444,36 +1445,41 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                     const sx = sPos.getX(i);
                     const sy = sPos.getY(i);
                     const sz = sPos.getZ(i);
+                    const snx = sNorm.getX(i);
                     const sny = sNorm.getY(i);
-                    // Deepen upper recessed sides & perimeter cavity gap above the spiked slab
-                    const topRecess = Math.max(0, Math.min(1, (sy - 0.04) / 0.34));
-                    const edgeProx = Math.max(
-                      Math.max(0, (Math.abs(sx) - 1.05) / 0.48),
-                      Math.max(0, (Math.abs(sz) - 0.85) / 0.45),
-                    );
-                    const spikeBedAO = sny < -0.5 ? 0.22 : 0.0;
-                    const frontRimLift = ((sz > 0.55 || sx > 0.80) && sy < 0.18) ? 0.26 : 0.0;
+                    const snz = sNorm.getZ(i);
+                    // Chiseled limestone grain & horizontal ashlar joint lines along the thick vertical slab side-faces
+                    const grain = Math.sin(sx * 21.3 + sy * 17.7 + sz * 19.1) * 0.08 + Math.cos(sx * 43.1 - sy * 37.9 + sz * 41.3) * 0.06;
+                    const courseSeam = Math.exp(-Math.pow((sy - 0.30) / 0.028, 2)) * 0.22;
+                    // Upper stepped tier (sy > 0.56) recedes smoothly into the deep dark ceiling shaft above
+                    const topRecess = Math.max(0, Math.min(1, (sy - 0.54) / 0.42));
+                    // Sunlit right-side & front beveled limestone faces catching warm torchlight vs shaded left & spike-bed underside
+                    const frontSun = Math.max(0, snz) * (0.42 + Math.max(0, (sx + 1.1) / 2.2) * 0.22);
+                    const rightSun = Math.max(0, snx) * 0.52;
+                    const lowerBevel = (sy < 0.14 && (snz > 0.3 || snx > 0.3)) ? 0.18 : 0.0;
+                    const leftShade = Math.max(0, -snx) * 0.22;
+                    const spikeBedAO = sny < -0.5 ? 0.38 : 0.0;
                     const shade = Math.max(
                       0.14,
-                      Math.min(1.04, 0.74 - topRecess * 0.56 - edgeProx * 0.22 - spikeBedAO + frontRimLift),
+                      Math.min(1.38, 0.78 + grain + frontSun + rightSun + lowerBevel - leftShade - spikeBedAO - courseSeam - topRecess * 0.72),
                     );
-                    sCols[i * 3] = shade * 1.04;
-                    sCols[i * 3 + 1] = shade * 1.00;
-                    sCols[i * 3 + 2] = shade * 0.92;
+                    // Pale weathered limestone tone matching pedestal & approved S07 reference
+                    sCols[i * 3] = shade * (0.98 + rightSun * 0.10);
+                    sCols[i * 3 + 1] = shade * 0.99;
+                    sCols[i * 3 + 2] = shade * (0.96 - leftShade * 0.04);
                   }
                   slabGeo.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
                 }
                 slabMesh.geometry = slabGeo;
-                // Seat sculpted monolith dress 8 mm below bk_keyroom_slab underside so chiseled stone bevels show cleanly without z-fighting (Order 495ef)
-                slabMesh.position.y = -0.008;
+                slabMesh.position.y = 0;
                 materials.sandstoneSlab.map = slabMonolithAsset.albedoMap;
                 materials.sandstoneSlab.normalMap = slabMonolithAsset.normalMap;
                 materials.sandstoneSlab.vertexColors = true;
                 materials.sandstoneSlab.needsUpdate = true;
-                if (origSlabMesh && origSlabMesh.material instanceof THREE.MeshLambertMaterial) {
-                  origSlabMesh.material.map = slabMonolithAsset.albedoMap;
-                  origSlabMesh.material.normalMap = slabMonolithAsset.normalMap;
-                  origSlabMesh.material.needsUpdate = true;
+                // Hide oversized flat bk_keyroom_slab once the Blender-made sculpted monolith (covering 100% of spikes) is mounted
+                // so the thick beveled limestone front & side faces show cleanly in the dark ceiling cavity (Order 495hi c5)
+                if (origSlabMesh) {
+                  origSlabMesh.visible = false;
                 }
               }
             }
@@ -1616,15 +1622,28 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               const sandCurtainsMesh = group.getObjectByName('keyroom_sand_curtains');
               if (sandCurtainsMesh instanceof THREE.Mesh) {
                 sandCurtainsMesh.geometry.dispose();
-                sandCurtainsMesh.geometry = sandCurtainsAsset.geometry;
+                // Boost left-edge pouring sand cascade brightness so both left & right slab-edge sand streams read clearly (Order 495hi c5)
+                const scGeo = sandCurtainsAsset.geometry;
+                const scPos = scGeo.attributes.position as THREE.BufferAttribute | undefined;
+                if (scPos) {
+                  const scCols = new Float32Array(scPos.count * 3);
+                  for (let i = 0; i < scPos.count; i++) {
+                    const isLeftCascade = scPos.getX(i) < -0.5;
+                    scCols[i * 3] = isLeftCascade ? 1.55 : 0.96;
+                    scCols[i * 3 + 1] = isLeftCascade ? 1.48 : 0.92;
+                    scCols[i * 3 + 2] = isLeftCascade ? 1.34 : 0.84;
+                  }
+                  scGeo.setAttribute('color', new THREE.BufferAttribute(scCols, 3));
+                }
+                sandCurtainsMesh.geometry = scGeo;
               }
             }
             if (sandMaps) {
               loadedSharedSandMaps = sandMaps;
               sandMaps.curtain.repeat.set(1, 1);
               materials.sandCurtain.map = sandMaps.curtain;
-              materials.sandCurtain.opacity = 0.26;
-              materials.sandCurtain.emissiveIntensity = materials.sandCurtain.emissiveIntensity > 0 ? 0.15 : 0.0;
+              materials.sandCurtain.opacity = 0.34;
+              materials.sandCurtain.emissiveIntensity = materials.sandCurtain.emissiveIntensity > 0 ? 0.22 : 0.0;
               materials.sandCurtain.needsUpdate = true;
             }
             if (remainingAssets) {

@@ -65,8 +65,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     name: 'keyroom_sandstone_slab',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
-    normalScale: new THREE.Vector2(1.85, 1.85),
-    color: 0x8e8476,
+    normalScale: new THREE.Vector2(2.1, 2.1),
+    color: 0xeae2d4,
     vertexColors: true,
   });
 
@@ -229,9 +229,10 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const sandCurtain = new THREE.MeshLambertMaterial({
     name: 'keyroom_sand_curtain',
     map: atlas.sandCurtain,
-    color: 0xe6dbc8,
-    emissive: new THREE.Color(0x857865),
-    emissiveIntensity: 0.20,
+    color: 0xf2e8d6,
+    emissive: new THREE.Color(0x9c8e78),
+    emissiveIntensity: 0.22,
+    vertexColors: true,
     transparent: true,
     opacity: 0.50,
     side: THREE.DoubleSide,
