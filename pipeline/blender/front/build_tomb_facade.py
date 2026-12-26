@@ -513,10 +513,13 @@ def build_central_portal_and_doorway(mb: MeshBuilder) -> None:
                     c1,
                 )
 
-    y_back_top = 5.40
-    add_interior_back_panel(-4.25, -x_door, y_bot, y_back_top, 6, 8)
-    add_interior_back_panel(x_door, 4.25, y_bot, y_back_top, 6, 8)
-    add_interior_back_panel(-x_door, x_door, y_door_top, y_back_top, 3, 4)
+    y_back_top_center = 4.58
+    y_back_top_flank = 5.40
+    add_interior_back_panel(-4.25, -2.10, y_bot, y_back_top_flank, 3, 8)
+    add_interior_back_panel(-2.10, -x_door, y_bot, y_back_top_center, 3, 7)
+    add_interior_back_panel(x_door, 2.10, y_bot, y_back_top_center, 3, 7)
+    add_interior_back_panel(2.10, 4.25, y_bot, y_back_top_flank, 3, 8)
+    add_interior_back_panel(-x_door, x_door, y_door_top, y_back_top_center, 3, 3)
 
 
 def build_star_frieze_and_torus(mb: MeshBuilder) -> None:

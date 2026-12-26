@@ -907,7 +907,7 @@
           "files": [
             {
               "path": "public/assets/front/slot_canyon.glb",
-              "sha256": "3d2e7fc9174a1555a2e3d1266006af56c2d6edf64240ecb7684f2c06a103fe0e",
+              "sha256": "012097693ce5de1f5d6b186127a5d9707ea8a5fc8ead0e750b1ba4ff0c9a3ea4",
               "bytes": 323100
             },
             {
@@ -953,7 +953,7 @@
           "files": [
             {
               "path": "public/assets/front/tomb_facade.glb",
-              "sha256": "a564abd959f8bc4a063ac2246996226d93792fdce9ce1271093870634db793ec"
+              "sha256": "0faeb1b0650d84c63deaa987272ac411d6c5d0161bf43929c13307c5c3cc4b06"
             },
             {
               "path": "public/assets/front/tomb_facade_albedo.png",
@@ -1037,19 +1037,19 @@
           "files": [
             {
               "path": "public/assets/front/seated_colossi.glb",
-              "sha256": "89ffbef745e3b28d1bf060256aa986eb59b11f549c9410cc38b302843713a107"
+              "sha256": "f06c551797bf53486c1908b1f69c17e86b32275f876a7cadb28d68fc2ca6f358"
             },
             {
               "path": "public/assets/front/seated_colossi_albedo.png",
-              "sha256": "779f5c248d2b119059f9acd7f9307cb542dabb9726eb2172b3962bfde15963d5"
+              "sha256": "0f400f1afeadcc555ae29f1a5c7998c3a77d491c27c35eb5c82678534d320ea6"
             },
             {
               "path": "public/assets/front/seated_colossi_normal.png",
-              "sha256": "855c86d4a61f1d330c8af1a83a944acd3452b04aec3dbb5988711bc298148aac"
+              "sha256": "e6e60413845a4f4bbc03e9fb48a8ca83c2e2d4f9c63e235da33afd9fe96a52aa"
             },
             {
               "path": "public/assets/front/seated_colossi_orm.png",
-              "sha256": "3f429ce4026489308c9b5a001decb5df3e95aba7b2ca217a97403294328fa934"
+              "sha256": "7650688cbc3b566059cb16b224e2c6e302085d772645597ab1974e0ffdab12d7"
             }
           ],
           "script": "pipeline/blender/front/build_seated_colossi.py",

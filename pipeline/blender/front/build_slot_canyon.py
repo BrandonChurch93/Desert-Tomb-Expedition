@@ -103,6 +103,7 @@ def build_sculpted_back_cliff_sheet(
     seed_phase: float,
     shade_fn: Callable[[float, float, float, float], tuple[float, float, float]],
     uv_scale: float = 3.4,
+    y_max_fn: Callable[[float], float] | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     cols = segs_x + 1
     rows = segs_y + 1
@@ -113,10 +114,11 @@ def build_sculpted_back_cliff_sheet(
 
     for iy in range(rows):
         ty = iy / segs_y
-        y = y_min + (y_max - y_min) * ty
         for ix in range(cols):
             tx = ix / segs_x
             x = x_min + (x_max - x_min) * tx
+            local_y_max = y_max_fn(x) if y_max_fn is not None else y_max
+            y = y_min + (local_y_max - y_min) * ty
             base_z = base_z_fn(x, y)
             raw_crag = rock_strata_stepped(x, y, base_z, seed_phase)
             shelf = math.fmod(math.floor(y * 1.65) * 0.065, 0.20)
@@ -238,13 +240,14 @@ def build_slot_canyon_geometry() -> tuple[np.ndarray, np.ndarray, np.ndarray, np
         base = (0.34 + 0.72 * sun_factor) * flank_dark * strata_tint
         return (min(1.15, base * 1.12), min(1.0, base * 0.82), min(0.85, base * 0.62))
 
-    # 1. Upper back cliff massif above the tomb front
+    # 1. Upper back cliff massif above the tomb front (dips cleanly behind the central sky notch)
     parts.append(
         build_sculpted_back_cliff_sheet(
             x_min=-16.0,
             x_max=16.0,
             y_min=3.75,
             y_max=5.35,
+            y_max_fn=lambda x: 4.55 + 0.80 * _smoothstep(1.6, 3.6, abs(x)),
             segs_x=28,
             segs_y=14,
             base_z_fn=lambda x, y: 0.25
