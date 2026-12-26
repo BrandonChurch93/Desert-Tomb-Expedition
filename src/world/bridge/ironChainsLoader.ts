@@ -5,15 +5,15 @@ export const BRIDGE_IRON_CHAINS_PART_ID = 'bridge.iron-chains' as const;
 
 export const BRIDGE_IRON_CHAINS_ASSET_URLS = {
   glb: '/assets/bridge_keyroom/bridge_iron_chains.glb',
-  albedo: '/assets/bridge_keyroom/bridge_iron_chains_albedo.webp',
-  roughness: '/assets/bridge_keyroom/bridge_iron_chains_roughness.webp',
+  albedo: '/assets/bridge_keyroom/bridge_pendulum_chains_albedo.webp',
+  roughness: '/assets/bridge_keyroom/bridge_pendulum_chains_roughness.webp',
   bump: '/assets/bridge_keyroom/bridge_iron_chains_bump.webp',
 } as const;
 
 export const BRIDGE_IRON_CHAINS_ASSET_FILES = [
   'public/assets/bridge_keyroom/bridge_iron_chains.glb',
-  'public/assets/bridge_keyroom/bridge_iron_chains_albedo.webp',
-  'public/assets/bridge_keyroom/bridge_iron_chains_roughness.webp',
+  'public/assets/bridge_keyroom/bridge_pendulum_chains_albedo.webp',
+  'public/assets/bridge_keyroom/bridge_pendulum_chains_roughness.webp',
   'public/assets/bridge_keyroom/bridge_iron_chains_bump.webp',
 ] as const;
 
