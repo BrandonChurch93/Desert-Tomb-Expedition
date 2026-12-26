@@ -168,6 +168,7 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
     roughness: 0.88,
     metalness: 0.03,
   });
+  applyFloorContactAo(sandstoneFloor);
 
   // Wall material bound at load to existing image-file stone maps (bridge_keyroom/blocks_{albedo,normal,orm}.png)
   // plus offline-script-made second-UV mask (hall_walls_soot_mask.png). Only bounce light & atmospheric veil stay in code.
@@ -389,9 +390,36 @@ float pCeilNoise(vec2 p) {
 
   const gildedColumn = new THREE.MeshStandardMaterial({
     name: 'pillars_gilded_column',
-    roughness: 0.42,
-    metalness: 0.72,
+    roughness: 0.36,
+    metalness: 0.70,
   });
+  gildedColumn.onBeforeCompile = (shader) => {
+    shader.uniforms.uSunPoolIntensity = sunPoolUniform;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vColWorldPos;\nvarying vec3 vColWorldNorm;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvColWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvColWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uSunPoolIntensity;\nvarying vec3 vColWorldPos;\nvarying vec3 vColWorldNorm;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        if (uSunPoolIntensity > 0.001) {
+          // Antique hammered gold-leaf grazing sheen on gilded drums & capitals (preserves lapis blue star bands & lotus paint; SR1 04)
+          float _goldMask = smoothstep(1.22, 1.58, diffuseColor.r / max(diffuseColor.b, 0.015)) * smoothstep(0.10, 0.24, diffuseColor.g);
+          vec3 _vDir = normalize(cameraPosition - vColWorldPos);
+          vec3 _n = normalize(vColWorldNorm);
+          float _fres = pow(1.0 - clamp(abs(dot(_n, _vDir)), 0.0, 1.0), 2.2);
+          float _oculusLift = smoothstep(-44.0, -34.0, vColWorldPos.z) * smoothstep(-0.5, 4.2, vColWorldPos.y) * clamp(dot(_n, normalize(vec3(-0.35, 0.78, -0.52))), 0.0, 1.0);
+          float _troughFire = smoothstep(1.4, -2.6, vColWorldPos.y) * clamp(dot(_n, normalize(vec3(-sign(vColWorldPos.x), -0.35, 0.25))), 0.0, 1.0);
+          vec3 _goldSheen = vec3(0.32, 0.24, 0.08) * _fres + vec3(0.38, 0.30, 0.14) * _oculusLift + vec3(0.28, 0.16, 0.04) * _troughFire;
+          totalEmissiveRadiance += diffuseColor.rgb * _goldSheen * _goldMask * uSunPoolIntensity;
+        }`,
+      );
+  };
+  gildedColumn.customProgramCacheKey = () => 'pillars-gilded-column-sheen-v1';
 
   // Sun seal gold: baked hammered-gold albedo map bound at load (hall_sun_seal_albedo.png), beam-driven solar glint
   const sunSealGold = new THREE.MeshStandardMaterial({
@@ -408,9 +436,9 @@ float pCeilNoise(vec2 p) {
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_patinated_bronze',
     bumpScale: 0.048,
-    color: 0x8e987c,
-    roughness: 0.36,
-    metalness: 0.54,
+    color: 0x86a082,
+    roughness: 0.34,
+    metalness: 0.52,
     emissive: new THREE.Color(0xc89a5c),
     emissiveIntensity: 0.0,
     vertexColors: true,
@@ -431,16 +459,18 @@ float pCeilNoise(vec2 p) {
         if (uSunPoolIntensity > 0.001) {
           vec3 _vDir = normalize(cameraPosition - vBzWorldPos);
           vec3 _n = normalize(vBzWorldNorm);
-          float _fres = pow(1.0 - clamp(abs(dot(_n, _vDir)), 0.0, 1.0), 2.1);
+          float _fres = pow(1.0 - clamp(abs(dot(_n, _vDir)), 0.0, 1.0), 1.85);
           float _topSun = clamp(dot(_n, normalize(vec3(-0.22, 0.86, -0.46))), 0.0, 1.0);
           float _troughSide = clamp(dot(_n, normalize(vec3(sign(vBzWorldPos.x), 0.18, 0.35))), 0.0, 1.0);
-          // Warm golden-ivory solar rim on upper mirror bezel & turned verdigris stand + amber trough fire bounce
-          vec3 _rimCol = vec3(0.42, 0.36, 0.22) * _fres + vec3(0.36, 0.30, 0.18) * _topSun * (0.35 + 0.65 * _fres) + vec3(0.22, 0.13, 0.05) * _troughSide;
-          totalEmissiveRadiance += diffuseColor.rgb * _rimCol * uSunPoolIntensity;
+          float _nearRightSun = (1.0 - smoothstep(0.6, 2.8, length(vBzWorldPos.xz - vec2(2.0, -32.34)))) * smoothstep(-2.4, -0.6, vBzWorldPos.y);
+          // Luminous verdigris-bronze base readability + warm golden-ivory solar rim on bezel & turned pedestal (SR1 04)
+          vec3 _verdigrisLift = vec3(0.09, 0.14, 0.10) * (0.45 + 0.55 * _fres);
+          vec3 _rimCol = vec3(0.68, 0.58, 0.34) * _fres + vec3(0.62, 0.52, 0.30) * _topSun * (0.45 + 0.55 * _fres) + vec3(0.32, 0.18, 0.07) * _troughSide;
+          totalEmissiveRadiance += (diffuseColor.rgb * (_rimCol * (1.0 + 0.65 * _nearRightSun)) + _verdigrisLift) * uSunPoolIntensity;
         }`,
       );
   };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-rim-v1';
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-rim-v2';
 
   // Polished antique bronze mirror plate: baked oval sheen & solar strike emissive maps (hall_mirror_face_{albedo,emissive}.png)
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
