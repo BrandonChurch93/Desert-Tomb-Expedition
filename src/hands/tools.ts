@@ -193,11 +193,11 @@ export interface WorldMessagePlacement {
 /** Initial world positions of the tools in world/layout.json. */
 export const INITIAL_TOOL_POSITIONS: Record<ToolId, Vec3> = {
   // Open crate (world/layout.json line 192): centre [22.225, -1.05, 54.381], size [1.1, 0.3, 0.6], turnY 62.2 deg.
-  // All three tools sit within the boards; the disc is propped toward the camp camera.
-  torch: [22.3992, -0.935, 54.3937],
-  prybar: [21.9998, -0.955, 54.4544],
-  // Sun disc propped 12 deg from horizontal toward the S01 camera in the straw bed (crate-local [0.320, 0.120, -0.080]).
-  disc: [22.3035, -0.93, 54.0606],
+  // All three tools sit prominently atop the golden straw nest inside the crate footprint (ORDER 495fl, agreed with Hands).
+  torch: [22.4046, -0.83, 54.3513],
+  prybar: [22.0202, -0.84, 54.5443],
+  // Sun disc propped 42 deg from horizontal toward the S01 camera on the right half of the straw nest (crate-local [0.285, 0.210, -0.075]).
+  disc: [22.2916, -0.84, 54.0939],
   brush: [25.556, -0.35, 55.011],
   key: [-0.6, -2.46, -68.0],
   mask: [0, -2.475, -111.188],
@@ -208,10 +208,10 @@ export const INITIAL_TOOL_POSITIONS: Record<ToolId, Vec3> = {
  * lying in the straw bed of the open camp crate (ry = 62.2 deg matches CAMP_OPEN_CRATE.turnYDeg).
  */
 const CRATE_YAW_RAD = (62.2 * Math.PI) / 180;
-const DISC_CRATE_TILT_RAD = (12.0 * Math.PI) / 180;
+const DISC_CRATE_TILT_RAD = (42.0 * Math.PI) / 180;
 export const CRATE_TOOL_ROTATIONS: Record<'torch' | 'prybar' | 'disc', readonly [number, number, number]> = {
-  torch: [0, CRATE_YAW_RAD, Math.PI / 2],
-  prybar: [0, CRATE_YAW_RAD, Math.PI / 2],
+  torch: [0, CRATE_YAW_RAD + 0.12, Math.PI / 2 - 0.22],
+  prybar: [-0.42, CRATE_YAW_RAD + 0.14, Math.PI / 2 - 0.18],
   disc: [-Math.PI / 2 + DISC_CRATE_TILT_RAD, CRATE_YAW_RAD, 0],
 };
 
