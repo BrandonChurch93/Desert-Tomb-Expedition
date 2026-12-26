@@ -442,22 +442,22 @@
       "twinBytes": 7848
     },
     "front/seated_colossi_albedo.png": {
-      "sourceSha256": "9d5be698aa9b632e3b2885ddbe5ecf22671d0c41220b72af2ff29644916a0347",
-      "twinSha256": "7a7f31b8d4a3dd945f300dd8b4e00a1e3790fa56f591d0dc7b162c4b87e2edba",
-      "sourceBytes": 391602,
-      "twinBytes": 18076
+      "sourceSha256": "0f400f1afeadcc555ae29f1a5c7998c3a77d491c27c35eb5c82678534d320ea6",
+      "twinSha256": "7e468e37996cfc1190fc712eb29e203baf7063158b332cbf485d415976eb966d",
+      "sourceBytes": 500379,
+      "twinBytes": 32338
     },
     "front/seated_colossi_normal.png": {
-      "sourceSha256": "1361d4f0795ce1fc8762ac8ff8a9394050525cd5efafbab5b28fa03c5421e1f1",
-      "twinSha256": "c3bc1ad28f1e61640675abbb41366b367a8ae1b87a1d5ae14e1bc70822ff1d0b",
-      "sourceBytes": 337531,
-      "twinBytes": 5646
+      "sourceSha256": "e6e60413845a4f4bbc03e9fb48a8ca83c2e2d4f9c63e235da33afd9fe96a52aa",
+      "twinSha256": "5b1a0a0a31fa9fe913268863d9c68f58b6bb566e96f2cb1bafbe162e40a7acc1",
+      "sourceBytes": 551928,
+      "twinBytes": 19392
     },
     "front/seated_colossi_orm.png": {
-      "sourceSha256": "f15549252252007e75cc3c6d8ec557fbbeec676b7aa44ebb645aeef9991f6b87",
-      "twinSha256": "cd99b26ce4a30dec1b630900113c2c4199740cf4ba562473cebf2f6662f428fe",
-      "sourceBytes": 204819,
-      "twinBytes": 10556
+      "sourceSha256": "7650688cbc3b566059cb16b224e2c6e302085d772645597ab1974e0ffdab12d7",
+      "twinSha256": "7a96b88fd9ab5b2ae19f18ea148df1df3f0cca11951014a8c9fff9b874a783b9",
+      "sourceBytes": 274694,
+      "twinBytes": 16860
     },
     "front/slot_canyon_albedo.png": {
       "sourceSha256": "c7cf0af3b413371e19d029330873d24219e8591e59acb4f33aac3390561a1e14",
