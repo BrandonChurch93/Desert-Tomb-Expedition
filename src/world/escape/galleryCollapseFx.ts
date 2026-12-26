@@ -689,7 +689,7 @@ export class EscapeGalleryCollapseController {
     };
     group.add(glowMesh);
 
-    const flagColor = new THREE.Color(0xcfbba0).multiplyScalar(ESCAPE_FLAGSTONE_COLOR_SCALE);
+    const flagColor = new THREE.Color(0xdccbb2).multiplyScalar(ESCAPE_FLAGSTONE_COLOR_SCALE);
     const flagMat = new THREE.MeshLambertMaterial({
       color: flagColor,
       vertexColors: true,
@@ -697,6 +697,60 @@ export class EscapeGalleryCollapseController {
       emissiveIntensity: 0.02,
       ...(this.loadedAssets ? { map: this.loadedAssets.flagstonesMap } : {}),
     });
+    // Upgrade foreground rubble slabs from flat matte brown into weathered pale Egyptian limestone
+    // matching the Gallery paving, with fine mineral grain, sheared-edge strata, and torch rim catches (SR3 12).
+    flagMat.customProgramCacheKey = () => 'escape-foreground-flagstones-stone-v2';
+    flagMat.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+varying vec3 vFgWorldPos;
+varying vec3 vFgWorldNormal;`,
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+vFgWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+vFgWorldNormal = normalize(mat3(modelMatrix) * objectNormal);`,
+        );
+      s.fragmentShader = s.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+varying vec3 vFgWorldPos;
+varying vec3 vFgWorldNormal;`,
+        )
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>
+vec3 fgP = vFgWorldPos;
+vec3 fgN = normalize(vFgWorldNormal);
+// Shift muddy peanut-brown base toward weathered pale Egyptian travertine matching the Gallery paving
+vec3 fgBase = diffuseColor.rgb * vec3(1.10, 1.09, 1.13) + vec3(0.032, 0.029, 0.024);
+// Fine multi-scale limestone mineral grain & natural sedimentary bedding (no periodic crack loops)
+float fgGrainA = 0.5 + 0.5 * sin(fgP.x * 23.0 + fgP.z * 19.0 + sin(fgP.z * 9.5 - fgP.x * 8.2) * 1.3);
+float fgGrainB = 0.5 + 0.5 * sin(fgP.x * 61.0 - fgP.z * 53.0 + fgP.y * 47.0);
+float fgPit = smoothstep(0.74, 0.96, fgGrainA * fgGrainB);
+float fgBedding = 0.5 + 0.5 * sin(fgP.y * 42.0 + fgGrainA * 2.2);
+// Freshly-sheared pale broken side faces vs dusty weathered upper slab faces
+float fgBrokenSide = 1.0 - smoothstep(0.32, 0.80, fgN.y);
+float fgUpDust = smoothstep(0.58, 0.95, fgN.y) * (0.40 + 0.60 * fgGrainA);
+vec3 fgStone = fgBase * (0.90 + 0.14 * fgGrainA + 0.08 * fgGrainB);
+fgStone = mix(fgStone, vec3(0.74, 0.64, 0.49) * (0.90 + 0.18 * fgBedding), fgBrokenSide * 0.44);
+fgStone = mix(fgStone, vec3(0.70, 0.60, 0.45), fgUpDust * 0.18);
+fgStone = mix(fgStone, fgStone * 0.72, fgPit * 0.55);
+diffuseColor.rgb = fgStone;`,
+        )
+        .replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+// Subtle warm foreground sconce rim catch along fractured upper slab bevels
+float fgRim = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 3.0);
+float fgEdgeMask = clamp((1.0 - smoothstep(0.38, 0.88, normalize(vFgWorldNormal).y)) * 0.75 + 0.25, 0.0, 1.0);
+totalEmissiveRadiance += vec3(0.115, 0.072, 0.026) * fgRim * fgEdgeMask;`,
+        );
+    };
     this.disposables.push(flagMat);
     const flagPlaceholder = new THREE.BufferGeometry();
     this.disposables.push(flagPlaceholder);
