@@ -907,7 +907,7 @@
           "files": [
             {
               "path": "public/assets/front/slot_canyon.glb",
-              "sha256": "3d2e7fc9174a1555a2e3d1266006af56c2d6edf64240ecb7684f2c06a103fe0e",
+              "sha256": "012097693ce5de1f5d6b186127a5d9707ea8a5fc8ead0e750b1ba4ff0c9a3ea4",
               "bytes": 323100
             },
             {
@@ -953,7 +953,7 @@
           "files": [
             {
               "path": "public/assets/front/tomb_facade.glb",
-              "sha256": "a564abd959f8bc4a063ac2246996226d93792fdce9ce1271093870634db793ec"
+              "sha256": "0faeb1b0650d84c63deaa987272ac411d6c5d0161bf43929c13307c5c3cc4b06"
             },
             {
               "path": "public/assets/front/tomb_facade_albedo.png",
