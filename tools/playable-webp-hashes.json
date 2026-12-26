@@ -442,40 +442,40 @@
       "twinBytes": 7848
     },
     "front/seated_colossi_albedo.png": {
-      "sourceSha256": "4a2796831f272174556bc33656c9c611482e15a939522650b7690b8b8ff6b192",
-      "twinSha256": "d72f0737d585ec6f2b3e6f13e33b4436a335cdee650dac8433da603b43272ac2",
-      "sourceBytes": 269954,
-      "twinBytes": 8284
+      "sourceSha256": "779f5c248d2b119059f9acd7f9307cb542dabb9726eb2172b3962bfde15963d5",
+      "twinSha256": "e4852a738d48a078e040d70b8d7b4bab2d78a34d31947a48609a848211825e8a",
+      "sourceBytes": 435850,
+      "twinBytes": 24272
     },
     "front/seated_colossi_normal.png": {
-      "sourceSha256": "529ea6972b2b5391f26deb53711875b4420099bb185d528580c7f9abc1c6fe3a",
-      "twinSha256": "e665491867648dfc1e74ea4263b76065d275cc90e237240bdc80534d95dd2835",
-      "sourceBytes": 313645,
-      "twinBytes": 6326
+      "sourceSha256": "855c86d4a61f1d330c8af1a83a944acd3452b04aec3dbb5988711bc298148aac",
+      "twinSha256": "bc7bcab8c44dc7b75a57f8d5924e413e695862c08266c540810f692d3ddd6b9c",
+      "sourceBytes": 577493,
+      "twinBytes": 27386
     },
     "front/seated_colossi_orm.png": {
-      "sourceSha256": "c983558c87e964bc97cb79b3ceba0dac243faaf082c3c9a010a3484e752b1acb",
-      "twinSha256": "5c128854f5e341da73663ac690d3a25f483cbb92d4329a0831a399ac68128d69",
-      "sourceBytes": 248863,
-      "twinBytes": 11918
+      "sourceSha256": "3f429ce4026489308c9b5a001decb5df3e95aba7b2ca217a97403294328fa934",
+      "twinSha256": "1a56cc307e7d769f93561e2faeca0af008ea410bf45a241cf3c400db343e6c65",
+      "sourceBytes": 274502,
+      "twinBytes": 15898
     },
     "front/slot_canyon_albedo.png": {
-      "sourceSha256": "5aaea439aeb36a6ca81c14f55ac786a7fbc3a9974dbed14f5c448451e3f41fa5",
-      "twinSha256": "5894b9fe1c8d339df4f1422d4183b777700ef7ec8062ca332b3c42d14a9839e3",
-      "sourceBytes": 502533,
-      "twinBytes": 20832
+      "sourceSha256": "c7cf0af3b413371e19d029330873d24219e8591e59acb4f33aac3390561a1e14",
+      "twinSha256": "9deab0d7c217b688acdaca579c1b959fcd0c0f7f68fefee9a02c8306d8241693",
+      "sourceBytes": 631902,
+      "twinBytes": 25348
     },
     "front/slot_canyon_normal.png": {
-      "sourceSha256": "b38af46684f3e189ff786a12265c63e9d6396cedd689fc386c3fd74a2ce4f5ac",
-      "twinSha256": "790a4803cdecd5bb1ba7c79047944fcc23f49df97845c038af7d2d56b6151f4e",
-      "sourceBytes": 239439,
-      "twinBytes": 2994
+      "sourceSha256": "53588e5ce54f9accd249902ced1476243c081db66b3fe4e2266c09bc82e25069",
+      "twinSha256": "32e20e0b246418e9f6b38882d2490664f31525b8defc5a3baf83ce2aa1526e8d",
+      "sourceBytes": 356172,
+      "twinBytes": 3690
     },
     "front/slot_canyon_orm.png": {
-      "sourceSha256": "8081accb25ea5576b4a07f83f7cfe86312edc4d36271df8fd11316e941c00b30",
-      "twinSha256": "bff534b023fd4543001283e719c6f0529b9ed5e1ca87d4554bc8becfaf4f34b0",
-      "sourceBytes": 193480,
-      "twinBytes": 10410
+      "sourceSha256": "b855b1c877c5946a6049525563a317903ae9080a915c983f2f6adbbc6fa4b4ee",
+      "twinSha256": "40453295b44ba5812c9f6e4706032d7722059cab2d1c6084b23b06c3502c6a5e",
+      "sourceBytes": 203938,
+      "twinBytes": 7044
     },
     "front/tomb_door_albedo.png": {
       "sourceSha256": "54c8b464f7070bb2935dc08aae176e5eeb5ec543b531240dba0c2c426e35603c",

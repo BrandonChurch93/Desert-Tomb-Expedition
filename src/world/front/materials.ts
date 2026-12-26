@@ -89,8 +89,9 @@ export function applyFrontCanyonShadow(
     mat.userData.frontNightBlendUniform = nightBlendUniform;
   }
   const prevCacheKey = mat.customProgramCacheKey?.bind(mat);
-  const tag = hasFacadeNight ? `_front_canyon_${mode}_night_v4` : `_front_canyon_${mode}_v2`;
+  const tag = hasFacadeNight ? `_front_canyon_${mode}_night_v5` : `_front_canyon_${mode}_v3`;
   mat.customProgramCacheKey = () => `${prevCacheKey ? prevCacheKey() : mat.type}${tag}`;
+  const needsWorldNormal = isUnified || hasFacadeNight;
   mat.onBeforeCompile = (shader) => {
     if (nightBlendUniform) {
       shader.uniforms.uFrontNightBlend = nightBlendUniform;
@@ -117,12 +118,12 @@ float frontVertNoise(vec2 p) {
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vFrontWorldPos;${isUnified ? `\nvarying vec3 vFrontWorldNormal;\nattribute float aFrontSand;\nvarying float vFrontSand;\nvarying vec4 vFrontSandDrift;${vertSandDriftHelper}` : ''}`,
+varying vec3 vFrontWorldPos;${needsWorldNormal ? '\nvarying vec3 vFrontWorldNormal;' : ''}${isUnified ? `\nattribute float aFrontSand;\nvarying float vFrontSand;\nvarying vec4 vFrontSandDrift;${vertSandDriftHelper}` : ''}`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
-vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${isUnified ? '\nvFrontWorldNormal = normalize(mat3(modelMatrix) * normal);\nvFrontSand = aFrontSand;\nif (aFrontSand > 0.5) { float vDriftN = frontVertNoise(vec2(vFrontWorldPos.x * 0.85 + 3.1, vFrontWorldPos.z * 0.62 - 1.7)); vFrontSandDrift = vec4(vDriftN, 0.68 + 0.32 * sin(vFrontWorldPos.x * 1.9 - vFrontWorldPos.z * 1.4 + 0.7), 0.5 + 0.5 * sin(vFrontWorldPos.x * 1.45 + vFrontWorldPos.z * 0.92 + vDriftN * 3.1), (vDriftN - 0.5) * 4.2 + sin(vFrontWorldPos.x * 1.35 + vFrontWorldPos.z * 0.65) * 1.25); } else { vFrontSandDrift = vec4(0.5); }' : ''}`,
+vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${needsWorldNormal ? '\nvFrontWorldNormal = normalize(mat3(modelMatrix) * normal);' : ''}${isUnified ? '\nvFrontSand = aFrontSand;\nif (aFrontSand > 0.5) { float vDriftN = frontVertNoise(vec2(vFrontWorldPos.x * 0.85 + 3.1, vFrontWorldPos.z * 0.62 - 1.7)); vFrontSandDrift = vec4(vDriftN, 0.68 + 0.32 * sin(vFrontWorldPos.x * 1.9 - vFrontWorldPos.z * 1.4 + 0.7), 0.5 + 0.5 * sin(vFrontWorldPos.x * 1.45 + vFrontWorldPos.z * 0.92 + vDriftN * 3.1), (vDriftN - 0.5) * 4.2 + sin(vFrontWorldPos.x * 1.35 + vFrontWorldPos.z * 0.65) * 1.25); } else { vFrontSandDrift = vec4(0.5); }' : ''}`,
       );
 
     const surfaceDetailGlsl = isUnified
@@ -596,7 +597,7 @@ float frontFastSin(float x) {
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vFrontWorldPos;${hasFacadeNight ? '\nuniform float uFrontNightBlend;' : ''}${isUnified ? '\nvarying vec3 vFrontWorldNormal;\nvarying float vFrontSand;\nvarying vec4 vFrontSandDrift;' : ''}${fragNoiseHelpers}`,
+varying vec3 vFrontWorldPos;${hasFacadeNight ? '\nuniform float uFrontNightBlend;' : ''}${needsWorldNormal ? '\nvarying vec3 vFrontWorldNormal;' : ''}${isUnified ? '\nvarying float vFrontSand;\nvarying vec4 vFrontSandDrift;' : ''}${fragNoiseHelpers}`,
       )
       .replace(
         '#include <tonemapping_fragment>',
@@ -607,8 +608,8 @@ varying vec3 vFrontWorldPos;${hasFacadeNight ? '\nuniform float uFrontNightBlend
   float stoneMod = 1.0;
 ${surfaceDetailGlsl}
 
-  // Steeper diagonal canyon shadow across left colossus + deep foreground shadow band (S02)
-  float fgEdge = (3.15 - wx * 0.46) - wz;
+  // Diagonal canyon shadow across left colossus + deep foreground shadow band (S02, Order 495fd)
+  float fgEdge = (2.55 - wx * 0.36) - wz;
   float fgSun = clamp((fgEdge + 0.22) * 2.272727, 0.0, 1.0);
   float facadeBand = 0.0;
   if (wz < 2.75) {
@@ -619,7 +620,7 @@ ${surfaceDetailGlsl}
                * smoothstep(-2.65, -2.10, wx);
   }
   float sunFactor = fgSun * (1.0 - facadeBand * ${bandWeightExpr});
-${sandRippleApply}  vec3 deepShadow = ${isUnified ? 'vFrontSand > 0.5 ? mix(vec3(0.095, 0.068, 0.062), vec3(0.05, 0.036, 0.034), clamp((wz - 3.8) * 0.25, 0.0, 1.0)) : vec3(0.24, 0.18, 0.17)' : 'vec3(0.24, 0.18, 0.17)'};
+${sandRippleApply}  vec3 deepShadow = ${isUnified ? 'vFrontSand > 0.5 ? mix(vec3(0.085, 0.086, 0.105), vec3(0.048, 0.048, 0.062), clamp((wz - 3.8) * 0.25, 0.0, 1.0)) : vec3(0.16, 0.16, 0.195)' : hasFacadeNight ? 'vec3(0.16, 0.16, 0.195)' : 'vec3(0.085, 0.086, 0.105)'};
 ${isUnified ? `  if (vFrontSand > 0.5 && wz > 12.8) {
     // Warm backlit desert-exit bounce along the far canyon floor so it merges softly into the sunlit bend
     float exitSandT = clamp((wz - 12.8) * 0.22, 0.0, 1.0);
@@ -628,7 +629,16 @@ ${isUnified ? `  if (vFrontSand > 0.5 && wz > 12.8) {
     // Release canyonShadowOnly past the inner straight corridor so the sunlit canyon-mouth floor matches Dig Camp's daylight sand
     float exitMouthT = clamp((wz - 15.8) * 0.14, 0.0, 1.0);
     deepShadow = mix(deepShadow, vec3(0.76, 0.72, 0.68), exitMouthT);
-  }\n`}  vec3 canyonTint = mix(deepShadow, vec3(1.22, 1.05, 0.87), sunFactor);
+  }\n`}  // Cooler crisp desert directional sun key (neutralizes flat orange wash, Order 495fd)
+  vec3 sunKeyTint = vec3(1.04, 1.07, 1.12);
+${hasFacadeNight ? `  vec3 wN = normalize(vFrontWorldNormal);
+  float ndl = dot(wN, normalize(vec3(0.56, 0.68, 0.47)));
+  float dirKey = mix(0.64, 1.24, smoothstep(-0.22, 0.85, ndl));
+  float keyWeight = mix(0.45, 1.0, sunFactor) * (1.0 - uFrontNightBlend);
+  stoneMod *= mix(1.0, dirKey, keyWeight);
+  // Subtle cool shadow fill on planes turning away from upper-right desert sun
+  vec3 coolTurn = mix(vec3(0.88, 0.91, 1.00), vec3(1.03, 1.01, 0.98), smoothstep(-0.20, 0.65, ndl));
+  sunKeyTint *= mix(vec3(1.0), coolTurn, 1.0 - uFrontNightBlend);\n` : ''}  vec3 canyonTint = mix(deepShadow, sunKeyTint, sunFactor);
 ${hasFacadeNight ? '  canyonTint = mix(canyonTint, vec3(1.0), uFrontNightBlend);\n' : ''}  gl_FragColor.rgb *= canyonTint * stoneMod;
 }
 #include <tonemapping_fragment>`,
@@ -708,14 +718,17 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
   // Deep shadowed slot-canyon walls use vertexColors + baked PBR maps (swapped in-place with zero re-link)
   const canyonRock = new THREE.MeshBasicMaterial({
     name: 'front_canyon_rock',
-    color: 0x8e7464,
+    color: 0x766760,
     map: dummyWhiteSrgbTex,
     aoMap: dummyWhiteLinearTex,
     aoMapIntensity: 0.45,
     vertexColors: true,
   });
-  canyonRock.customProgramCacheKey = () => 'MeshBasicMaterial_front_canyon_micrograin_v1';
+  const canyonNightBlendUniform = { value: 0 };
+  canyonRock.userData.frontNightBlendUniform = canyonNightBlendUniform;
+  canyonRock.customProgramCacheKey = () => 'MeshBasicMaterial_front_canyon_micrograin_v2';
   canyonRock.onBeforeCompile = (shader) => {
+    shader.uniforms.uFrontNightBlend = canyonNightBlendUniform;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vCgPos;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCgPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
@@ -724,6 +737,7 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
         '#include <common>',
         `#include <common>
 varying vec3 vCgPos;
+uniform float uFrontNightBlend;
 float cgH(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float cgN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(cgH(i),cgH(i+vec3(1,0,0)),f.x),mix(cgH(i+vec3(0,1,0)),cgH(i+vec3(1,1,0)),f.x),f.y),mix(mix(cgH(i+vec3(0,0,1)),cgH(i+vec3(1,0,1)),f.x),mix(cgH(i+vec3(0,1,1)),cgH(i+vec3(1,1,1)),f.x),f.y),f.z);}`,
       )
@@ -738,9 +752,14 @@ float cgN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
     float nF = wF > 0.001 ? (cgN(vCgPos * vec3(34.0, 58.0, 34.0)) - 0.5) : 0.0;
     gl_FragColor.rgb *= (1.0 + nM * 0.24 * wM + nF * 0.20 * wF);
   }
-  // Deepen foreground slot-canyon wall shadow framing around the sunlit tomb court (S02, Order 495dy).
-  float canyonFrame = mix(1.0, 0.34, smoothstep(8.2, 14.8, vCgPos.z));
-  gl_FragColor.rgb *= canyonFrame;
+  // Drop flanking foreground slot-canyon walls into deep cool framing shadow around the sunlit tomb court (S02, Order 495fd),
+  // releasing cleanly past z > 12.5 and whenever viewed from Dig Camp (cameraPosition.z > 20) or at Escape night (uFrontNightBlend -> 1).
+  float wallShadow = smoothstep(3.8, 7.6, vCgPos.z)
+    * (1.0 - smoothstep(12.5, 16.5, vCgPos.z))
+    * (1.0 - smoothstep(20.0, 28.0, cameraPosition.z))
+    * (1.0 - uFrontNightBlend);
+  vec3 frameGrade = mix(vec3(1.0), vec3(0.055, 0.054, 0.068), wallShadow);
+  gl_FragColor.rgb *= frameGrade;
 }
 #include <tonemapping_fragment>`,
       );

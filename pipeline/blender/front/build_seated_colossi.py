@@ -1042,36 +1042,53 @@ def generate_sandstone_maps(out_dir, size=768):
             amp *= 0.54
         return acc / max(1e-6, norm)
 
-    # Clean fine-grained carved dressed sandstone (matches F8 door & F11 facade, zero muddy blotches)
-    warp = tileable_fbm(4, 2, 11) * 0.022
+    # Weathered ancient carved sandstone with natural mineral pitting, fine bedding grain,
+    # subtle chisel striations & pale limestone dust (no contour loops, zero clay; Order 495fd).
+    warp = tileable_fbm(4, 2, 11) * 0.025
     strata = (
-        0.55 * np.sin((y_grid + warp) * 2.0 * math.pi * 8.0)
-        + 0.30 * np.sin((y_grid + warp * 1.2) * 2.0 * math.pi * 17.0 + 1.1)
-        + 0.15 * np.sin((y_grid + warp * 0.8) * 2.0 * math.pi * 33.0 + 2.3)
+        0.52 * np.sin((y_grid + warp) * 2.0 * math.pi * 6.0)
+        + 0.30 * np.sin((y_grid + warp * 1.3) * 2.0 * math.pi * 13.0 + 1.1)
+        + 0.18 * np.sin((y_grid + warp * 0.8) * 2.0 * math.pi * 25.0 + 2.3)
     )
-    grain_med = tileable_fbm(16, 3, 29)
-    grain_fine = tileable_fbm(40, 2, 41)
-    grain_micro = tileable_fbm(84, 2, 67)
+    grain_med = tileable_fbm(14, 3, 29)
+    grain_fine = tileable_fbm(38, 2, 41)
+    grain_micro = tileable_fbm(76, 2, 67)
     subtle_warmth = tileable_fbm(5, 2, 7)
 
+    # Natural fine wind-eroded sandstone pores & subtle recessed micro-pitting (no large dark spots)
+    pit_patch = np.clip(tileable_fbm(6, 2, 83) * 0.55 + 0.45, 0.0, 1.0)
+    pit_noise = tileable_fbm(48, 2, 91) * 0.55 + tileable_fbm(96, 2, 97) * 0.45
+    pits = np.power(np.clip((-pit_noise - 0.42) * 2.1, 0.0, 1.0), 1.9) * pit_patch
+    chisel = np.sin((x_grid * 0.88 + y_grid * 0.48 + warp * 1.4) * 2.0 * math.pi * 52.0) * 0.016
+
     height = np.clip(
-        0.52 + 0.038 * strata + 0.095 * grain_med + 0.085 * grain_fine + 0.045 * grain_micro,
+        0.56
+        + 0.036 * strata
+        + 0.125 * grain_med
+        + 0.105 * grain_fine
+        + 0.070 * grain_micro
+        + chisel
+        - 0.24 * pits,
         0.0,
         1.0,
     )
 
-    base_r = 0.84 + 0.018 * subtle_warmth + 0.016 * strata + 0.024 * grain_med + 0.018 * grain_fine + 0.010 * grain_micro
-    base_g = 0.67 + 0.016 * subtle_warmth + 0.013 * strata + 0.020 * grain_med + 0.015 * grain_fine + 0.008 * grain_micro
-    base_b = 0.46 + 0.012 * subtle_warmth + 0.009 * strata + 0.014 * grain_med + 0.011 * grain_fine + 0.006 * grain_micro
+    # Harmonized pale weathered desert sandstone palette (matches carved cliff facade, zero orange clay)
+    stone_var = 0.032 * subtle_warmth + 0.024 * strata + 0.048 * grain_med + 0.038 * grain_fine + 0.022 * grain_micro
+    crevice_dark = 1.0 - np.clip(pits * 0.22, 0.0, 0.26)
+    dust_fleck = np.clip((grain_micro - 0.35) * 1.8, 0.0, 1.0) * 0.040
+    base_r = (0.87 + stone_var + dust_fleck) * crevice_dark
+    base_g = (0.75 + stone_var * 0.88 + dust_fleck * 0.94) * crevice_dark
+    base_b = (0.60 + stone_var * 0.74 + dust_fleck * 0.86) * crevice_dark
     albedo = np.round(
         np.stack(
-            [np.clip(base_r, 0.42, 0.94), np.clip(base_g, 0.33, 0.86), np.clip(base_b, 0.22, 0.72)],
+            [np.clip(base_r, 0.38, 0.95), np.clip(base_g, 0.31, 0.89), np.clip(base_b, 0.24, 0.80)],
             axis=-1,
         )
         * 255.0
     ).astype(np.uint8)
 
-    strength = 1.45
+    strength = 2.9
     dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * strength
     dy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * strength
     nz = np.ones_like(height)
@@ -1080,8 +1097,8 @@ def generate_sandstone_maps(out_dir, size=768):
         np.stack([(-dx * inv_l) * 0.5 + 0.5, (-dy * inv_l) * 0.5 + 0.5, (nz * inv_l) * 0.5 + 0.5], axis=-1) * 255.0
     ).astype(np.uint8)
 
-    ao = np.clip(0.95 + 0.022 * strata + 0.028 * grain_med + 0.018 * grain_fine, 0.86, 1.0)
-    rough = np.clip(0.87 - 0.018 * subtle_warmth + 0.028 * grain_fine + 0.018 * grain_micro, 0.80, 0.95)
+    ao = np.clip(0.95 + 0.028 * strata + 0.048 * grain_med - 0.28 * pits, 0.62, 1.0)
+    rough = np.clip(0.85 - 0.032 * subtle_warmth + 0.045 * grain_fine + 0.08 * pits, 0.76, 0.98)
     metal = np.zeros_like(height)
     orm = np.round(np.stack([ao, rough, metal], axis=-1) * 255.0).astype(np.uint8)
 

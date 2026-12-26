@@ -912,18 +912,18 @@
             },
             {
               "path": "public/assets/front/slot_canyon_albedo.png",
-              "sha256": "5aaea439aeb36a6ca81c14f55ac786a7fbc3a9974dbed14f5c448451e3f41fa5",
-              "bytes": 502533
+              "sha256": "c7cf0af3b413371e19d029330873d24219e8591e59acb4f33aac3390561a1e14",
+              "bytes": 631902
             },
             {
               "path": "public/assets/front/slot_canyon_normal.png",
-              "sha256": "b38af46684f3e189ff786a12265c63e9d6396cedd689fc386c3fd74a2ce4f5ac",
-              "bytes": 239439
+              "sha256": "53588e5ce54f9accd249902ced1476243c081db66b3fe4e2266c09bc82e25069",
+              "bytes": 356172
             },
             {
               "path": "public/assets/front/slot_canyon_orm.png",
-              "sha256": "8081accb25ea5576b4a07f83f7cfe86312edc4d36271df8fd11316e941c00b30",
-              "bytes": 193480
+              "sha256": "b855b1c877c5946a6049525563a317903ae9080a915c983f2f6adbbc6fa4b4ee",
+              "bytes": 203938
             }
           ],
           "standInSha256": {
@@ -1041,15 +1041,15 @@
             },
             {
               "path": "public/assets/front/seated_colossi_albedo.png",
-              "sha256": "4a2796831f272174556bc33656c9c611482e15a939522650b7690b8b8ff6b192"
+              "sha256": "779f5c248d2b119059f9acd7f9307cb542dabb9726eb2172b3962bfde15963d5"
             },
             {
               "path": "public/assets/front/seated_colossi_normal.png",
-              "sha256": "529ea6972b2b5391f26deb53711875b4420099bb185d528580c7f9abc1c6fe3a"
+              "sha256": "855c86d4a61f1d330c8af1a83a944acd3452b04aec3dbb5988711bc298148aac"
             },
             {
               "path": "public/assets/front/seated_colossi_orm.png",
-              "sha256": "c983558c87e964bc97cb79b3ceba0dac243faaf082c3c9a010a3484e752b1acb"
+              "sha256": "3f429ce4026489308c9b5a001decb5df3e95aba7b2ca217a97403294328fa934"
             }
           ],
           "script": "pipeline/blender/front/build_seated_colossi.py",
@@ -1139,18 +1139,18 @@
             },
             {
               "path": "public/assets/front/slot_canyon_albedo.png",
-              "sha256": "5aaea439aeb36a6ca81c14f55ac786a7fbc3a9974dbed14f5c448451e3f41fa5",
-              "bytes": 502533
+              "sha256": "c7cf0af3b413371e19d029330873d24219e8591e59acb4f33aac3390561a1e14",
+              "bytes": 631902
             },
             {
               "path": "public/assets/front/slot_canyon_normal.png",
-              "sha256": "b38af46684f3e189ff786a12265c63e9d6396cedd689fc386c3fd74a2ce4f5ac",
-              "bytes": 239439
+              "sha256": "53588e5ce54f9accd249902ced1476243c081db66b3fe4e2266c09bc82e25069",
+              "bytes": 356172
             },
             {
               "path": "public/assets/front/slot_canyon_orm.png",
-              "sha256": "8081accb25ea5576b4a07f83f7cfe86312edc4d36271df8fd11316e941c00b30",
-              "bytes": 193480
+              "sha256": "b855b1c877c5946a6049525563a317903ae9080a915c983f2f6adbbc6fa4b4ee",
+              "bytes": 203938
             }
           ],
           "script": "pipeline/blender/front/build_loose_rocks.py",
