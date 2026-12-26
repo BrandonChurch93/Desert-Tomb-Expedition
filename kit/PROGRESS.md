@@ -1450,6 +1450,7 @@ none
 - The kings' surface sheets: made with the workspace's picture generator (`kit/06-ASSETS.md`, line 110), 4 takes a sheet at most, each picture untouched with its recipe on its branch, takes counted in each report.
 - Review stop 2: Brandon has the explained video and the prompts; he named faults and stopped; nothing counts as approved; later reviews carry such cards.
 - Sound stop (addenda 008 and 009; Brandon's words of 2:46 and 8:21 PM MT): no ElevenLabs call of any kind; only Brandon's words lift it; no prompt, setting, or sound tool changed.
+- Sound (Phase 5), still open: rows 2 to 5 of audio/WAITING-ROWS.md (159 cues to buy; 10,940 credits net, 11,102 ceiling) and the row 6 samplers. No paid sound call before Brandon's quoted budget (Ruling 124; Judge 495im, Dec 26, 2026).
 - Blender Studio's Human Base Meshes bundle: nothing out of it goes into a figure before Brandon is asked.
 - Headset: the session inputs are on `main` since `b0f2e2e`, measured in the emulator only (`iwer` 2.9.2, a dev dependency), never in a headset.
 - Frames differ between runs: gallery repeats differ outside the kings. Treasury trial pairs also differ in the neighbouring hall, in both play and film. Their cause is unproved; do not infer a light leak or whole-film repeatability.
