@@ -252,14 +252,14 @@ function createForegroundDustFalloffTexture(): THREE.CanvasTexture | null {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 
-  // Overlapping soft golden-ochre dust puffs (zero hard edges)
-  for (let i = 0; i < 22; i++) {
+  // Overlapping sculpted golden-ochre impact dust-burst puffs (zero hard edges)
+  for (let i = 0; i < 28; i++) {
     const cx = size * (0.16 + rand() * 0.68);
-    const cy = size * (0.20 + rand() * 0.62);
-    const rad = size * (0.16 + rand() * 0.22);
+    const cy = size * (0.18 + rand() * 0.64);
+    const rad = size * (0.11 + rand() * 0.21);
     const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
-    g.addColorStop(0, `rgba(214, 174, 114, ${(0.16 + rand() * 0.14).toFixed(3)})`);
-    g.addColorStop(0.55, `rgba(186, 146, 92, ${(0.08 + rand() * 0.07).toFixed(3)})`);
+    g.addColorStop(0, `rgba(226, 186, 122, ${(0.20 + rand() * 0.16).toFixed(3)})`);
+    g.addColorStop(0.50, `rgba(194, 152, 94, ${(0.10 + rand() * 0.08).toFixed(3)})`);
     g.addColorStop(1, 'rgba(164, 126, 78, 0)');
     ctx.fillStyle = g;
     ctx.beginPath();
@@ -267,20 +267,20 @@ function createForegroundDustFalloffTexture(): THREE.CanvasTexture | null {
     ctx.fill();
   }
 
-  // Fine scattered grit flecks suspended in the floor dust
-  for (let i = 0; i < 220; i++) {
+  // Crisp scattered dark shale & pale limestone grit flecks suspended in the impact dust
+  for (let i = 0; i < 320; i++) {
     const u = rand();
     const v = rand();
     const edge = Math.min(u, 1 - u, v, 1 - v);
     if (edge < 0.08) continue;
     const gx = u * size;
     const gy = v * size;
-    const gr = 1.0 + rand() * 2.2;
-    const dark = rand() < 0.65;
+    const gr = 1.2 + rand() * 2.8;
+    const dark = rand() < 0.72;
     ctx.fillStyle = dark
-      ? `rgba(74, 52, 30, ${(0.22 + rand() * 0.26).toFixed(2)})`
-      : `rgba(222, 186, 132, ${(0.18 + rand() * 0.20).toFixed(2)})`;
-    ctx.fillRect(gx, gy, gr, gr);
+      ? `rgba(48, 34, 20, ${(0.34 + rand() * 0.34).toFixed(2)})`
+      : `rgba(232, 198, 144, ${(0.24 + rand() * 0.24).toFixed(2)})`;
+    ctx.fillRect(gx, gy, gr, gr * (0.7 + rand() * 0.6));
   }
 
   // Soft perimeter fade to zero alpha so no quad edge is ever visible
@@ -396,6 +396,36 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
     0, 0.84, 0,
     [1.02, 0.82, 0.52],
     [0.88, 0.68, 0.40],
+  );
+  // Sharper directional impact dust-burst plumes erupting around the right-side fractured stone
+  // crash zone and behind the fallen gilded statue (Order 495hi Cand 5 / SR3 12 B)
+  pushQuad(
+    -1.42, -2.18, -101.65,
+    1.15, 0.22, -0.12,
+    -0.38, 0.82, 0.08,
+    [1.16, 0.94, 0.60],
+    [0.98, 0.74, 0.42],
+  );
+  pushQuad(
+    -1.15, -2.26, -101.95,
+    0.92, -0.12, 0.14,
+    0.42, 0.72, -0.06,
+    [1.14, 0.92, 0.58],
+    [0.94, 0.70, 0.38],
+  );
+  pushQuad(
+    -0.35, -2.30, -101.45,
+    1.18, 0.08, -0.10,
+    0.22, 0.62, 0.05,
+    [1.10, 0.88, 0.54],
+    [0.90, 0.68, 0.38],
+  );
+  pushQuad(
+    0.72, -2.36, -101.55,
+    0.96, -0.06, 0.10,
+    -0.28, 0.52, -0.04,
+    [1.04, 0.82, 0.50],
+    [0.84, 0.64, 0.36],
   );
   // Warm amber-gold backlit dust billow around the crash base of the toppling mid-gallery column
   // (x ≈ -0.55, z ≈ -94.2) so the leaning column anchors into a dramatic torchlit collapse plume (SR3 12 B)
@@ -592,6 +622,73 @@ function buildFallenStatueShardsGeometry(): THREE.BufferGeometry {
     );
   }
 
+  // Add 96 mid-air & impact-burst flying stone pebbles and fractured masonry splinters
+  // spraying radially around the right-side impact crater, fallen statue, and toppling column (Order 495hi Cand 5)
+  const pebblePalette: ReadonlyArray<[number, number, number]> = [
+    [0.24, 0.19, 0.14], // dark shadowed limestone pebble (pops against golden dust burst)
+    [0.36, 0.29, 0.21], // weathered dark sandstone chip
+    [0.56, 0.46, 0.34], // warm ochre limestone chunk
+    [0.80, 0.70, 0.54], // freshly-sheared pale limestone splinter
+  ];
+  const burstOrigins: ReadonlyArray<[number, number, number, number, number, number]> = [
+    // [cx, cy, cz, spreadX, maxRiseY, spreadZ]
+    [-1.38, -2.56, -101.65, 1.05, 1.32, 0.85], // camera-right fractured stone impact burst (SR3 12 B)
+    [-0.45, -2.58, -101.40, 0.92, 0.98, 0.75], // behind fallen statue feet & waist
+    [0.85, -2.60, -101.60, 0.85, 0.85, 0.70],  // camera-left around fallen statue head
+    [-0.58, -2.35, -95.20, 1.18, 1.45, 1.08],  // mid-gallery toppling column crash spray
+  ];
+  const flyingCount = 112;
+  for (let i = 0; i < flyingCount; i++) {
+    const [ox, oy, oz, sx, riseY, sz] = burstOrigins[i % burstOrigins.length];
+    const ang = rnd() * Math.PI * 2;
+    const rad = Math.pow(rnd(), 0.74);
+    const rise = Math.pow(rnd(), 0.92) * riseY;
+    const cx = ox + Math.cos(ang) * sx * rad;
+    const cy = oy + rise;
+    const cz = oz + Math.sin(ang) * sz * rad;
+    const rx = 0.011 + rnd() * 0.024;
+    const ry = 0.009 + rnd() * 0.020;
+    const rz = 0.010 + rnd() * 0.022;
+    const yaw = rnd() * Math.PI * 2;
+    const pitch = (rnd() - 0.5) * Math.PI;
+    const col = pebblePalette[i % pebblePalette.length];
+
+    const cyw = Math.cos(yaw);
+    const syw = Math.sin(yaw);
+    const cp = Math.cos(pitch);
+    const sp = Math.sin(pitch);
+    const baseIdx = positions.length / 3;
+
+    // 5-vertex sharp angular octahedron-like splinter (6 tris per flying pebble)
+    const pts: Array<[number, number, number]> = [
+      [-rx * (0.7 + rnd() * 0.4), -ry * 0.45, -rz * (0.6 + rnd() * 0.4)],
+      [rx * (0.7 + rnd() * 0.4), -ry * 0.35, -rz * (0.5 + rnd() * 0.5)],
+      [rx * (0.6 + rnd() * 0.5), -ry * 0.40, rz * (0.7 + rnd() * 0.4)],
+      [-rx * (0.6 + rnd() * 0.4), -ry * 0.45, rz * (0.6 + rnd() * 0.5)],
+      [(rnd() - 0.5) * rx * 0.5, ry * (0.85 + rnd() * 0.45), (rnd() - 0.5) * rz * 0.5],
+    ];
+    for (let k = 0; k < pts.length; k++) {
+      const [lx, ly, lz] = pts[k];
+      const py = ly * cp - lz * sp;
+      const pz = ly * sp + lz * cp;
+      positions.push(cx + lx * cyw - pz * syw, cy + py, cz + lx * syw + pz * cyw);
+      const shade = k === 4 ? 1.18 : 0.70 + rnd() * 0.22;
+      colors.push(
+        Math.min(1, col[0] * shade),
+        Math.min(1, col[1] * shade),
+        Math.min(1, col[2] * shade),
+      );
+    }
+    indices.push(
+      baseIdx + 0, baseIdx + 1, baseIdx + 4,
+      baseIdx + 1, baseIdx + 2, baseIdx + 4,
+      baseIdx + 2, baseIdx + 3, baseIdx + 4,
+      baseIdx + 3, baseIdx + 0, baseIdx + 4,
+      baseIdx + 0, baseIdx + 3, baseIdx + 2,
+      baseIdx + 0, baseIdx + 2, baseIdx + 1,
+    );
+  }
+
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
@@ -599,6 +696,234 @@ function buildFallenStatueShardsGeometry(): THREE.BufferGeometry {
   geo.computeVertexNormals();
   geo.computeBoundingSphere();
   return geo;
+}
+
+/**
+ * Replaces the 5 broad flat-faced foreground slab wedges in collapse_flagstones.glb with
+ * 26 fractured, multi-layered angular limestone chunks while keeping all 69 crisp small
+ * floor pebbles intact and opening up the center silhouette around the fallen gilded king
+ * statue (Order 495hi Cand 5 / SR3 12 B; +0 B download, 0 added draw calls).
+ */
+function fractureForegroundFlagstonesGeo(src: THREE.BufferGeometry): THREE.BufferGeometry {
+  const posAttr = src.getAttribute('position');
+  const uvAttr = src.getAttribute('uv');
+  const colAttr = src.getAttribute('color');
+  const idxAttr = src.getIndex();
+  if (!posAttr || !idxAttr) return src;
+
+  const vCount = posAttr.count;
+  const parent = new Int32Array(vCount);
+  for (let i = 0; i < vCount; i++) parent[i] = i;
+  const find = (x: number): number => {
+    let r = x;
+    while (parent[r] !== r) r = parent[r];
+    let c = x;
+    while (parent[c] !== r) {
+      const next = parent[c];
+      parent[c] = r;
+      c = next;
+    }
+    return r;
+  };
+  const union = (a: number, b: number): void => {
+    const ra = find(a);
+    const rb = find(b);
+    if (ra !== rb) parent[ra] = rb;
+  };
+
+  // Merge spatially coincident vertices so split-normal corners stay in one component
+  const vmap = new Map<string, number>();
+  for (let i = 0; i < vCount; i++) {
+    const key = `${Math.round(posAttr.getX(i) * 500)},${Math.round(posAttr.getY(i) * 500)},${Math.round(posAttr.getZ(i) * 500)}`;
+    const prev = vmap.get(key);
+    if (prev !== undefined) union(i, prev);
+    else vmap.set(key, i);
+  }
+  const idxArr = idxAttr.array;
+  for (let i = 0; i < idxArr.length; i += 3) {
+    union(idxArr[i], idxArr[i + 1]);
+    union(idxArr[i + 1], idxArr[i + 2]);
+  }
+
+  // Compute component horizontal extents to identify the 5 broad flat pancake wedges
+  const bounds = new Map<number, [number, number, number, number]>();
+  for (let i = 0; i < vCount; i++) {
+    const r = find(i);
+    const x = posAttr.getX(i);
+    const z = posAttr.getZ(i);
+    const b = bounds.get(r);
+    if (!b) bounds.set(r, [x, x, z, z]);
+    else {
+      if (x < b[0]) b[0] = x;
+      if (x > b[1]) b[1] = x;
+      if (z < b[2]) b[2] = z;
+      if (z > b[3]) b[3] = z;
+    }
+  }
+  const dropRoots = new Set<number>();
+  for (const [r, [minX, maxX, minZ, maxZ]] of bounds) {
+    if (maxX - minX > 0.65 || maxZ - minZ > 0.65) dropRoots.add(r);
+  }
+
+  // Copy all kept small stone pebbles into fresh arrays
+  const positions: number[] = [];
+  const uvs: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+  const remap = new Int32Array(vCount).fill(-1);
+  for (let i = 0; i < idxArr.length; i += 3) {
+    const a = idxArr[i];
+    if (dropRoots.has(find(a))) continue;
+    const b = idxArr[i + 1];
+    const c = idxArr[i + 2];
+    const tri = [a, b, c];
+    for (let k = 0; k < 3; k++) {
+      const vi = tri[k];
+      let ni = remap[vi];
+      if (ni === -1) {
+        ni = positions.length / 3;
+        remap[vi] = ni;
+        positions.push(posAttr.getX(vi), posAttr.getY(vi), posAttr.getZ(vi));
+        uvs.push(uvAttr ? uvAttr.getX(vi) : 0.5, uvAttr ? uvAttr.getY(vi) : 0.5);
+        colors.push(
+          colAttr ? colAttr.getX(vi) : 0.78,
+          colAttr ? colAttr.getY(vi) : 0.70,
+          colAttr ? colAttr.getZ(vi) : 0.56,
+        );
+      }
+      indices.push(ni);
+    }
+  }
+
+  // Build 26 fractured multi-layered limestone chunks (faceted 6-sided irregular stone prisms with
+  // stepped bevels, pitched impact tilts, and sheared pale edges) arranged as:
+  // - Camera-right dramatic multi-layered burst mound (x in [-1.95, -0.55], z in [-102.45, -100.75])
+  // - Camera-left fractured corner blocks (x in [+1.20, +2.05], z in [-102.55, -101.05])
+  // - Sparse low-profile paving spalls along bottom edge so the fallen king statue reads cleanly
+  let seed = 0x73b94e21;
+  const rnd = (): number => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 0x100000000;
+  };
+
+  interface ChunkSpec {
+    cx: number;
+    cy: number;
+    cz: number;
+    rx: number;
+    ry: number;
+    rz: number;
+    yaw: number;
+    pitch: number;
+    roll: number;
+    tint: number;
+  }
+  const chunkSpecs: ChunkSpec[] = [
+    // Camera-right dramatic multi-layered impact burst cluster (matches SR3 12 B right-hand smash)
+    { cx: -1.48, cy: -2.62, cz: -101.65, rx: 0.34, ry: 0.14, rz: 0.28, yaw: 0.42, pitch: -0.58, roll: 0.34, tint: 1.04 },
+    { cx: -1.16, cy: -2.56, cz: -101.42, rx: 0.28, ry: 0.13, rz: 0.24, yaw: -0.65, pitch: -0.72, roll: -0.28, tint: 1.08 },
+    { cx: -1.78, cy: -2.66, cz: -101.95, rx: 0.32, ry: 0.12, rz: 0.26, yaw: 1.12, pitch: 0.38, roll: 0.48, tint: 0.96 },
+    { cx: -1.32, cy: -2.72, cz: -102.28, rx: 0.36, ry: 0.11, rz: 0.26, yaw: 0.28, pitch: -0.24, roll: 0.18, tint: 0.92 },
+    { cx: -0.92, cy: -2.73, cz: -102.18, rx: 0.26, ry: 0.10, rz: 0.22, yaw: -0.45, pitch: 0.32, roll: -0.22, tint: 0.98 },
+    { cx: -1.62, cy: -2.44, cz: -101.55, rx: 0.22, ry: 0.10, rz: 0.19, yaw: 0.88, pitch: -0.82, roll: 0.42, tint: 1.12 },
+    { cx: -1.02, cy: -2.68, cz: -101.10, rx: 0.30, ry: 0.13, rz: 0.24, yaw: 1.48, pitch: -0.44, roll: -0.35, tint: 1.00 },
+    { cx: -1.86, cy: -2.70, cz: -102.42, rx: 0.28, ry: 0.11, rz: 0.24, yaw: -0.32, pitch: 0.28, roll: 0.26, tint: 0.90 },
+    { cx: -1.38, cy: -2.48, cz: -101.92, rx: 0.19, ry: 0.09, rz: 0.17, yaw: 2.15, pitch: 0.66, roll: -0.46, tint: 1.06 },
+    { cx: -0.74, cy: -2.74, cz: -101.48, rx: 0.24, ry: 0.09, rz: 0.20, yaw: 0.72, pitch: -0.36, roll: 0.28, tint: 0.95 },
+    { cx: -1.55, cy: -2.72, cz: -101.05, rx: 0.29, ry: 0.12, rz: 0.25, yaw: -1.05, pitch: 0.46, roll: 0.32, tint: 0.94 },
+    { cx: -1.18, cy: -2.38, cz: -101.72, rx: 0.16, ry: 0.08, rz: 0.15, yaw: 1.72, pitch: -0.92, roll: 0.52, tint: 1.14 },
+    // Camera-left fractured corner rubble (frames fallen king head without obscuring it)
+    { cx: 1.68, cy: -2.69, cz: -102.38, rx: 0.34, ry: 0.12, rz: 0.27, yaw: -0.52, pitch: 0.28, roll: -0.34, tint: 0.96 },
+    { cx: 1.34, cy: -2.73, cz: -102.52, rx: 0.28, ry: 0.09, rz: 0.22, yaw: 0.64, pitch: -0.22, roll: 0.18, tint: 0.92 },
+    { cx: 1.88, cy: -2.65, cz: -101.95, rx: 0.26, ry: 0.11, rz: 0.22, yaw: 1.24, pitch: -0.44, roll: -0.28, tint: 1.02 },
+    { cx: 1.50, cy: -2.62, cz: -102.18, rx: 0.20, ry: 0.09, rz: 0.18, yaw: -1.18, pitch: 0.52, roll: 0.36, tint: 1.06 },
+    { cx: 1.22, cy: -2.73, cz: -101.42, rx: 0.29, ry: 0.11, rz: 0.24, yaw: 0.38, pitch: -0.30, roll: -0.24, tint: 0.98 },
+    { cx: 1.64, cy: -2.71, cz: -101.20, rx: 0.25, ry: 0.10, rz: 0.21, yaw: -0.82, pitch: 0.40, roll: 0.22, tint: 1.00 },
+    { cx: 1.96, cy: -2.72, cz: -102.50, rx: 0.24, ry: 0.10, rz: 0.20, yaw: 0.92, pitch: -0.26, roll: -0.18, tint: 0.90 },
+    // Low-profile fractured paving spalls along the far-bottom edge (leaves fallen king completely readable)
+    { cx: -0.38, cy: -2.76, cz: -102.72, rx: 0.28, ry: 0.07, rz: 0.20, yaw: 0.22, pitch: -0.14, roll: 0.10, tint: 0.94 },
+    { cx: 0.18, cy: -2.77, cz: -102.80, rx: 0.24, ry: 0.06, rz: 0.18, yaw: -0.48, pitch: 0.12, roll: -0.08, tint: 0.90 },
+    { cx: 0.78, cy: -2.76, cz: -102.74, rx: 0.26, ry: 0.07, rz: 0.19, yaw: 0.68, pitch: -0.16, roll: 0.12, tint: 0.95 },
+    // Secondary upper-layer spall chunks flanking behind the fallen statue's feet
+    { cx: -0.58, cy: -2.70, cz: -101.18, rx: 0.25, ry: 0.10, rz: 0.20, yaw: -0.36, pitch: -0.38, roll: 0.26, tint: 1.00 },
+    { cx: -0.24, cy: -2.74, cz: -101.02, rx: 0.22, ry: 0.08, rz: 0.18, yaw: 0.85, pitch: 0.24, roll: -0.20, tint: 0.96 },
+    { cx: 0.62, cy: -2.73, cz: -101.12, rx: 0.24, ry: 0.09, rz: 0.19, yaw: -0.72, pitch: -0.28, roll: 0.18, tint: 0.98 },
+    { cx: -0.86, cy: -2.54, cz: -101.68, rx: 0.18, ry: 0.08, rz: 0.16, yaw: 1.38, pitch: 0.64, roll: -0.38, tint: 1.08 },
+  ];
+
+  const euler = new THREE.Euler();
+  const quat = new THREE.Quaternion();
+  const vTmp = new THREE.Vector3();
+  const sides = 7; // irregular heptagonal fractured stone prism with pitched top/bottom ridges
+
+  for (const sp of chunkSpecs) {
+    euler.set(sp.pitch, sp.yaw, sp.roll, 'YXZ');
+    quat.setFromEuler(euler);
+
+    const botRing: Array<[number, number, number]> = [];
+    const topRing: Array<[number, number, number]> = [];
+    for (let k = 0; k < sides; k++) {
+      const a = (k / sides) * Math.PI * 2 + (rnd() - 0.5) * 0.32;
+      const rScaleBot = 0.78 + rnd() * 0.40;
+      const rScaleTop = 0.64 + rnd() * 0.38;
+      const bx = Math.cos(a) * sp.rx * rScaleBot;
+      const bz = Math.sin(a) * sp.rz * rScaleBot;
+      const tx = Math.cos(a + (rnd() - 0.5) * 0.14) * sp.rx * rScaleTop;
+      const tz = Math.sin(a + (rnd() - 0.5) * 0.14) * sp.rz * rScaleTop;
+      const by = -sp.ry * (0.85 + rnd() * 0.30);
+      const ty = sp.ry * (0.70 + rnd() * 0.50);
+      botRing.push([bx, by, bz]);
+      topRing.push([tx, ty, tz]);
+    }
+    const topPeak: [number, number, number] = [
+      (rnd() - 0.5) * sp.rx * 0.36,
+      sp.ry * (1.18 + rnd() * 0.32),
+      (rnd() - 0.5) * sp.rz * 0.36,
+    ];
+    const botCenter: [number, number, number] = [0, -sp.ry * 1.05, 0];
+
+    const pushVert = (p: [number, number, number], u: number, v: number, cMul: number): number => {
+      vTmp.set(p[0], p[1], p[2]).applyQuaternion(quat);
+      const ni = positions.length / 3;
+      positions.push(sp.cx + vTmp.x, sp.cy + vTmp.y, sp.cz + vTmp.z);
+      uvs.push(u, v);
+      const s = sp.tint * cMul;
+      colors.push(Math.min(1, 0.80 * s), Math.min(1, 0.72 * s), Math.min(1, 0.58 * s));
+      return ni;
+    };
+
+    // Faceted non-shared vertices per face with outward CCW winding so every fractured bevel shades solidly
+    for (let k = 0; k < sides; k++) {
+      const k2 = (k + 1) % sides;
+      const u0 = k / sides;
+      const u1 = (k + 1) / sides;
+      // Top bevel facet (outward +Y normal)
+      const t0 = pushVert(topRing[k], u0, 0.72, 0.96);
+      const t1 = pushVert(topRing[k2], u1, 0.72, 0.96);
+      const tp = pushVert(topPeak, 0.5, 0.92, 1.06);
+      indices.push(t1, t0, tp);
+      // Freshly-sheared pale vertical/angled fracture side quad (outward radial normal)
+      const sb0 = pushVert(botRing[k], u0, 0.18, 0.82);
+      const sb1 = pushVert(botRing[k2], u1, 0.18, 0.82);
+      const st1 = pushVert(topRing[k2], u1, 0.58, 1.08);
+      const st0 = pushVert(topRing[k], u0, 0.58, 1.08);
+      indices.push(sb1, sb0, st0, sb1, st0, st1);
+      // Bottom cap (outward -Y normal)
+      const b0 = pushVert(botRing[k2], u1, 0.08, 0.68);
+      const b1 = pushVert(botRing[k], u0, 0.08, 0.68);
+      const bc = pushVert(botCenter, 0.5, 0.02, 0.62);
+      indices.push(b1, b0, bc);
+    }
+  }
+
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  out.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+  out.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  out.setIndex(indices);
+  out.computeVertexNormals();
+  out.computeBoundingSphere();
+  return out;
 }
 
 export class EscapeGalleryCollapseController {
@@ -618,7 +943,9 @@ export class EscapeGalleryCollapseController {
     this.loadedAssets = assets;
     if (!assets) return;
     if (this.flagMesh) {
-      this.flagMesh.geometry = assets.flagstonesGeo;
+      const fractured = fractureForegroundFlagstonesGeo(assets.flagstonesGeo);
+      if (fractured !== assets.flagstonesGeo) this.disposables.push(fractured);
+      this.flagMesh.geometry = fractured;
       const mat = this.flagMesh.material as THREE.MeshLambertMaterial;
       mat.map = assets.flagstonesMap;
       mat.needsUpdate = true;
@@ -754,10 +1081,13 @@ totalEmissiveRadiance += vec3(0.115, 0.072, 0.026) * fgRim * fgEdgeMask;`,
     this.disposables.push(flagMat);
     const flagPlaceholder = new THREE.BufferGeometry();
     this.disposables.push(flagPlaceholder);
-    const flagMesh = new THREE.Mesh(
-      this.loadedAssets ? this.loadedAssets.flagstonesGeo : flagPlaceholder,
-      flagMat,
-    );
+    const initialFlagGeo = this.loadedAssets
+      ? fractureForegroundFlagstonesGeo(this.loadedAssets.flagstonesGeo)
+      : flagPlaceholder;
+    if (this.loadedAssets && initialFlagGeo !== this.loadedAssets.flagstonesGeo) {
+      this.disposables.push(initialFlagGeo);
+    }
+    const flagMesh = new THREE.Mesh(initialFlagGeo, flagMat);
     flagMesh.name = 'escape_foreground_flagstones';
     flagMesh.renderOrder = -2;
     flagMesh.userData = {
