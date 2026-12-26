@@ -586,15 +586,21 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           }
           outgoingLight *= depthMul * (1.0 + 1.85 * heroMask) * mix(vec3(1.0), vec3(1.18, 1.04, 0.85), heroMask);
           if (vTMasks.w > 0.01 && isNonMetal > 0.5) {
-            float _pCoordH = vTMasks.w * 11.5;
+            float _pCoordH = vTMasks.w * 19.5;
             float _pIdx = floor(_pCoordH);
             float _pfH = fract(_pCoordH);
-            float _pSeamH = 0.58 + 0.42 * smoothstep(0.0, 0.14, min(_pfH, 1.0 - _pfH));
-            float _pTone = 0.78 + 0.34 * fract(_pIdx * 0.3717 + floor(vTExtra.z * 0.9) * 0.6183);
-            float _wGrainH = 0.78 + 0.38 * tVNoise(vec2(vTExtra.w * 9.0 + _pIdx * 1.7, vTMasks.w * 64.0));
-            float _wStainH = 0.80 + 0.30 * tVNoise(vec2(vTExtra.w * 2.8, vTMasks.w * 7.5));
-            float _botAO = 0.64 + 0.36 * clamp(vTMasks.w * 10.5, 0.0, 1.0);
-            outgoingLight *= _pSeamH * _pTone * _wGrainH * _wStainH * _botAO * vec3(0.94, 0.82, 0.68);
+            float _pSeamH = 0.52 + 0.48 * smoothstep(0.0, 0.16, min(_pfH, 1.0 - _pfH));
+            float _pTone = 0.76 + 0.38 * fract(_pIdx * 0.3717 + floor(vTExtra.z * 0.9) * 0.6183);
+            float _wGrainH = 0.72 + 0.46 * tVNoise(vec2(vTExtra.w * 11.0 + _pIdx * 1.7, vTMasks.w * 78.0));
+            float _wStainH = 0.76 + 0.34 * tVNoise(vec2(vTExtra.w * 2.8, vTMasks.w * 8.5));
+            float _botAO = 0.62 + 0.38 * clamp(vTMasks.w * 10.5, 0.0, 1.0);
+            outgoingLight *= _pSeamH * _pTone * _wGrainH * _wStainH * _botAO * vec3(0.88, 0.72, 0.56);
+          } else if (vTMasks.w > 0.01 && metalnessFactor > 0.14) {
+            float _lH = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+            float _pitH = tVNoise(vec2(vTExtra.z + vTExtra.w, vTMasks.w) * 44.0) * 0.6 + tHash21(floor(vec2(vTExtra.w * 88.0, vTMasks.w * 120.0))) * 0.4;
+            float _rustH = smoothstep(0.42, 0.82, tVNoise(vec2(vTExtra.w * 11.5, vTMasks.w * 24.0)));
+            vec3 _ironH = mix(vec3(_lH * 0.30, _lH * 0.24, _lH * 0.18), vec3(_lH * 0.48, _lH * 0.28, _lH * 0.15), _rustH * 0.65) * (0.68 + 0.52 * _pitH);
+            outgoingLight = mix(outgoingLight, _ironH, 0.78);
           }
           #include <opaque_fragment>`
             : `// Cool grey-taupe stone balance + velvety black rear falloff behind chests (SR2 05 Treasury)
