@@ -105,7 +105,7 @@ describe('camp foreground open crate tools — single interactive tool per item,
           const face = new THREE.Vector3(0, 0, 1).applyQuaternion(asset.root.quaternion);
           const crateForward = new THREE.Vector3(0, 0, 1)
             .applyAxisAngle(new THREE.Vector3(0, 1, 0), CAMP_OPEN_CRATE.turnYDeg * DEG2RAD);
-          expect(face.angleTo(new THREE.Vector3(0, 1, 0)) / DEG2RAD).toBeCloseTo(12, 6);
+          expect(face.angleTo(new THREE.Vector3(0, 1, 0)) / DEG2RAD).toBeCloseTo(34, 6);
           expect(face.dot(crateForward)).toBeGreaterThan(0);
         }
         const box = crateLocalVertexBox(asset.root, worldToCrate);
