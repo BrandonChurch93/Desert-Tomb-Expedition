@@ -980,15 +980,14 @@ export function buildKeyroomGeometry(
       } else {
         cUv.setXY(i, px * uvScale, py * uvScale);
       }
-      // Deeper shadow high in the shaft (-0.18) with soft warm upward torchlight bounce on lower soffits (-0.62)
+      // Deep cavernous shadow high in the ceiling recess (-0.18) with only faint warm bounce on lower soffit lips (-0.62) (Order 495gw)
       const hFrac = Math.max(0, Math.min(1, (-0.18 - py) / 0.44));
-      const soffitCatch = ny < -0.35 ? 0.24 : 0.08;
-      // Gentle warm bias toward the right-wall torch (+x) and far-wall torch (-z)
-      const torchProx = Math.max(0, Math.min(1, (px + 1.8) / 3.2)) * 0.22;
-      const shade = 0.46 + hFrac * 0.46 + soffitCatch + torchProx;
-      cCol[i * 3] = Math.min(1.18, shade * 1.06);
-      cCol[i * 3 + 1] = Math.min(1.06, shade * 0.94);
-      cCol[i * 3 + 2] = Math.min(0.92, shade * 0.78);
+      const soffitCatch = ny < -0.35 ? 0.10 : 0.03;
+      const torchProx = Math.max(0, Math.min(1, (px + 1.8) / 3.2)) * 0.08;
+      const shade = 0.10 + hFrac * 0.24 + soffitCatch + torchProx;
+      cCol[i * 3] = Math.min(0.56, shade * 1.02);
+      cCol[i * 3 + 1] = Math.min(0.50, shade * 0.90);
+      cCol[i * 3 + 2] = Math.min(0.42, shade * 0.76);
     }
     cUv.needsUpdate = true;
     cavityGeo.setAttribute('color', new THREE.BufferAttribute(cCol, 3));
@@ -1879,28 +1878,41 @@ export function buildKeyroomGeometry(
     { solidName: 'Far-door atmospheric dust haze and light shafts', kind: 'effect' },
   ).position.set(0.08, -2.36, -69.42);
 
-  // 13d. Crisp diagonal golden light shafts slanting down-left from the right wall torch / upper-right gap (S07, Order 495fn)
-  // Subdivided ribbons with Gaussian lateral falloff baked into vertex colors AFTER mergeGeometryParts (using plane UVs).
+  // 13d. Soft, feathered diagonal golden light shafts fanning down-left from the right-wall torch & upper-right gap (S07, Order 495gw)
+  // Finely subdivided tapered ribbons with quintic-Gaussian lateral falloff and zero-derivative top/bottom envelopes so no straight card edges show.
+  const makeFannedShaftGeo = (width: number, height: number): THREE.BufferGeometry => {
+    const geo = new THREE.PlaneGeometry(width, height, 16, 14);
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const uv = geo.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) {
+      const v = uv.getY(i); // 0 (bottom) .. 1 (top)
+      // Gently taper narrower near the upper-right source and fan wider downward-left
+      const fanScale = 0.62 + 0.66 * (1 - v);
+      pos.setX(i, pos.getX(i) * fanScale);
+    }
+    pos.needsUpdate = true;
+    return geo;
+  };
   const sunbeamParts: GeometryPart[] = [
-    // Primary crisp shaft slanting down-left from the right-wall torch across the far exit doorway
+    // Primary feathered shaft slanting down-left from the right-wall torch across the far exit doorway
     {
-      geometry: new THREE.PlaneGeometry(0.28, 3.15, 6, 8),
-      matrix: makeTransform(0.42, -2.18, -69.18, 0.02, -0.18, -0.64),
+      geometry: makeFannedShaftGeo(0.68, 2.55),
+      matrix: makeTransform(0.32, -2.26, -69.18, 0.02, -0.18, -0.66),
     },
-    // Upper parallel crisp shaft grazing the upper exit lintel & doorway
+    // Upper feathered shaft grazing the upper exit doorway below the ceiling slab (clear of ceiling intersection)
     {
-      geometry: new THREE.PlaneGeometry(0.22, 2.95, 6, 8),
-      matrix: makeTransform(0.58, -1.78, -69.28, 0.02, -0.20, -0.62),
+      geometry: makeFannedShaftGeo(0.56, 2.35),
+      matrix: makeTransform(0.46, -1.94, -69.28, 0.02, -0.20, -0.61),
     },
-    // Lower parallel crisp shaft cutting toward the right floor & pedestal base
+    // Lower feathered shaft fanning softly toward the right floor & pedestal base
     {
-      geometry: new THREE.PlaneGeometry(0.24, 2.85, 6, 8),
-      matrix: makeTransform(0.34, -2.56, -69.05, 0.02, -0.16, -0.65),
+      geometry: makeFannedShaftGeo(0.64, 2.40),
+      matrix: makeTransform(0.24, -2.58, -69.06, 0.02, -0.16, -0.70),
     },
-    // Fine accent shaft from upper-right gap across the right third
+    // Subtle outer accent shaft fanning across the right third near the torch
     {
-      geometry: new THREE.PlaneGeometry(0.18, 2.75, 6, 8),
-      matrix: makeTransform(0.76, -2.12, -68.92, 0.03, -0.24, -0.60),
+      geometry: makeFannedShaftGeo(0.52, 2.25),
+      matrix: makeTransform(0.62, -2.22, -68.96, 0.03, -0.22, -0.58),
     },
   ];
   const sunbeamGeo = mergeGeometryParts(sunbeamParts);
@@ -1910,14 +1922,14 @@ export function buildKeyroomGeometry(
     for (let i = 0; i < uv.count; i++) {
       const u = uv.getX(i) * 2 - 1; // -1..1 across shaft width
       const v = uv.getY(i); // 0 (bottom) .. 1 (top)
-      // Sharp narrow beam core dropping cleanly to zero at ribbon edges
-      const lateral = Math.pow(Math.max(0, 1 - u * u), 2.2);
-      // Taper smoothly at both ends, brighter toward the upper-right light source
-      const vertical = Math.pow(Math.sin(Math.min(1, Math.max(0, v)) * Math.PI), 0.78) * (0.38 + 0.62 * v);
+      // Quintic-Gaussian lateral feathering: zero value AND zero slope at card edges (u = ±1)
+      const lateral = Math.exp(-u * u * 5.2) * Math.pow(Math.max(0, 1 - u * u), 1.8);
+      // Zero-derivative smooth fade at both top and bottom ends so no card edge clips harshly into walls or ceiling
+      const vertical = Math.pow(Math.sin(Math.min(1, Math.max(0, v)) * Math.PI), 1.8) * (0.28 + 0.72 * v);
       const intensity = lateral * vertical;
       cols[i * 3] = intensity * 1.08;
       cols[i * 3 + 1] = intensity * 0.88;
-      cols[i * 3 + 2] = intensity * 0.52;
+      cols[i * 3 + 2] = intensity * 0.54;
     }
     sunbeamGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
   }

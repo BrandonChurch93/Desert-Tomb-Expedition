@@ -699,7 +699,7 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     areTorchesLit = lit;
     materials.sandCurtain.emissiveIntensity = lit ? (loadedSharedSandMaps ? 0.08 : 0.25) : 0.0;
     materials.exitHaze.opacity = lit ? 0.08 : 0.0;
-    materials.sunbeam.opacity = lit ? 0.34 : 0.0;
+    materials.sunbeam.opacity = lit ? 0.21 : 0.0;
     applyTorchState(lastTime);
   };
 
@@ -926,9 +926,15 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       const pedCornerWeight = 0.45 + 0.55 * Math.min(1, (Math.min(pdx, pdz) + 0.04) / 0.22);
                       const pedDustDrift = floorProx * Math.exp(-Math.pow((pedDist - 0.20) / 0.36, 2)) * pedCornerWeight;
 
-                      let shade = (1.0 - cornerProx * 0.34 - ceilProx * 0.24)
+                      let shade = (1.0 - cornerProx * 0.36 - ceilProx * 0.48)
                         * (1.0 - floorWallContact * 0.74)
                         * (1.0 - pedCore * 0.48 - pedHalo * 0.16);
+                      // Deepen the recessed ceiling pocket and upper wall-to-ceiling cavity above & around the spiked slab (Order 495gw)
+                      if (vy > -1.22) {
+                        const upperDepth = Math.pow(Math.max(0, Math.min(1, (vy - -1.22) / 0.62)), 1.15);
+                        const overSlab = (vx > -2.35 && vx < 1.15 && vz > -69.75 && vz < -66.35) ? 1.0 : 0.78;
+                        shade *= 1.0 - 0.84 * upperDepth * overSlab;
+                      }
 
                       // Faint worn pale-dust walking path across the flagstones from entry (0,-66) to pedestal (-0.6,-68) and exit (0,-70)
                       let rTint = 1.0;
@@ -1428,11 +1434,41 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               const slabMesh = group.getObjectByName('keyroom_slab_monolith_dress');
               if (slabMesh instanceof THREE.Mesh) {
                 slabMesh.geometry.dispose();
-                slabMesh.geometry = slabMonolithAsset.geometry;
+                // Bake deep recessed ceiling-cavity perimeter & spike-field underside occlusion into the monolith slab (Order 495gw)
+                const slabGeo = slabMonolithAsset.geometry;
+                const sPos = slabGeo.attributes.position as THREE.BufferAttribute | undefined;
+                const sNorm = slabGeo.attributes.normal as THREE.BufferAttribute | undefined;
+                if (sPos && sNorm) {
+                  const sCols = new Float32Array(sPos.count * 3);
+                  for (let i = 0; i < sPos.count; i++) {
+                    const sx = sPos.getX(i);
+                    const sy = sPos.getY(i);
+                    const sz = sPos.getZ(i);
+                    const sny = sNorm.getY(i);
+                    // Deepen upper recessed sides & perimeter cavity gap above the spiked slab
+                    const topRecess = Math.max(0, Math.min(1, (sy - 0.04) / 0.34));
+                    const edgeProx = Math.max(
+                      Math.max(0, (Math.abs(sx) - 1.05) / 0.48),
+                      Math.max(0, (Math.abs(sz) - 0.85) / 0.45),
+                    );
+                    const spikeBedAO = sny < -0.5 ? 0.24 : 0.0;
+                    const frontRimLift = (sz > 0.65 && sy < 0.16) ? 0.14 : 0.0;
+                    const shade = Math.max(
+                      0.14,
+                      Math.min(0.92, 0.72 - topRecess * 0.56 - edgeProx * 0.24 - spikeBedAO + frontRimLift),
+                    );
+                    sCols[i * 3] = shade * 1.02;
+                    sCols[i * 3 + 1] = shade * 0.92;
+                    sCols[i * 3 + 2] = shade * 0.80;
+                  }
+                  slabGeo.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
+                }
+                slabMesh.geometry = slabGeo;
                 // Seat sculpted monolith dress 8 mm below bk_keyroom_slab underside so chiseled stone bevels show cleanly without z-fighting (Order 495ef)
                 slabMesh.position.y = -0.008;
                 materials.sandstoneSlab.map = slabMonolithAsset.albedoMap;
                 materials.sandstoneSlab.normalMap = slabMonolithAsset.normalMap;
+                materials.sandstoneSlab.vertexColors = true;
                 materials.sandstoneSlab.needsUpdate = true;
                 if (origSlabMesh && origSlabMesh.material instanceof THREE.MeshLambertMaterial) {
                   origSlabMesh.material.map = slabMonolithAsset.albedoMap;
@@ -1446,12 +1482,33 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               const cavityMesh = group.getObjectByName('keyroom_ceiling_cavity');
               if (cavityMesh instanceof THREE.Mesh) {
                 cavityMesh.geometry.dispose();
-                cavityMesh.geometry = ceilingCavityAsset.geometry;
+                // Bake deep recessed ceiling-shaft shadow gradient into vertex colors so the pocket above the spiked slab reads dark and deep (Order 495gw)
+                const cavGeo = ceilingCavityAsset.geometry;
+                const cPos = cavGeo.attributes.position as THREE.BufferAttribute | undefined;
+                const cNorm = cavGeo.attributes.normal as THREE.BufferAttribute | undefined;
+                if (cPos && cNorm) {
+                  const cCols = new Float32Array(cPos.count * 3);
+                  for (let i = 0; i < cPos.count; i++) {
+                    const px = cPos.getX(i);
+                    const py = cPos.getY(i);
+                    const ny = cNorm.getY(i);
+                    const hFrac = Math.max(0, Math.min(1, (-0.18 - py) / 0.46));
+                    const soffitCatch = ny < -0.35 ? 0.10 : 0.03;
+                    const torchProx = Math.max(0, Math.min(1, (px + 1.8) / 3.2)) * 0.06;
+                    const shade = Math.max(0.08, Math.min(0.42, 0.09 + hFrac * 0.22 + soffitCatch + torchProx));
+                    cCols[i * 3] = shade * 1.02;
+                    cCols[i * 3 + 1] = shade * 0.90;
+                    cCols[i * 3 + 2] = shade * 0.76;
+                  }
+                  cavGeo.setAttribute('color', new THREE.BufferAttribute(cCols, 3));
+                }
+                cavityMesh.geometry = cavGeo;
                 cavityMesh.userData.partId = 'keyroom.ceiling-cavity';
               }
               const bkBlocksMat = loaded.material('bk_sandstone_blocks', true);
               if (bkBlocksMat instanceof THREE.MeshStandardMaterial && bkBlocksMat.map) {
                 materials.ceilingCavity.map = bkBlocksMat.map;
+                materials.ceilingCavity.vertexColors = true;
                 materials.ceilingCavity.needsUpdate = true;
               }
             }
