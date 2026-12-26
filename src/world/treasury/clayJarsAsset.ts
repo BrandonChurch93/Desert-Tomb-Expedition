@@ -172,7 +172,7 @@ export async function attachTreasuryClayJars(
         .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
-          roughnessFactor = mix(roughnessFactor, 0.96, 0.78);`,
+          roughnessFactor = mix(roughnessFactor, 0.98, 0.88);`,
         )
         .replace(
           '#include <metalnessmap_fragment>',
@@ -182,27 +182,34 @@ export async function attachTreasuryClayJars(
         .replace(
           '#include <opaque_fragment>',
           `{
-            // Rough dusty terracotta clay grit, mineral mottling, and matte woven linen collar (SR2 05)
-            vec2 _jp = vec2(vJarWp.x * 2.1 + vJarWp.z * 1.9, vJarWp.y * 2.8);
-            float _nCoarse = jarVNoise(_jp * 4.5);
-            float _nMed = jarVNoise(_jp * 16.0);
-            float _nGrit = jarHash21(floor(_jp * 110.0));
-            float _isCloth = smoothstep(-2.86, -2.76, vJarWp.y);
-            float _weave = 0.88 + 0.24 * abs(fract(vJarWp.x * 46.0 + vJarWp.z * 46.0) * 2.0 - 1.0) * abs(fract(vJarWp.y * 54.0) * 2.0 - 1.0);
-            float _clayGrain = mix(0.76, 1.18, _nCoarse * 0.45 + _nMed * 0.35 + _nGrit * 0.20);
+            // Crusty rough matte terracotta clay, mineral stains, micro-pitting & aged coarse linen mouth cloth (SR2 05)
+            vec2 _jp = vec2(vJarWp.x * 3.8 + vJarWp.z * 3.4, vJarWp.y * 4.6);
+            float _nMacro = jarVNoise(_jp * 3.2);
+            float _nCoarse = jarVNoise(_jp * 11.0);
+            float _nMed = jarVNoise(_jp * 32.0);
+            float _nGrit = jarHash21(floor(_jp * 180.0));
+            float _pit = smoothstep(0.76, 0.94, jarVNoise(_jp * 22.0 + vec2(4.1, 7.3)));
+            float _reliefH = _nCoarse * 0.45 + _nMed * 0.35 + _nGrit * 0.20 - _pit * 0.35;
+            float _microBevel = clamp((-dFdx(_reliefH) * 2.4 - dFdy(_reliefH) * 1.8) * 10.5, -0.34, 0.34);
+            // Detect tied linen mouth cloth by low warm-chroma + upper jar zone
+            float _chroma = max(outgoingLight.r - outgoingLight.b, 0.0);
             float _luma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
-            // Crisp dark-recessed crack emphasis + warm dusty terracotta-ochre mottle
-            float _crackD = clamp((0.065 - _luma) * 18.0, 0.0, 1.0) * (1.0 - _isCloth);
-            float _baseAO = 0.42 + 0.58 * clamp((vJarWp.y + 3.50) * 3.2, 0.0, 1.0);
-            float _sideShade = 0.62 + 0.38 * clamp(dot(normalize(vJarWn), normalize(vec3(-0.78, 0.42, -0.45))) * 0.5 + 0.5, 0.0, 1.0);
-            vec3 _terracottaMottle = mix(vec3(0.92, 0.78, 0.62), vec3(1.10, 0.88, 0.66), _nCoarse);
-            vec3 _clothTone = vec3(0.86, 0.80, 0.71) * _weave;
-            outgoingLight *= mix(_terracottaMottle * _clayGrain * (1.0 - 0.36 * _crackD), _clothTone, _isCloth) * _baseAO * _sideShade;
+            float _isCloth = smoothstep(-2.95, -2.76, vJarWp.y) * smoothstep(0.42, 0.14, _chroma / max(_luma, 0.001));
+            float _weave = 0.80 + 0.34 * abs(fract((vJarWp.x + vJarWp.z) * 58.0) * 2.0 - 1.0) * abs(fract(vJarWp.y * 66.0) * 2.0 - 1.0);
+            float _clothCrease = 0.78 + 0.36 * jarVNoise(_jp * 9.0 + vec2(1.7, 2.3));
+            float _clayGrain = mix(0.68, 1.22, _nCoarse * 0.40 + _nMed * 0.38 + _nGrit * 0.22) * (1.0 - 0.32 * _pit) * (1.0 + _microBevel);
+            // Deepen dark surface cracks and add dry desert mineral/soot crusting
+            float _crackD = clamp((0.085 - _luma) * 16.0, 0.0, 1.0) * (1.0 - _isCloth);
+            float _baseAO = 0.38 + 0.62 * clamp((vJarWp.y + 3.50) * 2.8, 0.0, 1.0);
+            float _sideShade = 0.56 + 0.44 * clamp(dot(normalize(vJarWn), normalize(vec3(-0.78, 0.38, -0.48))) * 0.5 + 0.5, 0.0, 1.0);
+            vec3 _terracottaMottle = mix(vec3(0.86, 0.68, 0.50), vec3(1.12, 0.84, 0.58), _nMacro);
+            vec3 _clothTone = vec3(0.74, 0.66, 0.56) * _weave * _clothCrease;
+            outgoingLight *= mix(_terracottaMottle * _clayGrain * (1.0 - 0.44 * _crackD), _clothTone, _isCloth) * _baseAO * _sideShade;
           }
           #include <opaque_fragment>`,
         );
     };
-    material.customProgramCacheKey = () => 'treasury-clay-jars-rough-v1';
+    material.customProgramCacheKey = () => 'treasury-clay-jars-rough-v2';
   }
 
   root.name = `blender_asset_${TREASURY_CLAY_JARS_ID}`;
