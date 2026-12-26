@@ -92,8 +92,8 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
           normals.push(0, 0, 1);
           uvs.push(us[col], vs[row]);
           const inner = row === 1 && (col === 1 || col === 2);
-          const c = inner ? 0.78 : 0.0;
-          colors.push(c, c * 0.96, c * 0.9);
+          const c = inner ? 0.10 : 0.0;
+          colors.push(c, c * 0.92, c * 0.82);
         }
       }
       for (let row = 0; row < 2; row++) {
