@@ -446,51 +446,51 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
     [1.00, 0.72, 0.38],
   );
 
-  // Subtle trailing dust streaks rising behind the mid-air falling stone chunks
-  // against the dark ceiling void (merged into the same draw call; 0 added dc/tex)
+  // Kinetic sunlit trailing dust streaks rising behind the mid-air falling starry ceiling chunks
+  // against the dark vault void (merged into the same draw call; 0 added dc/tex, SR3 12 B)
   const streakSpecs: Array<[number, number, number, number, number, number]> = [
-    [-0.45, 2.55, -96.4, 0.34, 1.45, 0.07],
-    [0.58, 2.35, -95.8, 0.38, 1.50, -0.05],
-    [-1.25, 1.85, -98.0, 0.32, 1.35, 0.08],
-    [1.15, 2.40, -96.5, 0.36, 1.40, -0.07],
-    [-1.85, 2.10, -98.8, 0.30, 1.25, 0.05],
-    [0.08, 1.75, -91.5, 0.40, 1.45, 0.04],
+    [-0.45, 2.45, -96.4, 0.40, 1.65, 0.14],
+    [0.58, 2.25, -95.8, 0.44, 1.72, -0.10],
+    [-1.25, 1.75, -98.0, 0.36, 1.50, 0.14],
+    [1.15, 2.30, -96.5, 0.42, 1.60, -0.12],
+    [-1.85, 2.00, -98.8, 0.34, 1.40, 0.10],
+    [0.08, 1.65, -91.5, 0.46, 1.65, 0.08],
   ];
   for (const [cx, cy, cz, hw, hh, skewX] of streakSpecs) {
     pushQuad(
       cx, cy, cz,
       hw, 0, 0.06,
       skewX, hh, 0,
-      [0.88, 0.68, 0.38],
-      [0.36, 0.26, 0.14],
+      [1.14, 0.92, 0.56],
+      [0.52, 0.38, 0.20],
     );
   }
 
-  // Five warm dust-lit ceiling breach voids right where the Area 7 sand curtains
-  // tear through the starry vault (coords from ESCAPE_SAND_CURTAINS; 0 added dc/tex)
+  // Five blazing sunlit ceiling breach voids & pouring golden sand/dust shafts right where the
+  // Area 7 sand curtains tear through the starry vault (coords from ESCAPE_SAND_CURTAINS; SR3 12 B)
   const breachGlowSpecs: Array<[number, number, number, number, number]> = [
-    [-2.35, 2.58, -99.2, 0.95, 0.72],
-    [-1.55, 2.74, -95.0, 1.05, 0.78],
-    [0.20, 2.76, -90.0, 1.12, 0.82],
-    [1.18, 2.74, -86.0, 1.00, 0.74],
-    [2.25, 2.58, -80.4, 0.92, 0.70],
+    [-2.35, 2.58, -99.2, 1.02, 1.85],
+    [-1.55, 2.74, -95.0, 1.12, 2.15],
+    [0.20, 2.76, -90.0, 1.22, 2.35],
+    [1.18, 2.74, -86.0, 1.08, 2.05],
+    [2.25, 2.58, -80.4, 0.98, 1.80],
   ];
   for (const [bx, by, bz, bw, bh] of breachGlowSpecs) {
-    // Soft horizontal sunlit breach-mouth halo just beneath the broken ceiling rim
+    // Bright horizontal sunlit breach-mouth flare just beneath the broken ceiling rim
     pushQuad(
       bx, by, bz,
-      bw * 1.08, 0, 0,
-      0, 0, bw * 1.02,
-      [1.0, 0.93, 0.72],
-      [1.0, 0.90, 0.66],
+      bw * 1.14, 0, 0,
+      0, 0, bw * 1.06,
+      [1.24, 1.14, 0.84],
+      [1.18, 1.06, 0.76],
     );
-    // Vertical sunlit ivory-gold shaft bloom pouring straight down from the breach
+    // Tall backlit sunlit ivory-gold dust shaft pouring straight down from the breach into the gallery
     pushQuad(
-      bx, by - bh * 0.48, bz,
-      bw * 0.88, 0, 0.08,
-      0, bh * 1.15, 0,
-      [0.82, 0.62, 0.34],
-      [1.0, 0.95, 0.76],
+      bx, by - bh * 0.52, bz,
+      bw * 0.86, 0, 0.08,
+      0, bh * 0.95, 0,
+      [0.92, 0.70, 0.38],
+      [1.24, 1.15, 0.86],
     );
   }
 
@@ -678,6 +678,52 @@ function buildFallenStatueShardsGeometry(): THREE.BufferGeometry {
         Math.min(1, col[1] * shade),
         Math.min(1, col[2] * shade),
       );
+    }
+    indices.push(
+      baseIdx + 0, baseIdx + 1, baseIdx + 4,
+      baseIdx + 1, baseIdx + 2, baseIdx + 4,
+      baseIdx + 2, baseIdx + 3, baseIdx + 4,
+      baseIdx + 3, baseIdx + 0, baseIdx + 4,
+      baseIdx + 0, baseIdx + 3, baseIdx + 2,
+      baseIdx + 0, baseIdx + 2, baseIdx + 1,
+    );
+  }
+
+  // Add 44 crisp dark/pale falling pebble trail splinters streaming down behind the plummeting
+  // starry ceiling chunks (matches SR3 12 B upper-frame kinetic debris streaks; 0 extra draw calls)
+  const trailOrigins: ReadonlyArray<[number, number, number, number]> = [
+    [-0.45, 1.90, -96.4, 0.08],
+    [0.58, 1.75, -95.8, -0.06],
+    [-1.25, 1.35, -98.0, 0.08],
+    [1.15, 1.80, -96.5, -0.07],
+    [0.10, 1.25, -91.5, 0.05],
+  ];
+  for (let i = 0; i < 44; i++) {
+    const [tx, ty, tz, skewX] = trailOrigins[i % trailOrigins.length];
+    const t = rnd();
+    const cx = tx + skewX * t * 1.4 + (rnd() - 0.5) * 0.48;
+    const cy = ty + t * 1.15;
+    const cz = tz + (rnd() - 0.5) * 0.42;
+    const rx = 0.010 + rnd() * 0.020;
+    const ry = 0.012 + rnd() * 0.024;
+    const rz = 0.010 + rnd() * 0.020;
+    const yaw = rnd() * Math.PI * 2;
+    const cyw = Math.cos(yaw);
+    const syw = Math.sin(yaw);
+    const col = pebblePalette[i % pebblePalette.length];
+    const baseIdx = positions.length / 3;
+    const pts: Array<[number, number, number]> = [
+      [-rx, -ry * 0.45, -rz],
+      [rx, -ry * 0.35, -rz],
+      [rx, -ry * 0.40, rz],
+      [-rx, -ry * 0.45, rz],
+      [0, ry, 0],
+    ];
+    for (let k = 0; k < pts.length; k++) {
+      const [lx, ly, lz] = pts[k];
+      positions.push(cx + lx * cyw - lz * syw, cy + ly, cz + lx * syw + lz * cyw);
+      const shade = k === 4 ? 1.15 : 0.72 + rnd() * 0.20;
+      colors.push(Math.min(1, col[0] * shade), Math.min(1, col[1] * shade), Math.min(1, col[2] * shade));
     }
     indices.push(
       baseIdx + 0, baseIdx + 1, baseIdx + 4,
