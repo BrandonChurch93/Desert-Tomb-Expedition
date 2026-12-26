@@ -109,16 +109,17 @@ export const ESCAPE_NIGHT_SPEC = {
   fogExpDensity: 0.0082,
   // Deep nocturnal indigo fill for S13a so the high-left moonlit key carves crisp
   // light-and-shadow contrast instead of flat grey-blue (Order 495ff).
-  hemiSkyHex: 0x344a70,
-  hemiGroundHex: 0x0d1320,
-  hemiIntensity: 0.20,
+  hemiSkyHex: 0x32476b,
+  hemiGroundHex: 0x0c121e,
+  hemiIntensity: 0.18,
   // Preserved open-desert starlight fill for Dig Camp at night (S13b, eyeZ >= 19 m).
   s13bHemiSkyHex: 0x80a2d4,
   s13bHemiGroundHex: 0x52627c,
   s13bHemiIntensity: 1.25,
-  // Crisp raking high-upper-left moonlit key matching SR4 13a Front Falls Take 2.
-  moonColorHex: 0xe4eefc,
-  moonIntensity: 3.45,
+  // Crisp raking high-upper-left moonlit key matching SR4 13a Front Falls Take 2
+  // without blowing out the upper cliff rock above the cornice into chalky white.
+  moonColorHex: 0xdde8f8,
+  moonIntensity: 2.85,
   moonPosition: [-24.0, 24.0, 13.0] as readonly [number, number, number],
   moonTarget: [0.0, 3.0, 2.5] as readonly [number, number, number],
   // Grazing high-left-side moon angle for s13b (progress >= 0.93..1.00)
@@ -128,11 +129,12 @@ export const ESCAPE_NIGHT_SPEC = {
   s13bMoonIntensity: 2.40,
   s13bMoonPosition: [-46.0, 22.0, 32.0] as readonly [number, number, number],
   s13bMoonTarget: [14.0, 0.0, 52.0] as readonly [number, number, number],
-  // Restrained high-left raking moonlight accent (distance-attenuated so directional shadows stay crisp).
-  facadeSpotColorHex: 0xdce8fa,
+  // Restrained low-intensity distance-attenuated moon accent placed below cornice height
+  // so the upper cliff never washes chalky-bright while directional shadows stay crisp.
+  facadeSpotColorHex: 0xd4e2f6,
   facadeSpotIntensity: 3.8,
-  facadeSpotPosition: [-11.0, 14.0, 12.0] as readonly [number, number, number],
-  facadeSpotTarget: [0.5, 3.0, 1.5] as readonly [number, number, number],
+  facadeSpotPosition: [-14.0, 6.0, 14.0] as readonly [number, number, number],
+  facadeSpotTarget: [0.5, 2.2, 1.5] as readonly [number, number, number],
   campLampColorHex: 0xffad4e,
   campLampIntensity: 11.5,
   campLampDistance: 34.0,

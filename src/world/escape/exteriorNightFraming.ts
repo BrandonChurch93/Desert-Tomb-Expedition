@@ -1918,22 +1918,22 @@ varying vec3 vMrEmisAdd;`,
   if (mistTex) textures.push(mistTex);
 
   const mistMat = new THREE.MeshBasicMaterial({
-    color: 0xdce2ea,
-    ...(mistTex ? { map: mistTex } : { color: 0xc2c8d0 }),
+    color: 0xc2cfe0,
+    ...(mistTex ? { map: mistTex } : { color: 0xaab6c6 }),
     transparent: true,
-    opacity: 0.26,
+    opacity: 0.22,
     depthWrite: false,
     side: THREE.FrontSide,
   });
   materials.push(mistMat);
 
-  // Four soft, non-stacking dusty collapse mist billows wrapping both colossi bases,
-  // the mid-court sand transition, and the right rubble apron / cliff foot (SR4 13a; 1 draw call; Trial 114).
+  // Four wide, low floor-hugging moonlit mist veils wrapping both colossi bases,
+  // the mid-court sand transition, and the right rubble apron / cliff foot (SR4 13a; 1 draw call).
   const s13aMistPositions: Array<[number, number, number, number, number, number]> = [
-    [-1.65, -0.16, 4.3, 1.16, 0.84, 0.08],
-    [1.65, -0.18, 4.7, 1.14, 0.82, -0.08],
-    [-0.15, -0.68, 8.6, 1.38, 0.48, 0.03],
-    [2.45, -0.56, 7.6, 0.98, 0.58, -0.16],
+    [-1.85, -0.48, 4.4, 1.24, 0.64, 0.08],
+    [1.85, -0.50, 4.8, 1.22, 0.62, -0.08],
+    [-0.15, -0.78, 8.6, 1.48, 0.42, 0.03],
+    [2.35, -0.68, 7.6, 1.08, 0.48, -0.16],
   ];
   const s13aMistParts: THREE.BufferGeometry[] = [];
   for (const [x, y, z, sx, sy, rotY] of s13aMistPositions) {
@@ -1950,25 +1950,24 @@ varying vec3 vMrEmisAdd;`,
   s13aMistMesh.name = 'escape_night_mist_s13a';
   group.add(s13aMistMesh);
 
-  // Drifting moonlit dust plume where the pouring doorway sand curtain strikes
-  // the central doorway sand mound peak (Re-Judge 148 Gap 2, SR4 13a).
-  // Three softly angled planes merged into 1 draw call; 0 extra textures.
+  // Low, wide floor-hugging moonlit limestone-dust veil along the rubble apron and
+  // colossi feet (Order 495ff: replaces localized mid-air central puff; 1 draw call).
   const impactHaloTex = createSandImpactHaloTexture((seed ^ 0x5c3a7) >>> 0);
   if (impactHaloTex) textures.push(impactHaloTex);
   const impactHaloMat = new THREE.MeshBasicMaterial({
-    color: 0xd6e0ec,
-    ...(impactHaloTex ? { map: impactHaloTex } : { color: 0xb6c0cc }),
+    color: 0xaab8cc,
+    ...(impactHaloTex ? { map: impactHaloTex } : { color: 0x9aa8bc }),
     transparent: true,
-    opacity: 0.48,
+    opacity: 0.17,
     depthWrite: false,
     side: THREE.FrontSide,
   });
   materials.push(impactHaloMat);
 
   const impactHaloSpecs: Array<[number, number, number, number, number, number]> = [
-    [0.12, 1.05, 1.65, 3.6, 1.85, 0.06],
-    [0.18, 0.72, 2.38, 3.1, 1.45, -0.08],
-    [-0.28, 0.92, 2.05, 2.5, 1.35, 0.14],
+    [-1.75, -0.46, 3.25, 5.4, 1.25, 0.08],
+    [0.15, -0.58, 3.85, 6.2, 1.15, -0.03],
+    [1.85, -0.48, 3.45, 5.2, 1.20, -0.10],
   ];
   const impactHaloParts: THREE.BufferGeometry[] = [];
   for (const [hx, hy, hz, hw, hh, hRotY] of impactHaloSpecs) {
