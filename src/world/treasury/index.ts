@@ -715,21 +715,52 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                       _jarSand = clamp((_jr - 0.018) * 22.0, 0.0, 1.0) * (1.0 - clamp((_jr - 0.045) * 7.8, 0.0, 1.0));
                     }
                   }
-                  // Warm dusty stone floor slabs with deepened flagstone grout crevices & prop contact AO (SR2 05)
-                  vec3 _ochreFloor = mix(outgoingLight, vec3(luma * 1.16, luma * 0.94, luma * 0.68), 0.56) * 0.76;
-                  float _groutX = clamp(min(fract(vTExtra.z * 1.02 + 0.15), 1.0 - fract(vTExtra.z * 1.02 + 0.15)) * 22.0, 0.0, 1.0);
-                  float _groutZ = clamp(min(fract(vTExtra.w * 1.02 + 0.35), 1.0 - fract(vTExtra.w * 1.02 + 0.35)) * 22.0, 0.0, 1.0);
-                  float _groutAO = 0.66 + 0.34 * min(_groutX, _groutZ);
+                  // Warm, dusty, torch-kissed worn sandstone flagstones with organic running-bond joints, surface relief & sand-dust drift (SR2 05)
+                  vec2 _fp = vTExtra.zw;
                   ${tier === 'rough'
-                    ? `float _flPat = abs(fract(vTExtra.z * 0.43 + vTExtra.w * 0.31) * 2.0 - 1.0);
-                  float _flDrift = clamp((_flPat - 0.36) * 1.56, 0.0, 1.0) * (1.0 - 0.70 * _fAO);
-                  vec3 _sandFloor = mix(_ochreFloor * _groutAO, vec3(luma * 0.96 + 0.022, luma * 0.78 + 0.015, luma * 0.52 + 0.006), _jarSand * (0.58 + 0.40 * _flPat));
-                  outgoingLight = (_sandFloor + vec3(0.014, 0.010, 0.006) * _flDrift) * (1.0 - 0.64 * _fAO);`
-                    : `float _flPat = abs(fract(vTExtra.z * 0.43 + vTExtra.w * 0.31) * 2.0 - 1.0) * abs(fract(vTExtra.z * 0.67 - vTExtra.w * 0.53 + 0.25) * 2.0 - 1.0);
-                  float _flDrift = smoothstep(0.22, 0.78, _flPat) * (1.0 - 0.70 * _fAO);
-                  float _flBevel = clamp((-dFdx(luma) * 1.6 - dFdy(luma) * 1.2) * 5.5, -0.22, 0.26);
-                  vec3 _sandFloor = mix(_ochreFloor * _groutAO * (1.0 + _flBevel), vec3(luma * 0.96 + 0.022, luma * 0.78 + 0.015, luma * 0.52 + 0.006), _jarSand * (0.58 + 0.40 * _flPat));
-                  outgoingLight = (_sandFloor + vec3(0.014, 0.010, 0.006) * _flDrift) * (1.0 - 0.64 * _fAO);`}
+                    ? `float _fWob = (abs(fract(_fp.x * 0.73 + _fp.y * 0.59) * 2.0 - 1.0) - 0.5) * 0.05;
+                  vec2 _sUV = vec2(_fp.x * 0.88 + _fWob, _fp.y * 0.94 - _fWob);
+                  float _sRow = floor(_sUV.y);
+                  _sUV.x += mod(_sRow, 2.0) * 0.42;
+                  vec2 _sId = floor(_sUV);
+                  vec2 _sf = fract(_sUV);
+                  float _edgeD = min(min(_sf.x, 1.0 - _sf.x), min(_sf.y, 1.0 - _sf.y));
+                  float _groutAO = 0.46 + 0.54 * smoothstep(0.012, 0.068, _edgeD);
+                  float _slabVal = 0.85 + 0.28 * fract(_sId.x * 0.3717 + _sId.y * 0.6183);
+                  float _slabWarm = fract(_sId.x * 0.531 + _sId.y * 0.293);
+                  float _flPat = abs(fract(_fp.x * 0.43 + _fp.y * 0.31) * 2.0 - 1.0);
+                  float _flDrift = clamp((_flPat - 0.34) * 1.50, 0.0, 1.0) * (1.0 - 0.72 * _fAO);
+                  vec3 _sandstone = mix(vec3(1.24, 0.88, 0.50), vec3(1.16, 0.78, 0.44), _slabWarm) * luma * _slabVal * (0.86 + 0.26 * _flPat);
+                  vec3 _ochreFloor = mix(outgoingLight, _sandstone, 0.84) * 0.82 * _groutAO;
+                  vec3 _dustCol = vec3(luma * 1.18 + 0.010, luma * 0.88 + 0.006, luma * 0.50 + 0.002);
+                  float _seamDust = (1.0 - smoothstep(0.018, 0.11, _edgeD)) * 0.46 * (1.0 - 0.65 * _fAO);
+                  vec3 _sandFloor = mix(_ochreFloor, _dustCol, clamp(_seamDust + _flDrift * 0.30 + _jarSand * 0.34, 0.0, 0.72));
+                  outgoingLight = _sandFloor * (1.0 - 0.68 * _fAO);`
+                    : `vec2 _fWarp = vec2(tVNoise(_fp * 2.1) - 0.5, tVNoise(_fp * 2.1 + vec2(5.3, 1.9)) - 0.5) * 0.055 + (tVNoise(_fp * 13.5) - 0.5) * 0.018;
+                  vec2 _sUV = vec2(_fp.x * 0.88, _fp.y * 0.94) + _fWarp;
+                  float _sRow = floor(_sUV.y);
+                  _sUV.x += mod(_sRow, 2.0) * 0.42;
+                  vec2 _sId = floor(_sUV);
+                  vec2 _sf = fract(_sUV);
+                  float _edgeD = min(min(_sf.x, 1.0 - _sf.x), min(_sf.y, 1.0 - _sf.y));
+                  float _groutAO = 0.44 + 0.56 * smoothstep(0.012, 0.068, _edgeD);
+                  float _edgeCatch = smoothstep(0.052, 0.105, _edgeD) * (1.0 - smoothstep(0.105, 0.185, _edgeD));
+                  float _slabVal = 0.84 + 0.30 * tHash21(_sId);
+                  float _slabWarm = tHash21(_sId + vec2(17.3, 31.7));
+                  float _macroWear = tVNoise(_fp * 1.85) * 0.58 + tVNoise(_fp * 5.2 + vec2(2.4, 7.1)) * 0.42;
+                  float _grit = tVNoise(_fp * 36.0) * 0.58 + tHash21(floor(_fp * 145.0)) * 0.42;
+                  float _crack = smoothstep(0.032, 0.0, abs(tVNoise(_fp * 4.6 + _sId * 1.7) - 0.5)) * step(0.42, _slabWarm);
+                  float _stoneRelief = (0.76 + 0.44 * _macroWear) * (0.86 + 0.28 * _grit) * (1.0 - 0.30 * _crack) * (1.0 + 0.12 * _edgeCatch);
+                  float _flBevel = clamp((-dFdx(luma) * 1.4 - dFdy(luma) * 1.1) * 4.8, -0.18, 0.22);
+                  vec3 _sandstone = mix(vec3(1.24, 0.88, 0.50), vec3(1.16, 0.78, 0.44), _slabWarm) * luma * _slabVal * _stoneRelief;
+                  vec3 _ochreFloor = mix(outgoingLight, _sandstone, 0.84) * 0.82 * _groutAO * (1.0 + _flBevel);
+                  float _dustPatch = smoothstep(0.32, 0.80, tVNoise(_fp * 1.35 + vec2(3.1, -1.7)) * 0.65 + tVNoise(_fp * 3.8) * 0.35);
+                  float _moundFeather = clamp(1.0 - length((_fp - vec2(7.05, -41.05)) / vec2(2.35, 2.05)), 0.0, 1.0);
+                  float _seamDust = (1.0 - smoothstep(0.018, 0.115, _edgeD)) * 0.48;
+                  float _dustMix = clamp((_seamDust + _dustPatch * 0.34 + _moundFeather * 0.36 + _jarSand * 0.30) * (1.0 - 0.65 * _fAO), 0.0, 0.74);
+                  vec3 _dustCol = vec3(luma * 1.18 + 0.011, luma * 0.88 + 0.006, luma * 0.50 + 0.002) * (0.84 + 0.32 * _grit);
+                  vec3 _sandFloor = mix(_ochreFloor, _dustCol, _dustMix);
+                  outgoingLight = _sandFloor * (1.0 - 0.68 * _fAO);`}
                 }
                 // Ceiling stone slab grain & faint warm bounced torchlight so upper vault reads as dim stone slabs rather than pure black (SR2 05)
                 if (vTMasks.w < -0.5${tier === 'rough' ? ' && luma > 0.008' : ''}) {
