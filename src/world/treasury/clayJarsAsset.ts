@@ -126,7 +126,7 @@ export async function attachTreasuryClayJars(
           name: `${TREASURY_CLAY_JARS_ID}_mat`,
           map: albedo,
           normalMap: normal,
-          normalScale: new THREE.Vector2(1.85, 1.85),
+          normalScale: new THREE.Vector2(1.45, 1.45),
           aoMap: orm,
           aoMapIntensity: 1.0,
           roughnessMap: orm,
@@ -173,38 +173,33 @@ export async function attachTreasuryClayJars(
           '#include <map_fragment>',
           `#include <map_fragment>
           {
-            // High-contrast crusty ancient terracotta, mineral blotches, micro-pitting & coarse woven burlap cloth (SR2 05)
+            // Subtle tactile matte terracotta clay, dry mineral mottling & soft aged-linen mouth cloth (SR2 05)
             vec3 _nrmA = normalize(vJarWn);
             float _angA = atan(_nrmA.z, _nrmA.x);
-            vec2 _jpA = vec2(_angA * 1.9 + vJarWp.x * 3.4 - vJarWp.z * 2.8, vJarWp.y * 8.5);
-            // Detect linen mouth cloth from unlit albedo neutrality (immune to warm torchlight)
+            vec2 _jpA = vec2(_angA * 1.4 + vJarWp.x * 2.4 - vJarWp.z * 2.0, vJarWp.y * 5.2);
             float _isClothA = smoothstep(-3.04, -2.86, vJarWp.y) * smoothstep(0.58, 0.78, diffuseColor.b / max(diffuseColor.r, 0.001));
-            float _nBlob = jarVNoise(_jpA * 2.8);
-            float _nCrust = jarVNoise(_jpA * 9.5 + vec2(3.1, 1.7));
-            float _nPore = jarVNoise(_jpA * 34.0 + vec2(7.4, 2.9));
-            float _nGritA = jarHash21(floor(_jpA * 165.0));
-            // Stretch noise contrast sharply so clay looks genuinely rough & pitted rather than airbrushed
-            float _crustC = smoothstep(0.22, 0.78, _nCrust);
-            float _poreC = smoothstep(0.25, 0.75, _nPore);
-            float _pitA = smoothstep(0.66, 0.88, jarVNoise(_jpA * 16.0 + vec2(4.1, 7.3)));
-            float _darkSpot = smoothstep(0.62, 0.86, jarVNoise(_jpA * 6.2 + vec2(9.2, 5.4)));
-            // Coarse burlap cross-hatch weave & crumpled fold shade on mouth cloth
-            float _wU = abs(fract(_jpA.x * 28.0) * 2.0 - 1.0);
-            float _wV = abs(fract(_jpA.y * 22.0) * 2.0 - 1.0);
-            float _burlap = mix(0.66, 1.16, _wU * 0.5 + _wV * 0.5) * mix(0.74, 1.14, smoothstep(0.20, 0.80, jarVNoise(_jpA * 6.5 + vec2(1.7, 2.3))));
-            // Mineral terracotta mottling + crusty grit + dry dust on upward shoulders
-            vec3 _mottle = mix(vec3(0.68, 0.48, 0.32), vec3(1.14, 0.82, 0.54), smoothstep(0.22, 0.78, _nBlob));
-            float _gritMul = mix(0.66, 1.24, _crustC * 0.55 + _poreC * 0.30 + _nGritA * 0.15) * (1.0 - 0.48 * _pitA) * (1.0 - 0.34 * _darkSpot);
-            float _dustTop = smoothstep(0.20, 0.78, _nrmA.y) * (0.45 + 0.55 * _crustC) * (1.0 - _isClothA);
-            vec3 _clayCol = mix(diffuseColor.rgb * _mottle * _gritMul, vec3(0.56, 0.47, 0.36) * _gritMul, _dustTop * 0.42);
-            vec3 _clothCol = diffuseColor.rgb * vec3(0.62, 0.54, 0.43) * _burlap;
+            float _nBlob = jarVNoise(_jpA * 2.4);
+            float _nCrust = jarVNoise(_jpA * 8.5 + vec2(3.1, 1.7));
+            float _nPore = jarVNoise(_jpA * 28.0 + vec2(7.4, 2.9));
+            float _nGritA = jarHash21(floor(_jpA * 140.0));
+            float _pitA = smoothstep(0.76, 0.94, jarVNoise(_jpA * 14.0 + vec2(4.1, 7.3)));
+            // Fine subtle linen weave & gentle fold tone on mouth cloth
+            float _wU = abs(fract(_jpA.x * 38.0) * 2.0 - 1.0);
+            float _wV = abs(fract(_jpA.y * 32.0) * 2.0 - 1.0);
+            float _linen = mix(0.91, 1.06, _wU * 0.5 + _wV * 0.5) * mix(0.88, 1.06, _nBlob);
+            // Warm weathered matte terracotta mottling + fine mineral clay grain + shoulder dust
+            vec3 _mottle = mix(vec3(0.84, 0.71, 0.58), vec3(1.06, 0.89, 0.72), _nBlob);
+            float _gritMul = mix(0.86, 1.09, _nCrust * 0.45 + _nPore * 0.35 + _nGritA * 0.20) * (1.0 - 0.22 * _pitA);
+            float _dustTop = smoothstep(0.24, 0.80, _nrmA.y) * (0.45 + 0.55 * _nCrust) * (1.0 - _isClothA);
+            vec3 _clayCol = mix(diffuseColor.rgb * _mottle * _gritMul, vec3(0.56, 0.48, 0.38) * _gritMul, _dustTop * 0.24);
+            vec3 _clothCol = diffuseColor.rgb * vec3(0.78, 0.72, 0.62) * _linen;
             diffuseColor.rgb = mix(_clayCol, _clothCol, _isClothA);
           }`,
         )
         .replace(
           '#include <roughnessmap_fragment>',
           `#include <roughnessmap_fragment>
-          roughnessFactor = 0.99;`,
+          roughnessFactor = 0.96;`,
         )
         .replace(
           '#include <metalnessmap_fragment>',
@@ -216,19 +211,19 @@ export async function attachTreasuryClayJars(
           `{
             vec3 _nrm = normalize(vJarWn);
             float _ang = atan(_nrm.z, _nrm.x);
-            vec2 _jp = vec2(_ang * 1.9 + vJarWp.x * 3.4 - vJarWp.z * 2.8, vJarWp.y * 8.5);
-            float _reliefH = jarVNoise(_jp * 9.5 + vec2(3.1, 1.7)) * 0.6 + jarVNoise(_jp * 34.0 + vec2(7.4, 2.9)) * 0.4;
-            float _microBevel = clamp((-dFdx(_reliefH) * 4.5 - dFdy(_reliefH) * 3.2) * 18.0, -0.42, 0.42);
+            vec2 _jp = vec2(_ang * 1.4 + vJarWp.x * 2.4 - vJarWp.z * 2.0, vJarWp.y * 5.2);
+            float _reliefH = jarVNoise(_jp * 8.5 + vec2(3.1, 1.7)) * 0.6 + jarVNoise(_jp * 28.0 + vec2(7.4, 2.9)) * 0.4;
+            float _microBevel = clamp((-dFdx(_reliefH) * 2.2 - dFdy(_reliefH) * 1.6) * 7.5, -0.14, 0.14);
             float _luma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
-            float _crackD = clamp((0.085 - _luma) * 16.0, 0.0, 1.0);
-            float _baseAO = 0.34 + 0.66 * clamp((vJarWp.y + 3.50) * 2.6, 0.0, 1.0);
-            float _sideShade = 0.54 + 0.46 * clamp(dot(_nrm, normalize(vec3(-0.78, 0.36, -0.50))) * 0.5 + 0.5, 0.0, 1.0);
-            outgoingLight *= (1.0 + _microBevel) * (1.0 - 0.38 * _crackD) * _baseAO * _sideShade;
+            float _crackD = clamp((0.075 - _luma) * 14.0, 0.0, 1.0);
+            float _baseAO = 0.40 + 0.60 * clamp((vJarWp.y + 3.50) * 2.6, 0.0, 1.0);
+            float _sideShade = 0.62 + 0.38 * clamp(dot(_nrm, normalize(vec3(-0.78, 0.36, -0.50))) * 0.5 + 0.5, 0.0, 1.0);
+            outgoingLight *= (1.0 + _microBevel) * (1.0 - 0.24 * _crackD) * _baseAO * _sideShade;
           }
           #include <opaque_fragment>`,
         );
     };
-    material.customProgramCacheKey = () => 'treasury-clay-jars-rough-v4';
+    material.customProgramCacheKey = () => 'treasury-clay-jars-rough-v5';
   }
 
   root.name = `blender_asset_${TREASURY_CLAY_JARS_ID}`;
