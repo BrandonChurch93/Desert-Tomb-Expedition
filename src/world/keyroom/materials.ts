@@ -93,15 +93,15 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     map: atlas.sandstoneBlock.map,
     bumpMap: atlas.sandstoneBlock.bumpMap,
     bumpScale: 0.05,
-    color: 0x61503d,
+    color: 0x45382b,
   });
 
   const ceilingCavity = new THREE.MeshLambertMaterial({
     name: 'keyroom_ceiling_cavity',
     map: atlas.monolithStoneMap,
-    color: 0x7c6850,
-    emissive: new THREE.Color(0x261c11),
-    emissiveIntensity: 0.34,
+    color: 0x362c22,
+    emissive: new THREE.Color(0x000000),
+    emissiveIntensity: 0.0,
     vertexColors: true,
   });
 
@@ -262,13 +262,13 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     depthWrite: false,
   });
 
-  // Crisp diagonal golden light shafts (vertex-colored Gaussian ribbons, zero diffuse haze texture)
+  // Soft feathered diagonal golden light shafts (fanned quintic-Gaussian vertex-colored ribbons, zero hard card edges)
   const sunbeam = new THREE.MeshBasicMaterial({
     name: 'keyroom_sunbeam',
     color: 0xffe4a8,
     vertexColors: true,
     transparent: true,
-    opacity: 0.34,
+    opacity: 0.21,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,
