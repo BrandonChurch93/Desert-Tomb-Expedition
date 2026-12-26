@@ -83,11 +83,11 @@ export async function loadBridgeBladeAsset(
     map: albedo,
     roughnessMap,
     bumpMap,
-    bumpScale: 0.024,
-    metalness: 0.80,
+    bumpScale: 0.026,
+    metalness: 0.82,
     roughness: 1.0,
     envMap,
-    envMapIntensity: 1.02,
+    envMapIntensity: 1.12,
   });
 
   return {
