@@ -1154,14 +1154,94 @@ export async function loadHeroTool(
             emissiveIntensity: 0.0,
           });
     // carried beside the flame: brass and steel roll off under the top of the grade instead of clipping to flat yellow;
-    // torch uses a 0.50 knee ceiling; prybar uses 0.82 ceiling & 0.65 chromaKeep so bright scraped steel highlights & brass rivets read clearly.
+    // torch uses a 0.58 knee ceiling (Ruling 108 #7) so brass collar & iron basket straps catch flame specular;
+    // prybar uses 0.82 ceiling & 0.65 chromaKeep so bright scraped steel highlights & brass rivets read clearly.
     applyNearLightKnee(
       material,
-      spec.id === 'torch' ? 0.50 : spec.id === 'prybar' ? 0.82 : NEAR_LIGHT_KNEE_CEILING,
+      spec.id === 'torch' ? 0.58 : spec.id === 'prybar' ? 0.82 : NEAR_LIGHT_KNEE_CEILING,
       TOOLS_BESIDE_FLAME_SHARE,
       spec.id === 'torch' ? 'torch' : 'tool',
       spec.id === 'prybar' ? 0.65 : spec.id === 'torch' ? 0.78 : 1.0,
     );
+    if (spec.id === 'torch' || spec.id === 'prybar') {
+      // Order 495hl / Ruling 108 #7: lift torchlight specular catch and weathered iron/brass detail
+      // on pry-bar bevels and torch iron basket/collar, plus warmer oiled-leather grain contrast
+      // on the wrapped handles so both read crisply in tomb shadow (1 shared program, +0 B download).
+      const prevToolCompile = material.onBeforeCompile;
+      material.onBeforeCompile = (shader, renderer) => {
+        prevToolCompile(shader, renderer);
+        shader.vertexShader = shader.vertexShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+varying vec3 vHtLocalPos;`,
+          )
+          .replace(
+            '#include <begin_vertex>',
+            `#include <begin_vertex>
+vHtLocalPos = position;`,
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+varying vec3 vHtLocalPos;`,
+          )
+          .replace(
+            '#include <metalnessmap_fragment>',
+            `#include <metalnessmap_fragment>
+      float _htMetal = smoothstep( 0.25, 0.65, metalnessFactor );
+      float _htAz = atan( vHtLocalPos.z, vHtLocalPos.x );
+      // Hand-forged hammer-dimple & bevel wear micro-relief on iron & brass
+      float _htForge = 0.5 + 0.30 * sin( vHtLocalPos.y * 220.0 + vHtLocalPos.x * 270.0 - vHtLocalPos.z * 195.0 )
+        + 0.20 * cos( vHtLocalPos.y * 380.0 - vHtLocalPos.z * 290.0 + vHtLocalPos.x * 165.0 );
+      // Oiled-leather & charred-wood handle zone (y < 0.128, strictly excludes torch embers/wick)
+      float _htHandleZone = 1.0 - smoothstep( 0.116, 0.130, vHtLocalPos.y );
+      float _htLeatherMask = ( 1.0 - _htMetal ) * _htHandleZone;
+      // Torch shaft (uIsTorchRole > 0.5): longitudinal carved hardwood grain + fine oiled-leather pebble below hand;
+      // Pry-bar grip (uIsTorchRole < 0.5): organic oiled-leather pebble grain enhancing baked cord/leather normals (no stripes)
+      float _htWoodGrain = 0.5 + 0.30 * sin( _htAz * 24.0 + sin( vHtLocalPos.y * 38.0 ) * 1.2 )
+        + 0.20 * cos( _htAz * 52.0 - vHtLocalPos.y * 18.0 );
+      float _htLeatherPebble = 0.5 + 0.28 * sin( vHtLocalPos.y * 260.0 + _htAz * 17.0 )
+        + 0.22 * cos( vHtLocalPos.y * 430.0 - _htAz * 29.0 + sin( _htAz * 7.0 ) );
+      float _htHandleGrain = mix( _htLeatherPebble, _htWoodGrain, uIsTorchRole * smoothstep( 0.012, 0.036, vHtLocalPos.y ) );
+      vec3 _htV = normalize( vViewPosition );
+      vec3 _htN = normalize( vNormal );
+      float _htNdV = clamp( abs( dot( _htV, _htN ) ), 0.0, 1.0 );
+      float _htFresnel = 1.0 - _htNdV;
+      // Lift weathered iron/brass hammered contrast & bevel gleam; warmer oiled-leather & hardwood grain on handles
+      vec3 _htMetalBase = diffuseColor.rgb * ( 0.84 + 0.62 * _htForge ) + vec3( 0.044, 0.035, 0.025 ) * smoothstep( 0.42, 0.90, _htForge );
+      diffuseColor.rgb = mix( diffuseColor.rgb, _htMetalBase, _htMetal * 0.82 );
+      vec3 _htHandleWarm = diffuseColor.rgb * vec3( 1.52, 1.16, 0.78 ) + vec3( 0.068, 0.034, 0.012 ) * ( 0.45 + 0.55 * _htHandleGrain );
+      vec3 _htHandleDark = diffuseColor.rgb * vec3( 0.84, 0.72, 0.60 );
+      vec3 _htHandleTint = mix( _htHandleDark, _htHandleWarm, smoothstep( 0.16, 0.84, _htHandleGrain ) );
+      diffuseColor.rgb = mix( diffuseColor.rgb, _htHandleTint, _htLeatherMask * 0.85 );
+      // Sharpen specular catch on forged iron/brass bevels & rivets; add oiled-leather sheen on wrapped handles
+      float _htMetalRough = clamp( roughnessFactor * 0.52 - _htFresnel * 0.20 + ( 0.5 - _htForge ) * 0.16, 0.10, 0.64 );
+      float _htLeatherRough = clamp( roughnessFactor * 0.68 - _htHandleGrain * 0.12 - _htFresnel * 0.10, 0.26, 0.82 );
+      roughnessFactor = mix( roughnessFactor, _htMetalRough, _htMetal );
+      roughnessFactor = mix( roughnessFactor, _htLeatherRough, _htLeatherMask );`,
+          )
+          .replace(
+            '#include <emissivemap_fragment>',
+            `#include <emissivemap_fragment>
+      // Directional torchlight specular catch on pry-bar bevels, torch iron basket straps/collar, and oiled-leather handles
+      vec3 _htFlameDir = normalize( mix( vec3( -0.68, 0.46, 0.56 ), vec3( 0.12, 0.84, 0.53 ), uIsTorchRole ) );
+      vec3 _htHalf = normalize( _htFlameDir + _htV );
+      float _htSpecSharp = pow( max( dot( _htN, _htHalf ), 0.0 ), 26.0 );
+      float _htSpecBroad = pow( max( dot( _htN, _htHalf ), 0.0 ), 7.0 );
+      float _htNdotL = clamp( dot( _htN, _htFlameDir ) * 0.65 + 0.35, 0.0, 1.0 );
+      // Warm amber-gold firelight specular on hammered iron/brass bevels + grazing rim
+      float _htMetalCatch = ( _htSpecSharp * 0.92 + _htSpecBroad * 0.32 + pow( _htFresnel, 1.85 ) * _htNdotL * 0.52 ) * ( 0.52 + 0.48 * _htForge );
+      vec3 _htMetalSpecTint = mix( vec3( 0.97, 0.72, 0.38 ), vec3( 1.00, 0.80, 0.36 ), smoothstep( 0.16, 0.52, diffuseColor.r - diffuseColor.b ) );
+      totalEmissiveRadiance += _htMetalSpecTint * ( vec3( 0.36 ) + diffuseColor.rgb * 1.25 ) * _htMetalCatch * _htMetal * 0.78 * uTorchBurning;
+      // Warm oiled-leather / oiled-wood specular sheen on handles in tomb shadow
+      float _htLeatherCatch = ( _htSpecBroad * 0.45 + pow( _htFresnel, 1.95 ) * _htNdotL * 0.36 ) * ( 0.45 + 0.55 * _htHandleGrain );
+      totalEmissiveRadiance += vec3( 0.22, 0.115, 0.042 ) * _htLeatherCatch * _htLeatherMask * uTorchBurning;`,
+          );
+      };
+      material.customProgramCacheKey = () => 'near_light_knee_v9+hands_tool_polish_v3';
+    }
     if (spec.id === 'mask') {
       // Order 495er pickup continuity: match resting sarcophagus mask shader (burial.mask.inlayPolish.v3)
       // chained cleanly with applyNearLightKnee so antique hammered champagne-gold, recessed cloisonne
