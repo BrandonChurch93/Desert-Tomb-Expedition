@@ -634,7 +634,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 float _sGrain = 0.68 + 0.48 * tVNoise(_rCoord * 8.5) * (0.75 + 0.25 * tVNoise(_rCoord * 28.0));
                 float _sSeamH = 0.55 + 0.45 * clamp(abs(fract(_wyS * 1.45) - 0.5) * 14.0, 0.0, 1.0);
                 float _sSeamV = 0.60 + 0.40 * clamp(abs(fract((vTExtra.z + vTExtra.w) * 0.82) - 0.5) * 14.0, 0.0, 1.0);
-                outgoingLight += vec3(0.026, 0.017, 0.0085) * _rMaskZ * _sFadeY * _sGrain * _sSeamH * _sSeamV * onOuterWall;
+                outgoingLight += vec3(0.040, 0.026, 0.013) * _rMaskZ * _sFadeY * _sGrain * _sSeamH * _sSeamV * onOuterWall;
               }
               // Subtle dusty halo rimming the open hero chest — rear east wall stays deep dark vault (SR2 05)
               if (vTExtra.z > 11.15) {
@@ -745,8 +745,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   float _cFront = 1.0 - smoothstep(8.20, 11.45, vTExtra.z);
                   float _cRight = smoothstep(-40.20, -37.90, vTExtra.w);
                   float _cDarkBack = 1.0 - smoothstep(9.40, 11.20, vTExtra.z) * (1.0 - _cRight);
-                  vec3 _cBounce = vec3(0.022, 0.014, 0.0075) * (0.35 + 0.65 * _cRight) * max(_cFront, _cRight * 0.75) * _cDarkBack * _slabMod;
-                  outgoingLight = outgoingLight * 0.76 * _slabMod * mix(vec3(1.0), vec3(0.48, 0.44, 0.38), _cSoot * 0.72) + _cBounce;
+                  vec3 _cBounce = vec3(0.034, 0.022, 0.011) * (0.40 + 0.60 * _cRight) * max(_cFront, _cRight * 0.82) * _cDarkBack * _slabMod;
+                  outgoingLight = outgoingLight * 0.82 * _slabMod * mix(vec3(1.0), vec3(0.48, 0.44, 0.38), _cSoot * 0.68) + _cBounce;
                 }
                 // Crisp wind-scalloped desert sand ridges & vessel-base shadow pockets on lower-left mound (guarded: 0 cost away from mound)
                 if (vTExtra.y > 0.001) {
