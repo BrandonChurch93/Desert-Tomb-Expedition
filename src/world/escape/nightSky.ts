@@ -381,9 +381,10 @@ export function createNightStarfieldPoints(seed = 1): THREE.Points {
       theta = 0.36 + u * 1.16;
       sinPhi = 0.042 + Math.pow(v, 1.35) * 0.42;
     } else if (inTombFrontSector) {
-      // Concentrate pinpoint stars into the tomb-front sky window (s13a azimuth ≈ -1.57 rad)
-      theta = -2.18 + u * 1.22;
-      sinPhi = 0.065 + Math.pow(v, 1.25) * 0.46;
+      // Concentrate pinpoint stars directly into the visible Tomb Front sky notch above
+      // the carved brow cornice (s13a azimuth ≈ -1.57 rad, elevation ≈ 12..26 deg; Order 495gf).
+      theta = -1.76 + u * 0.38;
+      sinPhi = 0.21 + Math.pow(v, 1.15) * 0.23;
     } else {
       theta = u * Math.PI * 2;
       // Bias toward lower-to-mid elevations (2..45 deg) where horizon cameras look.
