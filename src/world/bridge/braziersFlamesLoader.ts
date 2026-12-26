@@ -13,6 +13,7 @@ import * as THREE from 'three';
 export const BRIDGE_FIRE_BOWLS_ALBEDO_URL = '/assets/bridge_keyroom/bridge_fire_bowls_albedo.webp';
 export const BRIDGE_FIRE_BOWLS_EMISSIVE_URL = '/assets/bridge_keyroom/bridge_fire_bowls_emissive.webp';
 export const BRIDGE_FLAME_PLUME_URL = '/assets/bridge_keyroom/bridge_flame_plume.webp';
+export const BRIDGE_BRAZIER_FLAME_PLUME_URL = '/assets/bridge_keyroom/bridge_brazier_flame_plume.webp';
 
 export interface LoadedBridgeBraziersFlames {
   readonly bowlAlbedo: THREE.Texture;
@@ -61,7 +62,7 @@ export async function loadBridgeBraziersFlamesAsset(
     [bowlAlbedo, bowlEmissive, flamePlume] = await Promise.all([
       loadTexture(BRIDGE_FIRE_BOWLS_ALBEDO_URL, THREE.SRGBColorSpace, THREE.RepeatWrapping),
       loadTexture(BRIDGE_FIRE_BOWLS_EMISSIVE_URL, THREE.SRGBColorSpace, THREE.RepeatWrapping),
-      loadTexture(BRIDGE_FLAME_PLUME_URL, THREE.SRGBColorSpace, THREE.ClampToEdgeWrapping),
+      loadTexture(BRIDGE_BRAZIER_FLAME_PLUME_URL, THREE.SRGBColorSpace, THREE.ClampToEdgeWrapping),
     ]);
   } catch {
     return null;

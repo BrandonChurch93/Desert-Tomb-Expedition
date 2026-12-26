@@ -292,6 +292,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   const bridgeFarFireUniform = { value: 0 };
   let lastFireFactor = 0;
   let builtEmberMat: THREE.MeshStandardMaterial | null = null;
+  let builtSlabsMat: THREE.MeshStandardMaterial | null = null;
 
   const applyFires = (t: number): void => {
     const { amplitude, primaryHz, secondaryHz } = BRIDGE_LIGHTING.flicker;
@@ -369,6 +370,9 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     materials.setFireEnvScale(lastFireFactor);
     for (const entry of bkEnvEntries) {
       entry.mat.envMapIntensity = entry.baseIntensity * lastFireFactor;
+    }
+    if (builtSlabsMat) {
+      builtSlabsMat.emissiveIntensity = 0.22 * lastFireFactor;
     }
     litAir.update(t, farBowlsFactor);
     geom.dustMotes.visible = anyLit;
@@ -1077,7 +1081,9 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               }
               const baseIntensity = tier === 'rough' ? 0 : 0.28;
               slabs.material.envMapIntensity = baseIntensity * lastFireFactor;
+              slabs.material.emissiveIntensity = 0.22 * lastFireFactor;
               bkEnvEntries.push({ mat: slabs.material, baseIntensity });
+              builtSlabsMat = slabs.material;
             }
             if (farDoorGilded) {
               for (const d of farDoorGilded.disposables) {
