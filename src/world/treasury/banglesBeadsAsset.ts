@@ -73,6 +73,39 @@ function stripCodeBanglesFromGold(goldMesh: THREE.Mesh): (() => void) | null {
   };
 }
 
+/**
+ * Gently curves the straight diagonal line of bangles & bead strings in `bangles_beads.glb`
+ * into an organic S-arc hugging the lower-left sand mound rim so it reads as spilled treasure.
+ */
+function curveBanglesAndBeads(geom: THREE.BufferGeometry): void {
+  const pos = geom.getAttribute('position');
+  if (!pos || pos.count < 40) return;
+
+  // Original line runs roughly from (7.28, -40.16) to (8.33, -41.12)
+  const x0 = 7.28;
+  const z0 = -40.16;
+  const ux = 0.74;
+  const uz = -0.672;
+  // Perpendicular unit vector pointing slightly toward the open floor / sand rim
+  const px = 0.672;
+  const pz = 0.74;
+
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    const along = (x - x0) * ux + (z - z0) * uz;
+    const t = THREE.MathUtils.clamp(along / 1.42, 0, 1);
+    // Smooth organic bow + subtle second harmonic breaks the ruler-straight diagonal without pinching circular bangles
+    const offset = Math.sin(t * Math.PI * 1.65) * 0.145 + Math.cos(t * Math.PI * 3.1) * 0.045 - 0.04;
+    const slide = Math.sin(t * Math.PI * 2.2) * 0.045;
+    pos.setXYZ(i, x + px * offset + ux * slide, y, z + pz * offset + uz * slide);
+  }
+  pos.needsUpdate = true;
+  geom.computeBoundingSphere();
+  geom.computeBoundingBox();
+}
+
 export async function attachTreasuryBanglesBeads(
   group: THREE.Group,
   _atlas: TreasuryTextureAtlas,
@@ -135,6 +168,7 @@ export async function attachTreasuryBanglesBeads(
       meshCount++;
       const geom = node.geometry;
       if (geom instanceof THREE.BufferGeometry) {
+        curveBanglesAndBeads(geom);
         geometries.push(geom);
         const uv = geom.getAttribute('uv');
         if (uv && !geom.getAttribute('uv2')) {
