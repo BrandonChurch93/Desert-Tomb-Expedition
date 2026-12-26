@@ -372,7 +372,7 @@ export function applyEscapeHeroAsset(
 function finishFallingBlocks(m: THREE.MeshStandardMaterial): void {
   m.normalScale.set(1.85, 1.85);
   m.aoMapIntensity = 1.25;
-  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v7';
+  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v8';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
@@ -381,12 +381,14 @@ function finishFallingBlocks(m: THREE.MeshStandardMaterial): void {
 varying float vFbWorldY;
 varying vec3 vFbWorldNormal;
 varying vec3 vFbLocalPos;
+varying vec3 vFbLocalNormal;
 varying float vFbFloorBounce;`,
       )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
 vFbLocalPos = transformed;
+vFbLocalNormal = normalize(objectNormal);
 vec4 fbLocalPos = vec4(transformed, 1.0);
 vec3 fbLocalNorm = objectNormal;
 #ifdef USE_INSTANCING
@@ -407,51 +409,61 @@ vFbFloorBounce = fbFloorMask * (1.0 - smoothstep(0.10, 0.68, fbWn.y));`,
 varying float vFbWorldY;
 varying vec3 vFbWorldNormal;
 varying vec3 vFbLocalPos;
+varying vec3 vFbLocalNormal;
 varying float vFbFloorBounce;`,
       )
       .replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-// Enhance the painted blue ceiling plaster face on falling chunks with weathered lapis-indigo,
-// antique gold 5-pointed tomb stars, pale limestone fracture cracks, and collapse dust (SR3 12).
-float fbBlueFace = smoothstep(0.025, 0.12, diffuseColor.b - max(diffuseColor.r, diffuseColor.g * 0.94));
+// Enhance the painted blue ceiling plaster face (-Y slab face) on falling chunks with deep royal lapis-indigo,
+// crisp straight-edged 5-pointed antique-gold tomb stars, pale limestone fracture cracks, and collapse dust (SR3 12).
+// Mask strictly by local face geometry so baked daisy motifs in the GLB albedo are fully replaced.
+vec3 fbLn = normalize(vFbLocalNormal);
+float fbBlueFace = smoothstep(-0.32, -0.68, fbLn.y) * smoothstep(-0.125, -0.175, vFbLocalPos.y);
 float fbStarMask = 0.0;
 if (fbBlueFace > 0.01) {
   vec2 fbP = vFbLocalPos.xz;
-  vec2 fbGrid = fbP * 2.65;
+  vec2 fbGrid = fbP * 3.55;
   float fbRow = floor(fbGrid.y);
   fbGrid.x += mod(fbRow, 2.0) * 0.5;
   vec2 fbCell = fract(fbGrid) - 0.5;
   float fbRad = length(fbCell);
   float fbAng = atan(fbCell.y, fbCell.x) + 1.5707963;
-  float fbStarR = 0.165 + 0.095 * cos(fbAng * 5.0);
-  float fbEdge = max(0.02, fwidth(fbRad) * 1.35);
-  fbStarMask = (1.0 - smoothstep(fbStarR - fbEdge, fbStarR + fbEdge, fbRad)) * fbBlueFace;
+  // Exact straight-edged 5-pointed Egyptian tomb star SDF (matching Gallery starry vault)
+  float fbA = abs(mod(fbAng + 0.62831853, 1.25663706) - 0.62831853);
+  const float fbROut = 0.21;
+  const float fbRIn = 0.080;
+  vec2 fbEdgeVec = vec2(fbRIn * 0.809017 - fbROut, fbRIn * 0.587785);
+  vec2 fbEdgeNorm = normalize(vec2(fbEdgeVec.y, -fbEdgeVec.x));
+  float fbStarDist = dot(vec2(cos(fbA), sin(fbA)) * fbRad - vec2(fbROut, 0.0), fbEdgeNorm);
+  float fbEdge = max(0.012, fwidth(fbStarDist) * 1.25);
+  fbStarMask = (1.0 - smoothstep(-fbEdge, fbEdge, fbStarDist)) * fbBlueFace;
 
-  // Cheap analytic fracture fissures & chipped plaster patches exposing raw pale limestone
+  // Cheap analytic fracture fissures & chipped plaster patches exposing fresh pale limestone
   float fbW = sin(fbP.x * 6.5 + fbP.y * 4.2) * 0.16 + cos(fbP.x * 13.0 - fbP.y * 11.5) * 0.06;
   float fbCrackA = abs(fbP.x * 0.85 + fbP.y * 0.52 + fbW - 0.06);
   float fbCrackB = abs(fbP.x * 0.42 - fbP.y * 0.91 + fbW * 0.8 + 0.11);
-  float fbCrackLine = max(1.0 - smoothstep(0.008, 0.028, fbCrackA), 1.0 - smoothstep(0.008, 0.025, fbCrackB));
-  float fbChipPatch = smoothstep(0.66, 0.84, 0.5 + 0.5 * sin(fbP.x * 9.2 - fbP.y * 7.8) * cos(fbP.x * 5.4 + fbP.y * 10.6));
+  float fbCrackLine = max(1.0 - smoothstep(0.008, 0.030, fbCrackA), 1.0 - smoothstep(0.008, 0.026, fbCrackB));
+  float fbChipPatch = smoothstep(0.68, 0.85, 0.5 + 0.5 * sin(fbP.x * 9.2 - fbP.y * 7.8) * cos(fbP.x * 5.4 + fbP.y * 10.6));
   float fbDust = 0.5 + 0.5 * sin(fbP.x * 4.8 + fbP.y * 6.1 + 1.2);
-  float fbExposedStone = clamp(max(fbCrackLine * 0.92, fbChipPatch * 0.72), 0.0, 1.0) * fbBlueFace;
+  float fbMottle = 0.84 + 0.30 * (0.5 + 0.5 * sin(fbP.x * 8.4 - fbP.y * 5.7) * cos(fbP.x * 3.9 + fbP.y * 9.1));
+  float fbExposedStone = clamp(max(fbCrackLine * 0.94, fbChipPatch * 0.72), 0.0, 1.0) * fbBlueFace;
 
-  vec3 fbLapis = vec3(0.044, 0.092, 0.235) * (0.76 + 0.55 * diffuseColor.b);
-  fbLapis = mix(fbLapis, vec3(0.28, 0.23, 0.17), fbDust * 0.24);
-  vec3 fbGoldStar = vec3(0.80, 0.58, 0.18);
-  vec3 fbPaleStone = vec3(0.56, 0.46, 0.33) * (0.85 + 0.25 * fbDust);
-  vec3 fbCrackDark = vec3(0.14, 0.10, 0.07);
+  vec3 fbLapis = vec3(0.022, 0.046, 0.132) * fbMottle;
+  fbLapis = mix(fbLapis, vec3(0.24, 0.19, 0.14), fbDust * 0.14);
+  vec3 fbGoldStar = vec3(0.92, 0.68, 0.20);
+  vec3 fbPaleStone = vec3(0.68, 0.57, 0.42) * (0.86 + 0.22 * fbDust);
+  vec3 fbCrackDark = vec3(0.14, 0.10, 0.06);
 
-  diffuseColor.rgb = mix(diffuseColor.rgb, fbLapis, fbBlueFace * 0.84);
-  diffuseColor.rgb = mix(diffuseColor.rgb, fbGoldStar, fbStarMask * (1.0 - fbExposedStone * 0.85) * 0.88);
-  diffuseColor.rgb = mix(diffuseColor.rgb, fbPaleStone, fbExposedStone * 0.88);
-  // Thin dark shadow core inside the sharpest fracture lines
+  vec3 fbPlasterCol = fbLapis;
+  fbPlasterCol = mix(fbPlasterCol, fbGoldStar, fbStarMask * (1.0 - fbExposedStone * 0.85) * 0.95);
+  fbPlasterCol = mix(fbPlasterCol, fbPaleStone, fbExposedStone * 0.90);
   float fbCoreCrack = max(1.0 - smoothstep(0.003, 0.011, fbCrackA), 1.0 - smoothstep(0.003, 0.010, fbCrackB)) * fbBlueFace;
-  diffuseColor.rgb = mix(diffuseColor.rgb, fbCrackDark, fbCoreCrack * 0.75);
+  fbPlasterCol = mix(fbPlasterCol, fbCrackDark, fbCoreCrack * 0.72);
+  diffuseColor.rgb = mix(diffuseColor.rgb, fbPlasterCol, fbBlueFace);
   fbStarMask *= (1.0 - fbExposedStone);
 }
-// Broken limestone side & underside faces: stepped sedimentary strata, cross-bedding fracture seams, crushed-limestone bevel dust, and soot-darkened mortar crevices
+// Broken limestone side & underside faces: freshly-sheared pale sandstone strata, fracture seams, and crushed-limestone bevel dust
 float fbSideFace = 1.0 - fbBlueFace;
 if (fbSideFace > 0.01) {
   float fbWarp = sin(vFbLocalPos.x * 7.5 + vFbLocalPos.z * 6.2) * 0.35 + cos(vFbLocalPos.x * 16.0 - vFbLocalPos.z * 14.0) * 0.14;
@@ -462,12 +474,12 @@ if (fbSideFace > 0.01) {
   float fbCrackMin = min(fbCrackDist1, fbCrackDist2);
   float fbSideCrack = 1.0 - smoothstep(0.010, 0.036, fbCrackMin);
   float fbCrackDust = smoothstep(0.022, 0.055, fbCrackMin) * (1.0 - smoothstep(0.055, 0.115, fbCrackMin));
-  float fbSideTone = 0.84 + 0.18 * fbStrata + 0.07 * fbFineBed;
-  vec3 fbSideCol = diffuseColor.rgb * fbSideTone;
-  fbSideCol = mix(fbSideCol, vec3(0.20, 0.12, 0.06), (1.0 - fbStrata) * 0.34);
-  fbSideCol = mix(fbSideCol, vec3(0.62, 0.51, 0.36), fbCrackDust * 0.28);
-  fbSideCol = mix(fbSideCol, vec3(0.11, 0.065, 0.032), fbSideCrack * 0.64);
-  diffuseColor.rgb = mix(diffuseColor.rgb, fbSideCol, fbSideFace * 0.88);
+  float fbSideTone = 0.94 + 0.22 * fbStrata + 0.08 * fbFineBed;
+  vec3 fbSideCol = mix(diffuseColor.rgb * fbSideTone, vec3(0.74, 0.62, 0.45) * fbSideTone, 0.42);
+  fbSideCol = mix(fbSideCol, vec3(0.28, 0.19, 0.11), (1.0 - fbStrata) * 0.24);
+  fbSideCol = mix(fbSideCol, vec3(0.78, 0.68, 0.52), fbCrackDust * 0.36);
+  fbSideCol = mix(fbSideCol, vec3(0.14, 0.09, 0.05), fbSideCrack * 0.58);
+  diffuseColor.rgb = mix(diffuseColor.rgb, fbSideCol, fbSideFace * 0.90);
 }`,
       )
       .replace(
@@ -478,14 +490,18 @@ if (fbMidAir > 0.001) {
   float fbDown = smoothstep(-0.14, -0.78, vFbWorldNormal.y);
   float fbFresnel = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 3.4);
   float fbRimCatch = fbMidAir * (fbDown * 0.58 + fbFresnel * (0.30 + 0.70 * fbDown));
-  vec3 fbWarmTorch = vec3(0.145, 0.072, 0.020);
+  vec3 fbWarmTorch = vec3(0.175, 0.092, 0.028);
   totalEmissiveRadiance += fbWarmTorch * (vec3(0.35) + diffuseColor.rgb * 0.65) * fbRimCatch;
+  // Subtle ambient lapis ceiling-plaster lift on mid-air blue faces so they match the deep indigo starry vault
+  if (fbBlueFace > 0.01) {
+    totalEmissiveRadiance += vec3(0.004, 0.009, 0.028) * fbBlueFace * fbMidAir;
+  }
 }
 if (vFbFloorBounce > 0.001) {
   totalEmissiveRadiance += vec3(0.088, 0.050, 0.017) * (vec3(0.30) + diffuseColor.rgb * 0.70) * vFbFloorBounce;
 }
 if (fbStarMask > 0.01) {
-  totalEmissiveRadiance += vec3(0.085, 0.056, 0.013) * fbStarMask;
+  totalEmissiveRadiance += vec3(0.115, 0.076, 0.018) * fbStarMask;
 }`,
       );
   };
