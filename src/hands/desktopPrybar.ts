@@ -238,6 +238,9 @@ export function withDesktopHeldTools<T>(
     if (rightMount) {
       if (rightMount.swingAge !== undefined) {
         poseWrist(right.root, rightMount.swingAge);
+      } else if (rightMount.grip === 'disc') {
+        right.root.position.set(rest[0] + 0.04, rest[1] - 0.12, rest[2] - 0.06);
+        right.root.rotation.set(rest[3] + 0.32, rest[4], rest[5]);
       } else {
         right.root.position.set(rest[0], rest[1], rest[2]);
         right.root.rotation.set(rest[3], rest[4], rest[5]);
@@ -251,8 +254,13 @@ export function withDesktopHeldTools<T>(
       rightMount.obj.visible = true;
     }
     if (leftMount) {
-      left.root.position.set(restLeft[0], restLeft[1], restLeft[2]);
-      left.root.rotation.set(restLeft[3], restLeft[4], restLeft[5]);
+      if (leftMount.grip === 'disc') {
+        left.root.position.set(restLeft[0] - 0.04, restLeft[1] - 0.12, restLeft[2] - 0.06);
+        left.root.rotation.set(restLeft[3] + 0.32, restLeft[4], restLeft[5]);
+      } else {
+        left.root.position.set(restLeft[0], restLeft[1], restLeft[2]);
+        left.root.rotation.set(restLeft[3], restLeft[4], restLeft[5]);
+      }
       if (leftGrip !== leftMount.grip) left.setGrip(leftMount.grip);
       left.toolMount.add(leftMount.obj);
       const off = leftMount.offset ?? [0, 0, 0];

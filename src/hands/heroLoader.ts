@@ -941,6 +941,51 @@ function tintTorchMaterials(geometry: THREE.BufferGeometry): void {
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
 }
 
+/**
+ * Order 495eu: in public/assets/tools/disc/disc.glb, the 16 alternating straight & wavy golden sun rays
+ * (1,504 disjoint vertices in r in (0.052, 0.132), |z| > 0.0155; 0 vertices shared with the disc body)
+ * were exported with inverted triangle winding & normals (posRayAvgNz = -0.321, negRayAvgNz = +0.309),
+ * causing FrontSide backface culling to hide all 16 rays. Restore outward CCW winding and normals once.
+ */
+function fixDiscSunRayWinding(geom: THREE.BufferGeometry): void {
+  const pos = geom.attributes.position as THREE.BufferAttribute | undefined;
+  const idx = geom.index;
+  if (!pos || !idx) return;
+  const norm = geom.attributes.normal as THREE.BufferAttribute | undefined;
+  const flippedVerts = new Set<number>();
+  let flippedTris = 0;
+  for (let t = 0; t < idx.count; t += 3) {
+    const i0 = idx.getX(t);
+    const i1 = idx.getX(t + 1);
+    const i2 = idx.getX(t + 2);
+    const ax = pos.getX(i0), ay = pos.getY(i0), az = pos.getZ(i0);
+    const bx = pos.getX(i1), by = pos.getY(i1), bz = pos.getZ(i1);
+    const cx0 = pos.getX(i2), cy0 = pos.getY(i2), cz0 = pos.getZ(i2);
+    const cx = (ax + bx + cx0) / 3;
+    const cy = (ay + by + cy0) / 3;
+    const cz = (az + bz + cz0) / 3;
+    const r = Math.hypot(cx, cy);
+    const nz = (bx - ax) * (cy0 - ay) - (by - ay) * (cx0 - ax);
+    const inward = (cz > 0 && nz < -1e-9) || (cz < 0 && nz > 1e-9);
+    if (inward && r > 0.052 && r < 0.132 && Math.abs(cz) > 0.0155) {
+      idx.setX(t + 1, i2);
+      idx.setX(t + 2, i1);
+      flippedVerts.add(i0);
+      flippedVerts.add(i1);
+      flippedVerts.add(i2);
+      flippedTris++;
+    }
+  }
+  if (flippedTris === 0) return;
+  idx.needsUpdate = true;
+  if (norm) {
+    for (const v of flippedVerts) {
+      norm.setXYZ(v, -norm.getX(v), -norm.getY(v), -norm.getZ(v));
+    }
+    norm.needsUpdate = true;
+  }
+}
+
 export async function loadHeroTool(
   spec: HeroToolSpec,
   baseUrl: string = HERO_TOOLS_BASE_URL,
@@ -1207,6 +1252,8 @@ varying vec3 vMaskLocalPos;`,
         tintPrybarMaterials(geom);
       } else if (spec.id === 'torch') {
         tintTorchMaterials(geom);
+      } else if (spec.id === 'disc') {
+        fixDiscSunRayWinding(geom);
       }
       if (geom.attributes.uv && !geom.attributes.uv1) {
         geom.setAttribute('uv1', geom.attributes.uv);
