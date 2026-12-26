@@ -952,6 +952,63 @@ export async function loadHeroTool(
 
   const glbUrl = `${resolvedBase}/${spec.glb}`;
   const isSharedTombKey = spec.id === 'key';
+  // Order 495er / Ruling 70: in browser sessions, start loading the burnished-gold neck gorget GLB +
+  // baked WebP PBR maps in parallel with mask.glb and await them before loadHeroTool() resolves so
+  // the hero mask is never mounted or drawn for a single frame without its collar piece.
+  // Failure falls back to null (mask usable without collar on an error path only).
+  const GORGET_STALL_TIMEOUT_MS = 15_000;
+  const gorgetPromise: Promise<[Awaited<ReturnType<GLTFLoader['loadAsync']>>, THREE.Texture, THREE.Texture] | null> =
+    spec.id === 'mask' && typeof document !== 'undefined'
+      ? (() => {
+          let timedOut = false;
+          let timerId: ReturnType<typeof setTimeout> | null = null;
+          const disposePartial = (
+            gRes: PromiseSettledResult<Awaited<ReturnType<GLTFLoader['loadAsync']>>>,
+            aRes: PromiseSettledResult<THREE.Texture>,
+            oRes: PromiseSettledResult<THREE.Texture>,
+          ) => {
+            if (gRes.status === 'fulfilled') {
+              gRes.value.scene.traverse((obj) => {
+                if (obj instanceof THREE.Mesh) obj.geometry?.dispose();
+              });
+            }
+            if (aRes.status === 'fulfilled') aRes.value.dispose();
+            if (oRes.status === 'fulfilled') oRes.value.dispose();
+          };
+          const fetchAll = Promise.allSettled([
+            gltfLoader.loadAsync(`${resolvedBase}/mask_gorget.glb`),
+            loadPbrTexture(texLoader, `${resolvedBase}/mask_gorget_albedo.webp`, THREE.SRGBColorSpace),
+            loadPbrTexture(texLoader, `${resolvedBase}/mask_gorget_orm.webp`, THREE.NoColorSpace),
+          ]).then(([gRes, aRes, oRes]) => {
+            if (timerId !== null) {
+              clearTimeout(timerId);
+              timerId = null;
+            }
+            if (
+              !timedOut &&
+              gRes.status === 'fulfilled' &&
+              aRes.status === 'fulfilled' &&
+              oRes.status === 'fulfilled'
+            ) {
+              return [gRes.value, aRes.value, oRes.value] as [
+                Awaited<ReturnType<GLTFLoader['loadAsync']>>,
+                THREE.Texture,
+                THREE.Texture,
+              ];
+            }
+            disposePartial(gRes, aRes, oRes);
+            return null;
+          });
+          const timeoutP = new Promise<null>((resolve) => {
+            timerId = setTimeout(() => {
+              timedOut = true;
+              timerId = null;
+              resolve(null);
+            }, GORGET_STALL_TIMEOUT_MS);
+          });
+          return Promise.race([fetchAll, timeoutP]);
+        })()
+      : Promise.resolve(null);
   const [gltf, swapGltf] = await Promise.all([
     isSharedTombKey
       ? loadSharedTombKeyGlb(glbUrl, gltfLoader)
@@ -1030,9 +1087,9 @@ export async function loadHeroTool(
             color: new THREE.Color('#ffffff'),
             map: albedo,
             normalMap: normal,
-            normalScale: new THREE.Vector2(1.0, 1.0),
+            normalScale: spec.id === 'mask' ? new THREE.Vector2(1.35, 1.35) : new THREE.Vector2(1.0, 1.0),
             aoMap: orm,
-            aoMapIntensity: 0.85,
+            aoMapIntensity: spec.id === 'mask' ? 1.35 : 0.85,
             roughnessMap: orm,
             roughness: 1.0,
             metalnessMap: orm,
@@ -1049,6 +1106,74 @@ export async function loadHeroTool(
       spec.id === 'torch' ? 'torch' : 'tool',
       spec.id === 'prybar' ? 0.65 : spec.id === 'torch' ? 0.78 : 1.0,
     );
+    if (spec.id === 'mask') {
+      // Order 495er pickup continuity: match resting sarcophagus mask shader (burial.mask.inlayPolish.v3)
+      // chained cleanly with applyNearLightKnee so antique hammered champagne-gold, recessed cloisonne
+      // borders, and lapis/turquoise/carnelian inlays with golden pyrite flecks match 1:1 on pickup.
+      const prevCompile = material.onBeforeCompile;
+      material.onBeforeCompile = (shader, renderer) => {
+        prevCompile(shader, renderer);
+        shader.vertexShader = shader.vertexShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+varying vec3 vMaskLocalPos;`,
+          )
+          .replace(
+            '#include <begin_vertex>',
+            `#include <begin_vertex>
+vMaskLocalPos = position;`,
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+varying vec3 vMaskLocalPos;`,
+          )
+          .replace(
+            '#include <metalnessmap_fragment>',
+            `#include <metalnessmap_fragment>
+      float _mInlay = 1.0 - smoothstep( 0.35, 0.65, metalnessFactor );
+      float _mBorder = 4.0 * _mInlay * ( 1.0 - _mInlay );
+      float _mLuma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
+      vec3 _mMuted = max( mix( vec3( _mLuma ), diffuseColor.rgb, 0.78 ), vec3( 0.0 ) );
+      float _mBlue = smoothstep( 0.008, 0.06, diffuseColor.b - diffuseColor.r );
+      float _mTurq = smoothstep( 0.005, 0.045, diffuseColor.g - diffuseColor.r ) * smoothstep( 0.0, 0.04, diffuseColor.b - diffuseColor.r * 0.82 );
+      float _mCarnelian = smoothstep( 0.04, 0.14, diffuseColor.r - diffuseColor.b ) * ( 1.0 - _mTurq );
+      vec3 _mp = vMaskLocalPos * 145.0;
+      float _mH1 = 0.5 + 0.5 * ( sin( _mp.x + sin( _mp.z * 1.15 ) * 1.6 ) * cos( _mp.z - sin( _mp.y * 1.05 ) * 1.5 ) );
+      float _mH2 = 0.5 + 0.5 * ( sin( _mp.y * 1.9 - _mp.x * 1.4 ) * cos( _mp.z * 2.1 + _mp.x * 0.9 ) );
+      float _mHammer = _mH1 * 0.62 + _mH2 * 0.38;
+      float _mStoneMottle = 0.82 + 0.34 * ( 0.5 + 0.5 * sin( _mp.x * 1.7 + _mp.z * 2.3 + sin( _mp.y * 2.8 ) * 1.5 ) );
+      float _mPyrite = smoothstep( 0.940, 0.990, 0.5 + 0.5 * sin( _mp.x * 5.3 + _mp.y * 4.7 ) * cos( _mp.z * 5.9 - _mp.x * 3.8 ) ) * _mBlue;
+      vec3 _mGemBase = max( mix( vec3( _mLuma ), diffuseColor.rgb, 1.08 ), vec3( 0.0 ) );
+      vec3 _mGemTint = mix( vec3( 0.82, 0.78, 0.72 ), vec3( 0.46, 0.54, 0.96 ), _mBlue );
+      _mGemTint = mix( _mGemTint, vec3( 0.62, 0.98, 0.95 ), _mTurq );
+      _mGemTint = mix( _mGemTint, vec3( 1.08, 0.60, 0.44 ), _mCarnelian );
+      vec3 _mGem = _mGemBase * _mGemTint * _mStoneMottle + vec3( 0.28, 0.21, 0.06 ) * _mPyrite;
+      vec3 _mPlanP = vMaskLocalPos * 92.0;
+      vec3 _mPlanCell = floor( _mPlanP );
+      vec3 _mPlanF = fract( _mPlanP ) - 0.5;
+      float _mPlanR2 = dot( _mPlanF, _mPlanF );
+      float _mPlanHash = fract( dot( _mPlanCell, vec3( 12.9898, 78.233, 37.719 ) ) * 0.6180339 );
+      float _mPlanFacet = ( 1.0 - smoothstep( 0.04, 0.28, _mPlanR2 ) ) * ( _mPlanHash - 0.5 );
+      float _mNeckZone = smoothstep( 0.015, 0.055, vMaskLocalPos.z ) * ( 1.0 - smoothstep( 0.105, 0.145, vMaskLocalPos.z ) ) * ( 1.0 - smoothstep( 0.055, 0.105, abs( vMaskLocalPos.x ) ) );
+      float _mNeckDepth = _mNeckZone * ( 1.0 - smoothstep( -0.025, 0.045, vMaskLocalPos.y ) );
+      float _mCollarRim = smoothstep( 0.08, 0.15, vMaskLocalPos.z ) * smoothstep( 0.155, 0.195, length( vec2( vMaskLocalPos.x * 0.92, vMaskLocalPos.z - 0.01 ) ) );
+      float _mRimBead = abs( fract( atan( vMaskLocalPos.x, max( vMaskLocalPos.z, 0.02 ) ) * 28.0 ) - 0.5 ) * 2.0;
+      vec3 _mGoldBase = _mMuted * vec3( 0.95, 0.89, 0.75 );
+      vec3 _mGold = _mGoldBase * mix( vec3( 0.80, 0.74, 0.60 ), vec3( 1.06, 1.03, 0.96 ), _mHammer );
+      _mGold *= ( 1.0 + _mPlanFacet * 0.18 );
+      _mGold *= mix( vec3( 1.0 ), vec3( 0.76, 0.64, 0.46 ), _mNeckDepth * 0.55 );
+      _mGold *= mix( vec3( 1.0 ), vec3( 0.88 + 0.20 * _mRimBead, 0.83 + 0.18 * _mRimBead, 0.72 + 0.14 * _mRimBead ), _mCollarRim * 0.65 );
+      diffuseColor.rgb = mix( _mGold, _mGem, _mInlay ) * ( 1.0 - 0.56 * _mBorder );
+      float _mGoldRough = clamp( roughnessFactor * 0.74 + 0.11 * ( 0.5 - _mHammer ) - _mPlanFacet * 0.14 + _mNeckDepth * 0.09 + _mCollarRim * ( 0.08 - 0.11 * _mRimBead ), 0.16, 0.90 );
+      float _mGemRough = clamp( roughnessFactor * 0.44 + 0.06 * ( 1.0 - _mStoneMottle ), 0.14, 0.52 );
+      roughnessFactor = clamp( mix( _mGoldRough, _mGemRough, _mInlay ) + 0.26 * _mBorder, 0.14, 0.96 );`,
+          );
+      };
+      material.customProgramCacheKey = () => 'near_light_knee_v9+burial_mask_inlay_v3';
+    }
     disposables.push(material);
   }
 
@@ -1113,6 +1238,54 @@ export async function loadHeroTool(
       disposables.push(geom);
     }
   });
+
+  const gorgetAssets = await gorgetPromise;
+  if (gorgetAssets) {
+    const [gorgetGltf, gorgetAlbedo, gorgetOrm] = gorgetAssets;
+    const gorgetMat = new THREE.MeshStandardMaterial({
+      name: 'hero_tool_mask_neck_gorget',
+      map: gorgetAlbedo,
+      roughnessMap: gorgetOrm,
+      metalnessMap: gorgetOrm,
+      aoMap: gorgetOrm,
+      aoMapIntensity: 0.75,
+      roughness: 1.0,
+      metalness: 1.0,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0.0,
+    });
+    applyNearLightKnee(gorgetMat, NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, 'tool', 1.0);
+    disposables.push(gorgetMat, gorgetAlbedo, gorgetOrm);
+    const gorgetRoot = gorgetGltf.scene;
+    gorgetRoot.name = 'hero_tool_mask_gold_neck_root';
+    gorgetRoot.position.set(0, 0.028, 0.098);
+    gorgetRoot.rotation.x = -0.05;
+    const maskStandIn = isPartStandIn('hands.in-the-hand-gold-burial-mask');
+    gorgetRoot.traverse((obj) => {
+      if (obj instanceof THREE.Mesh) {
+        const geom = obj.geometry;
+        if (geom.attributes.uv && !geom.attributes.uv1) {
+          geom.setAttribute('uv1', geom.attributes.uv);
+        }
+        obj.name = 'hero_tool_mask_gold_neck';
+        obj.material = gorgetMat;
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+        obj.userData = {
+          ...obj.userData,
+          unit: 'hands',
+          toolId: 'mask',
+          partId: 'hands.in-the-hand-gold-burial-mask',
+          builtBy: 'blender',
+          heroTool: true,
+          isStandIn: maskStandIn,
+          standin: maskStandIn,
+        };
+        disposables.push(geom);
+      }
+    });
+    root.add(gorgetRoot);
+  }
 
   return {
     spec,
