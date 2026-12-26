@@ -457,7 +457,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     if (materials.sandCurtain.map) {
       materials.sandCurtain.map.offset.y = (t * 0.95) % 1;
     }
-    materials.sandCurtain.opacity = 0.24 + 0.72 * progress;
+    materials.sandCurtain.opacity = 0.22 + 0.54 * progress;
 
     // 4. Toppling gallery king pivots smoothly from upright (0 deg) through 45 deg (p=0.5) to 76 deg (p=1)
     // In live play (kingsToppled !== null), hold upright until m.escapeKingsToppled >= 2 so
@@ -679,17 +679,17 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         .setHex(0xf0be62)
         .lerp(new THREE.Color(0x8eaad6), atmosphereNightBlend);
       materials.dustHazeSheet.opacity *= 1 - 0.72 * atmosphereNightBlend;
-      // Compensate for the warm golden-ochre sandCurtain albedo (r:1.0, g:0.88, b:0.56)
-      // with a cool slate-silver multiplier at night so the pouring doorway sand trickle
+      // Compensate for the dusty desert-ochre sandCurtain albedo with a cool
+      // slate-silver multiplier at night so the pouring doorway sand trickle
       // reads as neutral silver-moonlit limestone dust matching the impact mist below (SR4 13a)
       materials.sandCurtain.color
-        .setHex(0xffda78)
+        .setHex(0xe8d5b0)
         .lerp(new THREE.Color(0x6c7c98), atmosphereNightBlend);
       materials.sandCurtain.emissive
-        .setHex(0xf2b644)
+        .setHex(0xa68c60)
         .lerp(new THREE.Color(0x282e3a), atmosphereNightBlend);
-      materials.sandCurtain.emissiveIntensity = 1.18 + (0.14 - 1.18) * atmosphereNightBlend;
-      materials.sandCurtain.opacity *= 1 - 0.56 * atmosphereNightBlend;
+      materials.sandCurtain.emissiveIntensity = 0.48 + (0.14 - 0.48) * atmosphereNightBlend;
+      materials.sandCurtain.opacity *= 1 - 0.45 * atmosphereNightBlend;
     } else {
       moonLight.color.setHex(ESCAPE_LIGHTING.nightMoon.color);
       moonLight.intensity = ESCAPE_LIGHTING.nightMoon.intensity * outdoorMoonFactor;
@@ -719,10 +719,10 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       geom.daylightShaftCoreMesh.visible = false;
       geom.debrisSparksMesh.visible = active;
       materials.debrisSpark.opacity = 0.92;
-      materials.dustHazeSheet.color.setHex(0xf0be62);
-      materials.sandCurtain.color.setHex(0xffd268);
-      materials.sandCurtain.emissive.setHex(0xf4b238);
-      materials.sandCurtain.emissiveIntensity = 1.25;
+      materials.dustHazeSheet.color.setHex(0xdcb474);
+      materials.sandCurtain.color.setHex(0xe8d5b0);
+      materials.sandCurtain.emissive.setHex(0xa68c60);
+      materials.sandCurtain.emissiveIntensity = 0.48;
     }
 
     // Mirror rescueSpotLight's Tomb Front facade fill onto facadeFillLight (PointLight)

@@ -718,15 +718,18 @@ function buildSandCurtains(
   const parts: GeometryPart[] = [];
 
   for (const c of ESCAPE_SAND_CURTAINS) {
-    for (const crossAngle of [0, Math.PI * 0.5]) {
-      const geo = new THREE.PlaneGeometry(1, c.height, 1, 4);
+    // Three angled vanes per breach create a volumetric, fanning dusty cascade
+    // rather than a flat crossed-plane tube (Order 495fp / Ruling 81).
+    for (const crossAngle of [0, Math.PI / 3, (2 * Math.PI) / 3]) {
+      const geo = new THREE.PlaneGeometry(1, c.height, 1, 5);
       const pos = geo.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i); // -0.5..0.5
         const y = pos.getY(i); // -height/2..+height/2
         const tFromTop = 0.5 - y / c.height; // 0 at top, 1 at bottom
-        const w = c.topWidth + (c.bottomWidth - c.topWidth) * tFromTop;
-        const flare = Math.sin(tFromTop * Math.PI) * 0.04;
+        const spread = 0.45 * tFromTop + 0.55 * tFromTop * tFromTop;
+        const w = c.topWidth * 0.85 + (c.bottomWidth * 1.38 - c.topWidth * 0.85) * spread;
+        const flare = Math.sin(tFromTop * Math.PI) * 0.05;
         pos.setX(i, x * w);
         pos.setZ(i, flare);
       }
