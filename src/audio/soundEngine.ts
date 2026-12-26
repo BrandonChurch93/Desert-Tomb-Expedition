@@ -8,7 +8,7 @@ import { Vector3 } from 'three';
 import showcaseConfig from '../../config/showcase.json';
 import { SeededRandom } from '../core/random';
 import type { FullWalkState } from '../walk/simulation';
-import { cueGainLinear } from './cueGains';
+import { cueGainLinear, packGainCompLinear } from './cueGains';
 import { resolvePlaybackCue } from './cueAliases';
 import {
   MIX_CONFIG,
@@ -284,7 +284,7 @@ export class SoundEngine {
     src.playbackRate.value = Math.pow(2, cents / 1200);
     const dbOffset = (this.rng.at('level', this.rngSeq++) * 2 - 1) * LEVEL_DB;
     const gainNode = this.ctx.createGain();
-    gainNode.gain.value = (ev.gain ?? 0.85) * cueGainLinear(resolvedCue) * Math.pow(10, dbOffset / 20);
+    gainNode.gain.value = (ev.gain ?? 0.85) * cueGainLinear(resolvedCue) * packGainCompLinear(resolvedCue) * Math.pow(10, dbOffset / 20);
 
     const muffled = Boolean(listenerPos && state && isBehindShutDoor(listenerPos, ev.position, state));
     const dest = this.destinationFor(ev.cue, 'shot', muffled) ?? this.masterGain;
@@ -357,7 +357,7 @@ export class SoundEngine {
       src.loopEnd = Math.min(buffer.duration, take.startS + take.durationS);
 
       const gainNode = this.ctx.createGain();
-      gainNode.gain.value = spec.gain * cueGainLinear(resolvedCue);
+      gainNode.gain.value = spec.gain * cueGainLinear(resolvedCue) * packGainCompLinear(resolvedCue);
       const muffled = Boolean(listenerPos && state && isBehindShutDoor(listenerPos, spec.position, state));
       const dest = this.destinationFor(spec.cue, 'loop', muffled) ?? this.masterGain;
       let panner: PannerNode | null = null;

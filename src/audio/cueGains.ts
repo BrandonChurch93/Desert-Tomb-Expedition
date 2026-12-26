@@ -81,3 +81,44 @@ export function cueGainLinear(cueId: string): number {
   const db = cueGainDb(cueId);
   return db === 0 ? 1 : Math.pow(10, db / 20);
 }
+
+/**
+ * Per-cue playback gain compensation in dB for Order 495it pack re-encode headroom cuts
+ * (22 MP3-clipping cues cut by 0.25–1.75 dB before MP3 encode, plus L01 raised +2.5 dB
+ * above the -30 dBFS silence floor). Kept separate from CUE_GAIN_DB so Ruling 538uk's
+ * 54-outlier table stays exact while net playback loudness is unchanged.
+ */
+export const PACK_GAIN_COMP_DB: Readonly<Record<string, number>> = {
+  H01: 1.25,
+  H04: 1.0,
+  H07: 0.75,
+  H09: 1.5,
+  H10: 0.5,
+  H16: 0.25,
+  H21: 1.0,
+  U05: 1.0,
+  M04: 1.25,
+  M05: 1.0,
+  M06: 1.25,
+  M13: 1.25,
+  M17: 1.0,
+  M22: 0.75,
+  M33: 1.0,
+  M36: 0.5,
+  C05: 1.0,
+  C08: 1.25,
+  C12: 0.75,
+  E05: 0.75,
+  E06: 0.75,
+  E11: 1.75,
+  L01: -2.5,
+};
+
+export function packGainCompDb(cueId: string): number {
+  return PACK_GAIN_COMP_DB[cueId] ?? 0;
+}
+
+export function packGainCompLinear(cueId: string): number {
+  const db = packGainCompDb(cueId);
+  return db === 0 ? 1 : Math.pow(10, db / 20);
+}
