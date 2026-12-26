@@ -74,8 +74,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     name: 'keyroom_sandstone_pedestal',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
-    normalScale: new THREE.Vector2(3.2, 3.2),
-    color: 0xb8a68e,
+    normalScale: new THREE.Vector2(2.6, 2.6),
+    color: 0xf2eadc,
     vertexColors: true,
   });
 
@@ -254,9 +254,9 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const exitHaze = new THREE.MeshBasicMaterial({
     name: 'keyroom_exit_haze',
     map: atlas.exitHaze,
-    color: 0xffe6b8,
+    color: 0xffe8c2,
     transparent: true,
-    opacity: 0.08,
+    opacity: 0.15,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,
@@ -265,10 +265,10 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   // Soft feathered diagonal golden light shafts (fanned quintic-Gaussian vertex-colored ribbons, zero hard card edges)
   const sunbeam = new THREE.MeshBasicMaterial({
     name: 'keyroom_sunbeam',
-    color: 0xffe4a8,
+    color: 0xffe8ba,
     vertexColors: true,
     transparent: true,
-    opacity: 0.21,
+    opacity: 0.15,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,

@@ -1894,25 +1894,25 @@ export function buildKeyroomGeometry(
     return geo;
   };
   const sunbeamParts: GeometryPart[] = [
-    // Primary feathered shaft slanting down-left from the right-wall torch across the far exit doorway
+    // Primary misty feathered shaft radiating down-left from the right-wall torch across the far exit doorway
     {
-      geometry: makeFannedShaftGeo(0.68, 2.55),
-      matrix: makeTransform(0.32, -2.26, -69.18, 0.02, -0.18, -0.66),
+      geometry: makeFannedShaftGeo(0.88, 2.55),
+      matrix: makeTransform(0.38, -2.28, -69.36, 0.02, -0.18, -0.72),
     },
     // Upper feathered shaft grazing the upper exit doorway below the ceiling slab (clear of ceiling intersection)
     {
-      geometry: makeFannedShaftGeo(0.56, 2.35),
-      matrix: makeTransform(0.46, -1.94, -69.28, 0.02, -0.20, -0.61),
+      geometry: makeFannedShaftGeo(0.76, 2.35),
+      matrix: makeTransform(0.50, -1.96, -69.44, 0.02, -0.20, -0.62),
     },
-    // Lower feathered shaft fanning softly toward the right floor & pedestal base
+    // Lower feathered shaft fanning softly toward the right floor & doorway threshold
     {
-      geometry: makeFannedShaftGeo(0.64, 2.40),
-      matrix: makeTransform(0.24, -2.58, -69.06, 0.02, -0.16, -0.70),
+      geometry: makeFannedShaftGeo(0.82, 2.40),
+      matrix: makeTransform(0.28, -2.60, -69.24, 0.02, -0.16, -0.78),
     },
-    // Subtle outer accent shaft fanning across the right third near the torch
+    // Soft outer atmospheric shaft fanning near the right-wall torch
     {
-      geometry: makeFannedShaftGeo(0.52, 2.25),
-      matrix: makeTransform(0.62, -2.22, -68.96, 0.03, -0.22, -0.58),
+      geometry: makeFannedShaftGeo(0.72, 2.25),
+      matrix: makeTransform(0.68, -2.22, -69.12, 0.03, -0.22, -0.56),
     },
   ];
   const sunbeamGeo = mergeGeometryParts(sunbeamParts);
@@ -1922,14 +1922,14 @@ export function buildKeyroomGeometry(
     for (let i = 0; i < uv.count; i++) {
       const u = uv.getX(i) * 2 - 1; // -1..1 across shaft width
       const v = uv.getY(i); // 0 (bottom) .. 1 (top)
-      // Quintic-Gaussian lateral feathering: zero value AND zero slope at card edges (u = ±1)
-      const lateral = Math.exp(-u * u * 5.2) * Math.pow(Math.max(0, 1 - u * u), 1.8);
+      // Broad atmospheric Gaussian lateral feathering with zero value & zero slope at card edges (u = ±1)
+      const lateral = Math.exp(-u * u * 3.4) * Math.pow(Math.max(0, 1 - u * u), 2.2);
       // Zero-derivative smooth fade at both top and bottom ends so no card edge clips harshly into walls or ceiling
-      const vertical = Math.pow(Math.sin(Math.min(1, Math.max(0, v)) * Math.PI), 1.8) * (0.28 + 0.72 * v);
+      const vertical = Math.pow(Math.sin(Math.min(1, Math.max(0, v)) * Math.PI), 2.0) * (0.30 + 0.70 * v);
       const intensity = lateral * vertical;
-      cols[i * 3] = intensity * 1.08;
-      cols[i * 3 + 1] = intensity * 0.88;
-      cols[i * 3 + 2] = intensity * 0.54;
+      cols[i * 3] = intensity * 1.04;
+      cols[i * 3 + 1] = intensity * 0.90;
+      cols[i * 3 + 2] = intensity * 0.62;
     }
     sunbeamGeo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
   }

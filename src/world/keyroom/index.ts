@@ -376,12 +376,12 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           const toothTip = Math.max(0, Math.min(1, (radial - 0.80) / 0.20));
           const toothRootGrease = Math.exp(-Math.pow((radial - 0.72) / 0.055, 2)) * 0.34;
           const webRecess = Math.max(0, 1 - Math.abs(radial - 0.44) / 0.20) * 0.28;
-          const verdMask = (1 - toothTip * 0.92) * (1 - axleGrease * 0.88) * (0.28 + 0.72 * patinaWave) * (0.34 + 0.48 * (1 - toothBand) + 0.18 * rimBand);
-          const bronzeLift = Math.min(2.35, (toothTip * 1.72 + toothBand * 0.82 + rimBand * 0.52 + hubRing * 1.28 + topBand * 0.36) * (0.42 + 0.58 * rimFacing));
-          const baseShade = (0.52 + 0.72 * rimFacing + 0.22 * topBand) * (1 - webRecess) * (1 - toothRootGrease) * (1 - axleGrease * 0.76);
-          colors[i * 3] = baseShade * (1.16 - verdMask * 0.28) + bronzeLift * 1.48;
-          colors[i * 3 + 1] = baseShade * (0.82 + verdMask * 0.08) + bronzeLift * 0.80;
-          colors[i * 3 + 2] = baseShade * (0.54 + verdMask * 0.48) + bronzeLift * 0.36;
+          const verdMask = (1 - toothTip * 0.78) * (1 - axleGrease * 0.85) * (0.38 + 0.62 * patinaWave) * (0.42 + 0.44 * (1 - toothBand) + 0.14 * rimBand);
+          const bronzeLift = Math.min(1.45, (toothTip * 1.12 + toothBand * 0.56 + rimBand * 0.36 + hubRing * 0.82 + topBand * 0.26) * (0.38 + 0.62 * rimFacing));
+          const baseShade = (0.44 + 0.58 * rimFacing + 0.18 * topBand) * (1 - webRecess) * (1 - toothRootGrease) * (1 - axleGrease * 0.78);
+          colors[i * 3] = baseShade * (0.86 - verdMask * 0.22) + bronzeLift * 1.02;
+          colors[i * 3 + 1] = baseShade * (0.94 + verdMask * 0.14) + bronzeLift * 0.86;
+          colors[i * 3 + 2] = baseShade * (0.72 + verdMask * 0.30) + bronzeLift * 0.52;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -390,10 +390,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
         cloned.vertexColors = true;
-        cloned.color.setRGB(1.38, 1.26, 1.12);
-        cloned.roughness = 0.28;
-        cloned.metalness = 0.36;
-        cloned.envMapIntensity = 2.4;
+        cloned.color.setRGB(1.06, 1.08, 0.94);
+        cloned.roughness = 0.38;
+        cloned.metalness = 0.44;
+        cloned.envMapIntensity = 1.85;
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
         cloned.needsUpdate = true;
@@ -697,9 +697,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     for (let i = 0; i < torchLit.length; i++) torchLit[i] = typeof state === 'boolean' ? state : Boolean(state[i]);
     const lit = torchLit.some(Boolean);
     areTorchesLit = lit;
-    materials.sandCurtain.emissiveIntensity = lit ? (loadedSharedSandMaps ? 0.08 : 0.25) : 0.0;
-    materials.exitHaze.opacity = lit ? 0.08 : 0.0;
-    materials.sunbeam.opacity = lit ? 0.21 : 0.0;
+    materials.sandCurtain.emissiveIntensity = lit ? (loadedSharedSandMaps ? 0.15 : 0.25) : 0.0;
+    materials.exitHaze.opacity = lit ? 0.15 : 0.0;
+    materials.sunbeam.opacity = lit ? 0.15 : 0.0;
     applyTorchState(lastTime);
   };
 
@@ -1540,22 +1540,22 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                     const seamA = Math.exp(-Math.pow((py - 0.22) / 0.025, 2)) * 0.24;
                     const seamB = Math.exp(-Math.pow((py - 0.56) / 0.025, 2)) * 0.22;
                     const seamC = Math.exp(-Math.pow((py - 0.86) / 0.028, 2)) * 0.28;
-                    // Chipped bevel catchlight along top perimeter rim & right-facing stone arrises
-                    const rimEdge = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.18) / 0.14));
-                    const topBevel = Math.max(0, pny) * rimEdge * 0.20;
-                    // Strong warm-right (+X) torch graze vs deep shadowed left (-X) & dusty plinth floor contact AO
-                    const rightLight = Math.max(0, pnx * 0.65 + pny * 0.45 + pnz * 0.22) * 0.28;
-                    const leftShade = Math.max(0, -pnx) * 0.34;
-                    const baseAO = Math.max(0, 1 - py / 0.32) * 0.30;
-                    // Slight dark weathering ring around key resting center so the ornate key pops in contrast
-                    const keyWell = pny > 0.5 ? Math.exp(-(px * px + pz * pz) / (0.17 * 0.17)) * 0.16 : 0;
+                    // Pale weathered limestone-sandstone pedestal catching bright top-right torch key light (S07)
+                    const rimEdge = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.16) / 0.16));
+                    const topBevel = Math.max(0, pny) * (0.28 + rimEdge * 0.22);
+                    const rightLight = Math.max(0, pnx * 0.68 + pny * 0.52 + pnz * 0.25) * 0.34;
+                    const leftShade = Math.max(0, -pnx) * 0.24;
+                    const baseAO = Math.max(0, 1 - py / 0.30) * 0.26;
+                    // Subtle weathered ring under key center without darkening the pale limestone top
+                    const keyWell = pny > 0.5 ? Math.exp(-(px * px + pz * pz) / (0.16 * 0.16)) * 0.08 : 0;
                     const shade = Math.max(
-                      0.26,
-                      Math.min(1.18, 0.84 + roughChip + topBevel + rightLight - leftShade - baseAO - seamA - seamB - seamC - keyWell),
+                      0.42,
+                      Math.min(1.42, 0.96 + roughChip * 0.78 + topBevel + rightLight - leftShade - baseAO - seamA * 0.72 - seamB * 0.72 - seamC * 0.78 - keyWell),
                     );
-                    pCols[i * 3] = shade * (1.06 + rightLight * 0.12);
-                    pCols[i * 3 + 1] = shade * 0.94;
-                    pCols[i * 3 + 2] = shade * (0.78 - leftShade * 0.08);
+                    // Bleached cream-limestone tint so the dark verdigris key pops cleanly in silhouette
+                    pCols[i * 3] = shade * (1.03 + rightLight * 0.06);
+                    pCols[i * 3 + 1] = shade * 1.03;
+                    pCols[i * 3 + 2] = shade * (0.98 - leftShade * 0.04);
                   }
                   pedGeo.setAttribute('color', new THREE.BufferAttribute(pCols, 3));
                 }
@@ -1623,8 +1623,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               loadedSharedSandMaps = sandMaps;
               sandMaps.curtain.repeat.set(1, 1);
               materials.sandCurtain.map = sandMaps.curtain;
-              materials.sandCurtain.opacity = 0.12;
-              materials.sandCurtain.emissiveIntensity = materials.sandCurtain.emissiveIntensity > 0 ? 0.08 : 0.0;
+              materials.sandCurtain.opacity = 0.26;
+              materials.sandCurtain.emissiveIntensity = materials.sandCurtain.emissiveIntensity > 0 ? 0.15 : 0.0;
               materials.sandCurtain.needsUpdate = true;
             }
             if (remainingAssets) {
