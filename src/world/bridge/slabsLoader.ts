@@ -98,9 +98,12 @@ export async function loadBridgeSlabsAsset(
       roughnessMap: roughness,
       bumpMap: bump,
       bumpScale: templateMat.bumpScale,
-      color: templateMat.color.clone(),
+      color: new THREE.Color(0xf6f0e6),
       roughness: templateMat.roughness,
       metalness: templateMat.metalness,
+      emissive: new THREE.Color(0xdccfb9),
+      emissiveMap: albedo,
+      emissiveIntensity: 0,
       envMap: templateMat.envMap,
       envMapIntensity: templateMat.envMapIntensity,
     });
