@@ -8,9 +8,9 @@ import { readMadeFile } from './madeFiles';
 
 // Exit panel art: deeply shadowed ancient carved sandstone monolith (matches S07).
 const FAR_DOOR = {
-  baseLinear: [0.048, 0.038, 0.027] as readonly [number, number, number],
-  // Shadowed warm sandstone headroom so the recessed slab stays moody while all carved relief catches torchlight
-  faceLinear: [0.225, 0.175, 0.122] as readonly [number, number, number],
+  baseLinear: [0.042, 0.039, 0.035] as readonly [number, number, number],
+  // Dusty weathered grey-sandstone headroom so the recessed exit door recedes naturally into torchlight mist (S07)
+  faceLinear: [0.165, 0.150, 0.128] as readonly [number, number, number],
   grooveShade: 0.82,
   jointShade: 0.90,
   lipLift: 0.48,
