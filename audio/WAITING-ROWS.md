@@ -10,7 +10,7 @@ Buying is paused under Addendum 008 (Dec 3, 2026, 2:46 PM MT) with no Review Sto
 - Full cue list (`sound/cues.json`): 176 cues, 373 files, 869.8 s, **9,648** first-pass credits + **3,064** Row 5 retake credits = **12,712** list credits (plus 288 model-test plan credits = 13,000).
 - Packed audio (`audio/packs.json`, 4 MP3 packs, 5,892,176 B): 147 cues packed — **65 present** (full take count), **82 partial** (fewer takes than planned), **29 missing** (27 ungenerated cues + `U01`/`U02` intentionally silent).
 - Row 1 (`elevenlabs.soundTest.cues`): 67 cues, 1 file each = **1,610** first-pass list credits (`12,712 - 1,610 = 11,102` unbought credits across Rows 2–5).
-- Model-test `v3` keeps in `audio/LEDGER.csv`: `A07` (120 cr), `C07` (12 cr), `P09` (12 cr) = **144** credits already kept outside the 67 `soundTest.cues`; `U01` (12 cr) and `U02` (6 cr) = **18** credits are intentionally silent floating-word cues. Net unbought Rows 2–5 total = **10,940** credits (`11,102 - 144 - 18`).
+- Model-test `v3` keeps in `audio/LEDGER.csv`: `A07` (110 cr), `C07` (17 cr), `P09` (17 cr) = **144** credits already kept outside the 67 `soundTest.cues`; `U01` (12 cr) and `U02` (6 cr) = **18** credits are intentionally silent floating-word cues. Net unbought Rows 2–5 total = **10,940** credits (`11,102 - 144 - 18`).
 - Row 6 samplers await completion of Rows 2–5 (0 ElevenLabs credits; local mixdown after Rows 2–5).
 
 | Row | Scope (`elevenlabs.order`) | Cues waiting | Files waiting | Waiting credits (Row 1 baseline) | Net waiting credits (after `A07/C07/P09` keeps & `U01/U02` silent) |
