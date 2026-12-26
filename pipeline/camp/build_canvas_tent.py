@@ -86,23 +86,24 @@ def build_geometry():
                 y = (ridge_y + ridge_sag) * (1.0 - fs) + (eave_y + eave_sag * fs) * fs
 
                 # Deep organic catenary cloth sag between ridge and eave
-                sag = -0.125 * (math.sin(fs * math.pi) ** 0.95) * (0.58 + 0.42 * math.sin(fz * math.pi))
+                sag = -0.135 * (math.sin(fs * math.pi) ** 0.92) * (0.55 + 0.45 * math.sin(fz * math.pi))
 
-                # Broad draped cloth billows & pinched diagonal tension wrinkles radiating from eave anchors & ridge peaks
-                env_mid = math.sin(fs * math.pi) ** 0.85
-                diag_front = cloth_pleat(fz * math.pi * 5.0 + fs * 3.8 + 0.4) * env_mid
-                diag_back = cloth_pleat(fz * math.pi * 8.0 - fs * 4.6 + 1.1) * (fs ** 0.55) * (1.0 - fs * 0.25)
-                fine_wrinkle = cloth_pleat(fz * math.pi * 14.0 + fs * 6.2 - 0.7) * env_mid
+                # Broad organic sunlit canvas billows & pinched tension creases radiating from ridge ends & eave anchors
+                # (avoid uniform parallel stripes; mix low-frequency asymmetric drapes with localized anchor fans)
+                env_mid = math.sin(fs * math.pi) ** 0.80
+                broad_drape = cloth_pleat(fz * math.pi * 2.4 + fs * 2.1 + 0.35 * math.sin(fz * 4.5)) * env_mid
+                cross_billow = cloth_pleat(fz * math.pi * 3.7 - fs * 2.8 + 1.15) * (fs ** 0.55) * (1.0 - fs * 0.20)
+                soft_rumple = math.sin(fz * math.pi * 6.5 + fs * 3.4 + 0.8 * math.cos(fz * 3.0)) * env_mid
                 # Localized tension ripples fanning upward from the 3 eave grommet points (fz = 0, 0.5, 1.0)
                 eave_pull = 0.0
                 for z_anchor in (0.0, 0.5, 1.0):
                     dz = fz - z_anchor
-                    dist = math.hypot(dz * 2.2, (1.0 - fs) * 1.15)
-                    ang = math.atan2(dz * 2.2, max(0.04, 1.0 - fs))
-                    eave_pull += 0.024 * math.sin(ang * 5.0) * math.exp(-dist * 2.6) * (fs ** 1.1)
+                    dist = math.hypot(dz * 2.0, (1.0 - fs) * 1.05)
+                    ang = math.atan2(dz * 2.0, max(0.05, 1.0 - fs))
+                    eave_pull += 0.030 * math.sin(ang * 3.8 + z_anchor * 1.7) * math.exp(-dist * 2.2) * (fs ** 1.05)
 
-                # Displace along the roof surface normal (approx (-side*0.58, 0.81, 0)) so folds catch raking light cleanly
-                disp = 0.046 * diag_front + 0.024 * diag_back + 0.014 * fine_wrinkle + eave_pull
+                # Displace along the roof surface normal so broad folds catch raking sunset light cleanly
+                disp = 0.058 * broad_drape + 0.032 * cross_billow + 0.012 * soft_rumple + eave_pull
                 x += side * disp * 0.48
                 y += sag + disp * 0.88
 
@@ -273,25 +274,25 @@ def build_maps():
     )
     weave_var = (weave - 0.5) * 0.060 + (slub - 0.5) * 0.045
 
-    # High-contrast draped cloth folds, pinched creases, and diagonal wind-tension wrinkles
-    warp_u = (rumple_n - 0.5) * 0.42 + (patch - 0.5) * 0.30
-    ph_a = (uu * 4.5 + vv * 2.2 + warp_u) * tau
-    ph_b = (uu * 7.5 - vv * 3.4 + (dirt - 0.5) * 0.45) * tau
-    ph_c = (uu * 13.0 + vv * 5.8 + (patch - 0.5) * 0.65) * tau
+    # Organic broad draped cloth folds & soft asymmetric wind-tension creases (no regular striping)
+    warp_u = (rumple_n - 0.5) * 0.68 + (patch - 0.5) * 0.42
+    ph_a = (uu * 2.2 + vv * 1.4 + warp_u) * tau
+    ph_b = (uu * 3.6 - vv * 2.1 + (dirt - 0.5) * 0.58) * tau
+    ph_c = (uu * 6.2 + vv * 3.1 + (patch - 0.5) * 0.85) * tau
 
     drape_a = np.sin(ph_a) + 0.35 * np.sin(2.0 * ph_a - 0.5)
     drape_b = np.sin(ph_b) + 0.30 * np.sin(2.0 * ph_b + 0.4)
     wind_crease = np.sin(ph_c)
 
     fold_crease = (
-        np.clip(-drape_a / 1.35, 0.0, 1.0) ** 1.75 * 0.42
-        + np.clip(-drape_b / 1.30, 0.0, 1.0) ** 1.85 * 0.26
-        + np.clip(-wind_crease, 0.0, 1.0) ** 2.0 * 0.16
+        np.clip(-drape_a / 1.35, 0.0, 1.0) ** 1.85 * 0.38
+        + np.clip(-drape_b / 1.30, 0.0, 1.0) ** 1.95 * 0.22
+        + np.clip(-wind_crease, 0.0, 1.0) ** 2.1 * 0.11
     )
     fold_ridge = (
-        np.clip(drape_a / 1.35, 0.0, 1.0) ** 1.15 * 0.34
-        + np.clip(drape_b / 1.30, 0.0, 1.0) ** 1.2 * 0.22
-        + np.clip(wind_crease, 0.0, 1.0) * 0.14
+        np.clip(drape_a / 1.35, 0.0, 1.0) ** 1.15 * 0.32
+        + np.clip(drape_b / 1.30, 0.0, 1.0) ** 1.2 * 0.20
+        + np.clip(wind_crease, 0.0, 1.0) * 0.10
     )
 
     # Felled stitched canvas panel seams (4 panels along tent length)
@@ -322,11 +323,11 @@ def build_maps():
         + stitch * 0.65
         + fold_crease * 0.78
     )
-    bleach_r = fold_ridge * 0.11 - fold_crease * 0.14 + seam_hl * 0.06 + panel_tint + weave_var + (patch - 0.5) * 0.07
-    # Reference-matched dusty cream-taupe canvas (desaturated warm linen, not bright yellow)
-    r_r = np.clip(0.76 * (1.0 - stain_r * 0.44) + bleach_r + eave_dust * 0.05, 0.18, 0.90)
-    r_g = np.clip(0.70 * (1.0 - stain_r * 0.47) + bleach_r * 0.96 + eave_dust * 0.02, 0.15, 0.85)
-    r_b = np.clip(0.61 * (1.0 - stain_r * 0.51) + bleach_r * 0.92 - eave_dust * 0.03, 0.11, 0.77)
+    bleach_r = fold_ridge * 0.12 - fold_crease * 0.11 + seam_hl * 0.06 + panel_tint + weave_var + (patch - 0.5) * 0.06
+    # Reference-matched sun-bleached warm cream-ivory desert linen (pops against dark red rock behind)
+    r_r = np.clip(0.84 * (1.0 - stain_r * 0.38) + bleach_r + eave_dust * 0.04, 0.22, 0.94)
+    r_g = np.clip(0.78 * (1.0 - stain_r * 0.41) + bleach_r * 0.96 + eave_dust * 0.01, 0.19, 0.89)
+    r_b = np.clip(0.69 * (1.0 - stain_r * 0.45) + bleach_r * 0.92 - eave_dust * 0.03, 0.14, 0.82)
     albedo[m_roof] = np.stack([r_r, r_g, r_b], axis=-1)[m_roof]
     height[m_roof] = np.clip(
         0.50 + fold_ridge * 0.34 - fold_crease * 0.38 + weave * 0.18 + seam_hl * 0.16 - seam_shadow * 0.18 - stitch * 0.12 + (dirt - 0.5) * 0.10,
@@ -356,10 +357,10 @@ def build_maps():
         + stitch * 0.60
         + wall_crease * 0.78
     )
-    bleach_w = wall_ridge * 0.11 - wall_crease * 0.14 + seam_hl * 0.06 + panel_tint + weave_var + (patch - 0.5) * 0.07
-    w_r = np.clip(0.76 * (1.0 - stain_w * 0.43) + bleach_w + sand_stain * 0.05 - deep_hem * 0.08, 0.16, 0.89)
-    w_g = np.clip(0.70 * (1.0 - stain_w * 0.46) + bleach_w * 0.96 + sand_stain * 0.01 - deep_hem * 0.08, 0.13, 0.84)
-    w_b = np.clip(0.61 * (1.0 - stain_w * 0.51) + bleach_w * 0.92 - sand_stain * 0.04 - deep_hem * 0.06, 0.09, 0.76)
+    bleach_w = wall_ridge * 0.12 - wall_crease * 0.11 + seam_hl * 0.06 + panel_tint + weave_var + (patch - 0.5) * 0.06
+    w_r = np.clip(0.84 * (1.0 - stain_w * 0.38) + bleach_w + sand_stain * 0.04 - deep_hem * 0.08, 0.20, 0.93)
+    w_g = np.clip(0.78 * (1.0 - stain_w * 0.41) + bleach_w * 0.96 + sand_stain * 0.01 - deep_hem * 0.08, 0.17, 0.88)
+    w_b = np.clip(0.69 * (1.0 - stain_w * 0.45) + bleach_w * 0.92 - sand_stain * 0.04 - deep_hem * 0.06, 0.12, 0.81)
     albedo[m_wall] = np.stack([w_r, w_g, w_b], axis=-1)[m_wall]
     height[m_wall] = np.clip(
         0.50 + wall_ridge * 0.35 - wall_crease * 0.40 + weave * 0.18 + seam_hl * 0.16 - seam_shadow * 0.18 - stitch * 0.12 + (dirt - 0.5) * 0.10,

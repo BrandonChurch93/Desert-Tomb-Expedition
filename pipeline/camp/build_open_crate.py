@@ -222,14 +222,14 @@ def build_maps():
     knot2 = np.exp(-(((uu - 0.74) / 0.042) ** 2 + ((v_local - 0.60) / 0.15) ** 2)) * 0.28
     knot = knot1 + knot2
 
-    # Rich dark weathered driftwood-umber (contrasts cleanly with bright sand, golden straw & hero tools)
-    wood_val = 0.74 + tone + (fibers - 0.5) * 0.32 + (fine_fibers - 0.5) * 0.16 + (grain_n - 0.5) * 0.20
-    shade = np.clip(wood_val * (1.0 - seam * 0.68 - split * 0.42 - knot * 0.50) + bevel * 0.10, 0.12, 1.08)
-    dust = np.clip((dust_n - 0.46) * 0.85 + seam * 0.18, 0.0, 0.28)
+    # Sun-bleached rustic driftwood-umber (reference-matched grey-brown desert timber, crisp plank cracks)
+    wood_val = 0.72 + tone + (fibers - 0.5) * 0.34 + (fine_fibers - 0.5) * 0.18 + (grain_n - 0.5) * 0.22
+    shade = np.clip(wood_val * (1.0 - seam * 0.72 - split * 0.46 - knot * 0.52) + bevel * 0.11, 0.10, 1.06)
+    dust = np.clip((dust_n - 0.44) * 0.90 + seam * 0.20, 0.0, 0.30)
     albedo[m_wood] = np.stack([
-        np.clip((142.0 * shade + dust * 46.0) / 255.0, 0.08, 0.76),
-        np.clip((112.0 * shade + dust * 38.0) / 255.0, 0.06, 0.64),
-        np.clip((79.0 * shade + dust * 30.0) / 255.0, 0.04, 0.50),
+        np.clip((134.0 * shade + dust * 52.0) / 255.0, 0.07, 0.74),
+        np.clip((114.0 * shade + dust * 46.0) / 255.0, 0.06, 0.65),
+        np.clip((90.0 * shade + dust * 38.0) / 255.0, 0.04, 0.55),
     ], axis=-1)[m_wood]
     height[m_wood] = np.clip(
         0.56 + (fibers - 0.5) * 0.28 + (fine_fibers - 0.5) * 0.14 + (grain_n - 0.5) * 0.14 - seam * 0.50 - split * 0.28 - knot * 0.22,
@@ -249,13 +249,13 @@ def build_maps():
     )
     m_straw = (vv >= 0.50) & (uu < 0.75)
     albedo[m_straw] = np.stack([
-        np.clip(0.70 + stalks, 0.32, 0.90),
-        np.clip(0.55 + stalks * 0.85, 0.24, 0.76),
-        np.clip(0.24 + stalks * 0.50, 0.09, 0.40),
+        np.clip(0.62 + stalks * 1.15, 0.24, 0.84),
+        np.clip(0.49 + stalks * 0.95, 0.18, 0.70),
+        np.clip(0.28 + stalks * 0.60, 0.09, 0.42),
     ], axis=-1)[m_straw]
     height[m_straw] = np.clip(0.52 + stalks * 3.8, 0.04, 0.98)[m_straw]
-    rough[m_straw] = 0.94
-    ao[m_straw] = np.clip(0.76 + stalks * 1.4, 0.32, 1.0)[m_straw]
+    rough[m_straw] = 0.95
+    ao[m_straw] = np.clip(0.70 + stalks * 1.6, 0.26, 0.96)[m_straw]
 
     # 3. Dark interior shadow liner & forged iron nail heads (v >= 0.50, u >= 0.75)
     m_iron = (vv >= 0.50) & (uu >= 0.75)
