@@ -1,6 +1,6 @@
 # Job 494xa, order 495fk: the "before" set on a rented card (NOT SUBMITTED, a measurement record)
 
-Written 12:12 AM MST Sat Dec 26, 2026 by gpu_headset_measurer. Measure only: nothing in the game was changed.
+Written 12:10 AM MST Sat Dec 26, 2026 by gpu_headset_measurer. Measure only: nothing in the game was changed.
 This is a software headset session on a rented card, not a physical Quest. Real Quest 3: UNKNOWN.
 Labels: MEASURED (I ran it and read the number), STATED (someone else's figure, or my estimate), UNKNOWN.
 
