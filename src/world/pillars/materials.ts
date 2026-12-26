@@ -234,14 +234,14 @@ float pWallNoise(vec2 p) {
     float notFarDoorJamb = 1.0 - (1.0 - smoothstep(1.42, 1.48, abs(vWallWorldPos.x))) * (1.0 - smoothstep(1.42, 1.48, vWallWorldPos.y));
     float farWallMask = (1.0 - smoothstep(-52.8, -52.1, vWallWorldPos.z)) * smoothstep(-53.04, -53.005, vWallWorldPos.z) * notFarDoorJamb;
     // Moody weathered sandstone atmospheric veil across the far end wall (no flat beige wash; SR1 04)
-    float farX = 1.0 - smoothstep(1.4, 4.6, abs(vWallWorldPos.x)) * 0.56;
-    float beamSide = 1.0 + smoothstep(-0.6, 2.8, vWallWorldPos.x) * 0.32;
-    float farCeilAo = 1.0 - smoothstep(3.10, 5.20, vWallWorldPos.y) * 0.62;
-    float corniceShadow = mix(0.62, 1.0, smoothstep(2.45, 3.05, vWallWorldPos.y));
+    float farX = 1.0 - smoothstep(1.4, 4.6, abs(vWallWorldPos.x)) * 0.44;
+    float beamSide = 1.0 + smoothstep(-0.6, 2.8, vWallWorldPos.x) * 0.36;
+    float farCeilAo = 1.0 - smoothstep(3.10, 5.20, vWallWorldPos.y) * 0.42;
+    float corniceShadow = mix(0.68, 1.0, smoothstep(2.45, 3.05, vWallWorldPos.y));
     float upperZone = step(2.35, vWallWorldPos.y);
     float farLift = mix(1.0, corniceShadow, upperZone);
-    vec3 dustyStone = max(diffuseColor.rgb, vec3(0.018, 0.014, 0.010));
-    totalEmissiveRadiance += (dustyStone * vec3(1.18, 0.88, 0.58) + vec3(0.008, 0.006, 0.003))
+    vec3 dustyStone = max(diffuseColor.rgb, vec3(0.024, 0.019, 0.013));
+    totalEmissiveRadiance += (dustyStone * vec3(1.52, 1.16, 0.78) + vec3(0.014, 0.010, 0.006))
       * farWallMask * farX * beamSide * farCeilAo * farLift * uSunPoolIntensity;
   }
   if (vWallWorldPos.z > -28.65 && uSunPoolIntensity > 0.001) {
@@ -382,16 +382,43 @@ float pCeilNoise(vec2 p) {
   });
 
   // Patinated bronze: baked offline maps (hall_bronze_{albedo,roughness,bump}.png) + baked vertex colors
+  // Directional sunlit/firelight Fresnel rim catch keeps stands 3D-sculpted verdigris bronze (never flat cutout or black silhouette; SR1 04)
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_patinated_bronze',
     bumpScale: 0.048,
-    color: 0xc2ab82,
-    roughness: 0.38,
-    metalness: 0.48,
-    emissive: new THREE.Color(0xe6b86a),
+    color: 0x8e987c,
+    roughness: 0.36,
+    metalness: 0.54,
+    emissive: new THREE.Color(0xc89a5c),
     emissiveIntensity: 0.0,
     vertexColors: true,
   });
+  patinatedBronze.onBeforeCompile = (shader) => {
+    shader.uniforms.uSunPoolIntensity = sunPoolUniform;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vBzWorldPos;\nvarying vec3 vBzWorldNorm;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvBzWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvBzWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uSunPoolIntensity;\nvarying vec3 vBzWorldPos;\nvarying vec3 vBzWorldNorm;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        if (uSunPoolIntensity > 0.001) {
+          vec3 _vDir = normalize(cameraPosition - vBzWorldPos);
+          vec3 _n = normalize(vBzWorldNorm);
+          float _fres = pow(1.0 - clamp(abs(dot(_n, _vDir)), 0.0, 1.0), 2.1);
+          float _topSun = clamp(dot(_n, normalize(vec3(-0.22, 0.86, -0.46))), 0.0, 1.0);
+          float _troughSide = clamp(dot(_n, normalize(vec3(sign(vBzWorldPos.x), 0.18, 0.35))), 0.0, 1.0);
+          // Warm golden-ivory solar rim on upper mirror bezel & turned verdigris stand + amber trough fire bounce
+          vec3 _rimCol = vec3(0.42, 0.36, 0.22) * _fres + vec3(0.36, 0.30, 0.18) * _topSun * (0.35 + 0.65 * _fres) + vec3(0.22, 0.13, 0.05) * _troughSide;
+          totalEmissiveRadiance += diffuseColor.rgb * _rimCol * uSunPoolIntensity;
+        }`,
+      );
+  };
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-rim-v1';
 
   // Polished antique bronze mirror plate: baked oval sheen & solar strike emissive maps (hall_mirror_face_{albedo,emissive}.png)
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({

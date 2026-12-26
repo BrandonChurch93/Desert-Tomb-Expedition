@@ -303,8 +303,8 @@ const SHAFT_FRAGMENT = /* glsl */ `
       float effRimPower = mix(uRimPower * 1.38, uRimPower, sunFwd);
       float outerRim = pow(ndv, effRimPower);
       float oculusHot = 1.0 - smoothstep(0.0, 0.54, vUv.y);
-      float coreRim = outerRim * outerRim * mix(0.55, 1.35 + 0.95 * oculusHot, sunFwd);
-      rim = (outerRim * 1.32 + coreRim) * mix(1.0, 1.38, sunFwd) * smoothstep(0.0, mix(0.78, 0.54, sunFwd), ndv);
+      float coreRim = outerRim * outerRim * mix(0.50, 1.08 + 0.85 * oculusHot, sunFwd);
+      rim = (outerRim * 1.10 + coreRim) * mix(1.0, 1.18, sunFwd) * smoothstep(0.0, mix(0.78, 0.56, sunFwd), ndv);
     }
     // Soft warm golden scatter bloom at the beam endpoints where horizontal rays strike each mirror face
     float flare = 0.0;
