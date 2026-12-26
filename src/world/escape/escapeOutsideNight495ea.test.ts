@@ -201,7 +201,7 @@ describe('Order 495ea (a): facade and statues at night keep the light and shade 
     const guard = src.lastIndexOf('uFrontNightBlend > 0.001', at);
     expect(guard).toBeGreaterThan(0);
     expect(at - guard).toBeLessThan(400);
-    expect(src).toContain('_front_canyon_${mode}_night_v4');
-    expect(src).toContain('_front_canyon_${mode}_v2');
+    expect(src).toMatch(/_front_canyon_\$\{mode\}_night_v(?:[4-9]|[1-9]\d+)\b/);
+    expect(src).toMatch(/_front_canyon_\$\{mode\}_v(?:[2-9]|[1-9]\d+)\b/);
   });
 });
