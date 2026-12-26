@@ -16,7 +16,7 @@ import math
 import os
 import sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(__file__))
 from glb_writer import MeshBuilder, make_transform, normal_from_height, save_png_rgb
@@ -222,40 +222,68 @@ def build_maps():
     knot2 = np.exp(-(((uu - 0.74) / 0.042) ** 2 + ((v_local - 0.60) / 0.15) ** 2)) * 0.28
     knot = knot1 + knot2
 
-    # Sun-bleached rustic driftwood-umber (reference-matched grey-brown desert timber, crisp plank cracks)
+    # Sun-bleached rustic driftwood-umber (reference-matched dusty grey-brown desert timber, crisp plank cracks)
     wood_val = 0.72 + tone + (fibers - 0.5) * 0.34 + (fine_fibers - 0.5) * 0.18 + (grain_n - 0.5) * 0.22
-    shade = np.clip(wood_val * (1.0 - seam * 0.72 - split * 0.46 - knot * 0.52) + bevel * 0.11, 0.10, 1.06)
-    dust = np.clip((dust_n - 0.44) * 0.90 + seam * 0.20, 0.0, 0.30)
+    shade = np.clip(wood_val * (1.0 - seam * 0.78 - split * 0.48 - knot * 0.52) + bevel * 0.15, 0.08, 1.08)
+    dust = np.clip((dust_n - 0.42) * 0.95 + seam * 0.18, 0.0, 0.32)
     albedo[m_wood] = np.stack([
-        np.clip((134.0 * shade + dust * 52.0) / 255.0, 0.07, 0.74),
-        np.clip((114.0 * shade + dust * 46.0) / 255.0, 0.06, 0.65),
-        np.clip((90.0 * shade + dust * 38.0) / 255.0, 0.04, 0.55),
+        np.clip((128.0 * shade + dust * 54.0) / 255.0, 0.06, 0.74),
+        np.clip((111.0 * shade + dust * 48.0) / 255.0, 0.05, 0.66),
+        np.clip((90.0 * shade + dust * 40.0) / 255.0, 0.04, 0.57),
     ], axis=-1)[m_wood]
     height[m_wood] = np.clip(
-        0.56 + (fibers - 0.5) * 0.28 + (fine_fibers - 0.5) * 0.14 + (grain_n - 0.5) * 0.14 - seam * 0.50 - split * 0.28 - knot * 0.22,
+        0.56 + (fibers - 0.5) * 0.28 + (fine_fibers - 0.5) * 0.14 + (grain_n - 0.5) * 0.14 - seam * 0.56 - split * 0.30 - knot * 0.22,
         0.03,
         0.97,
     )[m_wood]
-    ao[m_wood] = np.clip(0.90 - seam * 0.52 - split * 0.26 - knot * 0.30, 0.28, 1.0)[m_wood]
-    rough[m_wood] = np.clip(0.88 + seam * 0.09 + dust * 0.12 - fibers * 0.05, 0.78, 0.99)[m_wood]
+    ao[m_wood] = np.clip(0.90 - seam * 0.58 - split * 0.28 - knot * 0.30, 0.24, 1.0)[m_wood]
+    rough[m_wood] = np.clip(0.89 + seam * 0.09 + dust * 0.11 - fibers * 0.05, 0.78, 0.99)[m_wood]
 
-    # 2. Rich multi-layered golden-wheat dry straw with crisp interstitial shadow depth (v >= 0.50, u < 0.75)
-    straw_n = smooth_n(40, 40)
-    stalks = (
-        np.sin((uu * 68.0 + vv * 44.0) * math.pi) * 0.09
-        + np.sin((uu * 42.0 - vv * 76.0) * math.pi) * 0.08
-        + np.sin((uu * 104.0 + vv * 18.0) * math.pi) * 0.05
-        + (straw_n - 0.5) * 0.12
-    )
-    m_straw = (vv >= 0.50) & (uu < 0.75)
-    albedo[m_straw] = np.stack([
-        np.clip(0.62 + stalks * 1.15, 0.24, 0.84),
-        np.clip(0.49 + stalks * 0.95, 0.18, 0.70),
-        np.clip(0.28 + stalks * 0.60, 0.09, 0.42),
-    ], axis=-1)[m_straw]
-    height[m_straw] = np.clip(0.52 + stalks * 3.8, 0.04, 0.98)[m_straw]
-    rough[m_straw] = 0.95
-    ao[m_straw] = np.clip(0.70 + stalks * 1.6, 0.26, 0.96)[m_straw]
+    # 2. Fine crisscrossed dry desert hay/straw wisps over deep shadowed cavity bed (v >= 0.50, u < 0.75)
+    sw, sh = int(size * 0.75), size - int(size * 0.50)
+    straw_col_img = Image.new("RGB", (sw, sh), (48, 36, 20))
+    straw_h_img = Image.new("L", (sw, sh), 42)
+    straw_ao_img = Image.new("L", (sw, sh), 64)
+    dc = ImageDraw.Draw(straw_col_img)
+    dh = ImageDraw.Draw(straw_h_img)
+    da = ImageDraw.Draw(straw_ao_img)
+    # Layer 4 depth passes of crisp crisscrossed straw stalks from dark shaded base to sun-caught wisps
+    for layer, (count, width_px, base_rgb, h_val, ao_val) in enumerate([
+        (900, 2, (82, 63, 34), 96, 118),
+        (1100, 2, (118, 92, 50), 152, 165),
+        (1200, 1, (158, 127, 72), 205, 208),
+        (750, 1, (196, 162, 98), 242, 238),
+    ]):
+        for _ in range(count):
+            cx = float(rng.uniform(-16, sw + 16))
+            cy = float(rng.uniform(-16, sh + 16))
+            ang = float(rng.uniform(0.0, math.pi))
+            length = float(rng.uniform(14.0, 44.0))
+            dx = math.cos(ang) * length * 0.5
+            dy = math.sin(ang) * length * 0.5
+            tint = float(rng.uniform(0.84, 1.16))
+            rgb = tuple(int(np.clip(c * tint, 18, 238)) for c in base_rgb)
+            pts = [(cx - dx, cy - dy), (cx + dx, cy + dy)]
+            dc.line(pts, fill=rgb, width=width_px)
+            dh.line(pts, fill=int(np.clip(h_val * rng.uniform(0.88, 1.08), 20, 252)), width=width_px)
+            da.line(pts, fill=int(np.clip(ao_val * rng.uniform(0.88, 1.08), 30, 248)), width=width_px)
+
+    straw_rgb = np.asarray(straw_col_img, dtype=np.float32) / 255.0
+    straw_h = np.asarray(straw_h_img, dtype=np.float32) / 255.0
+    straw_ao = np.asarray(straw_ao_img, dtype=np.float32) / 255.0
+    # Darken perimeter near the 4 inner crate walls so the straw nest sits deep inside the wooden box
+    su = np.linspace(0.0, 1.0, sw, dtype=np.float32)[None, :]
+    sv = np.linspace(0.0, 1.0, sh, dtype=np.float32)[:, None]
+    edge_d = np.minimum(np.minimum(su, 1.0 - su), np.minimum(sv, 1.0 - sv))
+    cavity = np.clip(edge_d / 0.14, 0.0, 1.0) ** 0.75 * 0.42 + 0.58
+    straw_rgb = np.clip(straw_rgb * cavity[..., None], 0.04, 0.88)
+    straw_ao = np.clip(straw_ao * cavity, 0.20, 0.96)
+
+    y0 = size - sh
+    albedo[y0:size, 0:sw] = straw_rgb
+    height[y0:size, 0:sw] = straw_h
+    rough[y0:size, 0:sw] = 0.96
+    ao[y0:size, 0:sw] = straw_ao
 
     # 3. Dark interior shadow liner & forged iron nail heads (v >= 0.50, u >= 0.75)
     m_iron = (vv >= 0.50) & (uu >= 0.75)

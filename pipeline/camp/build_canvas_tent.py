@@ -264,34 +264,31 @@ def build_maps():
     streak = smooth_n(28)
     rumple_n = smooth_n(12)
 
-    # Heavy expedition duck-linen cross-weave
-    weave_u = np.sin(uu * 112.0 * tau) * 0.5 + 0.5
-    weave_v = np.sin(vv * 112.0 * tau) * 0.5 + 0.5
+    # Fine expedition cotton-duck canvas grain (NO coarse burlap/waffle grid)
+    fine_grain = smooth_n(128)
+    weave_u = np.sin(uu * 240.0 * tau) * 0.5 + 0.5
+    weave_v = np.sin(vv * 240.0 * tau) * 0.5 + 0.5
     weave = (weave_u + weave_v) * 0.5
-    slub = (
-        (np.sin(uu * 42.0 * tau + (dirt - 0.5) * 4.5) * 0.5 + 0.5) * 0.55
-        + (np.sin(vv * 52.0 * tau + (patch - 0.5) * 3.8) * 0.5 + 0.5) * 0.45
-    )
-    weave_var = (weave - 0.5) * 0.060 + (slub - 0.5) * 0.045
+    weave_var = (fine_grain - 0.5) * 0.032 + (weave - 0.5) * 0.012
 
-    # Organic broad draped cloth folds & soft asymmetric wind-tension creases (no regular striping)
-    warp_u = (rumple_n - 0.5) * 0.68 + (patch - 0.5) * 0.42
-    ph_a = (uu * 2.2 + vv * 1.4 + warp_u) * tau
-    ph_b = (uu * 3.6 - vv * 2.1 + (dirt - 0.5) * 0.58) * tau
-    ph_c = (uu * 6.2 + vv * 3.1 + (patch - 0.5) * 0.85) * tau
+    # Organic broad draped cloth folds & diagonal tension creases radiating from ridge & tie-points
+    warp_u = (rumple_n - 0.5) * 0.72 + (patch - 0.5) * 0.44
+    ph_a = (uu * 2.1 + vv * 1.65 + warp_u) * tau
+    ph_b = (uu * 3.4 - vv * 2.35 + (dirt - 0.5) * 0.62) * tau
+    ph_c = (uu * 5.8 + vv * 3.4 + (patch - 0.5) * 0.88) * tau
 
-    drape_a = np.sin(ph_a) + 0.35 * np.sin(2.0 * ph_a - 0.5)
-    drape_b = np.sin(ph_b) + 0.30 * np.sin(2.0 * ph_b + 0.4)
+    drape_a = np.sin(ph_a) + 0.38 * np.sin(2.0 * ph_a - 0.5)
+    drape_b = np.sin(ph_b) + 0.32 * np.sin(2.0 * ph_b + 0.4)
     wind_crease = np.sin(ph_c)
 
     fold_crease = (
-        np.clip(-drape_a / 1.35, 0.0, 1.0) ** 1.85 * 0.38
-        + np.clip(-drape_b / 1.30, 0.0, 1.0) ** 1.95 * 0.22
-        + np.clip(-wind_crease, 0.0, 1.0) ** 2.1 * 0.11
+        np.clip(-drape_a / 1.38, 0.0, 1.0) ** 1.75 * 0.42
+        + np.clip(-drape_b / 1.32, 0.0, 1.0) ** 1.85 * 0.26
+        + np.clip(-wind_crease, 0.0, 1.0) ** 2.0 * 0.12
     )
     fold_ridge = (
-        np.clip(drape_a / 1.35, 0.0, 1.0) ** 1.15 * 0.32
-        + np.clip(drape_b / 1.30, 0.0, 1.0) ** 1.2 * 0.20
+        np.clip(drape_a / 1.38, 0.0, 1.0) ** 1.15 * 0.36
+        + np.clip(drape_b / 1.32, 0.0, 1.0) ** 1.2 * 0.22
         + np.clip(wind_crease, 0.0, 1.0) * 0.10
     )
 
@@ -324,62 +321,62 @@ def build_maps():
         + fold_crease * 0.78
     )
     bleach_r = fold_ridge * 0.12 - fold_crease * 0.11 + seam_hl * 0.06 + panel_tint + weave_var + (patch - 0.5) * 0.06
-    # Reference-matched sun-bleached warm cream-ivory desert linen (pops against dark red rock behind)
-    r_r = np.clip(0.84 * (1.0 - stain_r * 0.38) + bleach_r + eave_dust * 0.04, 0.22, 0.94)
-    r_g = np.clip(0.78 * (1.0 - stain_r * 0.41) + bleach_r * 0.96 + eave_dust * 0.01, 0.19, 0.89)
-    r_b = np.clip(0.69 * (1.0 - stain_r * 0.45) + bleach_r * 0.92 - eave_dust * 0.03, 0.14, 0.82)
+    # Reference-matched sun-bleached warm cream-ivory cotton canvas (smooth fine grain, deep fold shadow)
+    r_r = np.clip(0.87 * (1.0 - stain_r * 0.35) + bleach_r + eave_dust * 0.03, 0.24, 0.95)
+    r_g = np.clip(0.82 * (1.0 - stain_r * 0.38) + bleach_r * 0.96 + eave_dust * 0.01, 0.20, 0.91)
+    r_b = np.clip(0.73 * (1.0 - stain_r * 0.42) + bleach_r * 0.92 - eave_dust * 0.03, 0.15, 0.84)
     albedo[m_roof] = np.stack([r_r, r_g, r_b], axis=-1)[m_roof]
     height[m_roof] = np.clip(
-        0.50 + fold_ridge * 0.34 - fold_crease * 0.38 + weave * 0.18 + seam_hl * 0.16 - seam_shadow * 0.18 - stitch * 0.12 + (dirt - 0.5) * 0.10,
+        0.50 + fold_ridge * 0.40 - fold_crease * 0.44 + (fine_grain - 0.5) * 0.045 + (weave - 0.5) * 0.022 + seam_hl * 0.14 - seam_shadow * 0.16 - stitch * 0.08 + (dirt - 0.5) * 0.08,
         0.02,
         0.98,
     )[m_roof]
-    ao[m_roof] = np.clip(0.92 - seam_shadow * 0.36 - eave_dust * 0.22 - fold_crease * 0.44, 0.32, 1.0)[m_roof]
-    rough[m_roof] = np.clip(0.90 + eave_dust * 0.06 + weave * 0.04, 0.87, 0.99)[m_roof]
+    ao[m_roof] = np.clip(0.93 - seam_shadow * 0.32 - eave_dust * 0.20 - fold_crease * 0.46, 0.32, 1.0)[m_roof]
+    rough[m_roof] = np.clip(0.91 + eave_dust * 0.05 + (fine_grain - 0.5) * 0.04, 0.88, 0.99)[m_roof]
 
     # 2. Outer WALL, GABLE & GATHERED FLAP canvas (0.34 <= v < 0.69)
     m_wall = (vv >= 0.34) & (vv < 0.69)
     v_wall = np.clip((vv - 0.34) / 0.35, 0.0, 1.0)
-    # Stronger vertical hanging folds on walls & entrance flaps
-    v_pleat = np.sin((uu * 9.0 + (patch - 0.5) * 0.55) * tau) + 0.38 * np.sin((uu * 18.0 + (dirt - 0.5) * 0.7) * tau)
-    wall_crease = np.clip(-v_pleat / 1.38, 0.0, 1.0) ** 1.65 * 0.44 + fold_crease * 0.55
-    wall_ridge = np.clip(v_pleat / 1.38, 0.0, 1.0) ** 1.15 * 0.34 + fold_ridge * 0.50
+    # Natural hanging gravity folds on walls & gathered entrance flaps (no harsh stripe frequency)
+    v_pleat = np.sin((uu * 7.5 + (patch - 0.5) * 0.65) * tau) + 0.36 * np.sin((uu * 14.5 + (dirt - 0.5) * 0.75) * tau)
+    wall_crease = np.clip(-v_pleat / 1.36, 0.0, 1.0) ** 1.65 * 0.46 + fold_crease * 0.52
+    wall_ridge = np.clip(v_pleat / 1.36, 0.0, 1.0) ** 1.15 * 0.36 + fold_ridge * 0.48
 
     hem_wave = 0.10 * np.sin(uu * tau * 3.0 + 0.8) + 0.06 * np.cos(uu * tau * 7.0 - 0.3) + 0.09 * (patch - 0.5)
-    sand_stain = np.clip((v_wall - 0.38 + hem_wave) / 0.62, 0.0, 1.0) ** 1.25
-    deep_hem = np.clip((v_wall - 0.74 + hem_wave * 0.6) / 0.26, 0.0, 1.0)
+    sand_stain = np.clip((v_wall - 0.40 + hem_wave) / 0.60, 0.0, 1.0) ** 1.25
+    deep_hem = np.clip((v_wall - 0.76 + hem_wave * 0.6) / 0.24, 0.0, 1.0)
     stain_w = (
-        (dirt - 0.42) * 0.40
-        + grime * 0.95
-        + (streak - 0.46) * 0.24
-        + sand_stain * 0.76
-        + seam_shadow
-        + stitch * 0.60
-        + wall_crease * 0.78
+        (dirt - 0.42) * 0.36
+        + grime * 0.90
+        + (streak - 0.46) * 0.22
+        + sand_stain * 0.72
+        + seam_shadow * 0.85
+        + stitch * 0.45
+        + wall_crease * 0.80
     )
-    bleach_w = wall_ridge * 0.12 - wall_crease * 0.11 + seam_hl * 0.06 + panel_tint + weave_var + (patch - 0.5) * 0.06
-    w_r = np.clip(0.84 * (1.0 - stain_w * 0.38) + bleach_w + sand_stain * 0.04 - deep_hem * 0.08, 0.20, 0.93)
-    w_g = np.clip(0.78 * (1.0 - stain_w * 0.41) + bleach_w * 0.96 + sand_stain * 0.01 - deep_hem * 0.08, 0.17, 0.88)
-    w_b = np.clip(0.69 * (1.0 - stain_w * 0.45) + bleach_w * 0.92 - sand_stain * 0.04 - deep_hem * 0.06, 0.12, 0.81)
+    bleach_w = wall_ridge * 0.13 - wall_crease * 0.11 + seam_hl * 0.05 + panel_tint + weave_var + (patch - 0.5) * 0.05
+    w_r = np.clip(0.87 * (1.0 - stain_w * 0.35) + bleach_w + sand_stain * 0.03 - deep_hem * 0.07, 0.22, 0.94)
+    w_g = np.clip(0.82 * (1.0 - stain_w * 0.38) + bleach_w * 0.96 + sand_stain * 0.01 - deep_hem * 0.07, 0.18, 0.90)
+    w_b = np.clip(0.73 * (1.0 - stain_w * 0.42) + bleach_w * 0.92 - sand_stain * 0.04 - deep_hem * 0.06, 0.13, 0.83)
     albedo[m_wall] = np.stack([w_r, w_g, w_b], axis=-1)[m_wall]
     height[m_wall] = np.clip(
-        0.50 + wall_ridge * 0.35 - wall_crease * 0.40 + weave * 0.18 + seam_hl * 0.16 - seam_shadow * 0.18 - stitch * 0.12 + (dirt - 0.5) * 0.10,
+        0.50 + wall_ridge * 0.40 - wall_crease * 0.44 + (fine_grain - 0.5) * 0.045 + (weave - 0.5) * 0.022 + seam_hl * 0.14 - seam_shadow * 0.16 - stitch * 0.08 + (dirt - 0.5) * 0.08,
         0.02,
         0.98,
     )[m_wall]
-    ao[m_wall] = np.clip(0.90 - seam_shadow * 0.35 - sand_stain * 0.30 - deep_hem * 0.18 - wall_crease * 0.46, 0.28, 1.0)[m_wall]
-    rough[m_wall] = np.clip(0.91 + sand_stain * 0.07 + weave * 0.04, 0.88, 0.99)[m_wall]
+    ao[m_wall] = np.clip(0.91 - seam_shadow * 0.32 - sand_stain * 0.28 - deep_hem * 0.16 - wall_crease * 0.48, 0.28, 1.0)[m_wall]
+    rough[m_wall] = np.clip(0.92 + sand_stain * 0.06 + (fine_grain - 0.5) * 0.04, 0.88, 0.99)[m_wall]
 
-    # 3. Inner liner region (0.69 <= v < 0.84): deep warm shadowed canvas interior
+    # 3. Inner liner region (0.69 <= v < 0.84): deep dark shaded tent cavity (high contrast behind sunlit flap)
     m_inner = (vv >= 0.69) & (vv < 0.84)
     albedo[m_inner] = np.stack([
-        np.clip(0.32 + weave_var * 0.6 + (patch - 0.5) * 0.05, 0.12, 0.45),
-        np.clip(0.25 + weave_var * 0.5 + (patch - 0.5) * 0.04, 0.09, 0.36),
-        np.clip(0.17 + weave_var * 0.4 + (patch - 0.5) * 0.03, 0.06, 0.26),
+        np.clip(0.18 + weave_var * 0.4 + (patch - 0.5) * 0.03, 0.07, 0.28),
+        np.clip(0.13 + weave_var * 0.3 + (patch - 0.5) * 0.02, 0.05, 0.22),
+        np.clip(0.09 + weave_var * 0.25 + (patch - 0.5) * 0.02, 0.03, 0.16),
     ], axis=-1)[m_inner]
-    height[m_inner] = np.clip(0.45 + weave * 0.20, 0.0, 1.0)[m_inner]
-    rough[m_inner] = 0.96
-    ao[m_inner] = 0.55
+    height[m_inner] = np.clip(0.45 + (fine_grain - 0.5) * 0.06, 0.0, 1.0)[m_inner]
+    rough[m_inner] = 0.97
+    ao[m_inner] = 0.34
 
     # 4. Wood poles & stakes (v >= 0.84, u < 0.54): weathered sun-baked cedar grain
     grain = np.sin(uu * 95.0 * math.pi + np.sin(vv * 18.0 * math.pi) * 1.8) * 0.06
