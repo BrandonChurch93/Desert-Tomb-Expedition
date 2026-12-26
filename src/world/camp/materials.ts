@@ -108,7 +108,7 @@ export function createCampMaterials(
     name: 'camp_sunset_sunbeam',
     map: fallbackBeam,
     transparent: true,
-    opacity: 0.25,
+    opacity: 0.38,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.FrontSide,
@@ -179,7 +179,7 @@ export function createCampMaterials(
     name: 'camp_desert_haze',
     map: fallbackHaze,
     transparent: true,
-    opacity: 0.25,
+    opacity: 0.26,
     depthWrite: false,
     side: THREE.DoubleSide,
   });

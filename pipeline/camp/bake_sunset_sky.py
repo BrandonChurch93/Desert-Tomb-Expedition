@@ -66,31 +66,32 @@ def main() -> None:
     u = x_idx / (w - 1)
     v = y_idx / (h - 1)
 
-    t_low = smoothstep(0.24, 0.38, v)
-    t_mid = smoothstep(0.36, 0.52, v)
-    t_high = smoothstep(0.50, 0.74, v)
+    t_low = smoothstep(0.22, 0.40, v)
+    t_mid = smoothstep(0.38, 0.58, v)
+    t_high = smoothstep(0.56, 0.80, v)
 
-    r = lerp(240.0, 218.0, t_low)
-    g = lerp(182.0, 156.0, t_low)
-    b = lerp(128.0, 128.0, t_low)
+    # Warm dusty golden-cream desert horizon matching approved Dig Camp reference
+    r = lerp(248.0, 234.0, t_low)
+    g = lerp(212.0, 192.0, t_low)
+    b = lerp(166.0, 154.0, t_low)
 
-    r = lerp(r, 156.0, t_mid)
-    g = lerp(g, 132.0, t_mid)
-    b = lerp(b, 148.0, t_mid)
+    r = lerp(r, 212.0, t_mid)
+    g = lerp(g, 178.0, t_mid)
+    b = lerp(b, 154.0, t_mid)
 
-    r = lerp(r, 108.0, t_high)
-    g = lerp(g, 114.0, t_high)
-    b = lerp(b, 148.0, t_high)
+    r = lerp(r, 154.0, t_high)
+    g = lerp(g, 148.0, t_high)
+    b = lerp(b, 162.0, t_high)
 
-    # Warm golden sunset bloom centered low in the upper-right notch
-    dx = (u - 0.61) * 1.95
-    dy = (v - 0.29) * 2.15
+    # Blazing golden-white upper-right sunset bloom behind the right canyon rim
+    dx = (u - 0.62) * 1.65
+    dy = (v - 0.31) * 1.85
     d = np.hypot(dx, dy)
-    sun_core = np.exp(-d * d * 15.0)
-    sun_halo = np.exp(-d * 2.65) * 0.64
-    r = r + sun_halo * 52.0 + sun_core * 70.0
-    g = g + sun_halo * 44.0 + sun_core * 82.0
-    b = b + sun_halo * 22.0 + sun_core * 76.0
+    sun_core = np.exp(-d * d * 10.5)
+    sun_halo = np.exp(-d * 1.95) * 0.82
+    r = r + sun_halo * 64.0 + sun_core * 88.0
+    g = g + sun_halo * 58.0 + sun_core * 96.0
+    b = b + sun_halo * 42.0 + sun_core * 92.0
 
     # Thin high-altitude cirrus cloud wisps
     cloud_band = smoothstep(0.30, 0.36, v) * (1.0 - smoothstep(0.82, 0.94, v))
