@@ -139,14 +139,15 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
           // Fine dusty desert sand drifts, weathered sandstone grit & tiny scattered rubble chips across aisle flagstones (SR1 04)
           vec2 _fxz = vContactWorldPos.xz;
           float _sandWave = pFloorNoise(_fxz * 0.95 + vec2(2.3, -1.7)) * 0.62 + pFloorNoise(_fxz * 2.8 + vec2(-1.1, 3.4)) * 0.38;
-          float _fineGrit = pFloorNoise(_fxz * 24.0) * 0.55 + pFloorHash(floor(_fxz * 78.0)) * 0.45;
-          float _pebble = smoothstep(0.84, 0.95, pFloorHash(floor(_fxz * 26.0 + vec2(4.1, 7.3))));
+          float _fineGrit = pFloorNoise(_fxz * 26.0) * 0.55 + pFloorHash(floor(_fxz * 84.0)) * 0.45;
+          float _pebble = smoothstep(0.81, 0.94, pFloorHash(floor(_fxz * 28.0 + vec2(4.1, 7.3))));
+          float _chip = smoothstep(0.88, 0.97, pFloorHash(floor(_fxz * 16.0 + vec2(-2.7, 5.9))));
           float _edgeSand = smoothstep(1.05, 2.25, abs(_fxz.x)) * 0.52;
-          float _sandMask = clamp((smoothstep(0.38, 0.78, _sandWave) * 0.44 + _edgeSand) * (0.45 + 0.55 * cAo), 0.0, 0.74);
-          vec3 _dustSandCol = vec3(0.66, 0.54, 0.39) * (0.86 + 0.28 * _fineGrit);
-          diffuseColor.rgb = mix(diffuseColor.rgb * (0.84 + 0.32 * _fineGrit), _dustSandCol, _sandMask) * mix(1.0, 0.42, _pebble * 0.72);
+          float _sandMask = clamp((smoothstep(0.38, 0.78, _sandWave) * 0.46 + _edgeSand) * (0.45 + 0.55 * cAo), 0.0, 0.76);
+          vec3 _dustSandCol = vec3(0.67, 0.55, 0.40) * (0.84 + 0.32 * _fineGrit);
+          diffuseColor.rgb = mix(diffuseColor.rgb * (0.82 + 0.36 * _fineGrit), _dustSandCol, _sandMask) * mix(1.0, 0.34, clamp(_pebble * 0.68 + _chip * 0.78, 0.0, 0.85));
           float farSealZone = step(vContactWorldPos.z, -48.0);
-          vec3 poolDiffTint = mix(vec3(1.24, 1.08, 0.82), vec3(1.28, 1.00, 0.58), farSealZone);
+          vec3 poolDiffTint = mix(vec3(1.42, 1.24, 0.94), vec3(1.36, 1.06, 0.62), farSealZone);
           diffuseColor.rgb *= cAo * (vec3(1.0) + sPool * poolDiffTint);
           `,
         )
@@ -154,12 +155,12 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
           '#include <emissivemap_fragment>',
           `
           #include <emissivemap_fragment>
-          vec3 poolEmTint = mix(vec3(0.58, 0.46, 0.26), vec3(0.66, 0.46, 0.22), farSealZone);
+          vec3 poolEmTint = mix(vec3(0.76, 0.62, 0.36), vec3(0.74, 0.52, 0.24), farSealZone);
           totalEmissiveRadiance += diffuseColor.rgb * sPool * poolEmTint;
           `,
         );
     };
-    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v5';
+    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v6';
   };
 
   const sandstoneFloor = new THREE.MeshStandardMaterial({
@@ -216,6 +217,13 @@ float pWallNoise(vec2 p) {
         `#include <color_fragment>
   vec4 wallMask = texture2D(uWallMaskMap, vWallUv1);
   diffuseColor.rgb *= wallMask.rgb;
+  // Dramatic dark charred soot streaks rising from the fire troughs up the side sandstone ashlar walls (SR1 04)
+  if (abs(vWallWorldPos.x) > 4.45 && vWallWorldPos.z < -28.0 && vWallWorldPos.z > -52.2) {
+    float _plume = pWallNoise(vec2(vWallWorldPos.z * 0.52, vWallWorldPos.y * 0.14)) * 0.65 + pWallNoise(vec2(vWallWorldPos.z * 1.45, vWallWorldPos.y * 0.38)) * 0.35;
+    float _sootHeight = smoothstep(-2.75, -1.65, vWallWorldPos.y) * (1.0 - smoothstep(0.65, 3.85, vWallWorldPos.y));
+    float _charMask = clamp(smoothstep(0.32, 0.78, _plume) * _sootHeight * 0.78 + wallMask.a * 0.42, 0.0, 0.84);
+    diffuseColor.rgb *= mix(1.0, 0.26, _charMask);
+  }
   // Weathered sandstone ashlar block courses on the far end wall above & around the door surround (SR1 04)
   if (vWallWorldPos.z < -52.1 && vWallWorldPos.z > -53.04) {
     float _row = vWallWorldPos.y * 1.65;
@@ -264,7 +272,7 @@ float pWallNoise(vec2 p) {
     float upperZone = step(2.35, vWallWorldPos.y);
     float farLift = mix(1.0, corniceShadow, upperZone);
     vec3 dustyStone = max(diffuseColor.rgb, vec3(0.024, 0.019, 0.013));
-    totalEmissiveRadiance += (dustyStone * vec3(1.52, 1.16, 0.78) + vec3(0.014, 0.010, 0.006))
+    totalEmissiveRadiance += (dustyStone * vec3(1.88, 1.46, 0.98) + vec3(0.020, 0.015, 0.009))
       * farWallMask * farX * beamSide * farCeilAo * farLift * uSunPoolIntensity;
   }
   if (vWallWorldPos.z > -28.65 && uSunPoolIntensity > 0.001) {
@@ -281,7 +289,7 @@ float pWallNoise(vec2 p) {
   }`,
       );
   };
-  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-image-maps-v2';
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-image-maps-v3';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_debris_sandstone',
