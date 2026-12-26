@@ -220,8 +220,7 @@ def build_cheek_shoulder(side: int) -> tuple[np.ndarray, np.ndarray, np.ndarray,
     return verts_arr, norms, uvs_arr, cols_arr, idx_arr
 
 
-def write_glb(
-    gltf: dict,
+def pack_mesh_buffers(
     trans: np.ndarray,
     scale: np.ndarray,
     pos: np.ndarray,
@@ -229,7 +228,7 @@ def write_glb(
     uv: np.ndarray,
     col: np.ndarray,
     idx: np.ndarray,
-) -> bytes:
+):
     n_verts = len(pos)
     n_idx = len(idx)
 
@@ -257,28 +256,84 @@ def write_glb(
     if len(b4) % 4:
         b4 += b"\x00" * (4 - (len(b4) % 4))
 
-    off0 = 0
-    off1 = off0 + len(b0)
-    off2 = off1 + len(b1)
-    off3 = off2 + len(b2)
-    off4 = off3 + len(b3)
-    blob = b0 + b1 + b2 + b3 + b4
+    return (b0, b1, b2, b3, b4, n_verts, n_idx, pos_min, pos_max)
 
+
+def write_glb_two_meshes(
+    gltf: dict,
+    trans: np.ndarray,
+    scale: np.ndarray,
+    main_mesh: tuple,
+    cheek_mesh: tuple,
+) -> bytes:
+    m0 = pack_mesh_buffers(trans, scale, *main_mesh)
+    m1 = pack_mesh_buffers(trans, scale, *cheek_mesh)
+
+    blob_parts = []
+    buffer_views = []
+    accessors = []
+    cursor = 0
+
+    for (b0, b1, b2, b3, b4, n_verts, n_idx, pos_min, pos_max) in (m0, m1):
+        bv_base = len(buffer_views)
+        for data, stride, byte_len, target in (
+            (b0, 8, len(b0), 34962),
+            (b1, 4, len(b1), 34962),
+            (b2, 8, len(b2), 34962),
+            (b3, 4, len(b3), 34962),
+            (b4, None, n_idx * 2, 34963),
+        ):
+            bv = {"buffer": 0, "byteOffset": cursor, "byteLength": byte_len, "target": target}
+            if stride is not None:
+                bv["byteStride"] = stride
+            buffer_views.append(bv)
+            blob_parts.append(data)
+            cursor += len(data)
+        accessors.extend([
+            {"bufferView": bv_base + 0, "componentType": 5122, "count": n_verts, "type": "VEC3", "min": pos_min, "max": pos_max},
+            {"bufferView": bv_base + 1, "componentType": 5120, "normalized": True, "count": n_verts, "type": "VEC3"},
+            {"bufferView": bv_base + 2, "componentType": 5126, "count": n_verts, "type": "VEC2"},
+            {"bufferView": bv_base + 3, "componentType": 5121, "normalized": True, "count": n_verts, "type": "VEC3"},
+            {"bufferView": bv_base + 4, "componentType": 5123, "count": n_idx, "type": "SCALAR"},
+        ])
+
+    blob = b"".join(blob_parts)
+    base_node = gltf["nodes"][0]
+    gltf["scenes"] = [{"nodes": [0, 1]}]
+    gltf["nodes"] = [
+        base_node,
+        {
+            "name": "camp_canyon_mouth_cheeks",
+            "mesh": 1,
+            "translation": base_node["translation"],
+            "scale": base_node["scale"],
+        },
+    ]
+    gltf["meshes"] = [
+        {
+            "name": "camp_red_rock_cliffs_mesh",
+            "primitives": [
+                {
+                    "attributes": {"POSITION": 0, "NORMAL": 1, "TEXCOORD_0": 2, "COLOR_0": 3},
+                    "indices": 4,
+                    "mode": 4,
+                }
+            ],
+        },
+        {
+            "name": "camp_canyon_mouth_cheeks",
+            "primitives": [
+                {
+                    "attributes": {"POSITION": 5, "NORMAL": 6, "TEXCOORD_0": 7, "COLOR_0": 8},
+                    "indices": 9,
+                    "mode": 4,
+                }
+            ],
+        },
+    ]
     gltf["buffers"] = [{"byteLength": len(blob)}]
-    gltf["bufferViews"] = [
-        {"buffer": 0, "byteOffset": off0, "byteLength": len(b0), "target": 34962, "byteStride": 8},
-        {"buffer": 0, "byteOffset": off1, "byteLength": len(b1), "target": 34962, "byteStride": 4},
-        {"buffer": 0, "byteOffset": off2, "byteLength": len(b2), "target": 34962, "byteStride": 8},
-        {"buffer": 0, "byteOffset": off3, "byteLength": len(b3), "target": 34962, "byteStride": 4},
-        {"buffer": 0, "byteOffset": off4, "byteLength": n_idx * 2, "target": 34963},
-    ]
-    gltf["accessors"] = [
-        {"bufferView": 0, "componentType": 5122, "count": n_verts, "type": "VEC3", "min": pos_min, "max": pos_max},
-        {"bufferView": 1, "componentType": 5120, "normalized": True, "count": n_verts, "type": "VEC3"},
-        {"bufferView": 2, "componentType": 5126, "count": n_verts, "type": "VEC2"},
-        {"bufferView": 3, "componentType": 5121, "normalized": True, "count": n_verts, "type": "VEC3"},
-        {"bufferView": 4, "componentType": 5123, "count": n_idx, "type": "SCALAR"},
-    ]
+    gltf["bufferViews"] = buffer_views
+    gltf["accessors"] = accessors
 
     jbytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
     while len(jbytes) % 4:
@@ -317,35 +372,43 @@ def main() -> None:
         col[vi, 1] = np.clip(col[vi, 1] * 0.54, 0.0, 1.0)
         col[vi, 2] = np.clip(col[vi, 2] * 0.44, 0.0, 1.0)
 
-    # 2. Append left & right broad Petra-style sandstone canyon-mouth cheek shoulders
+    # 2. Build left & right broad Petra-style sandstone canyon-mouth cheek shoulders
+    #    as a separate named node (`camp_canyon_mouth_cheeks`) so night escape can
+    #    hide them cleanly without affecting Escape Outside's canyon-mouth framing.
     parts = [build_cheek_shoulder(-1), build_cheek_shoulder(+1)]
-    all_pos = [pos]
-    all_norm = [norm]
-    all_uv = [uv]
-    all_col = [col]
-    all_idx = [idx]
-    v_offset = orig_verts
+    cheek_pos = []
+    cheek_norm = []
+    cheek_uv = []
+    cheek_col = []
+    cheek_idx = []
+    v_offset = 0
 
     for vp, vn, vu, vc, vi_arr in parts:
-        all_pos.append(vp)
-        all_norm.append(vn)
-        all_uv.append(vu)
-        all_col.append(vc)
-        all_idx.append(vi_arr + v_offset)
+        cheek_pos.append(vp)
+        cheek_norm.append(vn)
+        cheek_uv.append(vu)
+        cheek_col.append(vc)
+        cheek_idx.append(vi_arr + v_offset)
         v_offset += len(vp)
 
-    out_pos = np.vstack(all_pos)
-    out_norm = np.vstack(all_norm)
-    out_uv = np.vstack(all_uv)
-    out_col = np.vstack(all_col)
-    out_idx = np.concatenate(all_idx)
+    c_pos = np.vstack(cheek_pos)
+    c_norm = np.vstack(cheek_norm)
+    c_uv = np.vstack(cheek_uv)
+    c_col = np.vstack(cheek_col)
+    c_idx = np.concatenate(cheek_idx)
 
-    out_bytes = write_glb(gltf, trans, scale, out_pos, out_norm, out_uv, out_col, out_idx)
+    out_bytes = write_glb_two_meshes(
+        gltf,
+        trans,
+        scale,
+        (pos, norm, uv, col, idx),
+        (c_pos, c_norm, c_uv, c_col, c_idx),
+    )
     OUT_GLB.write_bytes(out_bytes)
     print(
         f"Updated {OUT_GLB.relative_to(REPO)}: {len(raw)} B -> {len(out_bytes)} B "
-        f"(+{len(out_bytes) - len(raw)} B), verts {orig_verts}->{len(out_pos)}, "
-        f"tris {orig_tris}->{len(out_idx)//3}, overhang verts warmed={len(oh_indices)}"
+        f"(+{len(out_bytes) - len(raw)} B), main verts={orig_verts} tris={orig_tris}, "
+        f"cheeks verts={len(c_pos)} tris={len(c_idx)//3}, overhang verts warmed={len(oh_indices)}"
     )
 
 

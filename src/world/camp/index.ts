@@ -388,7 +388,6 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     const nightBlend = readEscapeNightBlend(root);
     const dayWeight = Math.max(0, 1 - nightBlend);
     canyonRimLight.intensity = canyonRimBaseIntensity * dayWeight;
-    canyonRimLight.visible = nightBlend < 0.99;
     materials.sunbeam.opacity = baseSunbeamOpacity * dayWeight;
     sunbeamsMesh.visible = nightBlend < 0.99;
     const showGroundShadows = campPropsLoaded && nightBlend < 0.05;
@@ -402,6 +401,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
         m.castShadow = !useNightCliffs;
         m.renderOrder = useNightCliffs ? 5 : 0;
         m.receiveShadow = !useNightCliffs;
+        if (m.name === 'camp_canyon_mouth_cheeks') {
+          m.visible = !useNightCliffs;
+        }
       }
       setCampAssetNightBlend(loadedCliffs, nightBlend);
     }
