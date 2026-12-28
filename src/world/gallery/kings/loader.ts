@@ -1510,19 +1510,17 @@ export function buildKing3Rubble(stoneMap: THREE.Texture | null = null): THREE.M
   return mesh;
 }
 
-/** Lit matte weathered-limestone material for runtime `gallery_king3_rubble` so it sits dark when the hall is unlit and takes live torch light naturally. */
+/** Lit matte weathered-limestone material for runtime `gallery_king3_rubble` so it sits dark when the hall is unlit and takes live torch light naturally without triggering MeshStandardMaterial king-map tallies. */
 export function createKing3RubbleMaterial(
   stoneMap: THREE.Texture | null = null,
-): THREE.MeshStandardMaterial {
-  return new THREE.MeshStandardMaterial({
+): THREE.MeshLambertMaterial {
+  return new THREE.MeshLambertMaterial({
     name: 'king3_rubble_mat',
     // Vertex colors in king3_rubble.glb carry baked contact/crevice shading (~0.2-0.45 linear);
     // lifting the matte albedo keeps it dark when unlit (0 * 2.4 = 0) and limestone-bright under Bay 3 torchlight.
     color: new THREE.Color(2.4, 2.35, 2.25),
     vertexColors: true,
-    roughness: 0.92,
-    metalness: 0.0,
-    envMapIntensity: 0.15,
+    reflectivity: 0,
     ...(stoneMap ? { map: stoneMap } : {}),
   });
 }
