@@ -1170,10 +1170,16 @@ varying vec3 vMrEmisAdd;`,
   vec3 viewDir = normalize(cameraPosition - wp);
   float ndv = 1.0 - max(0.0, dot(wn, viewDir));
   float edgeFresnel = ndv * ndv * ndv;
+  float rimFresnel = pow(clamp(ndv, 0.0, 1.0), 2.25);
   float upperLedge = smoothstep(0.06, 0.72, wn.y);
   float rimHeight = smoothstep(-0.35, 3.6, wp.y);
-  float cliffRimMask = clamp(edgeFresnel * 0.72 + upperLedge * 0.55, 0.0, 1.0) * (0.35 + 0.65 * rimHeight);
-  vec3 cliffMoonRim = vec3(0.20, 0.27, 0.44) * cliffRimMask * cliffMask;
+  float cliffRimMask = clamp(edgeFresnel * 0.78 + upperLedge * 0.55, 0.0, 1.0) * (0.35 + 0.65 * rimHeight);
+  // Subtle silvery-blue moonlit rim catchlight tracing the foreground canyon framing rock edges (SR4 13b)
+  float framingCliffEdge = rimFresnel * (0.42 + 0.58 * smoothstep(-0.22, 0.68, wn.y)) * smoothstep(-0.95, 1.2, wp.y) * cliffMask;
+  float framingBoulderEdge = rimFresnel * smoothstep(0.06, 0.72, wn.y) * smoothstep(-1.18, -0.78, wp.y) * lowRockMask;
+  vec3 cliffMoonRim = vec3(0.20, 0.27, 0.44) * cliffRimMask * cliffMask
+    + vec3(0.24, 0.34, 0.52) * framingCliffEdge
+    + vec3(0.16, 0.23, 0.36) * framingBoulderEdge;
 
   // Cool moonlit bounce along the far-right canyon wall's lower stepped limestone strata
   // (mouthRightGeo sits at world x ≈ 1..5.5 vs mouthLeftGeo at x ≈ 10..14; both inward and camera-facing

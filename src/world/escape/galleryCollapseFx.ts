@@ -427,14 +427,49 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
     [1.04, 0.82, 0.50],
     [0.84, 0.64, 0.36],
   );
-  // Warm amber-gold backlit dust billow around the crash base of the toppling mid-gallery column
-  // (x ≈ -0.55, z ≈ -94.2) so the leaning column anchors into a dramatic torchlit collapse plume (SR3 12 B)
+  // Warm amber-gold backlit dust billows swirling around the tilting mid-gallery column
+  // (crash base, mid-shaft shear, and leaning capital) and mid-aisle ceiling sand-streams (SR3 12 B)
   pushQuad(
     -0.55, -1.76, -94.2,
-    2.45, 0, -0.18,
-    0, 1.05, 0,
+    2.55, 0, -0.18,
+    0, 1.12, 0,
+    [1.14, 0.90, 0.54],
+    [1.00, 0.76, 0.44],
+  );
+  pushQuad(
+    0.72, -1.25, -96.1,
+    1.85, 0.24, -0.14,
+    -0.28, 1.05, 0.06,
+    [1.16, 0.92, 0.56],
+    [0.92, 0.70, 0.38],
+  );
+  pushQuad(
+    0.35, -0.35, -95.4,
+    1.75, -0.18, 0.12,
+    0.26, 0.98, -0.05,
     [1.12, 0.88, 0.52],
-    [0.98, 0.74, 0.42],
+    [0.86, 0.64, 0.34],
+  );
+  pushQuad(
+    -1.25, -0.75, -94.6,
+    1.95, 0.12, -0.15,
+    -0.18, 1.18, 0.05,
+    [1.14, 0.90, 0.54],
+    [0.88, 0.66, 0.36],
+  );
+  pushQuad(
+    0.18, -0.55, -89.8,
+    2.15, 0.08, -0.12,
+    0.14, 1.32, 0.04,
+    [1.12, 0.88, 0.52],
+    [0.86, 0.64, 0.34],
+  );
+  pushQuad(
+    1.05, -0.90, -86.2,
+    1.90, -0.10, 0.12,
+    -0.16, 1.18, -0.04,
+    [1.10, 0.86, 0.50],
+    [0.84, 0.62, 0.34],
   );
   // Warm amber-gold backlit collapse-dust veil framing the far gallery doorway aperture
   // (z ≈ -74.5) so the corridor vanishing point glows with backlit golden dust (SR3 12 B)
@@ -446,23 +481,30 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
     [1.00, 0.72, 0.38],
   );
 
-  // Subtle trailing dust streaks rising behind the mid-air falling stone chunks
-  // against the dark ceiling void (merged into the same draw call; 0 added dc/tex)
+  // Falling sandstone debris & trailing dust streaks descending from the ceiling breaches
+  // and shearing off the tilting pillar (merged into the same draw call; 0 added dc/tex)
   const streakSpecs: Array<[number, number, number, number, number, number]> = [
-    [-0.45, 2.55, -96.4, 0.34, 1.45, 0.07],
-    [0.58, 2.35, -95.8, 0.38, 1.50, -0.05],
-    [-1.25, 1.85, -98.0, 0.32, 1.35, 0.08],
-    [1.15, 2.40, -96.5, 0.36, 1.40, -0.07],
-    [-1.85, 2.10, -98.8, 0.30, 1.25, 0.05],
-    [0.08, 1.75, -91.5, 0.40, 1.45, 0.04],
+    [-0.45, 2.55, -96.4, 0.36, 1.55, 0.08],
+    [0.58, 2.35, -95.8, 0.40, 1.60, -0.06],
+    [-1.25, 1.85, -98.0, 0.34, 1.45, 0.09],
+    [1.15, 2.40, -96.5, 0.38, 1.50, -0.08],
+    [-1.85, 2.10, -98.8, 0.32, 1.35, 0.06],
+    [0.08, 1.75, -91.5, 0.42, 1.55, 0.05],
+    // Additional falling debris streaks flanking the tilting pillar & mid-gallery sand streams
+    [-0.88, 1.15, -95.3, 0.28, 1.48, 0.14],
+    [0.92, 0.75, -96.2, 0.30, 1.42, -0.16],
+    [-1.52, 0.85, -94.8, 0.34, 1.62, 0.07],
+    [0.24, 1.35, -89.6, 0.38, 1.68, -0.05],
+    [1.12, 1.25, -86.1, 0.34, 1.55, -0.06],
+    [-0.18, 0.15, -93.8, 0.26, 1.30, 0.18],
   ];
   for (const [cx, cy, cz, hw, hh, skewX] of streakSpecs) {
     pushQuad(
       cx, cy, cz,
       hw, 0, 0.06,
       skewX, hh, 0,
-      [0.88, 0.68, 0.38],
-      [0.36, 0.26, 0.14],
+      [1.02, 0.80, 0.46],
+      [0.42, 0.30, 0.16],
     );
   }
 
@@ -1129,7 +1171,7 @@ totalEmissiveRadiance += vec3(0.115, 0.072, 0.026) * fgRim * fgEdgeMask;`,
       vertexColors: true,
       ...(dustFalloffTex ? { map: dustFalloffTex } : { color: 0xc8a06a }),
       transparent: true,
-      opacity: 0.25,
+      opacity: 0.33,
       depthWrite: false,
       side: THREE.DoubleSide,
     });
