@@ -368,13 +368,13 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
             '#include <lights_fragment_end>',
             `#include <lights_fragment_end>
             if ( uBurialVesselFireLit > 0.001 ) {
-              // Warm oil-flame rim catch on the sculpted dark animal-head canopic lid (zero when fires are out)
-              float _lidMask = smoothstep( 0.265, 0.305, vAlabPos.y );
+              // Warm oil-flame rim catch on the sculpted dark animal-head canopic lid & gilded collar trim (zero when fires are out, polish 174)
+              float _lidMask = smoothstep( 0.22, 0.30, vAlabPos.y );
               if ( _lidMask > 0.001 ) {
                 float _jf1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
                 float _jRim = _jf1 * _jf1 * _jf1;
-                reflectedLight.indirectSpecular += ( vec3( 0.16, 0.070, 0.016 ) * _jRim
-                  + vec3( 0.016, 0.007, 0.002 ) * _jf1 ) * _lidMask * uBurialVesselFireLit;
+                reflectedLight.indirectSpecular += ( vec3( 0.26, 0.125, 0.032 ) * _jRim
+                  + vec3( 0.028, 0.014, 0.004 ) * _jf1 ) * _lidMask * uBurialVesselFireLit;
               }
             }`,
           );
@@ -411,7 +411,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
               float _vShoulder = smoothstep( 0.06, 0.24, vVesselPos.y );
               reflectedLight.indirectDiffuse += ( vec3( 0.56, 0.22, 0.040 ) * _vRim * ( 0.30 + 1.45 * diffuseColor.rgb )
                 + vec3( 0.070, 0.028, 0.007 ) * diffuseColor.rgb * _vShoulder ) * uBurialVesselFireLit;
-              reflectedLight.indirectSpecular += vec3( 0.26, 0.11, 0.024 ) * _vRim * _vShoulder * uBurialVesselFireLit;
+              reflectedLight.indirectSpecular += vec3( 0.34, 0.155, 0.036 ) * _vRim * _vShoulder * uBurialVesselFireLit;
             }`,
           );
       };
