@@ -60,8 +60,9 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
     { z: -63.05, y: -0.40, w: 3.3, h: 4.8, u0: 0.502, u1: 0.998 },
     { z: -61.55, y: -3.05, w: 4.8, h: 2.8, u0: 0.002, u1: 0.498, feathered: true },
     { z: -59.85, y: -3.25, w: 5.0, h: 2.6, u0: 0.002, u1: 0.498, feathered: true },
-    { z: -62.10, y: -4.45, w: 5.2, h: 2.5, u0: 0.002, u1: 0.498, feathered: true, tint: [0.095, 0.054, 0.022] },
-    { z: -59.35, y: -4.65, w: 5.4, h: 2.4, u0: 0.002, u1: 0.498, feathered: true, tint: [0.062, 0.035, 0.014] },
+    { z: -62.10, y: -4.45, w: 5.2, h: 2.5, u0: 0.002, u1: 0.498, feathered: true, tint: [0.105, 0.056, 0.020] },
+    { z: -59.35, y: -4.65, w: 5.4, h: 2.4, u0: 0.002, u1: 0.498, feathered: true, tint: [0.068, 0.036, 0.013] },
+    { z: -60.60, y: -5.75, w: 5.6, h: 2.6, u0: 0.002, u1: 0.498, feathered: true, tint: [0.008, 0.011, 0.026] },
   ];
 
   const positions: number[] = [];
