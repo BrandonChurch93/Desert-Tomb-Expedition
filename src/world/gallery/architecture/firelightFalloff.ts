@@ -50,22 +50,24 @@ export const FIRELIGHT_FALLOFF = {
     heightSigmaM: 1.5,
   },
   plinth: {
-    /** Share of the light kept at the very foot, and the height (m above the paving) at which all of it is back. */
+    /** How deep the drift stands against a plinth (m over the paving): the shade is deepest at this line. */
+    sandLineM: 0.16,
+    /** Share of the light kept at the sand line, and the height above it (m) at which all of it is back. */
     footKeep: 0.46,
-    footReachM: 0.52,
+    footReachM: 0.46,
     /** Colour the light takes at the foot (the hall's sand against the pale stone), its share there and its reach (m). */
     dust: [1.0, 0.8, 0.58] as readonly [number, number, number],
     dustShare: 0.75,
-    dustReachM: 0.44,
+    dustReachM: 0.4,
     /** How much the two reaches wander along the plinth's sides (m either way). */
     wanderM: 0.07,
   },
   pour: {
     /** Share of the pour's firelight kept on the thin sand at its foot, and the height (m) at which all of it is back. */
-    footKeep: 0.5,
+    footKeep: 0.44,
     riseM: 0.3,
     /** Colour over the pour's firelight: a little more gold, as the approved picture has it. */
-    tint: [1.0, 0.86, 0.7] as readonly [number, number, number],
+    tint: [1.0, 0.83, 0.64] as readonly [number, number, number],
   },
 } as const;
 
@@ -114,7 +116,7 @@ export function firelightFalloffGlsl(kind: FirelightFalloffKind): string {
         outgoingLight *= mix( 1.0, hallFallGain, uHallFallLit );`;
   }
   const P = F.plinth;
-  return `float hallFallH = vHallFallPos.y - ( ${f(FIRELIGHT_FLOOR_Y)} ) + ${f(P.wanderM)} * sin( vHallFallPos.x * 5.1 + vHallFallPos.z * 3.3 ) * sin( vHallFallPos.z * 4.7 - vHallFallPos.x * 2.9 );
+  return `float hallFallH = vHallFallPos.y - ( ${f(FIRELIGHT_FLOOR_Y + P.sandLineM)} ) + ${f(P.wanderM)} * sin( vHallFallPos.x * 5.1 + vHallFallPos.z * 3.3 ) * sin( vHallFallPos.z * 4.7 - vHallFallPos.x * 2.9 );
         vec3 hallFallGain = mix( ${f(P.footKeep)}, 1.0, smoothstep( 0.0, ${f(P.footReachM)}, hallFallH ) ) * mix( vec3( 1.0 ), ${v3(P.dust)}, ${f(P.dustShare)} * ( 1.0 - smoothstep( 0.0, ${f(P.dustReachM)}, hallFallH ) ) );
         outgoingLight *= mix( vec3( 1.0 ), hallFallGain, uHallFallLit );`;
 }
@@ -275,7 +277,7 @@ export function firelightPlinthGain(
   litFlags: readonly boolean[],
 ): [number, number, number] {
   const P = FIRELIGHT_FALLOFF.plinth;
-  const h = y - FIRELIGHT_FLOOR_Y + P.wanderM * Math.sin(x * 5.1 + z * 3.3) * Math.sin(z * 4.7 - x * 2.9);
+  const h = y - (FIRELIGHT_FLOOR_Y + P.sandLineM) + P.wanderM * Math.sin(x * 5.1 + z * 3.3) * Math.sin(z * 4.7 - x * 2.9);
   const keep = mix(P.footKeep, 1, smoothstep(0, P.footReachM, h));
   const dust = P.dustShare * (1 - smoothstep(0, P.dustReachM, h));
   const lit = firelightLitShare(litFlags);
