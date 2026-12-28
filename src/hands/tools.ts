@@ -284,7 +284,7 @@ function defaultHandForTool(id: ToolId): HandSlot {
   return 'main';
 }
 
-function canRideOnWalker(id: ToolId): boolean {
+export function canRideOnWalker(id: ToolId): boolean {
   // A lit torch never rides on the walker; mask has no place to ride.
   return id === 'prybar' || id === 'disc' || id === 'brush' || id === 'key';
 }

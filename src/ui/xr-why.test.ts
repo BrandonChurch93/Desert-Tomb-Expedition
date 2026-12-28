@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { VR_NEEDS_CONTROLLERS, whyNoEnterVr } from './xr-why';
+import { VR_BELT_HINT, VR_NEEDS_CONTROLLERS, whyNoEnterVr } from './xr-why';
 
 describe('the line that says why there is no Enter VR button', () => {
   it('says nothing where the button is offered', () => {
@@ -45,5 +45,10 @@ describe('the line beside the Enter VR button (Ruling 538rh item 3)', () => {
   it('is one line, short enough for one row in a corner of the page', () => {
     expect(VR_NEEDS_CONTROLLERS.includes('\n')).toBe(false);
     expect(VR_NEEDS_CONTROLLERS.length).toBeLessThanOrEqual(72);
+  });
+  it('also provides a short one-line belting hint for the Enter VR card', () => {
+    expect(VR_BELT_HINT).toBe('Release a tool at your waist to belt it.');
+    expect(VR_BELT_HINT.includes('\n')).toBe(false);
+    expect(VR_BELT_HINT.length).toBeLessThanOrEqual(72);
   });
 });
