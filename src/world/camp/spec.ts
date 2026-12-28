@@ -281,9 +281,9 @@ export const CAMP_LIGHT_SPEC = {
     strength: 0.68,
   },
   campLamp: {
-    color: 0xff9f45,
-    strength: 0.85,
-    rangeM: 4.2,
+    color: 0xff942e,
+    strength: 1.85,
+    rangeM: 3.4,
     decay: 2.0,
     burnsOnArrival: true,
     flicker: {

@@ -340,8 +340,10 @@ export function buildDesertHazeGeometry(
           // Low-angle golden morning sunbeam dust-haze ribbons drifting across sunlit right dune & cliff foot (S01)
           { x: 24.4, y: CAMP_BOUNDS.floorLevel + 0.78, z: 45.2, len: 11.2, h: 2.1, yaw: 0.19 },
           { x: 25.6, y: CAMP_BOUNDS.floorLevel + 1.55, z: 41.8, len: 12.6, h: 2.65, yaw: 0.21 },
-          // Warm golden sunset atmospheric haze veils layered inside the canyon mouth opening on rough tier too
+          // Warm golden-ochre atmospheric depth mist layered inside the canyon mouth opening on rough tier too
+          { x: 4.95, y: CAMP_BOUNDS.floorLevel + 2.4, z: 28.6, len: 7.2, h: 5.8, yaw: 0.61 },
           { x: 4.59, y: CAMP_BOUNDS.floorLevel + 3.4, z: 27.6, len: 6.4, h: 8.2, yaw: 0.61 },
+          { x: 4.1, y: CAMP_BOUNDS.floorLevel + 4.8, z: 27.0, len: 6.8, h: 9.8, yaw: 0.61 },
           { x: 3.65, y: CAMP_BOUNDS.floorLevel + 3.6, z: 26.2, len: 5.8, h: 8.6, yaw: 0.61 },
           { x: 15.2, y: CAMP_BOUNDS.floorLevel + 0.90, z: 36.8, len: 15.5, h: 2.25, yaw: 0.22 },
           // Distant rear-horizon golden wind-haze veils softening the sandstone mesa shoulders & silhouettes in 03-camp-back-rough (frustum-culled in camp.test)
