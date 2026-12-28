@@ -93,9 +93,9 @@ describe('Order 495cq: tools/walk-sound-events.mjs pure-Node sound-event logger'
       expect(ev.timeS).toBeLessThanOrEqual(runA.film.durationS);
     }
 
-    // Unfiltered log captures missing-file cues with walk moments
-    expect(runA.film.missingCount).toBeGreaterThan(0);
-    expect(runA.walk.missingCount).toBeGreaterThan(runA.film.missingCount);
+    // Stop 2: all 174 non-silent cues are generated in audio/private/sfx/ship/ (0 missing WAVs)
+    expect(runA.film.missingCount).toBe(0);
+    expect(runA.walk.missingCount).toBe(0);
     for (const missing of runA.film.missingEvents) {
       expect(typeof missing.cue).toBe('string');
       expect(typeof missing.tick).toBe('number');
