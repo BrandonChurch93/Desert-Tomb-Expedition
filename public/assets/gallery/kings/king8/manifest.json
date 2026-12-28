@@ -39,8 +39,8 @@
         2048
       ],
       "colourSpace": "sRGB",
-      "bytes": 4476360,
-      "sha256": "78002b6f2f6e581a50218445b3fe82b4f8ef1b6580cda42a13b8b7bda692d0bb"
+      "bytes": 4906404,
+      "sha256": "c3f8e749493bbed231a7d527df253d3f6296349a110245e3a6b8e10feea3ebe5"
     },
     {
       "path": "public/assets/gallery/kings/king8/king8_normal.webp",
@@ -63,8 +63,8 @@
         2048
       ],
       "colourSpace": "linear: R occlusion, G roughness, B metal",
-      "bytes": 3612442,
-      "sha256": "d783a66545d4ab2ebb77ddf1dbab9654f26d740636b9bc2755427cad65ac1394"
+      "bytes": 3199456,
+      "sha256": "134a2323a415da7f3fb57696634124b6da5e4cf573e8a60630be571a035b7513"
     },
     {
       "path": "public/assets/gallery/kings/king8/king8_fires_right3.webp",
@@ -77,8 +77,8 @@
         1024,
         1024
       ],
-      "bytes": 1576098,
-      "sha256": "ad99f348fff47e9d25dd69eb63522ab0da48c9db2fe3ad0d6284062e44999380"
+      "bytes": 1557946,
+      "sha256": "ff2a5e33da12f9d15fd2a6c21679d926a1c791afeb46342f88f1eb08a5cd786f"
     },
     {
       "path": "public/assets/gallery/kings/king8/king8_fires_right3.json",
@@ -99,8 +99,8 @@
         1024,
         1024
       ],
-      "bytes": 1585368,
-      "sha256": "14f942e54e84e9cdf014af0b7a422c9223ba750dc658f7b101e032ae30857e1e"
+      "bytes": 1566316,
+      "sha256": "244c329504ddf76c286d375d28e83184ebab48abc8ae2dbbdf0543b24c01b1bb"
     },
     {
       "path": "public/assets/gallery/kings/king8/king8_fires_right4.json",
@@ -121,8 +121,8 @@
         1024,
         1024
       ],
-      "bytes": 1643748,
-      "sha256": "6727719bf3ff889a3382b7ee0926edb8d04b3d4f751c8cb1e8ea2c3d04254597"
+      "bytes": 1629242,
+      "sha256": "4a72a467d26e0b87fa7b1d172880fa4191b7db6f3136b423fd531e8b2475038e"
     },
     {
       "path": "public/assets/gallery/kings/king8/king8_fires_left3.json",
@@ -143,8 +143,8 @@
         1024,
         1024
       ],
-      "bytes": 1652442,
-      "sha256": "7f4735e3a89ce5c9529797d5d11208a1ddf6c52da12517c45e56434427492caa"
+      "bytes": 1639174,
+      "sha256": "08fbd8f043eb266a79bc38a8008370341bfbbea0f34945c7abe75b16e3d4d3bf"
     },
     {
       "path": "public/assets/gallery/kings/king8/king8_fires_left4.json",
