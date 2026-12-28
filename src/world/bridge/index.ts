@@ -295,6 +295,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   let builtSlabsMat: THREE.MeshStandardMaterial | null = null;
   let builtFarDoorMat: THREE.MeshStandardMaterial | null = null;
   let builtBladeMat: THREE.MeshStandardMaterial | null = null;
+  let builtOilBasinStoneMat: THREE.MeshStandardMaterial | null = null;
+  let builtPullChainMat: THREE.MeshStandardMaterial | null = null;
 
   const applyFires = (t: number): void => {
     const { amplitude, primaryHz, secondaryHz } = BRIDGE_LIGHTING.flicker;
@@ -381,6 +383,12 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     }
     if (builtBladeMat) {
       builtBladeMat.emissiveIntensity = 0.11 * lastFireFactor;
+    }
+    if (builtOilBasinStoneMat) {
+      builtOilBasinStoneMat.emissiveIntensity = 0.035 * lastFireFactor;
+    }
+    if (builtPullChainMat) {
+      builtPullChainMat.emissiveIntensity = 0.09 * lastFireFactor;
     }
     litAir.update(t, farBowlsFactor);
     geom.dustMotes.visible = anyLit;
@@ -937,10 +945,12 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           float masonryRelief = (1.0 - pitMortarMask * 0.80) + pitBevelCatch * 0.34 + pitEdgeWear * 0.18;
                           float fireDrive = clamp(uBridgeFarFireShare, 0.0, 1.0);
                           totalEmissiveRadiance += diffuseColor.rgb * strataGlow * subtleStrata * masonryRelief * (0.38 * strataDepth + 0.62 * deepFalloff) * bridgeDeckShadow * chasmInterior * (0.48 + 0.52 * farFireWarmth) * fireDrive;
-                          // Soft warm smoky umber pit-haze gradient clinging to the chasm walls below the deck (zero when fires unlit)
+                          // Soft warm-amber to deep-indigo chasm depth mist gradient clinging to the shaft walls below the deck (zero when fires unlit, Merge 174 polish)
                           float pitZGrad = 0.28 + 0.72 * (1.0 - smoothstep(-63.8, -56.6, vBridgeWorldPos.z));
-                          vec3 pitHazeCol = mix(vec3(0.005, 0.003, 0.0015), vec3(0.032, 0.018, 0.007), pitHazeY * pitHazeY);
+                          float indigoBand = smoothstep(-7.40, -5.20, vBridgeWorldPos.y) * (1.0 - smoothstep(-4.85, -3.75, vBridgeWorldPos.y));
+                          vec3 pitHazeCol = mix(vec3(0.0022, 0.0034, 0.0095), vec3(0.040, 0.021, 0.007), pitHazeY * pitHazeY);
                           totalEmissiveRadiance += pitHazeCol * pitHazeY * pitZGrad * (0.76 + 0.24 * (1.0 - pitMortarMask)) * (0.60 + 0.40 * bridgeDeckShadow) * chasmInterior * fireDrive;
+                          totalEmissiveRadiance += vec3(0.0028, 0.0042, 0.0115) * indigoBand * (0.45 + 0.55 * pitZGrad) * chasmInterior * fireDrive;
                         }
                         // Smooth radially graded golden-amber brazier firelight bloom climbing the far wall & flanking sandstone side walls (driven by far fire bowls, 0 when unlit, Merge 173 polish)
                         vec3 farStone = mix(diffuseColor.rgb, vec3(0.58, 0.49, 0.36), 0.30) * (1.0 - max(texMortarDeep, farUpperMortar) * 0.26);
@@ -1124,18 +1134,22 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               for (const d of oilBasin.disposables) {
                 if (d !== oilBasin.stoneMaterial) extraDisposables.push(d);
               }
-              const baseIntensity = 0.04;
+              const baseIntensity = 0.28;
               oilBasin.stoneMaterial.envMapIntensity = baseIntensity * lastFireFactor;
+              oilBasin.stoneMaterial.emissiveIntensity = 0.035 * lastFireFactor;
               bkEnvEntries.push({ mat: oilBasin.stoneMaterial, baseIntensity });
+              builtOilBasinStoneMat = oilBasin.stoneMaterial;
               builtEmberMat = oilBasin.emberMaterial;
             }
             if (pullChain) {
               for (const d of pullChain.disposables) {
                 if (d !== pullChain.material) extraDisposables.push(d);
               }
-              const baseIntensity = 1.25;
+              const baseIntensity = 2.10;
               pullChain.material.envMapIntensity = baseIntensity * lastFireFactor;
+              pullChain.material.emissiveIntensity = 0.09 * lastFireFactor;
               bkEnvEntries.push({ mat: pullChain.material, baseIntensity });
+              builtPullChainMat = pullChain.material;
             }
             if (ironChains) {
               for (const d of ironChains.disposables) {
