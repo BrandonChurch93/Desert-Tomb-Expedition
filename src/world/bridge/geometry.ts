@@ -1369,7 +1369,7 @@ export function buildBridgeGeometry(
   const dustMotes = tagMesh(
     new THREE.InstancedMesh(dustGeo, materials.dustMote, dustMoteSeeds.length),
     'bridge_dust_motes',
-    { kind: 'fx', moves: true },
+    { kind: 'fx', moves: true, warmupShownLater: true },
   );
 
   const pullChainMesh = pullChainGroup.children[0] as THREE.Mesh;
