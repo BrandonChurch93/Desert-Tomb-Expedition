@@ -168,4 +168,108 @@ describe('gallery cube capture: async shader pre-compile before face draws', () 
       (globalThis as { window?: unknown }).window = prevWindow;
     }
   });
+
+  it('skips culled-layer meshes and pre-compiles newly visible materials when resuming a paused mid-flight capture', async () => {
+    const prevWindow = (globalThis as { window?: unknown }).window;
+    (globalThis as { window?: unknown }).window = { location: { search: '?tier=rough&scene=blockout&play=1' } };
+
+    const gallery = createGalleryEnvCapture({
+      ...GALLERY_LIGHTING_CONFIG,
+      mirror: 1,
+      filmPerGoldCapture: false,
+    });
+    gallery.setTier('rough');
+
+    const scene = new THREE.Scene();
+    const geom = new THREE.BoxGeometry(1, 1, 1);
+    const activeMat = new THREE.MeshStandardMaterial({ name: 'active_mat' });
+    const culledMat = new THREE.MeshStandardMaterial({ name: 'culled_mat' });
+    const lateEscapeMat = new THREE.MeshStandardMaterial({ name: 'late_escape_mat' });
+    gallery.registerMaterial(activeMat);
+
+    const activeMesh = new THREE.Mesh(geom, activeMat);
+    activeMesh.name = 'active_mesh';
+    const culledMesh = new THREE.Mesh(geom, culledMat);
+    culledMesh.name = 'culled_mesh';
+    culledMesh.layers.set(2); // not on faceCam default layer 0
+    const lateEscapeMesh = new THREE.Mesh(geom, lateEscapeMat);
+    lateEscapeMesh.name = 'late_escape_mesh';
+    lateEscapeMesh.visible = false;
+    scene.add(activeMesh, culledMesh, lateEscapeMesh);
+
+    const prevTarget = new THREE.WebGLRenderTarget(4, 4);
+    let currentTarget: THREE.WebGLRenderTarget | null = prevTarget;
+    let currentCubeFace: number | undefined;
+    const events: string[] = [];
+
+    const renderer = {
+      coordinateSystem: THREE.WebGLCoordinateSystem,
+      xr: { enabled: true },
+      shadowMap: { autoUpdate: true },
+      getRenderTarget: () => currentTarget,
+      setRenderTarget: (target: THREE.WebGLRenderTarget | null, activeCubeFace?: number) => {
+        currentTarget = target;
+        currentCubeFace = activeCubeFace;
+      },
+      compileAsync: (obj: THREE.Object3D) => {
+        events.push(`compile:${obj.name}`);
+        return Promise.resolve(obj);
+      },
+      render: () => {
+        events.push(`face:${currentCubeFace}`);
+      },
+    } as unknown as THREE.WebGLRenderer;
+
+    const cam = new THREE.PerspectiveCamera();
+    cam.position.set(0, -3.5, -80);
+    cam.updateMatrixWorld(true);
+
+    try {
+      // Frame 1: only active_mesh is on layer 0 & visible; culled_mesh is skipped (and NOT marked compiled).
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      expect(events).toEqual(['compile:active_mesh']);
+
+      // Frame 2: draws Face 0 (now zoneFaceStep === 1, capture is mid-flight).
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      expect(events).toEqual(['compile:active_mesh', 'face:0']);
+
+      // Simulate player entering Burial (z < -105.0, capture pauses mid-flight), lifting the mask
+      // (late_escape_mesh becomes visible, culled_mesh moves back to layer 0), then returning to Gallery.
+      cam.position.set(0, -3.5, -110);
+      cam.updateMatrixWorld(true);
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      expect(events).toEqual(['compile:active_mesh', 'face:0']);
+
+      culledMesh.layers.set(0);
+      lateEscapeMesh.visible = true;
+      cam.position.set(0, -3.5, -80);
+      cam.updateMatrixWorld(true);
+
+      // Resuming mid-flight must compile both newly active/visible meshes BEFORE drawing Face 1.
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      expect(events).toEqual([
+        'compile:active_mesh',
+        'face:0',
+        'compile:culled_mesh',
+        'compile:late_escape_mesh',
+      ]);
+
+      // Next frame resumes cleanly at Face 1 (not Face 0).
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      expect(events[events.length - 1]).toBe('face:1');
+    } finally {
+      gallery.dispose();
+      prevTarget.dispose();
+      geom.dispose();
+      activeMat.dispose();
+      culledMat.dispose();
+      lateEscapeMat.dispose();
+      (globalThis as { window?: unknown }).window = prevWindow;
+    }
+  });
 });

@@ -1445,7 +1445,18 @@ export class Engine {
     const sessionEyes: any = this.renderer.xr.isPresenting ? this.renderer.xr.getCamera() : null;
     if (sessionEyes) { sessionEyes.matrixWorldAutoUpdate = false; for (const c of sessionEyes.cameras) c.matrixWorldAutoUpdate = false; }
     this.renderer.toneMappingExposure = this.sampler.exposure;
-    this.renderer.render(this.scene, this.camera);
+    const prevSkipEnvCapture = this.scene.userData.skipEnvCapture;
+    const skipEscapeEnvRecapture =
+      this.walkSim?.state.mechanisms.escapeActive === true &&
+      (this.blockout.galleryUnit?.getEnvCaptureStats()?.zoneCaptureCount ?? 0) > 0;
+    if (skipEscapeEnvRecapture) {
+      this.scene.userData.skipEnvCapture = true;
+    }
+    try {
+      this.renderer.render(this.scene, this.camera);
+    } finally {
+      this.scene.userData.skipEnvCapture = prevSkipEnvCapture;
+    }
     this.warmupFrameToken += 1;
     this.stepEngineWarmup(this.camera, null, true);
     if (this.sessionPace) {
@@ -3001,9 +3012,15 @@ export class Engine {
         // (z <= bridge.max[2], where the deep-interior K=14 point-light pool is active) before running
         // Gallery's 6-face CubeCamera + PMREM capture, so Gallery materials compile once at K=14 instead
         // of twice (K=29 in Pillars then K=14 on Bridge entry). Still/diagnostic/custom cameras run unconditionally.
+        const skipEscapeEnvRecapture =
+          !this.activePhase3View &&
+          !this.readingTestView &&
+          !this.customCamera &&
+          this.walkSim?.state.mechanisms.escapeActive === true &&
+          (this.blockout?.galleryUnit?.getEnvCaptureStats()?.zoneCaptureCount ?? 0) > 0;
         const allowGalleryEnvCapture =
           Boolean(this.activePhase3View || this.readingTestView || this.customCamera) ||
-          cam.position.z <= CULL_ROOM_BOUNDS.bridge.max[2];
+          (!skipEscapeEnvRecapture && cam.position.z <= CULL_ROOM_BOUNDS.bridge.max[2]);
         if (allowGalleryEnvCapture) {
           this.blockout?.galleryUnit?.prepareEnvCapture(this.renderer, this.scene, cam);
         }
