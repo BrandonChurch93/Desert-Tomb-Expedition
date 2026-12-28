@@ -660,8 +660,10 @@ export function createEscapeInPassWarmupDriver(
       driver.visible = false;
       return;
     }
-    // Only warm up during the main linear offscreen render-target pass, never CubeCamera passes.
-    if (!renderer.getRenderTarget()) return;
+    const xrPresenting = Boolean(renderer.xr?.enabled && renderer.xr?.isPresenting);
+    // Only warm up during the main render pass (offscreen linear target on desktop, or the active
+    // XR framebuffer when presenting), never CubeCamera passes.
+    if (!renderer.getRenderTarget() && !xrPresenting) return;
     if (
       (camera as unknown as { isCubeCamera?: boolean }).isCubeCamera ||
       (camera.parent as unknown as { isCubeCamera?: boolean } | null)?.isCubeCamera
@@ -674,7 +676,6 @@ export function createEscapeInPassWarmupDriver(
     // WebGLRenderTarget lacks isXRRenderTarget and strips TONE_MAPPING, compiling unused
     // tone-mapping-off shader twins in Gallery/Burial. Keep renderer.compile() against the
     // active XR target and skip the off-screen 4x4 draw while XR is presenting.
-    const xrPresenting = Boolean(renderer.xr?.enabled && renderer.xr?.isPresenting);
 
     camera.getWorldPosition(tmpCamPos);
 

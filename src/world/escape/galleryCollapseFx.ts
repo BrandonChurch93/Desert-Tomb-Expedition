@@ -1263,19 +1263,28 @@ totalEmissiveRadiance += vec3(0.26, 0.145, 0.046) * fgRim * fgEdgeMask + vec3(0.
   }
 
   /**
-   * Ensures the collapse FX group exists in `scene` while hidden (`visible = false`)
-   * so its escape-only shader programs can be pre-warmed 1-per-frame during standing
-   * `burial_lid_open` frames (`f0460..f0466`) without changing any rendered pixel
-   * prior to `escape_burial_start` (Ruling 538eg).
+   * Pre-builds and attaches the collapse FX group hidden (`visible = false`,
+   * `warmupWhenHidden = true`) under `hostGroup` (`escapeUnit.group` / area 9) so
+   * shared background XR warm-up queues (`EngineWarmupQueue` / `roomWarmup.ts`)
+   * discover and compile all 6 collapse shaders well before mask lift.
    */
-  public ensureHiddenWarmupMeshes(scene: THREE.Scene): THREE.Object3D[] {
+  public prebuild(hostGroup: THREE.Object3D): THREE.Object3D[] {
     const fx = this.ensureFxGroup();
+    fx.userData.warmupWhenHidden = true;
+    fx.traverse((node) => {
+      node.userData.warmupWhenHidden = true;
+    });
     if (!fx.parent) {
       fx.visible = false;
-      scene.add(fx);
+      hostGroup.add(fx);
     }
+    return this.collectWarmupMeshes(fx);
+  }
+
+  private collectWarmupMeshes(fx: THREE.Group): THREE.Object3D[] {
     const order = [
       'escape_torch_flames',
+      'escape_torch_wall_glow',
       'escape_foreground_dust_falloff',
       'escape_foreground_flagstones',
       'escape_fallen_statue_shards',
@@ -1287,6 +1296,25 @@ totalEmissiveRadiance += vec3(0.26, 0.145, 0.046) * fgRim * fgEdgeMask + vec3(0.
       if (m) out.push(m);
     }
     return out;
+  }
+
+  /**
+   * Ensures the collapse FX group exists in `scene` while hidden (`visible = false`)
+   * so its escape-only shader programs can be pre-warmed 1-per-frame during standing
+   * `burial_lid_open` frames (`f0460..f0466`) without changing any rendered pixel
+   * prior to `escape_burial_start` (Ruling 538eg).
+   */
+  public ensureHiddenWarmupMeshes(scene: THREE.Scene): THREE.Object3D[] {
+    const fx = this.ensureFxGroup();
+    fx.userData.warmupWhenHidden = true;
+    fx.traverse((node) => {
+      node.userData.warmupWhenHidden = true;
+    });
+    if (!fx.parent) {
+      fx.visible = false;
+      scene.add(fx);
+    }
+    return this.collectWarmupMeshes(fx);
   }
 
   private syncGallerySandMound(scene: THREE.Scene, active: boolean): void {
@@ -1358,7 +1386,7 @@ totalEmissiveRadiance += vec3(0.26, 0.145, 0.046) * fgRim * fgEdgeMask + vec3(0.
     }
 
     const fx = this.ensureFxGroup();
-    if (fx.parent !== scene) {
+    if (!fx.parent) {
       scene.add(fx);
     }
     fx.visible = true;
@@ -1387,8 +1415,11 @@ totalEmissiveRadiance += vec3(0.26, 0.145, 0.046) * fgRim * fgEdgeMask + vec3(0.
       s.scorpion.position.y = s.scorpionY;
       s.scorpion.visible = s.scorpionVisible;
     }
-    if (this.fxGroup && this.fxGroup.parent === s.scene) {
-      s.scene.remove(this.fxGroup);
+    if (this.fxGroup) {
+      this.fxGroup.visible = false;
+      if (this.fxGroup.parent === s.scene) {
+        s.scene.remove(this.fxGroup);
+      }
     }
     this.saved = null;
     this.collapseFxApplied = false;
@@ -1401,6 +1432,7 @@ totalEmissiveRadiance += vec3(0.26, 0.145, 0.046) * fgRim * fgEdgeMask + vec3(0.
 
   public dispose(): void {
     this.restore();
+    this.fxGroup?.removeFromParent();
     for (const d of this.disposables) d.dispose();
     this.disposables = [];
     this.fxGroup = null;
