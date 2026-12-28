@@ -156,7 +156,7 @@ describe('key room wall torches in ordinary play', () => {
     interactLive(sim, nums);
     stand(sim, -0.6, -67.4);
     expect(interactLive(sim, nums).action).toBe('take_key');
-    for (let i = 0; i < 22 * nums.tickHz && sim.state.danger.setBackCount === 0; i++) sim.stepOneTick();
+    for (let i = 0; i < 37 * nums.tickHz && sim.state.danger.setBackCount === 0; i++) sim.stepOneTick();
     expect(sim.state.danger.lastSetBack?.id).toBe('sb_keyroom_ceiling');
     expect(m.keyTaken).toBe(false);
     expect(m.keyRoomWallTorchesLit).toEqual([false, true]);

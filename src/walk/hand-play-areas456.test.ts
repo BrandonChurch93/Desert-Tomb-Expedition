@@ -464,10 +464,10 @@ describe('hand-driven play: Key Room (area 6)', () => {
     expect(h.walkTo(0, -65.0).reached).toBe(false); expect(h.w.z).toBeLessThan(-66.0);
     expect(h.walkTo(0, -70.6).reached).toBe(false); expect(h.w.z).toBeGreaterThan(-70.0);
   });
-  it('the ceiling catches a walker who waits 20 s; the room is as first found and can be tried again', () => {
+  it('the ceiling catches a walker who waits 35 s; the room is as first found and can be tried again', () => {
     const c = trapped();
     const secs = waitForSetBack(c);
-    expect(secs).toBeGreaterThan(19.5); expect(secs).toBeLessThan(20.5);
+    expect(secs).toBeGreaterThan(34.5); expect(secs).toBeLessThan(35.5);
     expect(c.s.danger.lastSetBack!.id).toBe('sb_keyroom_ceiling');
     expect([c.s.danger.lastSetBack!.cue, c.s.danger.lastSetBack!.returnCue]).toEqual(['U04', 'U06']);
     expect(c.pos()).toEqual([0, -3.5, -65]);
