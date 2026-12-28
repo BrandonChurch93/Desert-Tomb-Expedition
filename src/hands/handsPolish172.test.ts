@@ -71,7 +71,7 @@ describe('Merge 172 Hands Polish — carried Sun Disc gilded-bronze calibration'
       });
       expect(heldMesh).toBeTruthy();
       const heldMat = heldMesh!.material as THREE.MeshPhysicalMaterial;
-      expect(heldMat.customProgramCacheKey()).toBe('near_light_knee_v9+hands_tool_polish_v5');
+      expect(heldMat.customProgramCacheKey()).toBe('near_light_knee_v9+hands_tool_polish_v6');
 
       const shader = {
         uniforms: {},
@@ -80,7 +80,8 @@ describe('Merge 172 Hands Polish — carried Sun Disc gilded-bronze calibration'
       };
       heldMat.onBeforeCompile(shader as unknown as THREE.WebGLProgramParametersWithUniforms, {} as THREE.WebGLRenderer);
       expect(shader.fragmentShader).toContain('_htLeatherWrap');
-      expect(shader.fragmentShader).toContain('_htLeatherRim');
+      expect(shader.fragmentShader).toContain('_htStitch');
+      expect(shader.fragmentShader).toContain('_htSpecGlint');
       expect(shader.fragmentShader).toContain('_htBevelEdge');
       expect(shader.fragmentShader).toContain('uTorchBurning');
 
