@@ -152,8 +152,10 @@ if (vGalleryDrift > .5) {
   vec2 bed = vec2(dot(surface,vec2(.89,.46)),dot(surface,vec2(-.46,.89)));
   vec2 deposits = bed * vec2(5.2,24.) + vec2(2.3*slow,3.8*driftNoise(bed*4.3));
   float slip = driftNoise(deposits);
+  float windRipple = 0.5 + 0.5 * sin(bed.y * 11.5 + slow * 3.6 + slip * 1.4);
   float exposure = smoothstep(.18,.51,vDriftDepth);
-  driftSlipHeight = exposure * (.006*slip + .0040*grit + .0012*fine);
+  float skirtRelief = mix(.48, 1.0, exposure);
+  driftSlipHeight = skirtRelief * (.0075*windRipple + .0055*slip + .0044*grit + .0014*fine);
   // Match the warm golden-ochre rising sand flood albedo and soften the contact
   // skirt where the mound emerges through the moving sand sheet (Ruling 538ch A1).
   float aboveFlood = vDriftPoint.y - uEscapeFloodY;
@@ -164,8 +166,10 @@ if (vGalleryDrift > .5) {
     if (seamCover <= 0. || grainHash(floor(seamP * 220.)) > seamCover) discard;
   }
   float floodTrough = mix(.78, 1.0, smoothstep(0.0, .38, max(0.0, aboveFlood)));
-  vec3 bedColor = mix(vec3(.185, .098, .038), vec3(.265, .148, .062), slow);
-  diffuseColor.rgb = bedColor * floodTrough * (1. + .20*fine + exposure*(.16*(slip-.5) + .36*grit));
+  vec3 bedColor = mix(vec3(.175, .092, .035), vec3(.275, .154, .064), slow * .55 + windRipple * .45);
+  float quartzGlint = smoothstep(.88, .99, grainHash(floor(surface * 42.))) * (.45 + .55 * windRipple);
+  diffuseColor.rgb = bedColor * floodTrough * (1. + .20*fine + skirtRelief*(.26*(windRipple-.5) + .18*(slip-.5) + .38*grit))
+    + vec3(.055, .036, .014) * quartzGlint;
 } else {
   // Exterior s13a doorway sand mound: 3-noise fast path with soft gravity-flow ripples,
   // mineral grit relief, and darker rubble-to-sand + court-floor contact shadows.

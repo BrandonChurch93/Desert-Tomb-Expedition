@@ -479,18 +479,18 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
     // Soft horizontal sunlit breach-mouth halo just beneath the broken ceiling rim
     pushQuad(
       bx, by, bz,
-      bw * 1.08, 0, 0,
-      0, 0, bw * 1.02,
-      [1.0, 0.93, 0.72],
-      [1.0, 0.90, 0.66],
+      bw * 1.18, 0, 0,
+      0, 0, bw * 1.12,
+      [0.98, 0.84, 0.54],
+      [0.90, 0.72, 0.40],
     );
     // Vertical sunlit ivory-gold shaft bloom pouring straight down from the breach
     pushQuad(
-      bx, by - bh * 0.48, bz,
-      bw * 0.88, 0, 0.08,
-      0, bh * 1.15, 0,
-      [0.82, 0.62, 0.34],
-      [1.0, 0.95, 0.76],
+      bx, by - bh * 0.62, bz,
+      bw * 0.96, 0, 0.08,
+      0, bh * 1.48, 0,
+      [0.78, 0.56, 0.28],
+      [1.0, 0.92, 0.68],
     );
   }
 

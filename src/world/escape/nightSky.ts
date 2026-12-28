@@ -136,9 +136,9 @@ export const ESCAPE_NIGHT_SPEC = {
   facadeSpotPosition: [-14.0, 6.0, 14.0] as readonly [number, number, number],
   facadeSpotTarget: [0.5, 2.2, 1.5] as readonly [number, number, number],
   campLampColorHex: 0xffad4e,
-  campLampIntensity: 11.5,
-  campLampDistance: 34.0,
-  campLampDecay: 0.80,
+  campLampIntensity: 18.5,
+  campLampDistance: 36.0,
+  campLampDecay: 0.76,
 } as const;
 
 function mulberry32(seed: number): () => number {
@@ -251,35 +251,36 @@ export function createNightSkyDome(existingTexture?: THREE.Texture | null): THRE
       // Structured Milky Way star clouds & bright nebular knots (only compute fbm near band)
       let dustKeep = 1.0;
       let bandStrength = 0.0;
-      if (distBand < 0.36 && sBandH > 0.001) {
+      if (distBand < 0.32 && sBandH > 0.001) {
         const along = dx * mwAx + dy * mwAy + dz * mwAz;
-        const nWarp = fbm2(along * 7.5 + 3.1, signedDist * 9.5 - 1.7) - 0.5;
-        const warpedDist = signedDist + nWarp * 0.055;
+        const nWarp = fbm2(along * 8.5 + 3.1, signedDist * 10.5 - 1.7) - 0.5;
+        const warpedDist = signedDist + nWarp * 0.048;
         const wdb2 = warpedDist * warpedDist;
-        const band = Math.exp(-wdb2 * 96.0) * sBandH;
+        const band = Math.exp(-wdb2 * 165.0) * sBandH;
 
-        const cloudMacro = fbm2(along * 11.0 + nWarp * 2.2, warpedDist * 18.0 + 4.3);
-        const cloudDetail = fbm2(along * 26.0 - 5.1, warpedDist * 38.0 + nWarp * 3.0);
-        const knots = smoothstep(0.48, 0.86, cloudMacro * 0.58 + cloudDetail * 0.42);
+        const cloudMacro = fbm2(along * 12.5 + nWarp * 2.4, warpedDist * 22.0 + 4.3);
+        const cloudDetail = fbm2(along * 30.0 - 5.1, warpedDist * 44.0 + nWarp * 3.2);
+        const cloudFine = fbm2(along * 52.0 + 11.7, warpedDist * 68.0 - 8.3);
+        const knots = smoothstep(0.46, 0.86, cloudMacro * 0.44 + cloudDetail * 0.36 + cloudFine * 0.20);
         const aShift = along + 0.07;
-        const core = Math.exp(-aShift * aShift * 14.0);
+        const core = Math.exp(-aShift * aShift * 24.0);
 
-        // Luminous silver-blue star clouds along the full band + warm amber-cream core knots
-        const blueCloud = band * (0.28 + 0.88 * knots) * 0.40;
-        const warmCore = band * core * (0.24 + 1.08 * knots) * 0.52;
-        r += 0.15 * blueCloud + 0.66 * warmCore;
-        g += 0.24 * blueCloud + 0.44 * warmCore;
-        b += 0.48 * blueCloud + 0.30 * warmCore;
-        bandStrength = Math.min(1.0, (blueCloud + warmCore) * 1.25);
+        // Luminous silver-blue star clouds along the full band + tighter warm cream-gold core knots
+        const blueCloud = band * (0.24 + 0.94 * knots) * 0.42;
+        const warmCore = band * core * (0.18 + 1.12 * knots) * 0.46;
+        r += 0.16 * blueCloud + 0.62 * warmCore;
+        g += 0.27 * blueCloud + 0.43 * warmCore;
+        b += 0.56 * blueCloud + 0.32 * warmCore;
+        bandStrength = Math.min(1.0, (blueCloud + warmCore) * 1.30);
 
-        // Gnarled, branching dark cosmic dust rift carving through the Milky Way core
-        const riftNoise = fbm2(along * 14.5 + 9.2, signedDist * 22.0 - 4.4) - 0.5;
-        const dOff = signedDist - 0.008 + riftNoise * 0.052;
-        const dustMain = Math.exp(-dOff * dOff * 720.0) * (0.48 + 0.52 * core) * sDustH;
-        const dBranch = signedDist + 0.034 - riftNoise * 0.038;
-        const dustBranch = Math.exp(-dBranch * dBranch * 1300.0) * (0.42 + 0.35 * cloudDetail) * sDustH;
-        const dustMottle = 0.72 + 0.55 * cloudDetail;
-        dustKeep = Math.max(0.18, 1.0 - (0.76 * dustMain + 0.50 * dustBranch) * dustMottle);
+        // Gnarled, branching dark cosmic dust rift carving sharply through the Milky Way core
+        const riftNoise = fbm2(along * 16.5 + 9.2, signedDist * 26.0 - 4.4) - 0.5;
+        const dOff = signedDist - 0.006 + riftNoise * 0.046;
+        const dustMain = Math.exp(-dOff * dOff * 880.0) * (0.52 + 0.48 * core) * sDustH;
+        const dBranch = signedDist + 0.028 - riftNoise * 0.034;
+        const dustBranch = Math.exp(-dBranch * dBranch * 1550.0) * (0.46 + 0.38 * cloudDetail) * sDustH;
+        const dustMottle = 0.74 + 0.58 * cloudFine;
+        dustKeep = Math.max(0.10, 1.0 - (0.84 * dustMain + 0.56 * dustBranch) * dustMottle);
         r *= dustKeep;
         g *= dustKeep;
         b *= dustKeep;
@@ -357,7 +358,7 @@ export function createNightSkyDome(existingTexture?: THREE.Texture | null): THRE
  */
 export function createNightStarfieldPoints(seed = 1): THREE.Points {
   const rand = mulberry32((seed ^ 42913013) >>> 0);
-  const starCount = 2600;
+  const starCount = 5400;
   const positions = new Float32Array(starCount * 3);
   const colors = new Float32Array(starCount * 3);
   const sizes = new Float32Array(starCount);
@@ -368,18 +369,18 @@ export function createNightStarfieldPoints(seed = 1): THREE.Points {
 
   let idx = 0;
   while (idx < starCount) {
-    const inCanyonExitSector = idx < 560;
-    const inTombFrontSector = idx >= 560 && idx < 800;
-    const inBand = idx >= 800 && idx < Math.floor(starCount * 0.65);
+    const inCanyonExitSector = idx < 1500;
+    const inTombFrontSector = idx >= 1500 && idx < 1860;
+    const inBand = idx >= 1860 && idx < Math.floor(starCount * 0.72);
     const u = rand();
     const v = rand();
     let theta: number;
     let sinPhi: number;
     if (inCanyonExitSector) {
       // Concentrate crisp pinpoint stars into the canyon-mouth night sky window
-      // (s13b & walking exit azimuth ≈ +0.94 rad, low-to-mid elevations; 0 extra points; Trial 113)
+      // (s13b & walking exit azimuth ≈ +0.94 rad, low-to-mid elevations; 0 extra draw calls)
       theta = 0.36 + u * 1.16;
-      sinPhi = 0.042 + Math.pow(v, 1.35) * 0.42;
+      sinPhi = 0.036 + Math.pow(v, 1.30) * 0.44;
     } else if (inTombFrontSector) {
       // Concentrate pinpoint stars directly into the visible Tomb Front sky notch above
       // the carved brow cornice (s13a azimuth ≈ -1.57 rad, elevation ≈ 12..26 deg; Order 495gf).
@@ -395,7 +396,7 @@ export function createNightStarfieldPoints(seed = 1): THREE.Points {
 
     if (inBand) {
       const bandDist = Math.abs(dir.dot(mwNormal));
-      if (bandDist > 0.15) continue;
+      if (bandDist > 0.13) continue;
     }
 
     positions[idx * 3] = dir.x * radius;
@@ -405,20 +406,20 @@ export function createNightStarfieldPoints(seed = 1): THREE.Points {
     const mag = rand();
     const size =
       inCanyonExitSector || inTombFrontSector
-        ? mag > 0.955
-          ? 2.8 + rand() * 0.9
-          : mag > 0.78
-            ? 1.85 + rand() * 0.65
-            : 1.05 + rand() * 0.65
-        : mag > 0.965
-          ? 3.5 + rand() * 1.4
+        ? mag > 0.965
+          ? 2.7 + rand() * 0.85
+          : mag > 0.80
+            ? 1.75 + rand() * 0.60
+            : 0.92 + rand() * 0.58
+        : mag > 0.968
+          ? 3.3 + rand() * 1.2
           : mag > 0.82
-            ? 2.2 + rand() * 0.85
-            : 1.15 + rand() * 0.75;
+            ? 2.0 + rand() * 0.80
+            : 1.05 + rand() * 0.68;
     sizes[idx] = size;
 
-    const brightness = (mag > 0.965 ? 1.0 : mag > 0.82 ? 0.86 : 0.44 + rand() * 0.36)
-      * THREE.MathUtils.smoothstep(dir.y, 0.025, 0.11);
+    const brightness = (mag > 0.965 ? 1.0 : mag > 0.80 ? 0.88 : 0.42 + rand() * 0.38)
+      * THREE.MathUtils.smoothstep(dir.y, 0.022, 0.10);
     const tint = rand();
     let r = 0.93;
     let g = 0.96;

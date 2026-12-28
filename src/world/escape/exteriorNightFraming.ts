@@ -1045,6 +1045,11 @@ varying float vRkLeftFill;`,
   vRkLeftFill = clamp(leftWall * leftRibFace * (0.25 + 0.70 * shoulderZone), 0.0, 1.0);
   // Subtle moonlit upper-shoulder catchlight on foreground court boulders so their crests tie into the moonlit rubble
   vRkBoulderRim = clamp(smoothstep(0.26, 0.86, wn.y) * smoothstep(-1.12, -0.58, wp.y) * (0.55 + 0.45 * rim) * lowMask, 0.0, 1.0);
+  // Recessed jammed doorway collapse blocks (|x|<1.15, z<1.15, y>0.15): add moonlit indirect sandstone fill
+  // so wedged blocks tie cleanly into the moonlit facade and guardians instead of reading dark charcoal
+  float sealZone = (1.0 - smoothstep(0.85, 1.25, abs(wp.x))) * (1.0 - smoothstep(0.85, 1.30, wp.z)) * smoothstep(0.05, 0.45, wp.y);
+  float sealFace = 0.45 + 0.55 * smoothstep(-0.15, 0.85, wn.z * 0.65 + wn.y * 0.55);
+  vRkBoulderRim = clamp(vRkBoulderRim + sealZone * sealFace * 1.15, 0.0, 1.35);
 }`,
       );
     shader.fragmentShader = shader.fragmentShader
@@ -1532,7 +1537,7 @@ varying vec3 vMrEmisAdd;`,
     }
     blk.computeVertexNormals();
     const shadeVar = 0.88 + (bSeed % 5) * 0.05;
-    pushSealPart(blk, 0.52 * shadeVar, 0.54 * shadeVar, 0.60 * shadeVar, 0.24, 1.15);
+    pushSealPart(blk, 0.78 * shadeVar, 0.80 * shadeVar, 0.86 * shadeVar, 0.24, 1.15);
   }
 
   const doorwaySealGeo = mergeIndexedGeometries(doorwaySealParts);
@@ -1959,7 +1964,7 @@ varying vec3 vMrEmisAdd;`,
     color: 0xc4d4ea,
     ...(impactHaloTex ? { map: impactHaloTex } : { color: 0xb0c0d6 }),
     transparent: true,
-    opacity: 0.28,
+    opacity: 0.42,
     depthWrite: false,
     side: THREE.FrontSide,
   });
@@ -1991,11 +1996,11 @@ varying vec3 vMrEmisAdd;`,
   if (s13bDustTex) textures.push(s13bDustTex);
 
   const s13bMistMat = new THREE.MeshBasicMaterial({
-    color: 0x9ab4d6,
+    color: 0xa4bede,
     vertexColors: true,
     ...(s13bDustTex ? { map: s13bDustTex } : {}),
     transparent: true,
-    opacity: 0.29,
+    opacity: 0.44,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
@@ -2006,9 +2011,9 @@ varying vec3 vMrEmisAdd;`,
   // Vertex-color attenuation keeps the close-up foreground wisps gossamer in the walking view
   // while preserving full valley-mist depth behind the camp tent (Trial 150; 0 extra draw calls).
   const s13bMistSpecs: Array<[number, number, number, number, number, number, number]> = [
-    [1.25, -1.04, 8.4, 1.42, 0.26, Math.PI + 0.18, 0.56],
-    [-1.30, -1.02, 12.8, 1.48, 0.25, Math.PI - 0.14, 0.60],
-    [0.55, -0.96, 19.0, 1.68, 0.30, Math.PI + 0.08, 0.68],
+    [1.25, -1.04, 8.4, 1.48, 0.28, Math.PI + 0.18, 0.78],
+    [-1.30, -1.02, 12.8, 1.54, 0.27, Math.PI - 0.14, 0.80],
+    [0.55, -0.96, 19.0, 1.72, 0.32, Math.PI + 0.08, 0.84],
     [0.0, 0.48, 42.0, 5.8, 1.45, Math.PI, 1.00],
   ];
   const s13bMistParts: THREE.BufferGeometry[] = [];
@@ -2109,6 +2114,11 @@ attribute float aMouthWing;`,
   pushDecal(6.8, 5.8, 18.25, -1.170, 53.05, (10 * Math.PI) / 180, shadowInk);
   // Adjacent closed crates contact + cast moon shadow ([20.021, -1.20, 51.375])
   pushDecal(3.2, 2.4, 20.28, -1.168, 51.62, (35 * Math.PI) / 180, deepContactInk);
+
+  // Warm amber oil-lamp ground spill across the camp sand around CAMP_MAP_TABLE / CAMP_OIL_LAMP
+  // ([24.36, -0.325, 52.154]) reaching toward the crates and tent (SR4 13b; 0 extra draw calls)
+  pushDecal(9.2, 7.6, 22.8, -1.166, 52.25, 0.14, [0.46, 0.22, 0.065]);
+  pushDecal(4.6, 3.8, 24.2, -1.163, 52.18, 0.14, [0.96, 0.52, 0.16]);
 
   // s13b foreground boulders & canyon-mouth cliff base grounding shadows (y = -1.16)
   pushDecal(5.0, 4.2, 6.45, -1.162, 28.25, 0.38, deepContactInk);

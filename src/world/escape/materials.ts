@@ -268,11 +268,13 @@ const FLOOD_ROOM_VERTEX_UNIFORMS = [
   'uniform float uEscFloodDeltaKeyroom;',
   'uniform float uEscFloodDeltaBridge;',
   'uniform float uEscFloodDeltaPillars;',
+  'varying vec3 vEscFloodWorldPos;',
 ].join('\n');
 
 const FLOOD_ROOM_VERTEX_DISPLACE = [
   '#include <begin_vertex>',
-  'float escFloodWorldZ = ( modelMatrix * vec4( transformed, 1.0 ) ).z;',
+  'vec3 escFloodWp = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;',
+  'float escFloodWorldZ = escFloodWp.z;',
   'float escFloodRoomDelta = uEscFloodDeltaBurial;',
   'escFloodRoomDelta = mix( escFloodRoomDelta, uEscFloodDeltaGallery, smoothstep( -106.0, -103.5, escFloodWorldZ ) );',
   'escFloodRoomDelta = mix( escFloodRoomDelta, uEscFloodDeltaKeyroom, smoothstep( -72.2, -69.2, escFloodWorldZ ) );',
@@ -280,6 +282,23 @@ const FLOOD_ROOM_VERTEX_DISPLACE = [
   'escFloodRoomDelta = mix( escFloodRoomDelta, uEscFloodDeltaPillars, smoothstep( -54.5, -52.5, escFloodWorldZ ) );',
   'escFloodRoomDelta = mix( escFloodRoomDelta, 0.0, smoothstep( -28.0, -27.2, escFloodWorldZ ) );',
   'transformed.y += escFloodRoomDelta;',
+  'vEscFloodWorldPos = vec3( escFloodWp.x, escFloodWp.y + escFloodRoomDelta, escFloodWorldZ );',
+].join('\n\t');
+
+const FLOOD_SAND_MICRO_DETAIL = [
+  '#include <map_fragment>',
+  '{',
+  '  vec2 escSp = vEscFloodWorldPos.xz;',
+  '  float escWarp = sin( escSp.x * 1.45 + escSp.y * 0.65 ) * 0.65 + cos( escSp.x * 2.7 - escSp.y * 1.1 ) * 0.35;',
+  '  float escRipple = sin( escSp.y * 9.5 + escWarp * 2.1 ) * 0.5 + 0.5;',
+  '  float escCross = sin( escSp.x * 7.2 - escSp.y * 4.4 + escWarp ) * 0.5 + 0.5;',
+  '  vec2 escCell = floor( escSp * 34.0 );',
+  '  float escGrain = fract( sin( dot( escCell, vec2( 127.1, 311.7 ) ) ) * 43758.5453 );',
+  '  float escGlint = smoothstep( 0.86, 0.99, escGrain );',
+  '  float escShade = mix( 0.76, 1.14, escRipple * 0.72 + escCross * 0.28 );',
+  '  diffuseColor.rgb *= escShade * ( 0.90 + 0.20 * escGrain );',
+  '  diffuseColor.rgb += vec3( 0.14, 0.10, 0.045 ) * escGlint * ( 0.45 + 0.55 * escRipple );',
+  '}',
 ].join('\n\t');
 
 /** Injects smooth per-room doorway sand-height deltas into the interior flood vertex shader. */
@@ -305,7 +324,13 @@ export function guardFloodBumpNormal(material: THREE.MeshStandardMaterial): void
     if (typeof shader.vertexShader === 'string') {
       shader.vertexShader = floodRoomHeightVertex(shader.vertexShader);
     }
-    shader.fragmentShader = floodFiniteNormalFragment(shader.fragmentShader);
+    let frag = floodFiniteNormalFragment(shader.fragmentShader);
+    if (frag.includes('#include <common>') && frag.includes('#include <map_fragment>')) {
+      frag = frag
+        .replace('#include <common>', '#include <common>\nvarying vec3 vEscFloodWorldPos;')
+        .replace('#include <map_fragment>', FLOOD_SAND_MICRO_DETAIL);
+    }
+    shader.fragmentShader = frag;
   };
   material.customProgramCacheKey = (): string => FLOOD_NORMAL_KEY;
 }
