@@ -136,7 +136,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
 
   const mat = new THREE.MeshBasicMaterial({
     name: 'bridge_lit_air_glow_mat',
-    color: 0xffecd0,
+    color: 0xffdfa0,
     vertexColors: true,
     transparent: true,
     opacity: 0,
@@ -173,7 +173,7 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
       return;
     }
     const wisp = 0.94 + 0.06 * Math.sin(lastTimeS * 0.63 + seedPhase);
-    mat.opacity = 0.44 * clamped * wisp;
+    mat.opacity = 0.56 * clamped * wisp;
     mesh.visible = true;
   };
 
