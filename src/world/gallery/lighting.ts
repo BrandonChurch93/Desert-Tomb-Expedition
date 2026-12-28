@@ -896,9 +896,10 @@ export function createGalleryEnvCapture(
   /** Meshes awaiting offscreen cube-target `compileAsync` before Face 0 draws (prevents synchronous doorway/escape stalls). */
   let zoneCompileQueue: THREE.Object3D[] | null = null;
   let zoneCompileInFlight = false;
+  let zoneCompileCooldown = 0;
   let zoneCompileGen = 0;
   const compiledCubeMaterials = new WeakMap<THREE.Material, string>();
-  const CUBE_COMPILE_BATCH_SIZE = 3;
+  const CUBE_COMPILE_BATCH_SIZE = 1;
   let spreadRanThisPass = false;
   let capturing = false;
   /** The viewport that stood when a capture began (one capture at a time: see `capturing`). */
@@ -1083,6 +1084,7 @@ export function createGalleryEnvCapture(
     zoneCompileGen += 1;
     zoneCompileQueue = null;
     zoneCompileInFlight = false;
+    zoneCompileCooldown = 0;
   };
 
   const cubeFogSig = (scene: THREE.Scene): string =>
@@ -1149,6 +1151,14 @@ export function createGalleryEnvCapture(
       if (zoneFaceStep < 0 && zoneBlur) dropZoneBlur();
       if (!zoneDirty && zoneFaceStep < 0 && !zoneCompileQueue && !zoneCompileInFlight) return;
       if (zoneCompileInFlight) return;
+      if (zoneCompileCooldown > 0) {
+        spreadRanThisPass = true;
+        queueMicrotask(() => {
+          spreadRanThisPass = false;
+        });
+        zoneCompileCooldown -= 1;
+        return;
+      }
       const camPos = new THREE.Vector3();
       camera.getWorldPosition(camPos);
       // Never run Gallery cubemap compile, face draws, or PMREM blur while the player is in
@@ -1239,6 +1249,7 @@ export function createGalleryEnvCapture(
                 if (gen !== zoneCompileGen) return;
                 markCubeMaterialsCompiled(batch, fogSig);
                 zoneCompileInFlight = false;
+                zoneCompileCooldown = 1;
                 if (zoneCompileQueue && zoneCompileQueue.length === 0) {
                   zoneCompileQueue = null;
                   if (zoneFaceStep < 0) zoneFaceStep = 0;

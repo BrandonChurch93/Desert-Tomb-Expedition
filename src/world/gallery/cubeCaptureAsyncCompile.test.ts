@@ -99,10 +99,10 @@ describe('gallery cube capture: async shader pre-compile before face draws', () 
       cam.position.set(0, -3.5, -64);
       cam.updateMatrixWorld(true);
 
-      // Frame 1: first batch of 3 meshes submitted, render target & hooks restored immediately, 0 faces drawn.
+      // Frame 1: first mesh submitted (1/frame pacing), render target & hooks restored immediately, 0 faces drawn.
       gallery.update(renderer, scene, cam);
       await flushMicrotasks();
-      expect(compiledNames.length).toBe(3);
+      expect(compiledNames.length).toBe(1);
       expect(events.filter((e) => e.startsWith('face:'))).toEqual([]);
       expect(currentTarget).toBe(prevTarget);
       expect(renderer.xr.enabled).toBe(true);
@@ -113,29 +113,31 @@ describe('gallery cube capture: async shader pre-compile before face draws', () 
       // Frame 2 while batch 1 is still pending: no new compileAsync calls, no face draws.
       gallery.update(renderer, scene, cam);
       await flushMicrotasks();
-      expect(compiledNames.length).toBe(3);
+      expect(compiledNames.length).toBe(1);
       expect(events.filter((e) => e.startsWith('face:'))).toEqual([]);
 
-      // Resolve batch 1 -> Frame 3 submits batch 2 (next 3 meshes).
-      while (pendingResolvers.length > 0) pendingResolvers.shift()!();
-      await flushMicrotasks();
-      gallery.update(renderer, scene, cam);
-      await flushMicrotasks();
-      expect(compiledNames.length).toBe(6);
-      expect(events.filter((e) => e.startsWith('face:'))).toEqual([]);
-
-      // Resolve batch 2 -> Frame 4 submits final mesh (1 mesh).
-      while (pendingResolvers.length > 0) pendingResolvers.shift()!();
-      await flushMicrotasks();
-      gallery.update(renderer, scene, cam);
-      await flushMicrotasks();
-      expect(compiledNames.length).toBe(7);
+      // Drain remaining 6 meshes at 1/frame with a 1-frame post-compile cooldown.
+      for (let expected = 2; expected <= 7; expected++) {
+        while (pendingResolvers.length > 0) pendingResolvers.shift()!();
+        await flushMicrotasks();
+        // Cooldown frame: no new compileAsync submission on the frame that drained the previous one.
+        gallery.update(renderer, scene, cam);
+        await flushMicrotasks();
+        expect(compiledNames.length).toBe(expected - 1);
+        // Next frame submits the next single mesh.
+        gallery.update(renderer, scene, cam);
+        await flushMicrotasks();
+        expect(compiledNames.length).toBe(expected);
+        expect(events.filter((e) => e.startsWith('face:'))).toEqual([]);
+      }
       expect(compiledNames).not.toContain('culled_room_mesh');
-      expect(events.filter((e) => e.startsWith('face:'))).toEqual([]);
 
-      // Resolve final batch -> next 6 frames draw faces 0..5 in order.
+      // Resolve final batch -> 1 cooldown frame, then next 6 frames draw faces 0..5 in order.
       while (pendingResolvers.length > 0) pendingResolvers.shift()!();
       await flushMicrotasks();
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      expect(events.filter((e) => e.startsWith('face:'))).toEqual([]);
       for (let f = 0; f < 6; f++) {
         gallery.update(renderer, scene, cam);
         await flushMicrotasks();
@@ -164,8 +166,20 @@ describe('gallery cube capture: async shader pre-compile before face draws', () 
       compiledNames.length = 0;
       gallery.update(renderer, scene, cam);
       await flushMicrotasks();
+      expect(compiledNames).toEqual(['escape_mesh_0']);
+      while (pendingResolvers.length > 0) pendingResolvers.shift()!();
+      await flushMicrotasks();
+      // Cooldown frame
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      // Next mesh
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
       expect(compiledNames).toEqual(['escape_mesh_0', 'escape_mesh_1']);
       while (pendingResolvers.length > 0) pendingResolvers.shift()!();
+      await flushMicrotasks();
+      // Cooldown frame before Face 0
+      gallery.update(renderer, scene, cam);
       await flushMicrotasks();
 
       // Next frame starts drawing Face 0 of the second capture.
@@ -247,7 +261,10 @@ describe('gallery cube capture: async shader pre-compile before face draws', () 
       await flushMicrotasks();
       expect(events).toEqual(['compile:active_mesh']);
 
-      // Frame 2: draws Face 0 (now zoneFaceStep === 1, capture is mid-flight).
+      // Cooldown frame after active_mesh compile, then Face 0 draws (zoneFaceStep === 1).
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      expect(events).toEqual(['compile:active_mesh']);
       gallery.update(renderer, scene, cam);
       await flushMicrotasks();
       expect(events).toEqual(['compile:active_mesh', 'face:0']);
@@ -265,7 +282,18 @@ describe('gallery cube capture: async shader pre-compile before face draws', () 
       cam.position.set(0, -3.5, -80);
       cam.updateMatrixWorld(true);
 
-      // Resuming mid-flight must compile both newly active/visible meshes BEFORE drawing Face 1.
+      // Resuming mid-flight compiles both newly active/visible meshes (1/frame + 1 cooldown frame) BEFORE drawing Face 1.
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      expect(events).toEqual([
+        'compile:active_mesh',
+        'face:0',
+        'compile:culled_mesh',
+      ]);
+      // Cooldown frame
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      // Next mesh
       gallery.update(renderer, scene, cam);
       await flushMicrotasks();
       expect(events).toEqual([
@@ -274,6 +302,9 @@ describe('gallery cube capture: async shader pre-compile before face draws', () 
         'compile:culled_mesh',
         'compile:late_escape_mesh',
       ]);
+      // Cooldown frame before Face 1
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
 
       // Next frame resumes cleanly at Face 1 (not Face 0).
       gallery.update(renderer, scene, cam);
