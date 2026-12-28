@@ -557,11 +557,21 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
     // Vertical sunlit ivory-gold shaft bloom pouring straight down from the breach
     pushQuad(
       bx, by - bh * 0.62, bz,
-      bw * 0.96, 0, 0.08,
-      0, bh * 1.48, 0,
-      [0.78, 0.56, 0.28],
-      [1.0, 0.92, 0.68],
+      bw * 0.98, 0, 0.08,
+      0, bh * 1.54, 0,
+      [1.06, 0.80, 0.42],
+      [1.28, 1.12, 0.78],
     );
+    // Warm sunlit-gold floor-impact dust plume where the sand pour strikes the rising sand sheet
+    if (bz > -97.0) {
+      pushQuad(
+        bx, -1.18, bz + 0.12,
+        bw * 1.28, 0, 0.10,
+        0, 0.72, 0,
+        [1.18, 0.92, 0.52],
+        [0.92, 0.68, 0.36],
+      );
+    }
   }
 
   const geo = new THREE.BufferGeometry();
@@ -1066,7 +1076,7 @@ export class EscapeGalleryCollapseController {
       color: 0xffbc68,
       ...(glowTex ? { map: glowTex } : {}),
       transparent: true,
-      opacity: 0.30,
+      opacity: 0.36,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
       side: THREE.DoubleSide,
