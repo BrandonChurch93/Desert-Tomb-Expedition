@@ -35,6 +35,7 @@ export const TREASURY_APPROACH_HIDDEN_WARMUP_NAMES: readonly string[] = [
 ];
 export const GALLERY_ENV_WARMUP_AREAS: readonly string[] = ['7'];
 export const BURIAL_K14_WARMUP_AREAS: readonly string[] = ['8'];
+export const ESCAPE_K14_WARMUP_AREAS: readonly string[] = ['9'];
 export const DEFAULT_WARMUP_BATCH_SIZE = 4;
 
 /**
@@ -146,6 +147,7 @@ export function collectWarmupMeshesForAreas(
   hiddenNames: readonly string[] = [],
   envMapOnly = false,
   includeUntagged = false,
+  includeHidden = false,
 ): THREE.Object3D[] {
   const targetSet = new Set(areaIds);
   const hiddenNameSet = hiddenNames.length > 0 ? new Set(hiddenNames) : null;
@@ -164,14 +166,15 @@ export function collectWarmupMeshesForAreas(
     const inNamedSubtree = insideNamedSubtree || matchesHiddenName;
     const shownLater =
       obj.userData?.warmupShownLater === true || obj.userData?.warmupWhenHidden === true;
-    if (nowHidden && !inNamedSubtree && !shownLater && hiddenNameSet === null) return;
-
     const ownArea = typeof obj.userData?.areaId === 'string' ? obj.userData.areaId : undefined;
     const effectiveArea = ownArea ?? inheritedAreaId;
+    const hiddenAllowedBySlot =
+      includeHidden && (effectiveArea === undefined || targetSet.has(effectiveArea));
+    if (nowHidden && !inNamedSubtree && !shownLater && hiddenNameSet === null && !hiddenAllowedBySlot) return;
 
     const matchesTargetArea =
       inNamedSubtree ||
-      ((!nowHidden || shownLater) &&
+      ((!nowHidden || shownLater || hiddenAllowedBySlot) &&
         ((effectiveArea !== undefined && targetSet.has(effectiveArea)) ||
           (includeUntagged && effectiveArea === undefined) ||
           (obj.layers.mask === 0 && (effectiveArea === undefined || !NON_FAR_DOOR_AREAS.has(effectiveArea)))));
@@ -203,7 +206,7 @@ export function collectWarmupMeshesForAreas(
     }
 
     for (const child of obj.children) {
-      visit(child, effectiveArea, nowHidden && !shownLater, inNamedSubtree);
+      visit(child, effectiveArea, nowHidden && !shownLater && !hiddenAllowedBySlot, inNamedSubtree);
     }
   };
 
@@ -608,6 +611,7 @@ export interface EngineRoomWarmupSlotRequest {
   hiddenNames?: readonly string[];
   envMapOnly?: boolean;
   includeUntagged?: boolean;
+  includeHidden?: boolean;
   requiresMainTarget?: boolean;
   onBeforeSlice?: () => void;
   onAfterSlice?: () => void;
@@ -892,6 +896,28 @@ function collectUniqueMaterialMeshes(root: THREE.Object3D): THREE.Object3D[] {
   };
   visit(root);
   return meshes;
+}
+
+function hasShownLaterAncestor(obj: THREE.Object3D, stopAt: THREE.Object3D): boolean {
+  let cur: THREE.Object3D | null = obj;
+  while (cur) {
+    if (cur.userData?.warmupShownLater === true || cur.userData?.warmupWhenHidden === true) {
+      return true;
+    }
+    if (cur === stopAt) break;
+    cur = cur.parent;
+  }
+  return false;
+}
+
+function hasHiddenAncestor(obj: THREE.Object3D, stopAt: THREE.Object3D): boolean {
+  let cur: THREE.Object3D | null = obj;
+  while (cur) {
+    if (!cur.visible) return true;
+    if (cur === stopAt) break;
+    cur = cur.parent;
+  }
+  return false;
 }
 
 function revealHiddenAncestors(
@@ -1349,6 +1375,7 @@ export class EngineWarmupQueue {
     const hiddenNameSet = hiddenNames.length > 0 ? new Set(hiddenNames) : null;
     const envMapOnly = req.envMapOnly === true;
     const includeUntagged = req.includeUntagged === true;
+    const includeHidden = req.includeHidden === true;
 
     let sig = '';
     try {
@@ -1367,6 +1394,7 @@ export class EngineWarmupQueue {
         hiddenNames,
         envMapOnly,
         includeUntagged,
+        includeHidden,
       );
       if (req.id === 'pillarsBridgeK14') {
         const ahead: THREE.Object3D[] = [];
@@ -1413,6 +1441,7 @@ export class EngineWarmupQueue {
         hiddenNames,
         envMapOnly,
         includeUntagged,
+        includeHidden,
       );
       if (req.id === 'burialK14' || req.id === 'pillarsBridgeK14') {
         const seenCand = new Set(candidates);
@@ -1449,12 +1478,18 @@ export class EngineWarmupQueue {
       const isNamedHidden =
         (hiddenNameSet !== null && hiddenNameSet.has(obj.name)) ||
         ((req.id === 'burialK14' || req.id === 'pillarsBridgeK14') && hasBurialHiddenWarmupMat(obj));
-      if (!obj.visible && !isNamedHidden) {
+      const allowHidden =
+        isNamedHidden ||
+        includeHidden ||
+        hasShownLaterAncestor(obj, ctx.worldRoot);
+      if (!obj.visible && !allowHidden) {
         state.warmedObjectKeys.set(obj, objectMaterialStateKey(obj));
         continue;
       }
       slice.push(obj);
-      if (isNamedHidden) needsHidden = true;
+      if (isNamedHidden || hasHiddenAncestor(obj, ctx.worldRoot)) {
+        needsHidden = true;
+      }
     }
 
     if (slice.length === 0) return 0;
