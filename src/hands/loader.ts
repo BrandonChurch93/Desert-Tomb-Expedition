@@ -157,27 +157,44 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
     ]).then(([albedo, normal, orm, sleeveAlbedo, sleeveNormal, sleeveRoughness, cuffHemAlbedo, cuffHemNormal]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Q3 Trial 9: warm sun-tanned expedition skin with softened micro-normal pores and tamed daylight rim specular/sheen
-        color: new THREE.Color('#b8967c'),
+        // Merge 172 polish: hands_albedo_playable.webp already encodes sun-tanned expedition skin (p50 sRGB [92,73,59]);
+        // avoid crushing albedo with a dark tint and soften heavy baked ORM AO (p50 R=98/255) so knuckles/tendons read
+        // as warm natural skin in both desert daylight and tomb shadow instead of charred mahogany.
+        color: new THREE.Color('#fff6ee'),
         map: albedo,
         normalMap: normal,
-        // Q3 Trial 19: bring out sculpted dorsal tendons, knuckle creases, and skin pore micro-relief in daylight
-        normalScale: new THREE.Vector2(1.95, 1.95),
+        normalScale: new THREE.Vector2(1.25, 1.25),
         aoMap: orm,
-        aoMapIntensity: 1.05,
+        aoMapIntensity: 0.42,
         roughnessMap: orm,
         roughness: 1.0,
         metalnessMap: orm,
         metalness: 1.0,
-        specularIntensity: 0.42,
-        envMapIntensity: 0.28,
-        sheen: 0.04,
-        sheenRoughness: 0.78,
-        sheenColor: new THREE.Color('#c8a48c'),
+        specularIntensity: 0.40,
+        envMapIntensity: 0.85,
+        sheen: 0.24,
+        sheenRoughness: 0.65,
+        sheenColor: new THREE.Color('#ecc2a2'),
         vertexColors: true,
       });
       // held beside the flame: keep ruled HANDS_UNDER_BASKET_SHARE (0.46) & knee (0.58); moderate chromaKeep (0.64) preserves natural skin tone under #ff9838
       applyNearLightKnee(material, 0.58, HANDS_UNDER_BASKET_SHARE, 'hand', 0.64);
+      // Merge 172 polish: subtle warm dermal subsurface-wrap bounce so shadow-facing backs of fingers & knuckles
+      // read as living sun-tanned human skin in backlit Camp daylight and Tomb shadow (+0 B download).
+      const prevHandCompile = material.onBeforeCompile;
+      material.onBeforeCompile = (shader, renderer) => {
+        prevHandCompile(shader, renderer);
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+      vec3 _hsV = normalize( vViewPosition );
+      vec3 _hsN = normalize( vNormal );
+      float _hsFresnel = 1.0 - clamp( abs( dot( _hsV, _hsN ) ), 0.0, 1.0 );
+      float _hsUp = clamp( _hsN.y * 0.5 + 0.5, 0.0, 1.0 );
+      totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.22, 0.92, 0.72 ) * ( 0.16 + 0.14 * _hsUp + 0.18 * pow( _hsFresnel, 1.6 ) );`,
+        );
+      };
+      material.customProgramCacheKey = () => 'near_light_knee_v9+hands_skin_wrap_v1';
 
       // Tailored woven khaki-linen expedition shirt sleeve with crisp sculpted folds & rolled cuff (loaded WebP image maps)
       for (const t of [sleeveAlbedo, sleeveNormal, sleeveRoughness]) {

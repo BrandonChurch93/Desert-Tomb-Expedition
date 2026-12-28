@@ -1143,13 +1143,19 @@ export async function loadHeroTool(
             color: new THREE.Color('#ffffff'),
             map: albedo,
             normalMap: normal,
-            normalScale: spec.id === 'mask' ? new THREE.Vector2(1.35, 1.35) : new THREE.Vector2(1.0, 1.0),
+            normalScale:
+              spec.id === 'mask'
+                ? new THREE.Vector2(1.35, 1.35)
+                : spec.id === 'disc'
+                  ? new THREE.Vector2(1.25, 1.25)
+                  : new THREE.Vector2(1.0, 1.0),
             aoMap: orm,
-            aoMapIntensity: spec.id === 'mask' ? 1.35 : 0.85,
+            aoMapIntensity: spec.id === 'mask' ? 1.35 : spec.id === 'disc' ? 0.38 : 0.85,
             roughnessMap: orm,
-            roughness: 1.0,
+            roughness: spec.id === 'disc' ? 0.85 : 1.0,
             metalnessMap: orm,
-            metalness: 1.0,
+            metalness: spec.id === 'disc' ? 0.72 : 1.0,
+            envMapIntensity: spec.id === 'disc' ? 1.45 : 1.0,
             emissive: new THREE.Color(0x000000),
             emissiveIntensity: 0.0,
           });
@@ -1241,6 +1247,64 @@ varying vec3 vHtLocalPos;`,
           );
       };
       material.customProgramCacheKey = () => 'near_light_knee_v9+hands_tool_polish_v3';
+    }
+    if (spec.id === 'disc') {
+      // Merge 172 polish: disc_albedo.png carries rich gilded bronze-gold (p50 [212,184,108]) and turquoise/carnelian/lapis
+      // inlays, but high ORM metalness (0.91) + low roughness (0.30) + heavy AO (0.38) caused the carried disc to collapse
+      // near-black when backlit in Camp or inside Tomb rooms. Lift hammered gilded bronze & gemstone readability (+0 B download).
+      const prevDiscCompile = material.onBeforeCompile;
+      material.onBeforeCompile = (shader, renderer) => {
+        prevDiscCompile(shader, renderer);
+        shader.vertexShader = shader.vertexShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+varying vec3 vHdLocalPos;`,
+          )
+          .replace(
+            '#include <begin_vertex>',
+            `#include <begin_vertex>
+vHdLocalPos = position;`,
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace(
+            '#include <common>',
+            `#include <common>
+varying vec3 vHdLocalPos;`,
+          )
+          .replace(
+            '#include <metalnessmap_fragment>',
+            `#include <metalnessmap_fragment>
+      float _hdMetal = smoothstep( 0.28, 0.62, metalnessFactor );
+      float _hdInlay = 1.0 - _hdMetal;
+      float _hdHammer = 0.5 + 0.30 * sin( vHdLocalPos.x * 260.0 + vHdLocalPos.y * 230.0 )
+        + 0.20 * cos( vHdLocalPos.y * 370.0 - vHdLocalPos.z * 210.0 );
+      vec3 _hdV = normalize( vViewPosition );
+      vec3 _hdN = normalize( vNormal );
+      float _hdNdV = clamp( abs( dot( _hdV, _hdN ) ), 0.0, 1.0 );
+      float _hdFresnel = 1.0 - _hdNdV;
+      // Hammered antique gilded-bronze contrast on the 16 sun rays, central boss, and rim; crisp turquoise/carnelian/lapis inlays
+      vec3 _hdBronze = diffuseColor.rgb * ( 0.92 + 0.32 * _hdHammer ) + vec3( 0.036, 0.025, 0.008 ) * smoothstep( 0.38, 0.88, _hdHammer );
+      diffuseColor.rgb = mix( diffuseColor.rgb * 1.18, _hdBronze, _hdMetal );
+      float _hdGoldRough = clamp( roughnessFactor * 0.78 - _hdFresnel * 0.14 + ( 0.5 - _hdHammer ) * 0.12, 0.22, 0.66 );
+      roughnessFactor = mix( clamp( roughnessFactor * 0.68, 0.18, 0.55 ), _hdGoldRough, _hdMetal );`,
+          )
+          .replace(
+            '#include <emissivemap_fragment>',
+            `#include <emissivemap_fragment>
+      // Warm hammered gilded-bronze & cabochon inlay catch (reads in both backlit Camp sun and Tomb torchlight)
+      vec3 _hdKeyDir = normalize( vec3( -0.42, 0.58, 0.70 ) );
+      vec3 _hdHalf = normalize( _hdKeyDir + _hdV );
+      float _hdSpecSharp = pow( max( dot( _hdN, _hdHalf ), 0.0 ), 22.0 );
+      float _hdSpecBroad = pow( max( dot( _hdN, _hdHalf ), 0.0 ), 5.0 );
+      float _hdNdotL = clamp( dot( _hdN, _hdKeyDir ) * 0.60 + 0.40, 0.0, 1.0 );
+      float _hdLightDrive = 0.48 + 0.52 * uTorchBurning;
+      float _hdGoldCatch = ( _hdSpecSharp * 0.55 + _hdSpecBroad * 0.36 + pow( _hdFresnel, 1.75 ) * _hdNdotL * 0.42 + _hdNdotL * 0.18 ) * ( 0.65 + 0.35 * _hdHammer );
+      totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.08, 0.88, 0.54 ) * _hdGoldCatch * _hdMetal * 0.46 * _hdLightDrive;
+      totalEmissiveRadiance += diffuseColor.rgb * ( _hdSpecSharp * 0.35 + _hdNdotL * 0.22 ) * _hdInlay * 0.42 * _hdLightDrive;`,
+          );
+      };
+      material.customProgramCacheKey = () => 'near_light_knee_v9+hands_disc_polish_v1';
     }
     if (spec.id === 'mask') {
       // Order 495er pickup continuity: match resting sarcophagus mask shader (burial.mask.inlayPolish.v3)
