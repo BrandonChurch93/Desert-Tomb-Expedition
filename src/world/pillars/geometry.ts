@@ -952,6 +952,8 @@ export function buildPillarsGeometry(
 
   const flameCoreMesh = new THREE.InstancedMesh(flameCoreGeom, materials.flameCore, flameSeeds.length);
   const flameOuterMesh = new THREE.InstancedMesh(flameOuterGeom, materials.flameOuter, flameSeeds.length);
+  flameCoreMesh.userData.warmupShownLater = true;
+  flameOuterMesh.userData.warmupShownLater = true;
   meshes.push(
     tagMesh(flameCoreMesh, 'pillars_flames_core', 'effect', true),
     tagMesh(flameOuterMesh, 'pillars_flames_outer', 'effect', true),
@@ -983,6 +985,7 @@ export function buildPillarsGeometry(
   ]);
   disposables.push(mirrorBeamGeom);
   const mirrorBeamMesh = tagMesh(new THREE.Mesh(mirrorBeamGeom, materials.mirrorBeam), 'pillars_mirror_beams', 'effect', true);
+  mirrorBeamMesh.userData.warmupShownLater = true;
   meshes.push(mirrorBeamMesh);
 
   // -------------------------------------------------------------------------

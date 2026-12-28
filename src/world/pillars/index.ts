@@ -286,6 +286,11 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     const troughGlow = isTroughsLit ? Math.min(1, Math.max(0, troughFireProgress)) : 0.0;
     materials.darkOilBed.emissiveIntensity = 0.58 * troughGlow;
     materials.troughFireGlowUniform.value = troughGlow;
+    // Diegetic first-time player cues (strictly 0.0 in the approved SR1 04 lit+beam state and in escape night):
+    // 1. Before lighting the oil troughs: lift the dark near foreground and gleam the oil channels & curb lips.
+    // 2. After lighting the oil troughs, before the mirror beam hits the Sun Seal: gently glint the 4 bronze mirrors.
+    materials.unlitCueUniform.value = !isTroughsLit && !isEscapeNight ? 0.84 + 0.16 * Math.sin(t * 2.2) : 0.0;
+    materials.mirrorCueUniform.value = isTroughsLit && !isBeamActive && !isEscapeNight ? 0.78 + 0.22 * Math.sin(t * 2.6) : 0.0;
 
     for (let i = 0; i < troughLights.length; i++) {
       const light = troughLights[i];
@@ -674,6 +679,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         shader.uniforms.uNightBlend = stoneworkNightUniform;
         shader.uniforms.uTroughFireGlow = materials.troughFireGlowUniform;
         shader.uniforms.uSunPoolIntensity = materials.sunPoolUniform;
+        shader.uniforms.uUnlitCue = materials.unlitCueUniform;
         shader.vertexShader = shader.vertexShader
           .replace(
             '#include <common>',
@@ -696,7 +702,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         shader.fragmentShader = shader.fragmentShader
           .replace(
             '#include <common>',
-            '#include <common>\nuniform float uNightBlend;\nuniform float uTroughFireGlow;\nuniform float uSunPoolIntensity;\nvarying float vOculusMask;\nvarying vec3 vStoneWorldPos;\nvarying vec3 vStoneWorldNorm;',
+            '#include <common>\nuniform float uNightBlend;\nuniform float uTroughFireGlow;\nuniform float uSunPoolIntensity;\nuniform float uUnlitCue;\nvarying float vOculusMask;\nvarying vec3 vStoneWorldPos;\nvarying vec3 vStoneWorldNorm;',
           )
           .replace(
             '#include <emissivemap_fragment>',
@@ -724,10 +730,20 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
             if (vOculusMask < 0.5 && uSunPoolIntensity > 0.001 && vStoneWorldPos.z < -41.0) {
               float _stoneDepth = smoothstep(-41.0, -52.2, vStoneWorldPos.z);
               totalEmissiveRadiance += vec3(0.015, 0.020, 0.034) * _stoneDepth * uSunPoolIntensity;
+            }
+            // Unlit arrival foreground lift & warm curb-lip cue guiding a first-time player to the oil troughs (0 when lit or night)
+            if (vOculusMask < 0.5 && uUnlitCue > 0.001 && vStoneWorldPos.y < -1.55) {
+              float _nearStone = smoothstep(-40.5, -28.0, vStoneWorldPos.z);
+              vec3 _snU = normalize(vStoneWorldNorm);
+              float _curbLipCue = smoothstep(0.42, 0.92, _snU.y) * smoothstep(-3.02, -2.56, vStoneWorldPos.y)
+                * smoothstep(1.90, 2.35, abs(vStoneWorldPos.x)) * (1.0 - smoothstep(2.75, 3.05, abs(vStoneWorldPos.x)));
+              vec3 _stoneBaseU = max(diffuseColor.rgb, vec3(0.048, 0.038, 0.026));
+              totalEmissiveRadiance += (_stoneBaseU * vec3(0.36, 0.27, 0.16) * _nearStone
+                + vec3(0.46, 0.26, 0.08) * _curbLipCue * (0.45 + 0.55 * _nearStone)) * uUnlitCue;
             }`,
           );
       };
-      mat.customProgramCacheKey = () => 'pillars-hall-stonework-v2';
+      mat.customProgramCacheKey = () => 'pillars-hall-stonework-v3';
       const geoms: THREE.BufferGeometry[] = [];
       sceneObj.name = 'pillars_carved_stonework_asset';
       sceneObj.traverse((o) => {
@@ -1296,6 +1312,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
           prevOnBeforeCompile?.call(asset.material, shader, renderer);
           shader.uniforms.uTroughFireGlow = materials.troughFireGlowUniform;
           shader.uniforms.uSunPoolIntensity = materials.sunPoolUniform;
+          shader.uniforms.uUnlitCue = materials.unlitCueUniform;
           shader.vertexShader = shader.vertexShader
             .replace('#include <common>', '#include <common>\nvarying vec3 vHpWorldPos;\nvarying vec3 vHpWorldNorm;')
             .replace(
@@ -1305,7 +1322,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
           shader.fragmentShader = shader.fragmentShader
             .replace(
               '#include <common>',
-              '#include <common>\nuniform float uTroughFireGlow;\nuniform float uSunPoolIntensity;\nvarying vec3 vHpWorldPos;\nvarying vec3 vHpWorldNorm;',
+              '#include <common>\nuniform float uTroughFireGlow;\nuniform float uSunPoolIntensity;\nuniform float uUnlitCue;\nvarying vec3 vHpWorldPos;\nvarying vec3 vHpWorldNorm;',
             )
             .replace(
               '#include <color_fragment>',
@@ -1366,10 +1383,17 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
                 vec3 _goldFire = vec3(0.92, 0.46, 0.10) * (_curbH * (_fireWrap + _fireGrazing)) * _goldMask;
                 vec3 _reliefFire = vec3(0.68, 0.30, 0.07) * (_lowBand * _fireWrap) * (1.0 - _goldMask * 0.60);
                 totalEmissiveRadiance += _shaftBase * (_goldFire + _reliefFire) * _shaftMask * _foreBoost * uTroughFireGlow;
+              }
+              if (uUnlitCue > 0.001 && abs(vHpWorldPos.x) > 2.45) {
+                // Unlit arrival foreground lift so near columns stay readable instead of dark silhouettes (0 when lit or night)
+                float _nearCol = smoothstep(-40.5, -28.5, vHpWorldPos.z);
+                vec3 _nU = normalize(vHpWorldNorm);
+                float _aisleFacing = clamp(dot(_nU, normalize(vec3(-sign(vHpWorldPos.x) * 0.78, 0.25, 0.58))), 0.0, 1.0) * 0.75 + 0.25;
+                totalEmissiveRadiance += max(diffuseColor.rgb, vec3(0.045, 0.036, 0.022)) * vec3(0.42, 0.32, 0.18) * _nearCol * _aisleFacing * uUnlitCue;
               }`,
             );
         };
-        asset.material.customProgramCacheKey = () => 'pillars-glb-trough-fire-bounce-v3';
+        asset.material.customProgramCacheKey = () => 'pillars-glb-trough-fire-bounce-v4';
         asset.material.needsUpdate = true;
       }
       blenderAsset = asset;
