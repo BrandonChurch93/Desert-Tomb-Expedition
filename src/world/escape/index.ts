@@ -1018,11 +1018,12 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
   ): void => {
     if (disposed) return;
     inPassHostRoot = hostRoot;
-    // Order 495bu Part B (Ruling 538zt): Pre-build and attach skyDome, starfield, and exterior
-    // framing hidden (`visible = false`) under `escapeUnit.group` (area 9) off the walking frame
-    // so background XR warmup (`xrAheadAllRoomsK14` / `xrEscapeSunHemiK14`, `includeHidden: true`)
-    // discovers and compiles all 7 shaders 1 mesh/frame well before Key Room run-out (z = -68.13).
+    // Order 495bu Part B (Ruling 538zt): Pre-build and attach skyDome, starfield, exterior
+    // framing, and gallery collapse FX hidden (`visible = false`) under `escapeUnit.group` (area 9)
+    // off the walking frame so shared XR warm-up queues discover and compile all Escape shaders
+    // 1 mesh/frame well before mask lift and Key Room run-out.
     nightAtmosphere.prebuild(group);
+    galleryCollapseFx.prebuild(group);
     if (!inPassSceneHook) {
       inPassSceneHook = createEscapeInPassSceneHook();
     }
@@ -1051,8 +1052,15 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
         collectLidOpenMeshes: (scene) => [
           ...galleryCollapseFx.ensureHiddenWarmupMeshes(scene),
           geom.sandFloodInteriorMesh,
+          geom.sandFloodRampMesh,
+          geom.sandConesMesh,
           geom.sandCurtainsMesh,
           geom.dustSheetsMesh,
+          geom.ceilingChunksMesh,
+          geom.rubbleBlocksMesh,
+          geom.debrisSparksMesh,
+          geom.fallingKingMesh,
+          geom.fallenKingMesh,
           ...nightAtmosphere.ensureHiddenWarmupMeshes(scene),
         ],
         ...warmupOptions,
