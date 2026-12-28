@@ -45,6 +45,7 @@ import {
   type GalleryLightUniforms,
 } from '../lighting';
 import { buildPlinthRubbleMesh } from './rubble';
+import { applyFirelightFalloff } from './firelightFalloff';
 import { applyHallVariety } from './hallVariety';
 import { createPourHalo, pourHaloMistFromAir } from './pourHalo';
 import { readStandingViewport, restoreStandingViewport } from '../standingViewport';
@@ -1259,6 +1260,8 @@ export async function loadGalleryArchitecture(
         const tint = partName === 'floor' ? GALLERY_POLISH.floorTint : GALLERY_POLISH.sandTint;
         material.color.setRGB(tint[0], tint[1], tint[2]);
         applyGalleryGrounding(material, polishUniforms, 'floor');
+        // a soft shade at the foot of the sand pour (see ./firelightFalloff)
+        applyFirelightFalloff(material, 'floor');
         if (partName === 'sand') {
           // one tile of the sand's maps reaches as far across the hall as along it (see the function)
           laySandMapsSquare(geom);
@@ -1272,6 +1275,8 @@ export async function loadGalleryArchitecture(
         }
       } else if (partName === 'plinth' || partName === 'plinth_broken') {
         applyGalleryGrounding(material, polishUniforms, 'plinth');
+        // the sides shade down toward the sand and take its colour there (see ./firelightFalloff)
+        applyFirelightFalloff(material, 'plinth');
       }
       if (def.alpha) {
         // cobwebs: fully there and lifted, so they read against the dark between pillars
@@ -1291,6 +1296,8 @@ export async function loadGalleryArchitecture(
         partName === 'pillar'
       ) {
         applyGalleryUpperShade(material);
+        // more of the firelight by a burning torch, less between and beyond (see ./firelightFalloff)
+        if (partName === 'beam' || partName === 'pillar') applyFirelightFalloff(material, partName, polishUniforms.uPoolTorch);
       }
       if (partName === 'end_wall_south') {
         applySouthDoorArchitrave(material);
