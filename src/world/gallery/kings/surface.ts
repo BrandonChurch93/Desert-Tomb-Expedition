@@ -627,3 +627,36 @@ export function applyKingSatinGold(
   };
   material.needsUpdate = true;
 }
+
+/**
+ * Torch-gated golden Fresnel rim & warm specular parity across gilded regalia (crowns, collars,
+ * staffs, armrests) plus a subtle glazed-enamel Fresnel sheen on lapis/enamel inlays.
+ * Must be called after `applyGalleryFireLight` (reads `galleryLight`, `galleryLum`, `uGalleryGain`);
+ * strictly zero contribution when `galleryLum <= 0.015` (unlit hall / tick 16,600).
+ */
+export function applyKingGoldRegaliaSheen(material: THREE.MeshStandardMaterial): void {
+  const prevCompile = material.onBeforeCompile;
+  const prevKey = material.customProgramCacheKey?.bind(material);
+  material.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}_kingRegaliaSheen_v1`;
+  material.onBeforeCompile = (shader, renderer) => {
+    prevCompile.call(material, shader, renderer);
+    if (!shader.fragmentShader.includes('#include <lights_fragment_end>')) return;
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <lights_fragment_end>',
+      `{
+          float kgTorchGate = smoothstep( 0.015, 0.22, galleryLum );
+          float kgNdotV = clamp( abs( dot( normalize( geometryNormal ), normalize( geometryViewDir ) ) ), 0.0, 1.0 );
+          float kgFresnel = pow( 1.0 - kgNdotV, 3.0 );
+          float kgGold = smoothstep( 0.55, 0.90, metalnessFactor );
+          float kgSmooth = clamp( 1.0 - roughnessFactor * 0.70, 0.15, 1.0 );
+          vec3 kgFireRaw = galleryLight * uGalleryGain * kgTorchGate;
+          vec3 kgFire = kgFireRaw / ( vec3( 1.0 ) + kgFireRaw * 0.85 );
+          vec3 kgGoldTint = mix( vec3( 1.08, 0.74, 0.24 ), diffuseColor.rgb * vec3( 1.25, 0.92, 0.42 ), 0.55 );
+          reflectedLight.indirectSpecular += kgFire * kgGoldTint * ( kgGold * kgSmooth * ( 0.04 + 0.24 * kgFresnel ) );
+          reflectedLight.indirectSpecular += kgFire * vec3( 0.82, 0.88, 1.06 ) * ( ( 1.0 - kgGold ) * 0.032 * kgFresnel );
+        }
+        #include <lights_fragment_end>`,
+    );
+  };
+  material.needsUpdate = true;
+}
