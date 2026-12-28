@@ -96,17 +96,17 @@ function dustFallenGold(m: THREE.MeshStandardMaterial): void {
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = clamp(metalnessFactor * (1.18 - 0.26 * vGoldData.x - 0.30 * vGoldData.y), 0.28, 0.96);')
       .replace('#include <opaque_fragment>', `
         float _fl = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
-        float _relief = clamp((-dFdx(_fl) * 2.25 - dFdy(_fl) * 1.80) * 6.8, -0.44, 0.58);
-        vec3 _agedBrass = vec3(_fl * 1.56, _fl * 1.08, _fl * 0.40);
-        outgoingLight = mix(outgoingLight, _agedBrass, 0.64) * (1.0 + _relief);
-        outgoingLight *= (0.86 + 0.50 * min(vGoldData.z, 1.0));
-        outgoingLight = mix(outgoingLight, outgoingLight * vec3(0.38, 0.32, 0.20), vGoldData.y * 0.48);
+        float _relief = clamp((-dFdx(_fl) * 2.35 - dFdy(_fl) * 1.85) * 7.4, -0.46, 0.62);
+        vec3 _agedBrass = vec3(_fl * 1.60, _fl * 1.08, _fl * 0.38);
+        outgoingLight = mix(outgoingLight, _agedBrass, 0.66) * (1.0 + _relief);
+        outgoingLight *= (0.84 + 0.54 * min(vGoldData.z, 1.0));
+        outgoingLight = mix(outgoingLight, outgoingLight * vec3(0.34, 0.28, 0.17), vGoldData.y * 0.54);
         outgoingLight = mix(outgoingLight, vec3(_fl * 0.88, _fl * 0.78, _fl * 0.60), 0.08 * vGoldData.x);
         outgoingLight *= (1.0 - vGoldData.w);
         float _f0 = 1.0 - abs(dot(normal, normalize(vViewPosition)));
-        float _rimGlint = _f0 * _f0 * _f0 * (1.0 - vGoldData.w) * (0.52 + 0.48 * min(vGoldData.z, 1.0)) * clamp(_fl * 6.5, 0.0, 1.0);
-        outgoingLight += vec3(0.28, 0.175, 0.042) * max(vGoldData.z - 1.0, 0.0) + vec3(0.50, 0.32, 0.078) * _rimGlint;
-        outgoingLight = outgoingLight / (1.0 + outgoingLight * 0.48);
+        float _rimGlint = _f0 * _f0 * _f0 * (1.0 - vGoldData.w) * (0.55 + 0.45 * min(vGoldData.z, 1.0)) * clamp(_fl * 6.8, 0.0, 1.0);
+        outgoingLight += vec3(0.34, 0.215, 0.052) * max(vGoldData.z - 1.0, 0.0) + vec3(0.58, 0.37, 0.090) * _rimGlint;
+        outgoingLight = outgoingLight / (1.0 + outgoingLight * 0.52);
         #include <opaque_fragment>`);
   };
   m.customProgramCacheKey = () => 'treasury-fallen-gold-dust-v1';

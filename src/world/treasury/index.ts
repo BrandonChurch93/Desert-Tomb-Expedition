@@ -672,13 +672,17 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             float luma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
             float isNonMetal = 0.0;
             if (onOuterWall > 0.001) {
-              // Preserve lapis blue pigment while balancing carved limestone walls to cool-neutral dusty travertine limestone (SR2 05)
+              // Preserve lapis blue pigment while balancing carved limestone walls to cool-neutral dusty travertine limestone with warm firelight falloff (SR2 05)
               float isBlue = step(outgoingLight.r * 0.82, outgoingLight.b);
+              float _wyN = -3.50 + vTMasks.w * 2.60;
               float _nFrontLift = (1.0 - smoothstep(8.75, 10.65, vTExtra.z)) * step(vTExtra.w, -41.75);
+              float _nFireRad = 1.0 - smoothstep(0.35, 3.65, length((vec2(vTExtra.z, _wyN) - vec2(6.45, -2.25)) * vec2(0.85, 1.15)));
+              float _nFireFall = _nFrontLift * (0.38 + 0.62 * _nFireRad);
               outgoingLight = mix(outgoingLight, vec3(luma * 1.15, luma * 1.09, luma * 0.98), onOuterWall * 0.72 * (1.0 - 0.90 * isBlue));
-              outgoingLight += vec3(0.050, 0.045, 0.038) * _nFrontLift * onOuterWall * (1.0 - isBlue);
-              float _nicheCool = (1.0 - smoothstep(0.05, 0.34, depthMul)) * onOuterWall * (1.0 - isBlue);
-              outgoingLight *= mix(vec3(1.0), vec3(0.84, 0.83, 0.90), _nicheCool * 0.58);
+              outgoingLight *= mix(vec3(0.93, 0.93, 0.97), vec3(1.10, 1.02, 0.89), _nFireFall * onOuterWall * (1.0 - isBlue));
+              outgoingLight += vec3(0.064, 0.048, 0.028) * _nFireFall * onOuterWall * (1.0 - isBlue);
+              float _nicheCool = (1.0 - smoothstep(0.05, 0.36, depthMul)) * onOuterWall * (1.0 - isBlue);
+              outgoingLight *= mix(vec3(1.0), vec3(0.83, 0.82, 0.90), _nicheCool * 0.62);
               // Chiseled limestone relief along carved hieroglyphs & ashlar seams: break flat printed-ink fills with rough stone grain & warm raking bevels (SR2 05)
               float _chisel = 0.0;
               if (depthMul > 0.06${tier === 'rough' ? ' && luma > 0.008' : ''}) {
@@ -828,9 +832,10 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   float _ripple = 0.86 + 0.26 * abs(fract(_fp.x * 5.2 - _fp.y * 2.8 + _sandWave * 1.6) * 2.0 - 1.0);
                   float _dustPatch = smoothstep(0.36, 0.78, _sandWave) * 0.48 + _moundFeather * 0.62 + _jarSand * 0.22;
                   float _dustMix = clamp(_dustPatch * (1.0 - 0.68 * _fAO), 0.0, 0.82);
-                  // Slightly dusty ochre sand-drift color with fine sand grain (no bright halo)
+                  // Slightly dusty ochre sand-drift color with fine sand grain + warm firelight falloff across flagstones (no bright halo)
+                  float _flFire = 1.0 - smoothstep(0.50, 5.10, length(_fp - vec2(6.55, -39.25)));
                   vec3 _dustCol = vec3(luma * 1.46 + 0.007, luma * 0.88 + 0.004, luma * 0.34 + 0.001) * _ripple * (0.82 + 0.36 * _grit);
-                  vec3 _sandFloor = mix(_ochreFloor, _dustCol, _dustMix);
+                  vec3 _sandFloor = mix(_ochreFloor, _dustCol, _dustMix) * mix(vec3(0.91, 0.89, 0.93), vec3(1.10, 1.02, 0.90), _flFire);
                   outgoingLight = _sandFloor * (1.0 - 0.70 * _fAO);`}
                 }
                 // Ceiling stone slab grain & faint warm bounced torchlight so upper vault reads as dim stone slabs rather than pure black (SR2 05)
@@ -906,18 +911,20 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 }
                 outgoingLight = mix(outgoingLight, _metalTint, vesselMask * 0.86);
               }
-              // Rich burnished antique copper-gold on left-foreground bowls & ewers (warm amber-gold bowls + crisp golden specular treasure-glints, zero olive/green cast, SR2 05)
+              // Rich burnished antique copper-gold on left-foreground bowls & ewers (deep copper shadow bowls + crisp specular rim glints + soft-knee shoulder, zero blowout, SR2 05)
               if (onOuterWall < 0.5 && vTExtra.z < 8.35 && vTExtra.w < -40.55 && (metalnessFactor > 0.08 || roughnessFactor < 0.55) && luma > 0.008) {
                 float _gPatina = tVNoise(vec2(vTExtra.z, vTExtra.w) * 14.0) * 0.6 + tVNoise(vec2(vTExtra.z, vTExtra.w) * 34.0) * 0.4;
                 float _gS = clamp(luma * 3.2, 0.0, 1.0);
-                float _gHi = clamp((luma - 0.10) * 6.4, 0.0, 1.0);
+                float _gHi = clamp((luma - 0.095) * 6.8, 0.0, 1.0);
+                float _gShadow = smoothstep(0.14, 0.02, luma);
                 float _gFres = 1.0 - abs(dot(normal, normalize(vViewPosition)));
-                float _gRim = _gFres * _gFres * (0.35 + 0.65 * _gS);
+                float _gRim = pow(_gFres, 2.5) * (0.42 + 0.58 * _gS);
                 float _under = clamp(-vTMasks.w, 0.0, 1.0);
                 float _grazing = clamp((luma - 0.015) * 6.0, 0.0, 1.0) * (1.0 - smoothstep(0.12, 0.26, luma));
                 float _gHammer = 0.62 + 0.60 * _gPatina;
                 vec3 _sandBounce = vec3(0.098, 0.056, 0.014) * (0.34 * _grazing + 0.66 * _under * (0.42 + 0.58 * _grazing)) * _gHammer;
-                vec3 _burnGold = vec3(luma * 1.72, luma * 0.94, luma * 0.22) * (0.34 + 0.66 * _gS * _gS) * mix(0.64, 1.20, _gPatina) + vec3(0.58, 0.37, 0.10) * _gHi * _gHi + vec3(0.19, 0.122, 0.032) * _gRim + _sandBounce;
+                vec3 _burnGold = vec3(luma * 1.76, luma * 0.94, luma * 0.21) * (0.30 + 0.70 * _gS * _gS) * mix(0.60, 1.24, _gPatina) * mix(vec3(1.0), vec3(0.76, 0.54, 0.30), _gShadow * 0.44) + vec3(0.68, 0.44, 0.12) * _gHi * _gHi + vec3(0.28, 0.18, 0.048) * _gRim + _sandBounce;
+                _burnGold = _burnGold / (1.0 + _burnGold * 0.26);
                 outgoingLight = mix(outgoingLight, _burnGold, 0.96);
               }
             }
