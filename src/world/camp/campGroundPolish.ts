@@ -178,7 +178,7 @@ export function buildCampWindSandDriftsGeometry(heroDune?: THREE.Mesh): THREE.Bu
     positions[vOffset * 3 + 2] = cz;
     uvs[vOffset * 2] = cu;
     uvs[vOffset * 2 + 1] = cv;
-    const rootTint = d.shadowTint * 0.90;
+    const rootTint = d.shadowTint * 0.74;
     colors[vOffset * 3] = rimR * rootTint;
     colors[vOffset * 3 + 1] = rimG * rootTint;
     colors[vOffset * 3 + 2] = rimB * rootTint;

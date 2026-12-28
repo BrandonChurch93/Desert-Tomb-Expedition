@@ -306,6 +306,13 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   canyonRimLight.position.set(4.59, CAMP_BOUNDS.floorLevel + 3.8, 28.8);
   canyonRimLight.userData = { lightGroup: 'sun', unit: CAMP_UNIT, areaId: CAMP_AREA_ID };
 
+  // Warm sunlit canyon-floor & inner-wall readability fill inside the distant canyon gap (S01)
+  const canyonGapBaseIntensity = 14.0;
+  const canyonGapLight = new THREE.PointLight(0xffb356, canyonGapBaseIntensity, 11.0, 1.8);
+  canyonGapLight.name = 'camp_canyon_gap_depth_light';
+  canyonGapLight.position.set(3.85, CAMP_BOUNDS.floorLevel + 2.2, 26.4);
+  canyonGapLight.userData = { lightGroup: 'sun', unit: CAMP_UNIT, areaId: CAMP_AREA_ID };
+
   // Subtle warm sunlit canvas translucency & ridge/guy-rope rim catch on the tent (S01)
   const tentRimBaseIntensity = 3.4;
   const tentRimLight = new THREE.PointLight(0xffba5c, tentRimBaseIntensity, 4.8, 1.7);
@@ -316,6 +323,13 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     CAMP_TENT.centre[2] - 0.35,
   );
   tentRimLight.userData = { lightGroup: 'sun', unit: CAMP_UNIT, areaId: CAMP_AREA_ID };
+
+  // Warm sunset bounce onto the stacked closed crates, metal cans, and lower tent canvas hem (S01)
+  const cratesBounceBaseIntensity = 2.6;
+  const cratesBounceLight = new THREE.PointLight(0xffab4e, cratesBounceBaseIntensity, 3.4, 1.9);
+  cratesBounceLight.name = 'camp_crates_sunset_bounce_light';
+  cratesBounceLight.position.set(20.85, -0.15, 52.45);
+  cratesBounceLight.userData = { lightGroup: 'sun', unit: CAMP_UNIT, areaId: CAMP_AREA_ID };
 
   // Low-angle warm morning sunlit rim & straw-bed catchlight raking across the foreground open crate tools (crowbar, torch & sun disc; S01)
   const crateRimBaseIntensity = 1.95;
@@ -333,7 +347,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   group.add(skyLight);
   group.add(campLampLight);
   group.add(canyonRimLight);
+  group.add(canyonGapLight);
   group.add(tentRimLight);
+  group.add(cratesBounceLight);
   group.add(crateRimLight);
 
   const lights: THREE.Light[] = [
@@ -341,7 +357,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     skyLight,
     campLampLight,
     canyonRimLight,
+    canyonGapLight,
     tentRimLight,
+    cratesBounceLight,
     crateRimLight,
   ];
 
@@ -423,7 +441,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     const nightBlend = readEscapeNightBlend(root);
     const dayWeight = Math.max(0, 1 - nightBlend);
     canyonRimLight.intensity = canyonRimBaseIntensity * dayWeight;
+    canyonGapLight.intensity = canyonGapBaseIntensity * dayWeight;
     tentRimLight.intensity = tentRimBaseIntensity * dayWeight;
+    cratesBounceLight.intensity = cratesBounceBaseIntensity * dayWeight;
     crateRimLight.intensity = crateRimBaseIntensity * dayWeight;
     materials.sunbeam.opacity = baseSunbeamOpacity * dayWeight;
     sunbeamsMesh.visible = nightBlend < 0.99;
@@ -529,7 +549,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
       skyLight.intensity += (0.06 - skyLight.intensity) * ug;
     }
     const campRimScale = dayWeight * w * (1 - ug) * sunModeScale;
+    canyonGapLight.intensity = canyonGapBaseIntensity * campRimScale;
     tentRimLight.intensity = tentRimBaseIntensity * campRimScale;
+    cratesBounceLight.intensity = cratesBounceBaseIntensity * campRimScale;
     crateRimLight.intensity = crateRimBaseIntensity * campRimScale;
     prevAppliedSunIntensity = sunLight.intensity;
     prevAppliedSkyIntensity = skyLight.intensity;

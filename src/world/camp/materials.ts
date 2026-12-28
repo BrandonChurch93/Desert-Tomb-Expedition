@@ -31,6 +31,7 @@ export function createCampMaterials(
   const groundShadow = new THREE.MeshBasicMaterial({
     name: 'camp_ground_shadow',
     map: atlas.groundShadowMap,
+    vertexColors: true,
     transparent: true,
     blending: THREE.CustomBlending,
     blendEquation: THREE.AddEquation,

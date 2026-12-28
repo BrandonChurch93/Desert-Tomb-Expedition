@@ -277,7 +277,7 @@ export const CAMP_LIGHT_SPEC = {
   },
   sky: {
     color: 0xffdfb0,
-    groundColor: 0x6b4322,
+    groundColor: 0x8c5526,
     strength: 0.68,
   },
   campLamp: {

@@ -195,22 +195,68 @@ export function buildGroundShadowGeometry(
   };
 
 
-  // Projected sunset ground shadow + contact AO mesh conforming to the sand surface across CAMP_SHADOW_BOUNDS
+  // Projected sunset ground shadow + tight per-vertex contact AO conforming to the sand surface across CAMP_SHADOW_BOUNDS
   const shW = CAMP_SHADOW_BOUNDS.maxX - CAMP_SHADOW_BOUNDS.minX;
   const shD = CAMP_SHADOW_BOUNDS.maxZ - CAMP_SHADOW_BOUNDS.minZ;
   const shCx = (CAMP_SHADOW_BOUNDS.minX + CAMP_SHADOW_BOUNDS.maxX) * 0.5;
   const shCz = (CAMP_SHADOW_BOUNDS.minZ + CAMP_SHADOW_BOUNDS.maxZ) * 0.5;
-  const shadowPlane = new THREE.PlaneGeometry(shW, shD, 72, 64);
+  const shadowPlane = new THREE.PlaneGeometry(shW, shD, 120, 104);
   shadowPlane.rotateX(-Math.PI / 2);
+
+  // Oriented box contact-AO collars around camp wood/canvas/metal bases (0.0 at footprint edge -> 1.0 outside falloff)
+  const aoBoxes: readonly { cx: number; cz: number; hx: number; hz: number; deg: number; strength: number; falloff: number }[] = [
+    { cx: 22.225, cz: 54.633, hx: 0.525, hz: 0.35, deg: 18, strength: 0.38, falloff: 0.28 }, // foreground open crate
+    { cx: 19.997, cz: 51.318, hx: 0.825, hz: 0.40, deg: -3, strength: 0.36, falloff: 0.28 }, // 3-crate stack
+    { cx: 20.984, cz: 51.558, hx: 0.30, hz: 0.175, deg: 35, strength: 0.34, falloff: 0.22 }, // metal cans
+    { cx: 19.12, cz: 54.12, hx: 0.425, hz: 0.375, deg: 6, strength: 0.34, falloff: 0.26 },   // left closed crate
+    { cx: 25.18, cz: 52.32, hx: 0.425, hz: 0.375, deg: 12, strength: 0.34, falloff: 0.26 },  // right closed crate
+    { cx: 17.497, cz: 52.397, hx: 1.75, hz: 1.50, deg: 10, strength: 0.28, falloff: 0.34 },  // canvas tent hem
+  ];
+  const aoFeet: readonly (readonly [number, number])[] = [
+    [23.519, 52.862],
+    [23.487, 52.329],
+    [24.529, 52.717],
+    [24.497, 52.184],
+  ];
+
   // Align UVs directly to (u=(x-minX)/shW, v=(z-minZ)/shD) matching buildCampGroundShadowMap
   const shPos = shadowPlane.attributes.position as THREE.BufferAttribute;
   const shUv = shadowPlane.attributes.uv as THREE.BufferAttribute;
+  const shColors = new Float32Array(shPos.count * 3);
   for (let i = 0; i < shPos.count; i++) {
     const wx = shPos.getX(i) + shCx;
     const wz = shPos.getZ(i) + shCz;
     shPos.setY(i, evalSandHeightOffset(wx, wz) + sampleCampSandDriftShadowLiftY(wx, wz) + 0.014);
     shUv.setXY(i, (wx - CAMP_SHADOW_BOUNDS.minX) / shW, (wz - CAMP_SHADOW_BOUNDS.minZ) / shD);
+
+    let ao = 0;
+    for (const b of aoBoxes) {
+      const rad = (-b.deg * Math.PI) / 180;
+      const dx = wx - b.cx;
+      const dz = wz - b.cz;
+      const lx = dx * Math.cos(rad) - dz * Math.sin(rad);
+      const lz = dx * Math.sin(rad) + dz * Math.cos(rad);
+      const ox = Math.max(0, Math.abs(lx) - b.hx);
+      const oz = Math.max(0, Math.abs(lz) - b.hz);
+      const dist = Math.hypot(ox, oz);
+      if (dist < b.falloff) {
+        const w = 1 - smoothstep(0, b.falloff, dist);
+        ao = Math.max(ao, w * b.strength);
+      }
+    }
+    for (const [fx, fz] of aoFeet) {
+      const dist = Math.hypot(wx - fx, wz - fz);
+      if (dist < 0.30) {
+        const w = 1 - smoothstep(0, 0.30, dist);
+        ao = Math.max(ao, w * 0.36);
+      }
+    }
+    // Warm-brown multiplicative contact shadow tint (1.0 on open sand)
+    shColors[i * 3] = 1 - ao * 0.92;
+    shColors[i * 3 + 1] = 1 - ao * 1.0;
+    shColors[i * 3 + 2] = 1 - ao * 1.08;
   }
+  shadowPlane.setAttribute('color', new THREE.BufferAttribute(shColors, 3));
   shadowPlane.computeVertexNormals();
   const groundShadow = mergeGeometryParts([
     {
