@@ -31,20 +31,20 @@ from PIL import Image
 
 DEFAULT_SRC_REF = "a760263d"
 
-# Shared constants from src/world/gallery/kings/surface.ts (KING_SATIN)
-SATIN_METALNESS = 0.86
-SATIN_ROUGHNESS_FLOOR = 0.31
-SATIN_WARM_TINT = np.array([0.92, 1.28, 2.2], dtype=np.float32)
+# Shared constants for burnished antique gold (Kings 2..8 polish toward S08)
+SATIN_METALNESS = 0.92
+SATIN_ROUGHNESS_FLOOR = 0.23
+SATIN_WARM_TINT = np.array([0.96, 1.32, 2.15], dtype=np.float32)
 SATIN_CAVITY_FLOOR = 0.50
 SATIN_CAVITY_ROUGHNESS = 0.30
-SATIN_RIDGE_GAIN = 1.08
+SATIN_RIDGE_GAIN = 1.12
 SATIN_GRAIN_CELLS = (240.0, 900.0)
-SATIN_GRAIN_ROUGHNESS = 0.07
-SATIN_GRAIN_COLOUR = 0.07
-SATIN_OUT_SATURATION = 0.90
+SATIN_GRAIN_ROUGHNESS = 0.06
+SATIN_GRAIN_COLOUR = 0.06
+SATIN_OUT_SATURATION = 0.92
 SATIN_LAPIS_LIFT = np.array([0.55, 1.0, 2.8], dtype=np.float32)
-SATIN_KNEE_START = 0.25
-SATIN_KNEE_CEILING = 0.58
+SATIN_KNEE_START = 0.35
+SATIN_KNEE_CEILING = 0.82
 
 
 @dataclass(frozen=True)
@@ -64,6 +64,7 @@ class KingBakeSpec:
     blue_lift: float
     saturation: float
     metal_tint: tuple[float, float, float] = (1.0, 1.0, 1.0)
+    metal_rough_scale: float = 1.0
     blue_tint: Optional[tuple[float, float, float]] = None
     belt_chamfer: float = 0.0
     south_face_exposure: Optional[float] = None
@@ -106,15 +107,15 @@ KINGS: dict[str, KingBakeSpec] = {
             ("public/assets/gallery/kings/king2/king2_fire_right3.png", "public/assets/gallery/kings/king2/king2_fire_right3.json"),
         ),
         manifest="public/assets/gallery/kings/king2/manifest.json",
-        exposure=0.56,
-        enamel_sat=1.48,
-        enamel_gain=0.96,
-        enamel_rough_cap=0.39,
-        contrast=1.50,
+        exposure=0.88,
+        enamel_sat=1.50,
+        enamel_gain=1.06,
+        enamel_rough_cap=0.38,
+        contrast=1.18,
         blue_lift=1.0,
-        blue_tint=(0.28, 0.55, 0.80),
+        blue_tint=(0.38, 0.72, 1.15),
         saturation=1.15,
-        metal_tint=(1.02, 0.98, 0.89),
+        metal_tint=(1.04, 1.00, 0.88),
     ),
     "king3": KingBakeSpec(
         king_id="king3",
@@ -129,14 +130,15 @@ KINGS: dict[str, KingBakeSpec] = {
             ("public/assets/gallery/kings/king3/fires_right_4.png", "public/assets/gallery/kings/king3/fires_right_4.json"),
         ),
         manifest="public/assets/gallery/kings/king3/manifest.json",
-        exposure=0.26,
+        exposure=0.74,
         enamel_sat=1.56,
-        enamel_gain=0.98,
-        enamel_rough_cap=0.38,
-        contrast=1.66,
-        blue_lift=0.50,
-        saturation=1.15,
-        metal_tint=(1.01, 0.99, 0.90),
+        enamel_gain=1.14,
+        enamel_rough_cap=0.36,
+        contrast=1.18,
+        blue_lift=0.60,
+        saturation=1.16,
+        metal_tint=(1.07, 1.02, 0.84),
+        metal_rough_scale=0.82,
         local_base_y=-2.80,
         local_turn_y_deg=90.0,
     ),
@@ -153,16 +155,16 @@ KINGS: dict[str, KingBakeSpec] = {
             ("public/assets/gallery/kings/king4/fires_right_5.png", "public/assets/gallery/kings/king4/fires_right_5.json"),
         ),
         manifest="public/assets/gallery/kings/king4/manifest.json",
-        exposure=0.34,
-        enamel_sat=1.46,
-        enamel_gain=0.96,
-        enamel_rough_cap=0.40,
-        contrast=1.48,
+        exposure=0.68,
+        enamel_sat=1.48,
+        enamel_gain=1.08,
+        enamel_rough_cap=0.38,
+        contrast=1.18,
         blue_lift=0.92,
         blue_tint=(0.45, 0.95, 2.15),
-        saturation=1.12,
-        metal_tint=(1.01, 0.99, 0.90),
-        north_face_exposure=0.40,
+        saturation=1.14,
+        metal_tint=(1.04, 1.01, 0.88),
+        north_face_exposure=0.70,
         local_base_y=-2.80,
         local_turn_y_deg=90.0,
     ),
@@ -179,14 +181,14 @@ KINGS: dict[str, KingBakeSpec] = {
             ("public/assets/gallery/kings/king5/fires_left_5.png", "public/assets/gallery/kings/king5/fires_left_5.json"),
         ),
         manifest="public/assets/gallery/kings/king5/manifest.json",
-        exposure=0.33,
+        exposure=0.66,
         enamel_sat=1.50,
-        enamel_gain=1.12,
+        enamel_gain=1.18,
         enamel_rough_cap=0.38,
-        contrast=1.54,
+        contrast=1.18,
         blue_lift=0.82,
         saturation=1.14,
-        metal_tint=(1.01, 0.99, 0.90),
+        metal_tint=(1.04, 1.01, 0.88),
         local_base_y=-2.80,
         local_turn_y_deg=-90.0,
     ),
@@ -201,15 +203,16 @@ KINGS: dict[str, KingBakeSpec] = {
             ("public/assets/gallery/kings/king6/king6_fires_left3.png", "public/assets/gallery/kings/king6/king6_fires_left3.json"),
         ),
         manifest="public/assets/gallery/kings/king6/manifest.json",
-        exposure=0.36,
+        exposure=0.74,
         enamel_sat=1.56,
-        enamel_gain=1.24,
-        enamel_rough_cap=0.40,
-        contrast=1.84,
+        enamel_gain=1.28,
+        enamel_rough_cap=0.38,
+        contrast=1.22,
         blue_lift=1.0,
         blue_tint=(1.05, 1.42, 2.38),
         saturation=1.16,
-        metal_tint=(1.02, 0.98, 0.89),
+        metal_tint=(1.07, 1.00, 0.82),
+        metal_rough_scale=0.62,
     ),
     "king7": KingBakeSpec(
         king_id="king7",
@@ -222,16 +225,16 @@ KINGS: dict[str, KingBakeSpec] = {
             ("public/assets/gallery/kings/king7/king7_fires_right2.png", "public/assets/gallery/kings/king7/king7_fires_right2.json"),
         ),
         manifest="public/assets/gallery/kings/king7/manifest.json",
-        exposure=0.80,
-        enamel_sat=1.56,
-        enamel_gain=1.12,
-        enamel_rough_cap=0.38,
-        contrast=1.42,
+        exposure=0.96,
+        enamel_sat=1.64,
+        enamel_gain=1.36,
+        enamel_rough_cap=0.36,
+        contrast=1.16,
         blue_lift=0.50,
-        saturation=1.06,
-        metal_tint=(0.98, 1.00, 0.96),
+        saturation=1.08,
+        metal_tint=(1.01, 1.00, 0.94),
         belt_chamfer=0.70,
-        south_face_exposure=0.54,
+        south_face_exposure=0.78,
     ),
     "king8": KingBakeSpec(
         king_id="king8",
@@ -246,15 +249,15 @@ KINGS: dict[str, KingBakeSpec] = {
             ("public/assets/gallery/kings/king8/king8_fires_right4.png", "public/assets/gallery/kings/king8/king8_fires_right4.json"),
         ),
         manifest="public/assets/gallery/kings/king8/manifest.json",
-        exposure=0.30,
-        enamel_sat=1.54,
-        enamel_gain=0.64,
-        enamel_rough_cap=0.49,
-        contrast=1.64,
-        blue_lift=0.68,
-        blue_tint=(0.36, 0.72, 1.48),
-        saturation=1.15,
-        metal_tint=(1.03, 0.98, 0.88),
+        exposure=0.68,
+        enamel_sat=1.58,
+        enamel_gain=0.86,
+        enamel_rough_cap=0.44,
+        contrast=1.18,
+        blue_lift=0.85,
+        blue_tint=(0.32, 0.64, 1.50),
+        saturation=1.16,
+        metal_tint=(1.05, 1.00, 0.87),
     ),
 }
 
@@ -488,6 +491,34 @@ def sync_manifest(manifest_path: Path) -> None:
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n")
 
 
+def sync_parts_json(paths: list[Path]) -> None:
+    parts_path = Path("parts/PARTS.json")
+    if not parts_path.exists():
+        return
+    sha_by_rel = {
+        p.as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        for p in paths
+        if p.exists()
+    }
+    if not sha_by_rel:
+        return
+    data = json.loads(parts_path.read_text())
+
+    def walk(obj: object) -> None:
+        if isinstance(obj, dict):
+            rel = obj.get("path")
+            if isinstance(rel, str) and rel in sha_by_rel and "sha256" in obj:
+                obj["sha256"] = sha_by_rel[rel]
+            for v in obj.values():
+                walk(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                walk(v)
+
+    walk(data)
+    parts_path.write_text(json.dumps(data, indent=2) + "\n")
+
+
 def bake_one(spec: KingBakeSpec, src_ref: str) -> None:
     print(f"[bake] {spec.king_id} ({spec.slot}) from {src_ref}...")
     glb_bytes = git_read_bytes(src_ref, spec.glb)
@@ -540,8 +571,9 @@ def bake_one(spec: KingBakeSpec, src_ref: str) -> None:
 
     baked_diff = king_gold * (1.0 - king_paint[..., None]) + king_enamel * king_paint[..., None]
 
+    metal_rough_base = rough * (spec.metal_rough_scale + (1.0 - spec.metal_rough_scale) * king_paint)
     baked_rough = np.clip(
-        rough + king_cavity * SATIN_CAVITY_ROUGHNESS + grain * SATIN_GRAIN_ROUGHNESS,
+        metal_rough_base + king_cavity * SATIN_CAVITY_ROUGHNESS + grain * SATIN_GRAIN_ROUGHNESS,
         SATIN_ROUGHNESS_FLOOR,
         1.0,
     )
@@ -574,8 +606,15 @@ def bake_one(spec: KingBakeSpec, src_ref: str) -> None:
     orm_out_u8[..., 1] = np.clip(np.floor(np.clip(baked_rough, 0.0, 1.0) * 255.0 + 0.5), 0, 255).astype(np.uint8)
     orm_out_u8[..., 2] = np.clip(np.floor(np.clip(baked_metal, 0.0, 1.0) * 255.0 + 0.5), 0, 255).astype(np.uint8)
 
-    Image.fromarray(albedo_out_u8, mode="RGB").save(spec.albedo, format="PNG", optimize=True)
-    Image.fromarray(orm_out_u8, mode="RGB").save(spec.orm, format="PNG", optimize=True)
+    albedo_dst = Path(spec.albedo).with_suffix(".webp")
+    orm_dst = Path(spec.orm).with_suffix(".webp")
+    Image.fromarray(albedo_out_u8, mode="RGB").save(
+        albedo_dst, format="WEBP", lossless=True, exact=True, quality=100, method=6
+    )
+    Image.fromarray(orm_out_u8, mode="RGB").save(
+        orm_dst, format="WEBP", lossless=True, exact=True, quality=100, method=6
+    )
+    written_paths = [albedo_dst, orm_dst]
 
     # Bake firelight maps (remaining sqrt(exposure), directional flank, belt chamfer, outSaturation, contrast/knee)
     fire_data = []
@@ -633,10 +672,15 @@ def bake_one(spec: KingBakeSpec, src_ref: str) -> None:
 
     for f_png, rng, lin in sat_fires:
         out_u8 = encode_rgbm_pow4(lin * final_scale, rng)
-        Image.fromarray(out_u8, mode="RGBA").save(f_png, format="PNG", optimize=True)
+        f_dst = Path(f_png).with_suffix(".webp")
+        Image.fromarray(out_u8, mode="RGBA").save(
+            f_dst, format="WEBP", lossless=True, exact=True, quality=100, method=6
+        )
+        written_paths.append(f_dst)
 
     sync_manifest(Path(spec.manifest))
-    print(f"[bake] DONE {spec.king_id}: albedo={Path(spec.albedo).stat().st_size} B, orm={Path(spec.orm).stat().st_size} B")
+    sync_parts_json(written_paths)
+    print(f"[bake] DONE {spec.king_id}: albedo={albedo_dst.stat().st_size} B, orm={orm_dst.stat().st_size} B")
 
 
 def main() -> None:
