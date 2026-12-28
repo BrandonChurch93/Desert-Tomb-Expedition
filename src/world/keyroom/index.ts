@@ -377,11 +377,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           const toothRootGrease = Math.exp(-Math.pow((radial - 0.72) / 0.055, 2)) * 0.52;
           const webRecess = Math.max(0, 1 - Math.abs(radial - 0.44) / 0.22) * 0.58;
           const patinaHint = (1 - toothTip * 0.90) * (1 - axleGrease * 0.92) * (0.25 + 0.75 * patinaWave) * (0.35 * (1 - toothBand));
-          const bronzeLift = Math.min(2.10, (toothTip * 1.65 + toothBand * 0.76 + rimBand * 0.44 + hubRing * 1.08 + topBand * 0.28) * (0.34 + 0.66 * rimFacing));
-          const baseShade = (0.14 + 0.38 * rimFacing + 0.10 * topBand) * (1 - webRecess) * (1 - toothRootGrease) * (1 - axleGrease * 0.88);
-          colors[i * 3] = baseShade * (0.82 - patinaHint * 0.12) + bronzeLift * 1.32;
-          colors[i * 3 + 1] = baseShade * (0.76 + patinaHint * 0.10) + bronzeLift * 1.02;
-          colors[i * 3 + 2] = baseShade * (0.62 + patinaHint * 0.12) + bronzeLift * 0.58;
+          const bronzeLift = Math.min(2.30, (toothTip * 1.85 + toothBand * 0.90 + rimBand * 0.56 + hubRing * 1.24 + topBand * 0.34) * (0.38 + 0.62 * rimFacing));
+          const baseShade = (0.18 + 0.44 * rimFacing + 0.12 * topBand) * (1 - webRecess * 0.85) * (1 - toothRootGrease) * (1 - axleGrease * 0.86);
+          colors[i * 3] = baseShade * (0.80 - patinaHint * 0.10) + bronzeLift * 1.36;
+          colors[i * 3 + 1] = baseShade * (0.84 + patinaHint * 0.18) + bronzeLift * 1.14;
+          colors[i * 3 + 2] = baseShade * (0.70 + patinaHint * 0.18) + bronzeLift * 0.72;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -390,10 +390,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
         cloned.vertexColors = true;
-        cloned.color.setRGB(1.18, 1.04, 0.84);
-        cloned.roughness = 0.36;
-        cloned.metalness = 0.42;
-        cloned.envMapIntensity = 2.2;
+        cloned.color.setRGB(1.38, 1.26, 1.04);
+        cloned.roughness = 0.34;
+        cloned.metalness = 0.38;
+        cloned.envMapIntensity = 2.6;
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
         cloned.needsUpdate = true;
@@ -522,6 +522,31 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       visibleRightTorchFlame = flameClone;
     }
     torchesRoot.add(torchClone);
+
+    // Weather the Blender-built wall-torch cups/shafts from bright orange-clay to aged dark bronze & charred wood (S07)
+    const tonedTorchMats = new WeakSet<THREE.Material>();
+    torchesRoot.traverse((obj) => {
+      if (!(obj instanceof THREE.Mesh) || !obj.material) return;
+      if (obj.name.toLowerCase().includes('flame')) return;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      const next = mats.map((m) => {
+        if (tonedTorchMats.has(m)) return m;
+        if (m instanceof THREE.MeshStandardMaterial || m instanceof THREE.MeshLambertMaterial || m instanceof THREE.MeshPhongMaterial) {
+          const c = m.clone();
+          c.color.setRGB(c.color.r * 0.42, c.color.g * 0.40, c.color.b * 0.38);
+          if (c instanceof THREE.MeshStandardMaterial) {
+            c.roughness = Math.max(c.roughness, 0.74);
+            c.metalness = Math.max(c.metalness, 0.28);
+          }
+          c.needsUpdate = true;
+          tonedTorchMats.add(c);
+          keepShellMaterial(c);
+          return c;
+        }
+        return m;
+      });
+      obj.material = Array.isArray(obj.material) ? next : next[0];
+    });
   };
 
   // Apply cast-iron counterweight weathering and tomb-key patina synchronously the moment
@@ -697,9 +722,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     for (let i = 0; i < torchLit.length; i++) torchLit[i] = typeof state === 'boolean' ? state : Boolean(state[i]);
     const lit = torchLit.some(Boolean);
     areTorchesLit = lit;
-    materials.sandCurtain.emissiveIntensity = lit ? (loadedSharedSandMaps ? 0.22 : 0.25) : 0.0;
-    materials.exitHaze.opacity = lit ? 0.15 : 0.0;
-    materials.sunbeam.opacity = lit ? 0.15 : 0.0;
+    materials.sandCurtain.emissiveIntensity = lit ? (loadedSharedSandMaps ? 0.16 : 0.20) : 0.0;
+    materials.exitHaze.opacity = lit ? 0.14 : 0.0;
+    materials.sunbeam.opacity = lit ? 0.12 : 0.0;
     applyTorchState(lastTime);
   };
 
@@ -781,13 +806,14 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 standin: false,
                 blenderMade: true,
               };
-              // Patinated verdigris-bronze tint matching SR1 07 ceiling spikes (Order 495ef)
+              // Patinated verdigris-bronze tint matching SR1 07 ceiling spikes with crisp torchlit metallic flutes
               const spikeMat = Array.isArray(origSpikesMesh.material) ? origSpikesMesh.material[0] : origSpikesMesh.material;
               if (spikeMat instanceof THREE.MeshStandardMaterial) {
                 const warmSpikeMat = spikeMat.clone();
-                warmSpikeMat.color.setHex(0x8fa37c);
-                warmSpikeMat.roughness = 0.48;
-                warmSpikeMat.metalness = 0.44;
+                warmSpikeMat.color.setHex(0x9cb88e);
+                warmSpikeMat.roughness = 0.38;
+                warmSpikeMat.metalness = 0.48;
+                warmSpikeMat.envMapIntensity = 1.65;
                 warmSpikeMat.needsUpdate = true;
                 keepShellMaterial(warmSpikeMat);
                 origSpikesMesh.material = warmSpikeMat;
@@ -1403,9 +1429,37 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 sillGeo.translate(2.55, 2.02, 69.0);
                 sillGeo.scale(1.16, 1.12, 1.14);
                 sillGeo.translate(-2.55, -2.02, -69.0);
+                // Neutralize reddish-brown frame albedo into weathered sandstone matching adjacent walls & bake dark grease puddle on center sill top (S07)
+                const rPos = sillGeo.attributes.position as THREE.BufferAttribute | undefined;
+                const rNorm = sillGeo.attributes.normal as THREE.BufferAttribute | undefined;
+                if (rPos && rNorm) {
+                  const rCols = new Float32Array(rPos.count * 3);
+                  for (let i = 0; i < rPos.count; i++) {
+                    const rx = rPos.getX(i);
+                    const ry = rPos.getY(i);
+                    const rz = rPos.getZ(i);
+                    const rnx = rNorm.getX(i);
+                    const rny = rNorm.getY(i);
+                    const rnz = rNorm.getZ(i);
+                    const isSillTop = ry < -2.35 && rny > 0.45;
+                    const greaseSpot = isSillTop
+                      ? Math.exp(-Math.pow((rz + 68.96) / 0.44, 2)) * Math.exp(-Math.pow((rx + 2.66) / 0.34, 2))
+                      : 0;
+                    const frontLipDrip = ry < -2.38 && ry > -2.92 && rnx > 0.45
+                      ? Math.exp(-Math.pow((rz + 68.94) / 0.22, 2)) * 0.72
+                      : 0;
+                    const torchCatch = Math.max(0, rnx * 0.55 + rny * 0.45 - rnz * 0.25) * 0.28;
+                    const shade = Math.max(0.08, Math.min(1.18, (0.86 + torchCatch) * (1 - Math.min(0.92, greaseSpot * 0.94 + frontLipDrip))));
+                    rCols[i * 3] = shade * 0.88;
+                    rCols[i * 3 + 1] = shade * 0.96;
+                    rCols[i * 3 + 2] = shade * 1.06;
+                  }
+                  sillGeo.setAttribute('color', new THREE.BufferAttribute(rCols, 3));
+                }
                 sillMesh.geometry = sillGeo;
                 materials.recessStone.map = recessSillAsset.albedoMap;
                 materials.recessStone.normalMap = recessSillAsset.normalMap;
+                materials.recessStone.vertexColors = true;
                 materials.recessStone.needsUpdate = true;
               }
             }
@@ -1629,9 +1683,9 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                   const scCols = new Float32Array(scPos.count * 3);
                   for (let i = 0; i < scPos.count; i++) {
                     const isLeftCascade = scPos.getX(i) < -0.5;
-                    scCols[i * 3] = isLeftCascade ? 1.55 : 0.96;
-                    scCols[i * 3 + 1] = isLeftCascade ? 1.48 : 0.92;
-                    scCols[i * 3 + 2] = isLeftCascade ? 1.34 : 0.84;
+                    scCols[i * 3] = isLeftCascade ? 1.48 : 1.06;
+                    scCols[i * 3 + 1] = isLeftCascade ? 1.44 : 1.04;
+                    scCols[i * 3 + 2] = isLeftCascade ? 1.36 : 0.98;
                   }
                   scGeo.setAttribute('color', new THREE.BufferAttribute(scCols, 3));
                 }
@@ -1642,8 +1696,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               loadedSharedSandMaps = sandMaps;
               sandMaps.curtain.repeat.set(1, 1);
               materials.sandCurtain.map = sandMaps.curtain;
-              materials.sandCurtain.opacity = 0.34;
-              materials.sandCurtain.emissiveIntensity = materials.sandCurtain.emissiveIntensity > 0 ? 0.22 : 0.0;
+              materials.sandCurtain.opacity = 0.28;
+              materials.sandCurtain.emissiveIntensity = materials.sandCurtain.emissiveIntensity > 0 ? 0.16 : 0.0;
               materials.sandCurtain.needsUpdate = true;
             }
             if (remainingAssets) {
