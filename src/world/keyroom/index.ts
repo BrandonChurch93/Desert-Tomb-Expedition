@@ -377,7 +377,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           const toothRootGrease = Math.exp(-Math.pow((radial - 0.72) / 0.055, 2)) * 0.56;
           const webRecess = Math.max(0, 1 - Math.abs(radial - 0.44) / 0.22) * 0.62;
           const patinaHint = (1 - toothTip * 0.88) * (1 - axleGrease * 0.90) * (0.30 + 0.70 * patinaWave) * (0.58 * (1 - toothBand * 0.78));
-          const bronzeLift = Math.min(2.65, (toothTip * 2.15 + toothBand * 1.08 + rimBand * 0.74 + hubRing * 1.44 + topBand * 0.46) * (0.42 + 0.58 * rimFacing));
+          const smallGearLift = role === 2 ? 1.24 : 1.0;
+          const bronzeLift = Math.min(2.85, (toothTip * 2.15 + toothBand * 1.08 + rimBand * 0.74 + hubRing * 1.44 + topBand * 0.46) * (0.42 + 0.58 * rimFacing) * smallGearLift);
           const baseShade = (0.24 + 0.50 * rimFacing + 0.16 * topBand) * (1 - webRecess * 0.76) * (1 - toothRootGrease) * (1 - axleGrease * 0.84);
           colors[i * 3] = baseShade * (0.82 - patinaHint * 0.22) + bronzeLift * 1.52;
           colors[i * 3 + 1] = baseShade * (0.94 + patinaHint * 0.42) + bronzeLift * 1.24;
@@ -586,8 +587,8 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
     // Counterweights and their upper recess chain rise inversely as the slab descends
     built.counterweightsMesh.position.y = -2.9 + descentM * 0.78;
     built.recessChainMesh.position.y = descentM * 0.78;
-    // Interlocking bronze gears counter-rotate proportionally to slab travel
-    const largeAngle = descentM * 2.5;
+    // Interlocking bronze gears counter-rotate briskly during slab descent so the spinning mechanism immediately catches the player's eye
+    const largeAngle = descentM * 5.0;
     built.largeGearMesh.rotation.x = largeAngle;
     built.smallGearMesh.rotation.x = -largeAngle * (KEYROOM_GEAR_RECESS.largeGearDiameter / KEYROOM_GEAR_RECESS.smallGearDiameter);
   };

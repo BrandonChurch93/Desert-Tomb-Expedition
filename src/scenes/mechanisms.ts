@@ -142,8 +142,8 @@ export const BLADE_OMEGA_RAD_S = 1.4;
 /** Maximum pendulum swing angle (rad): 1.75 m to each side on chains 7.45 m long, as the blades are drawn (Ruling 538qd). */
 export const BLADE_MAX_ANGLE_RAD = Math.asin(1.75 / 7.45);
 
-/** Planning rate for key room spiked ceiling: 0.75 m travel to standing eye height in 20 s. */
-export const CEILING_DROP_SPEED_MPS = 0.75 / 20.0;
+/** Key room spiked ceiling descent rate: 0.75 m travel to standing eye height in 35 s so a first-time player has time to draw the pry bar and jam the gears. */
+export const CEILING_DROP_SPEED_MPS = 0.75 / 35.0;
 /** Spike tips start 2.4 m above floor; standing eyeHeightM is 1.65 m -> 0.75 m travel catches eyes. */
 export const CEILING_SPIKE_REST_HEIGHT_M = 2.4;
 

@@ -265,7 +265,7 @@ describe('the key room small scorpions in hand-driven play: desktop keys', () =>
     expect(at).toBeGreaterThan(0);
     while (interactLive(sim, nums).action === 'light_keyroom_torch') { /* light what is in reach first */ }
     expect(sim.state.mechanisms.keyTaken).toBe(true);
-    for (let i = 0; i < 22 * nums.tickHz && sim.state.danger.setBackCount === 0; i++) sim.stepOneTick();
+    for (let i = 0; i < 37 * nums.tickHz && sim.state.danger.setBackCount === 0; i++) sim.stepOneTick();
     expect(sim.state.danger.lastSetBack?.id).toBe('sb_keyroom_ceiling');
     expect(sim.state.mechanisms.keyTaken).toBe(false);
     toward(sim, () => [0, -66.6], 2 * nums.tickHz, false);
