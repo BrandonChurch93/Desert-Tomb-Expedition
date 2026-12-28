@@ -492,9 +492,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 float _mRust = smoothstep(0.42, 0.82, thVNoise(vec2(vTHeroWp.z * 12.0, vTHeroWp.y * 22.0)));
                 float _hcStrapY = smoothstep(-3.12, -2.18, vTHeroWp.y);
                 float _hcLatch = (1.0 - smoothstep(0.06, 0.24, abs(vTHeroWp.z + 39.96))) * smoothstep(-2.96, -2.42, vTHeroWp.y) * (1.0 - smoothstep(-2.36, -2.12, vTHeroWp.y));
-                float _hcIronRim = (_hcFres * _hcFres * (0.55 + 0.45 * _hcStrapY) + 0.80 * _hcKey) * (1.0 + 0.65 * _hcLatch);
-                vec3 _mIron = mix(vec3(_hcLuma * 0.40, _hcLuma * 0.31, _hcLuma * 0.22), vec3(_hcLuma * 0.68, _hcLuma * 0.44, _hcLuma * 0.22), _mRust * 0.58) * (0.72 + 0.48 * _mPit) + vec3(0.28, 0.175, 0.048) * _hcIronRim;
-                outgoingLight = mix(outgoingLight, _mIron, 0.64);
+                float _hcIronRim = (_hcFres * _hcFres * (0.65 + 0.55 * _hcStrapY) + 0.95 * _hcKey) * (1.0 + 0.85 * _hcLatch);
+                vec3 _mIron = mix(vec3(_hcLuma * 0.40, _hcLuma * 0.31, _hcLuma * 0.22), vec3(_hcLuma * 0.68, _hcLuma * 0.44, _hcLuma * 0.22), _mRust * 0.58) * (0.72 + 0.48 * _mPit) + vec3(0.34, 0.215, 0.058) * _hcIronRim;
+                outgoingLight = mix(outgoingLight, _mIron, 0.72);
               }
             }`
               : ''}
@@ -878,21 +878,25 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   vec3 dustySand = mix(outgoingLight, vec3(luma * 1.36 + 0.008, luma * 0.96 + 0.005, luma * 0.48 + 0.002), 0.62) * ridgeShade;`}
                   outgoingLight = mix(outgoingLight, dustySand, clamp((vTExtra.y - 0.04) * 1.70 + (nMacro - 0.5) * 0.55, 0.0, 1.0) * 0.96);
                 }
-              } else if (metalnessFactor > 0.14 && luma > 0.012) {
-                // Fast analytic tarnished bronze on vessels + guarded forged-iron rim glint on foreground closed chests
+              } else if (metalnessFactor > 0.14 && luma > 0.004) {
+                // Fast analytic tarnished bronze on vessels + warm golden-amber rim glint on carved iron chest straps & hero latch
                 float vesselMask = clamp((metalnessFactor - 0.14) * 6.25, 0.0, 1.0);
+                float _cFres = 1.0 - abs(dot(normal, normalize(vViewPosition)));
                 vec3 _metalTint;
-                if (vTExtra.z > 8.80 && vTExtra.z < 10.50 && vTMasks.w > 0.01 && vTMasks.w < 0.58) {
-                  float _glint = clamp((luma - 0.028) * 11.5 * (0.52 + 0.88 * clamp((vTMasks.w - 0.28) * 4.2, 0.0, 1.0)), 0.0, 1.0);
+                if (vTExtra.z > 8.80 && vTExtra.z < 11.35 && vTMasks.w > 0.01 && vTMasks.w < 0.99) {
+                  float _isHeroBody = smoothstep(9.80, 10.18, vTExtra.z) * smoothstep(0.32, 0.56, vTMasks.w);
+                  float _heroLatch = _isHeroBody * (1.0 - smoothstep(0.05, 0.24, abs(vTExtra.w + 39.96))) * smoothstep(0.50, 0.72, vTMasks.w);
+                  float _glint = clamp((luma - 0.020) * 12.0 * (0.55 + 0.88 * clamp((vTMasks.w - 0.25) * 3.8, 0.0, 1.0)), 0.0, 1.0);
+                  float _rimGlint = (_cFres * _cFres * (0.45 + 0.85 * _isHeroBody) + 0.55 * _glint * _isHeroBody) * (1.0 + 1.10 * _heroLatch);
                   ${tier === 'rough'
                     ? `float _ironPit = 0.72 + 0.44 * abs(fract(vTExtra.w * 14.0 + vTMasks.w * 28.0) * 2.0 - 1.0);
-                  _metalTint = mix(vec3(luma * 0.28, luma * 0.22, luma * 0.17), vec3(luma * 0.68, luma * 0.52, luma * 0.36) + vec3(0.008, 0.006, 0.003) * _glint, _glint * _glint) * _ironPit * (0.68 + 0.32 * clamp(vTMasks.w * 11.0, 0.0, 1.0));`
+                  _metalTint = mix(vec3(luma * 0.28, luma * 0.22, luma * 0.17), vec3(luma * 0.74, luma * 0.54, luma * 0.34), _glint * _glint) * _ironPit * (0.68 + 0.32 * clamp(vTMasks.w * 11.0, 0.0, 1.0)) + vec3(0.22, 0.135, 0.036) * _rimGlint;`
                     : `float _ironPit = tVNoise(vec2(vTExtra.z + vTExtra.w, vTMasks.w) * 44.0) * 0.58 + tHash21(floor(vec2(vTExtra.w * 92.0, vTMasks.w * 124.0))) * 0.42;
                   float _ironRust = smoothstep(0.42, 0.82, tVNoise(vec2(vTExtra.w * 11.5, vTMasks.w * 24.0)));
                   float _rivet = smoothstep(0.78, 0.94, abs(fract(vTMasks.w * 18.0 + 0.25) * 2.0 - 1.0));
-                  vec3 _oxidizedIron = mix(vec3(luma * 0.26, luma * 0.21, luma * 0.16), vec3(luma * 0.44, luma * 0.26, luma * 0.14), _ironRust * 0.65);
-                  vec3 _wornEdge = vec3(luma * 0.72, luma * 0.56, luma * 0.38) + vec3(0.009, 0.007, 0.004) * (_glint + 0.35 * _rivet);
-                  _metalTint = mix(_oxidizedIron, _wornEdge, clamp(_glint * _glint * (0.65 + 0.55 * _ironPit) + 0.18 * _rivet, 0.0, 1.0)) * (0.68 + 0.50 * _ironPit) * (0.66 + 0.34 * clamp(vTMasks.w * 11.0, 0.0, 1.0));`}
+                  vec3 _oxidizedIron = mix(vec3(luma * 0.26, luma * 0.21, luma * 0.16), vec3(luma * 0.46, luma * 0.28, luma * 0.14), _ironRust * 0.65);
+                  vec3 _wornEdge = vec3(luma * 0.78, luma * 0.58, luma * 0.36) + vec3(0.022, 0.015, 0.005) * (_glint + 0.45 * _rivet);
+                  _metalTint = mix(_oxidizedIron, _wornEdge, clamp(_glint * _glint * (0.65 + 0.55 * _ironPit) + 0.22 * _rivet, 0.0, 1.0)) * (0.68 + 0.50 * _ironPit) * (0.66 + 0.34 * clamp(vTMasks.w * 11.0, 0.0, 1.0)) + vec3(0.24, 0.148, 0.038) * _rimGlint;`}
                 } else {
                   ${tier === 'rough'
                     ? `_metalTint = vec3(luma * 0.80, luma * 0.44, luma * 0.15);`
