@@ -229,9 +229,9 @@ export function applyRampBakedLight(
         vec3 rampWPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
         vRampDayDir = normalize( mat3( viewMatrix ) * vec3( 0.12, 0.72, 0.68 ) );
         float rampAboveFloor = rampWPos.y - 0.125 * rampWPos.z;
-        float rampDepthFade = mix( 0.88, 0.16, smoothstep( 9.8, 25.5, -rampWPos.z ) );
+        float rampDepthFade = mix( 0.90, 0.11, smoothstep( 9.2, 24.0, -rampWPos.z ) );
         float rampRightWallTame = mix( 1.0, 0.72, smoothstep( 1.15, 2.1, rampWPos.x ) * smoothstep( 0.35, 1.15, rampAboveFloor ) );
-        vec2 rampPoolD = vec2( ( rampWPos.x - 0.22 ) / 1.52, ( rampWPos.z + 7.80 ) / 2.25 );
+        vec2 rampPoolD = vec2( ( rampWPos.x - 0.06 ) / 1.72, ( rampWPos.z + 7.85 ) / 2.55 );
         float rampPoolR = max( 0.0, 1.0 - 0.42 * dot( rampPoolD, rampPoolD ) );
         float rampPoolR2 = rampPoolR * rampPoolR;
         float rampSunPool = rampPoolR2 * rampPoolR2 * clamp( ( 0.70 - rampAboveFloor ) * 2.08, 0.0, 1.0 );
@@ -259,8 +259,8 @@ export const RAMP_DAY_SHAFT = {
   source: [1.82, 3.38, -5.65] as readonly [number, number, number],
   target: [-0.05, -0.96, -7.85] as readonly [number, number, number],
   sheets: 3,
-  opacity: 0.172,
-  color: 0xfff0d4,
+  opacity: 0.194,
+  color: 0xfff1d8,
 } as const;
 
 /** How bright a shaft's sheet is at (u across, v along, both 0..1): silky, golden crepuscular Tyndall shafts suspended in warm dusty air, gone at both ends. */
@@ -330,7 +330,28 @@ function createRampDayShafts(): {
     side: THREE.DoubleSide,
     fog: false,
   });
-  applyFarPillarsFade(material, 'ramp.shaft.farfade.v1');
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <dithering_fragment>',
+      `#include <dithering_fragment>
+      float rampFarFade = smoothstep( -38.0, -30.0, cameraPosition.z );
+      float shaftEdgeMod = 1.0;
+      #ifdef USE_MAP
+        float shaftU = clamp( vMapUv.x, 0.0, 1.0 );
+        float shaftV = clamp( vMapUv.y, 0.0, 1.0 );
+        float shaftAcross = sin( 3.14159265 * shaftU );
+        // Silky Gaussian-like outer edge feathering + gentle mist falloff where shafts meet the floor (S03)
+        float shaftFeather = pow( max( 0.0, shaftAcross ), 0.95 )
+          * smoothstep( 0.0, 0.16, shaftU )
+          * smoothstep( 0.0, 0.16, 1.0 - shaftU );
+        float shaftBottomMist = smoothstep( 1.0, 0.72, shaftV );
+        shaftEdgeMod = shaftFeather * ( 0.34 + 0.66 * shaftBottomMist );
+      #endif
+      gl_FragColor.rgb *= rampFarFade * shaftEdgeMod;
+      gl_FragColor.a *= rampFarFade * shaftEdgeMod;`,
+    );
+  };
+  material.customProgramCacheKey = () => 'ramp.shaft.farfade.v2';
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'ramp_day_shafts_baked';
   mesh.renderOrder = 5;
@@ -1144,10 +1165,13 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   exp( -fL1 * fL1 ) * min( 1.25, uRampA.y * 0.72 ) +
                   exp( -fR1 * fR1 ) * min( 1.25, uRampA.z * 0.78 ) +
                   exp( -fL2 * fL2 ) * min( 1.25, uRampB.x * 0.84 );
-                // Luminous cream-ivory desert sun glare core on the flagstones inside the diagonal sunbeam pool (S03)
+                // Luminous cream-ivory desert sun glare core + subtle warm sandstone floor-bounce glow around the sunlit trap slab (S03)
                 float sunGlare = clamp( vRampDayMod.y, 0.0, 1.0 );
+                vec2 slabBounceD = vec2( ( vRampFloorXZ.x + 0.05 ) / 2.15, ( vRampFloorXZ.y + 7.85 ) / 3.25 );
+                float slabBounce = exp( -dot( slabBounceD, slabBounceD ) ) * min( 1.25, uRampB.y );
                 lightMapIrradiance += ( vec3( 0.54, 0.27, 0.072 ) * fTorchSpill
-                                      + vec3( 0.54, 0.49, 0.39 ) * ( sunGlare * sunGlare * min( 1.25, uRampA.x ) ) ) * lightMapIntensity;
+                                      + vec3( 0.66, 0.57, 0.43 ) * ( sunGlare * sunGlare * min( 1.25, uRampB.y ) )
+                                      + vec3( 0.26, 0.19, 0.11 ) * slabBounce ) * lightMapIntensity;
               }`,
             );
         };
@@ -1231,8 +1255,12 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   exp( -dot( sR1V, sR1V ) ) * min( 1.25, uRampA.z * 0.70 ) +
                   exp( -dot( sL2V, sL2V ) ) * min( 1.25, uRampB.x * 0.74 );
                 float crestCatch = 0.66 + 0.60 * sCrest;
+                // Subtle warm sandstone floor-bounce glow spilling onto the side sand drifts flanking the sunlit trap slab (S03)
+                vec2 sSlabV = vec2( ( sx + 0.05 ) / 2.25, ( sz + 7.85 ) / 2.95 );
+                float sSlabBounce = exp( -dot( sSlabV, sSlabV ) ) * min( 1.25, uRampB.y );
                 lightMapIrradiance *= ( 1.0 - 0.36 * sBrazUmbra );
                 lightMapIrradiance += ( vec3( 0.52, 0.38, 0.188 ) * ( sSun * crestCatch )
+                                      + vec3( 0.24, 0.175, 0.095 ) * ( sSlabBounce * crestCatch )
                                       + vec3( 0.58, 0.28, 0.068 ) * ( sBrazier * crestCatch )
                                       + vec3( 0.48, 0.23, 0.064 ) * ( sTorch * crestCatch ) ) * lightMapIntensity;
               }`,
@@ -1450,7 +1478,12 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float tL2 = exp( -( dzL2 * dzL2 + tdy2 ) ) * leftWall * min( 1.25, uRampB.x * 0.74 );
                 float tSum = tL1 + tR1 + tL2;
                 float tCore = tSum * tSum;
+                // Subtle warm sandstone floor-bounce glow rising onto the lower fresco walls around the sunlit trap slab (S03)
+                float slabWallZ = ( vRampWallZY.x + 7.85 ) / 2.85;
+                float slabWallY = clamp( 1.0 - vRampWallZY.y / 1.95, 0.0, 1.0 );
+                float slabWallBounce = exp( -( slabWallZ * slabWallZ ) ) * ( slabWallY * slabWallY ) * min( 1.25, uRampB.y );
                 lightMapIrradiance += ( vec3( 0.56, 0.24, 0.045 ) * bGlow
+                                      + vec3( 0.30, 0.21, 0.11 ) * slabWallBounce
                                       + vec3( 0.92, 0.43, 0.095 ) * tSum
                                       + vec3( 0.55, 0.22, 0.035 ) * tCore ) * lightMapIntensity;
               }`,
