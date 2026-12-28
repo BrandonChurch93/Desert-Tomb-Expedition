@@ -83,15 +83,15 @@ export async function loadBridgeBladeAsset(
     map: albedo,
     roughnessMap,
     bumpMap,
-    bumpScale: 0.028,
-    color: new THREE.Color(0xffe0aa),
-    metalness: 0.86,
-    roughness: 0.68,
-    emissive: new THREE.Color(0xd88830),
+    bumpScale: 0.044,
+    color: new THREE.Color(0xffe8b8),
+    metalness: 0.92,
+    roughness: 0.52,
+    emissive: new THREE.Color(0xe8aa38),
     emissiveMap: albedo,
     emissiveIntensity: 0,
     envMap,
-    envMapIntensity: 2.15,
+    envMapIntensity: 2.55,
   });
 
   return {

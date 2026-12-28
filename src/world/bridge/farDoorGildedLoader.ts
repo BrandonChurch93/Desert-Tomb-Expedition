@@ -178,15 +178,15 @@ export async function loadBridgeFarDoorGildedAsset(
       map: albedo,
       roughnessMap: roughness,
       bumpMap: bump,
-      bumpScale: 0.085,
-      color: new THREE.Color(0xffffff),
-      roughness: 1.0,
-      metalness: 0.88,
-      emissive: new THREE.Color(0xffb840),
+      bumpScale: 0.105,
+      color: new THREE.Color(0xfff0c8),
+      roughness: 0.78,
+      metalness: 0.94,
+      emissive: new THREE.Color(0xffc048),
       emissiveMap: albedo,
       emissiveIntensity: 0.03,
       envMap: templateMat.envMap,
-      envMapIntensity: Math.max(templateMat.envMapIntensity, 1.05),
+      envMapIntensity: Math.max(templateMat.envMapIntensity, 1.45),
     });
     disposables.push(material, geo);
 
