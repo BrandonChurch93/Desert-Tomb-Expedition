@@ -1088,13 +1088,18 @@ export function createGalleryEnvCapture(
   const cubeFogSig = (scene: THREE.Scene): string =>
     scene.fog instanceof THREE.FogExp2 ? 'exp2' : scene.fog instanceof THREE.Fog ? 'lin' : 'none';
 
-  const collectUncachedCubeMeshes = (scene: THREE.Scene, fogSig: string): THREE.Object3D[] => {
+  const collectUncachedCubeMeshes = (
+    scene: THREE.Scene,
+    fogSig: string,
+    faceCam: THREE.Camera,
+  ): THREE.Object3D[] => {
     const out: THREE.Object3D[] = [];
     const queuedMats = new Set<THREE.Material>();
+    const camMask = faceCam.layers.mask;
     const visit = (obj: THREE.Object3D): void => {
       if (!obj.visible) return;
       const matProp = (obj as THREE.Mesh).material;
-      if (matProp) {
+      if (matProp && (obj.layers.mask & camMask) !== 0) {
         const list = Array.isArray(matProp) ? matProp : [matProp];
         let needsCompile = false;
         for (const m of list) {
@@ -1180,7 +1185,12 @@ export function createGalleryEnvCapture(
       firePointsGroup.visible = true;
       lendFirePoint();
       try {
-        if (canCompileAsync && (startingNewCapture || (zoneCompileQueue && zoneCompileQueue.length > 0))) {
+        if (
+          canCompileAsync &&
+          (startingNewCapture ||
+            (zoneCompileQueue && zoneCompileQueue.length > 0) ||
+            (zoneFaceStep >= 0 && zoneFaceStep < 6))
+        ) {
           if (zoneCubeCamera.coordinateSystem !== renderer.coordinateSystem) {
             zoneCubeCamera.coordinateSystem = renderer.coordinateSystem;
             zoneCubeCamera.updateCoordinateSystem();
@@ -1206,7 +1216,12 @@ export function createGalleryEnvCapture(
           try {
             if (startingNewCapture) {
               zoneDirty = false;
-              zoneCompileQueue = collectUncachedCubeMeshes(scene, fogSig);
+              zoneCompileQueue = collectUncachedCubeMeshes(scene, fogSig, faceCam);
+            } else if (!zoneCompileQueue && zoneFaceStep >= 0 && zoneFaceStep < 6) {
+              const newlyVisible = collectUncachedCubeMeshes(scene, fogSig, faceCam);
+              if (newlyVisible.length > 0) {
+                zoneCompileQueue = newlyVisible;
+              }
             }
             const batch = zoneCompileQueue ? zoneCompileQueue.splice(0, CUBE_COMPILE_BATCH_SIZE) : [];
             if (batch.length > 0) {
@@ -1225,13 +1240,13 @@ export function createGalleryEnvCapture(
                 zoneCompileInFlight = false;
                 if (zoneCompileQueue && zoneCompileQueue.length === 0) {
                   zoneCompileQueue = null;
-                  zoneFaceStep = 0;
+                  if (zoneFaceStep < 0) zoneFaceStep = 0;
                 }
               });
               return;
             }
             zoneCompileQueue = null;
-            zoneFaceStep = 0;
+            if (zoneFaceStep < 0) zoneFaceStep = 0;
           } finally {
             scene.onAfterRender(renderer, scene, faceCam, emptyGeo, emptyMat, firePointsGroup);
             for (const entry of savedIntensity) {
