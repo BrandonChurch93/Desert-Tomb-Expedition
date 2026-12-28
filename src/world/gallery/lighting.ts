@@ -893,6 +893,12 @@ export function createGalleryEnvCapture(
   let zoneFaceStep = -1;
   /** The blur of the six faces, a share in each drawn frame (blurSpread.ts, Ruling 538hy); null when none is under way. */
   let zoneBlur: BlurSpread | null = null;
+  /** Meshes awaiting offscreen cube-target `compileAsync` before Face 0 draws (prevents synchronous doorway/escape stalls). */
+  let zoneCompileQueue: THREE.Object3D[] | null = null;
+  let zoneCompileInFlight = false;
+  let zoneCompileGen = 0;
+  const compiledCubeMaterials = new WeakMap<THREE.Material, string>();
+  const CUBE_COMPILE_BATCH_SIZE = 3;
   let spreadRanThisPass = false;
   let capturing = false;
   /** The viewport that stood when a capture began (one capture at a time: see `capturing`). */
@@ -1021,6 +1027,7 @@ export function createGalleryEnvCapture(
         zoneEnvTarget = cached;
         zoneDirty = false;
         zoneFaceStep = -1;
+        dropZoneCompile();
         zoneCacheHits += 1;
         applyZoneEnvToAll(cached);
         lastStats = {
@@ -1036,6 +1043,7 @@ export function createGalleryEnvCapture(
       } else {
         // Cancel any in-flight spread capture for the stale lit pattern so we don't burn a PMREM pass on it.
         zoneFaceStep = -1;
+        dropZoneCompile();
         zoneDirty = mirror > 0;
       }
       perGoldDirty = mirror > 0;
@@ -1070,13 +1078,61 @@ export function createGalleryEnvCapture(
     zoneBlur = null;
   };
 
+  /** Cancels any pending cube-target async shader pre-compile so stale promises are ignored. */
+  const dropZoneCompile = (): void => {
+    zoneCompileGen += 1;
+    zoneCompileQueue = null;
+    zoneCompileInFlight = false;
+  };
+
+  const cubeFogSig = (scene: THREE.Scene): string =>
+    scene.fog instanceof THREE.FogExp2 ? 'exp2' : scene.fog instanceof THREE.Fog ? 'lin' : 'none';
+
+  const collectUncachedCubeMeshes = (scene: THREE.Scene, fogSig: string): THREE.Object3D[] => {
+    const out: THREE.Object3D[] = [];
+    const queuedMats = new Set<THREE.Material>();
+    const visit = (obj: THREE.Object3D): void => {
+      if (!obj.visible) return;
+      const matProp = (obj as THREE.Mesh).material;
+      if (matProp) {
+        const list = Array.isArray(matProp) ? matProp : [matProp];
+        let needsCompile = false;
+        for (const m of list) {
+          if (!m) continue;
+          const key = `${fogSig}|${m.version}`;
+          if (compiledCubeMaterials.get(m) !== key && !queuedMats.has(m)) {
+            queuedMats.add(m);
+            needsCompile = true;
+          }
+        }
+        if (needsCompile) out.push(obj);
+      }
+      const children = obj.children;
+      for (let i = 0; i < children.length; i++) visit(children[i]!);
+    };
+    visit(scene);
+    return out;
+  };
+
+  const markCubeMaterialsCompiled = (objs: readonly THREE.Object3D[], fogSig: string): void => {
+    for (const obj of objs) {
+      const matProp = (obj as THREE.Mesh).material;
+      if (!matProp) continue;
+      const list = Array.isArray(matProp) ? matProp : [matProp];
+      for (const m of list) {
+        if (m) compiledCubeMaterials.set(m, `${fogSig}|${m.version}`);
+      }
+    }
+  };
+
   const update = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): void => {
     if (scene.userData?.skipEnvCapture === true) return;
     const wantPerGold = tier === 'film' && perGoldAllowed && goldTargets.size > 0;
     const liveSpread = typeof window !== 'undefined' && !exactFrames && !wantPerGold;
 
-    if (!liveSpread && zoneFaceStep >= 0) {
+    if (!liveSpread && (zoneFaceStep >= 0 || zoneCompileQueue !== null || zoneCompileInFlight)) {
       dropZoneBlur();
+      dropZoneCompile();
       zoneFaceStep = -1;
       zoneDirty = mirror > 0;
     }
@@ -1086,24 +1142,27 @@ export function createGalleryEnvCapture(
       // A new set of lit fires ends the capture under way (setLitFires: a cached room light, or the faces from the
       // first again). A blur of the set before is dropped with it: none of it is shown, the room light in use stays.
       if (zoneFaceStep < 0 && zoneBlur) dropZoneBlur();
-      if (!zoneDirty && zoneFaceStep < 0) return;
+      if (!zoneDirty && zoneFaceStep < 0 && !zoneCompileQueue && !zoneCompileInFlight) return;
+      if (zoneCompileInFlight) return;
       const camPos = new THREE.Vector3();
       camera.getWorldPosition(camPos);
       // Do not burn 6-face gallery cubemap captures while the player is still in
       // Hall of Pillars (Area 4 ends at z = -53.0, far door opens at z = -51.5,
       // Bridge starts at z = -54.0); wait until stepping onto the Bridge.
-      if (camPos.z > -53.5 && zoneFaceStep < 0) return;
+      if (camPos.z > -53.5 && zoneFaceStep < 0 && !zoneCompileQueue) return;
       // Pause live Gallery cubemap/PMREM captures while the player is inside the Burial Chamber
       // (Gallery ends at z = -104.5, Burial begins at z = -105.0) so Gallery mirror updates never
       // stall the Burial lid slide; resumes cleanly if the player returns toward the Gallery.
       if (camPos.z < -105.0) return;
-      if (zoneDirty && zoneFaceStep < 0) {
+      const canCompileAsync = typeof renderer.compileAsync === 'function';
+      const startingNewCapture = zoneDirty && zoneFaceStep < 0 && !zoneCompileQueue;
+      if (startingNewCapture && !canCompileAsync) {
         zoneDirty = false;
         zoneFaceStep = 0;
       }
       // Every gallery arch mesh invokes envCapture.update() inside its onBeforeRender hook
-      // within the same outer renderer.render() call. Guard so at most one cube face (or
-      // the final PMREM pass) runs per outer render frame; microtask resets before the next frame.
+      // within the same outer renderer.render() call. Guard so at most one compile batch, one cube face,
+      // or one PMREM blur step runs per outer render frame; microtask resets before the next frame.
       spreadRanThisPass = true;
       queueMicrotask(() => {
         spreadRanThisPass = false;
@@ -1121,6 +1180,65 @@ export function createGalleryEnvCapture(
       firePointsGroup.visible = true;
       lendFirePoint();
       try {
+        if (canCompileAsync && (startingNewCapture || (zoneCompileQueue && zoneCompileQueue.length > 0))) {
+          if (zoneCubeCamera.coordinateSystem !== renderer.coordinateSystem) {
+            zoneCubeCamera.coordinateSystem = renderer.coordinateSystem;
+            zoneCubeCamera.updateCoordinateSystem();
+          }
+          zoneCubeCamera.updateMatrixWorld();
+          const faceCam = zoneCubeCamera.children[0] as THREE.PerspectiveCamera;
+          const fogSig = cubeFogSig(scene);
+          const savedIntensity: Array<{ mat: THREE.MeshStandardMaterial; envMapIntensity: number }> = [];
+          for (const mat of materials) {
+            if (mat.envMapIntensity !== 0) {
+              savedIntensity.push({ mat, envMapIntensity: mat.envMapIntensity });
+              mat.envMapIntensity = 0;
+            }
+          }
+          for (const target of goldTargets.values()) {
+            if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 0.0;
+          }
+          // Run scene.onBeforeRender(faceCam) so roomCullStack applies localRoomOnly + K=14 point lights
+          // identically to renderer.render(scene, faceCam), then restore via scene.onAfterRender in finally.
+          const emptyGeo = firePointGeom;
+          const emptyMat = firePointMats[0] ?? (materials.values().next().value as THREE.Material);
+          scene.onBeforeRender(renderer, scene, faceCam, emptyGeo, emptyMat, firePointsGroup);
+          try {
+            if (startingNewCapture) {
+              zoneDirty = false;
+              zoneCompileQueue = collectUncachedCubeMeshes(scene, fogSig);
+            }
+            const batch = zoneCompileQueue ? zoneCompileQueue.splice(0, CUBE_COMPILE_BATCH_SIZE) : [];
+            if (batch.length > 0) {
+              renderer.setRenderTarget(zoneCubeTarget, 0);
+              const gen = zoneCompileGen;
+              zoneCompileInFlight = true;
+              const promises = batch.map((obj) =>
+                renderer.compileAsync(obj, faceCam, scene).then(
+                  () => undefined,
+                  () => undefined,
+                ),
+              );
+              void Promise.all(promises).then(() => {
+                if (gen !== zoneCompileGen) return;
+                markCubeMaterialsCompiled(batch, fogSig);
+                zoneCompileInFlight = false;
+                if (zoneCompileQueue && zoneCompileQueue.length === 0) {
+                  zoneCompileQueue = null;
+                  zoneFaceStep = 0;
+                }
+              });
+              return;
+            }
+            zoneCompileQueue = null;
+            zoneFaceStep = 0;
+          } finally {
+            scene.onAfterRender(renderer, scene, faceCam, emptyGeo, emptyMat, firePointsGroup);
+            for (const entry of savedIntensity) {
+              entry.mat.envMapIntensity = entry.envMapIntensity;
+            }
+          }
+        }
         if (zoneFaceStep === 0) {
           for (const flush of flushes) flush(renderer);
         }
@@ -1193,6 +1311,7 @@ export function createGalleryEnvCapture(
         }
       } catch (err) {
         dropZoneBlur();
+        dropZoneCompile();
         zoneFaceStep = -1;
         if (typeof console !== 'undefined') console.warn('[gallery-lighting] env capture failed:', err);
       } finally {
@@ -1379,6 +1498,7 @@ export function createGalleryEnvCapture(
         tier = nextTier;
         clearZoneEnvCache();
         dropZoneBlur();
+        dropZoneCompile();
         zoneFaceStep = -1;
         zoneDirty = mirror > 0;
         perGoldDirty = mirror > 0;
@@ -1396,6 +1516,7 @@ export function createGalleryEnvCapture(
     dispose: () => {
       spreadRanThisPass = false;
       dropZoneBlur();
+      dropZoneCompile();
       sumsBeforePicture.clear();
       const disposed = new Set<THREE.WebGLRenderTarget>();
       for (const t of zoneEnvCache.values()) {
