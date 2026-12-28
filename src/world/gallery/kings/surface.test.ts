@@ -205,10 +205,10 @@ describe('src/world/gallery/kings/spec (King 3, round 4 lean)', () => {
 
   it('creates a lit matte limestone material for runtime gallery_king3_rubble (T831)', () => {
     const mat = createKing3RubbleMaterial();
-    expect(mat).toBeInstanceOf(THREE.MeshStandardMaterial);
+    expect(mat).toBeInstanceOf(THREE.MeshLambertMaterial);
+    expect((mat as unknown as { isMeshStandardMaterial?: boolean }).isMeshStandardMaterial).toBeFalsy();
     expect(mat.vertexColors).toBe(true);
-    expect(mat.metalness).toBe(0);
-    expect(mat.roughness).toBeGreaterThanOrEqual(0.85);
+    expect(mat.reflectivity).toBe(0);
     expect(mat.emissive.getHex()).toBe(0x000000);
     mat.dispose();
   });
