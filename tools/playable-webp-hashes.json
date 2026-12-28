@@ -736,40 +736,40 @@
       "twinBytes": 11676
     },
     "gallery/bay1/fires_left2_king1.webp": {
-      "sourceSha256": "c39e8dc78beb541961a5685d667e437b1df92a89bf024fb3f89099b8a20050b0",
-      "twinSha256": "29c7efc325fbde48d6a5a58e6fb52b4b9174ac27ebec12638bf22b7d11e89997",
-      "sourceBytes": 622930,
-      "twinBytes": 60366
+      "sourceSha256": "bb06655939b08db63c22357fb3404d5741741fa5b42af55e97471363dd74d8c0",
+      "twinSha256": "3af8e98660894fcf92837f100ed0a1802a5b81aa028e96d207ac5f6ea2d09c76",
+      "sourceBytes": 628504,
+      "twinBytes": 60560
     },
     "gallery/bay1/fires_left3_king1.webp": {
-      "sourceSha256": "8d2fe5e7bdb1096d71f7e39275425aac35ad25e16bb5ad7027a894bc6162aeb5",
-      "twinSha256": "69896936955064fdc491940c5e1f88b46f6ce6ca74c41bacb663a0276fccdd39",
-      "sourceBytes": 563122,
-      "twinBytes": 57218
+      "sourceSha256": "55dd78799079c596071ceaab5b573b8936e767d6c75e3a92e5dbcc167c886178",
+      "twinSha256": "53f2345750e556310bcded5e1e428892258fc974b847d0d1f38901410384d160",
+      "sourceBytes": 565764,
+      "twinBytes": 57220
     },
     "gallery/bay1/fires_left4_king1.webp": {
-      "sourceSha256": "84a1efef113af8518807c4d23a818cc57e231bcebb53a4fa4dc9d8419c288bc2",
-      "twinSha256": "505b40dbb070cf91b45186390854dafc53aa5a37805fa73de0522f2eed291c56",
-      "sourceBytes": 536188,
-      "twinBytes": 54564
+      "sourceSha256": "158f6e53a14009a92c7994fdedfcf27e3d3316de5e3c0e1b539e8de023a8287f",
+      "twinSha256": "70b71afeed98184c0607e4b03118fa312171845c267de1ede8785bb7690d8d01",
+      "sourceBytes": 537966,
+      "twinBytes": 54544
     },
     "gallery/bay1/fires_right2_king1.webp": {
-      "sourceSha256": "0dfd08a7213269320891cb9ac3489a2f4c12da6610e40206673123d6817e667b",
-      "twinSha256": "eccda530d2251c2a02ffdb4a91ec5f671faddf933249c00185ff7c6de5cd9a68",
-      "sourceBytes": 619038,
-      "twinBytes": 63690
+      "sourceSha256": "e385af51627887daf9858efb1dd3cacc88a17282424f66a1d4422f1ae219ae03",
+      "twinSha256": "3e92acd2f1b792e28ac4be21c79f92ae37af7580a485887f9e73269b2c0a5ff3",
+      "sourceBytes": 618160,
+      "twinBytes": 63514
     },
     "gallery/bay1/fires_right3_king1.webp": {
-      "sourceSha256": "6921db0ec8e1ee523b2519196a030aedcfd10a9b8c25becb94a42374fa660a3d",
-      "twinSha256": "30961b7507adb7dd4501c1d5f79d24a31e2a4feeca76f9f5936302d99a7d98c9",
-      "sourceBytes": 647520,
-      "twinBytes": 62338
+      "sourceSha256": "33f7853a74dc13b81f217ada2b9e25e1916e874ebef827d3f1335f850fc02b51",
+      "twinSha256": "30803f4c5f0f23650def1898d6de79f0dd85ac86a451441885c076acca1c9036",
+      "sourceBytes": 647230,
+      "twinBytes": 62400
     },
     "gallery/bay1/maps/king_left1_albedo.webp": {
-      "sourceSha256": "71e7b27b77c6801dfdf62fc451a9a87e1ef45351f6662c547cb8b9230ee8beff",
-      "twinSha256": "b238684e1fc53a529966415f8a2a13ae71cb6ea45dbd38515785bd58dc219660",
-      "sourceBytes": 3661024,
-      "twinBytes": 140386
+      "sourceSha256": "721302a4a084a87656f0ff5d73b264ff1d52bd0318bef683bee7d3625980a1f6",
+      "twinSha256": "cbecab873408c514c911c773902a976a8d43bb2e691909043bf7489afce4b945",
+      "sourceBytes": 3683986,
+      "twinBytes": 144550
     },
     "gallery/bay1/maps/king_left1_normal.webp": {
       "sourceSha256": "d16fcd3ed19adb8bdfc748293bcb1cd3a5dee2914bb299427cd4518b583dcd5d",
@@ -778,10 +778,10 @@
       "twinBytes": 26172
     },
     "gallery/bay1/maps/king_left1_orm.webp": {
-      "sourceSha256": "8ae71d860e18d2aa42a3d1925c6f2b891c02eef53f7de35fa7204072bc16ae50",
-      "twinSha256": "4a2ed35ab87eb6c7951f0aa0c51675582a6cb61413c672cfdeed929ae15b6455",
-      "sourceBytes": 4048182,
-      "twinBytes": 52074
+      "sourceSha256": "18aff32d8eb4f3c8f820a99c00cb0c21cb5924219114fc98088261140a89c30c",
+      "twinSha256": "8ad657a89d7e67b4516107e9b08a216c46a6b547550d75e9d2b803a83daba9ee",
+      "sourceBytes": 4189604,
+      "twinBytes": 52174
     },
     "gallery/kings/king2/king2_albedo.webp": {
       "sourceSha256": "0dfac86822cc2ed2ae293908477d9c64c9dd044a99941fd167d2af2728a17fd2",

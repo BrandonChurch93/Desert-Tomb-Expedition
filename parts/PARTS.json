@@ -4454,7 +4454,7 @@
             },
             {
               "path": "public/assets/gallery/bay1/maps/king_left1_albedo.webp",
-              "sha256": "71e7b27b77c6801dfdf62fc451a9a87e1ef45351f6662c547cb8b9230ee8beff",
+              "sha256": "721302a4a084a87656f0ff5d73b264ff1d52bd0318bef683bee7d3625980a1f6",
               "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
@@ -4464,32 +4464,32 @@
             },
             {
               "path": "public/assets/gallery/bay1/maps/king_left1_orm.webp",
-              "sha256": "8ae71d860e18d2aa42a3d1925c6f2b891c02eef53f7de35fa7204072bc16ae50",
+              "sha256": "18aff32d8eb4f3c8f820a99c00cb0c21cb5924219114fc98088261140a89c30c",
               "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/bay1/fires_left2_king1.webp",
-              "sha256": "c39e8dc78beb541961a5685d667e437b1df92a89bf024fb3f89099b8a20050b0",
+              "sha256": "bb06655939b08db63c22357fb3404d5741741fa5b42af55e97471363dd74d8c0",
               "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/bay1/fires_left3_king1.webp",
-              "sha256": "8d2fe5e7bdb1096d71f7e39275425aac35ad25e16bb5ad7027a894bc6162aeb5",
+              "sha256": "55dd78799079c596071ceaab5b573b8936e767d6c75e3a92e5dbcc167c886178",
               "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/bay1/fires_left4_king1.webp",
-              "sha256": "84a1efef113af8518807c4d23a818cc57e231bcebb53a4fa4dc9d8419c288bc2",
+              "sha256": "158f6e53a14009a92c7994fdedfcf27e3d3316de5e3c0e1b539e8de023a8287f",
               "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/bay1/fires_right2_king1.webp",
-              "sha256": "0dfd08a7213269320891cb9ac3489a2f4c12da6610e40206673123d6817e667b",
+              "sha256": "e385af51627887daf9858efb1dd3cacc88a17282424f66a1d4422f1ae219ae03",
               "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
               "path": "public/assets/gallery/bay1/fires_right3_king1.webp",
-              "sha256": "6921db0ec8e1ee523b2519196a030aedcfd10a9b8c25becb94a42374fa660a3d",
+              "sha256": "33f7853a74dc13b81f217ada2b9e25e1916e874ebef827d3f1335f850fc02b51",
               "script": "pipeline/kings/bake_all_kings_rule56_maps.py"
             },
             {
