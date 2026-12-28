@@ -114,7 +114,7 @@ function installMockAudio() {
       this.state = 'closed';
     }
     async decodeAudioData() {
-      return { duration: 300 };
+      return { duration: (packsData.packs as Record<string, { durationS: number }>).pack_beds.durationS };
     }
   }
   (globalThis as { window?: unknown }).window = {
@@ -136,7 +136,9 @@ function makeLoadedSoundEngine() {
   const mock = installMockAudio();
   const engine = new SoundEngine({ seed: showcaseConfig.seed, enabled: false });
   const bufs = (engine as unknown as { buffers: Map<string, { duration: number }> }).buffers;
-  for (const packName of Object.keys(packsData.packs)) bufs.set(packName, { duration: 300 });
+  for (const [packName, meta] of Object.entries(packsData.packs as Record<string, { durationS: number }>)) {
+    bufs.set(packName, { duration: meta.durationS });
+  }
   void engine.unlock();
   return { engine, mock };
 }

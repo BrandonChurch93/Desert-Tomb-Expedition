@@ -116,9 +116,9 @@ describe('Ruling 538uk / Job 494xb: per-cue playback gain table (54 >6 dB outlie
     }
   });
 
-  it('resolves every other one of the 147 packed cue ids to 0 dB (linear 1.0)', () => {
+  it('resolves every other one of the 174 packed cue ids to 0 dB (linear 1.0)', () => {
     const packedIds = Object.keys(SOUND_PACK_INDEX.cues);
-    expect(packedIds).toHaveLength(147);
+    expect(packedIds).toHaveLength(174);
     let others = 0;
     for (const id of packedIds) {
       if (!(id in EXPECTED_54_GAINS_DB)) {
@@ -127,7 +127,7 @@ describe('Ruling 538uk / Job 494xb: per-cue playback gain table (54 >6 dB outlie
         others++;
       }
     }
-    expect(others).toBe(93);
+    expect(others).toBe(120);
   });
 
   it('keeps every boosted cue true peak at or under -1.0 dBTP (no limiter/compressor)', () => {
