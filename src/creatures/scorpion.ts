@@ -869,19 +869,22 @@ export class ScorpionRig {
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const s = sideIdx === 0 ? -1 : 1;
       // Front-foot kicked-up sand cloud hugging F0 ankle/floor just behind the obsidian femur (SR3 09)
-      pushFxQuad(s * 1.94, 0.44, 1.06, 2.95, 1.32, -0.18, s * -0.16, 1.0, 2.0, 1.0, 0.96, 0.85, 1.0);
+      pushFxQuad(s * 1.94, 0.50, 1.04, 3.15, 1.50, -0.18, s * -0.16, 1.0, 2.0, 1.0, 0.96, 0.84, 1.0);
       // Mid-foot kicked-up sand cloud hugging F1 ankle/floor (|x|=2.16, z=+0.34)
-      pushFxQuad(s * 2.16, 0.46, 0.34, 2.75, 1.34, -0.18, s * -0.12, 1.0, 2.0, 1.0, 0.94, 0.82, 0.96);
+      pushFxQuad(s * 2.18, 0.52, 0.34, 2.95, 1.52, -0.18, s * -0.12, 1.0, 2.0, 1.0, 0.94, 0.82, 0.98);
       // Rear-foot sand plume hugging F2/F3 (|x|=1.95, z=-0.78)
-      pushFxQuad(s * 1.95, 0.44, -0.78, 2.55, 1.28, -0.20, 0, 1.0, 2.0, 0.98, 0.90, 0.78, 0.90);
+      pushFxQuad(s * 1.96, 0.50, -0.78, 2.75, 1.44, -0.20, 0, 1.0, 2.0, 0.98, 0.90, 0.78, 0.94);
       // Low inner-belly kicked-up sand drift under the anterior legs & pedipalps
-      pushFxQuad(s * 1.10, 0.34, 0.72, 2.25, 1.04, -0.22, s * -0.10, 1.0, 2.0, 1.0, 0.92, 0.80, 0.76);
+      pushFxQuad(s * 1.12, 0.40, 0.74, 2.45, 1.22, -0.22, s * -0.10, 1.0, 2.0, 1.0, 0.93, 0.80, 0.88);
+      // Under-claw backlit golden floor-dust billow tucked cleanly behind the front obsidian legs
+      pushFxQuad(s * 1.62, 0.58, 0.84, 2.75, 1.44, -0.16, s * -0.14, 1.0, 2.0, 1.0, 0.95, 0.82, 0.86);
     }
     // Backlit warm golden-amber gallery mist veils behind the scorpion carapace, claws & curved stinger silhouette
-    pushFxQuad(0, 1.62, -1.42, 7.40, 3.20, -0.06, 0, 2.0, 3.0, 1.0, 0.86, 0.54, 0.56);
-    pushFxQuad(0, 2.18, -2.18, 8.20, 4.00, -0.04, 0, 2.0, 3.0, 1.0, 0.80, 0.46, 0.44);
+    pushFxQuad(0, 0.94, -1.34, 7.60, 2.18, -0.06, 0, 2.0, 3.0, 1.0, 0.90, 0.56, 0.56);
+    pushFxQuad(0, 1.64, -1.42, 7.50, 3.25, -0.06, 0, 2.0, 3.0, 1.0, 0.86, 0.54, 0.60);
+    pushFxQuad(0, 2.18, -2.18, 8.20, 4.00, -0.04, 0, 2.0, 3.0, 1.0, 0.80, 0.46, 0.46);
     // Upper backlit torch-haze halo framing the raised metasoma & curved stinger silhouette (S09 separation)
-    pushFxQuad(0, 2.74, -1.74, 5.20, 2.60, -0.03, 0, 2.0, 3.0, 1.0, 0.88, 0.56, 0.58);
+    pushFxQuad(0, 2.74, -1.74, 5.30, 2.65, -0.03, 0, 2.0, 3.0, 1.0, 0.88, 0.56, 0.62);
 
     const shadowGeo = new THREE.BufferGeometry();
     shadowGeo.setAttribute('position', new THREE.Float32BufferAttribute(fxPositions, 3));
@@ -929,13 +932,13 @@ export class ScorpionRig {
             float lobe = max( 0.0, 1.0 - dot( dC, dC ) ) * 0.72
               + max( 0.0, 1.0 - dot( dL, dL ) ) * 0.48
               + max( 0.0, 1.0 - dot( dR, dR ) ) * 0.48;
-            float wisp = 0.72 + 0.28 * sin( p.x * 4.1 + sin( p.y * 3.0 ) ) * cos( p.y * 3.6 - cos( p.x * 2.6 ) );
-            float floorContactEdge = smoothstep( -0.98, -0.56, p.y );
-            float plume = clamp( env * ( 0.40 + lobe * 0.88 ) * wisp * floorContactEdge, 0.0, 1.0 );
-            vec3 sandTop = mix( vec3( 0.22, 0.145, 0.065 ), vec3( 0.38, 0.24, 0.095 ), s09Boost );
-            vec3 sandBot = mix( vec3( 0.10, 0.062, 0.026 ), vec3( 0.18, 0.105, 0.040 ), s09Boost );
+            float wisp = 0.68 + 0.32 * sin( p.x * 4.4 + sin( p.y * 3.2 ) ) * cos( p.y * 3.8 - cos( p.x * 2.8 ) );
+            float floorContactEdge = smoothstep( -0.98, -0.68, p.y );
+            float plume = clamp( env * ( 0.46 + lobe * 0.94 ) * wisp * floorContactEdge, 0.0, 1.0 );
+            vec3 sandTop = mix( vec3( 0.22, 0.145, 0.065 ), vec3( 0.46, 0.30, 0.115 ), s09Boost );
+            vec3 sandBot = mix( vec3( 0.10, 0.062, 0.026 ), vec3( 0.22, 0.135, 0.048 ), s09Boost );
             vec3 sandCol = mix( sandTop, sandBot, smoothstep( -0.4, 0.6, p.y ) );
-            diffuseColor *= vec4( sandCol, clamp( plume * mix( 0.22, 0.46, s09Boost ), 0.0, 0.48 ) );
+            diffuseColor *= vec4( sandCol, clamp( plume * mix( 0.22, 0.62, s09Boost ), 0.0, 0.64 ) );
           } else {
             // Smooth procedural backlit golden-amber gallery mist veil in linear RGB (rich S09 silhouette halo, silky at ticks 18,600-19,300)
             float s09Boost = smoothstep( 2.4, 4.0, vFxCamDist );
@@ -946,15 +949,15 @@ export class ScorpionRig {
             env = env2 * env2;
             float drift = 0.80 + 0.20 * sin( p.x * 2.7 + p.y * 1.3 ) * cos( p.y * 2.3 - p.x * 1.1 );
             float haze = clamp( env * drift, 0.0, 1.0 );
-            vec3 mistTop = mix( vec3( 0.26, 0.155, 0.048 ), vec3( 0.48, 0.27, 0.078 ), s09Boost );
-            vec3 mistBot = mix( vec3( 0.11, 0.058, 0.016 ), vec3( 0.24, 0.125, 0.034 ), s09Boost );
+            vec3 mistTop = mix( vec3( 0.26, 0.155, 0.048 ), vec3( 0.52, 0.30, 0.086 ), s09Boost );
+            vec3 mistBot = mix( vec3( 0.11, 0.058, 0.016 ), vec3( 0.26, 0.140, 0.038 ), s09Boost );
             vec3 mistCol = mix( mistTop, mistBot, smoothstep( -0.5, 0.7, p.y ) );
-            diffuseColor *= vec4( mistCol, clamp( haze * mix( 0.20, 0.48, s09Boost ), 0.0, 0.50 ) );
+            diffuseColor *= vec4( mistCol, clamp( haze * mix( 0.20, 0.54, s09Boost ), 0.0, 0.56 ) );
           }
         #endif`,
       );
     };
-    shadowMat.customProgramCacheKey = () => 'scorpion-fx-haze-v5';
+    shadowMat.customProgramCacheKey = () => 'scorpion-fx-haze-v6';
     this.contactShadow = new THREE.Mesh(shadowGeo, shadowMat);
     markHeroPart(this.contactShadow, 'scorpion_contact_shadow');
     this.contactShadow.castShadow = false;
