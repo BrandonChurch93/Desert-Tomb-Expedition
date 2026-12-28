@@ -345,13 +345,17 @@ function createRampDayShafts(): {
           * smoothstep( 0.0, 0.16, shaftU )
           * smoothstep( 0.0, 0.16, 1.0 - shaftU );
         float shaftBottomMist = smoothstep( 1.0, 0.72, shaftV );
-        shaftEdgeMod = shaftFeather * ( 0.34 + 0.66 * shaftBottomMist );
+        // Luminous pale-gold skylight entry warming into dusty atmospheric depth down the slope (S03)
+        vec3 shaftDepthTint = mix( vec3( 1.05, 1.02, 0.96 ), vec3( 0.92, 0.80, 0.64 ), smoothstep( 0.18, 0.92, shaftV ) );
+        float shaftMidDepth = 1.0 + 0.10 * sin( shaftV * 9.5 + shaftU * 6.0 ) * smoothstep( 0.15, 0.85, shaftV );
+        shaftEdgeMod = shaftFeather * ( 0.34 + 0.66 * shaftBottomMist ) * shaftMidDepth;
+        gl_FragColor.rgb *= shaftDepthTint;
       #endif
       gl_FragColor.rgb *= rampFarFade * shaftEdgeMod;
       gl_FragColor.a *= rampFarFade * shaftEdgeMod;`,
     );
   };
-  material.customProgramCacheKey = () => 'ramp.shaft.farfade.v2';
+  material.customProgramCacheKey = () => 'ramp.shaft.farfade.v3';
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'ramp_day_shafts_baked';
   mesh.renderOrder = 5;
@@ -1138,6 +1142,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   vec3 blownSandCol = vec3( 0.44, 0.315, 0.175 ) * ( 0.88 + 0.24 * fineGrain );
                   diffuseColor.rgb = mix( diffuseColor.rgb, blownSandCol, edgeSandMix );
                 }
+                // Grounding contact AO along the outer flagstone-to-sand-bank seam so steps sit firmly seated
+                float stepEdgeAO = 1.0 - 0.16 * smoothstep( 1.06, 1.52, abs( vRampFloorXZ.x ) + edgeScallop ) * ( 1.0 - groove );
+                diffuseColor.rgb *= stepEdgeAO;
                 // Crisp grazing solar micro-relief & dusty limestone pitting on sunlit foreground flagstones
                 // inside the skylight beam pool (computed per-fragment from vRampFloorXZ; leaves pressure stone & socket groove 100% untouched).
                 vec2 sunD = vec2( ( vRampFloorXZ.x - 0.18 ) / 1.65, ( vRampFloorXZ.y + 8.60 ) / 3.40 );
@@ -1211,8 +1218,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 // Fine two-scale desert-sand grain & subtle quartz micro-speckle
                 float grain = fract( sin( dot( floor( vRampSandXZ * 74.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) - 0.5;
                 float sparkle = smoothstep( 0.86, 0.99, fract( sin( dot( floor( vRampSandXZ * 132.0 ), vec2( 91.7, 37.3 ) ) ) * 29431.7 ) );
-                // Soft warm shadow right where the drift meets the fresco wall base (|x| ~ 1.92..2.24)
-                float wallCove = smoothstep( 1.92, 2.24, abs( sx ) );
+                // Grounded contact shadow where the sand drift meets the fresco wall base (|x| ~ 1.88..2.22) and flagstone toe
+                float wallCove = smoothstep( 1.88, 2.22, abs( sx ) );
+                float toeCrease = exp( -pow( ( abs( sx ) - 1.18 ) * 4.5, 2.0 ) );
                 float rPos = clamp( ripple, 0.0, 1.0 );
                 float rNeg = clamp( -ripple, 0.0, 1.0 );
                 float crest = rPos * ( 0.72 + 0.28 * rPos );
@@ -1227,7 +1235,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   - vec3( 0.172, 0.184, 0.206 ) * trough
                   + vec3( 0.062 ) * grain
                   + vec3( 0.16, 0.135, 0.088 ) * ( sparkle * ( 0.35 + 0.65 * crest + 0.45 * sunCrest ) );
-                sandMod *= ( 1.0 - 0.24 * wallCove );
+                sandMod *= ( 1.0 - 0.34 * wallCove ) * ( 1.0 - 0.12 * toeCrease );
                 // Gently pull saturated mustard-orange sand drifts toward S03's pale-buff desert sand
                 diffuseColor.rgb *= sandMod * vec3( 0.93, 0.98, 1.10 );
               }`,
@@ -1487,14 +1495,17 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float slabWallZ = ( vRampWallZY.x + 7.85 ) / 2.85;
                 float slabWallY = clamp( 1.0 - vRampWallZY.y / 1.95, 0.0, 1.0 );
                 float slabWallBounce = exp( -( slabWallZ * slabWallZ ) ) * ( slabWallY * slabWallY ) * min( 1.25, uRampB.y );
-                // Carved wall-relief raking specular contrast along the sandstone hieroglyph bands & dart-hole trim (S03)
+                // Carved wall-relief raking specular contrast & falloff legibility along the sandstone hieroglyph bands & dart-hole trim (S03)
                 float reliefBand = smoothstep( 0.96, 1.18, vRampWallZY.y ) * ( 1.0 - smoothstep( 3.25, 3.60, vRampWallZY.y ) );
                 float rakingSun = pow( clamp( dot( normal, vRampDayDir ), 0.0, 1.0 ), 2.2 ) * reliefBand * min( 1.25, uRampB.y ) * vRampDayMod.x;
                 float rakingFire = pow( 1.0 - clamp( abs( normal.z ), 0.0, 1.0 ), 1.35 ) * reliefBand;
                 float reliefMod = 0.86 + 0.34 * rakingFire;
+                float reliefFalloffLift = reliefBand * smoothstep( -6.0, -14.0, vRampWallZY.x ) * ( 1.0 - smoothstep( -24.5, -29.0, vRampWallZY.x ) );
+                float reliefLiftWeight = min( 1.20, max( uRampB.y * 0.55, ( uRampA.y + uRampA.z + uRampB.x ) * 0.32 ) );
                 lightMapIrradiance += ( vec3( 0.58, 0.25, 0.048 ) * ( bGlow * reliefMod )
                                       + vec3( 0.30, 0.21, 0.11 ) * slabWallBounce
-                                      + vec3( 0.24, 0.17, 0.095 ) * rakingSun
+                                      + vec3( 0.26, 0.185, 0.105 ) * rakingSun
+                                      + vec3( 0.11, 0.082, 0.052 ) * ( reliefFalloffLift * ( 0.45 + 0.55 * rakingFire ) * reliefLiftWeight )
                                       + vec3( 1.04, 0.48, 0.11 ) * ( tSum * reliefMod )
                                       + vec3( 0.62, 0.25, 0.042 ) * tCore ) * lightMapIntensity;
               }`,
@@ -1596,6 +1607,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float dadoStar = dadoZone * smoothstep( 0.34, 0.52, wLum );
                 diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.08, 0.82, 0.42 ), dadoStar );
                 diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.28, 0.19, 0.10 ), dadoDust );
+                // Grounded wall-base contact AO where the starry dado meets the ramp floor & sand drifts (S03)
+                float wallBaseAO = 1.0 - 0.30 * ( 1.0 - smoothstep( 0.0, 0.28, vRampWallZY.y ) );
+                diffuseColor.rgb *= wallBaseAO;
                 // Warm sun-baked limestone masonry grain on the lower side-wall dado right beside the sunlit entrance threshold
                 // (z = 0..-7.2, Re-Judge 200 Gap #3) fading naturally into the darker interior ramp walls.
                 float threshMask = dadoZone * smoothstep( -7.2, -0.4, vRampWallZY.x );
