@@ -1124,10 +1124,10 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _cScorch = clamp( ( 0.19 - _cTx ) * 11.11, 0.0, 1.0 ) * clamp( ( vBurialWorldPos.y + 3.24 ) * 11.11, 0.0, 1.0 ) * _cEnds * ( 0.62 + 0.38 * _cM1 );
               float _cOuterEdge = clamp( ( _cTx - 0.225 ) * 18.0, 0.0, 1.0 ) * _cLip * 0.24;
               _bAo = min( _bAo, clamp( 1.0 - ( 0.50 * _cJoint + 0.44 * _cFoot * _cFoot + 0.64 * _cChar + 0.42 * _cScorch + _cBlockTone + _cWeath + _cOuterEdge ), 0.12, 1.0 ) );
-              // Post-AO fire-gated warm molten-oil glow along the recessed inner trough walls & gentle amber lip catch on the outer coping bevel (zero when unlit, T134)
+              // Post-AO fire-gated warm molten-oil glow along the recessed inner trough walls & gentle amber lip catch on the outer coping bevel (zero when unlit, T134 / polish 173)
               float _cWallGlow = clamp( ( 0.17 - _cTx ) * 12.5, 0.0, 1.0 ) * clamp( ( -3.16 - vBurialWorldPos.y ) * 10.0, 0.0, 1.0 ) * _cEnds;
-              _bEmberBounce = vec3( 0.44, 0.165, 0.024 ) * _cWallGlow * ( 1.0 - 0.55 * _cJoint ) * ( 0.78 + 0.22 * _cM1 ) * _cLit;
-              reflectedLight.indirectDiffuse += ( vec3( 0.38, 0.145, 0.022 ) * _cDeep + vec3( 0.115, 0.052, 0.012 ) * _cLip * ( 1.0 - 0.80 * max( _cChar, _cScorch ) ) * ( 0.72 + 0.28 * _cM1 ) ) * _cInner * _cEnds * ( 1.0 - 0.60 * _cJoint ) * _cLit;
+              _bEmberBounce = vec3( 0.58, 0.24, 0.042 ) * _cWallGlow * ( 1.0 - 0.55 * _cJoint ) * ( 0.78 + 0.22 * _cM1 ) * _cLit;
+              reflectedLight.indirectDiffuse += ( vec3( 0.50, 0.205, 0.036 ) * _cDeep + vec3( 0.14, 0.065, 0.016 ) * _cLip * ( 1.0 - 0.80 * max( _cChar, _cScorch ) ) * ( 0.72 + 0.28 * _cM1 ) ) * _cInner * _cEnds * ( 1.0 - 0.60 * _cJoint ) * _cLit;
               reflectedLight.indirectSpecular += vec3( 0.055, 0.024, 0.005 ) * ( _cDeep * 0.85 + _cLip * 0.45 * ( 1.0 - max( _cChar, _cScorch ) ) ) * _cInner * _cEnds * _cLit;
             } else if ( vBurialWorldPos.z < -107.26 && vBurialWorldPos.z > -108.14 && abs( vBurialWorldPos.x ) < 1.96 && vBurialWorldPos.y > -3.52 && vBurialWorldPos.y < -2.95 ) {
               // Front dais step risers, treads & worn chamfered bullnose nosings (merged T87/T105/T110/T142, zero-trig octaves; zero when unlit)
