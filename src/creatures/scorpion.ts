@@ -679,11 +679,11 @@ export class ScorpionRig {
             const fz = restFootZ[i];
             const dx = absX - fx;
             const dz = localZ - fz;
-            const frontBoost = i === 0 ? 1.24 : i === 1 ? 1.12 : 1.04;
+            const frontBoost = i === 0 ? 1.24 : i === 1 ? 1.14 : 1.12;
             // Tight dark tarsus contact pin right where each claw tip meets the flagstone & sand-dust edge
             const tipPin = Math.exp(-((dx / (0.21 * frontBoost)) ** 2 + (dz / (0.18 * frontBoost)) ** 2) * 2.05) * 0.995;
             // Distinct individual tarsus contact pool around each planted foot
-            const tipCore = Math.exp(-((dx / (0.38 * (i === 0 ? 1.16 : 1.04))) ** 2 + (dz / (0.32 * (i === 0 ? 1.16 : 1.04))) ** 2) * 1.55) * (i === 0 ? 0.98 : 0.92);
+            const tipCore = Math.exp(-((dx / (0.39 * (i === 0 ? 1.16 : 1.08))) ** 2 + (dz / (0.33 * (i === 0 ? 1.16 : 1.08))) ** 2) * 1.52) * (i === 0 ? 0.98 : 0.95);
             // Soft outer contact feather
             const tipHalo = Math.exp(-((dx / 0.62) ** 2 + (dz / 0.50) ** 2) * 1.40) * 0.36;
             // Subtle settled sand-dust apron just outside each planted tarsus shadow pool
