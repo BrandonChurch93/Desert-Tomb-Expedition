@@ -13,7 +13,7 @@ import {
   kingTuneForSlot,
 } from './surface';
 import { KING3_DRAMATIC_LEAN, KING3_RUBBLE, king3GravelChips, king3LeanOffVerticalDeg, king3RubbleBlocks } from './spec';
-import { IN_WORK_KINGS, buildKing3Rubble } from './loader';
+import { IN_WORK_KINGS, buildKing3Rubble, createKing3RubbleMaterial } from './loader';
 
 describe('src/world/gallery/kings/surface (kings-only relief scale)', () => {
   it('multiplies the shared gold relief scale and leaves the shared number alone', () => {
@@ -184,6 +184,16 @@ describe('src/world/gallery/kings/spec (King 3, round 4 lean)', () => {
     expect(nHigh).toBeGreaterThan(0);
     expect(low[0] / nLow).toBeLessThan(high[0] / nHigh);
     mesh.geometry.dispose();
+  });
+
+  it('creates a lit matte limestone material for runtime gallery_king3_rubble (T831)', () => {
+    const mat = createKing3RubbleMaterial();
+    expect(mat).toBeInstanceOf(THREE.MeshStandardMaterial);
+    expect(mat.vertexColors).toBe(true);
+    expect(mat.metalness).toBe(0);
+    expect(mat.roughness).toBeGreaterThanOrEqual(0.85);
+    expect(mat.emissive.getHex()).toBe(0x000000);
+    mat.dispose();
   });
 
   it('ships deterministic offline-built king3_rubble.glb registered in GALLERY_BUILT_ASSETS (Ruling 538b)', () => {
