@@ -2190,6 +2190,13 @@ export class Engine {
     m.keyRoomWallTorchesLit = [true, true];
     m.keyRoomCeilingDropM = view === 'keyroom.test' ? KEYROOM_TEST_CEILING_DROP_M : 0;
     m.keyRoomDoorDropProgress = 0;
+    // S04 (pillars.test) shows the lit side oil troughs and reflected mirror-to-door sunbeam
+    // with the carved far door closed, matching SR1 04 Hall of Pillars.
+    m.pillarsOilLit = view === 'pillars.test';
+    m.pillarsOilFireProgress = view === 'pillars.test' ? 1 : 0;
+    m.mirrorsAligned =
+      view === 'pillars.test' ? [true, true, true, true] : [false, false, false, false];
+    m.sunBeamHitsSeal = view === 'pillars.test';
     // S06 is seen from the hall of pillars through its far door: the leaves stand open;
     // S04 (pillars.test) sees the closed carved far door at the end of the hall.
     m.pillarsFarDoorOpenProgress = view === 'bridge.test' ? 1 : 0;
