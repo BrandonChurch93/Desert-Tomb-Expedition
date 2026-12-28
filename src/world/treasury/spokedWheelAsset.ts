@@ -193,12 +193,13 @@ export async function attachTreasurySpokedWheel(
         `{
           float _wl = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
           float _wf0 = 1.0 - abs(dot(normal, normalize(vViewPosition)));
-          float _wRim = _wf0 * _wf0 * (0.45 + 0.55 * vWheelData.x);
-          float _wLit = max(_wl * 2.15, 0.024) * (0.58 + 0.72 * vWheelData.x);
-          vec3 _wBronze = vec3(_wLit * 1.48, _wLit * 1.04, _wLit * 0.42)
-            + vec3(0.18, 0.125, 0.042) * _wRim * (0.55 + 0.45 * vWheelData.z);
-          outgoingLight = mix(outgoingLight * 1.45, _wBronze, 0.84) * vWheelData.y;
-          outgoingLight = outgoingLight / (1.0 + outgoingLight * 0.45);
+          float _wKey2 = vWheelData.x * vWheelData.x;
+          float _wRim = _wf0 * _wf0 * (0.28 + 0.72 * _wKey2);
+          float _wLit = max(_wl * 2.05, 0.011) * (0.38 + 0.96 * _wKey2);
+          vec3 _wBronze = vec3(_wLit * 1.58, _wLit * 0.96, _wLit * 0.30)
+            + vec3(0.21, 0.135, 0.038) * _wRim * (0.48 + 0.52 * vWheelData.z);
+          outgoingLight = mix(outgoingLight * 1.25, _wBronze, 0.88) * vWheelData.y;
+          outgoingLight = outgoingLight / (1.0 + outgoingLight * 0.40);
         }
         #include <opaque_fragment>`,
       );

@@ -166,12 +166,14 @@ export async function attachTreasuryRockCeiling(
 
   const material = new THREE.MeshStandardMaterial({
     name: `${TREASURY_ROCK_CEILING_ID}_mat`,
-    color: new THREE.Color('#e4d4bc'),
+    color: new THREE.Color('#f0e2cc'),
+    emissive: new THREE.Color('#191510'),
+    emissiveIntensity: 0.42,
     map: albedo,
     normalMap: normal,
     normalScale: new THREE.Vector2(0.85, 0.85),
     aoMap: orm,
-    aoMapIntensity: 0.62,
+    aoMapIntensity: 0.5,
     roughnessMap: orm,
     roughness: 1.0,
     metalnessMap: orm,
