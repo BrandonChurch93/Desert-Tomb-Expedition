@@ -126,9 +126,9 @@ export async function attachTreasuryClayJars(
           name: `${TREASURY_CLAY_JARS_ID}_mat`,
           map: albedo,
           normalMap: normal,
-          normalScale: new THREE.Vector2(1.45, 1.45),
+          normalScale: new THREE.Vector2(0.72, 0.72),
           aoMap: orm,
-          aoMapIntensity: 1.0,
+          aoMapIntensity: 0.75,
           roughnessMap: orm,
           roughness: 1.0,
           metalnessMap: orm,
@@ -187,12 +187,14 @@ export async function attachTreasuryClayJars(
             float _wU = abs(fract(_jpA.x * 38.0) * 2.0 - 1.0);
             float _wV = abs(fract(_jpA.y * 32.0) * 2.0 - 1.0);
             float _linen = mix(0.91, 1.06, _wU * 0.5 + _wV * 0.5) * mix(0.88, 1.06, _nBlob);
-            // Warm weathered matte terracotta mottling + fine mineral clay grain + shoulder dust
-            vec3 _mottle = mix(vec3(0.84, 0.71, 0.58), vec3(1.06, 0.89, 0.72), _nBlob);
-            float _gritMul = mix(0.86, 1.09, _nCrust * 0.45 + _nPore * 0.35 + _nGritA * 0.20) * (1.0 - 0.22 * _pitA);
+            // Warm weathered matte terracotta/ochre mottling + hairline clay patina + warm cream-linen mouth cloth (SR2 05)
+            float _ribLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+            vec3 _softClayBase = mix(diffuseColor.rgb, vec3(0.36, 0.24, 0.13), (1.0 - smoothstep(0.06, 0.26, _ribLuma)) * 0.55);
+            vec3 _mottle = mix(vec3(0.96, 0.80, 0.58), vec3(1.22, 0.96, 0.66), _nBlob);
+            float _gritMul = mix(0.90, 1.08, _nCrust * 0.45 + _nPore * 0.35 + _nGritA * 0.20) * (1.0 - 0.18 * _pitA);
             float _dustTop = smoothstep(0.24, 0.80, _nrmA.y) * (0.45 + 0.55 * _nCrust) * (1.0 - _isClothA);
-            vec3 _clayCol = mix(diffuseColor.rgb * _mottle * _gritMul, vec3(0.56, 0.48, 0.38) * _gritMul, _dustTop * 0.24);
-            vec3 _clothCol = diffuseColor.rgb * vec3(0.78, 0.72, 0.62) * _linen;
+            vec3 _clayCol = mix(_softClayBase * _mottle * _gritMul, vec3(0.62, 0.52, 0.39) * _gritMul, _dustTop * 0.22);
+            vec3 _clothCol = mix(diffuseColor.rgb, vec3(0.46, 0.40, 0.31), 0.35) * vec3(1.06, 0.98, 0.84) * _linen;
             diffuseColor.rgb = mix(_clayCol, _clothCol, _isClothA);
           }`,
         )

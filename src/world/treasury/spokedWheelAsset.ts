@@ -168,6 +168,45 @@ export async function attachTreasurySpokedWheel(
     metalness: 1.0,
   });
 
+  // Burnished antique bronze-gilt rim, hub & spokes catching foreground torch key light (SR2 05)
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWheelData;')
+      .replace(
+        '#include <beginnormal_vertex>',
+        `#include <beginnormal_vertex>
+        vec3 _wnWh = normalize(mat3(modelMatrix) * objectNormal);`,
+      )
+      .replace(
+        '#include <worldpos_vertex>',
+        `#include <worldpos_vertex>
+        vec3 _wwp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        float _whKey = clamp(dot(_wnWh, normalize(vec3(-0.62, 0.44, 0.65))) * 0.5 + 0.5, 0.0, 1.0);
+        float _whFloorAo = 1.0 - 0.55 * (1.0 - smoothstep(-3.50, -3.26, _wwp.y));
+        float _whWallAo = 1.0 - 0.42 * (1.0 - smoothstep(-42.26, -41.92, _wwp.z));
+        vWheelData = vec3(_whKey, _whFloorAo * _whWallAo, smoothstep(-3.46, -2.55, _wwp.y));`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWheelData;')
+      .replace(
+        '#include <opaque_fragment>',
+        `{
+          float _wl = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+          float _wf0 = 1.0 - abs(dot(normal, normalize(vViewPosition)));
+          float _wKey2 = vWheelData.x * vWheelData.x;
+          float _wRim = _wf0 * _wf0 * (0.28 + 0.72 * _wKey2);
+          float _wLit = max(_wl * 2.05, 0.011) * (0.38 + 0.96 * _wKey2);
+          vec3 _wBronze = vec3(_wLit * 1.58, _wLit * 0.96, _wLit * 0.30)
+            + vec3(0.21, 0.135, 0.038) * _wRim * (0.48 + 0.52 * vWheelData.z);
+          outgoingLight = mix(outgoingLight * 1.25, _wBronze, 0.88) * vWheelData.y;
+          outgoingLight = outgoingLight / (1.0 + outgoingLight * 0.40);
+        }
+        #include <opaque_fragment>`,
+      );
+  };
+  material.customProgramCacheKey = () => 'treasury-spoked-wheel-bronze-v1';
+  material.needsUpdate = true;
+
   root.name = `blender_asset_${TREASURY_SPOKED_WHEEL_ID}`;
   const standIn = isPartStandIn(TREASURY_SPOKED_WHEEL_PART_ID);
   root.traverse((o) => {
