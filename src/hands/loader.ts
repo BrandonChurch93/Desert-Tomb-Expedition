@@ -202,11 +202,13 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
             '#include <emissivemap_fragment>',
             '#include <emissivemap_fragment>\n' +
               'vec3 _hcV=normalize(vViewPosition),_hcN=normalize(vNormal);\n' +
-              'float _hcR=pow(1.-clamp(abs(dot(_hcV,_hcN)),0.,1.),1.9),_hcU=clamp(_hcN.y*.5+.5,0.,1.);\n' +
-              'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.18,.94,.72)*_hcR*(.12+.10*_hcU+.24*uTorchBurning);',
+              'float _hcR=pow(1.-clamp(abs(dot(_hcV,_hcN)),0.,1.),1.8),_hcU=clamp(_hcN.y*.5+.5,0.,1.);\n' +
+              'float _hcL=clamp(dot(_hcN,normalize(vec3(-.22,.74,.64)))*.55+.45,0.,1.);\n' +
+              'float _hcSt=smoothstep(.42,.88,diffuseColor.r*1.35-diffuseColor.b*.35);\n' +
+              'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.20,.95,.70)*(_hcR*(.13+.10*_hcU+.30*_hcL*uTorchBurning)+_hcSt*.07*_hcL*uTorchBurning);',
           );
         };
-        mat.customProgramCacheKey = () => 'near_light_knee_v9+hands_cuff_wrap_v1';
+        mat.customProgramCacheKey = () => 'near_light_knee_v9+hands_cuff_wrap_v2';
       };
 
       // Tailored woven khaki-linen expedition shirt sleeve with crisp sculpted folds & rolled cuff (loaded WebP image maps)
@@ -252,10 +254,10 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
         color: new THREE.Color('#b09e7e'),
         map: cuffHemAlbedo,
         normalMap: cuffHemNormal,
-        normalScale: new THREE.Vector2(1.45, 1.45),
-        roughness: 0.93,
+        normalScale: new THREE.Vector2(1.60, 1.60),
+        roughness: 0.90,
         metalness: 0.0,
-        envMapIntensity: 0.25,
+        envMapIntensity: 0.34,
         vertexColors: true,
       });
       applyNearLightKnee(leatherCuffMaterial, 0.34, 0.36, 'hand', 0.78);

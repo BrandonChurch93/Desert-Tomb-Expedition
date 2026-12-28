@@ -1224,10 +1224,11 @@ varying vec3 vHtLocalPos;`,
         + 0.20 * cos( _htAz * 52.0 - vHtLocalPos.y * 18.0 );
       float _htLeatherPebble = 0.5 + 0.28 * sin( vHtLocalPos.y * 260.0 + _htAz * 17.0 )
         + 0.22 * cos( vHtLocalPos.y * 430.0 - _htAz * 29.0 + sin( _htAz * 7.0 ) );
-      float _htStrapWave = 0.5 + 0.5 * sin( vHtLocalPos.y * 155.0 + _htAz * 2.0 + sin( _htAz * 3.0 ) * 0.35 );
-      float _htStrapRidge = smoothstep( 0.18, 0.86, _htStrapWave );
-      float _htLeatherWrap = mix( _htLeatherPebble, _htLeatherPebble * 0.55 + _htStrapRidge * 0.45, 0.65 );
-      float _htHandleGrain = mix( _htLeatherWrap, _htWoodGrain, uIsTorchRole * smoothstep( 0.052, 0.082, vHtLocalPos.y ) );
+      float _htStrapWave=0.5+0.5*sin(vHtLocalPos.y*155.0+_htAz*2.0+sin(_htAz*3.0)*0.35);
+      float _htStrapRidge=smoothstep(0.18,0.86,_htStrapWave);
+      float _htStitch=smoothstep(0.68,0.96,0.5+0.5*sin(_htAz*42.0+vHtLocalPos.y*20.0))*smoothstep(0.35,0.75,_htStrapWave)*(1.0-smoothstep(0.75,0.95,_htStrapWave));
+      float _htLeatherWrap=mix(_htLeatherPebble,_htLeatherPebble*0.52+_htStrapRidge*0.40+_htStitch*0.24,0.68);
+      float _htHandleGrain=mix(_htLeatherWrap,_htWoodGrain,uIsTorchRole*smoothstep(0.052,0.082,vHtLocalPos.y));
       vec3 _htV = normalize( vViewPosition );
       vec3 _htN = normalize( vNormal );
       float _htNdV = clamp( abs( dot( _htV, _htN ) ), 0.0, 1.0 );
@@ -1254,17 +1255,17 @@ varying vec3 vHtLocalPos;`,
       float _htSpecSharp = pow( max( dot( _htN, _htHalf ), 0.0 ), 26.0 );
       float _htSpecBroad = pow( max( dot( _htN, _htHalf ), 0.0 ), 7.0 );
       float _htNdotL = clamp( dot( _htN, _htFlameDir ) * 0.65 + 0.35, 0.0, 1.0 );
-      float _htBevelEdge=(1.-uIsTorchRole)*smoothstep(.118,.145,vHtLocalPos.y)*(pow(_htFresnel,1.65)*_htNdotL*.52+_htSpecSharp*.45);
-      float _htMetalCatch=(_htSpecSharp*.96+_htSpecBroad*.36+pow(_htFresnel,1.80)*_htNdotL*.58+_htBevelEdge)*(.52+.48*_htForge);
-      vec3 _htMetalSpecTint = mix( vec3( 0.97, 0.72, 0.38 ), vec3( 1.00, 0.80, 0.36 ), smoothstep( 0.16, 0.52, diffuseColor.r - diffuseColor.b ) );
-      totalEmissiveRadiance += _htMetalSpecTint * ( vec3( 0.38 ) + diffuseColor.rgb * 1.28 ) * _htMetalCatch * _htMetal * 0.82 * uTorchBurning;
-      // Warm oiled-leather wrap grain & firelight rim sheen on torch/crowbar handles in dark tomb corridors
-      float _htLeatherRim = pow( _htFresnel, 1.85 ) * _htNdotL;
-      float _htLeatherCatch = ( _htSpecBroad * 0.58 + _htLeatherRim * 0.54 ) * ( 0.38 + 0.62 * _htHandleGrain );
-      totalEmissiveRadiance += vec3( 0.34, 0.175, 0.064 ) * _htLeatherCatch * _htLeatherMask * uTorchBurning;`,
+      float _htSpecGlint=pow(max(dot(_htN,_htHalf),0.),44.);
+      float _htBevelEdge=(1.-uIsTorchRole)*smoothstep(.118,.145,vHtLocalPos.y)*(pow(_htFresnel,1.65)*_htNdotL*.56+_htSpecSharp*.48+_htSpecGlint*.62);
+      float _htMetalCatch=(_htSpecGlint*.72+_htSpecSharp*.98+_htSpecBroad*.38+pow(_htFresnel,1.75)*_htNdotL*.62+_htBevelEdge)*(.52+.48*_htForge);
+      vec3 _htMetalSpecTint=mix(vec3(.97,.73,.40),vec3(1.,.82,.38),smoothstep(.16,.52,diffuseColor.r-diffuseColor.b));
+      totalEmissiveRadiance+=_htMetalSpecTint*(vec3(.40)+diffuseColor.rgb*1.32)*_htMetalCatch*_htMetal*.86*uTorchBurning;
+      float _htLeatherRim=pow(_htFresnel,1.80)*_htNdotL;
+      float _htLeatherCatch=(_htSpecBroad*.62+_htLeatherRim*.58+_htStitch*.42)*(.38+.62*_htHandleGrain);
+      totalEmissiveRadiance+=vec3(.36,.185,.068)*_htLeatherCatch*_htLeatherMask*uTorchBurning;`,
           );
       };
-      material.customProgramCacheKey = () => 'near_light_knee_v9+hands_tool_polish_v5';
+      material.customProgramCacheKey = () => 'near_light_knee_v9+hands_tool_polish_v6';
     }
     if (spec.id === 'disc') {
       // Merge 172 polish: disc_albedo.png carries rich gilded bronze-gold (p50 [212,184,108]) and turquoise/carnelian/lapis
