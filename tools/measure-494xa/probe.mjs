@@ -133,6 +133,15 @@ export const PROBE_SCRIPT = `(() => {
     }
     if (CAUSE) { try { performance.mark('p494sync:' + performance.now()); } catch (e) { /* no mark, no trace match */ } }
   }
+  // Cause run only (Lead order file 74, Dec 28): for every frame of 500 ms or more the JS heap in use at the end of the
+  // frame before and at its own end (performance.memory; exact only with --enable-precise-memory-info, env DTE_HEAP=1),
+  // the browser's own long-task entries of 500 ms or more, and the page time and cost of every read the test makes
+  // of this probe (take), so that a long frame can be set against garbage collection and against the test's own work.
+  const longF = []; const longT = []; const pulls = []; let heapPrev = null;
+  const heapNow = () => { try { return performance.memory ? performance.memory.usedJSHeapSize : null; } catch (e) { return null; } };
+  if (CAUSE && window.PerformanceObserver) {
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.duration >= 500 && longT.length < 300) longT.push([Math.round(e.startTime), Math.round(e.duration), e.name, (e.attribution && e.attribution[0] && e.attribution[0].containerType) || '']); }).observe({ entryTypes: ['longtask'] }); } catch (e) { /* no long-task entries in this browser */ }
+  }
   // 'calls' run only (DTE_SPLIT=calls): where the script time of a frame goes. Every WebGL2 and 2D-canvas call of the
   // page is timed as it runs and summed by call name, per area (key: p or n for presenting or not, the area id, e for
   // the escape). The timing itself costs a little per call, so the frame times of such a run are not rows.
@@ -253,6 +262,7 @@ export const PROBE_SCRIPT = `(() => {
       lookForMask(now);
       const row = [Math.round(now * 10) / 10, Math.round(dt * 100) / 100, cur, Math.round(work * 100) / 100, links, Math.round(shMs)];
       if (CAUSE || SPLIT) { row.push(G.prog, G.tex, G.buf, G.vao, G.draws, G.tris); G.draws = 0; G.tris = 0; }
+      if (CAUSE) { const h = heapNow(); if (dt >= 500 && longF.length < 300) longF.push([Math.round(now), Math.round(dt), cur, Math.round(work), links, heapPrev, h]); heapPrev = h; }
       if (CAUSE && window.__DTE__ && window.__DTE__.meshInventory && (now - lastInvT >= 1000 || dt >= 1000)) readInv(now);
       if (SPLIT) { row.push(frames, Math.round(finMs * 100) / 100); finMs = 0; }
       if (SPLIT === 'calls') {
@@ -286,7 +296,7 @@ export const PROBE_SCRIPT = `(() => {
     /** Hands over what was recorded since the last call (frames are removed, samples and marks are kept by index). */
     /** Cause run: the use record of every program built (see useAll above). */
     uses() { return useAll; },
-    take() { const r = rows.splice(0); return { now: performance.now(), origin: performance.timeOrigin, frames, rows: r, samples: samples.slice(), marks: marks.slice(), inv: inv.slice(), gpu: gpu.splice(0), split: splitInfo, links: linkList.splice(0), calls: SPLIT === 'calls' ? { by: callsBy, frames: callsFrames, slow: callsSlow } : null, draws: DR ? { kept: DR.kept, tot: DR.tot } : null }; },
+    take() { const tk0 = performance.now(); if (CAUSE && pulls.length < 4000) pulls.push(Math.round(tk0)); const r = rows.splice(0); return { gcq: CAUSE ? { longF, longT, pulls } : null, now: performance.now(), origin: performance.timeOrigin, frames, rows: r, samples: samples.slice(), marks: marks.slice(), inv: inv.slice(), gpu: gpu.splice(0), split: splitInfo, links: linkList.splice(0), calls: SPLIT === 'calls' ? { by: callsBy, frames: callsFrames, slow: callsSlow } : null, draws: DR ? { kept: DR.kept, tot: DR.tot } : null }; },
     /** What the test's own reads of the page cost, in ms each (they run between frames and lengthen the gaps). */
     harnessCost() { const d = window.__DTE__; const time = (f) => { const t0 = performance.now(); for (let i = 0; i < 5; i++) f(); return Math.round((performance.now() - t0) / 5 * 100) / 100; }; return { stateMs: time(() => d.state()), sessionReportMs: time(() => d.sessionReport()) }; },
   };
@@ -371,6 +381,16 @@ export function causeTable(rows, samples, inv = [], trace = null) {
       const t1 = sync.ts + (r[0] - sync.now) * 1000; const t0 = t1 - r[1] * 1000; const by = {};
       for (const e of main) { const o = Math.min(e.ts + e.dur, t1) - Math.max(e.ts, t0); if (o > 0) by[e.name] = (by[e.name] || 0) + o / 1000; }
       const pick = (re) => Object.fromEntries(Object.entries(by).filter(([k, v]) => re.test(k) && v >= 1).map(([k, v]) => [k, Math.round(v)]));
+      // Lead order file 74: every MajorGC (Mark-Compact) or MinorGC (scavenge) that overlaps the frame, with its length and
+      // the heap in use before and after it, and the last MajorGC before the frame.
+      const gcs = main.filter((e) => e.name === 'MajorGC' || e.name === 'MinorGC');
+      const hp = (e) => { const a = e.args || {}; return [a.usedHeapSizeBefore ?? null, a.usedHeapSizeAfter ?? null]; };
+      line.gcEvents = gcs.filter((e) => Math.min(e.ts + e.dur, t1) - Math.max(e.ts, t0) > 0).map((e) => [e.name, Math.round(e.dur / 100) / 10, ...hp(e)]);
+      const pm = [...gcs].reverse().find((e) => e.name === 'MajorGC' && e.ts + e.dur <= t0);
+      line.lastMajorGcBefore = pm ? { agoS: Math.round((t0 - pm.ts - pm.dur) / 1e5) / 10, ms: Math.round(pm.dur / 100) / 10, heap: hp(pm) } : null;
+      const pg = [...gcs].reverse().find((e) => e.ts + e.dur <= t0);
+      line.lastGcBefore = pg ? { name: pg.name, agoS: Math.round((t0 - pg.ts - pg.dur) / 1e4) / 100, ms: Math.round(pg.dur / 100) / 10, heap: hp(pg) } : null;
+      line.gcCount = { major: gcs.filter((e) => e.name === 'MajorGC').length, minor: gcs.filter((e) => e.name === 'MinorGC').length, longestMs: Math.round(Math.max(0, ...gcs.map((e) => e.dur)) / 100) / 10 };
       line.gcMs = pick(/gc|scaveng|mark.?compact|sweep/i); line.compileMs = pick(/compil|parse|optimi|evaluate/i);
       line.otherTraceMs = Object.fromEntries(Object.entries(by).filter(([k, v]) => v >= 50 && !/gc|scaveng|mark.?compact|sweep|compil|parse|optimi|evaluate/i.test(k)).sort((x, y) => y[1] - x[1]).slice(0, 6).map(([k, v]) => [k, Math.round(v)]));
     }

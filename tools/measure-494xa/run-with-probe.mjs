@@ -27,7 +27,8 @@ const mbps = Number(process.env.DTE_LINK_MBPS || 0);
 const latency = Number(process.env.DTE_LINK_LATENCY_MS || 20);
 
 // (1) the flags, in place: the repository's launch() reads this same list.
-CHROMIUM_FLAGS.splice(0, CHROMIUM_FLAGS.length, ...DRAW_FLAGS[draw], ...(process.env.DTE_UNCAPPED ? ['--disable-frame-rate-limit'] : []));
+// DTE_HEAP=1 (Lead order file 74): the page's own heap figure (performance.memory) is exact and fresh, not rounded and held for minutes.
+CHROMIUM_FLAGS.splice(0, CHROMIUM_FLAGS.length, ...DRAW_FLAGS[draw], ...(process.env.DTE_UNCAPPED ? ['--disable-frame-rate-limit'] : []), ...(process.env.DTE_HEAP === '1' ? ['--enable-precise-memory-info'] : []));
 // (2) the size the repository's emulator runs open at.
 RUN_SIZE.width = sw; RUN_SIZE.height = sh;
 
@@ -64,7 +65,7 @@ const pull = async () => {
     }
     if (!meta.pageSizeStart) { try { meta.pageSizeStart = await page.evaluate(SIZE_READ); } catch { /* next pull */ } }
     if (d) {
-      samples = d.samples; marks = d.marks; inv = d.inv || []; if (d.gpu && d.gpu.length) gpuAll.push(...d.gpu); if (d.split) meta.splitInfo = d.split; if (d.origin) meta.pageTimeOrigin = d.origin; if (d.links && d.links.length) linkAll.push(...d.links); if (d.calls) meta.calls = d.calls; if (d.draws) meta.draws = d.draws;
+      samples = d.samples; marks = d.marks; inv = d.inv || []; if (d.gpu && d.gpu.length) gpuAll.push(...d.gpu); if (d.split) meta.splitInfo = d.split; if (d.gcq) meta.gcq = d.gcq; if (d.origin) meta.pageTimeOrigin = d.origin; if (d.links && d.links.length) linkAll.push(...d.links); if (d.calls) meta.calls = d.calls; if (d.draws) meta.draws = d.draws;
       if (d.rows.length) { appendFileSync(framesPath, d.rows.map((r) => JSON.stringify(r)).join('\n') + '\n'); for (const r of d.rows) rowsAll.push(r); }
     }
   } catch { /* the page is busy or gone: the next pull has it */ }
