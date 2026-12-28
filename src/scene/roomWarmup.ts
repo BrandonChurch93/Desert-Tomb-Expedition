@@ -776,16 +776,62 @@ function collectBurialHiddenWarmupMeshes(scene: THREE.Object3D): THREE.Object3D[
   return out;
 }
 
-/** Pre-links `CubemapToCubeUV` and `PMREMGGXConvolution` matching Gallery's `zoneCubeTarget` LOD_MAX (Order 495dj). */
+interface PmremPrelinkInner {
+  _setSize?: (cubeSize: number) => void;
+  _allocateTargets?: () => THREE.WebGLRenderTarget;
+  _cubemapMaterial?: THREE.ShaderMaterial | null;
+  _ggxMaterial?: THREE.ShaderMaterial | null;
+  _compileMaterial?: (mat: THREE.ShaderMaterial) => void;
+}
+
+/**
+ * Pre-links `CubemapToCubeUV` and `PMREMGGXConvolution` matching Gallery's `zoneCubeTarget` LOD_MAX (Order 495dj)
+ * WITHOUT running `fromCubemap`'s 21 full-resolution GGX convolution draws (which caused a 1.1–2.4 s Ramp stall at tick 4244).
+ */
 export function prelinkPmremCubeShaders(renderer: WarmupRendererLike): (() => void) | null {
   const gl = renderer as unknown as Partial<THREE.WebGLRenderer>;
   if (typeof gl.getContext !== 'function' || typeof gl.setRenderTarget !== 'function' || typeof gl.getRenderTarget !== 'function') return null;
   const prevTarget = gl.getRenderTarget();
-  const cubeTarget = new THREE.WebGLCubeRenderTarget(GALLERY_LIGHTING_CONFIG.filmPerGoldCaptureSize, { type: THREE.HalfFloatType });
-  cubeTarget.texture.colorSpace = THREE.LinearSRGBColorSpace;
+  const xr = gl.xr as { enabled?: boolean } | undefined;
+  const hadXrEnabled = xr !== undefined && typeof xr.enabled === 'boolean';
+  const prevXr = hadXrEnabled ? xr.enabled : undefined;
   const pmrem = new THREE.PMREMGenerator(gl as THREE.WebGLRenderer);
-  let out: THREE.WebGLRenderTarget | null = null;
-  try { out = pmrem.fromCubemap(cubeTarget.texture); } finally { out?.dispose(); cubeTarget.dispose(); gl.setRenderTarget(prevTarget); }
+  const inner = pmrem as unknown as PmremPrelinkInner;
+  const emptyGeom = new THREE.BufferGeometry();
+  const flatCam = new THREE.OrthographicCamera();
+  let target: THREE.WebGLRenderTarget | null = null;
+  try {
+    if (hadXrEnabled) xr.enabled = false;
+    if (typeof inner._setSize === 'function' && typeof inner._allocateTargets === 'function') {
+      inner._setSize(GALLERY_LIGHTING_CONFIG.filmPerGoldCaptureSize);
+      target = inner._allocateTargets();
+      gl.setRenderTarget(target);
+      const compileMat = (mat: THREE.ShaderMaterial | null | undefined): void => {
+        if (!mat) return;
+        const mesh = new THREE.Mesh(emptyGeom, mat);
+        if (typeof gl.compileAsync === 'function') {
+          void gl.compileAsync(mesh, flatCam).catch(() => {});
+        } else if (typeof gl.compile === 'function') {
+          gl.compile(mesh, flatCam);
+        } else if (typeof inner._compileMaterial === 'function') {
+          inner._compileMaterial(mat);
+        }
+      };
+      if (!inner._cubemapMaterial && typeof pmrem.compileCubemapShader === 'function') {
+        pmrem.compileCubemapShader();
+      } else {
+        compileMat(inner._cubemapMaterial);
+      }
+      compileMat(inner._ggxMaterial);
+    } else if (typeof pmrem.compileCubemapShader === 'function') {
+      pmrem.compileCubemapShader();
+    }
+  } finally {
+    emptyGeom.dispose();
+    target?.dispose();
+    if (hadXrEnabled) xr.enabled = prevXr;
+    gl.setRenderTarget(prevTarget);
+  }
   return () => pmrem.dispose();
 }
 

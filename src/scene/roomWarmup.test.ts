@@ -4,6 +4,7 @@ import {
   collectWarmupMeshesForAreas,
   EngineWarmupQueue,
   PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
+  prelinkPmremCubeShaders,
   RoomWarmupQueue,
   visibleLightSignature,
   type WarmupRendererLike,
@@ -734,6 +735,61 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     for (const m of [sandFlood, collapseFx, carriedMaskMesh]) {
       m.geometry.dispose();
       (m.material as THREE.Material).dispose();
+    }
+  });
+
+  it('prelinkPmremCubeShaders compiles CubemapToCubeUV and PMREMGGXConvolution (LOD_MAX=8) with zero render draws', () => {
+    const prevTarget = new THREE.WebGLRenderTarget(4, 4);
+    let currentTarget: THREE.WebGLRenderTarget | null = prevTarget;
+    const xr = { enabled: true };
+    const compiledMats: Array<{ name: string; maxMip: unknown; xrEnabled: boolean }> = [];
+    let renderDraws = 0;
+
+    const recordMat = (obj: THREE.Object3D): void => {
+      const m = (obj as THREE.Mesh).material as THREE.ShaderMaterial | undefined;
+      if (m) {
+        compiledMats.push({
+          name: m.name,
+          maxMip: m.defines?.CUBEUV_MAX_MIP,
+          xrEnabled: xr.enabled,
+        });
+      }
+    };
+
+    const renderer = {
+      xr,
+      capabilities: { isWebGL2: true },
+      extensions: { has: () => true },
+      getContext: () => ({}),
+      getRenderTarget: () => currentTarget,
+      setRenderTarget: (t: THREE.WebGLRenderTarget | null) => {
+        currentTarget = t;
+      },
+      compile: (obj: THREE.Object3D) => {
+        recordMat(obj);
+        return new Set();
+      },
+      compileAsync: (obj: THREE.Object3D) => {
+        recordMat(obj);
+        return Promise.resolve(obj);
+      },
+      render: () => {
+        renderDraws += 1;
+      },
+    } as unknown as WarmupRendererLike;
+
+    const dispose = prelinkPmremCubeShaders(renderer);
+    try {
+      expect(renderDraws).toBe(0);
+      expect(compiledMats.some((m) => m.name === 'CubemapToCubeUV' && m.xrEnabled === false)).toBe(true);
+      expect(
+        compiledMats.some((m) => m.name === 'PMREMGGXConvolution' && m.maxMip === '8.0' && m.xrEnabled === false),
+      ).toBe(true);
+      expect(currentTarget).toBe(prevTarget);
+      expect(xr.enabled).toBe(true);
+    } finally {
+      dispose?.();
+      prevTarget.dispose();
     }
   });
 });
