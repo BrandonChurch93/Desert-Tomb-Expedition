@@ -9,6 +9,7 @@ import {
   KING_NORMAL_SCALE_MULTIPLIER,
   KING_SATIN,
   KING_TUNE_DEFAULT,
+  applyKingGoldRegaliaSheen,
   applyKingSatinGold,
   kingTuneForSlot,
 } from './surface';
@@ -184,6 +185,22 @@ describe('src/world/gallery/kings/spec (King 3, round 4 lean)', () => {
     expect(nHigh).toBeGreaterThan(0);
     expect(low[0] / nLow).toBeLessThan(high[0] / nHigh);
     mesh.geometry.dispose();
+  });
+
+  it('patches torch-gated golden Fresnel regalia sheen after applyGalleryFireLight with zero unlit floor', () => {
+    const mat = new THREE.MeshStandardMaterial();
+    applyKingGoldRegaliaSheen(mat);
+    expect(mat.customProgramCacheKey()).toContain('kingRegaliaSheen_v1');
+    const shader = {
+      uniforms: {},
+      vertexShader: '',
+      fragmentShader: '#include <lights_fragment_maps>\n#include <lights_fragment_end>\n#include <opaque_fragment>',
+    };
+    mat.onBeforeCompile(shader as never, {} as never);
+    expect(shader.fragmentShader).toContain('kgTorchGate = smoothstep( 0.015, 0.22, galleryLum )');
+    expect(shader.fragmentShader).toContain('kgFresnel = pow( 1.0 - kgNdotV, 3.0 )');
+    expect(shader.fragmentShader).toContain('reflectedLight.indirectSpecular +=');
+    mat.dispose();
   });
 
   it('creates a lit matte limestone material for runtime gallery_king3_rubble (T831)', () => {

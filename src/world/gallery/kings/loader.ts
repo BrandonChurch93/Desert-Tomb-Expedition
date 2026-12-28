@@ -48,7 +48,7 @@ import {
   type GalleryEnvCapture,
   type GalleryLightUniforms,
 } from '../lighting';
-import { KING_NORMAL_SCALE } from './surface';
+import { KING_NORMAL_SCALE, applyKingGoldRegaliaSheen } from './surface';
 import {
   isKingsLightTierActive,
   prepareLightKingGeometry,
@@ -753,6 +753,7 @@ function buildFarBayKingClone(
     decodeRgbmPow4: false,
   });
   // Rule 56: All 8 kings' surface tuning is baked offline into their albedo/ORM/firelight maps.
+  applyKingGoldRegaliaSheen(material);
   applyGalleryKingClamp(material);
   disposables.push(material);
 
@@ -1150,6 +1151,7 @@ async function loadSingleKing(
     decodeRgbmPow4: false,
   });
   // Rule 56: All 8 kings' surface tuning is baked offline into their albedo/ORM/firelight maps.
+  applyKingGoldRegaliaSheen(material);
   applyGalleryKingClamp(material);
   disposables.push(material);
 
@@ -2034,6 +2036,7 @@ export async function loadFarKingsLightOnly(
       instanced: false,
       decodeRgbmPow4: false,
     });
+    applyKingGoldRegaliaSheen(material);
     applyGalleryKingClamp(material);
     disposables.push(material);
 
