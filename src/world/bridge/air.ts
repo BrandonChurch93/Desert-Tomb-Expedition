@@ -158,7 +158,6 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
     unit: BRIDGE_UNIT,
     kind: 'fx',
     lightGroup: 'fires',
-    warmupShownLater: true,
   };
 
   let disposed = false;
