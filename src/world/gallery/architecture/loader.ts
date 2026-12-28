@@ -45,6 +45,7 @@ import {
   type GalleryLightUniforms,
 } from '../lighting';
 import { buildPlinthRubbleMesh } from './rubble';
+import { applyHallVariety } from './hallVariety';
 import { readStandingViewport, restoreStandingViewport } from '../standingViewport';
 import { noteLateStepUpViewer } from '../kings/lateStepUp';
 import { arrivalFade, readOnTheSide } from '../sideReads';
@@ -1261,8 +1262,12 @@ export async function loadGalleryArchitecture(
           // one tile of the sand's maps reaches as far across the hall as along it (see the function)
           laySandMapsSquare(geom);
           applySandEdgeFeather(material);
+          // swept and rippled stretches, a slow change of tone (see ./hallVariety)
+          applyHallVariety(material, 'sand');
         } else {
           applySouthDoorThreshold(material);
+          // deeper and paler stretches of paving, tongues of blown sand over the stones (see ./hallVariety)
+          applyHallVariety(material, 'floor');
         }
       } else if (partName === 'plinth' || partName === 'plinth_broken') {
         applyGalleryGrounding(material, polishUniforms, 'plinth');
@@ -1288,6 +1293,10 @@ export async function loadGalleryArchitecture(
       }
       if (partName === 'end_wall_south') {
         applySouthDoorArchitrave(material);
+      }
+      if (partName === 'wall_side') {
+        // faded and sooted patches, runs down the wall, relief deeper here and worn there, dust at the dado's foot
+        applyHallVariety(material, 'wall');
       }
       if (def.alpha) {
         const web = new THREE.MeshBasicMaterial({
