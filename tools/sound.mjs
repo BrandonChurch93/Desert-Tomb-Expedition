@@ -31,6 +31,10 @@ import {
   buildCauseTestPlan,
   resolveChargedCredits,
 } from './lib/sound-ops.mjs';
+import {
+  elevenLabsGetJson,
+  elevenLabsPostBinary,
+} from './lib/elevenlabs-client.mjs';
 
 export function parseArgs(argv) {
   const args = {
@@ -249,57 +253,38 @@ function nowMountainTime() {
   }).format(new Date());
 }
 
-function credCurlJson(credHandle, url) {
-  const out = execFileSync(
-    'pplx',
-    ['credentials', 'run', credHandle, '--', 'curl', '-sS', '--fail', url],
-    { encoding: 'utf8', maxBuffer: 50 * 1024 * 1024 }
-  );
-  return JSON.parse(out);
-}
-
-function fetchSubscriptionRemaining(credHandle) {
-  const data = credCurlJson(credHandle, 'https://api.elevenlabs.io/v1/user/subscription');
+function fetchSubscriptionRemaining(credHandle, ledgerPath = null) {
+  const data = elevenLabsGetJson({
+    credHandle,
+    apiPath: '/v1/user/subscription',
+    ledgerPath,
+    plannedCredits: 0,
+  });
   return data.character_limit - data.character_count;
 }
 
-function fetchFirstVoiceId(credHandle) {
-  const data = credCurlJson(credHandle, 'https://api.elevenlabs.io/v1/voices');
+function fetchFirstVoiceId(credHandle, ledgerPath = null) {
+  const data = elevenLabsGetJson({
+    credHandle,
+    apiPath: '/v1/voices',
+    ledgerPath,
+    plannedCredits: 0,
+  });
   const first = (data.voices || [])[0];
   if (!first?.voice_id) throw new Error('Account returned no voices for bracket test');
   return first.voice_id;
 }
 
-function credCurlPostBinary(credHandle, url, bodyObj, outPath, headerPath) {
-  const tmpBody = `${outPath}.req.json`;
-  writeFileSync(tmpBody, JSON.stringify(bodyObj), 'utf8');
-  try {
-    const httpCode = execFileSync(
-      'pplx',
-      [
-        'credentials', 'run', credHandle, '--',
-        'curl', '-sS', '-X', 'POST',
-        '-H', 'Content-Type: application/json',
-        '--data-binary', `@${tmpBody}`,
-        '-D', headerPath,
-        '-o', outPath,
-        '-w', '%{http_code}',
-        url,
-      ],
-      { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 }
-    ).trim();
-    const headersRaw = existsSync(headerPath) ? readFileSync(headerPath, 'utf8') : '';
-    const headers = {};
-    for (const line of headersRaw.split(/\r?\n/)) {
-      const idx = line.indexOf(':');
-      if (idx > 0) {
-        headers[line.slice(0, idx).trim().toLowerCase()] = line.slice(idx + 1).trim();
-      }
-    }
-    return { status: Number(httpCode), headers };
-  } finally {
-    if (existsSync(tmpBody)) unlinkSync(tmpBody);
-  }
+function guardedPostBinary(credHandle, apiPath, bodyObj, outPath, headerPath, ledgerPath, plannedCredits) {
+  return elevenLabsPostBinary({
+    credHandle,
+    apiPath,
+    bodyObj,
+    outPath,
+    headerPath,
+    ledgerPath,
+    plannedCredits,
+  });
 }
 
 function wrapPcmToWav(pcmBuffer, sampleRate, channels = 1) {
@@ -510,11 +495,11 @@ async function executeRow1({ root = ROOT, maxCalls = Infinity, credHandle = '', 
 
     for (const fmt of elevenlabs.soundFormats) {
       chosenFormat = fmt;
-      let url;
+      let apiPath;
       let body;
       if (call.kind === 'sfx') {
         validateOutboundText(call.prompt);
-        url = `https://api.elevenlabs.io/v1/sound-generation?output_format=${encodeURIComponent(fmt)}`;
+        apiPath = `/v1/sound-generation?output_format=${encodeURIComponent(fmt)}`;
         body = {
           text: call.prompt,
           duration_seconds: call.seconds,
@@ -524,14 +509,14 @@ async function executeRow1({ root = ROOT, maxCalls = Infinity, credHandle = '', 
         };
       } else {
         validateOutboundText(call.text);
-        if (!voiceId) voiceId = fetchFirstVoiceId(credHandle);
-        url = `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=${encodeURIComponent(fmt)}`;
+        if (!voiceId) voiceId = fetchFirstVoiceId(credHandle, ledgerPath);
+        apiPath = `/v1/text-to-speech/${encodeURIComponent(voiceId)}?output_format=${encodeURIComponent(fmt)}`;
         body = {
           text: call.text,
           model_id: call.model,
         };
       }
-      httpRes = credCurlPostBinary(credHandle, url, body, rawOut, hdrOut);
+      httpRes = guardedPostBinary(credHandle, apiPath, body, rawOut, hdrOut, ledgerPath, call.plannedCredits);
       if (httpRes.status >= 200 && httpRes.status < 300) break;
       // Only fall back to next format on 400/403 format errors
       if (httpRes.status !== 400 && httpRes.status !== 403) break;
@@ -771,7 +756,7 @@ export async function executeRemakes({ root = ROOT, cueIds = null, credHandle = 
     let httpRes = null;
     for (const fmt of elevenlabs.soundFormats) {
       chosenFormat = fmt;
-      const url = `https://api.elevenlabs.io/v1/sound-generation?output_format=${encodeURIComponent(fmt)}`;
+      const apiPath = `/v1/sound-generation?output_format=${encodeURIComponent(fmt)}`;
       const body = {
         text: call.text,
         duration_seconds: call.seconds,
@@ -779,7 +764,7 @@ export async function executeRemakes({ root = ROOT, cueIds = null, credHandle = 
         model_id: call.model,
         ...(call.loop ? { loop: true } : {}),
       };
-      httpRes = credCurlPostBinary(credHandle, url, body, rawOut, hdrOut);
+      httpRes = guardedPostBinary(credHandle, apiPath, body, rawOut, hdrOut, ledgerPath, call.plannedCredits);
       if (httpRes.status >= 200 && httpRes.status < 300) break;
       if (httpRes.status !== 400 && httpRes.status !== 403) break;
     }
@@ -905,7 +890,7 @@ export async function executeCauseTest({ root = ROOT, credHandle = '', noPush = 
     let httpRes = null;
     for (const fmt of elevenlabs.soundFormats) {
       chosenFormat = fmt;
-      const url = `https://api.elevenlabs.io/v1/sound-generation?output_format=${encodeURIComponent(fmt)}`;
+      const apiPath = `/v1/sound-generation?output_format=${encodeURIComponent(fmt)}`;
       const body = {
         text: call.text,
         duration_seconds: call.seconds,
@@ -913,7 +898,7 @@ export async function executeCauseTest({ root = ROOT, credHandle = '', noPush = 
         model_id: call.model,
         ...(call.loop ? { loop: true } : {}),
       };
-      httpRes = credCurlPostBinary(credHandle, url, body, rawOut, hdrOut);
+      httpRes = guardedPostBinary(credHandle, apiPath, body, rawOut, hdrOut, ledgerPath, call.plannedCredits);
       if (httpRes.status >= 200 && httpRes.status < 300) break;
       if (httpRes.status !== 400 && httpRes.status !== 403) break;
     }
