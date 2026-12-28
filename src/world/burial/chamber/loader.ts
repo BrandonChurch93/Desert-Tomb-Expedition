@@ -1399,7 +1399,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
       starMat.emissiveIntensity = lit ? 0.44 : 0;
     }
     if (vaultMatRef) {
-      vaultMatRef.color.setHex(lit ? 0x446498 : 0x142034);
+      vaultMatRef.color.setHex(lit ? 0x5678b2 : 0x142034);
     }
   };
   setFiresLit(options.lit ?? false);
@@ -1533,7 +1533,7 @@ varying vec3 vDiskWorldNormal;`,
   if (starBase) {
     const vaultMat = new THREE.MeshBasicMaterial({
       name: 'burial_star_vault_cove',
-      color: new THREE.Color(options.lit ? 0x446498 : 0x142034),
+      color: new THREE.Color(options.lit ? 0x5678b2 : 0x142034),
       map: starBase.map,
       vertexColors: true,
       side: THREE.FrontSide,
@@ -1552,13 +1552,13 @@ varying vec3 vDiskWorldNormal;`,
         .replace(
           '#include <map_fragment>',
           `#include <map_fragment>
-          // Deep midnight-indigo celestial barrel vault with smoky side-coves, warm antique-gold stars, and soft cool-blue zenith atmospheric mist (S10 / Order 495hf)
+          // Seamless velvet midnight-indigo celestial barrel vault matching the starry lunettes, with warm gilded stars and subtle firelight cornice graze (S10 / polish 172)
           float _vGold = clamp( ( diffuseColor.r + diffuseColor.g - diffuseColor.b * 1.35 - 0.05 ) * 5.88, 0.0, 1.0 );
-          float _vSide = clamp( ( abs( vVaultWorldPos.x ) - 1.25 ) * 0.58, 0.0, 1.0 );
-          float _vEnd = clamp( ( -109.6 - vVaultWorldPos.z ) * 0.32, 0.0, 1.0 );
-          float _vVignette = 1.0 - clamp( _vSide * 0.72 + _vSide * _vEnd * 0.34, 0.0, 0.86 );
-          vec3 _vNight = diffuseColor.rgb * vec3( 0.20, 0.30, 0.58 ) * _vVignette;
-          // Delicate cool silvery-blue atmospheric zenith mist & upper-vault cloud wisps (zero when unlit)
+          float _vSide = clamp( ( abs( vVaultWorldPos.x ) - 1.35 ) * 0.50, 0.0, 1.0 );
+          float _vEnd = clamp( ( -109.6 - vVaultWorldPos.z ) * 0.28, 0.0, 1.0 );
+          float _vVignette = 1.0 - clamp( _vSide * 0.46 + _vSide * _vEnd * 0.16, 0.0, 0.58 );
+          vec3 _vNight = diffuseColor.rgb * vec3( 0.40, 0.56, 0.92 ) * _vVignette;
+          // Subtle deep-indigo atmospheric depth across the zenith without milky grey patches (zero when unlit)
           float _vZenX = exp( -vVaultWorldPos.x * vVaultWorldPos.x * 0.44 );
           float _vZenZ = exp( -( vVaultWorldPos.z + 110.3 ) * ( vVaultWorldPos.z + 110.3 ) * 0.16 );
           float _vZenY = smoothstep( -0.48, 0.58, vVaultWorldPos.y );
@@ -1566,18 +1566,18 @@ varying vec3 vDiskWorldNormal;`,
           float _vW2 = 0.5 + 0.5 * cos( vVaultWorldPos.x * 2.85 - vVaultWorldPos.z * 1.70 + _vW1 * 1.8 );
           float _vCloud = 0.50 + 0.50 * ( _vW1 * 0.65 + _vW2 * 0.35 );
           float _vZenMist = _vZenX * ( 0.42 + 0.58 * _vZenZ ) * _vZenY * _vCloud * clamp( uVaultLit, 0.0, 1.25 );
-          _vNight += vec3( 0.068, 0.105, 0.168 ) * _vZenMist;
-          // Subtle warm fire-smoke haze strictly along the lower cornice transition above the gold walls
-          float _vLowSmoke = smoothstep( -0.18, -0.72, vVaultWorldPos.y ) * ( 0.55 + 0.45 * _vW2 ) * clamp( uVaultLit, 0.0, 1.2 );
-          _vNight += vec3( 0.036, 0.022, 0.010 ) * _vLowSmoke * ( 1.0 - _vSide * 0.55 );
-          // Warm antique-gold stars softly veiled in deep corners and zenith mist (avoids flat sticker look)
+          _vNight += vec3( 0.024, 0.044, 0.088 ) * _vZenMist;
+          // Warm firelight amber kiss along the lower cornice transition above the gold walls
+          float _vLowSmoke = smoothstep( -0.14, -0.74, vVaultWorldPos.y ) * ( 0.60 + 0.40 * _vW2 ) * clamp( uVaultLit, 0.0, 1.2 );
+          _vNight += vec3( 0.056, 0.032, 0.012 ) * _vLowSmoke * ( 1.0 - _vSide * 0.42 );
+          // Crisp warm hand-gilded antique-gold stars softly modulated across the arch
           vec2 _vStarVar = abs( fract( vVaultWorldPos.xz * 0.64 + vec2( vVaultWorldPos.z * 0.27, -vVaultWorldPos.x * 0.31 ) ) * 2.0 - 1.0 );
-          float _vStarDim = 0.48 + 0.52 * ( _vStarVar.x * 0.55 + _vStarVar.y * 0.45 );
-          vec3 _vStarCol = diffuseColor.rgb * vec3( 1.28, 0.94, 0.46 ) * _vStarDim * ( 0.45 + 0.55 * _vVignette ) * ( 1.0 - 0.25 * _vZenMist );
+          float _vStarDim = 0.56 + 0.44 * ( _vStarVar.x * 0.55 + _vStarVar.y * 0.45 );
+          vec3 _vStarCol = diffuseColor.rgb * vec3( 1.38, 1.06, 0.54 ) * _vStarDim * ( 0.58 + 0.42 * _vVignette ) * ( 1.0 - 0.14 * _vZenMist );
           diffuseColor.rgb = mix( _vNight, _vStarCol, _vGold );`,
         );
     };
-    vaultMat.customProgramCacheKey = () => 'burial.chamber.vaultCove.v2';
+    vaultMat.customProgramCacheKey = () => 'burial.chamber.vaultCove.v3';
     vaultMatRef = vaultMat;
     disposables.push(vaultMat);
 
