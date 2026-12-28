@@ -27,6 +27,7 @@ export interface PillarsMaterials {
   readonly dustMote: THREE.MeshBasicMaterial;
   readonly sunPoolUniform: { value: number };
   readonly troughFireGlowUniform: { value: number };
+  readonly beamActiveUniform: { value: number };
   readonly wallMaskUniform: { value: THREE.Texture | null };
   readonly ceilMaskUniform: { value: THREE.Texture | null };
   readonly textureBytes: number;
@@ -36,6 +37,7 @@ export interface PillarsMaterials {
 export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMaterials {
   const sunPoolUniform = { value: 1.0 };
   const troughFireGlowUniform = { value: 0.0 };
+  const beamActiveUniform = { value: 1.0 };
   const wallMaskUniform: { value: THREE.Texture | null } = { value: null };
   const ceilMaskUniform: { value: THREE.Texture | null } = { value: null };
 
@@ -374,22 +376,25 @@ float pCeilNoise(vec2 p) {
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-      // Warm dusty sunlit sandstone bounce around the jagged roof oculus, falling off into deep carved stone shadow (SR1 04)
+      // Warm dusty sunlit sandstone bounce around the jagged roof oculus, transitioning into deep-indigo atmospheric depth down the far colonnade (SR3 04)
       vec3 holeDelta = (vCeilWorldPos - vec3(0.28, 5.5, -39.55)) * vec3(0.58, 1.35, 0.48);
       float holeDistSq = dot(holeDelta, holeDelta);
-      float nearHalo = 1.75 / (1.0 + holeDistSq * 0.72);
-      float broadWash = 0.54 / (1.0 + holeDistSq * 0.14);
-      float farDepth = mix(0.42, 1.0, smoothstep(-53.0, -41.5, vCeilWorldPos.z));
-      float sideShadow = 1.0 - smoothstep(1.8, 4.8, abs(vCeilWorldPos.x)) * 0.38;
+      float nearHalo = 1.78 / (1.0 + holeDistSq * 0.72);
+      float broadWash = 0.56 / (1.0 + holeDistSq * 0.14);
+      float farDepth = mix(0.26, 1.0, smoothstep(-53.0, -40.5, vCeilWorldPos.z));
+      float indigoDepth = smoothstep(-39.0, -52.5, vCeilWorldPos.z);
+      float sideShadow = 1.0 - smoothstep(1.8, 4.8, abs(vCeilWorldPos.x)) * 0.40;
       float rimBounce = (nearHalo + broadWash) * farDepth * sideShadow;
-      vec3 bounceTint = mix(vec3(0.82, 0.62, 0.40), vec3(1.04, 0.90, 0.68), clamp(nearHalo * 0.52, 0.0, 1.0));
+      vec3 warmBounce = mix(vec3(0.88, 0.64, 0.38), vec3(1.06, 0.90, 0.64), clamp(nearHalo * 0.52, 0.0, 1.0));
+      vec3 bounceTint = mix(warmBounce, vec3(0.36, 0.44, 0.68), indigoDepth * 0.58);
       float ceilVertFace = 1.0 - smoothstep(0.25, 0.70, abs(vCeilWorldNorm.y));
       float beamSoffit = 1.0 - smoothstep(4.96, 5.22, vCeilWorldPos.y);
       float beamBounceBoost = 1.0 + beamSoffit * 0.18 + ceilVertFace * 0.12;
-      totalEmissiveRadiance *= (diffuseColor.rgb + vec3(0.008, 0.006, 0.004)) * bounceTint * rimBounce * beamBounceBoost;`,
+      vec3 indigoVeil = vec3(0.020, 0.030, 0.066) * indigoDepth * (0.65 + 0.35 * sideShadow);
+      totalEmissiveRadiance = totalEmissiveRadiance * (diffuseColor.rgb + vec3(0.008, 0.006, 0.004)) * bounceTint * rimBounce * beamBounceBoost + indigoVeil;`,
       );
   };
-  ceilingStone.customProgramCacheKey = () => 'pillars-ceiling-image-maps-v2';
+  ceilingStone.customProgramCacheKey = () => 'pillars-ceiling-image-maps-v3';
 
   const gildedColumn = new THREE.MeshStandardMaterial({
     name: 'pillars_gilded_column',
@@ -420,6 +425,11 @@ float pCeilNoise(vec2 p) {
             float _oculusLift = smoothstep(-44.0, -34.0, vColWorldPos.z) * smoothstep(-0.5, 4.2, vColWorldPos.y) * clamp(dot(_n, normalize(vec3(-0.35, 0.78, -0.52))), 0.0, 1.0);
             vec3 _goldSheen = vec3(0.32, 0.24, 0.08) * _fres + vec3(0.38, 0.30, 0.14) * _oculusLift;
             totalEmissiveRadiance += diffuseColor.rgb * _goldSheen * _goldMask * uSunPoolIntensity;
+            // Subtle warm-amber to deep-indigo atmospheric depth gradient along high lotus capitals down the colonnade
+            float _capH = smoothstep(1.85, 4.45, vColWorldPos.y);
+            float _capDepth = smoothstep(-34.5, -50.5, vColWorldPos.z);
+            vec3 _capAtmo = mix(vec3(0.032, 0.020, 0.006), vec3(0.022, 0.034, 0.072), _capDepth);
+            totalEmissiveRadiance += _capAtmo * _capH * (0.35 + 0.65 * _capDepth) * uSunPoolIntensity;
           }
           if (uTroughFireGlow > 0.001 && vColWorldPos.y < 0.75) {
             // Warm curb fire-trough upward glow/bounce onto lower foreground gilded pillar shafts (zero when troughs unlit)
@@ -464,6 +474,7 @@ float pCeilNoise(vec2 p) {
   });
   patinatedBronze.onBeforeCompile = (shader) => {
     shader.uniforms.uSunPoolIntensity = sunPoolUniform;
+    shader.uniforms.uBeamActive = beamActiveUniform;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vBzWorldPos;\nvarying vec3 vBzWorldNorm;')
       .replace(
@@ -471,7 +482,7 @@ float pCeilNoise(vec2 p) {
         '#include <worldpos_vertex>\nvBzWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvBzWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uSunPoolIntensity;\nvarying vec3 vBzWorldPos;\nvarying vec3 vBzWorldNorm;')
+      .replace('#include <common>', '#include <common>\nuniform float uSunPoolIntensity;\nuniform float uBeamActive;\nvarying vec3 vBzWorldPos;\nvarying vec3 vBzWorldNorm;')
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
@@ -487,20 +498,54 @@ float pCeilNoise(vec2 p) {
           vec3 _baseVerdigris = max(diffuseColor.rgb, vec3(0.06, 0.085, 0.065));
           vec3 _rimCol = vec3(0.86, 0.76, 0.48) * _fres + vec3(0.58, 0.56, 0.38) * _topSun * (0.45 + 0.55 * _fres) + vec3(0.22, 0.32, 0.24) * _aisleBounce + vec3(0.28, 0.17, 0.06) * _troughSide;
           totalEmissiveRadiance += _baseVerdigris * _rimCol * (1.0 + 0.68 * _nearRightSun) * uSunPoolIntensity;
+          if (uBeamActive > 0.001) {
+            // Crisp warm-gold specular catchlight on the bronze mirror bezel & central boss where the sunbeam strikes
+            float _bezelZone = smoothstep(-2.45, -1.55, vBzWorldPos.y);
+            vec3 _beamDir = normalize(vec3(-sign(vBzWorldPos.x) * 0.42, 0.54, 0.72));
+            vec3 _halfSun = normalize(_vDir + _beamDir);
+            float _goldSpec = pow(clamp(dot(_n, _halfSun), 0.0, 1.0), 26.0);
+            float _bezelGlint = pow(_fres, 1.45) * 0.58 + _goldSpec * 1.45;
+            totalEmissiveRadiance += vec3(1.55, 1.18, 0.50) * _bezelGlint * _bezelZone * (0.45 + 0.55 * _nearRightSun) * uBeamActive;
+          }
         }`,
       );
   };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-rim-v4';
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-rim-v5';
 
   // Polished antique bronze mirror plate: baked oval sheen & solar strike emissive maps (hall_mirror_face_{albedo,emissive}.png)
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_polished_mirror_bronze',
     color: 0xe6cfa0,
-    roughness: 0.24,
-    metalness: 0.42,
+    roughness: 0.20,
+    metalness: 0.48,
     emissive: new THREE.Color(0xd8a85c),
     emissiveIntensity: 0.34,
   });
+  polishedMirrorBronze.onBeforeCompile = (shader) => {
+    shader.uniforms.uBeamActive = beamActiveUniform;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vMirWorldPos;\nvarying vec3 vMirWorldNorm;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvMirWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvMirWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uBeamActive;\nvarying vec3 vMirWorldPos;\nvarying vec3 vMirWorldNorm;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        if (uBeamActive > 0.001) {
+          // Crisp warm-gold focal specular catchlight on the mirror central disc where the reflected sunbeam strikes
+          vec3 _vDir = normalize(cameraPosition - vMirWorldPos);
+          vec3 _n = normalize(vMirWorldNorm);
+          float _ndv = clamp(abs(dot(_n, _vDir)), 0.0, 1.0);
+          float _broadGold = pow(_ndv, 5.0) * 0.42;
+          float _focalGlint = pow(_ndv, 22.0) * 0.85;
+          totalEmissiveRadiance += vec3(1.42, 1.08, 0.48) * (_broadGold + _focalGlint) * uBeamActive;
+        }`,
+      );
+  };
+  polishedMirrorBronze.customProgramCacheKey = () => 'pillars-mirror-disc-glint-v1';
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'pillars_forged_iron',
@@ -653,6 +698,7 @@ float pCeilNoise(vec2 p) {
     dustMote,
     sunPoolUniform,
     troughFireGlowUniform,
+    beamActiveUniform,
     wallMaskUniform,
     ceilMaskUniform,
     textureBytes: PREBAKED_SURFACE_MAP_BYTES,

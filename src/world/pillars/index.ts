@@ -273,8 +273,9 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     const legsDrawn = beamLegsDrawn();
     built.mirrorBeamMesh.visible = legsDrawn > 0;
     built.mirrorBeamMesh.geometry.setDrawRange(0, legsDrawn * beamCornersPerLeg);
+    materials.beamActiveUniform.value = showBeam ? 1.0 : 0.0;
     materials.polishedMirrorBronze.emissive.setHex(showBeam ? 0xfff8e2 : isEscapeNight ? 0x6a7890 : 0xd8a85c);
-    materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 3.10 : isEscapeNight ? 0.06 : 0.34;
+    materials.polishedMirrorBronze.emissiveIntensity = showBeam ? 2.95 : isEscapeNight ? 0.06 : 0.34;
     materials.farDoorSurround.emissiveIntensity = showBeam ? 1.05 : 0.0;
     updateSealLight(t);
 
@@ -1267,6 +1268,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         asset.material.onBeforeCompile = (shader, renderer) => {
           prevOnBeforeCompile?.call(asset.material, shader, renderer);
           shader.uniforms.uTroughFireGlow = materials.troughFireGlowUniform;
+          shader.uniforms.uSunPoolIntensity = materials.sunPoolUniform;
           shader.vertexShader = shader.vertexShader
             .replace('#include <common>', '#include <common>\nvarying vec3 vHpWorldPos;\nvarying vec3 vHpWorldNorm;')
             .replace(
@@ -1276,11 +1278,27 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
           shader.fragmentShader = shader.fragmentShader
             .replace(
               '#include <common>',
-              '#include <common>\nuniform float uTroughFireGlow;\nvarying vec3 vHpWorldPos;\nvarying vec3 vHpWorldNorm;',
+              '#include <common>\nuniform float uTroughFireGlow;\nuniform float uSunPoolIntensity;\nvarying vec3 vHpWorldPos;\nvarying vec3 vHpWorldNorm;',
+            )
+            .replace(
+              '#include <color_fragment>',
+              `#include <color_fragment>
+              // Subtle warm-amber to deep-indigo atmospheric depth gradient along high lotus capitals down the colonnade
+              if (uSunPoolIntensity > 0.001 && abs(vHpWorldPos.x) > 2.4 && vHpWorldPos.y > 1.85) {
+                float _capH = smoothstep(1.85, 4.45, vHpWorldPos.y);
+                float _capDepth = smoothstep(-34.5, -50.5, vHpWorldPos.z);
+                diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.64, 0.70, 0.96), _capH * _capDepth * 0.48 * uSunPoolIntensity);
+              }`,
             )
             .replace(
               '#include <emissivemap_fragment>',
               `#include <emissivemap_fragment>
+              if (uSunPoolIntensity > 0.001 && abs(vHpWorldPos.x) > 2.4 && vHpWorldPos.y > 1.85) {
+                float _capH = smoothstep(1.85, 4.45, vHpWorldPos.y);
+                float _capDepth = smoothstep(-34.5, -50.5, vHpWorldPos.z);
+                vec3 _capAtmo = mix(vec3(0.028, 0.018, 0.005), vec3(0.022, 0.034, 0.074), _capDepth);
+                totalEmissiveRadiance += _capAtmo * _capH * (0.35 + 0.65 * _capDepth) * uSunPoolIntensity;
+              }
               if (uTroughFireGlow > 0.001 && abs(vHpWorldPos.x) > 2.65 && vHpWorldPos.y > -3.32 && vHpWorldPos.y < 0.75) {
                 float _shaftMask = smoothstep(2.65, 3.05, abs(vHpWorldPos.x));
                 float _curbH = smoothstep(-3.32, -2.50, vHpWorldPos.y) * (1.0 - smoothstep(-2.05, 0.65, vHpWorldPos.y));
@@ -1301,7 +1319,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
               }`,
             );
         };
-        asset.material.customProgramCacheKey = () => 'pillars-glb-trough-fire-bounce-v1';
+        asset.material.customProgramCacheKey = () => 'pillars-glb-trough-fire-bounce-v2';
         asset.material.needsUpdate = true;
       }
       blenderAsset = asset;
