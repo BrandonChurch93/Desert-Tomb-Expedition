@@ -462,8 +462,14 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
       compile: vi.fn(),
       compileAsync: (obj) => { compiled.push(obj); return Promise.resolve(obj); },
     };
-    const res = q.stepFrame({
+    // Frame 1 runs PMREM prelink (own frame); Frame 2 compiles the detached doorway-masonry proxy.
+    const res1 = q.stepFrame({
       frameToken: 1, renderer, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), worldRoot,
+      allowMainTargetFallback: true, activeRoomSlots: [{ id: 'burialK14', areaIds: ['8'], batchSize: 4 }],
+    });
+    expect(res1.phase).toBe('compile');
+    const res = q.stepFrame({
+      frameToken: 2, renderer, scene: new THREE.Scene(), camera: new THREE.PerspectiveCamera(), worldRoot,
       allowMainTargetFallback: true, activeRoomSlots: [{ id: 'burialK14', areaIds: ['8'], batchSize: 4 }],
     });
     expect(res.phase).toBe('compile');
@@ -494,10 +500,13 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
       compile: (obj) => { seen.push({ name: ((obj as THREE.Mesh).material as THREE.Material).name, tm: renderer.toneMapping, rt: curTarget !== null }); return new Set(); },
       compileAsync: (obj) => Promise.resolve(obj),
     };
-    q.stepFrame({
-      frameToken: 1, renderer, scene, camera: new THREE.PerspectiveCamera(), worldRoot: new THREE.Group(),
-      allowMainTargetFallback: true, activeRoomSlots: [{ id: 'pillarsBridgeK14', areaIds: ['5'], batchSize: 2 }],
-    });
+    // Frame 1 runs PMREM prelink; Frame 2 pre-links the first crossing offscreen K14 material.
+    for (let token = 1; token <= 2; token++) {
+      q.stepFrame({
+        frameToken: token, renderer, scene, camera: new THREE.PerspectiveCamera(), worldRoot: new THREE.Group(),
+        allowMainTargetFallback: true, activeRoomSlots: [{ id: 'pillarsBridgeK14', areaIds: ['5'], batchSize: 2 }],
+      });
+    }
     expect(seen).toEqual([{ name: 'escape_hero_toppling_column_pbr', tm: THREE.NoToneMapping, rt: true }]);
     expect(hidden.visible).toBe(false);
     expect(curTarget).toBeNull();
@@ -505,7 +514,7 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     q.reset(); mesh.geometry.dispose(); mat.dispose();
   });
 
-  it('Order 495dq: pillarsBridgeK14 prioritizes Areas 6-8 ahead of 4-5 and drains in batches of at least 8', () => {
+  it('Order 495dq: pillarsBridgeK14 prioritizes Areas 6-8 ahead of 4-5 and paces at batchSize (1/frame)', async () => {
     const q = new EngineWarmupQueue();
     const scene = new THREE.Scene();
     const worldRoot = new THREE.Group();
@@ -533,12 +542,16 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
         return Promise.resolve(obj);
       },
     };
-    q.stepFrame({
-      frameToken: 1, renderer, scene, camera: new THREE.PerspectiveCamera(), worldRoot,
-      allowMainTargetFallback: true,
-      activeRoomSlots: [{ id: 'pillarsBridgeK14', areaIds: ['4', '5', '6', '7', '8'], batchSize: 1 }],
-    });
-    // Proxy + all 5 meshes fit in the >=8 batch on frame 1, with Areas 6-8 before 4-5
+    // Frame 1: PMREM prelink (0 compileAsync). Subsequent frames drain 1 material/slice (compile + finalize), Areas 6-8 before 4-5.
+    for (let token = 1; token <= 14; token++) {
+      q.stepFrame({
+        frameToken: token, renderer, scene, camera: new THREE.PerspectiveCamera(), worldRoot,
+        allowMainTargetFallback: true,
+        activeRoomSlots: [{ id: 'pillarsBridgeK14', areaIds: ['4', '5', '6', '7', '8'], batchSize: 1 }],
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+    }
     expect(compiled.length).toBe(6);
     expect(compiled.indexOf('keyroom_a6_mat')).toBeLessThan(compiled.indexOf('pillars_a4_mat'));
     expect(compiled.indexOf('gallery_a7_mat')).toBeLessThan(compiled.indexOf('pillars_a4_mat'));
@@ -569,12 +582,14 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
         return Promise.resolve(obj);
       },
     };
-    // Frame 1 compiles proxy + hidden mesh (batchSize 2)
-    q.stepFrame({
-      frameToken: 1, renderer, scene, camera: new THREE.PerspectiveCamera(), worldRoot,
-      allowMainTargetFallback: true,
-      activeRoomSlots: [{ id: 'burialK14', areaIds: ['8'], batchSize: 2 }],
-    });
+    // Frame 1 runs PMREM prelink; Frame 2 compiles proxy + hidden mesh (batchSize 2)
+    for (let token = 1; token <= 2; token++) {
+      q.stepFrame({
+        frameToken: token, renderer, scene, camera: new THREE.PerspectiveCamera(), worldRoot,
+        allowMainTargetFallback: true,
+        activeRoomSlots: [{ id: 'burialK14', areaIds: ['8'], batchSize: 2 }],
+      });
+    }
     expect(seen).toContainEqual({ name: 'escape_hero_sand_mounds_pbr', parentVis: true, meshVis: true });
     expect(hiddenParent.visible).toBe(false);
     expect(mesh.visible).toBe(false);
@@ -610,10 +625,12 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
       },
       compileAsync: (obj) => Promise.resolve(obj),
     };
-    q.stepFrame({
-      frameToken: 1, renderer, scene, camera: new THREE.PerspectiveCamera(), worldRoot: new THREE.Group(),
-      allowMainTargetFallback: true, activeRoomSlots: [{ id: 'pillarsBridgeK14', areaIds: ['5'], batchSize: 1 }],
-    });
+    for (let f = 1; f <= 4; f++) {
+      q.stepFrame({
+        frameToken: f, renderer, scene, camera: new THREE.PerspectiveCamera(), worldRoot: new THREE.Group(),
+        allowMainTargetFallback: true, activeRoomSlots: [{ id: 'pillarsBridgeK14', areaIds: ['5'], batchSize: 1 }],
+      });
+    }
     expect(seen).toContainEqual({ objName: 'holder_early', xrEnabled: false, colorSpace: THREE.LinearSRGBColorSpace });
     expect(seen).toContainEqual({ objName: 'holder_gallery', xrEnabled: false, colorSpace: THREE.LinearSRGBColorSpace });
     expect(seen).toContainEqual({ objName: 'hands_mesh', xrEnabled: false, colorSpace: THREE.LinearSRGBColorSpace });
@@ -705,24 +722,20 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
 
     await Promise.resolve();
     await Promise.resolve();
-    q.stepFrame({
-      frameToken: 2,
-      renderer,
-      scene,
-      camera: new THREE.PerspectiveCamera(),
-      worldRoot,
-      allowMainTargetFallback: true,
-      activeRoomSlots: [{ id: 'burialK14', areaIds: ['8'], batchSize: 4 }],
-    });
-    q.stepFrame({
-      frameToken: 3,
-      renderer,
-      scene,
-      camera: new THREE.PerspectiveCamera(),
-      worldRoot,
-      allowMainTargetFallback: true,
-      activeRoomSlots: [{ id: 'burialK14', areaIds: ['8'], batchSize: 4 }],
-    });
+    // Frame 2 drains PMREM prelink on burialK14; Frame 3 drains Phase A (including tool_mask_mesh).
+    for (let token = 2; token <= 4; token++) {
+      q.stepFrame({
+        frameToken: token,
+        renderer,
+        scene,
+        camera: new THREE.PerspectiveCamera(),
+        worldRoot,
+        allowMainTargetFallback: true,
+        activeRoomSlots: [{ id: 'burialK14', areaIds: ['8'], batchSize: 4 }],
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+    }
     expect(seen).toContainEqual({
       name: 'tool_mask_mesh',
       groupVis: true,

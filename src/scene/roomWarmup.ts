@@ -840,17 +840,19 @@ const VARIANT_KEYED_OFFSCREEN_MAT_NAMES = new Set([
   'tomb_prop_offering_bowl_pbr',
 ]);
 
-/** Pre-links offscreen (`tm0:k14`/`tm0:k0`) cube-face materials matching Gallery's `zoneCubeCamera` state (Orders 495dj, 495dq). */
+/** Pre-links offscreen (`tm0:k14`/`tm0:k0`) cube-face materials matching Gallery's `zoneCubeCamera` state (Orders 495dj, 495dq), bounded to `maxPerFrame` so the GPU process never queues a multi-program compile burst on one frame. */
 function prelinkCrossingOffscreenK14(
   ctx: EngineWarmupStepContext,
   req: EngineRoomWarmupSlotRequest,
   alreadyPrelinked?: Set<string>,
-): void {
-  if (typeof ctx.renderer.setRenderTarget !== 'function' || typeof ctx.renderer.getRenderTarget !== 'function') return;
+  maxPerFrame = 1,
+): number {
+  if (typeof ctx.renderer.setRenderTarget !== 'function' || typeof ctx.renderer.getRenderTarget !== 'function') return 0;
   const seen = alreadyPrelinked ?? new Set<string>();
   const targets: THREE.Object3D[] = [];
   const firePointsKey = '__gallery_env_capture_fire_points__';
   ctx.scene.traverse((obj) => {
+    if (targets.length >= maxPerFrame) return;
     if (obj.name === 'gallery_env_capture_fire_points' && !seen.has(firePointsKey)) {
       const childMesh = obj.children.find((c) => (c as THREE.Mesh).isMesh);
       if (childMesh) { seen.add(firePointsKey); targets.push(childMesh); }
@@ -859,6 +861,7 @@ function prelinkCrossingOffscreenK14(
     const m = (obj as THREE.Mesh).material;
     if (!m) return;
     for (const mat of Array.isArray(m) ? m : [m]) {
+      if (targets.length >= maxPerFrame) break;
       if (!mat || !CROSSING_OFFSCREEN_MAT_NAMES.has(mat.name)) continue;
       const key = VARIANT_KEYED_OFFSCREEN_MAT_NAMES.has(mat.name) ? meshVariantKey(obj) : mat.name;
       if (seen.has(key)) continue;
@@ -866,7 +869,7 @@ function prelinkCrossingOffscreenK14(
       targets.push(obj);
     }
   });
-  if (targets.length === 0) return;
+  if (targets.length === 0) return 0;
   const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType });
   rt.texture.colorSpace = THREE.LinearSRGBColorSpace;
   const prevTarget = ctx.renderer.getRenderTarget();
@@ -894,6 +897,7 @@ function prelinkCrossingOffscreenK14(
     for (const e of savedVis) e.obj.visible = e.visible;
     rt.dispose();
   }
+  return targets.length;
 }
 
 const SCORPION_WARMUP_FOG_EXP2 = new THREE.FogExp2(0x140f0a, 0.015);
@@ -1453,11 +1457,6 @@ export class EngineWarmupQueue {
         state.queue = ahead.concat(rest);
       }
       if (req.id === 'burialK14' || req.id === 'pillarsBridgeK14') {
-        if (!this.pmremPrelinked) {
-          this.pmremPrelinked = true;
-          this.pmremPrelinkDispose = prelinkPmremCubeShaders(ctx.renderer);
-        }
-        prelinkCrossingOffscreenK14(ctx, req, this.offscreenPrelinked);
         const queued = new Set(state.queue);
         const hiddenToPrepend: THREE.Object3D[] = [];
         for (const hiddenMesh of collectBurialHiddenWarmupMeshes(ctx.scene)) {
@@ -1478,9 +1477,6 @@ export class EngineWarmupQueue {
       state.warmedObjectKeys = new WeakMap<THREE.Object3D, string>();
       state.jitWarmedKeys.clear();
     } else if (state.cursor >= state.queue.length) {
-      if (req.id === 'burialK14' || req.id === 'pillarsBridgeK14') {
-        prelinkCrossingOffscreenK14(ctx, req, this.offscreenPrelinked);
-      }
       const candidates = collectWarmupMeshesForAreas(
         ctx.worldRoot,
         req.areaIds,
@@ -1508,14 +1504,22 @@ export class EngineWarmupQueue {
       }
     }
 
+    // Pace PMREM shader prelink and offscreen K=14 cube-face prelinks to at most 1 step per frame
+    // (never stacking with a Phase A compileAsync slice on the same frame) so Chrome's GPU process
+    // never accumulates a 12-16 program compile burst on the Ramp (tick 4244).
+    if (req.id === 'burialK14' || req.id === 'pillarsBridgeK14') {
+      if (!this.pmremPrelinked) {
+        this.pmremPrelinked = true;
+        this.pmremPrelinkDispose = prelinkPmremCubeShaders(ctx.renderer);
+        return 1;
+      }
+      const offscreenCount = prelinkCrossingOffscreenK14(ctx, req, this.offscreenPrelinked, 1);
+      if (offscreenCount > 0) return offscreenCount;
+    }
+
     if (state.cursor >= state.queue.length) return 0;
 
-    const batchSize = Math.max(
-      1,
-      req.id === 'pillarsBridgeK14'
-        ? Math.max(req.batchSize, DEFAULT_WARMUP_BATCH_SIZE * 2)
-        : req.batchSize,
-    );
+    const batchSize = Math.max(1, req.batchSize);
     const slice: THREE.Object3D[] = [];
     let needsHidden = false;
     while (state.cursor < state.queue.length && slice.length < batchSize) {

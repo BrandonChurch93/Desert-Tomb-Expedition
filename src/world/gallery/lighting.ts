@@ -898,7 +898,7 @@ export function createGalleryEnvCapture(
   let zoneCompileInFlight = false;
   let zoneCompileGen = 0;
   const compiledCubeMaterials = new WeakMap<THREE.Material, string>();
-  const CUBE_COMPILE_BATCH_SIZE = 3;
+  const CUBE_COMPILE_BATCH_SIZE = 1;
   let spreadRanThisPass = false;
   let capturing = false;
   /** The viewport that stood when a capture began (one capture at a time: see `capturing`). */
