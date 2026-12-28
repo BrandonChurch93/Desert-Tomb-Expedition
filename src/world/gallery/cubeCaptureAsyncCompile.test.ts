@@ -85,10 +85,20 @@ describe('gallery cube capture: async shader pre-compile before face draws', () 
     } as unknown as THREE.WebGLRenderer;
 
     const cam = new THREE.PerspectiveCamera();
-    cam.position.set(0, -3.5, -80);
+    cam.position.set(0, -3.5, -58);
     cam.updateMatrixWorld(true);
 
     try {
+      // On the pendulum blade span (z = -58 > -63.5): zero compileAsync calls and zero face draws.
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      expect(compiledNames.length).toBe(0);
+      expect(events).toEqual([]);
+
+      // Move onto the far ledge past Blade 4 (z = -64 <= -63.5): compile starts cleanly.
+      cam.position.set(0, -3.5, -64);
+      cam.updateMatrixWorld(true);
+
       // Frame 1: first batch of 3 meshes submitted, render target & hooks restored immediately, 0 faces drawn.
       gallery.update(renderer, scene, cam);
       await flushMicrotasks();

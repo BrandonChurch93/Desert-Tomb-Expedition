@@ -1151,10 +1151,11 @@ export function createGalleryEnvCapture(
       if (zoneCompileInFlight) return;
       const camPos = new THREE.Vector3();
       camera.getWorldPosition(camPos);
-      // Do not burn 6-face gallery cubemap captures while the player is still in
-      // Hall of Pillars (Area 4 ends at z = -53.0, far door opens at z = -51.5,
-      // Bridge starts at z = -54.0); wait until stepping onto the Bridge.
-      if (camPos.z > -53.5 && zoneFaceStep < 0 && !zoneCompileQueue) return;
+      // Never run Gallery cubemap compile, face draws, or PMREM blur while the player is in
+      // Hall of Pillars or timing the Chasm Bridge pendulum blades (Area 5 spans z = -54.0..-65.0,
+      // Blade 4 at z = -61.9); wait until reaching the far ledge (z <= -63.5) and pause if
+      // stepping back onto the blade span (z > -63.5), matching the Burial pause at z < -105.0.
+      if (camPos.z > -63.5) return;
       // Pause live Gallery cubemap/PMREM captures while the player is inside the Burial Chamber
       // (Gallery ends at z = -104.5, Burial begins at z = -105.0) so Gallery mirror updates never
       // stall the Burial lid slide; resumes cleanly if the player returns toward the Gallery.
