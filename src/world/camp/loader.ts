@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { isPartStandIn, resolveObjectPartId } from '../../parts/register';
 import { CAMP_LIGHT_SPEC, CAMP_OIL_LAMP } from './spec';
+import { buildCampGravelScatterMesh, buildCampWindSandDriftsGeometry } from './campGroundPolish';
 
 export type CampAssetUnit = 'front' | 'ramp';
 
@@ -925,6 +926,21 @@ export async function loadCampSandDunes(
       };
       group.add(skirtMesh);
     }
+    const driftGeom = buildCampWindSandDriftsGeometry(heroDune);
+    geometries.push(driftGeom);
+    const driftMesh = new THREE.Mesh(driftGeom, sandMat);
+    driftMesh.name = 'camp_sand_wind_drifts';
+    driftMesh.castShadow = false;
+    driftMesh.receiveShadow = true;
+    driftMesh.userData = {
+      isStandIn: false,
+      standin: false,
+      blenderAsset: true,
+      unit: 'camp',
+      areaId: '1',
+      partId: 'camp.dunes-and-sand-ground',
+    };
+    group.add(driftMesh);
   }
 
   return {
@@ -1774,8 +1790,11 @@ export function loadCampShovel(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoaderT
   );
 }
 
-export function loadCampDesertPebbles(baseUrl = CAMP_ASSETS_BASE_URL, tier: CampLoaderTier = 'rough'): Promise<LoadedCampAsset> {
-  return loadCampBakedAsset(
+export async function loadCampDesertPebbles(
+  baseUrl = CAMP_ASSETS_BASE_URL,
+  tier: CampLoaderTier = 'rough',
+): Promise<LoadedCampAsset> {
+  const asset = await loadCampBakedAsset(
     {
       prefix: 'camp_desert_pebbles',
       groupName: 'camp_desert_pebbles_asset',
@@ -1791,4 +1810,19 @@ export function loadCampDesertPebbles(baseUrl = CAMP_ASSETS_BASE_URL, tier: Camp
     baseUrl,
     tier,
   );
+  const pebbleMat = asset.meshes[0]?.material;
+  if (pebbleMat instanceof THREE.Material) {
+    const gravel = buildCampGravelScatterMesh(pebbleMat);
+    asset.group.add(gravel);
+    return {
+      group: asset.group,
+      meshes: [...asset.meshes, gravel],
+      dispose: () => {
+        gravel.geometry.dispose();
+        gravel.dispose();
+        asset.dispose();
+      },
+    };
+  }
+  return asset;
 }

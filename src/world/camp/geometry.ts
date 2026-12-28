@@ -20,6 +20,7 @@ import {
 } from './spec';
 import { CAMP_SHADOW_BOUNDS } from './textures';
 import { clearStraightCanyonCorridor } from './loader';
+import { sampleCampSandDriftShadowLiftY } from './campGroundPolish';
 
 const DEG2RAD = Math.PI / 180;
 
@@ -199,7 +200,7 @@ export function buildGroundShadowGeometry(
   const shD = CAMP_SHADOW_BOUNDS.maxZ - CAMP_SHADOW_BOUNDS.minZ;
   const shCx = (CAMP_SHADOW_BOUNDS.minX + CAMP_SHADOW_BOUNDS.maxX) * 0.5;
   const shCz = (CAMP_SHADOW_BOUNDS.minZ + CAMP_SHADOW_BOUNDS.maxZ) * 0.5;
-  const shadowPlane = new THREE.PlaneGeometry(shW, shD, 12, 12);
+  const shadowPlane = new THREE.PlaneGeometry(shW, shD, 72, 64);
   shadowPlane.rotateX(-Math.PI / 2);
   // Align UVs directly to (u=(x-minX)/shW, v=(z-minZ)/shD) matching buildCampGroundShadowMap
   const shPos = shadowPlane.attributes.position as THREE.BufferAttribute;
@@ -207,7 +208,7 @@ export function buildGroundShadowGeometry(
   for (let i = 0; i < shPos.count; i++) {
     const wx = shPos.getX(i) + shCx;
     const wz = shPos.getZ(i) + shCz;
-    shPos.setY(i, evalSandHeightOffset(wx, wz) + 0.014);
+    shPos.setY(i, evalSandHeightOffset(wx, wz) + sampleCampSandDriftShadowLiftY(wx, wz) + 0.014);
     shUv.setXY(i, (wx - CAMP_SHADOW_BOUNDS.minX) / shW, (wz - CAMP_SHADOW_BOUNDS.minZ) / shD);
   }
   shadowPlane.computeVertexNormals();
