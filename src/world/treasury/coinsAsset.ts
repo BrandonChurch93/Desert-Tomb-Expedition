@@ -216,17 +216,52 @@ export async function attachTreasuryCoins(
 
   const mat = new THREE.MeshStandardMaterial({
     name: 'treasury_coins_pbr',
-    color: 0xc49a48,
+    color: 0xe8c05a,
     map: albedo,
     normalMap: normal,
     normalScale: new THREE.Vector2(0.95, 0.95),
     aoMap: orm,
-    aoMapIntensity: 0.92,
+    aoMapIntensity: 0.72,
     roughnessMap: orm,
-    roughness: 0.88,
+    roughness: 0.54,
     metalnessMap: orm,
-    metalness: 0.94,
+    metalness: 0.96,
   });
+
+  // Warm golden treasure-glint specular catchlights across scattered floor coins (S05)
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vCoinGlint;')
+      .replace(
+        '#include <beginnormal_vertex>',
+        `#include <beginnormal_vertex>
+        vec3 _cwn = normalize(mat3(modelMatrix) * objectNormal);`,
+      )
+      .replace(
+        '#include <worldpos_vertex>',
+        `#include <worldpos_vertex>
+        vec3 _cwp = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        float _cKey = clamp(dot(_cwn, normalize(vec3(-0.62, 0.72, 0.32))) * 0.5 + 0.5, 0.0, 1.0);
+        float _cSeed = fract(sin(dot(floor(_cwp.xz * 28.0), vec2(12.9898, 78.233))) * 43758.5453);
+        vCoinGlint = vec2(_cKey, _cSeed);`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vCoinGlint;')
+      .replace(
+        '#include <opaque_fragment>',
+        `{
+          float _cl = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
+          float _cf = 1.0 - abs(dot(normal, normalize(vViewPosition)));
+          float _cSpark = pow(vCoinGlint.x, 3.0) * (0.45 + 0.95 * smoothstep(0.35, 0.92, vCoinGlint.y));
+          vec3 _cGold = vec3(max(_cl, 0.032) * 1.95, max(_cl, 0.032) * 1.24, max(_cl, 0.032) * 0.28)
+            + vec3(0.56, 0.37, 0.095) * _cSpark
+            + vec3(0.22, 0.14, 0.036) * _cf * _cf;
+          outgoingLight = mix(outgoingLight * 1.55, _cGold, 0.86);
+        }
+        #include <opaque_fragment>`,
+      );
+  };
+  mat.customProgramCacheKey = () => 'treasury-coins-glint-v1';
 
   let meshCount = 0;
   const geometries: THREE.BufferGeometry[] = [];
