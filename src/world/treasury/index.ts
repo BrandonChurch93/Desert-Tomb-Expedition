@@ -466,14 +466,16 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             '#include <opaque_fragment>',
             `{
               float _hFres = 1.0 - abs(dot(normal, normalize(vViewPosition)));
-              float _hGlint = _hFres * _hFres * (0.45 + 0.55 * vTHeroPool.y);
-              outgoingLight = outgoingLight * (vTHeroPool.x * vec3(1.06, 1.00, 0.91)) + diffuseColor.rgb * (vTHeroPool.y * vec3(0.165, 0.132, 0.088) + vTHeroPool.z * vec3(0.72, 0.45, 0.145)) + vTHeroPool.z * vec3(0.125, 0.076, 0.022) + vec3(0.115, 0.074, 0.022) * _hGlint;
+              float _hGlint = _hFres * _hFres * (0.48 + 0.52 * vTHeroPool.y);
+              outgoingLight = outgoingLight * (vTHeroPool.x * vec3(1.06, 1.00, 0.91)) + diffuseColor.rgb * (vTHeroPool.y * vec3(0.175, 0.138, 0.090) + vTHeroPool.z * vec3(0.76, 0.48, 0.155)) + vTHeroPool.z * vec3(0.135, 0.082, 0.024) + vec3(0.135, 0.086, 0.026) * _hGlint;
             }
             ${isHeroChest
               ? `{
               float _hcLuma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
               float _hcFres = 1.0 - abs(dot(normal, normalize(vViewPosition)));
-              float _hcSpec = _hcFres * _hcFres * smoothstep(-2.72, -2.05, vTHeroWp.y);
+              float _hcLidY = smoothstep(-2.70, -2.06, vTHeroWp.y);
+              float _hcSpec = _hcFres * _hcFres * _hcLidY;
+              float _hcKey = pow(clamp(dot(normal, normalize(vec3(-0.68, 0.65, 0.34))), 0.0, 1.0), 3.0) * _hcLidY;
               float _hcWood = step(metalnessFactor, 0.25) * step(0.45, roughnessFactor);
               if (_hcWood > 0.5) {
                 float _pCoord = (vTHeroWp.y + 3.0) * 18.0 + (vTHeroWp.x - 10.2) * 5.5;
@@ -484,11 +486,11 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 float _pTone = 0.80 + 0.34 * thHash21(vec2(_pIdx, floor(vTHeroWp.z * 1.4)));
                 float _wFiber = 0.76 + 0.42 * thVNoise(vec2(vTHeroWp.z * 12.0 + _pIdx * 1.9, _pCoord * 3.8));
                 float _wStain = 0.82 + 0.30 * thVNoise(vec2(vTHeroWp.z * 3.2, vTHeroWp.y * 9.0));
-                outgoingLight = mix(outgoingLight, vec3(_hcLuma * 1.26, _hcLuma * 1.04, _hcLuma * 0.78), 0.36) * _pGap * _pBevel * _pTone * _wFiber * _wStain * 1.16 + vec3(0.095, 0.060, 0.018) * _hcSpec * _pGap;
+                outgoingLight = mix(outgoingLight, vec3(_hcLuma * 1.26, _hcLuma * 1.04, _hcLuma * 0.78), 0.36) * _pGap * _pBevel * _pTone * _wFiber * _wStain * 1.18 + vec3(0.135, 0.086, 0.026) * (_hcSpec + 0.85 * _hcKey) * _pGap;
               } else if (metalnessFactor > 0.20) {
                 float _mPit = thVNoise(vec2(vTHeroWp.z, vTHeroWp.y) * 48.0) * 0.6 + thHash21(floor(vec2(vTHeroWp.z * 96.0, vTHeroWp.y * 96.0))) * 0.4;
                 float _mRust = smoothstep(0.42, 0.82, thVNoise(vec2(vTHeroWp.z * 12.0, vTHeroWp.y * 22.0)));
-                vec3 _mIron = mix(vec3(_hcLuma * 0.40, _hcLuma * 0.31, _hcLuma * 0.22), vec3(_hcLuma * 0.68, _hcLuma * 0.44, _hcLuma * 0.22), _mRust * 0.58) * (0.72 + 0.48 * _mPit) + vec3(0.18, 0.115, 0.036) * _hcSpec;
+                vec3 _mIron = mix(vec3(_hcLuma * 0.40, _hcLuma * 0.31, _hcLuma * 0.22), vec3(_hcLuma * 0.68, _hcLuma * 0.44, _hcLuma * 0.22), _mRust * 0.58) * (0.72 + 0.48 * _mPit) + vec3(0.24, 0.155, 0.048) * (_hcSpec + 0.75 * _hcKey);
                 outgoingLight = mix(outgoingLight, _mIron, 0.64);
               }
             }`
@@ -906,7 +908,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 float _grazing = clamp((luma - 0.015) * 6.0, 0.0, 1.0) * (1.0 - smoothstep(0.12, 0.26, luma));
                 float _gHammer = 0.62 + 0.60 * _gPatina;
                 vec3 _sandBounce = vec3(0.098, 0.056, 0.014) * (0.34 * _grazing + 0.66 * _under * (0.42 + 0.58 * _grazing)) * _gHammer;
-                vec3 _burnGold = vec3(luma * 1.72, luma * 0.94, luma * 0.22) * (0.34 + 0.66 * _gS * _gS) * mix(0.64, 1.20, _gPatina) + vec3(0.68, 0.44, 0.12) * _gHi * _gHi + vec3(0.24, 0.155, 0.042) * _gRim + _sandBounce;
+                vec3 _burnGold = vec3(luma * 1.72, luma * 0.94, luma * 0.22) * (0.34 + 0.66 * _gS * _gS) * mix(0.64, 1.20, _gPatina) + vec3(0.58, 0.37, 0.10) * _gHi * _gHi + vec3(0.19, 0.122, 0.032) * _gRim + _sandBounce;
                 outgoingLight = mix(outgoingLight, _burnGold, 0.96);
               }
             }
