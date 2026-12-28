@@ -42,4 +42,48 @@ describe('Merge 172 Hands Polish — carried Sun Disc gilded-bronze calibration'
 
     loaded.dispose();
   });
+
+  it('chains Merge 173 torch & prybar leather-wrap grain and firelight rim shader', async () => {
+    const texStub = new THREE.Texture() as THREE.Texture<HTMLImageElement>;
+    vi.spyOn(THREE.TextureLoader.prototype, 'loadAsync').mockResolvedValue(texStub);
+
+    for (const id of ['torch', 'prybar'] as const) {
+      const geom = new THREE.BoxGeometry(0.04, 0.32, 0.04);
+      const mesh = new THREE.Mesh(geom, new THREE.MeshStandardMaterial());
+      const scene = new THREE.Group();
+      scene.add(mesh);
+      const gltf = {
+        animations: [],
+        scene,
+        scenes: [scene],
+        cameras: [],
+        asset: {},
+        parser: {} as GLTF['parser'],
+        userData: {},
+      };
+      vi.spyOn(GLTFLoader.prototype, 'loadAsync').mockResolvedValue(gltf);
+
+      const spec = HERO_TOOL_SPECS.find((s) => s.id === id)!;
+      const loaded = await loadHeroTool(spec);
+      let heldMesh: THREE.Mesh | null = null;
+      loaded.root.traverse((o) => {
+        if (!heldMesh && o instanceof THREE.Mesh) heldMesh = o;
+      });
+      expect(heldMesh).toBeTruthy();
+      const heldMat = heldMesh!.material as THREE.MeshPhysicalMaterial;
+      expect(heldMat.customProgramCacheKey()).toBe('near_light_knee_v9+hands_tool_polish_v4');
+
+      const shader = {
+        uniforms: {},
+        vertexShader: '#include <common>\n#include <begin_vertex>',
+        fragmentShader: '#include <common>\n#include <metalnessmap_fragment>\n#include <emissivemap_fragment>',
+      };
+      heldMat.onBeforeCompile(shader as unknown as THREE.WebGLProgramParametersWithUniforms, {} as THREE.WebGLRenderer);
+      expect(shader.fragmentShader).toContain('_htLeatherWrap');
+      expect(shader.fragmentShader).toContain('_htLeatherRim');
+      expect(shader.fragmentShader).toContain('uTorchBurning');
+
+      loaded.dispose();
+    }
+  });
 });
