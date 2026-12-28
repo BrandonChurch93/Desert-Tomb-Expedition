@@ -64,7 +64,7 @@ const pull = async () => {
     }
     if (!meta.pageSizeStart) { try { meta.pageSizeStart = await page.evaluate(SIZE_READ); } catch { /* next pull */ } }
     if (d) {
-      samples = d.samples; marks = d.marks; inv = d.inv || []; if (d.gpu && d.gpu.length) gpuAll.push(...d.gpu); if (d.split) meta.splitInfo = d.split; if (d.origin) meta.pageTimeOrigin = d.origin; if (d.links && d.links.length) linkAll.push(...d.links); if (d.calls) meta.calls = d.calls;
+      samples = d.samples; marks = d.marks; inv = d.inv || []; if (d.gpu && d.gpu.length) gpuAll.push(...d.gpu); if (d.split) meta.splitInfo = d.split; if (d.origin) meta.pageTimeOrigin = d.origin; if (d.links && d.links.length) linkAll.push(...d.links); if (d.calls) meta.calls = d.calls; if (d.draws) meta.draws = d.draws;
       if (d.rows.length) { appendFileSync(framesPath, d.rows.map((r) => JSON.stringify(r)).join('\n') + '\n'); for (const r of d.rows) rowsAll.push(r); }
     }
   } catch { /* the page is busy or gone: the next pull has it */ }

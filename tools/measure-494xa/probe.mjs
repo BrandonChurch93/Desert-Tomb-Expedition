@@ -30,7 +30,9 @@ export const PROBE_SCRIPT = `(() => {
   window.requestAnimationFrame = (cb) => raf0((ts) => {
     const t0 = performance.now(); let q = null; const d0 = G.draws;
     if (tq && !tqActive && tqPending.length < 300) { try { q = glMain.createQuery(); glMain.beginQuery(tq.TIME_ELAPSED_EXT, q); tqActive = true; } catch (e) { q = null; } }
+    if (DR && DR.begin) DR.begin(t0);
     try { return cb(ts); } finally {
+      if (DR && DR.end) DR.end(t0);
       if (q) { try { glMain.endQuery(tq.TIME_ELAPSED_EXT); } catch (e) { /* context lost */ } tqActive = false; tqPending.push([frames, q]); splitInfo.queries++; }
       const t1 = performance.now(); work += t1 - t0;
       if (ch && glMain && !syncBusy && G.draws > d0 && glMain.fenceSync) {
@@ -71,9 +73,12 @@ export const PROBE_SCRIPT = `(() => {
   // {framebuffer number: draw calls later}]. Framebuffer 0 is the page's own canvas; the others are numbered in the
   // order the page first binds them. useProgram, bindFramebuffer and the draw calls are passed on unchanged.
   const useAll = []; let curUse = null; let curFb = 0;
+  // 'calls' run with a cause run (Lead order file 67, Dec 28): the link number of a program object, for the slow-frame split below.
+  let progNo = () => 0;
   if (window.__P494_CAUSE__) {
     const srcOf = new WeakMap(); const shadersOf = new WeakMap(); const lastDefs = {}; let nth = 0;
     const useOf = new WeakMap(); const fbIds = new WeakMap(); let fbN = 0;
+    progNo = (pr) => { try { const u = useOf.get(pr); return u ? u[0] : 0; } catch { return 0; } };
     const hash = (t) => { let h = 5381; for (let i = 0; i < t.length; i += 7) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + ':' + t.length; };
     for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) {
       if (!C || !C.prototype) continue;
@@ -132,6 +137,11 @@ export const PROBE_SCRIPT = `(() => {
   // page is timed as it runs and summed by call name, per area (key: p or n for presenting or not, the area id, e for
   // the escape). The timing itself costs a little per call, so the frame times of such a run are not rows.
   const callsBy = {}; const callsFrames = {}; let callsCur = {};
+  // Slow-frame split (Lead order file 67, Dec 28): for every frame of 250 ms or more of a 'calls' run, the ten calls
+  // that took the most time in it [name, ms, count], the time inside all timed calls, and each single call of 20 ms or
+  // more [name, ms, link number of the program in use, link number of the program passed as first argument, second
+  // argument if it is a text (a uniform name) or the first if it is a number]. Link numbers are 0 outside a cause run.
+  const callsSlow = []; let callsLong = [];
   const callsKey = () => { const s = samples[cur]; return (s && s.p ? 'p' : 'n') + (s && s.a != null ? s.a : '?') + (s && (s.esc || /^escape_/.test(String(s.s))) ? 'e' : ''); };
   if (SPLIT === 'calls') {
     const wrapAll = (proto, tag) => {
@@ -142,11 +152,51 @@ export const PROBE_SCRIPT = `(() => {
         const f0 = d.value;
         // Summed for the running frame first; kept only if the frame turns out steady (see the frame end below).
         // The state reads (getParameter) are kept apart by what they read, as a hex number.
-        proto[name] = function (...a) { const t0 = performance.now(); try { return f0.apply(this, a); } finally { const dt = performance.now() - t0; const key = name === 'getParameter' ? 'getParameter:' + Number(a[0]).toString(16) : tag + name; const e = (callsCur[key] ||= [0, 0]); e[0] += dt; e[1]++; } };
+        proto[name] = function (...a) { const t0 = performance.now(); try { return f0.apply(this, a); } finally { const dt = performance.now() - t0; const key = name === 'getParameter' ? 'getParameter:' + Number(a[0]).toString(16) : tag + name; const e = (callsCur[key] ||= [0, 0]); e[0] += dt; e[1]++; if (dt >= 20 && callsLong.length < 16) callsLong.push([key, Math.round(dt * 10) / 10, curUse ? curUse[0] : 0, a[0] && typeof a[0] === 'object' ? progNo(a[0]) : 0, typeof a[1] === 'string' ? a[1].slice(0, 48) : (typeof a[0] === 'number' ? a[0] : '')]); } };
       }
     };
     wrapAll(window.WebGL2RenderingContext && window.WebGL2RenderingContext.prototype, '');
     wrapAll(window.CanvasRenderingContext2D && window.CanvasRenderingContext2D.prototype, '2d.');
+  }
+  // 'draws' run only (DTE_SPLIT=draws, with DTE_CAUSE=1; Lead order files 66-69, Dec 28): WHICH queued draw the GPU
+  // process is slow on. The 'calls' run showed the long frames waiting in the emulator's own first state read of a
+  // frame (getParameter(COLOR_CLEAR_VALUE)), that is for the GPU process to work off what earlier frames queued. Here
+  // the probe asks that same question itself (the same read, taken before any wrapping; it changes no state): after
+  // every draw during the 3 s after any linkProgram, after every 32nd draw otherwise, and once at the end of every
+  // frame callback that drew. Each ask is timed. Kept per frame callback when the emulator's own first read, the ask
+  // at the end or any single ask after a draw took 50 ms or more, or the callback took 150 ms or more (the first run,
+  // 3:29 PM Dec 28, kept every callback whose asks summed to 20 ms and filled its 800 places 74 s in): [page time at its start, callback ms, draws, programs
+  // linked in it, 1 if every draw was asked, ms of the emulator's first read (-1 = none), ms of all asks after draws,
+  // ms of the ask at the end, asks, [[draw index, ms, link number of the program in use, framebuffer number, call
+  // name] for each ask of 5 ms or more]]. tot: [callbacks, asks, ms of asks after draws, ms of asks at the end, ms of
+  // the emulator's first reads, callbacks with every draw asked]. The asks slow the walk: its frame times are not rows.
+  const DR = SPLIT === 'draws' ? { kept: [], tot: [0, 0, 0, 0, 0, 0], cb: null, hotUntil: 0 } : null;
+  if (DR) {
+    const P = window.WebGL2RenderingContext && window.WebGL2RenderingContext.prototype;
+    if (P) {
+      const gp1 = P.getParameter; const lk1 = P.linkProgram;
+      const ask = (gl) => { const t0 = performance.now(); try { gp1.call(gl, 0x0C22); } catch (e) { /* context lost */ } return performance.now() - t0; };
+      P.linkProgram = function (pr) { DR.hotUntil = performance.now() + 3000; if (DR.cb) DR.cb.links++; return lk1.call(this, pr); };
+      P.getParameter = function (pn) { const c = DR.cb; if (pn === 0x0C22 && c && c.first < 0) { const t0 = performance.now(); try { return gp1.call(this, pn); } finally { c.first = performance.now() - t0; } } return gp1.call(this, pn); };
+      for (const name of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced', 'drawRangeElements']) {
+        const f0 = P[name]; if (typeof f0 !== 'function') continue;
+        P[name] = function (...a) {
+          const r = f0.apply(this, a); const c = DR.cb;
+          if (c) {
+            c.gl = this; c.draws++; if (DR.hotUntil > c.t) c.hot = 1;
+            if (c.hot || c.draws % 32 === 0) { const dt = ask(this); c.sum += dt; c.asks++; if (dt > c.top) c.top = dt; if (dt >= 5 && c.list.length < 60) c.list.push([c.draws, Math.round(dt * 10) / 10, curUse ? curUse[0] : 0, curFb, name]); }
+          }
+          return r;
+        };
+      }
+      DR.begin = (t0) => { DR.cb = { t: t0, hot: 0, links: 0, draws: 0, first: -1, sum: 0, asks: 0, top: 0, list: [], gl: null }; };
+      DR.end = (t0) => {
+        const c = DR.cb; DR.cb = null; if (!c) return;
+        let end = 0; if (c.gl && c.draws) { end = ask(c.gl); c.asks++; }
+        const ms = performance.now() - t0; const T = DR.tot; T[0]++; T[1] += c.asks; T[2] += c.sum; T[3] += end; if (c.first > 0) T[4] += c.first; if (c.hot) T[5]++;
+        if ((c.first >= 50 || end >= 50 || c.top >= 50 || ms >= 150) && DR.kept.length < 1500) DR.kept.push([Math.round(t0), Math.round(ms * 10) / 10, c.draws, c.links, c.hot, Math.round(c.first * 10) / 10, Math.round(c.sum * 10) / 10, Math.round(end * 10) / 10, c.asks, c.list]);
+      };
+    }
   }
   const readInv = (t) => { lastInvT = t; try { const t0 = performance.now(); const l = window.__DTE__.meshInventory(); inv.push([Math.round(t), Array.isArray(l) ? l.length : -1, Math.round((performance.now() - t0) * 10) / 10]); } catch (e) { inv.push([Math.round(t), -1, 0]); } };
   const watchXr = () => {
@@ -207,7 +257,8 @@ export const PROBE_SCRIPT = `(() => {
       if (SPLIT) { row.push(frames, Math.round(finMs * 100) / 100); finMs = 0; }
       if (SPLIT === 'calls') {
         if (dt < 250 && links === 0) { const k = callsKey(); const f = (callsFrames[k] ||= [0, 0, 0]); f[0]++; f[1] += work; f[2] += dt; const b = (callsBy[k] ||= {}); for (const n in callsCur) { const e = (b[n] ||= [0, 0]); e[0] += callsCur[n][0]; e[1] += callsCur[n][1]; } }
-        callsCur = {};
+        if (dt >= 250 && callsSlow.length < 400) { let sum = 0; const top = []; for (const n in callsCur) { sum += callsCur[n][0]; top.push([n, Math.round(callsCur[n][0] * 10) / 10, callsCur[n][1]]); } top.sort((p, q) => q[1] - p[1]); callsSlow.push([Math.round(now), Math.round(dt), cur, Math.round(work), links, Math.round(sum), top.slice(0, 10), callsLong]); }
+        callsCur = {}; callsLong = [];
       }
       // The timer queries the GPU has answered by now (the answer comes a frame or more later).
       if (tq) {
@@ -235,7 +286,7 @@ export const PROBE_SCRIPT = `(() => {
     /** Hands over what was recorded since the last call (frames are removed, samples and marks are kept by index). */
     /** Cause run: the use record of every program built (see useAll above). */
     uses() { return useAll; },
-    take() { const r = rows.splice(0); return { now: performance.now(), origin: performance.timeOrigin, frames, rows: r, samples: samples.slice(), marks: marks.slice(), inv: inv.slice(), gpu: gpu.splice(0), split: splitInfo, links: linkList.splice(0), calls: SPLIT === 'calls' ? { by: callsBy, frames: callsFrames } : null }; },
+    take() { const r = rows.splice(0); return { now: performance.now(), origin: performance.timeOrigin, frames, rows: r, samples: samples.slice(), marks: marks.slice(), inv: inv.slice(), gpu: gpu.splice(0), split: splitInfo, links: linkList.splice(0), calls: SPLIT === 'calls' ? { by: callsBy, frames: callsFrames, slow: callsSlow } : null, draws: DR ? { kept: DR.kept, tot: DR.tot } : null }; },
     /** What the test's own reads of the page cost, in ms each (they run between frames and lengthen the gaps). */
     harnessCost() { const d = window.__DTE__; const time = (f) => { const t0 = performance.now(); for (let i = 0; i < 5; i++) f(); return Math.round((performance.now() - t0) / 5 * 100) / 100; }; return { stateMs: time(() => d.state()), sessionReportMs: time(() => d.sessionReport()) }; },
   };
