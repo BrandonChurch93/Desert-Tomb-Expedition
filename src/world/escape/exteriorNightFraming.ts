@@ -2126,8 +2126,9 @@ attribute float aMouthWing;`,
 
   // Warm amber oil-lamp ground spill across the camp sand around CAMP_MAP_TABLE / CAMP_OIL_LAMP
   // ([24.36, -0.325, 52.154]) reaching toward the crates and tent (SR4 13b; 0 extra draw calls)
-  pushDecal(9.2, 7.6, 22.8, -1.166, 52.25, 0.14, [0.46, 0.22, 0.065]);
-  pushDecal(4.6, 3.8, 24.2, -1.163, 52.18, 0.14, [0.96, 0.52, 0.16]);
+  pushDecal(13.5, 10.5, 21.2, -1.168, 52.32, 0.12, [0.22, 0.105, 0.032]);
+  pushDecal(9.4, 7.8, 22.8, -1.166, 52.25, 0.14, [0.56, 0.28, 0.082]);
+  pushDecal(4.8, 4.0, 24.2, -1.163, 52.18, 0.14, [1.14, 0.64, 0.20]);
 
   // s13b foreground boulders & canyon-mouth cliff base grounding shadows (y = -1.16)
   pushDecal(5.0, 4.2, 6.45, -1.162, 28.25, 0.38, deepContactInk);

@@ -405,21 +405,30 @@ export function createNightStarfieldPoints(seed = 1): THREE.Points {
 
     const mag = rand();
     const size =
-      inCanyonExitSector || inTombFrontSector
-        ? mag > 0.965
-          ? 2.7 + rand() * 0.85
-          : mag > 0.80
-            ? 1.75 + rand() * 0.60
-            : 0.92 + rand() * 0.58
-        : mag > 0.968
-          ? 3.3 + rand() * 1.2
-          : mag > 0.82
-            ? 2.0 + rand() * 0.80
-            : 1.05 + rand() * 0.68;
+      inCanyonExitSector
+        ? mag > 0.945
+          ? 3.15 + rand() * 1.15
+          : mag > 0.76
+            ? 1.95 + rand() * 0.70
+            : 1.00 + rand() * 0.62
+        : inTombFrontSector
+          ? mag > 0.965
+            ? 2.7 + rand() * 0.85
+            : mag > 0.80
+              ? 1.75 + rand() * 0.60
+              : 0.92 + rand() * 0.58
+          : mag > 0.968
+            ? 3.3 + rand() * 1.2
+            : mag > 0.82
+              ? 2.0 + rand() * 0.80
+              : 1.05 + rand() * 0.68;
     sizes[idx] = size;
 
-    const brightness = (mag > 0.965 ? 1.0 : mag > 0.80 ? 0.88 : 0.42 + rand() * 0.38)
-      * THREE.MathUtils.smoothstep(dir.y, 0.022, 0.10);
+    const brightness = (
+      inCanyonExitSector
+        ? mag > 0.945 ? 1.0 : mag > 0.76 ? 0.92 : 0.48 + rand() * 0.42
+        : mag > 0.965 ? 1.0 : mag > 0.80 ? 0.88 : 0.42 + rand() * 0.38
+    ) * THREE.MathUtils.smoothstep(dir.y, 0.022, 0.10);
     const tint = rand();
     let r = 0.93;
     let g = 0.96;
