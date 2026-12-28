@@ -96,7 +96,9 @@ import {
   dropHeldLive,
   formatSessionInteractionPrompt,
   formatSessionPickupMessage,
+  handBeltPrompt,
   handTurnPrompt,
+  hasHeldBeltTool,
   interactLive,
   liveInteractionPrompts,
   liveNumbers,
@@ -455,6 +457,8 @@ export class Engine {
   private sessionInputKind: 'controller' | 'hand' = 'controller';
   private handTurnPromptShown = false;
   private handTurnPromptRemainingTicks = 0;
+  private handBeltPromptShown = false;
+  private handBeltPromptRemainingTicks = 0;
   private sessionCount = { frames: 0, steppedFrames: 0, ticks: 0 };
   private sessionQueue = 0;
   private sessionPerFrame = 1;
@@ -836,6 +840,7 @@ export class Engine {
           ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.liveReach).map((msg) => formatSessionInteractionPrompt(msg, this.inSession, this.sessionInputKind)) : []),
           ...(this.mode === 'live' ? sessionPickupPrompts(s, this.config.walk.eyeHeightM, this.inSession).map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)) : []),
           ...(this.mode === 'live' && this.inSession && this.sessionInputKind === 'hand' && this.handTurnPromptRemainingTicks > 0 ? [handTurnPrompt(s, this.config.walk.eyeHeightM)] : []),
+          ...(this.mode === 'live' && this.inSession && this.handTurnPromptRemainingTicks === 0 && this.handBeltPromptRemainingTicks > 0 ? [handBeltPrompt(s, this.config.walk.eyeHeightM)] : []),
           ...(this.mode === 'live' ? liveRestartPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.sessionInputKind) : []),
         ];
     // Ruling 538nr: in live play (desktop keys and headset hands) the scene's time is the walk tick, and the
@@ -1137,6 +1142,7 @@ export class Engine {
     this.sessionState = newSessionRigState();
     this.sessionInputKind = 'controller';
     this.handTurnPromptRemainingTicks = 0;
+    this.handBeltPromptRemainingTicks = 0;
     this.sessionEncounter.reset();
     this.sessionCount = { frames: 0, steppedFrames: 0, ticks: 0 };
     this.sessionQueue = 0;
@@ -1181,6 +1187,7 @@ export class Engine {
     this.sessionState = null;
     this.sessionInputKind = 'controller';
     this.handTurnPromptRemainingTicks = 0;
+    this.handBeltPromptRemainingTicks = 0;
     this.sessionQueue = 0;
     this.sessionPrev = null;
     this.sessionCur = null;
@@ -1253,6 +1260,16 @@ export class Engine {
         this.handTurnPromptRemainingTicks = 0;
       } else {
         this.handTurnPromptRemainingTicks = Math.max(0, this.handTurnPromptRemainingTicks - r.ticks);
+      }
+    }
+    if (!this.handBeltPromptShown && this.handTurnPromptRemainingTicks === 0 && this.walkSim.state.areaId === '1' && hasHeldBeltTool(this.walkSim.state)) {
+      this.handBeltPromptShown = true;
+      this.handBeltPromptRemainingTicks = Math.round(5 * this.config.clock.tickHz);
+    } else if (this.handBeltPromptRemainingTicks > 0) {
+      if (r.actions.some((a) => a.action === 'holster') || this.walkSim.state.areaId !== '1') {
+        this.handBeltPromptRemainingTicks = 0;
+      } else {
+        this.handBeltPromptRemainingTicks = Math.max(0, this.handBeltPromptRemainingTicks - r.ticks);
       }
     }
     if (this.mode === 'live' && r.ticks > 0) {

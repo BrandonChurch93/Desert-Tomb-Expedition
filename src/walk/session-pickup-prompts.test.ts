@@ -3,10 +3,13 @@ import { describe, expect, it } from 'vitest';
 import showcaseConfig from '../../config/showcase.json';
 import { MESSAGE_VISUAL_STYLE, type WorldMessagePlacement } from '../hands/tools';
 import {
+  HAND_BELT_PROMPT_TEXT,
   HAND_TURN_PROMPT_TEXT,
   TREASURY_CHEST_INTERACT_POS,
   formatSessionPickupMessage,
+  handBeltPrompt,
   handTurnPrompt,
+  hasHeldBeltTool,
   interactLive,
   liveNumbers,
   sessionPickupPrompts,
@@ -144,5 +147,29 @@ describe('headset pickup prompts name squeeze (useOnly blocks controller trigger
     expect(engineSrc).toContain('handTurnPromptRemainingTicks');
     expect(engineSrc).toContain('handTurnPrompt(s, this.config.walk.eyeHeightM)');
     expect(engineSrc).toContain('this.sessionState.handTurn.didTurn');
+  });
+
+  it('builds the one-time Dig Camp belting prompt when a belt-storable tool is held and wires it in Engine', () => {
+    const sim = new WalkSimulation();
+    expect(HAND_BELT_PROMPT_TEXT).toBe('Bring hand to waist and release to belt tool.');
+    expect(hasHeldBeltTool(sim.state)).toBe(false);
+
+    // Torch alone does not trigger the belt prompt because the torch cannot ride on the belt
+    sim.state.tools.inventory.torch.location = 'other_hand';
+    expect(hasHeldBeltTool(sim.state)).toBe(false);
+
+    // Holding a belt-storable tool (e.g. prybar) triggers it
+    sim.state.tools.inventory.prybar.location = 'main_hand';
+    expect(hasHeldBeltTool(sim.state)).toBe(true);
+
+    const prompt = handBeltPrompt(sim.state, nums.eyeHeightM);
+    expect(prompt.text).toBe(HAND_BELT_PROMPT_TEXT);
+    expect(prompt.atReadingDistance).toBe(true);
+
+    const engineSrc = readFileSync('src/core/engine.ts', 'utf8');
+    expect(engineSrc).toContain('handBeltPromptShown');
+    expect(engineSrc).toContain('handBeltPromptRemainingTicks');
+    expect(engineSrc).toContain('handBeltPrompt(s, this.config.walk.eyeHeightM)');
+    expect(engineSrc).toContain('hasHeldBeltTool(this.walkSim.state)');
   });
 });

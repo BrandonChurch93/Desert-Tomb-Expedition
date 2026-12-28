@@ -33,6 +33,7 @@ import {
   ALL_TOOL_IDS,
   IRON_TORCH_HOLDERS,
   MESSAGE_VISUAL_STYLE,
+  canRideOnWalker,
   dropTool,
   embedSunDiscInDoorSlab,
   evaluateDoorSealGate,
@@ -1657,6 +1658,41 @@ export function handTurnPrompt(
     thing: 'torch',
     kind: 'take',
     text: HAND_TURN_PROMPT_TEXT,
+    worldPosition: [x, w.y + eyeHeightM - 0.12, z],
+    atReadingDistance: true,
+    strongShadow: !isBrightArea(state.areaId),
+    style: MESSAGE_VISUAL_STYLE,
+    walkerDistanceM: d,
+    opacity: 1,
+  };
+}
+
+/** One-time prompt shown at Dig Camp when the first belt-storable tool is held in a headset session. */
+export const HAND_BELT_PROMPT_TEXT = 'Bring hand to waist and release to belt tool.';
+
+/** True when a tool that can ride on the walker's belt/satchel is currently held in either hand. */
+export function hasHeldBeltTool(state: FullWalkState): boolean {
+  const inv = state.tools.inventory;
+  return ALL_TOOL_IDS.some((id) => {
+    if (!canRideOnWalker(id)) return false;
+    const loc = inv[id].location;
+    return loc === 'main_hand' || loc === 'other_hand';
+  });
+}
+
+/** Places the one-time Dig Camp belting prompt 1.6 m ahead of the walker's eye. */
+export function handBeltPrompt(
+  state: FullWalkState,
+  eyeHeightM: number,
+): WorldMessagePlacement {
+  const w = state.walker;
+  const d = 1.6;
+  const x = w.x - Math.sin(w.yaw) * d;
+  const z = w.z - Math.cos(w.yaw) * d;
+  return {
+    thing: 'prybar',
+    kind: 'take',
+    text: HAND_BELT_PROMPT_TEXT,
     worldPosition: [x, w.y + eyeHeightM - 0.12, z],
     atReadingDistance: true,
     strongShadow: !isBrightArea(state.areaId),
