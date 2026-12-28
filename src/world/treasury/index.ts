@@ -467,7 +467,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
             `{
               float _hFres = 1.0 - abs(dot(normal, normalize(vViewPosition)));
               float _hGlint = _hFres * _hFres * (0.48 + 0.52 * vTHeroPool.y);
-              outgoingLight = outgoingLight * (vTHeroPool.x * vec3(1.06, 1.00, 0.91)) + diffuseColor.rgb * (vTHeroPool.y * vec3(0.175, 0.138, 0.090) + vTHeroPool.z * vec3(0.76, 0.48, 0.155)) + vTHeroPool.z * vec3(0.135, 0.082, 0.024) + vec3(0.135, 0.086, 0.026) * _hGlint;
+              outgoingLight = outgoingLight * (vTHeroPool.x * vec3(1.06, 1.00, 0.91)) + diffuseColor.rgb * (vTHeroPool.y * vec3(0.175, 0.138, 0.090) + vTHeroPool.z * vec3(0.86, 0.54, 0.17)) + vTHeroPool.z * vec3(0.16, 0.095, 0.028) + vec3(0.135, 0.086, 0.026) * _hGlint;
             }
             ${isHeroChest
               ? `{
@@ -490,7 +490,10 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               } else if (metalnessFactor > 0.20) {
                 float _mPit = thVNoise(vec2(vTHeroWp.z, vTHeroWp.y) * 48.0) * 0.6 + thHash21(floor(vec2(vTHeroWp.z * 96.0, vTHeroWp.y * 96.0))) * 0.4;
                 float _mRust = smoothstep(0.42, 0.82, thVNoise(vec2(vTHeroWp.z * 12.0, vTHeroWp.y * 22.0)));
-                vec3 _mIron = mix(vec3(_hcLuma * 0.40, _hcLuma * 0.31, _hcLuma * 0.22), vec3(_hcLuma * 0.68, _hcLuma * 0.44, _hcLuma * 0.22), _mRust * 0.58) * (0.72 + 0.48 * _mPit) + vec3(0.24, 0.155, 0.048) * (_hcSpec + 0.75 * _hcKey);
+                float _hcStrapY = smoothstep(-3.12, -2.18, vTHeroWp.y);
+                float _hcLatch = (1.0 - smoothstep(0.06, 0.24, abs(vTHeroWp.z + 39.96))) * smoothstep(-2.96, -2.42, vTHeroWp.y) * (1.0 - smoothstep(-2.36, -2.12, vTHeroWp.y));
+                float _hcIronRim = (_hcFres * _hcFres * (0.55 + 0.45 * _hcStrapY) + 0.80 * _hcKey) * (1.0 + 0.65 * _hcLatch);
+                vec3 _mIron = mix(vec3(_hcLuma * 0.40, _hcLuma * 0.31, _hcLuma * 0.22), vec3(_hcLuma * 0.68, _hcLuma * 0.44, _hcLuma * 0.22), _mRust * 0.58) * (0.72 + 0.48 * _mPit) + vec3(0.28, 0.175, 0.048) * _hcIronRim;
                 outgoingLight = mix(outgoingLight, _mIron, 0.64);
               }
             }`
@@ -519,16 +522,16 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           float _chestH = 0.05 + clamp((_twp.y + 3.49) * 0.90, 0.0, 0.95);
           float _wallY = clamp((_twp.y + 3.50) * 0.3846, 0.0, 1.0);
           float _depthFall = mix(1.0 - 0.78 * clamp((_twp.x - 10.15) * 0.92, 0.0, 1.0), 1.0 - 0.86 * clamp((_twp.x - 8.55) * 0.38, 0.0, 1.0), _onN * 0.92);
-          // Deep dark-vault chiaroscuro: back center east wall stays dark cavern shadow while right carved wall & ceiling catch faint warm bounce (SR2 05)
-          float _northTopVig = _onN * (0.60 * smoothstep(-1.95, -0.92, _twp.y) + 0.24 * clamp((-3.15 - _twp.y) * 2.2, 0.0, 1.0));
-          float _brCorner = clamp((_twp.x - 9.20) * 0.52, 0.0, 1.0) * clamp((_twp.z + 40.10) * 0.48, 0.0, 1.0);
-          float _backEast = _onE * (0.82 + 0.14 * clamp((_twp.z + 40.30) * 0.42, 0.0, 1.0));
-          _depthFall *= (1.0 - _northTopVig) * (1.0 - 0.82 * max(_brCorner * max(_onS * 0.30, _onE), _backEast));
-          // Subtle warm bounce rim behind hero chest + dim vaulted readability on right/south wall & right-east corner (back center stays dark)
+          // Deep dark-vault chiaroscuro: cool-umber shadow richness in rear arched niches behind terracotta urns & left golden vessels (SR3 05)
+          float _northTopVig = _onN * (0.62 * smoothstep(-1.95, -0.92, _twp.y) + 0.36 * clamp((-2.45 - _twp.y) * 1.35, 0.0, 1.0) * (1.0 - smoothstep(8.25, 9.40, _twp.x)));
+          float _brCorner = clamp((_twp.x - 9.05) * 0.54, 0.0, 1.0) * clamp((_twp.z + 40.15) * 0.50, 0.0, 1.0);
+          float _backEast = _onE * (0.85 + 0.13 * clamp((_twp.z + 40.30) * 0.42, 0.0, 1.0));
+          _depthFall *= (1.0 - _northTopVig) * (1.0 - 0.86 * max(_brCorner * max(_onS * 0.42, _onE), _backEast));
+          // Subtle warm bounce rim behind hero chest + deeper cool-umber rear niche behind backlit terracotta urns
           vec2 _hb = vec2((_twp.z + 39.72) * 0.48, (_twp.y + 2.18) * 0.65);
           float _heroBack = _onE * (1.0 - clamp(dot(_hb, _hb), 0.0, 1.0));
           float _rightVault = max(_onS, _onE * smoothstep(-39.65, -37.80, _twp.z));
-          _depthFall = max(_depthFall + _heroBack * 0.07, _outer * (0.028 + 0.24 * _rightVault + 0.05 * _heroBack));
+          _depthFall = max(_depthFall + _heroBack * 0.07, _outer * (0.020 + 0.16 * _rightVault + 0.05 * _heroBack));
           float _westArchCeil = (1.0 - clamp((_twp.x - 5.65) * 0.72, 0.0, 1.0)) * smoothstep(-1.22, -0.88, _twp.y);
           float _sootPlume = (clamp((_twp.y + 1.66) * 1.35, 0.0, 1.0) * _onW + step(0.5, -_twn.y) * (1.0 - clamp((_twp.x - 5.75) * 0.62, 0.0, 1.0))) * (1.0 - clamp(abs(_twp.z + 38.60) * 0.85, 0.0, 1.0));
           float _corniceJoint = (1.0 - clamp((_twp.x - 5.75) * 1.35, 0.0, 1.0)) * smoothstep(-1.42, -0.95, _twp.y);
@@ -674,6 +677,8 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               float _nFrontLift = (1.0 - smoothstep(8.75, 10.65, vTExtra.z)) * step(vTExtra.w, -41.75);
               outgoingLight = mix(outgoingLight, vec3(luma * 1.15, luma * 1.09, luma * 0.98), onOuterWall * 0.72 * (1.0 - 0.90 * isBlue));
               outgoingLight += vec3(0.050, 0.045, 0.038) * _nFrontLift * onOuterWall * (1.0 - isBlue);
+              float _nicheCool = (1.0 - smoothstep(0.05, 0.34, depthMul)) * onOuterWall * (1.0 - isBlue);
+              outgoingLight *= mix(vec3(1.0), vec3(0.84, 0.83, 0.90), _nicheCool * 0.58);
               // Chiseled limestone relief along carved hieroglyphs & ashlar seams: break flat printed-ink fills with rough stone grain & warm raking bevels (SR2 05)
               float _chisel = 0.0;
               if (depthMul > 0.06${tier === 'rough' ? ' && luma > 0.008' : ''}) {
