@@ -41,12 +41,16 @@ export const POUR_HALO = {
   name: 'gallery_floor_mist_halo',
   /** The mesh says which made part it is more of (parts row gallery.floor-mist). */
   part: 'floor_mist',
-  /** Warm gold, a little yellower than the mist cards' own colour. */
-  color: [1.0, 0.7, 0.36] as const,
+  /**
+   * Warm gold. The halo's light is added before the picture is made ready for the screen, where faint light is
+   * lifted and loses its colour (MEASURED on the first try: 1 : 0.70 : 0.36 here came out near grey), so green and
+   * blue are held well down and the gains below are small.
+   */
+  color: [1.0, 0.5, 0.15] as const,
   /** A sheet lies this far above the floor (m), clear of the sand drifts' crests in the aisle. */
   sheetLift: 0.3,
   /** Shape of a veil: how wide its glow is (share of half its width), where it is brightest and how fast it thins upward. */
-  veil: { spreadX: 0.56, foot: 0.14, spreadUp: 0.4 },
+  veil: { spreadX: 0.56, foot: 0.14, spreadUp: 0.42 },
   /** Shape of a sheet: its glow as shares of its half width and half length. */
   sheet: { spreadX: 0.5, spreadZ: 0.52 },
   /** The mist map lifts the glow from this share (map black) to all of it (map white). */
@@ -62,10 +66,10 @@ export const POUR_HALO = {
   edgeTo: 0.6,
   renderOrder: 7,
   cards: [
-    { kind: 'veil', x: CONE_X, z: CONE_Z - 0.9, width: 7.2, reach: 3.4, gain: 0.1, phase: 0.11 },
-    { kind: 'veil', x: CONE_X, z: CONE_Z - 5.5, width: 8.0, reach: 4.0, gain: 0.07, phase: 0.47 },
-    { kind: 'veil', x: CONE_X, z: CONE_Z - 10.5, width: 8.6, reach: 4.4, gain: 0.05, phase: 0.83 },
-    { kind: 'sheet', x: CONE_X, z: CONE_Z - 1.5, width: 6.0, reach: 14.0, gain: 0.05, phase: 0.29 },
+    { kind: 'veil', x: CONE_X, z: CONE_Z - 0.9, width: 7.2, reach: 3.4, gain: 0.032, phase: 0.11 },
+    { kind: 'veil', x: CONE_X, z: CONE_Z - 5.5, width: 8.0, reach: 4.0, gain: 0.022, phase: 0.47 },
+    { kind: 'veil', x: CONE_X, z: CONE_Z - 10.5, width: 8.6, reach: 4.4, gain: 0.013, phase: 0.83 },
+    { kind: 'sheet', x: CONE_X, z: CONE_Z - 1.5, width: 6.0, reach: 14.0, gain: 0.014, phase: 0.29 },
   ] as readonly PourHaloCard[],
 } as const;
 
@@ -158,9 +162,7 @@ const HALO_FRAG = /* glsl */ `
     float mist = texture2D( uDensity, uDensityAt.xy + at * uDensityAt.zw ).r;
     float near = smoothstep( ${f(POUR_HALO.nearFrom)}, ${f(POUR_HALO.nearTo)}, vDepth );
     float a = env * mix( ${f(POUR_HALO.mistFloor)}, 1.0, mist ) * near * seen * vCard.y * uShare;
-    // half a step of the screen's 256, spread from pixel to pixel, so the faint glow over the dark has no bands
-    a += ( fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( 0.06711056, 0.00583715 ) ) ) ) - 0.5 ) * 0.004 * step( 0.002, a );
-    if ( a < 0.0015 ) discard;
+    if ( a < 0.0002 ) discard;
     gl_FragColor = vec4( uColor * a, 1.0 );
   }
 `;

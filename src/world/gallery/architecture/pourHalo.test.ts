@@ -194,14 +194,14 @@ describe('the warm mist round the sand pour: its shape', () => {
     }
   });
 
-  it('stays subtle: no card adds more than 0.12 of its colour, all four together no more than 0.3', () => {
+  it('stays subtle: no card adds more than 0.05 of its colour, all four together no more than 0.1', () => {
     const gains = POUR_HALO.cards.map((c) => c.gain);
-    expect(Math.max(...gains)).toBeLessThanOrEqual(0.12);
-    expect(gains.reduce((n, g) => n + g, 0)).toBeLessThanOrEqual(0.3);
+    expect(Math.max(...gains)).toBeLessThanOrEqual(0.05);
+    expect(gains.reduce((n, g) => n + g, 0)).toBeLessThanOrEqual(0.1);
     expect(Math.min(...gains)).toBeGreaterThan(0);
-    // warm gold: red over green over blue
-    expect(POUR_HALO.color[0]).toBeGreaterThan(POUR_HALO.color[1]);
-    expect(POUR_HALO.color[1]).toBeGreaterThan(POUR_HALO.color[2]);
+    // warm gold: red well over green, green well over blue
+    expect(POUR_HALO.color[0]).toBeGreaterThanOrEqual(2 * POUR_HALO.color[1]);
+    expect(POUR_HALO.color[1]).toBeGreaterThanOrEqual(2 * POUR_HALO.color[2]);
     expect(POUR_HALO.mistFloor).toBeGreaterThan(0);
     expect(POUR_HALO.mistFloor).toBeLessThan(1);
   });
