@@ -1,11 +1,11 @@
 {
   "privateRepo": "Desert-Tomb-Expedition-Sound",
-  "privateRepoBranch": "candidate/sound-495jb",
-  "privateRepoCommit": "05dbde8c9ce6534336d1cf9d996cf1fe2f95068c",
+  "privateRepoBranch": "candidate/sound-stop2-gen",
+  "privateRepoCommit": "c116fbdad9f8ad18e4b5af5cf3ccc15788e204b3",
   "packs": {
-    "pack_beds.mp3": "1eac643f899775f444575a8eaf288b3687a14ea0d860aef2e6d384ceccc8520b",
-    "pack_core.mp3": "0b8007865ad8116a910be13f02a5f1124bf7ab8609e34aee2fdffe7ab0957ea3",
-    "pack_creatures_escape.mp3": "448b89b1e03744c1f02b5adbadb1263f2b2d4de88f2319c2f373f3873afa21e6",
-    "pack_mechanisms.mp3": "7129f0e31d53f80834670209ab65271b7a7da5fde346da5637ffdfd4e9239dc4"
+    "pack_beds.mp3": "071fd17ddb1887c765c77500f0cbba5b6375d1cf0d0456e1bfe8dded27a93ba2",
+    "pack_core.mp3": "356cf7507e2abf61e1be8dd944fb793d76ff97c2578e0c3b4bddff8a36f0381f",
+    "pack_creatures_escape.mp3": "27a9f8b088d78c30eb2487934d84167c1d187715bc197687edf3a70b64e6586d",
+    "pack_mechanisms.mp3": "2b5e4710bc1130fb1a555fed2c3a7b7dd1e77cbe136ed81136cc5937cfc513e3"
   }
 }
