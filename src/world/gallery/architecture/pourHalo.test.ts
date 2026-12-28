@@ -34,19 +34,19 @@ const loadedMap = (): THREE.Texture => {
 const STRIP = [0.384765625, 0.8565573770491803, 0.1875, 0.06557377049180328];
 
 describe('the warm mist round the sand pour: what it is made of', () => {
-  it('is one mesh of 4 cards and 8 triangles, with points, map coordinates and what each card is', () => {
+  it('is one mesh of 5 cards and 10 triangles, with points, map coordinates and what each card is', () => {
     const rig = createPourHalo({ density: loadedMap(), densityAt: STRIP });
     expect(rig.mesh).toBeInstanceOf(THREE.Mesh);
     expect(rig.mesh.name).toBe(POUR_HALO.name);
     expect(rig.mesh.children).toHaveLength(0);
-    expect(POUR_HALO.cards).toHaveLength(4);
-    expect(rig.triangles).toBe(8);
+    expect(POUR_HALO.cards).toHaveLength(5);
+    expect(rig.triangles).toBe(10);
     const g = rig.mesh.geometry;
     expect(g.type).toBe('BufferGeometry');
-    expect(g.getIndex()!.count / 3).toBe(8);
-    expect(g.getAttribute('position').count).toBe(16);
-    expect(g.getAttribute('uv').count).toBe(16);
-    expect(g.getAttribute('aCard').count).toBe(16);
+    expect(g.getIndex()!.count / 3).toBe(10);
+    expect(g.getAttribute('position').count).toBe(20);
+    expect(g.getAttribute('uv').count).toBe(20);
+    expect(g.getAttribute('aCard').count).toBe(20);
     rig.dispose();
   });
 
@@ -103,7 +103,7 @@ describe('the warm mist round the sand pour: where it stands', () => {
   });
 
   it('stands its veils behind the sand cone, towards the dark doorway, the farther the fainter and the wider', () => {
-    const veils = POUR_HALO.cards.filter((c) => c.kind === 'veil');
+    const veils = POUR_HALO.cards.filter((c) => c.kind === 'veil' && c.z < GALLERY_SAND_CONE.centre[2]);
     expect(veils).toHaveLength(3);
     veils.forEach((c, k) => {
       expect(c.x).toBe(GALLERY_SAND_CONE.centre[0]);
@@ -114,6 +114,21 @@ describe('the warm mist round the sand pour: where it stands', () => {
         expect(c.width).toBeGreaterThan(veils[k - 1]!.width);
       }
     });
+  });
+
+  it('stands one low veil before the cone, over the mid-aisle floor: the lowest and the faintest of the veils', () => {
+    const veils = POUR_HALO.cards.filter((c) => c.kind === 'veil');
+    const before = veils.filter((c) => c.z > GALLERY_SAND_CONE.centre[2]);
+    expect(before).toHaveLength(1);
+    const b = before[0]!;
+    expect(b.x).toBe(GALLERY_SAND_CONE.centre[0]);
+    expect(b.z - GALLERY_SAND_CONE.centre[2]).toBeGreaterThan(1);
+    expect(b.z - GALLERY_SAND_CONE.centre[2]).toBeLessThan(5);
+    for (const c of veils) {
+      if (c === b) continue;
+      expect(b.reach).toBeLessThan(c.reach);
+      expect(b.gain).toBeLessThan(c.gain);
+    }
   });
 
   it('lays its one sheet over the mid-aisle floor round the cone, above the floor and below the knee', () => {
@@ -194,10 +209,10 @@ describe('the warm mist round the sand pour: its shape', () => {
     }
   });
 
-  it('stays subtle: no card adds more than 0.05 of its colour, all four together no more than 0.1', () => {
+  it('stays subtle: no card adds more than 0.05 of its colour, all five together no more than 0.12', () => {
     const gains = POUR_HALO.cards.map((c) => c.gain);
     expect(Math.max(...gains)).toBeLessThanOrEqual(0.05);
-    expect(gains.reduce((n, g) => n + g, 0)).toBeLessThanOrEqual(0.1);
+    expect(gains.reduce((n, g) => n + g, 0)).toBeLessThanOrEqual(0.12);
     expect(Math.min(...gains)).toBeGreaterThan(0);
     // warm gold: red well over green, green well over blue
     expect(POUR_HALO.color[0]).toBeGreaterThanOrEqual(2 * POUR_HALO.color[1]);

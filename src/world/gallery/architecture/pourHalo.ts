@@ -1,12 +1,13 @@
 // The warm mist round the sand pour (Merge 173 polish round, Gallery Hall, area 7).
 //
 // The lit aisle used to end in a hard line where the floor met the dark of the far bays. Here is a little more
-// of the hall's own floor mist, standing where the falling sand lands: three soft veils across the aisle (at the
-// sand cone, half way to the dark, and just before the far curtain) and one low sheet over the mid-aisle floor.
+// of the hall's own floor mist, standing where the falling sand lands: three soft veils across the aisle behind the
+// sand cone (at the cone, half way to the dark, and just before the far curtain), one low veil before it and one low
+// sheet over the mid-aisle floor.
 // Together they lay a faint golden halo round the cone that thins upward and outward, so the lit floor runs into
 // the shadowed far doorway without an edge.
 //
-// - One mesh, one draw, 8 triangles; no new file is fetched. The mist in it is read from the made floor-mist map
+// - One mesh, one draw, 10 triangles; no new file is fetched. The mist in it is read from the made floor-mist map
 //   (maps/floor_mist_density.png, parts row gallery.floor-mist), the same picture the hall's mist cards read.
 // - It follows the share of torches lit, as the rest of the air does: with none lit its material is not drawn
 //   and the dark hall stays as dark as it was.
@@ -66,10 +67,13 @@ export const POUR_HALO = {
   edgeTo: 0.6,
   renderOrder: 7,
   cards: [
-    { kind: 'veil', x: CONE_X, z: CONE_Z - 0.9, width: 7.2, reach: 3.4, gain: 0.032, phase: 0.11 },
-    { kind: 'veil', x: CONE_X, z: CONE_Z - 5.5, width: 8.0, reach: 4.0, gain: 0.022, phase: 0.47 },
-    { kind: 'veil', x: CONE_X, z: CONE_Z - 10.5, width: 8.6, reach: 4.4, gain: 0.013, phase: 0.83 },
-    { kind: 'sheet', x: CONE_X, z: CONE_Z - 1.5, width: 6.0, reach: 14.0, gain: 0.014, phase: 0.29 },
+    // behind the cone, towards the dark doorway: the farther the wider and the fainter
+    { kind: 'veil', x: CONE_X, z: CONE_Z - 0.9, width: 7.2, reach: 3.4, gain: 0.038, phase: 0.11 },
+    { kind: 'veil', x: CONE_X, z: CONE_Z - 5.5, width: 8.0, reach: 4.0, gain: 0.026, phase: 0.47 },
+    { kind: 'veil', x: CONE_X, z: CONE_Z - 10.5, width: 8.6, reach: 4.4, gain: 0.015, phase: 0.83 },
+    // before the cone, low over the mid-aisle floor
+    { kind: 'veil', x: CONE_X, z: CONE_Z + 3.0, width: 6.6, reach: 2.0, gain: 0.012, phase: 0.65 },
+    { kind: 'sheet', x: CONE_X, z: CONE_Z - 1.5, width: 6.0, reach: 14.0, gain: 0.02, phase: 0.29 },
   ] as readonly PourHaloCard[],
 } as const;
 
