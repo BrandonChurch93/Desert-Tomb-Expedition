@@ -860,22 +860,24 @@ export class ScorpionRig {
     pushContouredShadowStrip(-wingX, flatY, uForX(-wingX), wingX, flatY, uForX(wingX));
     pushContouredShadowStrip(wingX, flatY, uForX(wingX), shadowHalfW, outerY, uMax);
 
-    // 7b. Heavier billowing kicked-up sand-dust plumes anchored around the planted tarsus tips (SR3 09 Scorpion A)
-    // + backlit golden-amber gallery mist veils behind the silhouette (same batched mesh: 0 extra draws, 0 extra textures)
+    // 7b. Soft billowing kicked-up sand-dust plumes anchored around the planted tarsus tips (SR3 09 Scorpion A)
+    // + backlit golden-amber gallery mist veils behind the silhouette (same batched mesh: 0 extra draws, 0 extra textures).
+    // UV lanes: u in [0, 0.5] samples the baked foot-contact shadow; u in [1, 2] renders procedural soft leg dust plumes;
+    // u in [2, 3] renders procedural soft backlit gallery mist veils (zero texel magnification / blocky tiles at any distance).
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const s = sideIdx === 0 ? -1 : 1;
       // Front-foot kicked-up sand cloud centered on F0 (|x|=1.92, z=+1.35)
-      pushFxQuad(s * 1.92, 0.78, 1.38, 3.20, 2.08, -0.16, s * -0.16, 0.506, 0.994, 1.0, 0.96, 0.86, 1.0);
+      pushFxQuad(s * 1.92, 0.78, 1.38, 3.20, 2.08, -0.16, s * -0.16, 1.0, 2.0, 1.0, 0.96, 0.86, 1.0);
       // Mid-foot kicked-up sand cloud centered on F1 (|x|=2.16, z=+0.54)
-      pushFxQuad(s * 2.16, 0.70, 0.54, 2.90, 1.84, -0.18, s * -0.12, 0.506, 0.994, 1.0, 0.94, 0.84, 0.98);
+      pushFxQuad(s * 2.16, 0.70, 0.54, 2.90, 1.84, -0.18, s * -0.12, 1.0, 2.0, 1.0, 0.94, 0.84, 0.96);
       // Rear-foot sand plume hugging F2/F3 (|x|=1.95, z=-0.68)
-      pushFxQuad(s * 1.95, 0.62, -0.68, 2.55, 1.62, -0.20, 0, 0.506, 0.994, 0.98, 0.91, 0.80, 0.92);
+      pushFxQuad(s * 1.95, 0.62, -0.68, 2.55, 1.62, -0.20, 0, 1.0, 2.0, 0.98, 0.91, 0.80, 0.90);
       // Low inner-belly kicked-up sand drift under the anterior legs & pedipalps
-      pushFxQuad(s * 1.12, 0.48, 1.02, 2.30, 1.36, -0.22, s * -0.10, 0.506, 0.994, 1.0, 0.93, 0.82, 0.74);
+      pushFxQuad(s * 1.12, 0.48, 1.02, 2.30, 1.36, -0.22, s * -0.10, 1.0, 2.0, 1.0, 0.93, 0.82, 0.72);
     }
     // Backlit warm golden-amber gallery mist veils behind the scorpion carapace & raised tail silhouette
-    pushFxQuad(0, 1.62, -1.62, 6.80, 3.30, -0.06, 0, 0.506, 0.994, 1.0, 0.84, 0.56, 0.42);
-    pushFxQuad(0, 2.04, -2.35, 8.00, 3.90, -0.04, 0, 0.506, 0.994, 1.0, 0.78, 0.48, 0.34);
+    pushFxQuad(0, 1.62, -1.62, 6.80, 3.30, -0.06, 0, 2.0, 3.0, 1.0, 0.84, 0.56, 0.42);
+    pushFxQuad(0, 2.04, -2.35, 8.00, 3.90, -0.04, 0, 2.0, 3.0, 1.0, 0.78, 0.48, 0.34);
 
     const shadowGeo = new THREE.BufferGeometry();
     shadowGeo.setAttribute('position', new THREE.Float32BufferAttribute(fxPositions, 3));
@@ -889,7 +891,7 @@ export class ScorpionRig {
       map: shadowTex,
       vertexColors: true,
       transparent: true,
-      alphaTest: 0.015,
+      alphaTest: 0,
       opacity: 1.0,
       depthWrite: false,
       side: THREE.FrontSide,
@@ -897,6 +899,45 @@ export class ScorpionRig {
       polygonOffsetFactor: -2,
       polygonOffsetUnits: -2,
     });
+    shadowMat.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        `#ifdef USE_MAP
+          if ( vMapUv.x < 1.0 ) {
+            vec4 sampledDiffuseColor = texture2D( map, vMapUv );
+            diffuseColor *= sampledDiffuseColor;
+          } else if ( vMapUv.x < 2.0 ) {
+            // Smooth procedural billowing sand-dust plume in linear RGB (resolution-independent at every distance)
+            vec2 p = vec2( vMapUv.x - 1.5, vMapUv.y - 0.5 ) * 2.0;
+            float r2 = dot( p * vec2( 1.08, 1.22 ), p * vec2( 1.08, 1.22 ) );
+            float env = max( 0.0, 1.0 - r2 );
+            env = env * env * env;
+            vec2 dC = ( p - vec2( 0.0, 0.16 ) ) * vec2( 1.35, 1.55 );
+            vec2 dL = ( p - vec2( -0.36, 0.04 ) ) * vec2( 1.75, 1.65 );
+            vec2 dR = ( p - vec2( 0.36, 0.06 ) ) * vec2( 1.75, 1.65 );
+            float lobe = max( 0.0, 1.0 - dot( dC, dC ) ) * 0.68
+              + max( 0.0, 1.0 - dot( dL, dL ) ) * 0.44
+              + max( 0.0, 1.0 - dot( dR, dR ) ) * 0.44;
+            float wisp = 0.74 + 0.26 * sin( p.x * 4.1 + sin( p.y * 3.0 ) ) * cos( p.y * 3.6 - cos( p.x * 2.6 ) );
+            float plume = clamp( env * ( 0.38 + lobe * 0.85 ) * wisp, 0.0, 1.0 );
+            vec3 sandCol = mix( vec3( 0.22, 0.145, 0.065 ), vec3( 0.10, 0.062, 0.026 ), smoothstep( -0.4, 0.6, p.y ) );
+            diffuseColor *= vec4( sandCol, clamp( plume * 0.25, 0.0, 0.28 ) );
+          } else {
+            // Smooth procedural backlit golden-amber gallery mist veil in linear RGB (zero texel blocks, zero hard edge)
+            vec2 p = vec2( vMapUv.x - 2.5, vMapUv.y - 0.5 ) * 2.0;
+            float r2 = dot( p * vec2( 1.10, 1.18 ), p * vec2( 1.10, 1.18 ) );
+            float env = max( 0.0, 1.0 - r2 );
+            float env2 = env * env;
+            env = env2 * env2;
+            float drift = 0.80 + 0.20 * sin( p.x * 2.7 + p.y * 1.3 ) * cos( p.y * 2.3 - p.x * 1.1 );
+            float haze = clamp( env * drift, 0.0, 1.0 );
+            vec3 mistCol = mix( vec3( 0.30, 0.175, 0.055 ), vec3( 0.13, 0.068, 0.020 ), smoothstep( -0.5, 0.7, p.y ) );
+            diffuseColor *= vec4( mistCol, clamp( haze * 0.26, 0.0, 0.26 ) );
+          }
+        #endif`,
+      );
+    };
+    shadowMat.customProgramCacheKey = () => 'scorpion-fx-haze-v2';
     this.contactShadow = new THREE.Mesh(shadowGeo, shadowMat);
     markHeroPart(this.contactShadow, 'scorpion_contact_shadow');
     this.contactShadow.castShadow = false;
