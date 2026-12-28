@@ -48,34 +48,42 @@ export function createBridgeEnvMap(): THREE.DataTexture {
       const dotLeftBowl = Math.max(0, dx * -0.45 + dy * -0.18 + dz * -0.87);
       const dotRightBowl = Math.max(0, dx * 0.45 + dy * -0.18 + dz * -0.87);
       const bowlGlow =
-        Math.pow(dotLeftBowl, 5.0) * 1.35 +
-        Math.pow(dotRightBowl, 5.0) * 1.35 +
-        Math.pow(dotLeftBowl, 22.0) * 2.2 +
-        Math.pow(dotRightBowl, 22.0) * 2.2;
+        Math.pow(dotLeftBowl, 4.5) * 1.65 +
+        Math.pow(dotRightBowl, 4.5) * 1.65 +
+        Math.pow(dotLeftBowl, 20.0) * 2.6 +
+        Math.pow(dotRightBowl, 20.0) * 2.6;
 
       // Broad warm dusty glow above the far gilded doorway (-Z, upper-mid)
-      const dotFarGlow = Math.max(0, dy * 0.34 + dz * -0.94);
-      const farGlow = Math.pow(dotFarGlow, 3.2) * 0.95;
+      const dotFarGlow = Math.max(0, dy * 0.30 + dz * -0.95);
+      const farGlow = Math.pow(dotFarGlow, 2.8) * 1.25;
 
-      // Near oil basin + symmetric warm chamber wall bounce (+Z) so near faces of all 4 bronze blades catch firelight
-      const dotNearFire = Math.max(0, dx * -0.45 + dy * -0.18 + dz * 0.87);
-      const dotNearBounce = Math.max(0, dx * 0.35 + dy * -0.10 + dz * 0.93);
-      const nearGlow = Math.pow(dotNearFire, 3.2) * 0.82 + Math.pow(dotNearBounce, 3.0) * 0.72;
+      // Near oil basin + warm golden chamber bounce (+Z) so camera-facing faces of all 4 curved bronze blades catch warm brushed gilded-bronze highlights (Merge 173 polish)
+      const dotNearFire = Math.max(0, dx * -0.42 + dy * -0.12 + dz * 0.90);
+      const dotNearBounce = Math.max(0, dx * 0.38 + dy * 0.04 + dz * 0.92);
+      const dotFrontBroad = Math.max(0, dy * 0.12 + dz * 0.99);
+      const nearGlow =
+        Math.pow(dotNearFire, 2.6) * 1.35 +
+        Math.pow(dotNearBounce, 2.4) * 1.25 +
+        Math.pow(dotFrontBroad, 2.0) * 0.68;
 
       // Warm sandstone side walls (+/-X) catching firelight
-      const sideWalls = Math.pow(Math.abs(dx), 2.0) * horizon * lowerChasm * 0.42;
+      const sideWalls = Math.pow(Math.abs(dx), 2.0) * horizon * lowerChasm * 0.56;
 
-      // Combine with pale warm-ivory firelight proportions so aged bronze & hammered gold gleam without orange wash
+      // Combine with warm brushed gilded-bronze firelight proportions
       const fireEnergy = bowlGlow + farGlow + nearGlow + sideWalls;
-      r += fireEnergy * 1.0;
-      g += fireEnergy * 0.78;
-      b += fireEnergy * 0.50;
+      r += fireEnergy * 1.06;
+      g += fireEnergy * 0.76;
+      b += fireEnergy * 0.38;
 
-      // Crisp hot-white specular peaks from the two far-ledge fire bowls
-      const hotPeak = Math.pow(dotLeftBowl, 28.0) + Math.pow(dotRightBowl, 28.0);
-      r += hotPeak * 1.1;
-      g += hotPeak * 0.96;
-      b += hotPeak * 0.72;
+      // Crisp warm-gold specular peaks from the two far-ledge fire bowls & front bounce
+      const hotPeak =
+        Math.pow(dotLeftBowl, 26.0) +
+        Math.pow(dotRightBowl, 26.0) +
+        Math.pow(dotNearFire, 18.0) * 0.65 +
+        Math.pow(dotNearBounce, 18.0) * 0.55;
+      r += hotPeak * 1.15;
+      g += hotPeak * 0.92;
+      b += hotPeak * 0.54;
 
       const idx = (y * width + x) * 4;
       data[idx] = clampByte(r);

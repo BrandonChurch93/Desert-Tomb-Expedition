@@ -293,6 +293,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
   let lastFireFactor = 0;
   let builtEmberMat: THREE.MeshStandardMaterial | null = null;
   let builtSlabsMat: THREE.MeshStandardMaterial | null = null;
+  let builtFarDoorMat: THREE.MeshStandardMaterial | null = null;
+  let builtBladeMat: THREE.MeshStandardMaterial | null = null;
 
   const applyFires = (t: number): void => {
     const { amplitude, primaryHz, secondaryHz } = BRIDGE_LIGHTING.flicker;
@@ -373,6 +375,12 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
     }
     if (builtSlabsMat) {
       builtSlabsMat.emissiveIntensity = 0.22 * lastFireFactor;
+    }
+    if (builtFarDoorMat) {
+      builtFarDoorMat.emissiveIntensity = 0.11 * lastFireFactor;
+    }
+    if (builtBladeMat) {
+      builtBladeMat.emissiveIntensity = 0.11 * lastFireFactor;
     }
     litAir.update(t, farBowlsFactor);
     geom.dustMotes.visible = anyLit;
@@ -499,6 +507,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             if (loadedBlades) {
               bladeAsset = loadedBlades;
               applyBridgeBladeAsset(blades, loadedBlades);
+              const bladeBaseEnv = 2.15;
+              loadedBlades.material.envMapIntensity = bladeBaseEnv * lastFireFactor;
+              loadedBlades.material.emissiveIntensity = 0.11 * lastFireFactor;
+              bkEnvEntries.push({ mat: loadedBlades.material, baseIntensity: bladeBaseEnv });
+              builtBladeMat = loadedBlades.material;
             } else {
               for (const sb of savedBlades) {
                 sb.mesh.geometry = sb.geometry;
@@ -929,17 +942,23 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           vec3 pitHazeCol = mix(vec3(0.005, 0.003, 0.0015), vec3(0.032, 0.018, 0.007), pitHazeY * pitHazeY);
                           totalEmissiveRadiance += pitHazeCol * pitHazeY * pitZGrad * (0.76 + 0.24 * (1.0 - pitMortarMask)) * (0.60 + 0.40 * bridgeDeckShadow) * chasmInterior * fireDrive;
                         }
-                        // Smooth radially graded golden-amber brazier firelight bloom climbing the far wall & flanking sandstone side walls (driven by far fire bowls, 0 when unlit, Order 495ha)
-                        vec3 farStone = mix(diffuseColor.rgb, vec3(0.56, 0.48, 0.37), 0.28) * (1.0 - max(texMortarDeep, farUpperMortar) * 0.28);
+                        // Smooth radially graded golden-amber brazier firelight bloom climbing the far wall & flanking sandstone side walls (driven by far fire bowls, 0 when unlit, Merge 173 polish)
+                        vec3 farStone = mix(diffuseColor.rgb, vec3(0.58, 0.49, 0.36), 0.30) * (1.0 - max(texMortarDeep, farUpperMortar) * 0.26);
                         if (uBridgeFarFireShare > 0.001) {
-                          vec3 dFar = vec3(abs(vBridgeWorldPos.x) - 2.15, (vBridgeWorldPos.y + 2.35) * 0.64, (vBridgeWorldPos.z + 63.85) * 0.44);
+                          vec3 dFar = vec3(abs(vBridgeWorldPos.x) - 2.15, (vBridgeWorldPos.y + 2.35) * 0.62, (vBridgeWorldPos.z + 63.85) * 0.42);
                           float farDist2 = dot(dFar, dFar);
-                          float farCore = exp(-farDist2 * 0.42);
-                          float farHalo = exp(-farDist2 * 0.11);
-                          float farUpPlume = smoothstep(-3.48, -2.55, vBridgeWorldPos.y) * (1.0 - smoothstep(0.95, 3.40, vBridgeWorldPos.y));
-                          float farGrad = (farCore * 1.05 + farHalo * 0.56) * farUpPlume * (1.0 - farBrazierSoot * 0.26);
-                          vec3 farFireCol = mix(vec3(0.56, 0.31, 0.11), vec3(1.18, 0.68, 0.24), farCore);
+                          float farCore = exp(-farDist2 * 0.38);
+                          float farHalo = exp(-farDist2 * 0.10);
+                          float farUpPlume = smoothstep(-3.48, -2.55, vBridgeWorldPos.y) * (1.0 - smoothstep(1.05, 3.60, vBridgeWorldPos.y));
+                          float farGrad = (farCore * 1.32 + farHalo * 0.76) * farUpPlume * (1.0 - farBrazierSoot * 0.24);
+                          vec3 farFireCol = mix(vec3(0.64, 0.35, 0.11), vec3(1.36, 0.78, 0.26), farCore);
                           totalEmissiveRadiance += farStone * farFireCol * farGrad * uBridgeFarFireShare;
+                          // Warm golden halo spilling from the far sun-disc doorway onto its surrounding stone wall (0 when unlit)
+                          if (vBridgeWorldPos.z < -63.6 && vBridgeWorldPos.y > -2.8 && vBridgeWorldPos.y < 3.4) {
+                            vec3 dSun = vec3(vBridgeWorldPos.x * 0.56, (vBridgeWorldPos.y - 0.15) * 0.52, (vBridgeWorldPos.z + 64.95) * 0.85);
+                            float sunHalo = exp(-dot(dSun, dSun) * 0.55) * (1.0 - max(texMortarDeep, farUpperMortar) * 0.42);
+                            totalEmissiveRadiance += farStone * vec3(0.52, 0.33, 0.10) * sunHalo * uBridgeFarFireShare;
+                          }
                           // Subtle cool-dusty sandstone chamber bounce across upper-mid side walls (fades into cool shadowed foreground corners, preserves deep chasm below y = -3.35)
                           if (sideWallMask > 0.001 && vBridgeWorldPos.y > -3.35) {
                             float dustyWallY = smoothstep(-3.30, -2.10, vBridgeWorldPos.y) * (1.0 - smoothstep(1.20, 3.80, vBridgeWorldPos.y));
@@ -1095,10 +1114,11 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               for (const d of farDoorGilded.disposables) {
                 if (d !== farDoorGilded.material) extraDisposables.push(d);
               }
-              const baseIntensity = 1.05;
+              const baseIntensity = 1.38;
               farDoorGilded.material.envMapIntensity = baseIntensity * lastFireFactor;
-              farDoorGilded.material.emissiveIntensity = 0.03 * lastFireFactor;
+              farDoorGilded.material.emissiveIntensity = 0.11 * lastFireFactor;
               bkEnvEntries.push({ mat: farDoorGilded.material, baseIntensity });
+              builtFarDoorMat = farDoorGilded.material;
             }
             if (oilBasin) {
               for (const d of oilBasin.disposables) {
