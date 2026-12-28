@@ -94,6 +94,21 @@ export async function attachTreasuryScorpionJewel(
     roughness: 1.0,
     metalness: 1.0,
   });
+  // Warm golden-amber rim glint on hammered gold scorpion carapace (preserving lapis blue inlay, SR3 05)
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <lights_fragment_end>',
+      `#include <lights_fragment_end>
+      {
+        float _sjGold = 1.0 - step(diffuseColor.r * 0.85, diffuseColor.b);
+        float _sjFres = 1.0 - abs(dot(geometryNormal, geometryViewDir));
+        float _sjKey = pow(clamp(dot(geometryNormal, normalize(vec3(-0.62, 0.70, 0.35))), 0.0, 1.0), 3.0);
+        reflectedLight.directSpecular *= mix(vec3(1.0), vec3(1.22, 1.06, 0.78), _sjGold);
+        reflectedLight.indirectSpecular += vec3(0.24, 0.145, 0.034) * _sjGold * (_sjFres * _sjFres * 0.85 + _sjKey * 0.95);
+      }`,
+    );
+  };
+  material.customProgramCacheKey = () => 'treasury-scorpion-jewel-glint-v1';
 
   const standin = isPartStandIn(TREASURY_SCORPION_JEWEL_PART_ID);
   foundMesh.name = 'treasury_gold_scorpion_jewel';
