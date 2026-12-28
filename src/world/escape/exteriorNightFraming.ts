@@ -1108,7 +1108,7 @@ totalEmissiveRadiance += vec3(0.036, 0.052, 0.090) * vRkCliffRim
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
   });
-  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v19';
+  mouthRockMat.customProgramCacheKey = () => 'escape-mouth-rock-bounce-v20';
   mouthRockMat.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -1174,12 +1174,14 @@ varying vec3 vMrEmisAdd;`,
   float upperLedge = smoothstep(0.06, 0.72, wn.y);
   float rimHeight = smoothstep(-0.35, 3.6, wp.y);
   float cliffRimMask = clamp(edgeFresnel * 0.78 + upperLedge * 0.55, 0.0, 1.0) * (0.35 + 0.65 * rimHeight);
-  // Subtle silvery-blue moonlit rim catchlight tracing the foreground canyon framing rock edges (SR4 13b)
-  float framingCliffEdge = rimFresnel * (0.42 + 0.58 * smoothstep(-0.22, 0.68, wn.y)) * smoothstep(-0.95, 1.2, wp.y) * cliffMask;
+  // Refined silvery-blue moonlight rim tracing the exterior canyon mouth silhouette & foreground rock crests (SR4 13b)
+  float cliffSilhouetteRim = pow(clamp(ndv, 0.0, 1.0), 1.85) * smoothstep(-1.1, 0.4, wp.y) * cliffMask;
+  float framingCliffEdge = rimFresnel * (0.48 + 0.52 * smoothstep(-0.22, 0.68, wn.y)) * smoothstep(-0.95, 1.2, wp.y) * cliffMask;
   float framingBoulderEdge = rimFresnel * smoothstep(0.06, 0.72, wn.y) * smoothstep(-1.18, -0.78, wp.y) * lowRockMask;
   vec3 cliffMoonRim = vec3(0.20, 0.27, 0.44) * cliffRimMask * cliffMask
-    + vec3(0.24, 0.34, 0.52) * framingCliffEdge
-    + vec3(0.16, 0.23, 0.36) * framingBoulderEdge;
+    + vec3(0.32, 0.46, 0.68) * cliffSilhouetteRim
+    + vec3(0.22, 0.32, 0.50) * framingCliffEdge
+    + vec3(0.14, 0.21, 0.34) * framingBoulderEdge;
 
   // Cool moonlit bounce along the far-right canyon wall's lower stepped limestone strata
   // (mouthRightGeo sits at world x ≈ 1..5.5 vs mouthLeftGeo at x ≈ 10..14; both inward and camera-facing
@@ -1214,17 +1216,18 @@ varying vec3 vMrEmisAdd;`,
   float warmNdotL = max(0.0, dot(wn, toLamp / max(lampDist, 0.001)));
   float lowMask = 1.0 - smoothstep(-0.4, 3.2, wp.y);
   float warmAtten = clamp(1.0 - lampDist / 48.0, 0.0, 1.0);
-  vec3 warmBounce = vec3(0.29, 0.155, 0.058) * warmNdotL * lowMask * warmAtten;
-  vec3 fgLampRim = vec3(0.048, 0.024, 0.008) * (warmNdotL * warmNdotL) * (0.45 + 0.55 * edgeFresnel) * lowRockMask * warmAtten;
+  vec3 warmBounce = vec3(0.34, 0.185, 0.068) * warmNdotL * lowMask * warmAtten;
+  vec3 fgLampRim = vec3(0.115, 0.062, 0.018) * (warmNdotL * warmNdotL) * (0.45 + 0.55 * edgeFresnel) * lowRockMask * warmAtten;
 
   float sideFace = 1.0 - smoothstep(0.35, 0.82, wn.y);
-  vec3 sandstoneWarmth = vec3(0.06, 0.035, 0.018) * sideFace * lowRockMask;
-  // Subtle warm umber-sandstone bounce on the inward-facing canyon-mouth cliff strata
-  // from the expedition camp lantern so the framing walls read as warm desert sandstone (SR4 13b)
-  vec3 cliffSandstoneWarmth = vec3(0.095, 0.054, 0.026) * sideFace * cliffMask * (0.45 + 0.55 * warmNdotL) * smoothstep(-1.1, 0.2, wp.y);
+  vec3 sandstoneWarmth = vec3(0.075, 0.044, 0.020) * sideFace * lowRockMask;
+  // Subtle warm golden-amber sandstone bounce on the inward-facing canyon-mouth cliff strata
+  // from the foreground torch/mask & expedition camp lantern (SR4 13b)
+  vec3 cliffSandstoneWarmth = vec3(0.155, 0.088, 0.036) * sideFace * cliffMask * (0.45 + 0.55 * warmNdotL) * smoothstep(-1.1, 0.2, wp.y);
+  vec3 fgWarmTorchKiss = vec3(0.085, 0.046, 0.014) * sideFace * (0.35 + 0.65 * rimFresnel) * (1.0 - smoothstep(-0.35, 1.35, wp.y)) * smoothstep(-1.25, -0.55, wp.y) * cliffMask;
 
   vMrEmisScale = coolBounce + skyFactor * 0.65 + chippedCatch + warmBounce + sandstoneWarmth + cliffSandstoneWarmth + rightWallFill + leftWallFill;
-  vMrEmisAdd = skyFactor * vec3(0.06, 0.075, 0.11) + cliffMoonRim + rightWallCoolRim + leftWallCoolRim + lowBoulderMoonCatch + fgLampRim + vec3(0.018, 0.022, 0.032) * shelfSand;
+  vMrEmisAdd = skyFactor * vec3(0.06, 0.075, 0.11) + cliffMoonRim + rightWallCoolRim + leftWallCoolRim + lowBoulderMoonCatch + fgLampRim + fgWarmTorchKiss + vec3(0.018, 0.022, 0.032) * shelfSand;
 }`,
       );
     shader.fragmentShader = shader.fragmentShader

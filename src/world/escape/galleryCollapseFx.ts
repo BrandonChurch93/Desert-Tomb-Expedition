@@ -222,6 +222,34 @@ function buildMergedWallGlowGeometry(): THREE.BufferGeometry {
     0, 2.35, 0,
   );
 
+  // Subtle warm amber torch-backlit ember flecks drifting along the left & right
+  // torchlit flanks of the collapsing gallery without obstructing the central sightline (SR3 12)
+  const emberFlecks: Array<[number, number, number, number]> = [
+    [-2.72, 0.42, -101.2, 0.055],
+    [-2.38, 1.18, -100.1, 0.048],
+    [-1.88, 0.15, -99.4, 0.052],
+    [-2.52, 1.72, -98.2, 0.046],
+    [-1.56, 0.88, -97.1, 0.050],
+    [-2.14, -0.18, -96.0, 0.048],
+    [-1.42, 1.44, -94.6, 0.044],
+    [-1.92, 0.62, -92.8, 0.046],
+    [2.64, 0.52, -100.9, 0.055],
+    [2.26, 1.28, -99.8, 0.048],
+    [1.82, 0.24, -98.5, 0.052],
+    [2.44, 1.78, -97.0, 0.046],
+    [1.62, 0.96, -95.4, 0.050],
+    [2.05, -0.08, -93.9, 0.048],
+    [1.48, 1.48, -91.8, 0.044],
+    [1.96, 0.72, -89.6, 0.046],
+  ];
+  for (const [ex, ey, ez, er] of emberFlecks) {
+    pushQuad(
+      ex, ey, ez,
+      er, 0, 0.015,
+      0.010, er * 1.12, 0,
+    );
+  }
+
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
@@ -503,8 +531,8 @@ function buildForegroundDustFalloffGeometry(): THREE.BufferGeometry {
       cx, cy, cz,
       hw, 0, 0.06,
       skewX, hh, 0,
-      [1.02, 0.80, 0.46],
-      [0.42, 0.30, 0.16],
+      [1.26, 0.90, 0.44],
+      [0.66, 0.44, 0.20],
     );
   }
 
@@ -1068,7 +1096,7 @@ export class EscapeGalleryCollapseController {
     });
     // Upgrade foreground rubble slabs from flat matte brown into weathered pale Egyptian limestone
     // matching the Gallery paving, with fine mineral grain, sheared-edge strata, and torch rim catches (SR3 12).
-    flagMat.customProgramCacheKey = () => 'escape-foreground-flagstones-stone-v2';
+    flagMat.customProgramCacheKey = () => 'escape-foreground-flagstones-stone-v3';
     flagMat.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader
         .replace(
@@ -1114,10 +1142,12 @@ diffuseColor.rgb = fgStone;`,
         .replace(
           '#include <emissivemap_fragment>',
           `#include <emissivemap_fragment>
-// Subtle warm foreground sconce rim catch along fractured upper slab bevels
-float fgRim = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 3.0);
-float fgEdgeMask = clamp((1.0 - smoothstep(0.38, 0.88, normalize(vFgWorldNormal).y)) * 0.75 + 0.25, 0.0, 1.0);
-totalEmissiveRadiance += vec3(0.115, 0.072, 0.026) * fgRim * fgEdgeMask;`,
+// Warm amber torch-backlit sandstone rim catch along tumbling foreground rubble bevels
+float fgRim = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 2.35);
+vec3 fgWN = normalize(vFgWorldNormal);
+float fgEdgeMask = clamp((1.0 - smoothstep(0.38, 0.88, fgWN.y)) * 0.78 + 0.22, 0.0, 1.0);
+float fgSideCatch = smoothstep(0.16, 0.80, abs(fgWN.x)) * (0.48 + 0.52 * fgRim);
+totalEmissiveRadiance += vec3(0.26, 0.145, 0.046) * fgRim * fgEdgeMask + vec3(0.105, 0.058, 0.018) * fgSideCatch;`,
         );
     };
     this.disposables.push(flagMat);
