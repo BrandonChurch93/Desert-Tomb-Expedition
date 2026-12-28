@@ -140,13 +140,13 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
           vec2 _fxz = vContactWorldPos.xz;
           float _sandWave = pFloorNoise(_fxz * 0.95 + vec2(2.3, -1.7)) * 0.62 + pFloorNoise(_fxz * 2.8 + vec2(-1.1, 3.4)) * 0.38;
           float _fineGrit = pFloorNoise(_fxz * 24.0) * 0.55 + pFloorHash(floor(_fxz * 78.0)) * 0.45;
-          float _pebble = smoothstep(0.84, 0.95, pFloorHash(floor(_fxz * 26.0 + vec2(4.1, 7.3))));
-          float _edgeSand = smoothstep(1.05, 2.25, abs(_fxz.x)) * 0.52;
-          float _sandMask = clamp((smoothstep(0.38, 0.78, _sandWave) * 0.44 + _edgeSand) * (0.45 + 0.55 * cAo), 0.0, 0.74);
-          vec3 _dustSandCol = vec3(0.66, 0.54, 0.39) * (0.86 + 0.28 * _fineGrit);
-          diffuseColor.rgb = mix(diffuseColor.rgb * (0.84 + 0.32 * _fineGrit), _dustSandCol, _sandMask) * mix(1.0, 0.42, _pebble * 0.72);
+          float _pebble = smoothstep(0.81, 0.94, pFloorHash(floor(_fxz * 28.0 + vec2(4.1, 7.3))));
+          float _edgeSand = smoothstep(1.05, 2.25, abs(_fxz.x)) * 0.54;
+          float _sandMask = clamp((smoothstep(0.36, 0.76, _sandWave) * 0.46 + _edgeSand) * (0.45 + 0.55 * cAo), 0.0, 0.76);
+          vec3 _dustSandCol = vec3(0.64, 0.56, 0.44) * (0.86 + 0.28 * _fineGrit);
+          diffuseColor.rgb = mix(diffuseColor.rgb * (0.84 + 0.32 * _fineGrit), _dustSandCol, _sandMask) * mix(1.0, 0.36, _pebble * 0.78);
           float farSealZone = step(vContactWorldPos.z, -48.0);
-          vec3 poolDiffTint = mix(vec3(1.24, 1.08, 0.82), vec3(1.28, 1.00, 0.58), farSealZone);
+          vec3 poolDiffTint = mix(vec3(1.38, 1.26, 1.04), vec3(1.34, 1.12, 0.76), farSealZone);
           diffuseColor.rgb *= cAo * (vec3(1.0) + sPool * poolDiffTint);
           `,
         )
@@ -154,17 +154,17 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
           '#include <emissivemap_fragment>',
           `
           #include <emissivemap_fragment>
-          vec3 poolEmTint = mix(vec3(0.58, 0.46, 0.26), vec3(0.66, 0.46, 0.22), farSealZone);
+          vec3 poolEmTint = mix(vec3(0.76, 0.68, 0.50), vec3(0.74, 0.58, 0.34), farSealZone);
           totalEmissiveRadiance += diffuseColor.rgb * sPool * poolEmTint;
           `,
         );
     };
-    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v5';
+    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v6';
   };
 
   const sandstoneFloor = new THREE.MeshStandardMaterial({
     name: 'pillars_sandstone_floor',
-    color: new THREE.Color(0xd6c6ad),
+    color: new THREE.Color(0xd8ccb8),
     roughness: 0.88,
     metalness: 0.03,
   });
@@ -215,7 +215,8 @@ float pWallNoise(vec2 p) {
         '#include <color_fragment>',
         `#include <color_fragment>
   vec4 wallMask = texture2D(uWallMaskMap, vWallUv1);
-  diffuseColor.rgb *= wallMask.rgb;
+  // Deepen rising charcoal soot plumes above oil troughs for SR1 04 chiaroscuro contrast
+  diffuseColor.rgb *= wallMask.rgb * mix(1.0, 0.56, wallMask.a);
   // Weathered sandstone ashlar block courses on the far end wall above & around the door surround (SR1 04)
   if (vWallWorldPos.z < -52.1 && vWallWorldPos.z > -53.04) {
     float _row = vWallWorldPos.y * 1.65;
@@ -263,8 +264,8 @@ float pWallNoise(vec2 p) {
     float corniceShadow = mix(0.68, 1.0, smoothstep(2.45, 3.05, vWallWorldPos.y));
     float upperZone = step(2.35, vWallWorldPos.y);
     float farLift = mix(1.0, corniceShadow, upperZone);
-    vec3 dustyStone = max(diffuseColor.rgb, vec3(0.024, 0.019, 0.013));
-    totalEmissiveRadiance += (dustyStone * vec3(1.52, 1.16, 0.78) + vec3(0.014, 0.010, 0.006))
+    vec3 dustyStone = max(diffuseColor.rgb, vec3(0.026, 0.022, 0.017));
+    totalEmissiveRadiance += (dustyStone * vec3(1.64, 1.38, 1.06) + vec3(0.016, 0.013, 0.009))
       * farWallMask * farX * beamSide * farCeilAo * farLift * uSunPoolIntensity;
   }
   if (vWallWorldPos.z > -28.65 && uSunPoolIntensity > 0.001) {
@@ -424,10 +425,10 @@ float pCeilNoise(vec2 p) {
   // Sun seal gold: baked hammered-gold albedo map bound at load (hall_sun_seal_albedo.png), beam-driven solar glint
   const sunSealGold = new THREE.MeshStandardMaterial({
     name: 'pillars_sun_seal_gold',
-    color: 0xffd572,
-    roughness: 0.17,
-    metalness: 0.58,
-    emissive: new THREE.Color(0xffdc7c),
+    color: 0xffe088,
+    roughness: 0.15,
+    metalness: 0.62,
+    emissive: new THREE.Color(0xffe89e),
     emissiveIntensity: 0.0,
   });
 
@@ -435,10 +436,10 @@ float pCeilNoise(vec2 p) {
   // Directional sunlit/firelight Fresnel rim catch keeps stands 3D-sculpted verdigris bronze (never flat cutout or black silhouette; SR1 04)
   const patinatedBronze = new THREE.MeshStandardMaterial({
     name: 'pillars_patinated_bronze',
-    bumpScale: 0.048,
-    color: 0x8a9c80,
-    roughness: 0.34,
-    metalness: 0.54,
+    bumpScale: 0.052,
+    color: 0x90a888,
+    roughness: 0.32,
+    metalness: 0.50,
     emissive: new THREE.Color(0xc89a5c),
     emissiveIntensity: 0.0,
     vertexColors: true,
@@ -459,17 +460,19 @@ float pCeilNoise(vec2 p) {
         if (uSunPoolIntensity > 0.001) {
           vec3 _vDir = normalize(cameraPosition - vBzWorldPos);
           vec3 _n = normalize(vBzWorldNorm);
-          float _fres = pow(1.0 - clamp(abs(dot(_n, _vDir)), 0.0, 1.0), 2.15);
+          float _fres = pow(1.0 - clamp(abs(dot(_n, _vDir)), 0.0, 1.0), 1.85);
           float _topSun = clamp(dot(_n, normalize(vec3(-0.22, 0.86, -0.46))), 0.0, 1.0);
+          float _aisleBounce = clamp(dot(_n, normalize(vec3(-sign(vBzWorldPos.x) * 0.65, 0.45, 0.60))), 0.0, 1.0);
           float _troughSide = clamp(dot(_n, normalize(vec3(sign(vBzWorldPos.x), 0.18, 0.35))), 0.0, 1.0);
-          float _nearRightSun = (1.0 - smoothstep(0.6, 2.8, length(vBzWorldPos.xz - vec2(2.0, -32.34)))) * smoothstep(-2.4, -0.6, vBzWorldPos.y);
-          // 3D-sculpted verdigris-bronze with crisp sunlit golden-ivory Fresnel rim & trough fire bounce (zero flat cutout lift; SR1 04)
-          vec3 _rimCol = vec3(0.56, 0.48, 0.28) * _fres + vec3(0.48, 0.42, 0.24) * _topSun * (0.35 + 0.65 * _fres) + vec3(0.24, 0.14, 0.05) * _troughSide;
-          totalEmissiveRadiance += diffuseColor.rgb * _rimCol * (1.0 + 0.55 * _nearRightSun) * uSunPoolIntensity;
+          float _nearRightSun = (1.0 - smoothstep(0.6, 2.8, length(vBzWorldPos.xz - vec2(2.0, -32.34)))) * smoothstep(-3.4, -0.5, vBzWorldPos.y);
+          // 3D-sculpted verdigris-bronze with crisp sunlit brass-ivory Fresnel rim & soft verdigris bounce (SR1 04)
+          vec3 _baseVerdigris = max(diffuseColor.rgb, vec3(0.06, 0.085, 0.065));
+          vec3 _rimCol = vec3(0.86, 0.76, 0.48) * _fres + vec3(0.58, 0.56, 0.38) * _topSun * (0.45 + 0.55 * _fres) + vec3(0.22, 0.32, 0.24) * _aisleBounce + vec3(0.28, 0.17, 0.06) * _troughSide;
+          totalEmissiveRadiance += _baseVerdigris * _rimCol * (1.0 + 0.68 * _nearRightSun) * uSunPoolIntensity;
         }`,
       );
   };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-rim-v3';
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-rim-v4';
 
   // Polished antique bronze mirror plate: baked oval sheen & solar strike emissive maps (hall_mirror_face_{albedo,emissive}.png)
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
@@ -521,9 +524,9 @@ float pCeilNoise(vec2 p) {
   const cobweb = new THREE.MeshLambertMaterial({
     name: 'pillars_cobweb',
     map: null,
-    color: 0xf0ece2,
-    emissive: 0xd6d0c4,
-    emissiveIntensity: 0.34,
+    color: 0xf4efe4,
+    emissive: 0xded6c8,
+    emissiveIntensity: 0.46,
     transparent: true,
     opacity: 0,
     side: THREE.DoubleSide,
@@ -567,16 +570,16 @@ float pCeilNoise(vec2 p) {
 
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
-    color: 0xfff6dc,
-    opacity: 0.54,
-    rimPower: 2.55,
+    color: 0xfff7e2,
+    opacity: 0.48,
+    rimPower: 2.90,
     fadeLowY: -10,
     fadeHighY: -9,
     lowLevel: 1.0,
-    lengthFalloff: 0.16,
+    lengthFalloff: 0.18,
     endFeather: 0.16,
-    streakStrength: 0.48,
-    endFlare: 3.6,
+    streakStrength: 0.62,
+    endFlare: 4.2,
   });
 
   const dustMote = softenMoteMaterial(
