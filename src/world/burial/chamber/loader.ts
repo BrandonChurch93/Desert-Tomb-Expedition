@@ -275,8 +275,8 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                   + _shelfRec * ( 0.35 + 0.65 * _nDust2 ) * 0.52, 0.0, 0.92 ) * _dustEdge;
                 reflectedLight.indirectDiffuse += vec3( 0.058, 0.050, 0.042 ) * _dustVeil * _bLit;
               }
-              reflectedLight.indirectSpecular += vec3( 0.145, 0.086, 0.032 ) * _lidMask
-                * ( _bevel * 0.64 + _rimGraze * 0.94 ) * _frontTilt * _stoneGrain * _chipBreak * _bLit;
+              reflectedLight.indirectSpecular += vec3( 0.180, 0.108, 0.040 ) * _lidMask
+                * ( _bevel * 0.68 + _rimGraze * 0.96 ) * _frontTilt * _stoneGrain * _chipBreak * _bLit;
               // Raking warm amber firelight polish, organic Aswan black-granite mineral mottling, and recessed cartouche-step crease AO across the honed basalt lid top deck (burial-back-rough, T139/T159; moire-free value noise, zero when unlit)
               if ( _up > 0.85 && vBurialWorldPos.y > -2.19 && abs( vBurialWorldPos.x ) < 0.78 && vBurialWorldPos.z < -108.88 && vBurialWorldPos.z > -111.65 ) {
                 vec2 _ldP = vBurialWorldPos.xz;
@@ -312,7 +312,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _tV = clamp( ( vBurialWorldPos.y + 2.486 ) / 0.132, 0.0, 1.0 );
               float _tRim = ( 0.50 + 0.72 * ( 4.0 * _tV * ( 1.0 - _tV ) ) )
                 * ( 0.74 + 0.52 * clamp( abs( vBurialWorldPos.x ) * 1.32, 0.0, 1.0 ) );
-              reflectedLight.indirectSpecular += vec3( 0.38, 0.225, 0.064 ) * _tBevel * _tRim * _tLit;
+              reflectedLight.indirectSpecular += vec3( 0.46, 0.275, 0.082 ) * _tBevel * _tRim * _tLit;
             } else if ( vBurialWorldPos.y > -0.75 ) {
               // Upper wall starry frieze band: moody weathered midnight-indigo recessed band with subtle antique-gold firelight catch on the five-pointed stars & double borders, fading into corner shadow (S10, zero when unlit, T93)
               float _uLit = step( 0.001, lightMapIntensity );
@@ -334,18 +334,18 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               if ( vBurialWorldPos.y > -1.18 ) {
                 float _gCoveT = clamp( ( vBurialWorldPos.y + 1.18 ) * 2.35, 0.0, 1.0 );
                 _gCove = _gCoveT * _gCoveT;
-                float _gCorniceAo = 1.0 - 0.54 * _gCove;
+                float _gCorniceAo = 1.0 - 0.62 * _gCove;
                 reflectedLight.directDiffuse *= _gCorniceAo;
                 reflectedLight.indirectDiffuse *= _gCorniceAo;
-                reflectedLight.directSpecular *= ( 1.0 - 0.46 * _gCove );
+                reflectedLight.directSpecular *= ( 1.0 - 0.52 * _gCove );
               }
-              // Keep far rear room corners darkly shadowed like S10; glow falls on center panel & side sun disks
+              // Keep far rear room corners darkly shadowed like S10; warm firelight glow falls off organically up the hammered-gold murals (polish 175)
               float _gCorner = clamp( ( abs( vBurialWorldPos.x ) - 1.55 ) * 0.714, 0.0, 1.0 )
                 * ( 1.0 - clamp( ( vBurialWorldPos.z + 112.2 ) * 0.588, 0.0, 1.0 ) );
               // Luminous hammered antique brass-gold reflection modulated by specularColor (which already carries rear-wall soot)
               float _gSouth = 1.0 + 0.85 * clamp( ( vBurialWorldPos.z + 106.0 ) * 2.0, 0.0, 1.0 );
-              reflectedLight.indirectSpecular += vec3( 0.088, 0.078, 0.042 ) * _gSouth * material.specularColor
-                * ( 0.24 + 0.76 * _gH ) * ( 1.0 - _gCorner * 0.92 ) * ( 1.0 - 0.58 * _gCove ) * _gLit;
+              reflectedLight.indirectSpecular += vec3( 0.118, 0.092, 0.046 ) * _gSouth * material.specularColor
+                * ( 0.34 + 0.66 * ( 1.0 - _gH * 0.42 ) ) * ( 1.0 - _gCorner * 0.94 ) * ( 1.0 - 0.64 * _gCove ) * _gLit;
               if ( vBurialWorldPos.z <= -112.476 && vBurialWorldPos.y > -2.06 && vBurialWorldPos.y < -0.78 ) {
                 // Finer vertical hammered gold-leaf foil-seam specular patina & sheet-to-sheet burnish break across the mid-upper rear gold wall panels flanking the central sun disk (Re-Judge 205 Gap #2 / T165)
                 float _fsWave = abs( fract( vBurialWorldPos.y * 0.95 + vBurialWorldPos.x * 0.42 ) * 2.0 - 1.0 );
@@ -950,9 +950,9 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 _bEmberBounce = diffuseColor.rgb * vec3( 0.085, 0.064, 0.040 ) * _dgDustHi * _dgFade * _dgLit;
               }
             } else if ( abs( vBurialWorldPos.y + 3.25 ) < 0.08 ) {
-              // Deeper step-to-riser crevice grounding along the upper dais riser (z = -108.00)
+              // Deeper step-to-riser crevice grounding along the upper dais riser (z = -108.00, polish 175)
               float _sRiser = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 3.8 ) * step( abs( vBurialWorldPos.x ), 1.92 );
-              _bAo = clamp( 1.0 - 0.58 * _sRiser * _sRiser, 0.36, 1.0 );
+              _bAo = clamp( 1.0 - 0.68 * _sRiser * _sRiser, 0.28, 1.0 );
             } else if ( abs( vBurialWorldPos.y + 3.50 ) < 0.08 ) {
               vec2 _p = vBurialWorldPos.xz;
               float _occ = 0.0;
@@ -964,13 +964,13 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _t1 = max( 0.0, 1.0 - dot( _f1, _f1 ) * 7.8 );
                 float _t3 = max( 0.0, 1.0 - dot( _f3, _f3 ) * 7.8 );
                 float _t5 = max( 0.0, 1.0 - dot( _f5, _f5 ) * 7.8 );
-                _occ = 0.56 * ( _t1 * _t1 + _t3 * _t3 ) + 0.52 * _t5 * _t5;
+                _occ = 0.66 * ( _t1 * _t1 + _t3 * _t3 ) + 0.60 * _t5 * _t5;
               }
               if ( _p.y < -107.10 ) {
-                // Dais-to-floor seam contact AO (front step z = -107.50 & side dais edges |x| = 1.875)
-                float _sFront = max( 0.0, 1.0 - abs( _p.y + 107.50 ) * 2.5 ) * step( abs( _p.x ), 1.98 );
-                float _sSide = max( 0.0, 1.0 - abs( abs( _p.x ) - 1.88 ) * 2.8 ) * step( -111.8, _p.y );
-                _occ += 0.48 * _sFront * _sFront + 0.42 * _sSide * _sSide;
+                // Dais-to-floor seam contact AO (front step z = -107.50 & side dais edges |x| = 1.875, polish 175)
+                float _sFront = max( 0.0, 1.0 - abs( _p.y + 107.50 ) * 2.6 ) * step( abs( _p.x ), 1.98 );
+                float _sSide = max( 0.0, 1.0 - abs( abs( _p.x ) - 1.88 ) * 2.9 ) * step( -111.8, _p.y );
+                _occ += 0.60 * _sFront * _sFront + 0.54 * _sSide * _sSide;
               }
               if ( _p.y > -107.58 && _p.y < -105.05 ) {
                 // Grounded curb-to-floor contact AO hugging both inner (|x|=0.56) and outer (|x|=1.06) seams of the two front oil troughs, plus front brazier & outer-bay floor grounding (S10, T103)
@@ -1151,8 +1151,8 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 float _dsNose = max( 0.0, 1.0 - abs( _dsDTop - 0.008 ) * 42.0 ) * ( 1.0 - 0.65 * _dsJoint );
                 float _dsFireProx = 0.48 + 0.52 * max( max( 0.0, 1.0 - abs( abs( vBurialWorldPos.x ) - 0.81 ) * 1.15 ), max( 0.0, 1.0 - abs( vBurialWorldPos.x ) * 0.95 ) * 0.72 );
                 float _dsWear = 0.72 + 0.28 * ( abs( fract( vBurialWorldPos.x * 1.85 + _dsTopY * 1.1 ) * 2.0 - 1.0 ) * 2.0 - 1.0 );
-                reflectedLight.indirectDiffuse += vec3( 0.115, 0.056, 0.014 ) * _dsNose * _dsFireProx * _dsLit;
-                reflectedLight.indirectSpecular += vec3( 0.145, 0.078, 0.022 ) * _dsNose * _dsFireProx * _dsWear * _dsLit;
+                reflectedLight.indirectDiffuse += vec3( 0.145, 0.072, 0.018 ) * _dsNose * _dsFireProx * _dsLit;
+                reflectedLight.indirectSpecular += vec3( 0.195, 0.105, 0.030 ) * _dsNose * _dsFireProx * _dsWear * _dsLit;
               }
               float _rFoot1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 11.0 ) * clamp( ( -3.37 - vBurialWorldPos.y ) * 7.5, 0.0, 1.0 );
               float _rFoot2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 11.0 ) * clamp( ( -3.13 - vBurialWorldPos.y ) * 7.5, 0.0, 1.0 ) * step( -3.26, vBurialWorldPos.y );
@@ -1173,7 +1173,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _stM1 = _stW1.x * 0.54 + _stW1.y * 0.46;
               float _stM2 = _stW2.x * 0.50 + _stW2.y * 0.50;
               float _stWeath = 0.24 * ( 1.0 - ( _stM1 * 0.60 + _stM2 * 0.40 ) );
-              _bAo = min( _bAo, clamp( 1.0 - ( 0.48 * ( _rFoot1 * _rFoot1 + _rFoot2 * _rFoot2 ) + 0.50 * _rFloorCrease * _rFloorCrease + 0.54 * _rTreadCrease * _rTreadCrease + 0.50 * ( _rUnder1 + _rUnder2 ) + 0.50 * _stJoint + _stBlockTone + _stWeath ), 0.22, 1.0 ) );
+              _bAo = min( _bAo, clamp( 1.0 - ( 0.54 * ( _rFoot1 * _rFoot1 + _rFoot2 * _rFoot2 ) + 0.62 * _rFloorCrease * _rFloorCrease + 0.66 * _rTreadCrease * _rTreadCrease + 0.56 * ( _rUnder1 + _rUnder2 ) + 0.54 * _stJoint + _stBlockTone + _stWeath ), 0.18, 1.0 ) );
               float _stLit = step( 0.001, lightMapIntensity );
               float _st1 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 107.50 ) * 12.5 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.25 ) * 12.0 );
               float _st2 = max( 0.0, 1.0 - abs( vBurialWorldPos.z + 108.00 ) * 12.5 ) * max( 0.0, 1.0 - abs( vBurialWorldPos.y + 3.00 ) * 12.0 );
@@ -1194,7 +1194,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _rEs12 = _rEs1 * _rEs1;
               float _rEs22 = _rEs2 * _rEs2;
               float _rEmberSpan = 0.28 + 0.72 * max( 1.0 / ( 1.0 + _rEs12 * ( 1.0 + 0.5 * _rEs12 ) ), 0.82 / ( 1.0 + _rEs22 * ( 1.0 + 0.5 * _rEs22 ) ) );
-              _bEmberBounce = vec3( 0.35, 0.135, 0.022 ) * ( _rLow1 + _rLow2 * 0.88 ) * _rEmberSpan * _rJointMask * _stLit;
+              _bEmberBounce = vec3( 0.44, 0.175, 0.030 ) * ( _rLow1 + _rLow2 * 0.88 ) * _rEmberSpan * _rJointMask * _stLit;
               reflectedLight.indirectDiffuse += ( vec3( 0.165, 0.078, 0.018 ) * ( _st1 + _st2 * 0.82 ) * _stTrough
                 + vec3( 0.165, 0.062, 0.012 ) * ( _rFace1 + _rFace2 * 0.70 ) * _rTroughGlow
                 + vec3( 0.095, 0.042, 0.010 ) * _rTreadSheen * _rTroughGlow ) * _rJointMask * _stLit;

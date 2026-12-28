@@ -173,21 +173,21 @@ varying vec3 vMaskLocalPos;`,
       _mGold *= mix( vec3( 1.0 ), vec3( 0.76, 0.64, 0.46 ), _mNeckDepth * 0.55 );
       _mGold *= mix( vec3( 1.0 ), vec3( 0.88 + 0.20 * _mRimBead, 0.83 + 0.18 * _mRimBead, 0.72 + 0.14 * _mRimBead ), _mCollarRim * 0.65 );
       diffuseColor.rgb = mix( _mGold, _mGem, _mInlay ) * ( 1.0 - 0.56 * _mBorder );
-      float _mGoldRough = clamp( roughnessFactor * 0.74 + 0.11 * ( 0.5 - _mHammer ) - _mPlanFacet * 0.14 + _mNeckDepth * 0.09 + _mCollarRim * ( 0.08 - 0.11 * _mRimBead ), 0.16, 0.90 );
+      float _mGoldRough = clamp( roughnessFactor * 0.72 + 0.11 * ( 0.5 - _mHammer ) - _mPlanFacet * 0.17 + _mNeckDepth * 0.09 + _mCollarRim * ( 0.08 - 0.12 * _mRimBead ), 0.14, 0.90 );
       float _mGemRough = clamp( roughnessFactor * 0.44 + 0.06 * ( 1.0 - _mStoneMottle ), 0.14, 0.52 );
       roughnessFactor = clamp( mix( _mGoldRough, _mGemRough, _mInlay ) + 0.26 * _mBorder, 0.14, 0.96 );`,
       )
       .replace(
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>
-      // Warm firelight Fresnel rim specular on burnished funerary gold (gated by live scene light so zero in darkness; polish 174)
+      // Warm firelight Fresnel rim specular on burnished funerary gold (gated by live scene light so zero in darkness; polish 175)
       float _mLit = clamp( length( reflectedLight.directDiffuse + reflectedLight.directSpecular ) * 1.6, 0.0, 1.0 );
       float _mF1 = 1.0 - clamp( dot( normal, geometryViewDir ), 0.0, 1.0 );
       float _mRim = _mF1 * _mF1 * ( 0.35 + 0.65 * _mF1 );
-      reflectedLight.indirectSpecular += vec3( 0.24, 0.145, 0.042 ) * _mRim * ( 1.0 - _mInlay ) * _mLit;`,
+      reflectedLight.indirectSpecular += vec3( 0.32, 0.195, 0.058 ) * _mRim * ( 1.0 - _mInlay ) * _mLit;`,
       );
   };
-  mat.customProgramCacheKey = () => 'burial.mask.inlayPolish.v4';
+  mat.customProgramCacheKey = () => 'burial.mask.inlayPolish.v5';
   return mat;
 }
 
