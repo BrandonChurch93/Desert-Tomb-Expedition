@@ -580,8 +580,8 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                     for (let i = 0; i < pos.count; i++) {
                       const vy = pos.getY(i);
                       const vz = pos.getZ(i);
-                      // Pit descends steeply through deeply shadowed stone from y >= -3.55 into near-black abyss below y <= -5.8 (Order 495fm)
-                      const pitFactor = vy >= -3.55 ? 1.0 : vy <= -5.8 ? 0.02 : 0.02 + 0.98 * Math.pow((vy - -5.8) / 2.25, 2.2);
+                      // Pit descends smoothly through warm-shadowed stone courses from y >= -3.55 into deep abyss below y <= -6.2 (Merge 172 polish)
+                      const pitFactor = vy >= -3.55 ? 1.0 : vy <= -6.2 ? 0.08 : 0.08 + 0.92 * Math.pow((vy - -6.2) / 2.65, 1.65);
                       // Subtle near-corner doorway jamb darkening (z > -55.5, wall height only so foreground entry floor stays lit)
                       const nearFactor = vz > -55.5 && vy > -3.35 ? 0.64 : 1.0;
                       const f = pitFactor * nearFactor;
@@ -857,7 +857,7 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           vec3 strataCol = mix(vec3(0.14, 0.13, 0.14), vec3(0.42, 0.35, 0.26), pitStrataBand) * pitBlockTone;
                           strataCol *= (1.0 - pitMortarMask * 0.78);
                           strataCol += vec3(0.04, 0.032, 0.022) * pitEdgeWear * smoothstep(-4.15, -3.52, vBridgeWorldPos.y);
-                          float pitAbyssDark = mix(0.08, 1.0, smoothstep(-5.10, -3.53, vBridgeWorldPos.y));
+                          float pitAbyssDark = mix(0.16, 1.0, smoothstep(-5.55, -3.53, vBridgeWorldPos.y));
                           diffuseColor.rgb *= mix(vec3(1.0), strataCol, pitZone * strataFade * 0.78) * mix(1.0, pitAbyssDark, pitZone);
                         }
                         `,
@@ -875,14 +875,14 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           reflectedLight.directDiffuse = mix(gDirect, gAmberStone, clamp(gutterFlamePlume * 0.94, 0.0, 0.94));
                           reflectedLight.directSpecular *= (1.0 - gutterFlamePlume * 0.78);
                         }
-                        // Darken chasm pit & wall stone relief below the bridge deck so far fire bowls drop steeply into pitch abyss (Order 495fm)
+                        // Grade chasm pit & wall stone relief below the bridge deck smoothly into deep warm-shadowed abyss (Merge 172 polish)
                         if (vBridgeWorldPos.y < -3.53 && vBridgeWorldPos.z > -64.25) {
-                          float pitDepthNorm = smoothstep(-5.05, -3.53, vBridgeWorldPos.y);
-                          float pitLightFalloff = mix(0.04, 0.34, pitDepthNorm * pitDepthNorm);
-                          float pitReliefCut = 1.0 - pitMortarMask * 0.55;
+                          float pitDepthNorm = smoothstep(-5.50, -3.53, vBridgeWorldPos.y);
+                          float pitLightFalloff = mix(0.06, 0.52, pitDepthNorm * pitDepthNorm);
+                          float pitReliefCut = 1.0 - pitMortarMask * 0.52;
                           reflectedLight.directDiffuse *= pitLightFalloff * pitReliefCut;
                           reflectedLight.directSpecular *= pitLightFalloff * 0.35;
-                          reflectedLight.indirectDiffuse *= mix(0.18, 0.62, pitDepthNorm);
+                          reflectedLight.indirectDiffuse *= mix(0.22, 0.68, pitDepthNorm);
                         }
                         `,
                       )
@@ -915,13 +915,19 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           vec3 pedestalBounce = vec3(0.028, 0.015, 0.006) * courseCatch + vec3(0.062, 0.034, 0.012) * copingLip + vec3(0.085, 0.048, 0.016) * plinthStepEdge;
                           float pedestalMask = clamp(farPedestalZ * underBrazierX * bridgeDeckShadow + nearPedestalZ * nearBasinX * 0.72, 0.0, 1.0);
                           totalEmissiveRadiance += (diffuseColor.rgb * 0.65 + vec3(0.012, 0.007, 0.003)) * pedestalBounce * pedestalDepth * pedestalMask;
-                          // Subtle upper chasm-wall relief fading rapidly into pitch abyss below y = -4.30
-                          float strataDepth = (1.0 - smoothstep(-3.75, -3.50, vBridgeWorldPos.y)) * smoothstep(-4.35, -3.82, vBridgeWorldPos.y);
-                          float coolShift = 1.0 - smoothstep(-4.75, -3.80, vBridgeWorldPos.y);
-                          vec3 strataGlow = mix(vec3(0.012, 0.007, 0.003), vec3(0.001, 0.0015, 0.003), coolShift);
-                          float subtleStrata = 0.48 + 0.52 * pitStrataBand;
-                          float masonryRelief = (1.0 - pitMortarMask * 0.80) + pitBevelCatch * 0.24 + pitEdgeWear * 0.14;
-                          totalEmissiveRadiance += diffuseColor.rgb * strataGlow * subtleStrata * masonryRelief * strataDepth * bridgeDeckShadow * chasmInterior * (0.55 + 0.45 * farFireWarmth);
+                          // Subtle warm pit-haze gradient & shadowed upper masonry relief descending into the abyss (fires-driven, 0 when unlit, Merge 172 polish)
+                          float strataDepth = (1.0 - smoothstep(-3.65, -3.50, vBridgeWorldPos.y)) * smoothstep(-5.65, -3.65, vBridgeWorldPos.y);
+                          float deepFalloff = strataDepth * strataDepth;
+                          float pitHazeY = smoothstep(-5.85, -3.62, vBridgeWorldPos.y) * (1.0 - smoothstep(-3.62, -3.48, vBridgeWorldPos.y));
+                          vec3 strataGlow = mix(vec3(0.016, 0.009, 0.004), vec3(0.072, 0.042, 0.020), strataDepth);
+                          float subtleStrata = 0.52 + 0.48 * pitStrataBand;
+                          float masonryRelief = (1.0 - pitMortarMask * 0.80) + pitBevelCatch * 0.34 + pitEdgeWear * 0.18;
+                          float fireDrive = clamp(uBridgeFarFireShare, 0.0, 1.0);
+                          totalEmissiveRadiance += diffuseColor.rgb * strataGlow * subtleStrata * masonryRelief * (0.38 * strataDepth + 0.62 * deepFalloff) * bridgeDeckShadow * chasmInterior * (0.48 + 0.52 * farFireWarmth) * fireDrive;
+                          // Soft warm smoky umber pit-haze gradient clinging to the chasm walls below the deck (zero when fires unlit)
+                          float pitZGrad = 0.28 + 0.72 * (1.0 - smoothstep(-63.8, -56.6, vBridgeWorldPos.z));
+                          vec3 pitHazeCol = mix(vec3(0.005, 0.003, 0.0015), vec3(0.032, 0.018, 0.007), pitHazeY * pitHazeY);
+                          totalEmissiveRadiance += pitHazeCol * pitHazeY * pitZGrad * (0.76 + 0.24 * (1.0 - pitMortarMask)) * (0.60 + 0.40 * bridgeDeckShadow) * chasmInterior * fireDrive;
                         }
                         // Smooth radially graded golden-amber brazier firelight bloom climbing the far wall & flanking sandstone side walls (driven by far fire bowls, 0 when unlit, Order 495ha)
                         vec3 farStone = mix(diffuseColor.rgb, vec3(0.56, 0.48, 0.37), 0.28) * (1.0 - max(texMortarDeep, farUpperMortar) * 0.28);
