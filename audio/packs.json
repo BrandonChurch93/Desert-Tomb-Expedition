@@ -293,19 +293,19 @@
       "takes": [
         {
           "startS": 30.69,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 31.84,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 32.99,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 34.14,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -316,19 +316,19 @@
       "takes": [
         {
           "startS": 35.29,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 36.44,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 37.59,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 38.74,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -339,7 +339,7 @@
       "takes": [
         {
           "startS": 39.89,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -502,7 +502,7 @@
       "takes": [
         {
           "startS": 61.56,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -539,11 +539,11 @@
       "takes": [
         {
           "startS": 66.84,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 67.99,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -584,19 +584,19 @@
       "takes": [
         {
           "startS": 73.66,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 74.81,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 75.96,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 77.11,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -626,7 +626,7 @@
       "takes": [
         {
           "startS": 83.15,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -667,11 +667,11 @@
       "takes": [
         {
           "startS": 89.1,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 90.25,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -723,11 +723,11 @@
       "takes": [
         {
           "startS": 96.87,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 98.02,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -738,19 +738,19 @@
       "takes": [
         {
           "startS": 99.17,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 100.32,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 101.47,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 102.62,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -761,15 +761,15 @@
       "takes": [
         {
           "startS": 103.77,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 104.92,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 106.07,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -824,7 +824,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 113,
+          "startS": 113.0,
           "durationS": 1.2
         },
         {
@@ -855,11 +855,11 @@
       "takes": [
         {
           "startS": 117.6,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 118.75,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -987,15 +987,15 @@
       "takes": [
         {
           "startS": 140.81,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 141.96,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 143.11,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -1006,11 +1006,11 @@
       "takes": [
         {
           "startS": 144.26,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 146.41,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -1081,15 +1081,15 @@
       "takes": [
         {
           "startS": 156.72,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 157.87,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 159.02,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -1145,11 +1145,11 @@
       "takes": [
         {
           "startS": 166.55,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 167.7,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -1160,15 +1160,15 @@
       "takes": [
         {
           "startS": 168.85,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
-          "startS": 170,
-          "durationS": 1
+          "startS": 170.0,
+          "durationS": 1.0
         },
         {
           "startS": 171.15,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -1179,11 +1179,11 @@
       "takes": [
         {
           "startS": 172.3,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 174.45,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -1287,7 +1287,7 @@
       "takes": [
         {
           "startS": 188.85,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -1297,7 +1297,7 @@
       "channels": 1,
       "takes": [
         {
-          "startS": 191,
+          "startS": 191.0,
           "durationS": 1.48
         }
       ]
@@ -1320,11 +1320,11 @@
       "takes": [
         {
           "startS": 0.15,
-          "durationS": 30
+          "durationS": 30.0
         },
         {
           "startS": 30.3,
-          "durationS": 30
+          "durationS": 30.0
         }
       ]
     },
@@ -1335,7 +1335,7 @@
       "takes": [
         {
           "startS": 60.45,
-          "durationS": 12
+          "durationS": 12.0
         }
       ]
     },
@@ -1346,7 +1346,7 @@
       "takes": [
         {
           "startS": 72.6,
-          "durationS": 24
+          "durationS": 24.0
         }
       ]
     },
@@ -1357,7 +1357,7 @@
       "takes": [
         {
           "startS": 96.75,
-          "durationS": 14
+          "durationS": 14.0
         }
       ]
     },
@@ -1368,7 +1368,7 @@
       "takes": [
         {
           "startS": 110.9,
-          "durationS": 8
+          "durationS": 8.0
         }
       ]
     },
@@ -1379,7 +1379,7 @@
       "takes": [
         {
           "startS": 119.05,
-          "durationS": 28
+          "durationS": 28.0
         }
       ]
     },
@@ -1390,7 +1390,7 @@
       "takes": [
         {
           "startS": 147.2,
-          "durationS": 10
+          "durationS": 10.0
         }
       ]
     },
@@ -1401,11 +1401,11 @@
       "takes": [
         {
           "startS": 157.35,
-          "durationS": 9
+          "durationS": 9.0
         },
         {
           "startS": 166.5,
-          "durationS": 9
+          "durationS": 9.0
         }
       ]
     },
@@ -1416,7 +1416,7 @@
       "takes": [
         {
           "startS": 175.65,
-          "durationS": 12
+          "durationS": 12.0
         }
       ]
     },
@@ -1427,7 +1427,7 @@
       "takes": [
         {
           "startS": 187.8,
-          "durationS": 14
+          "durationS": 14.0
         }
       ]
     },
@@ -1438,7 +1438,7 @@
       "takes": [
         {
           "startS": 201.95,
-          "durationS": 5
+          "durationS": 5.0
         }
       ]
     },
@@ -1449,7 +1449,7 @@
       "takes": [
         {
           "startS": 207.1,
-          "durationS": 20
+          "durationS": 20.0
         }
       ]
     },
@@ -1460,7 +1460,7 @@
       "takes": [
         {
           "startS": 227.25,
-          "durationS": 8
+          "durationS": 8.0
         }
       ]
     },
@@ -1471,7 +1471,7 @@
       "takes": [
         {
           "startS": 235.4,
-          "durationS": 22
+          "durationS": 22.0
         }
       ]
     },
@@ -1482,7 +1482,7 @@
       "takes": [
         {
           "startS": 257.55,
-          "durationS": 8
+          "durationS": 8.0
         }
       ]
     },
@@ -1493,7 +1493,7 @@
       "takes": [
         {
           "startS": 265.7,
-          "durationS": 6
+          "durationS": 6.0
         }
       ]
     },
@@ -1504,7 +1504,7 @@
       "takes": [
         {
           "startS": 271.85,
-          "durationS": 8
+          "durationS": 8.0
         }
       ]
     },
@@ -1514,8 +1514,8 @@
       "channels": 2,
       "takes": [
         {
-          "startS": 280,
-          "durationS": 16
+          "startS": 280.0,
+          "durationS": 16.0
         }
       ]
     },
@@ -1526,7 +1526,7 @@
       "takes": [
         {
           "startS": 296.15,
-          "durationS": 10
+          "durationS": 10.0
         }
       ]
     },
@@ -1537,7 +1537,7 @@
       "takes": [
         {
           "startS": 306.3,
-          "durationS": 16
+          "durationS": 16.0
         }
       ]
     },
@@ -1548,7 +1548,7 @@
       "takes": [
         {
           "startS": 322.45,
-          "durationS": 12
+          "durationS": 12.0
         }
       ]
     },
@@ -1559,7 +1559,7 @@
       "takes": [
         {
           "startS": 334.6,
-          "durationS": 28
+          "durationS": 28.0
         }
       ]
     },
@@ -1581,7 +1581,7 @@
       "takes": [
         {
           "startS": 1.5,
-          "durationS": 4
+          "durationS": 4.0
         }
       ]
     },
@@ -1592,7 +1592,7 @@
       "takes": [
         {
           "startS": 5.65,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -1603,7 +1603,7 @@
       "takes": [
         {
           "startS": 7.8,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -1614,7 +1614,7 @@
       "takes": [
         {
           "startS": 9.95,
-          "durationS": 6
+          "durationS": 6.0
         }
       ]
     },
@@ -1636,7 +1636,7 @@
       "takes": [
         {
           "startS": 18.73,
-          "durationS": 3
+          "durationS": 3.0
         }
       ]
     },
@@ -1647,7 +1647,7 @@
       "takes": [
         {
           "startS": 21.88,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -1673,11 +1673,11 @@
       "takes": [
         {
           "startS": 26.29,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 27.44,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -1688,15 +1688,15 @@
       "takes": [
         {
           "startS": 28.59,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 30.74,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 32.89,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -1722,7 +1722,7 @@
       "takes": [
         {
           "startS": 36.94,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -1733,7 +1733,7 @@
       "takes": [
         {
           "startS": 39.09,
-          "durationS": 5
+          "durationS": 5.0
         }
       ]
     },
@@ -1744,15 +1744,15 @@
       "takes": [
         {
           "startS": 44.24,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 46.39,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 48.54,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -1763,7 +1763,7 @@
       "takes": [
         {
           "startS": 50.69,
-          "durationS": 5
+          "durationS": 5.0
         }
       ]
     },
@@ -1831,11 +1831,11 @@
       "takes": [
         {
           "startS": 70.67,
-          "durationS": 3
+          "durationS": 3.0
         },
         {
           "startS": 73.82,
-          "durationS": 3
+          "durationS": 3.0
         }
       ]
     },
@@ -1846,7 +1846,7 @@
       "takes": [
         {
           "startS": 76.97,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -1857,11 +1857,11 @@
       "takes": [
         {
           "startS": 78.12,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 80.27,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -1872,7 +1872,7 @@
       "takes": [
         {
           "startS": 82.42,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -1894,7 +1894,7 @@
       "takes": [
         {
           "startS": 87.2,
-          "durationS": 3
+          "durationS": 3.0
         }
       ]
     },
@@ -1905,7 +1905,7 @@
       "takes": [
         {
           "startS": 90.35,
-          "durationS": 4
+          "durationS": 4.0
         }
       ]
     },
@@ -1916,7 +1916,7 @@
       "takes": [
         {
           "startS": 94.5,
-          "durationS": 4
+          "durationS": 4.0
         }
       ]
     },
@@ -1927,11 +1927,11 @@
       "takes": [
         {
           "startS": 98.65,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 100.8,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -1942,7 +1942,7 @@
       "takes": [
         {
           "startS": 102.95,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -1953,7 +1953,7 @@
       "takes": [
         {
           "startS": 104.1,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -2005,7 +2005,7 @@
       "takes": [
         {
           "startS": 119.4,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -2016,7 +2016,7 @@
       "takes": [
         {
           "startS": 121.55,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -2027,7 +2027,7 @@
       "takes": [
         {
           "startS": 122.7,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -2083,23 +2083,23 @@
       "takes": [
         {
           "startS": 10.93,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 12.08,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 13.23,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 14.38,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 15.53,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -2133,15 +2133,15 @@
       "takes": [
         {
           "startS": 20.48,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 22.63,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 24.78,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -2186,15 +2186,15 @@
       "takes": [
         {
           "startS": 35.08,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 36.23,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 37.38,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -2205,19 +2205,19 @@
       "takes": [
         {
           "startS": 38.53,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 39.68,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 40.83,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 41.98,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -2243,7 +2243,7 @@
       "takes": [
         {
           "startS": 46.39,
-          "durationS": 3
+          "durationS": 3.0
         }
       ]
     },
@@ -2265,7 +2265,7 @@
       "takes": [
         {
           "startS": 51.17,
-          "durationS": 3
+          "durationS": 3.0
         }
       ]
     },
@@ -2276,15 +2276,15 @@
       "takes": [
         {
           "startS": 54.32,
-          "durationS": 3
+          "durationS": 3.0
         },
         {
           "startS": 57.47,
-          "durationS": 3
+          "durationS": 3.0
         },
         {
           "startS": 60.62,
-          "durationS": 3
+          "durationS": 3.0
         }
       ]
     },
@@ -2295,15 +2295,15 @@
       "takes": [
         {
           "startS": 63.77,
-          "durationS": 3
+          "durationS": 3.0
         },
         {
           "startS": 66.92,
-          "durationS": 3
+          "durationS": 3.0
         },
         {
           "startS": 70.07,
-          "durationS": 3
+          "durationS": 3.0
         }
       ]
     },
@@ -2314,15 +2314,15 @@
       "takes": [
         {
           "startS": 73.22,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 75.37,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 77.52,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -2356,11 +2356,11 @@
       "takes": [
         {
           "startS": 90.19,
-          "durationS": 4
+          "durationS": 4.0
         },
         {
           "startS": 94.34,
-          "durationS": 4
+          "durationS": 4.0
         }
       ]
     },
@@ -2390,7 +2390,7 @@
       "takes": [
         {
           "startS": 109.38,
-          "durationS": 5
+          "durationS": 5.0
         }
       ]
     },
@@ -2401,11 +2401,11 @@
       "takes": [
         {
           "startS": 114.53,
-          "durationS": 4
+          "durationS": 4.0
         },
         {
           "startS": 118.68,
-          "durationS": 4
+          "durationS": 4.0
         }
       ]
     },
@@ -2416,11 +2416,11 @@
       "takes": [
         {
           "startS": 122.83,
-          "durationS": 5
+          "durationS": 5.0
         },
         {
           "startS": 127.98,
-          "durationS": 5
+          "durationS": 5.0
         }
       ]
     },
@@ -2469,11 +2469,11 @@
       "takes": [
         {
           "startS": 145.91,
-          "durationS": 8
+          "durationS": 8.0
         },
         {
           "startS": 154.06,
-          "durationS": 8
+          "durationS": 8.0
         }
       ]
     },
@@ -2484,7 +2484,7 @@
       "takes": [
         {
           "startS": 162.21,
-          "durationS": 5
+          "durationS": 5.0
         }
       ]
     },
@@ -2495,7 +2495,7 @@
       "takes": [
         {
           "startS": 167.36,
-          "durationS": 3
+          "durationS": 3.0
         }
       ]
     },
@@ -2506,7 +2506,7 @@
       "takes": [
         {
           "startS": 170.51,
-          "durationS": 4
+          "durationS": 4.0
         }
       ]
     },
@@ -2517,15 +2517,15 @@
       "takes": [
         {
           "startS": 174.66,
-          "durationS": 3
+          "durationS": 3.0
         },
         {
           "startS": 177.81,
-          "durationS": 3
+          "durationS": 3.0
         },
         {
           "startS": 180.96,
-          "durationS": 3
+          "durationS": 3.0
         }
       ]
     },
@@ -2536,15 +2536,15 @@
       "takes": [
         {
           "startS": 184.11,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 186.26,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 188.41,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -2555,15 +2555,15 @@
       "takes": [
         {
           "startS": 190.56,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 191.71,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 192.86,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -2608,11 +2608,11 @@
       "takes": [
         {
           "startS": 202.16,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 204.31,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -2661,15 +2661,15 @@
       "takes": [
         {
           "startS": 213.04,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 215.19,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 217.34,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -2680,15 +2680,15 @@
       "takes": [
         {
           "startS": 219.49,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 221.64,
-          "durationS": 2
+          "durationS": 2.0
         },
         {
           "startS": 223.79,
-          "durationS": 2
+          "durationS": 2.0
         }
       ]
     },
@@ -2699,11 +2699,11 @@
       "takes": [
         {
           "startS": 225.94,
-          "durationS": 3
+          "durationS": 3.0
         },
         {
           "startS": 229.09,
-          "durationS": 3
+          "durationS": 3.0
         }
       ]
     },
@@ -2714,15 +2714,15 @@
       "takes": [
         {
           "startS": 232.24,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 233.39,
-          "durationS": 1
+          "durationS": 1.0
         },
         {
           "startS": 234.54,
-          "durationS": 1
+          "durationS": 1.0
         }
       ]
     },
@@ -2733,7 +2733,7 @@
       "takes": [
         {
           "startS": 235.69,
-          "durationS": 4
+          "durationS": 4.0
         }
       ]
     }
