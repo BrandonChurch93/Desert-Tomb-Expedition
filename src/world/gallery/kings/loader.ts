@@ -1508,6 +1508,23 @@ export function buildKing3Rubble(stoneMap: THREE.Texture | null = null): THREE.M
   return mesh;
 }
 
+/** Lit matte weathered-limestone material for runtime `gallery_king3_rubble` so it sits dark when the hall is unlit and takes live torch light naturally. */
+export function createKing3RubbleMaterial(
+  stoneMap: THREE.Texture | null = null,
+): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({
+    name: 'king3_rubble_mat',
+    // Vertex colors in king3_rubble.glb carry baked contact/crevice shading (~0.2-0.45 linear);
+    // lifting the matte albedo keeps it dark when unlit (0 * 2.4 = 0) and limestone-bright under Bay 3 torchlight.
+    color: new THREE.Color(2.4, 2.35, 2.25),
+    vertexColors: true,
+    roughness: 0.92,
+    metalness: 0.0,
+    envMapIntensity: 0.15,
+    ...(stoneMap ? { map: stoneMap } : {}),
+  });
+}
+
 /** Measured world-space foot footprint of King 1 (left_1) on plinth [-3.45, -75.4] at y = -2.8. */
 const KING1_FOOT_SEAT: GallerySeatResult = {
   footprint: [-3.931, -3.479, -75.558, -75.242],
@@ -1792,12 +1809,12 @@ export async function loadGalleryKings(
       }
     });
     if (loadedGeom) {
-      const material = new THREE.MeshBasicMaterial({
-        name: 'king3_rubble_mat',
-        vertexColors: true,
-        ...(rubbleStoneMap ? { map: rubbleStoneMap } : {}),
-      });
-      const mesh = new THREE.Mesh(loadedGeom, material);
+      const geom = loadedGeom as THREE.BufferGeometry;
+      if (!geom.getAttribute('normal')) {
+        geom.computeVertexNormals();
+      }
+      const material = createKing3RubbleMaterial(rubbleStoneMap);
+      const mesh = new THREE.Mesh(geom, material);
       mesh.name = 'gallery_king3_rubble';
       const rubblePartId = 'gallery.broken-plinth-and-rubble-under-the-toppled-king';
       const rubbleStandIn = isPartStandIn(rubblePartId);
@@ -1836,7 +1853,7 @@ export async function loadGalleryKings(
       for (const k of kings) k.dispose();
       if (king3Rubble) {
         king3Rubble.geometry.dispose();
-        const rubbleMat = king3Rubble.material as THREE.MeshBasicMaterial;
+        const rubbleMat = king3Rubble.material as THREE.MeshStandardMaterial;
         rubbleMat.map?.dispose();
         rubbleMat.dispose();
       }
@@ -2472,12 +2489,12 @@ export async function loadFarKingsLightOnly(
           }
         });
         if (loadedGeom) {
-          const rubbleMat = new THREE.MeshBasicMaterial({
-            name: 'king3_rubble_mat',
-            vertexColors: true,
-            ...(rubbleStoneMap ? { map: rubbleStoneMap } : {}),
-          });
-          const mesh = new THREE.Mesh(loadedGeom, rubbleMat);
+          const geom = loadedGeom as THREE.BufferGeometry;
+          if (!geom.getAttribute('normal')) {
+            geom.computeVertexNormals();
+          }
+          const rubbleMat = createKing3RubbleMaterial(rubbleStoneMap);
+          const mesh = new THREE.Mesh(geom, rubbleMat);
           mesh.name = 'gallery_king3_rubble';
           const rubblePartId = 'gallery.broken-plinth-and-rubble-under-the-toppled-king';
           const rubbleStandIn = isPartStandIn(rubblePartId);
@@ -2524,7 +2541,7 @@ export async function loadFarKingsLightOnly(
       for (const d of sharedDisposables) d.dispose();
       if (king3Rubble) {
         king3Rubble.geometry.dispose();
-        const rubbleMat = king3Rubble.material as THREE.MeshBasicMaterial;
+        const rubbleMat = king3Rubble.material as THREE.MeshStandardMaterial;
         rubbleMat.map?.dispose();
         rubbleMat.dispose();
       }
