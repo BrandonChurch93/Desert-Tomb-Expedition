@@ -107,8 +107,9 @@ export function createCampMaterials(
   const sunbeam = new THREE.MeshBasicMaterial({
     name: 'camp_sunset_sunbeam',
     map: fallbackBeam,
+    color: 0xffc970,
     transparent: true,
-    opacity: 0.38,
+    opacity: 0.46,
     blending: THREE.AdditiveBlending,
     depthWrite: false,
     side: THREE.FrontSide,
@@ -178,8 +179,9 @@ export function createCampMaterials(
   const desertHaze = new THREE.MeshBasicMaterial({
     name: 'camp_desert_haze',
     map: fallbackHaze,
+    color: 0xffc168,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.29,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
@@ -231,8 +233,9 @@ export function createCampMaterials(
   const dustMotes = new THREE.MeshBasicMaterial({
     name: 'camp_dust_motes',
     map: fallbackMote,
+    color: 0xffd17a,
     transparent: true,
-    opacity: 0.22,
+    opacity: 0.32,
     depthWrite: false,
   });
 

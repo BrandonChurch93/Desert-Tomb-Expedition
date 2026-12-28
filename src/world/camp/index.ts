@@ -23,6 +23,7 @@ import {
   CAMP_MAP_REST,
   CAMP_MAP_REST_TURN_RAD,
   CAMP_OIL_LAMP,
+  CAMP_OPEN_CRATE,
   CAMP_UNIT,
   type CampMapLocation,
   type CampTier,
@@ -304,13 +305,25 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   canyonRimLight.position.set(4.59, CAMP_BOUNDS.floorLevel + 3.8, 28.8);
   canyonRimLight.userData = { lightGroup: 'sun', unit: CAMP_UNIT, areaId: CAMP_AREA_ID };
 
+  // Low-angle warm morning sunlit rim & straw-bed catchlight raking across the foreground open crate tools (crowbar, torch & sun disc; S01)
+  const crateRimBaseIntensity = 1.95;
+  const crateRimLight = new THREE.PointLight(0xffcb74, crateRimBaseIntensity, 1.48, 2.0);
+  crateRimLight.name = 'camp_crate_rim_catchlight';
+  crateRimLight.position.set(
+    CAMP_OPEN_CRATE.centre[0] + 0.34,
+    CAMP_OPEN_CRATE.centre[1] + 0.48,
+    CAMP_OPEN_CRATE.centre[2] - 0.18,
+  );
+  crateRimLight.userData = { lightGroup: 'sun', unit: CAMP_UNIT, areaId: CAMP_AREA_ID };
+
   group.add(sunLight);
   group.add(sunLight.target);
   group.add(skyLight);
   group.add(campLampLight);
   group.add(canyonRimLight);
+  group.add(crateRimLight);
 
-  const lights: THREE.Light[] = [sunLight, skyLight, campLampLight, canyonRimLight];
+  const lights: THREE.Light[] = [sunLight, skyLight, campLampLight, canyonRimLight, crateRimLight];
 
   // Precompute deterministic budget statistics
   let triangles = 0;
@@ -343,6 +356,8 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   const baseLampStrength = CAMP_LIGHT_SPEC.campLamp.strength;
 
   const baseSunbeamOpacity = materials.sunbeam.opacity;
+  const baseDesertHazeOpacity = materials.desertHaze.opacity;
+  const baseDustMotesOpacity = materials.dustMotes.opacity;
   // Shared baseline sun/sky values from origin/main (ccb370ec) so Tomb Front and other areas
   // south of the bent canyon (camera z <= 22.5) receive exact baseline lighting (0 px diff),
   // while Dig Camp (camera z >= 28.5) retains its judged CAMP_LIGHT_SPEC sunset rig (0 px diff).
@@ -388,8 +403,13 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     const nightBlend = readEscapeNightBlend(root);
     const dayWeight = Math.max(0, 1 - nightBlend);
     canyonRimLight.intensity = canyonRimBaseIntensity * dayWeight;
+    crateRimLight.intensity = crateRimBaseIntensity * dayWeight;
     materials.sunbeam.opacity = baseSunbeamOpacity * dayWeight;
     sunbeamsMesh.visible = nightBlend < 0.99;
+    materials.desertHaze.opacity = baseDesertHazeOpacity * dayWeight;
+    hazeMesh.visible = nightBlend < 0.99;
+    materials.dustMotes.opacity = baseDustMotesOpacity * dayWeight;
+    motesMesh.visible = nightBlend < 0.99;
     const showGroundShadows = campPropsLoaded && nightBlend < 0.05;
     groundShadowMesh.visible = showGroundShadows;
     groundShadowMesh.geometry.setDrawRange(0, showGroundShadows ? Infinity : 0);
@@ -487,6 +507,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
       sunLight.intensity += (0.04 - sunLight.intensity) * ug;
       skyLight.intensity += (0.06 - skyLight.intensity) * ug;
     }
+    crateRimLight.intensity = crateRimBaseIntensity * dayWeight * w * (1 - ug) * sunModeScale;
     prevAppliedSunIntensity = sunLight.intensity;
     prevAppliedSkyIntensity = skyLight.intensity;
     sunLight.updateMatrixWorld();
