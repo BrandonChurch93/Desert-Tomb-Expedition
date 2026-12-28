@@ -424,6 +424,7 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
               sandMesh.onBeforeRender = (_renderer, scene) => {
                 const nb = readFrontEscapeNightBlend(scene);
                 sandDriftsMat.color.copy(sandDayTint).lerp(sandNightTint, nb);
+                setFrontMaterialNightBlend(sandDriftsMat, nb);
               };
               const sandStandIn = isPartStandIn('front.sand-drifts-heaps-and-cones');
               sandMesh.userData.standin = sandStandIn;

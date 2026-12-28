@@ -78,18 +78,20 @@ export function setFrontSandWispNightBlend(
  */
 export function applyFrontCanyonShadow(
   mat: THREE.MeshStandardMaterial | THREE.MeshLambertMaterial,
-  mode: 'unified' | 'door' | 'canyonShadowOnly' = 'door',
+  mode: 'unified' | 'door' | 'canyonShadowOnly' | 'sandFloor' = 'door',
   nightGrade: 'none' | 'facade' = 'none',
 ): void {
   const isUnified = mode === 'unified';
   const isDoor = mode === 'door';
+  const isSandFloor = mode === 'sandFloor';
   const hasFacadeNight = nightGrade === 'facade';
-  const nightBlendUniform = hasFacadeNight ? { value: 0 } : null;
+  const hasNightUniform = hasFacadeNight || isSandFloor;
+  const nightBlendUniform = hasNightUniform ? { value: 0 } : null;
   if (nightBlendUniform) {
     mat.userData.frontNightBlendUniform = nightBlendUniform;
   }
   const prevCacheKey = mat.customProgramCacheKey?.bind(mat);
-  const tag = hasFacadeNight ? `_front_canyon_${mode}_night_v5` : `_front_canyon_${mode}_v3`;
+  const tag = hasFacadeNight ? `_front_canyon_${mode}_night_v6` : `_front_canyon_${mode}_v4`;
   mat.customProgramCacheKey = () => `${prevCacheKey ? prevCacheKey() : mat.type}${tag}`;
   const needsWorldNormal = isUnified || hasFacadeNight;
   mat.onBeforeCompile = (shader) => {
@@ -597,7 +599,7 @@ float frontFastSin(float x) {
       .replace(
         '#include <common>',
         `#include <common>
-varying vec3 vFrontWorldPos;${hasFacadeNight ? '\nuniform float uFrontNightBlend;' : ''}${needsWorldNormal ? '\nvarying vec3 vFrontWorldNormal;' : ''}${isUnified ? '\nvarying float vFrontSand;\nvarying vec4 vFrontSandDrift;' : ''}${fragNoiseHelpers}`,
+varying vec3 vFrontWorldPos;${hasNightUniform ? '\nuniform float uFrontNightBlend;' : ''}${needsWorldNormal ? '\nvarying vec3 vFrontWorldNormal;' : ''}${isUnified ? '\nvarying float vFrontSand;\nvarying vec4 vFrontSandDrift;' : ''}${fragNoiseHelpers}`,
       )
       .replace(
         '#include <tonemapping_fragment>',
@@ -638,7 +640,27 @@ ${hasFacadeNight ? `  vec3 wN = normalize(vFrontWorldNormal);
   stoneMod *= mix(1.0, dirKey, keyWeight);
   // Subtle cool shadow fill on planes turning away from upper-right desert sun
   vec3 coolTurn = mix(vec3(0.88, 0.91, 1.00), vec3(1.03, 1.01, 0.98), smoothstep(-0.20, 0.65, ndl));
-  sunKeyTint *= mix(vec3(1.0), coolTurn, 1.0 - uFrontNightBlend);\n` : ''}  vec3 canyonTint = mix(deepShadow, sunKeyTint, sunFactor);
+  sunKeyTint *= mix(vec3(1.0), coolTurn, 1.0 - uFrontNightBlend);
+  // Gilded door & sun-disc seal-socket focal pop + flanking door-jamb relief contrast (Merge 174 polish)
+  float dayFocus = (1.0 - uFrontNightBlend) * smoothstep(0.95, 0.52, wz);
+  if (dayFocus > 0.001) {
+    float rDisc = length(vec2(wx, wy - 0.9));
+    float dishAO = smoothstep(0.30, 0.14, rDisc) * 0.24 + exp(-pow((rDisc - 0.44) / 0.045, 2.0)) * 0.24;
+    float jambSeam = exp(-pow((abs(wx) - 0.60) / 0.042, 2.0)) * smoothstep(0.10, 0.45, wy) * smoothstep(3.35, 3.05, wy) * 0.20;
+    stoneMod *= (1.0 - (dishAO + jambSeam) * dayFocus);
+    vec3 vDir = normalize(cameraPosition - vFrontWorldPos);
+    vec3 sHalf = normalize(normalize(vec3(0.56, 0.68, 0.47)) + vDir);
+    float rimSpec = pow(max(dot(wN, sHalf), 0.0), 16.0);
+    float discRing = exp(-pow((rDisc - 0.34) / 0.11, 2.0));
+    float jambBevel = exp(-pow((abs(wx) - 0.72) / 0.11, 2.0)) * smoothstep(0.15, 0.50, wy) * smoothstep(3.30, 2.95, wy);
+    float goldMask = (discRing * (0.28 + 0.72 * rimSpec) + jambBevel * (0.14 + 0.36 * smoothstep(0.25, 0.85, ndl))) * dayFocus * mix(0.38, 1.0, sunFactor);
+    sunKeyTint *= mix(vec3(1.0), vec3(1.26, 1.13, 0.88), clamp(goldMask, 0.0, 1.0));
+  }\n` : ''}${isSandFloor ? `  // Low ankle-height wind-drifted sand streaks near sunlit guardian plinths (strictly gated by sunFactor^2 so dark bases stay crisp)
+  float driftZone = smoothstep(0.55, 1.15, wz) * (1.0 - smoothstep(2.65, 3.85, wz)) * smoothstep(2.45, 1.55, abs(wx)) * (1.0 - smoothstep(0.18, 0.65, wy));
+  float driftWave = pow(0.5 + 0.5 * sin(wx * 2.4 + wz * 6.8 + sin(wx * 4.8 - wz * 1.9) * 0.75), 2.2);
+  float driftFine = 0.65 + 0.35 * sin(wx * 9.5 + wz * 14.0);
+  float driftStreak = driftZone * driftWave * driftFine * sunFactor * sunFactor * (1.0 - uFrontNightBlend);
+  sunKeyTint *= mix(vec3(1.0), vec3(1.20, 1.13, 0.98), driftStreak * 0.62);\n` : ''}  vec3 canyonTint = mix(deepShadow, sunKeyTint, sunFactor);
 ${hasFacadeNight ? '  canyonTint = mix(canyonTint, vec3(1.0), uFrontNightBlend);\n' : ''}  gl_FragColor.rgb *= canyonTint * stoneMod;
 }
 #include <tonemapping_fragment>`,
@@ -1091,7 +1113,7 @@ float hazeFastSin(float x) {
     aoMapIntensity: 0.42,
     vertexColors: true,
   });
-  applyFrontCanyonShadow(sandDriftsLambert, 'canyonShadowOnly');
+  applyFrontCanyonShadow(sandDriftsLambert, 'sandFloor');
   applyFrontCanyonShadow(carvedSandstone, 'door', 'facade');
   applyFrontCanyonShadow(carvedReliefLight, 'door', 'facade');
 
