@@ -179,8 +179,9 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
       });
       // held beside the flame: keep ruled HANDS_UNDER_BASKET_SHARE (0.46) & knee (0.58); moderate chromaKeep (0.64) preserves natural skin tone under #ff9838
       applyNearLightKnee(material, 0.58, HANDS_UNDER_BASKET_SHARE, 'hand', 0.64);
-      // Merge 172 polish: subtle warm dermal subsurface-wrap bounce so shadow-facing backs of fingers & knuckles
-      // read as living sun-tanned human skin in backlit Camp daylight and Tomb shadow (+0 B download).
+      // Merge 172 + 173 polish: subtle warm dermal subsurface-wrap bounce so shadow-facing backs of fingers & knuckles
+      // read as living sun-tanned human skin, plus subtle warm firelight rim wrap along the inner finger edges when
+      // the torch is burning so held torch & crowbar feel grounded in dark tomb corridors (+0 B download).
       const prevHandCompile = material.onBeforeCompile;
       material.onBeforeCompile = (shader, renderer) => {
         prevHandCompile(shader, renderer);
@@ -191,10 +192,14 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
       vec3 _hsN = normalize( vNormal );
       float _hsFresnel = 1.0 - clamp( abs( dot( _hsV, _hsN ) ), 0.0, 1.0 );
       float _hsUp = clamp( _hsN.y * 0.5 + 0.5, 0.0, 1.0 );
-      totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.22, 0.92, 0.72 ) * ( 0.16 + 0.14 * _hsUp + 0.18 * pow( _hsFresnel, 1.6 ) );`,
+      totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.22, 0.92, 0.72 ) * ( 0.16 + 0.14 * _hsUp + 0.18 * pow( _hsFresnel, 1.6 ) );
+      vec3 _hsFireDir = normalize( vec3( -0.18, 0.78, 0.60 ) );
+      float _hsFireWrap = clamp( dot( _hsN, _hsFireDir ) * 0.55 + 0.45, 0.0, 1.0 );
+      float _hsFireRim = pow( _hsFresnel, 2.0 ) * _hsFireWrap;
+      totalEmissiveRadiance += ( diffuseColor.rgb * vec3( 1.38, 0.74, 0.34 ) * 0.38 + vec3( 0.13, 0.052, 0.015 ) ) * _hsFireRim * uTorchBurning;`,
         );
       };
-      material.customProgramCacheKey = () => 'near_light_knee_v9+hands_skin_wrap_v1';
+      material.customProgramCacheKey = () => 'near_light_knee_v9+hands_skin_wrap_v2';
 
       // Tailored woven khaki-linen expedition shirt sleeve with crisp sculpted folds & rolled cuff (loaded WebP image maps)
       for (const t of [sleeveAlbedo, sleeveNormal, sleeveRoughness]) {
