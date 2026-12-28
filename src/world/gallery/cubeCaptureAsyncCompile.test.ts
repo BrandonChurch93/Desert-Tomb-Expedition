@@ -41,6 +41,11 @@ describe('gallery cube capture: async shader pre-compile before face draws', () 
       mesh.name = `gallery_mesh_${i}`;
       scene.add(mesh);
     }
+    const culledMat = new THREE.MeshStandardMaterial({ name: 'culled_room_mat' });
+    const culledMesh = new THREE.Mesh(geom, culledMat);
+    culledMesh.name = 'culled_room_mesh';
+    culledMesh.layers.mask = 0;
+    scene.add(culledMesh);
 
     let onBeforeCount = 0;
     let onAfterCount = 0;
@@ -80,10 +85,20 @@ describe('gallery cube capture: async shader pre-compile before face draws', () 
     } as unknown as THREE.WebGLRenderer;
 
     const cam = new THREE.PerspectiveCamera();
-    cam.position.set(0, -3.5, -80);
+    cam.position.set(0, -3.5, -58);
     cam.updateMatrixWorld(true);
 
     try {
+      // On the pendulum blade span (z = -58 > -63.5): zero compileAsync calls and zero face draws.
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      expect(compiledNames.length).toBe(0);
+      expect(events).toEqual([]);
+
+      // Move onto the far ledge past Blade 4 (z = -64 <= -63.5): compile starts cleanly.
+      cam.position.set(0, -3.5, -64);
+      cam.updateMatrixWorld(true);
+
       // Frame 1: first batch of 3 meshes submitted, render target & hooks restored immediately, 0 faces drawn.
       gallery.update(renderer, scene, cam);
       await flushMicrotasks();
@@ -115,6 +130,7 @@ describe('gallery cube capture: async shader pre-compile before face draws', () 
       gallery.update(renderer, scene, cam);
       await flushMicrotasks();
       expect(compiledNames.length).toBe(7);
+      expect(compiledNames).not.toContain('culled_room_mesh');
       expect(events.filter((e) => e.startsWith('face:'))).toEqual([]);
 
       // Resolve final batch -> next 6 frames draw faces 0..5 in order.
@@ -165,6 +181,7 @@ describe('gallery cube capture: async shader pre-compile before face draws', () 
       prevTarget.dispose();
       geom.dispose();
       mats.forEach((m) => m.dispose());
+      culledMat.dispose();
       (globalThis as { window?: unknown }).window = prevWindow;
     }
   });
