@@ -856,13 +856,13 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   ${tier === 'rough'
                     ? `float nFine = tHash21(floor(sp * 95.0));
                   float ridgeShade = clamp(_crest * (0.82 + 0.34 * nFine), 0.32, 1.18) * _vAO;
-                  vec3 dustySand = mix(outgoingLight, vec3(luma * 1.16 + 0.015, luma * 1.08 + 0.013, luma * 0.94 + 0.010), 0.68) * ridgeShade;`
+                  vec3 dustySand = mix(outgoingLight, vec3(luma * 1.36 + 0.008, luma * 0.96 + 0.005, luma * 0.48 + 0.002), 0.62) * ridgeShade;`
                     : `float nFine = tVNoise(sp * 64.0);
                   float nGrit = tHash21(floor(sp * 240.0));
                   float pebble = clamp((tVNoise(sp * 38.0 + vec2(2.7, 5.1)) - 0.74) * 4.0, 0.0, 1.0);
                   float gritMod = mix(0.82, 1.14, nFine * 0.55 + nGrit * 0.45) * mix(1.0, 0.64, pebble);
                   float ridgeShade = clamp(_crest * (0.88 + 0.24 * nMacro), 0.34, 1.18) * gritMod * _vAO;
-                  vec3 dustySand = mix(outgoingLight, vec3(luma * 1.16 + 0.015, luma * 1.08 + 0.013, luma * 0.94 + 0.010), 0.68) * ridgeShade;`}
+                  vec3 dustySand = mix(outgoingLight, vec3(luma * 1.36 + 0.008, luma * 0.96 + 0.005, luma * 0.48 + 0.002), 0.62) * ridgeShade;`}
                   outgoingLight = mix(outgoingLight, dustySand, clamp((vTExtra.y - 0.04) * 1.70 + (nMacro - 0.5) * 0.55, 0.0, 1.0) * 0.96);
                 }
               } else if (metalnessFactor > 0.14 && luma > 0.012) {
