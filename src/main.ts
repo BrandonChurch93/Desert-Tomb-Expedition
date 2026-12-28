@@ -14,7 +14,7 @@ import { HEAVY_TAKE } from './testscene/take';
 import type { Input } from './walk/state';
 import { readSessionSample } from './walk/session-read';
 import { bindDesktopControls } from './ui/desktop-controls';
-import { VR_BELT_HINT, VR_NEEDS_CONTROLLERS, whyNoEnterVr } from './ui/xr-why';
+import { VR_BELT_HINT, VR_NEEDS_CONTROLLERS, VR_TURN_HINT, whyNoEnterVr } from './ui/xr-why';
 
 const MODES = ['live', 'autopilot', 'capture', 'probe'] as const;
 const SCENES = ['blockout', 'heavy-test'] as const;
@@ -136,7 +136,7 @@ async function attachWebXRButton(engine: Engine): Promise<void> {
   const needs = document.createElement('div');
   needs.id = 'xr-needs';
   needs.setAttribute('role', 'note');
-  needs.textContent = `${VR_NEEDS_CONTROLLERS}\n${VR_BELT_HINT}`;
+  needs.textContent = `${VR_NEEDS_CONTROLLERS}\n${VR_TURN_HINT}\n${VR_BELT_HINT}`;
   Object.assign(needs.style, {
     position: 'fixed', right: '14px', bottom: '72px', zIndex: '20', maxWidth: 'calc(100vw - 28px)', boxSizing: 'border-box',
     padding: '6px 10px', background: 'rgba(20, 16, 12, 0.82)', color: '#F6EFE0', border: '1px solid rgba(246, 239, 224, 0.2)',

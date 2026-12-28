@@ -25,5 +25,8 @@ export function whyNoEnterVr(facts: XrFacts): string {
 /** Shown beside the Enter VR button: tracked hands walk by arm swing, a controller by its stick (Ruling 538rh; was 538lz). */
 export const VR_NEEDS_CONTROLLERS = 'Swing your arms to walk. A controller stick works too.';
 
-/** Second line beside the Enter VR button: how to belt a held tool at the waist instead of dropping it on the floor. */
+/** Second line beside the Enter VR button: tracked hands turn by thumb-to-middle pinch. */
+export const VR_TURN_HINT = 'Pinch thumb to middle finger to turn.';
+
+/** Third line beside the Enter VR button: how to belt a held tool at the waist instead of dropping it on the floor. */
 export const VR_BELT_HINT = 'Release a tool at your waist to belt it.';
