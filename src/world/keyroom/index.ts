@@ -453,20 +453,20 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               const upWorld = -nz;
               const camFace = Math.abs(ny);
               const xNorm = pos ? Math.max(0, Math.min(1, (pos.getX(i) - minX) / spanX)) : 0.5;
-              const endFeature = Math.max(
-                Math.max(0, 1 - xNorm / 0.36), // sun-ray bow end
-                Math.max(0, (xNorm - 0.66) / 0.34), // stepped bit teeth end
-              );
+              const bowEnd = Math.max(0, 1 - xNorm / 0.38); // gilded sun-ray bow end
+              const bitEnd = Math.max(0, (xNorm - 0.66) / 0.34); // stepped bit teeth end
+              const endFeature = Math.max(bowEnd, bitEnd);
               const topCatch = Math.max(0, Math.min(1, (upWorld + 0.30) / 0.90));
               const underAO = Math.max(0, Math.min(1, (-upWorld - 0.25) / 0.75));
               const rightTorch = Math.max(0, nx * 0.55 + upWorld * 0.65 + camFace * 0.45);
               const crestGlint = Math.pow(Math.max(topCatch, camFace * 0.78), 1.35) * (0.62 + 0.38 * endFeature);
-              const rim = (1.02 + topCatch * 0.64 + camFace * 0.38 + rightTorch * 0.40 + crestGlint * 0.46) * (1.0 - underAO * 0.32);
+              const bowGold = bowEnd * (0.45 + 0.55 * Math.max(topCatch, camFace * 0.85));
+              const rim = (1.04 + topCatch * 0.66 + camFace * 0.40 + rightTorch * 0.44 + crestGlint * 0.48 + bowGold * 0.28) * (1.0 - underAO * 0.32);
               const patinaMix = Math.min(1, topCatch * 0.78 + camFace * 0.56);
-              const bronzeEdge = Math.min(1, crestGlint * 0.50 + Math.max(0, nx) * 0.24);
-              colors[i * 3] = rim * (0.86 + patinaMix * 0.42 + bronzeEdge * 0.28);
-              colors[i * 3 + 1] = rim * (1.04 + patinaMix * 0.54 + bronzeEdge * 0.16);
-              colors[i * 3 + 2] = rim * (0.94 + patinaMix * 0.48 - bronzeEdge * 0.02);
+              const bronzeEdge = Math.min(1, crestGlint * 0.52 + Math.max(0, nx) * 0.24);
+              colors[i * 3] = rim * (0.86 + patinaMix * 0.42 + bronzeEdge * 0.28 + bowGold * 0.46);
+              colors[i * 3 + 1] = rim * (1.04 + patinaMix * 0.54 + bronzeEdge * 0.16 + bowGold * 0.26);
+              colors[i * 3 + 2] = rim * (0.94 + patinaMix * 0.48 - bronzeEdge * 0.02 - bowGold * 0.16);
             }
             obj.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
             cloned.vertexColors = true;
@@ -955,17 +955,20 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       let shade = (1.0 - cornerProx * 0.36 - ceilProx * 0.48)
                         * (1.0 - floorWallContact * 0.74)
                         * (1.0 - pedCore * 0.48 - pedHalo * 0.16);
+                      // Deepen warm-amber to cool-slate vertical shadow gradient toward the upper iron spike ceiling plate
+                      const upperSlateGrad = Math.pow(Math.max(0, Math.min(1, (vy - -1.55) / 1.05)), 1.25);
+                      shade *= 1.0 - 0.24 * upperSlateGrad;
                       // Deepen the recessed ceiling pocket and upper wall-to-ceiling cavity above & around the spiked slab (Order 495gw)
                       if (vy > -1.22) {
                         const upperDepth = Math.pow(Math.max(0, Math.min(1, (vy - -1.22) / 0.62)), 1.15);
                         const overSlab = (vx > -2.35 && vx < 1.15 && vz > -69.75 && vz < -66.35) ? 1.0 : 0.78;
-                        shade *= 1.0 - 0.84 * upperDepth * overSlab;
+                        shade *= 1.0 - 0.88 * upperDepth * overSlab;
                       }
 
                       // Faint worn pale-dust walking path across the flagstones from entry (0,-66) to pedestal (-0.6,-68) and exit (0,-70)
-                      let rTint = 1.0;
-                      let gTint = 1.0;
-                      let bTint = 1.0;
+                      let rTint = 1.0 - 0.16 * upperSlateGrad;
+                      let gTint = 1.0 - 0.05 * upperSlateGrad;
+                      let bTint = 1.0 + 0.20 * upperSlateGrad;
                       if (ny > 0.8 && Math.abs(vy - floorY) < 0.08) {
                         const tPath = Math.max(0, Math.min(1, (-66.0 - vz) / 4.0));
                         // Path enters at x=0, sweeps past the right/front of the pedestal (x~-0.15), and lines up with exit x=0
@@ -1508,22 +1511,24 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                     // Chiseled limestone grain & horizontal ashlar joint lines along the thick vertical slab side-faces
                     const grain = Math.sin(sx * 21.3 + sy * 17.7 + sz * 19.1) * 0.08 + Math.cos(sx * 43.1 - sy * 37.9 + sz * 41.3) * 0.06;
                     const courseSeam = Math.exp(-Math.pow((sy - 0.30) / 0.028, 2)) * 0.22;
-                    // Upper stepped tier (sy > 0.56) recedes smoothly into the deep dark ceiling shaft above
-                    const topRecess = Math.max(0, Math.min(1, (sy - 0.54) / 0.42));
-                    // Sunlit right-side & front beveled limestone faces catching warm torchlight vs shaded left & spike-bed underside
-                    const frontSun = Math.max(0, snz) * (0.42 + Math.max(0, (sx + 1.1) / 2.2) * 0.22);
-                    const rightSun = Math.max(0, snx) * 0.52;
-                    const lowerBevel = (sy < 0.14 && (snz > 0.3 || snx > 0.3)) ? 0.18 : 0.0;
-                    const leftShade = Math.max(0, -snx) * 0.22;
-                    const spikeBedAO = sny < -0.5 ? 0.38 : 0.0;
+                    // Upper stepped tier (sy > 0.36) recedes smoothly into a heavy cool-slate shadow toward the ceiling shaft
+                    const topRecess = Math.max(0, Math.min(1, (sy - 0.36) / 0.56));
+                    // Warm-amber firelight grazing the lower beveled front & right faces vs heavy cool-slate upper shadow & spike-bed underside
+                    const frontSun = Math.max(0, snz) * (0.40 + Math.max(0, (sx + 1.1) / 2.2) * 0.20) * (1 - topRecess * 0.45);
+                    const rightSun = Math.max(0, snx) * 0.50 * (1 - topRecess * 0.35);
+                    const lowerBevel = (sy < 0.16 && (snz > 0.3 || snx > 0.3)) ? 0.22 : 0.0;
+                    const leftShade = Math.max(0, -snx) * 0.28;
+                    const spikeBedAO = sny < -0.5 ? 0.56 : 0.0;
                     const shade = Math.max(
-                      0.14,
-                      Math.min(1.38, 0.78 + grain + frontSun + rightSun + lowerBevel - leftShade - spikeBedAO - courseSeam - topRecess * 0.72),
+                      0.10,
+                      Math.min(1.36, 0.76 + grain + frontSun + rightSun + lowerBevel - leftShade - spikeBedAO - courseSeam - topRecess * 0.78),
                     );
-                    // Pale weathered limestone tone matching pedestal & approved S07 reference
-                    sCols[i * 3] = shade * (0.98 + rightSun * 0.10);
-                    sCols[i * 3 + 1] = shade * 0.99;
-                    sCols[i * 3 + 2] = shade * (0.96 - leftShade * 0.04);
+                    // Warm-amber lower bevel fading into cool-slate shadow toward the upper iron spike ceiling plate
+                    const slateShift = Math.min(1, topRecess * 0.88 + (sny < -0.5 ? 0.70 : 0));
+                    const amberRim = Math.min(1, lowerBevel * 2.2 + rightSun * 0.45) * (1 - slateShift * 0.7);
+                    sCols[i * 3] = shade * (0.98 + amberRim * 0.14 - slateShift * 0.20);
+                    sCols[i * 3 + 1] = shade * (0.98 + amberRim * 0.04 - slateShift * 0.06);
+                    sCols[i * 3 + 2] = shade * (0.96 - amberRim * 0.12 - leftShade * 0.04 + slateShift * 0.22);
                   }
                   slabGeo.setAttribute('color', new THREE.BufferAttribute(sCols, 3));
                 }
@@ -1556,12 +1561,12 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                     const py = cPos.getY(i);
                     const ny = cNorm.getY(i);
                     const hFrac = Math.max(0, Math.min(1, (-0.18 - py) / 0.46));
-                    const soffitCatch = ny < -0.35 ? 0.10 : 0.03;
-                    const torchProx = Math.max(0, Math.min(1, (px + 1.8) / 3.2)) * 0.06;
-                    const shade = Math.max(0.08, Math.min(0.42, 0.09 + hFrac * 0.22 + soffitCatch + torchProx));
-                    cCols[i * 3] = shade * 1.02;
+                    const soffitCatch = ny < -0.35 ? 0.08 : 0.02;
+                    const torchProx = Math.max(0, Math.min(1, (px + 1.8) / 3.2)) * 0.05;
+                    const shade = Math.max(0.06, Math.min(0.34, 0.06 + hFrac * 0.18 + soffitCatch + torchProx));
+                    cCols[i * 3] = shade * 0.84;
                     cCols[i * 3 + 1] = shade * 0.90;
-                    cCols[i * 3 + 2] = shade * 0.76;
+                    cCols[i * 3 + 2] = shade * 1.08;
                   }
                   cavGeo.setAttribute('color', new THREE.BufferAttribute(cCols, 3));
                 }
@@ -1603,22 +1608,26 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                     const seamA = Math.exp(-Math.pow((py - 0.22) / 0.025, 2)) * 0.24;
                     const seamB = Math.exp(-Math.pow((py - 0.56) / 0.025, 2)) * 0.22;
                     const seamC = Math.exp(-Math.pow((py - 0.86) / 0.028, 2)) * 0.28;
-                    // Pale weathered limestone-sandstone pedestal catching bright top-right torch key light (S07)
+                    // Carved stone pedestal flutes & top bevel catching warm golden firelight bounce from the right torch
                     const rimEdge = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.16) / 0.16));
-                    const topBevel = Math.max(0, pny) * (0.28 + rimEdge * 0.22);
-                    const rightLight = Math.max(0, pnx * 0.68 + pny * 0.52 + pnz * 0.25) * 0.34;
-                    const leftShade = Math.max(0, -pnx) * 0.24;
+                    const topBevel = Math.max(0, pny) * (0.34 + rimEdge * 0.28);
+                    const rightLight = Math.max(0, pnx * 0.68 + pny * 0.52 + pnz * 0.34) * 0.42;
+                    const fluteCatch = Math.abs(pny) < 0.45 && py > 0.12 && py < 0.88
+                      ? Math.max(0, pnx * 0.55 + pnz * 0.65) * (0.5 + 0.5 * Math.sin(px * 38.0 + pz * 38.0)) * 0.18
+                      : 0;
+                    const leftShade = Math.max(0, -pnx) * 0.26;
                     const baseAO = Math.max(0, 1 - py / 0.30) * 0.26;
                     // Subtle weathered ring under key center without darkening the pale limestone top
                     const keyWell = pny > 0.5 ? Math.exp(-(px * px + pz * pz) / (0.16 * 0.16)) * 0.08 : 0;
                     const shade = Math.max(
-                      0.42,
-                      Math.min(1.42, 0.96 + roughChip * 0.78 + topBevel + rightLight - leftShade - baseAO - seamA * 0.72 - seamB * 0.72 - seamC * 0.78 - keyWell),
+                      0.40,
+                      Math.min(1.48, 0.96 + roughChip * 0.78 + topBevel + rightLight + fluteCatch - leftShade - baseAO - seamA * 0.72 - seamB * 0.72 - seamC * 0.78 - keyWell),
                     );
-                    // Cool-neutral bleached limestone tint neutralizing orange terracotta albedo on shaft & top (S07)
-                    pCols[i * 3] = shade * (0.90 + rightLight * 0.05);
-                    pCols[i * 3 + 1] = shade * 1.00;
-                    pCols[i * 3 + 2] = shade * (1.12 - leftShade * 0.04);
+                    // Enriched warm golden firelight bounce on top bevel & carved flutes vs cool-neutral shadowed left face
+                    const fireBounce = Math.min(1, topBevel * 0.72 + rightLight * 1.15 + fluteCatch * 1.5);
+                    pCols[i * 3] = shade * (0.94 + fireBounce * 0.22);
+                    pCols[i * 3 + 1] = shade * (1.00 + fireBounce * 0.06);
+                    pCols[i * 3 + 2] = shade * (1.08 - fireBounce * 0.18 - leftShade * 0.04);
                   }
                   pedGeo.setAttribute('color', new THREE.BufferAttribute(pCols, 3));
                 }
