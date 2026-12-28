@@ -275,8 +275,8 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                   + _shelfRec * ( 0.35 + 0.65 * _nDust2 ) * 0.52, 0.0, 0.92 ) * _dustEdge;
                 reflectedLight.indirectDiffuse += vec3( 0.058, 0.050, 0.042 ) * _dustVeil * _bLit;
               }
-              reflectedLight.indirectSpecular += vec3( 0.088, 0.050, 0.020 ) * _lidMask
-                * ( _bevel * 0.58 + _rimGraze * 0.88 ) * _frontTilt * _stoneGrain * _chipBreak * _bLit;
+              reflectedLight.indirectSpecular += vec3( 0.145, 0.086, 0.032 ) * _lidMask
+                * ( _bevel * 0.64 + _rimGraze * 0.94 ) * _frontTilt * _stoneGrain * _chipBreak * _bLit;
               // Raking warm amber firelight polish, organic Aswan black-granite mineral mottling, and recessed cartouche-step crease AO across the honed basalt lid top deck (burial-back-rough, T139/T159; moire-free value noise, zero when unlit)
               if ( _up > 0.85 && vBurialWorldPos.y > -2.19 && abs( vBurialWorldPos.x ) < 0.78 && vBurialWorldPos.z < -108.88 && vBurialWorldPos.z > -111.65 ) {
                 vec2 _ldP = vBurialWorldPos.xz;
@@ -298,8 +298,8 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               vec2 _scW = abs( fract( _scP * 24.0 + vec2( _scP.y * 11.3, -_scP.x * 13.7 ) ) * 2.0 - 1.0 );
               float _scGrain = 0.68 + 0.64 * ( _scW.x * 0.54 + _scW.y * 0.46 );
               float _scFres = 0.45 + 0.55 * _bFresnel;
-              reflectedLight.indirectSpecular += vec3( 0.28, 0.145, 0.036 ) * _scCorner * _scGrain * _scFres * _bLit;
-              reflectedLight.indirectDiffuse += vec3( 0.042, 0.021, 0.005 ) * _scCorner * _scGrain * _bLit;
+              reflectedLight.indirectSpecular += vec3( 0.35, 0.185, 0.048 ) * _scCorner * _scGrain * _scFres * _bLit;
+              reflectedLight.indirectDiffuse += vec3( 0.052, 0.026, 0.007 ) * _scCorner * _scGrain * _bLit;
             }`
           : '';
         const trimFriezeSheen = isTrim
@@ -307,12 +307,12 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
             if ( abs( vBurialWorldPos.x ) < 0.85 && vBurialWorldPos.z < -108.6 && vBurialWorldPos.y > -2.52 && vBurialWorldPos.y < -2.33 ) {
               float _tLit = step( 0.001, lightMapIntensity );
               float _tLuma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
-              // Crisp warm firelit bevel catchlights strictly on the raised carved zigzag chevron ridges (zero when unlit)
-              float _tBevel = smoothstep( 0.045, 0.20, _tLuma );
+              // Crisp warm firelit bevel catchlights strictly on the raised carved zigzag chevron ridges (zero when unlit, polish 174)
+              float _tBevel = smoothstep( 0.040, 0.19, _tLuma );
               float _tV = clamp( ( vBurialWorldPos.y + 2.486 ) / 0.132, 0.0, 1.0 );
-              float _tRim = ( 0.45 + 0.70 * ( 4.0 * _tV * ( 1.0 - _tV ) ) )
-                * ( 0.72 + 0.52 * clamp( abs( vBurialWorldPos.x ) * 1.32, 0.0, 1.0 ) );
-              reflectedLight.indirectSpecular += vec3( 0.24, 0.135, 0.038 ) * _tBevel * _tRim * _tLit;
+              float _tRim = ( 0.50 + 0.72 * ( 4.0 * _tV * ( 1.0 - _tV ) ) )
+                * ( 0.74 + 0.52 * clamp( abs( vBurialWorldPos.x ) * 1.32, 0.0, 1.0 ) );
+              reflectedLight.indirectSpecular += vec3( 0.38, 0.225, 0.064 ) * _tBevel * _tRim * _tLit;
             } else if ( vBurialWorldPos.y > -0.75 ) {
               // Upper wall starry frieze band: moody weathered midnight-indigo recessed band with subtle antique-gold firelight catch on the five-pointed stars & double borders, fading into corner shadow (S10, zero when unlit, T93)
               float _uLit = step( 0.001, lightMapIntensity );
@@ -995,18 +995,21 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 _occ += 0.58 * _jFoot * _jFoot + 0.36 * _thCrease * _thCrease;
               }
               _bAo = clamp( 1.0 - _occ, 0.30, 1.0 );
-              if ( abs( _p.x ) < 0.62 && _p.y > -107.52 && _p.y < -105.40 ) {
-                // Fire-gated warm amber bounce & grazing worn-limestone firelight sheen across the central flagstone aisle flanked by the two foreground oil troughs (zero when unlit, T79/T99)
+              if ( abs( _p.x ) < 1.42 && _p.y > -107.52 && _p.y < -105.40 ) {
+                // Fire-gated warm orange-amber bounce & grazing limestone sheen along both inner & outer carved floor stone borders flanking the two sunken fire channels (zero when unlit, T79/T99/polish 174)
                 float _aLit = step( 0.001, lightMapIntensity );
-                float _aSide = 0.52 + 0.48 * smoothstep( 0.05, 0.46, abs( _p.x ) );
+                float _aAx = abs( _p.x );
+                float _aIn = ( 0.52 + 0.48 * smoothstep( 0.05, 0.46, _aAx ) ) * ( 1.0 - smoothstep( 0.56, 0.66, _aAx ) );
+                float _aOut = max( 0.0, 1.0 - abs( _aAx - 1.12 ) * 3.4 ) * smoothstep( 0.96, 1.04, _aAx );
+                float _aSide = max( _aIn, _aOut * 0.82 );
                 float _aLen = clamp( ( _p.y + 107.52 ) * 2.8, 0.0, 1.0 ) * clamp( ( -105.40 - _p.y ) * 2.8, 0.0, 1.0 );
                 vec2 _aW1 = abs( fract( _p * 0.71 + vec2( _p.y * 0.31, -_p.x * 0.29 ) ) * 2.0 - 1.0 );
                 float _aWear = smoothstep( 0.22, 0.84, _aW1.x * 0.56 + _aW1.y * 0.44 );
                 float _aLuma = clamp( dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) * 4.5, 0.0, 1.0 );
                 float _aF1 = 1.0 - clamp( dot( normal, geometryViewDir ), 0.0, 1.0 );
                 float _aFresnel = _aF1 * _aF1 * _aF1;
-                reflectedLight.indirectDiffuse += vec3( 0.088, 0.042, 0.011 ) * _aSide * _aLen * _aLit;
-                reflectedLight.indirectSpecular += vec3( 0.105, 0.056, 0.017 ) * _aFresnel * _aWear * _aLuma * _aSide * _aLen * _aLit;
+                reflectedLight.indirectDiffuse += vec3( 0.135, 0.064, 0.016 ) * _aSide * _aLen * _aLit;
+                reflectedLight.indirectSpecular += vec3( 0.155, 0.082, 0.024 ) * _aFresnel * _aWear * _aLuma * _aSide * _aLen * _aLit;
               } else if ( abs( _p.x ) < 1.16 && _p.y > -105.65 && _p.y < -104.60 ) {
                 // Soft warm chamber-fire floor spill tapering smoothly across the south doorway threshold sill (z = -105.65..-104.60, Re-Judge 205 Gap #3 / T163)
                 float _sillZ = clamp( ( _p.y + 105.65 ) * 2.6, 0.0, 1.0 ) * clamp( ( -104.60 - _p.y ) * 1.35, 0.0, 1.0 );
