@@ -337,6 +337,9 @@ export function buildDesertHazeGeometry(
       : [
           ...fgLowVeils,
           { x: 19.6, y: CAMP_BOUNDS.floorLevel + 1.05, z: 42.6, len: 13.5, h: 2.85, yaw: 0.24 },
+          // Low-angle golden morning sunbeam dust-haze ribbons drifting across sunlit right dune & cliff foot (S01)
+          { x: 24.4, y: CAMP_BOUNDS.floorLevel + 0.78, z: 45.2, len: 11.2, h: 2.1, yaw: 0.19 },
+          { x: 25.6, y: CAMP_BOUNDS.floorLevel + 1.55, z: 41.8, len: 12.6, h: 2.65, yaw: 0.21 },
           // Warm golden sunset atmospheric haze veils layered inside the canyon mouth opening on rough tier too
           { x: 4.59, y: CAMP_BOUNDS.floorLevel + 3.4, z: 27.6, len: 6.4, h: 8.2, yaw: 0.61 },
           { x: 3.65, y: CAMP_BOUNDS.floorLevel + 3.6, z: 26.2, len: 5.8, h: 8.6, yaw: 0.61 },
