@@ -35,11 +35,11 @@ export function readFrontEscapeNightBlend(root: THREE.Object3D | null | undefine
   return 0;
 }
 
-const SAND_WISP_DAY_COLOR = new THREE.Color(0xf6ecdc);
+const SAND_WISP_DAY_COLOR = new THREE.Color(0xf8e5c4);
 const SAND_WISP_NIGHT_COLOR = new THREE.Color(0xa8bad4);
-const SAND_WISP_DAY_EMISSIVE = new THREE.Color(0x2a2319);
+const SAND_WISP_DAY_EMISSIVE = new THREE.Color(0x362816);
 const SAND_WISP_NIGHT_EMISSIVE = new THREE.Color(0x3e4b63);
-const SAND_WISP_DAY_OPACITY = 0.28;
+const SAND_WISP_DAY_OPACITY = 0.24;
 const SAND_WISP_NIGHT_OPACITY = 0.16;
 
 /**
@@ -823,12 +823,39 @@ float cgN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
   const sandWisp = new THREE.MeshLambertMaterial({
     name: 'front_sand_wisp',
     map: atlas.sandPlumeMap,
-    color: 0xf2d096,
+    color: 0xf8e5c4,
     transparent: true,
-    opacity: 0.42,
+    opacity: SAND_WISP_DAY_OPACITY,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
+  sandWisp.customProgramCacheKey = () => 'MeshLambertMaterial_front_sand_wisp_plume_v2';
+  sandWisp.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWispWorldPos;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvWispWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vWispWorldPos;')
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+// Break uniform 7-vane cornice comb into asymmetric wind-swept sunlit dust plumes (SR2 02 Tomb Front)
+float wxW = vWispWorldPos.x;
+float wyW = vWispWorldPos.y;
+float diagX = wxW + (wyW - 3.85) * 0.28;
+float lobeCenterRight = exp(-pow((diagX - 0.55) / 0.85, 2.0));
+float lobeUpperLeft = exp(-pow((diagX + 1.15) / 0.72, 2.0)) * smoothstep(3.15, 4.15, wyW);
+float lobeMidRight = exp(-pow((diagX - 1.55) / 0.55, 2.0)) * 0.45;
+float organicVeil = clamp(0.16 + 0.88 * lobeCenterRight + 0.62 * lobeUpperLeft + lobeMidRight, 0.0, 1.0);
+float topFeather = smoothstep(4.95, 4.10, wyW);
+float botFeather = smoothstep(2.65, 3.65, wyW);
+float windRipple = 0.78 + 0.22 * sin(diagX * 3.7 + wyW * 2.1);
+diffuseColor.a *= organicVeil * topFeather * botFeather * windRipple;`,
+      );
+  };
 
   // Sunlit canyon-mouth desert haze veil for reverse view (03-front-back-rough):
   // FrontSide planes rotated to face -Z so they are 100% backface-culled on forward views (front.test / front-fwd-rough).
