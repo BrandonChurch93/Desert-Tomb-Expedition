@@ -179,42 +179,31 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
       });
       // held beside the flame: keep ruled HANDS_UNDER_BASKET_SHARE (0.46) & knee (0.58); moderate chromaKeep (0.64) preserves natural skin tone under #ff9838
       applyNearLightKnee(material, 0.58, HANDS_UNDER_BASKET_SHARE, 'hand', 0.64);
-      // Merge 172 + 173 + 174 polish: warm dermal subsurface-wrap bounce across knuckles/tendons plus subtle
-      // warm firelight rim softening along inner finger & knuckle edges when the torch is burning (+0 B download).
       const prevHandCompile = material.onBeforeCompile;
       material.onBeforeCompile = (shader, renderer) => {
         prevHandCompile(shader, renderer);
         shader.fragmentShader = shader.fragmentShader.replace(
           '#include <emissivemap_fragment>',
-          `#include <emissivemap_fragment>
-      vec3 _hsV = normalize( vViewPosition );
-      vec3 _hsN = normalize( vNormal );
-      float _hsFresnel = 1.0 - clamp( abs( dot( _hsV, _hsN ) ), 0.0, 1.0 );
-      float _hsUp = clamp( _hsN.y * 0.5 + 0.5, 0.0, 1.0 );
-      float _hsSss = pow( _hsFresnel, 1.55 ) * ( 0.45 + 0.55 * _hsUp );
-      totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.24, 0.92, 0.71 ) * ( 0.16 + 0.14 * _hsUp + 0.21 * _hsSss );
-      vec3 _hsFireDir = normalize( vec3( -0.18, 0.78, 0.60 ) );
-      float _hsFireWrap = clamp( dot( _hsN, _hsFireDir ) * 0.55 + 0.45, 0.0, 1.0 );
-      float _hsFireRim = ( pow( _hsFresnel, 1.85 ) * 0.80 + _hsSss * 0.28 ) * _hsFireWrap;
-      totalEmissiveRadiance += ( diffuseColor.rgb * vec3( 1.40, 0.75, 0.35 ) * 0.42 + vec3( 0.14, 0.056, 0.017 ) ) * _hsFireRim * uTorchBurning;`,
+          '#include <emissivemap_fragment>\n' +
+            'vec3 _hsV=normalize(vViewPosition),_hsN=normalize(vNormal);\n' +
+            'float _hsF=1.-clamp(abs(dot(_hsV,_hsN)),0.,1.),_hsU=clamp(_hsN.y*.5+.5,0.,1.),_hsS=pow(_hsF,1.55)*(.45+.55*_hsU);\n' +
+            'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.24,.92,.71)*(.16+.14*_hsU+.21*_hsS);\n' +
+            'float _hsW=clamp(dot(_hsN,normalize(vec3(-.18,.78,.60)))*.55+.45,0.,1.),_hsR=(pow(_hsF,1.85)*.80+_hsS*.28)*_hsW;\n' +
+            'totalEmissiveRadiance+=(diffuseColor.rgb*vec3(1.40,.75,.35)*.42+vec3(.14,.056,.017))*_hsR*uTorchBurning;',
         );
       };
       material.customProgramCacheKey = () => 'near_light_knee_v9+hands_skin_wrap_v3';
 
-      // Merge 174 polish: soft warm grazing rim & firelight bounce on rolled linen sleeve/cuff edges
-      // so the wrist cuff-to-skin transition reads seamlessly in desktop and XR views (+0 B download).
       const applyCuffEdgeWrap = (mat: THREE.MeshStandardMaterial): void => {
         const prev = mat.onBeforeCompile;
         mat.onBeforeCompile = (shader, renderer) => {
           prev(shader, renderer);
           shader.fragmentShader = shader.fragmentShader.replace(
             '#include <emissivemap_fragment>',
-            `#include <emissivemap_fragment>
-      vec3 _hcV = normalize( vViewPosition );
-      vec3 _hcN = normalize( vNormal );
-      float _hcRim = pow( 1.0 - clamp( abs( dot( _hcV, _hcN ) ), 0.0, 1.0 ), 1.9 );
-      float _hcUp = clamp( _hcN.y * 0.5 + 0.5, 0.0, 1.0 );
-      totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.18, 0.94, 0.72 ) * _hcRim * ( 0.12 + 0.10 * _hcUp + 0.24 * uTorchBurning );`,
+            '#include <emissivemap_fragment>\n' +
+              'vec3 _hcV=normalize(vViewPosition),_hcN=normalize(vNormal);\n' +
+              'float _hcR=pow(1.-clamp(abs(dot(_hcV,_hcN)),0.,1.),1.9),_hcU=clamp(_hcN.y*.5+.5,0.,1.);\n' +
+              'totalEmissiveRadiance+=diffuseColor.rgb*vec3(1.18,.94,.72)*_hcR*(.12+.10*_hcU+.24*uTorchBurning);',
           );
         };
         mat.customProgramCacheKey = () => 'near_light_knee_v9+hands_cuff_wrap_v1';
