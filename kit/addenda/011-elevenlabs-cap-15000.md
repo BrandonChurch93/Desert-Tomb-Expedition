@@ -1,0 +1,6 @@
+Manager's addendum: ElevenLabs cap raised to 15,000
+Source: Brandon, December 27, 2026, 10:09 AM MT, in the Partner chat (https://www.perplexity.ai/teammate/bdbb2938-8540-483e-906c-8485c8c301e1): "Also I’ll go with your recommendations across the board for everything open you asked me about". Open with him at that time: Partner's recommendation of December 26, 2026, 1:25 PM MT of a 15,000-credit ElevenLabs cap for Desert Tomb Expedition. Relayed by Partner under house rule 23.
+Rule 1. Set elevenlabs.cap = 15000 in config/showcase.json. This is the total for the whole project, counting every credit charged since the project began. It is not a fresh allowance on top of earlier spending.
+Rule 2. This addendum changes that one key. The other elevenlabs keys and the rows of sound/cues.json are still not the build's to change.
+Rule 3. This addendum does not lift any stop in addendum 008. No paid call is made until (a) the sound ledger is reconciled in writing, with credits charged, dates and the cap in force at each date, and sent to Partner, and (b) charged plus planned is at or under 15,000.
+Rule 4. Nothing here is a go to publish, merge to a public place, freeze, render a final or mark anything Finished.

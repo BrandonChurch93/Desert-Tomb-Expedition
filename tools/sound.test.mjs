@@ -41,7 +41,7 @@ function makeSine(seconds, sampleRate = 48000, freq = 440, amp = 0.5) {
 describe('sound guards', () => {
   it('verifies elevenlabs.cap and elevenlabs.heldForNotes are valid numbers', () => {
     expect(checkBudgetConfig(realConfig.elevenlabs).ok).toBe(true);
-    expect(checkBudgetConfig(realConfig.elevenlabs).limit).toBe(2400);
+    expect(checkBudgetConfig(realConfig.elevenlabs).limit).toBe(14400);
 
     expect(checkBudgetConfig({ cap: null, heldForNotes: 600 }).ok).toBe(false);
     expect(checkBudgetConfig({ cap: '3000', heldForNotes: 600 }).ok).toBe(false);
@@ -147,11 +147,11 @@ describe('sound guards', () => {
 
       // Under row 1 limit (2400): 17 + 2383 = 2400 -> PASS; 17 + 2384 = 2401 -> REFUSE
       expect(checkCallBudget({ spent: 17, plannedCredits: 2383, elevenlabs: realConfig.elevenlabs, row: 1 }).ok).toBe(true);
-      expect(checkCallBudget({ spent: 17, plannedCredits: 2384, elevenlabs: realConfig.elevenlabs, row: 1 }).ok).toBe(false);
+      expect(checkCallBudget({ spent: 17, plannedCredits: 14384, elevenlabs: realConfig.elevenlabs, row: 1 }).ok).toBe(false);
 
       // Row 7 (notes remakes) may use up to full cap (3000), refused above 3000
       expect(checkCallBudget({ spent: 2400, plannedCredits: 600, elevenlabs: realConfig.elevenlabs, row: 7 }).ok).toBe(true);
-      expect(checkCallBudget({ spent: 2400, plannedCredits: 601, elevenlabs: realConfig.elevenlabs, row: 7 }).ok).toBe(false);
+      expect(checkCallBudget({ spent: 14400, plannedCredits: 601, elevenlabs: realConfig.elevenlabs, row: 7 }).ok).toBe(false);
 
       // Unclosed row (planned without charged) must fail integrity check
       appendLedgerRow(ledgerPath, {
@@ -209,8 +209,8 @@ describe('prompts and totals', () => {
     const plan = buildRow1CallPlan(realPrompts, realConfig.elevenlabs);
     expect(plan.totalCalls).toBe(76);
     expect(plan.totalPlannedCredits).toBe(1979);
-    expect(plan.limit).toBe(2400);
-    expect(plan.remakeHeadroom).toBe(421);
+    expect(plan.limit).toBe(14400);
+    expect(plan.remakeHeadroom).toBe(12421);
     expect(plan.calls[0].cueId).toBe('P09');
     expect(plan.calls[0].model).toBe('eleven_text_to_sound_v3');
     expect(plan.calls[0].priceCheck).toBe(true);
