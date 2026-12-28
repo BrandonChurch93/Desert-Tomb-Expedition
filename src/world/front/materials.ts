@@ -641,8 +641,18 @@ ${hasFacadeNight ? `  vec3 wN = normalize(vFrontWorldNormal);
   stoneMod *= mix(1.0, dirKey, keyWeight);
   vec3 coolTurn = mix(vec3(0.88, 0.91, 1.00), vec3(1.03, 1.01, 0.98), smoothstep(-0.20, 0.65, ndl));
   sunKeyTint *= mix(vec3(1.0), coolTurn, 1.0 - uFrontNightBlend);
-  float df=(1.-uFrontNightBlend)*smoothstep(.95,.52,wz);
-  if(df>.001){float r=length(vec2(wx,wy-.9)),ax=abs(wx),jY=smoothstep(.1,.45,wy)*smoothstep(3.35,3.05,wy),ao=smoothstep(.3,.14,r)*.24+exp(-pow((r-.44)/.045,2.))*.24+exp(-pow((ax-.6)/.042,2.))*jY*.2;stoneMod*=1.-ao*df;float sp=pow(max(dot(wN,normalize(sD+normalize(cameraPosition-vFrontWorldPos))),0.),16.),gm=(exp(-pow((r-.34)/.11,2.))*(.28+.72*sp)+exp(-pow((ax-.72)/.11,2.))*jY*(.14+.36*smoothstep(.25,.85,ndl)))*df*mix(.38,1.,sunFactor);sunKeyTint*=mix(vec3(1.),vec3(1.26,1.13,.88),clamp(gm,0.,1.));}\n` : ''}${isSandFloor ? `  float ds=smoothstep(.55,1.15,wz)*(1.-smoothstep(2.65,3.85,wz))*smoothstep(2.45,1.55,abs(wx))*(1.-smoothstep(.18,.65,wy))*pow(.5+.5*sin(wx*2.4+wz*6.8+sin(wx*4.8-wz*1.9)*.75),2.2)*(.65+.35*sin(wx*9.5+wz*14.))*sunFactor*sunFactor*(1.-uFrontNightBlend);sunKeyTint*=mix(vec3(1.),vec3(1.2,1.13,.98),ds*.62);\n` : ''}  vec3 canyonTint = mix(deepShadow, sunKeyTint, sunFactor);
+  float dayOn=1.-uFrontNightBlend,ax=abs(wx);
+  float df=dayOn*smoothstep(.95,.52,wz);
+  if(df>.001){float r=length(vec2(wx,wy-.9)),jY=smoothstep(.1,.45,wy)*smoothstep(3.35,3.05,wy),lAO=smoothstep(2.75,3.16,wy)*smoothstep(.76,.52,ax)*.30+smoothstep(.34,.02,wy)*smoothstep(.74,.48,ax)*.26,ao=smoothstep(.3,.14,r)*.28+exp(-pow((r-.44)/.045,2.))*.28+exp(-pow((ax-.6)/.042,2.))*jY*.24+lAO;stoneMod*=1.-ao*df;float pat=.78+.22*sin(wx*31.+wy*27.)*sin(wx*13.-wy*19.),sp=pow(max(dot(wN,normalize(sD+normalize(cameraPosition-vFrontWorldPos))),0.),16.),uPan=smoothstep(.46,.32,ax)*smoothstep(1.42,1.62,wy)*smoothstep(2.85,2.60,wy)*smoothstep(.35,.85,ndl)*.18,gm=(exp(-pow((r-.34)/.11,2.))*(.34+.78*sp)+exp(-pow((ax-.72)/.11,2.))*jY*(.16+.40*smoothstep(.25,.85,ndl))+uPan)*pat*df*mix(.42,1.,sunFactor);sunKeyTint*=mix(vec3(1.),vec3(1.30,1.12,.80),clamp(gm,0.,1.));}
+  float colZ=dayOn*smoothstep(.58,.74,wz)*smoothstep(2.35,2.05,wz)*smoothstep(.66,.86,ax)*smoothstep(2.35,2.05,ax)*smoothstep(2.65,2.30,wy);
+  if(colZ>.001){float uAO=smoothstep(.16,-.52,wN.y)*.28+smoothstep(.24,-.32,ndl)*.18,cEdge=pow(max(ndl,0.),3.)*.22;stoneMod*=mix(1.,clamp(1.-uAO+cEdge,.58,1.22),colZ);sunKeyTint*=mix(vec3(1.),vec3(1.06,1.02,.94),cEdge*colZ);}
+  float frZ=dayOn*smoothstep(3.05,3.20,wy)*smoothstep(4.38,4.18,wy)*smoothstep(2.58,2.35,ax);
+  if(frZ>.001){float cAO=(smoothstep(3.60,3.82,wy)*smoothstep(4.02,3.82,wy)*.34+smoothstep(.12,-.52,wN.y)*.26),sLit=smoothstep(.28,.86,ndl)*.20;stoneMod*=mix(1.,clamp(1.-cAO+sLit,.56,1.20),frZ);}\n` : ''}${isSandFloor ? `  float dayS=1.-uFrontNightBlend,axS=abs(wx);
+  float ds=smoothstep(.55,1.15,wz)*(1.-smoothstep(2.65,3.85,wz))*smoothstep(2.45,1.55,axS)*(1.-smoothstep(.18,.65,wy))*pow(.5+.5*sin(wx*2.4+wz*6.8+sin(wx*4.8-wz*1.9)*.75),2.2)*(.65+.35*sin(wx*9.5+wz*14.))*sunFactor*sunFactor*dayS;
+  float wCove=smoothstep(1.48,2.32,axS)*smoothstep(1.15,2.65,wz)*(1.-smoothstep(11.5,14.5,wz))*.36*dayS;
+  float eBank=exp(-pow(fgEdge/.48,2.))*smoothstep(2.4,1.1,axS)*.14*dayS;
+  stoneMod*=1.-wCove;
+  sunKeyTint*=mix(vec3(1.),vec3(1.20,1.13,.98),clamp(ds*.62+eBank,0.,1.));\n` : ''}  vec3 canyonTint = mix(deepShadow, sunKeyTint, sunFactor);
 ${hasFacadeNight ? '  canyonTint = mix(canyonTint, vec3(1.0), uFrontNightBlend);\n' : ''}  gl_FragColor.rgb *= canyonTint * stoneMod;
 }
 #include <tonemapping_fragment>`,
