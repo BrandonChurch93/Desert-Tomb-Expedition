@@ -1048,7 +1048,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
         mat.normalMap = keep(await loadTexture(texLoader, `${baseUrl}/${def.normal}`, THREE.NoColorSpace, true));
         const ns =
           name === 'ramp_wall'
-            ? 2.15
+            ? 2.45
             : name === 'ramp_stone'
               ? 1.85
               : name === 'ramp_floor'
@@ -1157,19 +1157,24 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
               '+ rampDayIrr ) * lightMapIntensity;',
               `+ rampDayIrr ) * lightMapIntensity;
               {
-                // Warm amber wall-torch firelight pools grazing across the flagstones beneath the 3 wall torches (aligned to layout z = -15.22, -20.18, -25.14)
-                float fL1 = length( vec2( ( vRampFloorXZ.x + 1.55 ) * 0.46, ( vRampFloorXZ.y + 15.22 ) * 0.34 ) );
-                float fR1 = length( vec2( ( vRampFloorXZ.x - 1.55 ) * 0.46, ( vRampFloorXZ.y + 20.18 ) * 0.34 ) );
-                float fL2 = length( vec2( ( vRampFloorXZ.x + 1.55 ) * 0.46, ( vRampFloorXZ.y + 25.14 ) * 0.34 ) );
+                // Warm amber wall-torch & lower-ramp firelight pools grazing across the flagstones toward the Hall of Pillars doorway (z = -15.22, -20.18, -25.14)
+                float fL1 = length( vec2( ( vRampFloorXZ.x + 1.55 ) * 0.42, ( vRampFloorXZ.y + 15.22 ) * 0.30 ) );
+                float fR1 = length( vec2( ( vRampFloorXZ.x - 1.55 ) * 0.42, ( vRampFloorXZ.y + 20.18 ) * 0.30 ) );
+                float fL2 = length( vec2( ( vRampFloorXZ.x + 1.55 ) * 0.42, ( vRampFloorXZ.y + 25.14 ) * 0.30 ) );
                 float fTorchSpill =
-                  exp( -fL1 * fL1 ) * min( 1.25, uRampA.y * 0.72 ) +
-                  exp( -fR1 * fR1 ) * min( 1.25, uRampA.z * 0.78 ) +
-                  exp( -fL2 * fL2 ) * min( 1.25, uRampB.x * 0.84 );
+                  exp( -fL1 * fL1 ) * min( 1.25, uRampA.y * 0.78 ) +
+                  exp( -fR1 * fR1 ) * min( 1.25, uRampA.z * 0.84 ) +
+                  exp( -fL2 * fL2 ) * min( 1.25, uRampB.x * 0.90 );
+                // Continuous subtle warm brazier/torch fire-bounce transition along the lower ramp steps leading toward the Hall of Pillars doorway
+                float lowerRampBand = smoothstep( -11.5, -16.5, vRampFloorXZ.y ) * ( 1.0 - smoothstep( -25.5, -29.5, vRampFloorXZ.y ) );
+                float lowerFireWeight = min( 1.20, ( uRampA.x * 0.25 + uRampA.y * 0.30 + uRampA.z * 0.25 + uRampB.x * 0.25 ) );
+                float lowerFireGlow = lowerRampBand * lowerFireWeight * ( 0.75 + 0.25 * smoothstep( 1.6, 0.0, abs( vRampFloorXZ.x ) ) );
                 // Luminous cream-ivory desert sun glare core + subtle warm sandstone floor-bounce glow around the sunlit trap slab (S03)
                 float sunGlare = clamp( vRampDayMod.y, 0.0, 1.0 );
                 vec2 slabBounceD = vec2( ( vRampFloorXZ.x + 0.05 ) / 2.15, ( vRampFloorXZ.y + 7.85 ) / 3.25 );
                 float slabBounce = exp( -dot( slabBounceD, slabBounceD ) ) * min( 1.25, uRampB.y );
-                lightMapIrradiance += ( vec3( 0.54, 0.27, 0.072 ) * fTorchSpill
+                lightMapIrradiance += ( vec3( 0.66, 0.33, 0.088 ) * fTorchSpill
+                                      + vec3( 0.19, 0.095, 0.028 ) * lowerFireGlow
                                       + vec3( 0.66, 0.57, 0.43 ) * ( sunGlare * sunGlare * min( 1.25, uRampB.y ) )
                                       + vec3( 0.26, 0.19, 0.11 ) * slabBounce ) * lightMapIntensity;
               }`,
@@ -1262,7 +1267,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 lightMapIrradiance += ( vec3( 0.52, 0.38, 0.188 ) * ( sSun * crestCatch )
                                       + vec3( 0.24, 0.175, 0.095 ) * ( sSlabBounce * crestCatch )
                                       + vec3( 0.58, 0.28, 0.068 ) * ( sBrazier * crestCatch )
-                                      + vec3( 0.48, 0.23, 0.064 ) * ( sTorch * crestCatch ) ) * lightMapIntensity;
+                                      + vec3( 0.60, 0.29, 0.078 ) * ( sTorch * crestCatch ) ) * lightMapIntensity;
               }`,
             );
         };
@@ -1482,10 +1487,16 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float slabWallZ = ( vRampWallZY.x + 7.85 ) / 2.85;
                 float slabWallY = clamp( 1.0 - vRampWallZY.y / 1.95, 0.0, 1.0 );
                 float slabWallBounce = exp( -( slabWallZ * slabWallZ ) ) * ( slabWallY * slabWallY ) * min( 1.25, uRampB.y );
-                lightMapIrradiance += ( vec3( 0.56, 0.24, 0.045 ) * bGlow
+                // Carved wall-relief raking specular contrast along the sandstone hieroglyph bands & dart-hole trim (S03)
+                float reliefBand = smoothstep( 0.96, 1.18, vRampWallZY.y ) * ( 1.0 - smoothstep( 3.25, 3.60, vRampWallZY.y ) );
+                float rakingSun = pow( clamp( dot( normal, vRampDayDir ), 0.0, 1.0 ), 2.2 ) * reliefBand * min( 1.25, uRampB.y ) * vRampDayMod.x;
+                float rakingFire = pow( 1.0 - clamp( abs( normal.z ), 0.0, 1.0 ), 1.35 ) * reliefBand;
+                float reliefMod = 0.86 + 0.34 * rakingFire;
+                lightMapIrradiance += ( vec3( 0.58, 0.25, 0.048 ) * ( bGlow * reliefMod )
                                       + vec3( 0.30, 0.21, 0.11 ) * slabWallBounce
-                                      + vec3( 0.92, 0.43, 0.095 ) * tSum
-                                      + vec3( 0.55, 0.22, 0.035 ) * tCore ) * lightMapIntensity;
+                                      + vec3( 0.24, 0.17, 0.095 ) * rakingSun
+                                      + vec3( 1.04, 0.48, 0.11 ) * ( tSum * reliefMod )
+                                      + vec3( 0.62, 0.25, 0.042 ) * tCore ) * lightMapIntensity;
               }`,
             )
             .replace(
@@ -1596,12 +1607,18 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   diffuseColor.rgb += vec3( 0.115, 0.078, 0.038 ) * threshMasonry * ( 0.74 + 0.26 * notGoldStar );
                 }
                 // Weather & deepen the bright pale rings around the recessed wall dart-holes (just above the dado frieze)
-                // into dusty carved sandstone bevels so they read as recessed stone arrow-ports rather than painted rings (S03).
+                // into dusty carved sandstone bevels with crisp raking chisel contrast so they read as deeply recessed arrow-ports (S03).
                 float dartBandY = smoothstep( 1.14, 1.24, vRampWallZY.y ) * ( 1.0 - smoothstep( 1.48, 1.60, vRampWallZY.y ) );
                 float paleRing = ( 1.0 - smoothstep( 0.44, 0.64, wSat ) ) * smoothstep( 0.44, 0.58, wLum ) * ( 1.0 - pMask );
-                float holeGrad = clamp( length( vec2( dFdx( wLum ), dFdy( wLum ) ) ) * 14.0, 0.0, 1.0 );
+                float lumDx = dFdx( wLum );
+                float lumDy = dFdy( wLum );
+                float holeGrad = clamp( length( vec2( lumDx, lumDy ) ) * 14.0, 0.0, 1.0 );
                 float dartRing = dartBandY * paleRing * ( 0.42 + 0.58 * holeGrad );
-                diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.58, 0.46, 0.32 ), dartRing );
+                diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 0.54, 0.42, 0.29 ), dartRing );
+                // Subtle directional chisel-edge micro-contrast across the carved sandstone hieroglyph wall bands & dart-hole trim
+                float chiselBand = smoothstep( 1.04, 1.20, vRampWallZY.y ) * ( 1.0 - smoothstep( 3.20, 3.55, vRampWallZY.y ) ) * ( 1.0 - pMask );
+                float chiselDir = clamp( ( lumDy * 0.72 + lumDx * 0.48 ) * 6.5, -0.14, 0.16 );
+                diffuseColor.rgb *= ( 1.0 + chiselDir * chiselBand );
                 // Faint rising charcoal-soot patina tapering upward on the stucco wall directly above each of the 3 wall torches
                 float sH = smoothstep( 2.76, 3.06, vRampWallZY.y ) * ( 1.0 - smoothstep( 3.44, 3.82, vRampWallZY.y ) );
                 if ( sH > 0.002 ) {
