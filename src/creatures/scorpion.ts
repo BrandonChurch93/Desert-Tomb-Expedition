@@ -647,17 +647,19 @@ export class ScorpionRig {
           // Tighter, darker under-body core directly beneath the thorax/abdomen mass (matching the
           // 0.46 m hip span, centered under the body rather than sticking out in front), feathered
           // smoothly outward into the flagstones and tied into all 8 leg-cast ground shadow bands.
-          const thoraxUmbraR2 = (localX / 0.54) ** 2 + ((localZ + 0.04) / 0.72) ** 2;
-          const abdomenCoreR2 = (localX / 0.48) ** 2 + ((localZ + 0.44) / 0.68) ** 2;
-          const bodyMidR2 = (localX / 0.92) ** 2 + ((localZ + 0.06) / 1.05) ** 2;
-          const bodyPenumbraR2 = (localX / 1.72) ** 2 + ((localZ - 0.02) / 1.48) ** 2;
-          const thoraxUmbraA = Math.exp(-thoraxUmbraR2 * 2.10) * 0.78;
-          const abdomenCoreA = Math.exp(-abdomenCoreR2 * 2.00) * 0.68;
-          const bodyMidA = Math.exp(-bodyMidR2 * 1.45) * 0.46;
-          const bodyPenumbraA = Math.exp(-bodyPenumbraR2 * 1.15) * 0.24;
+          const prosomaUmbraR2 = (localX / 0.58) ** 2 + ((localZ - 0.34) / 0.50) ** 2;
+          const thoraxUmbraR2 = (localX / 0.56) ** 2 + ((localZ + 0.04) / 0.72) ** 2;
+          const abdomenCoreR2 = (localX / 0.50) ** 2 + ((localZ + 0.44) / 0.68) ** 2;
+          const bodyMidR2 = (localX / 0.96) ** 2 + ((localZ - 0.04) / 1.12) ** 2;
+          const bodyPenumbraR2 = (localX / 1.72) ** 2 + ((localZ - 0.04) / 1.50) ** 2;
+          const prosomaUmbraA = Math.exp(-prosomaUmbraR2 * 2.25) * 0.88;
+          const thoraxUmbraA = Math.exp(-thoraxUmbraR2 * 2.15) * 0.88;
+          const abdomenCoreA = Math.exp(-abdomenCoreR2 * 2.00) * 0.76;
+          const bodyMidA = Math.exp(-bodyMidR2 * 1.48) * 0.54;
+          const bodyPenumbraA = Math.exp(-bodyPenumbraR2 * 1.15) * 0.28;
           const bodyA = Math.min(
-            0.90,
-            1 - (1 - thoraxUmbraA) * (1 - abdomenCoreA) * (1 - bodyMidA) * (1 - bodyPenumbraA),
+            0.95,
+            1 - (1 - prosomaUmbraA) * (1 - thoraxUmbraA) * (1 - abdomenCoreA) * (1 - bodyMidA) * (1 - bodyPenumbraA),
           );
           // Soft feathered overhang shadows beneath the two heavy raised pincer palms
           const absX = Math.abs(localX);
@@ -677,11 +679,11 @@ export class ScorpionRig {
             const fz = restFootZ[i];
             const dx = absX - fx;
             const dz = localZ - fz;
-            const frontBoost = i === 0 ? 1.24 : i === 1 ? 1.10 : 1.0;
-            // Tight dark tarsus contact pin right where each claw tip meets the flagstone
-            const tipPin = Math.exp(-((dx / (0.19 * frontBoost)) ** 2 + (dz / (0.16 * frontBoost)) ** 2) * 1.85) * 0.995;
+            const frontBoost = i === 0 ? 1.24 : i === 1 ? 1.12 : 1.04;
+            // Tight dark tarsus contact pin right where each claw tip meets the flagstone & sand-dust edge
+            const tipPin = Math.exp(-((dx / (0.21 * frontBoost)) ** 2 + (dz / (0.18 * frontBoost)) ** 2) * 2.05) * 0.995;
             // Distinct individual tarsus contact pool around each planted foot
-            const tipCore = Math.exp(-((dx / (0.36 * (i === 0 ? 1.16 : 1.0))) ** 2 + (dz / (0.30 * (i === 0 ? 1.16 : 1.0))) ** 2) * 1.50) * (i === 0 ? 0.95 : 0.88);
+            const tipCore = Math.exp(-((dx / (0.38 * (i === 0 ? 1.16 : 1.04))) ** 2 + (dz / (0.32 * (i === 0 ? 1.16 : 1.04))) ** 2) * 1.55) * (i === 0 ? 0.98 : 0.92);
             // Soft outer contact feather
             const tipHalo = Math.exp(-((dx / 0.62) ** 2 + (dz / 0.50) ** 2) * 1.40) * 0.36;
             // Subtle settled sand-dust apron just outside each planted tarsus shadow pool
@@ -721,7 +723,7 @@ export class ScorpionRig {
           const alpha = Math.min(0.995, 1 - (1 - shadowA) * (1 - settledDustA));
           // Convert base dark-umber shadow color (0.028, 0.017, 0.009 linear -> 47, 36, 25 sRGB)
           // and blend warm golden-ochre tomb sand drifts matching the sunlit gallery flagstones.
-          const pinFactor = 1 - Math.min(0.88, footPin * 0.78 + footCore * 0.30);
+          const pinFactor = 1 - Math.min(0.95, footPin * 0.86 + footCore * 0.36 + prosomaUmbraA * 0.42 + thoraxUmbraA * 0.32);
           const shR = 47 * pinFactor;
           const shG = 36 * pinFactor;
           const shB = 25 * pinFactor;
@@ -928,7 +930,8 @@ export class ScorpionRig {
               + max( 0.0, 1.0 - dot( dL, dL ) ) * 0.48
               + max( 0.0, 1.0 - dot( dR, dR ) ) * 0.48;
             float wisp = 0.72 + 0.28 * sin( p.x * 4.1 + sin( p.y * 3.0 ) ) * cos( p.y * 3.6 - cos( p.x * 2.6 ) );
-            float plume = clamp( env * ( 0.40 + lobe * 0.88 ) * wisp, 0.0, 1.0 );
+            float floorContactEdge = smoothstep( -0.98, -0.56, p.y );
+            float plume = clamp( env * ( 0.40 + lobe * 0.88 ) * wisp * floorContactEdge, 0.0, 1.0 );
             vec3 sandTop = mix( vec3( 0.22, 0.145, 0.065 ), vec3( 0.38, 0.24, 0.095 ), s09Boost );
             vec3 sandBot = mix( vec3( 0.10, 0.062, 0.026 ), vec3( 0.18, 0.105, 0.040 ), s09Boost );
             vec3 sandCol = mix( sandTop, sandBot, smoothstep( -0.4, 0.6, p.y ) );
@@ -951,7 +954,7 @@ export class ScorpionRig {
         #endif`,
       );
     };
-    shadowMat.customProgramCacheKey = () => 'scorpion-fx-haze-v4';
+    shadowMat.customProgramCacheKey = () => 'scorpion-fx-haze-v5';
     this.contactShadow = new THREE.Mesh(shadowGeo, shadowMat);
     markHeroPart(this.contactShadow, 'scorpion_contact_shadow');
     this.contactShadow.castShadow = false;
