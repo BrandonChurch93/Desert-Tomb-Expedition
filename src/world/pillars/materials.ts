@@ -46,6 +46,7 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
   // pedestals, plus soft warm oval sunlit spill pools matching S04 (zero in escape night).
   const FLOOR_CONTACT_AO_GLSL = `
     uniform float uSunPoolIntensity;
+    uniform float uTroughFireGlow;
     varying vec3 vContactWorldPos;
     float sdBox2D(vec2 p, vec2 b) {
       vec2 d = abs(p) - b;
@@ -126,6 +127,7 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
   const applyFloorContactAo = (mat: THREE.Material) => {
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uSunPoolIntensity = sunPoolUniform;
+      shader.uniforms.uTroughFireGlow = troughFireGlowUniform;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vContactWorldPos;')
         .replace(
@@ -160,10 +162,26 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
           #include <emissivemap_fragment>
           vec3 poolEmTint = mix(vec3(0.76, 0.68, 0.50), vec3(0.74, 0.58, 0.34), farSealZone);
           totalEmissiveRadiance += diffuseColor.rgb * sPool * poolEmTint;
+          // Warm torchlight bounce spilling from both oil-trough curbs onto the outer aisle flagstones (strictly zero when unlit)
+          if (uTroughFireGlow > 0.001) {
+            float _tEdge = smoothstep(0.85, 2.18, abs(vContactWorldPos.x)) * (1.0 - smoothstep(2.26, 2.48, abs(vContactWorldPos.x)));
+            float _tZ = smoothstep(-51.8, -49.8, vContactWorldPos.z) * (1.0 - smoothstep(-29.2, -28.0, vContactWorldPos.z));
+            float _tGap = (vContactWorldPos.x > 0.0)
+              ? (1.0 - smoothstep(-40.55, -40.05, vContactWorldPos.z) * (1.0 - smoothstep(-39.45, -38.95, vContactWorldPos.z)))
+              : 1.0;
+            float _tFore = mix(0.62, 1.18, smoothstep(-47.5, -30.5, vContactWorldPos.z));
+            float _tCrevice = smoothstep(0.30, 0.88, cAo);
+            totalEmissiveRadiance += diffuseColor.rgb * vec3(0.92, 0.44, 0.11) * _tEdge * _tZ * _tGap * _tFore * _tCrevice * 0.46 * uTroughFireGlow;
+          }
+          // Subtle deep-aisle atmospheric separation along the far flagstones toward the doorway
+          if (uSunPoolIntensity > 0.001 && vContactWorldPos.z < -40.5) {
+            float _aisleDepth = smoothstep(-40.5, -52.2, vContactWorldPos.z);
+            totalEmissiveRadiance += vec3(0.018, 0.022, 0.036) * _aisleDepth * (1.0 - sPool * 0.7) * uSunPoolIntensity;
+          }
           `,
         );
     };
-    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v6';
+    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v7';
   };
 
   const sandstoneFloor = new THREE.MeshStandardMaterial({
@@ -258,6 +276,12 @@ float pWallNoise(vec2 p) {
     float uncharred = uSoot * (0.65 + 0.35 * uSoot);
     totalEmissiveRadiance += max(diffuseColor.rgb, vec3(0.04, 0.032, 0.024)) * vec3(2.15, 0.96, 0.24) * fireH * uncharred * sideW * zW * rGap * uSunPoolIntensity;
   }
+  // Subtle deep-aisle atmospheric separation on the far side walls
+  if (abs(vWallWorldPos.x) > 4.45 && vWallWorldPos.z < -41.5 && uSunPoolIntensity > 0.001) {
+    float _farSideDepth = smoothstep(-41.5, -52.2, vWallWorldPos.z);
+    float _farSideH = smoothstep(-2.4, 3.6, vWallWorldPos.y);
+    totalEmissiveRadiance += vec3(0.016, 0.021, 0.038) * _farSideDepth * (0.45 + 0.55 * _farSideH) * uSunPoolIntensity;
+  }
   if (vWallWorldPos.z < -52.1 && vWallWorldPos.z > -53.04 && uSunPoolIntensity > 0.001) {
     float notFarDoorJamb = 1.0 - (1.0 - smoothstep(1.42, 1.48, abs(vWallWorldPos.x))) * (1.0 - smoothstep(1.42, 1.48, vWallWorldPos.y));
     float farWallMask = (1.0 - smoothstep(-52.8, -52.1, vWallWorldPos.z)) * smoothstep(-53.04, -53.005, vWallWorldPos.z) * notFarDoorJamb;
@@ -286,7 +310,7 @@ float pWallNoise(vec2 p) {
   }`,
       );
   };
-  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-image-maps-v2';
+  sandstoneWallRelief.customProgramCacheKey = () => 'pillars-wall-image-maps-v3';
 
   const carvedSandstone = new THREE.MeshStandardMaterial({
     name: 'pillars_debris_sandstone',
@@ -413,6 +437,17 @@ float pCeilNoise(vec2 p) {
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform float uSunPoolIntensity;\nuniform float uTroughFireGlow;\nvarying vec3 vColWorldPos;\nvarying vec3 vColWorldNorm;')
       .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        // Column shaft & lotus-capital carving relief contrast (deepen dark carved grooves while preserving hammered-gold ridges)
+        {
+          float _lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+          float _carveZone = max(smoothstep(1.65, 2.55, vColWorldPos.y), 1.0 - smoothstep(-0.35, 0.85, vColWorldPos.y));
+          float _grooveDark = mix(0.76, 1.08, smoothstep(0.06, 0.34, _lum));
+          diffuseColor.rgb *= mix(1.0, _grooveDark, _carveZone * 0.72);
+        }`,
+      )
+      .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
         if (uSunPoolIntensity > 0.001 || uTroughFireGlow > 0.001) {
@@ -422,14 +457,18 @@ float pCeilNoise(vec2 p) {
           vec3 _n = normalize(vColWorldNorm);
           if (uSunPoolIntensity > 0.001) {
             float _fres = pow(1.0 - clamp(abs(dot(_n, _vDir)), 0.0, 1.0), 2.2);
-            float _oculusLift = smoothstep(-44.0, -34.0, vColWorldPos.z) * smoothstep(-0.5, 4.2, vColWorldPos.y) * clamp(dot(_n, normalize(vec3(-0.35, 0.78, -0.52))), 0.0, 1.0);
-            vec3 _goldSheen = vec3(0.32, 0.24, 0.08) * _fres + vec3(0.38, 0.30, 0.14) * _oculusLift;
+            vec3 _oculusDir = normalize(vec3(-0.35, 0.78, -0.52));
+            float _oculusLift = smoothstep(-44.0, -34.0, vColWorldPos.z) * smoothstep(-0.5, 4.2, vColWorldPos.y) * clamp(dot(_n, _oculusDir), 0.0, 1.0);
+            float _ridgeSpec = pow(clamp(dot(_n, normalize(_vDir + _oculusDir)), 0.0, 1.0), 16.0);
+            vec3 _goldSheen = vec3(0.32, 0.24, 0.08) * _fres + vec3(0.38, 0.30, 0.14) * _oculusLift + vec3(0.46, 0.34, 0.12) * _ridgeSpec;
             totalEmissiveRadiance += diffuseColor.rgb * _goldSheen * _goldMask * uSunPoolIntensity;
-            // Subtle warm-amber to deep-indigo atmospheric depth gradient along high lotus capitals down the colonnade
+            // Subtle warm-amber to deep-indigo atmospheric depth gradient along high lotus capitals & deep-aisle colonnade separation
             float _capH = smoothstep(1.85, 4.45, vColWorldPos.y);
             float _capDepth = smoothstep(-34.5, -50.5, vColWorldPos.z);
             vec3 _capAtmo = mix(vec3(0.032, 0.020, 0.006), vec3(0.022, 0.034, 0.072), _capDepth);
             totalEmissiveRadiance += _capAtmo * _capH * (0.35 + 0.65 * _capDepth) * uSunPoolIntensity;
+            float _farColSep = smoothstep(-39.5, -51.5, vColWorldPos.z);
+            totalEmissiveRadiance += vec3(0.016, 0.020, 0.034) * _farColSep * (1.0 - _capH * 0.5) * uSunPoolIntensity;
           }
           if (uTroughFireGlow > 0.001 && vColWorldPos.y < 0.75) {
             // Warm curb fire-trough upward glow/bounce onto lower foreground gilded pillar shafts (zero when troughs unlit)
@@ -448,7 +487,7 @@ float pCeilNoise(vec2 p) {
         }`,
       );
   };
-  gildedColumn.customProgramCacheKey = () => 'pillars-gilded-column-sheen-v2';
+  gildedColumn.customProgramCacheKey = () => 'pillars-gilded-column-sheen-v3';
 
   // Sun seal gold: baked hammered-gold albedo map bound at load (hall_sun_seal_albedo.png), beam-driven solar glint
   const sunSealGold = new THREE.MeshStandardMaterial({
