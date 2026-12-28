@@ -13,7 +13,7 @@ describe('Ruling 538uf / Job 494wr: 9 new SFX cues packed and wired (M07, M34, E
   const NINE = ['M07', 'M34', 'E15', 'E16', 'E12', 'M19', 'M20', 'C06', 'C13'] as const;
 
   it('packs all 9 cues in their area packs under the 6,000,000 B total cap', () => {
-    expect(SOUND_PACK_INDEX.cueCount).toBe(147);
+    expect(SOUND_PACK_INDEX.cueCount).toBe(174);
     expect(SOUND_PACK_INDEX.totalBytes).toBeLessThan(6_000_000);
     for (const id of NINE) {
       expect(hasPackCue(id)).toBe(true);

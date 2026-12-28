@@ -18,24 +18,27 @@ function makeSim() {
   return new WalkSimulation(showcaseConfig.seed);
 }
 
-describe('Order 495ap Item 1: 26 silent cues fire, are logged, and stay silent (U01/U02/H25 excluded)', () => {
-  it('none of the 26 cues (nor U01/U02/H25) have a pack file on disk', () => {
-    for (const id of [...SILENT_26, 'U01', 'U02', 'H25']) {
-      expect(hasPackCue(id), `${id} should not be in audio/packs.json`).toBe(false);
+describe('Order 495ap Item 1 + Stop 2: 26 formerly-silent cues are now packed and fire (U01/U02 stay silent)', () => {
+  it('all 26 cues and H25 are now packed in audio/packs.json while U01/U02 stay silent by intent', () => {
+    for (const id of [...SILENT_26, 'H25']) {
+      expect(hasPackCue(id), `${id} should be in audio/packs.json after Stop 2`).toBe(true);
+    }
+    for (const id of ['U01', 'U02']) {
+      expect(hasPackCue(id), `${id} should stay silent and absent from audio/packs.json`).toBe(false);
     }
   });
 
-  it('wires and logs every one of the 26 silent cues when onlyPackCues is false', () => {
+  it('wires and logs every one of the 26 cues as packed (silent: false) when onlyPackCues is false', () => {
     const router = new SoundEventRouter({ seed: showcaseConfig.seed, onlyPackCues: false });
     const sim = makeSim();
     const fired = new Set<string>();
 
     const record = (res: ReturnType<SoundEventRouter['step']>) => {
       for (const p of res.plays) {
-        if (p.silent) fired.add(p.cue);
+        if (!p.silent) fired.add(p.cue);
       }
       for (const l of res.loops) {
-        if (l.silent) fired.add(l.cue);
+        if (!l.silent) fired.add(l.cue);
       }
     };
 
@@ -147,24 +150,24 @@ describe('Order 495ap Item 1: 26 silent cues fire, are logged, and stay silent (
     }
 
     for (const id of SILENT_26) {
-      expect(fired.has(id), `expected silent cue ${id} to fire`).toBe(true);
+      expect(fired.has(id), `expected packed Stop-2 cue ${id} to fire`).toBe(true);
     }
 
     const log = router.getEventLog();
     for (const id of SILENT_26) {
       const entry = log.find((e) => e.cue === id);
       expect(entry, `expected ${id} in event log`).toBeDefined();
-      expect(entry?.silent).toBe(true);
+      expect(entry?.silent).toBe(false);
     }
 
-    // U01, U02 (silent by design) and H25 (not bought) must NEVER emit or log
+    // U01, U02 (silent by design) and un-wired H25 must NEVER emit or log
     for (const forbidden of ['U01', 'U02', 'H25']) {
       expect(fired.has(forbidden)).toBe(false);
       expect(log.some((e) => e.cue === forbidden)).toBe(false);
     }
   });
 
-  it('SoundEngine logs silent events without playing audio or adding active loops', () => {
+  it('SoundEngine logs packed Stop-2 events without playing audio when disabled', () => {
     const engine = new SoundEngine({ seed: showcaseConfig.seed, enabled: false });
     const sim = makeSim();
     const cam = new PerspectiveCamera();
@@ -178,9 +181,9 @@ describe('Order 495ap Item 1: 26 silent cues fire, are logged, and stay silent (
     engine.step(prev, sim.snapshot(), cam);
 
     const log = engine.getEventLog();
-    expect(log.some((e) => e.cue === 'A12' && e.silent)).toBe(true);
-    expect(log.some((e) => e.cue === 'H27' && e.silent)).toBe(true);
-    expect(log.some((e) => e.cue === 'H28' && e.silent)).toBe(true);
+    expect(log.some((e) => e.cue === 'A12' && !e.silent)).toBe(true);
+    expect(log.some((e) => e.cue === 'H27' && !e.silent)).toBe(true);
+    expect(log.some((e) => e.cue === 'H28' && !e.silent)).toBe(true);
     expect(engine.status().playedCount).toBe(0);
     expect(engine.status().activeLoops).toEqual([]);
     engine.dispose();
