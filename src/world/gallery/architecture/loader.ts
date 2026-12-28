@@ -46,6 +46,7 @@ import {
 } from '../lighting';
 import { buildPlinthRubbleMesh } from './rubble';
 import { applyHallVariety } from './hallVariety';
+import { createPourHalo, pourHaloMistFromAir } from './pourHalo';
 import { readStandingViewport, restoreStandingViewport } from '../standingViewport';
 import { noteLateStepUpViewer } from '../kings/lateStepUp';
 import { arrivalFade, readOnTheSide } from '../sideReads';
@@ -1394,6 +1395,13 @@ export async function loadGalleryArchitecture(
   group.add(foreFill.light);
   foreFill.update(openingShare(startLit));
   disposables.push(air);
+  // The warm mist round the sand pour (pourHalo.ts): a little more of the hall's floor mist, read from the made
+  // mist map the air has just been built with; it follows the lit torches as the air does.
+  const pourHalo = createPourHalo(pourHaloMistFromAir(air.group));
+  group.add(pourHalo.mesh);
+  triangles += pourHalo.triangles;
+  pourHalo.update(0, openingShare(startLit));
+  disposables.push(pourHalo);
 
   // Add deterministic small limestone rubble chunks tucked along the 16 plinth bases,
   // sharing the plinth material & baked firelight rectangles.
@@ -1549,6 +1557,7 @@ export async function loadGalleryArchitecture(
     setGalleryPolishLit(polishUniforms, litFlags);
     opening?.update(timeS, openingShare(litFlags));
     air.update(timeS, openingShare(litFlags));
+    pourHalo.update(timeS, openingShare(litFlags));
     foreFill.update(openingShare(litFlags));
     setWebLight(litFlags);
   };
