@@ -1107,6 +1107,26 @@ export async function loadHeroTool(
     material.emissive.setHex(0x000000);
     material.emissiveIntensity = 0.0;
     applyNearLightKnee(material, NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, 'tool', 1.0);
+    if (isSharedTombKey) {
+      // Merge 174 polish: warm brushed gilded-bronze sheen on the held tomb key in tomb torchlight
+      // (strictly gated on uTorchBurning so daylight camp appearance stays natural, +0 B assets).
+      const prevKeyCompile = material.onBeforeCompile;
+      material.onBeforeCompile = (shader, renderer) => {
+        prevKeyCompile(shader, renderer);
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <emissivemap_fragment>',
+          `#include <emissivemap_fragment>
+      vec3 _hkV = normalize( vViewPosition );
+      vec3 _hkN = normalize( vNormal );
+      vec3 _hkL = normalize( vec3( -0.52, 0.56, 0.64 ) );
+      float _hkSpec = pow( max( dot( _hkN, normalize( _hkL + _hkV ) ), 0.0 ), 18.0 );
+      float _hkRim = pow( 1.0 - clamp( abs( dot( _hkV, _hkN ) ), 0.0, 1.0 ), 1.75 );
+      float _hkCatch = ( _hkSpec * 0.62 + _hkRim * 0.44 ) * smoothstep( 0.25, 0.65, metalnessFactor );
+      totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.14, 0.86, 0.46 ) * _hkCatch * 0.58 * uTorchBurning;`,
+        );
+      };
+      material.customProgramCacheKey = () => 'near_light_knee_v9+hands_key_polish_v1';
+    }
     disposables.push(material);
   } else {
     const [albedo, normal, orm] = await Promise.all([
@@ -1240,8 +1260,10 @@ varying vec3 vHtLocalPos;`,
       float _htSpecSharp = pow( max( dot( _htN, _htHalf ), 0.0 ), 26.0 );
       float _htSpecBroad = pow( max( dot( _htN, _htHalf ), 0.0 ), 7.0 );
       float _htNdotL = clamp( dot( _htN, _htFlameDir ) * 0.65 + 0.35, 0.0, 1.0 );
-      // Warm amber-gold firelight specular on hammered iron/brass bevels + grazing rim
-      float _htMetalCatch = ( _htSpecSharp * 0.96 + _htSpecBroad * 0.36 + pow( _htFresnel, 1.80 ) * _htNdotL * 0.58 ) * ( 0.52 + 0.48 * _htForge );
+      // Warm amber-gold firelight specular on hammered iron/brass bevels + grazing rim, plus crisp bevelled crowbar claw/shaft edge catch
+      float _htBevelZone = ( 1.0 - uIsTorchRole ) * smoothstep( 0.118, 0.145, vHtLocalPos.y );
+      float _htBevelEdge = _htBevelZone * ( pow( _htFresnel, 1.65 ) * _htNdotL * 0.52 + _htSpecSharp * 0.45 );
+      float _htMetalCatch = ( _htSpecSharp * 0.96 + _htSpecBroad * 0.36 + pow( _htFresnel, 1.80 ) * _htNdotL * 0.58 + _htBevelEdge ) * ( 0.52 + 0.48 * _htForge );
       vec3 _htMetalSpecTint = mix( vec3( 0.97, 0.72, 0.38 ), vec3( 1.00, 0.80, 0.36 ), smoothstep( 0.16, 0.52, diffuseColor.r - diffuseColor.b ) );
       totalEmissiveRadiance += _htMetalSpecTint * ( vec3( 0.38 ) + diffuseColor.rgb * 1.28 ) * _htMetalCatch * _htMetal * 0.82 * uTorchBurning;
       // Warm oiled-leather wrap grain & firelight rim sheen on torch/crowbar handles in dark tomb corridors
@@ -1250,7 +1272,7 @@ varying vec3 vHtLocalPos;`,
       totalEmissiveRadiance += vec3( 0.34, 0.175, 0.064 ) * _htLeatherCatch * _htLeatherMask * uTorchBurning;`,
           );
       };
-      material.customProgramCacheKey = () => 'near_light_knee_v9+hands_tool_polish_v4';
+      material.customProgramCacheKey = () => 'near_light_knee_v9+hands_tool_polish_v5';
     }
     if (spec.id === 'disc') {
       // Merge 172 polish: disc_albedo.png carries rich gilded bronze-gold (p50 [212,184,108]) and turquoise/carnelian/lapis
@@ -1303,12 +1325,14 @@ varying vec3 vHdLocalPos;`,
       float _hdSpecBroad = pow( max( dot( _hdN, _hdHalf ), 0.0 ), 5.0 );
       float _hdNdotL = clamp( dot( _hdN, _hdKeyDir ) * 0.60 + 0.40, 0.0, 1.0 );
       float _hdLightDrive = 0.48 + 0.52 * uTorchBurning;
+      float _hdBrush = 0.78 + 0.22 * sin( atan( vHdLocalPos.y, vHdLocalPos.x ) * 48.0 + length( vHdLocalPos.xy ) * 160.0 );
       float _hdGoldCatch = ( _hdSpecSharp * 0.55 + _hdSpecBroad * 0.36 + pow( _hdFresnel, 1.75 ) * _hdNdotL * 0.42 + _hdNdotL * 0.18 ) * ( 0.65 + 0.35 * _hdHammer );
       totalEmissiveRadiance += diffuseColor.rgb * vec3( 1.08, 0.88, 0.54 ) * _hdGoldCatch * _hdMetal * 0.46 * _hdLightDrive;
+      totalEmissiveRadiance += vec3( 0.26, 0.17, 0.055 ) * ( _hdSpecSharp * 0.65 + pow( _hdFresnel, 1.65 ) * _hdNdotL * 0.48 ) * _hdBrush * _hdMetal * uTorchBurning;
       totalEmissiveRadiance += diffuseColor.rgb * ( _hdSpecSharp * 0.35 + _hdNdotL * 0.22 ) * _hdInlay * 0.42 * _hdLightDrive;`,
           );
       };
-      material.customProgramCacheKey = () => 'near_light_knee_v9+hands_disc_polish_v1';
+      material.customProgramCacheKey = () => 'near_light_knee_v9+hands_disc_polish_v2';
     }
     if (spec.id === 'mask') {
       // Order 495er pickup continuity: match resting sarcophagus mask shader (burial.mask.inlayPolish.v3)
