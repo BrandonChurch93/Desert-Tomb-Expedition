@@ -376,13 +376,13 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
       entry.mat.envMapIntensity = entry.baseIntensity * lastFireFactor;
     }
     if (builtSlabsMat) {
-      builtSlabsMat.emissiveIntensity = 0.22 * lastFireFactor;
+      builtSlabsMat.emissiveIntensity = 0.19 * lastFireFactor;
     }
     if (builtFarDoorMat) {
-      builtFarDoorMat.emissiveIntensity = 0.11 * lastFireFactor;
+      builtFarDoorMat.emissiveIntensity = 0.14 * lastFireFactor;
     }
     if (builtBladeMat) {
-      builtBladeMat.emissiveIntensity = 0.11 * lastFireFactor;
+      builtBladeMat.emissiveIntensity = 0.09 * lastFireFactor;
     }
     if (builtOilBasinStoneMat) {
       builtOilBasinStoneMat.emissiveIntensity = 0.035 * lastFireFactor;
@@ -515,9 +515,9 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             if (loadedBlades) {
               bladeAsset = loadedBlades;
               applyBridgeBladeAsset(blades, loadedBlades);
-              const bladeBaseEnv = 2.15;
+              const bladeBaseEnv = 2.55;
               loadedBlades.material.envMapIntensity = bladeBaseEnv * lastFireFactor;
-              loadedBlades.material.emissiveIntensity = 0.11 * lastFireFactor;
+              loadedBlades.material.emissiveIntensity = 0.09 * lastFireFactor;
               bkEnvEntries.push({ mat: loadedBlades.material, baseIntensity: bladeBaseEnv });
               builtBladeMat = loadedBlades.material;
             } else {
@@ -945,14 +945,14 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           float masonryRelief = (1.0 - pitMortarMask * 0.80) + pitBevelCatch * 0.34 + pitEdgeWear * 0.18;
                           float fireDrive = clamp(uBridgeFarFireShare, 0.0, 1.0);
                           totalEmissiveRadiance += diffuseColor.rgb * strataGlow * subtleStrata * masonryRelief * (0.38 * strataDepth + 0.62 * deepFalloff) * bridgeDeckShadow * chasmInterior * (0.48 + 0.52 * farFireWarmth) * fireDrive;
-                          // Soft warm-amber to deep-indigo chasm depth mist gradient clinging to the shaft walls below the deck (zero when fires unlit, Merge 174 polish)
+                          // Soft warm-amber to deep-indigo chasm depth mist gradient clinging to the shaft walls below the deck (zero when fires unlit, Merge 174 & 175 polish)
                           float pitZGrad = 0.28 + 0.72 * (1.0 - smoothstep(-63.8, -56.6, vBridgeWorldPos.z));
-                          float indigoBand = smoothstep(-7.40, -5.20, vBridgeWorldPos.y) * (1.0 - smoothstep(-4.85, -3.75, vBridgeWorldPos.y));
-                          vec3 pitHazeCol = mix(vec3(0.0022, 0.0034, 0.0095), vec3(0.040, 0.021, 0.007), pitHazeY * pitHazeY);
+                          float indigoBand = smoothstep(-7.60, -5.45, vBridgeWorldPos.y) * (1.0 - smoothstep(-4.95, -3.85, vBridgeWorldPos.y));
+                          vec3 pitHazeCol = mix(vec3(0.0018, 0.0028, 0.0078), vec3(0.044, 0.023, 0.008), pitHazeY * pitHazeY);
                           totalEmissiveRadiance += pitHazeCol * pitHazeY * pitZGrad * (0.76 + 0.24 * (1.0 - pitMortarMask)) * (0.60 + 0.40 * bridgeDeckShadow) * chasmInterior * fireDrive;
-                          totalEmissiveRadiance += vec3(0.0028, 0.0042, 0.0115) * indigoBand * (0.45 + 0.55 * pitZGrad) * chasmInterior * fireDrive;
+                          totalEmissiveRadiance += vec3(0.0020, 0.0030, 0.0082) * indigoBand * (0.45 + 0.55 * pitZGrad) * chasmInterior * fireDrive;
                         }
-                        // Smooth radially graded golden-amber brazier firelight bloom climbing the far wall & flanking sandstone side walls (driven by far fire bowls, 0 when unlit, Merge 173 polish)
+                        // Smooth radially graded golden-amber brazier firelight bloom climbing the far wall & flanking sandstone side walls (driven by far fire bowls, 0 when unlit, Merge 173 & 175 polish)
                         vec3 farStone = mix(diffuseColor.rgb, vec3(0.58, 0.49, 0.36), 0.30) * (1.0 - max(texMortarDeep, farUpperMortar) * 0.26);
                         if (uBridgeFarFireShare > 0.001) {
                           vec3 dFar = vec3(abs(vBridgeWorldPos.x) - 2.15, (vBridgeWorldPos.y + 2.35) * 0.62, (vBridgeWorldPos.z + 63.85) * 0.42);
@@ -967,7 +967,14 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           if (vBridgeWorldPos.z < -63.6 && vBridgeWorldPos.y > -2.8 && vBridgeWorldPos.y < 3.4) {
                             vec3 dSun = vec3(vBridgeWorldPos.x * 0.56, (vBridgeWorldPos.y - 0.15) * 0.52, (vBridgeWorldPos.z + 64.95) * 0.85);
                             float sunHalo = exp(-dot(dSun, dSun) * 0.55) * (1.0 - max(texMortarDeep, farUpperMortar) * 0.42);
-                            totalEmissiveRadiance += farStone * vec3(0.52, 0.33, 0.10) * sunHalo * uBridgeFarFireShare;
+                            totalEmissiveRadiance += farStone * vec3(0.62, 0.40, 0.13) * sunHalo * uBridgeFarFireShare;
+                          }
+                          // Warm amber fire-bounce glow along the left oil-gutter wall & upper brink masonry (0 when unlit, Merge 175 polish)
+                          if (vBridgeWorldPos.x < -1.45 && vBridgeWorldPos.z > -63.8 && vBridgeWorldPos.z < -55.4 && vBridgeWorldPos.y > -4.15 && vBridgeWorldPos.y < -1.55) {
+                            float gutterY = exp(-pow((vBridgeWorldPos.y + 3.15) * 1.35, 2.0));
+                            float gutterZ = smoothstep(-63.8, -61.2, vBridgeWorldPos.z) * (1.0 - smoothstep(-57.0, -55.4, vBridgeWorldPos.z));
+                            float gutterX = smoothstep(-1.45, -2.15, vBridgeWorldPos.x);
+                            totalEmissiveRadiance += diffuseColor.rgb * vec3(0.28, 0.145, 0.042) * gutterY * gutterZ * gutterX * (1.0 - texMortarDeep * 0.35) * uBridgeFarFireShare;
                           }
                           // Subtle cool-dusty sandstone chamber bounce across upper-mid side walls (fades into cool shadowed foreground corners, preserves deep chasm below y = -3.35)
                           if (sideWallMask > 0.001 && vBridgeWorldPos.y > -3.35) {
@@ -1114,9 +1121,9 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               for (const d of slabs.disposables) {
                 if (d !== slabs.material) extraDisposables.push(d);
               }
-              const baseIntensity = tier === 'rough' ? 0 : 0.28;
+              const baseIntensity = tier === 'rough' ? 0 : 0.34;
               slabs.material.envMapIntensity = baseIntensity * lastFireFactor;
-              slabs.material.emissiveIntensity = 0.22 * lastFireFactor;
+              slabs.material.emissiveIntensity = 0.19 * lastFireFactor;
               bkEnvEntries.push({ mat: slabs.material, baseIntensity });
               builtSlabsMat = slabs.material;
             }
@@ -1124,9 +1131,9 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
               for (const d of farDoorGilded.disposables) {
                 if (d !== farDoorGilded.material) extraDisposables.push(d);
               }
-              const baseIntensity = 1.38;
+              const baseIntensity = 1.55;
               farDoorGilded.material.envMapIntensity = baseIntensity * lastFireFactor;
-              farDoorGilded.material.emissiveIntensity = 0.11 * lastFireFactor;
+              farDoorGilded.material.emissiveIntensity = 0.14 * lastFireFactor;
               bkEnvEntries.push({ mat: farDoorGilded.material, baseIntensity });
               builtFarDoorMat = farDoorGilded.material;
             }

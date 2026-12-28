@@ -57,33 +57,42 @@ export function createBridgeEnvMap(): THREE.DataTexture {
       const dotFarGlow = Math.max(0, dy * 0.30 + dz * -0.95);
       const farGlow = Math.pow(dotFarGlow, 2.8) * 1.25;
 
-      // Near oil basin + warm golden chamber bounce (+Z) so camera-facing faces of all 4 curved bronze blades catch warm brushed gilded-bronze highlights (Merge 173 polish)
+      // Near oil basin + warm golden chamber bounce (+Z) and lower-arc grazing bronze-gold rim lobes
+      // so curved crescent blade cutting bevels and far gilded doorway jambs/cornice catch crisp firelight (Merge 173 & 175 polish)
       const dotNearFire = Math.max(0, dx * -0.42 + dy * -0.12 + dz * 0.90);
       const dotNearBounce = Math.max(0, dx * 0.38 + dy * 0.04 + dz * 0.92);
       const dotFrontBroad = Math.max(0, dy * 0.12 + dz * 0.99);
+      const dotLowerArcLeft = Math.max(0, dx * -0.58 + dy * -0.42 + dz * 0.70);
+      const dotLowerArcRight = Math.max(0, dx * 0.58 + dy * -0.42 + dz * 0.70);
+      const dotUpperCornice = Math.max(0, dy * 0.52 + dz * 0.85);
       const nearGlow =
-        Math.pow(dotNearFire, 2.6) * 1.35 +
-        Math.pow(dotNearBounce, 2.4) * 1.25 +
-        Math.pow(dotFrontBroad, 2.0) * 0.68;
+        Math.pow(dotNearFire, 2.6) * 1.40 +
+        Math.pow(dotNearBounce, 2.4) * 1.28 +
+        Math.pow(dotFrontBroad, 2.0) * 0.72 +
+        Math.pow(dotLowerArcLeft, 6.0) * 1.45 +
+        Math.pow(dotLowerArcRight, 6.0) * 1.35 +
+        Math.pow(dotUpperCornice, 4.0) * 0.95;
 
       // Warm sandstone side walls (+/-X) catching firelight
-      const sideWalls = Math.pow(Math.abs(dx), 2.0) * horizon * lowerChasm * 0.56;
+      const sideWalls = Math.pow(Math.abs(dx), 2.0) * horizon * lowerChasm * 0.58;
 
       // Combine with warm brushed gilded-bronze firelight proportions
       const fireEnergy = bowlGlow + farGlow + nearGlow + sideWalls;
-      r += fireEnergy * 1.06;
-      g += fireEnergy * 0.76;
-      b += fireEnergy * 0.38;
+      r += fireEnergy * 1.08;
+      g += fireEnergy * 0.79;
+      b += fireEnergy * 0.40;
 
-      // Crisp warm-gold specular peaks from the two far-ledge fire bowls & front bounce
+      // Crisp warm-gold specular peaks from the two far-ledge fire bowls, curved blade bevel arcs, & front bounce
       const hotPeak =
         Math.pow(dotLeftBowl, 26.0) +
         Math.pow(dotRightBowl, 26.0) +
-        Math.pow(dotNearFire, 18.0) * 0.65 +
-        Math.pow(dotNearBounce, 18.0) * 0.55;
-      r += hotPeak * 1.15;
-      g += hotPeak * 0.92;
-      b += hotPeak * 0.54;
+        Math.pow(dotNearFire, 18.0) * 0.70 +
+        Math.pow(dotNearBounce, 18.0) * 0.58 +
+        Math.pow(dotLowerArcLeft, 16.0) * 0.85 +
+        Math.pow(dotLowerArcRight, 16.0) * 0.80;
+      r += hotPeak * 1.20;
+      g += hotPeak * 0.96;
+      b += hotPeak * 0.56;
 
       const idx = (y * width + x) * 4;
       data[idx] = clampByte(r);
