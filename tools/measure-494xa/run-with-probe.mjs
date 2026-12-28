@@ -53,6 +53,7 @@ const HOOK = process.env.DTE_SCENE_HOOK === '1'; meta.sceneHook = HOOK;
 // written to the summary (pageSearch), so that each result says which state it measured.
 const PAGE_QUERY = process.env.DTE_PAGE_QUERY || ''; meta.pageQuery = PAGE_QUERY || null;
 const SCENE_HOOK = "(() => { const T = new EventTarget(); const S = window.__P494_SCENE__ = { scenes: [], renderers: [] }; T.addEventListener('observe', (ev) => { const d = ev.detail; if (d && d.isScene) S.scenes.push(d); else if (d && d.isWebGLRenderer) S.renderers.push(d); }); window.__THREE_DEVTOOLS__ = T; })();\n";
+const SIZE_READ = "(() => ({ innerWidth: window.innerWidth, innerHeight: window.innerHeight, devicePixelRatio: window.devicePixelRatio, canvases: [...document.querySelectorAll('canvas')].map((c) => ({ width: c.width, height: c.height, clientWidth: c.clientWidth, clientHeight: c.clientHeight })) }))()";
 const pull = async () => {
   if (!page || pulling || closed) return;
   pulling = true;
@@ -61,6 +62,7 @@ const pull = async () => {
     if (!meta.gl && await page.evaluate(() => !!(window.__DTE__ && window.__DTE__.info))) {
       try { meta.engineGl = (await page.evaluate(() => window.__DTE__.info())).gl; meta.gl = await glProbe(page); } catch { /* next pull */ }
     }
+    if (!meta.pageSizeStart) { try { meta.pageSizeStart = await page.evaluate(SIZE_READ); } catch { /* next pull */ } }
     if (d) {
       samples = d.samples; marks = d.marks; inv = d.inv || []; if (d.gpu && d.gpu.length) gpuAll.push(...d.gpu); if (d.split) meta.splitInfo = d.split; if (d.origin) meta.pageTimeOrigin = d.origin; if (d.links && d.links.length) linkAll.push(...d.links); if (d.calls) meta.calls = d.calls;
       if (d.rows.length) { appendFileSync(framesPath, d.rows.map((r) => JSON.stringify(r)).join('\n') + '\n'); for (const r of d.rows) rowsAll.push(r); }
@@ -125,6 +127,9 @@ chromium.launch = async (opts) => {
     await pull();
     if (!meta.gl) { try { meta.engineGl = (await page.evaluate(() => window.__DTE__.info())).gl; meta.gl = await glProbe(page); } catch (e) { meta.glError = String(e.message || e).slice(0, 200); } }
     try { meta.pageSearch = await page.evaluate(() => window.location.search); } catch (e) { meta.pageSearch = 'UNREADABLE'; }
+    // Lead order of Dec 28 1:22 PM (orders file 60): the window size is read back from the page, not taken from the setting; one still at the end.
+    try { meta.pageSizeEnd = await page.evaluate(SIZE_READ); } catch (e) { meta.pageSizeError = String(e.message || e).slice(0, 200); }
+    try { await page.screenshot({ path: join(OUT, 'end-1.png'), timeout: 15000 }); meta.endStill = 'end-1.png'; } catch (e) { meta.endStillError = String(e.message || e).slice(0, 200); }
     if (CAUSE) { try { meta.progUse = await page.evaluate(() => window.__P494__.uses()); } catch (e) { meta.progUseError = String(e.message || e).slice(0, 200); } }
     try { meta.harnessCost = await page.evaluate(() => window.__P494__.harnessCost()); } catch (e) { meta.harnessCostError = String(e.message || e).slice(0, 200); }
     if (tracing) { try { const buf = await browser.stopTracing(); const j = JSON.parse(buf.toString('utf8')); trace = Array.isArray(j) ? j : (j.traceEvents || []); } catch (e) { meta.traceError = String(e.message || e).slice(0, 200); } }
