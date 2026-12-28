@@ -342,7 +342,7 @@ export const PILLARS_LIGHTING = {
     { id: 'trough_light_right_far', pos: PILLARS_BRAZIERS[1].flamePos },
   ],
   troughLightColor: 0xffa042,
-  troughBaseIntensity: 10.8,
+  troughBaseIntensity: 12.6,
   troughDistance: 30.0,
   troughDecay: 1.22,
   primaryFlickerHz: 6.2,

@@ -26,6 +26,7 @@ export interface PillarsMaterials {
   readonly mirrorBeam: THREE.ShaderMaterial;
   readonly dustMote: THREE.MeshBasicMaterial;
   readonly sunPoolUniform: { value: number };
+  readonly troughFireGlowUniform: { value: number };
   readonly wallMaskUniform: { value: THREE.Texture | null };
   readonly ceilMaskUniform: { value: THREE.Texture | null };
   readonly textureBytes: number;
@@ -34,6 +35,7 @@ export interface PillarsMaterials {
 
 export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMaterials {
   const sunPoolUniform = { value: 1.0 };
+  const troughFireGlowUniform = { value: 0.0 };
   const wallMaskUniform: { value: THREE.Texture | null } = { value: null };
   const ceilMaskUniform: { value: THREE.Texture | null } = { value: null };
 
@@ -396,6 +398,7 @@ float pCeilNoise(vec2 p) {
   });
   gildedColumn.onBeforeCompile = (shader) => {
     shader.uniforms.uSunPoolIntensity = sunPoolUniform;
+    shader.uniforms.uTroughFireGlow = troughFireGlowUniform;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vColWorldPos;\nvarying vec3 vColWorldNorm;')
       .replace(
@@ -403,24 +406,39 @@ float pCeilNoise(vec2 p) {
         '#include <worldpos_vertex>\nvColWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvColWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uSunPoolIntensity;\nvarying vec3 vColWorldPos;\nvarying vec3 vColWorldNorm;')
+      .replace('#include <common>', '#include <common>\nuniform float uSunPoolIntensity;\nuniform float uTroughFireGlow;\nvarying vec3 vColWorldPos;\nvarying vec3 vColWorldNorm;')
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-        if (uSunPoolIntensity > 0.001) {
-          // Antique hammered gold-leaf grazing sheen on gilded drums & capitals (preserves lapis blue star bands & lotus paint; SR1 04)
+        if (uSunPoolIntensity > 0.001 || uTroughFireGlow > 0.001) {
+          // Antique hammered gold-leaf grazing sheen + curb fire-trough upward bounce on lower gilded shafts (SR1 04)
           float _goldMask = smoothstep(1.22, 1.58, diffuseColor.r / max(diffuseColor.b, 0.015)) * smoothstep(0.10, 0.24, diffuseColor.g);
           vec3 _vDir = normalize(cameraPosition - vColWorldPos);
           vec3 _n = normalize(vColWorldNorm);
-          float _fres = pow(1.0 - clamp(abs(dot(_n, _vDir)), 0.0, 1.0), 2.2);
-          float _oculusLift = smoothstep(-44.0, -34.0, vColWorldPos.z) * smoothstep(-0.5, 4.2, vColWorldPos.y) * clamp(dot(_n, normalize(vec3(-0.35, 0.78, -0.52))), 0.0, 1.0);
-          float _troughFire = smoothstep(1.4, -2.6, vColWorldPos.y) * clamp(dot(_n, normalize(vec3(-sign(vColWorldPos.x), -0.35, 0.25))), 0.0, 1.0);
-          vec3 _goldSheen = vec3(0.32, 0.24, 0.08) * _fres + vec3(0.38, 0.30, 0.14) * _oculusLift + vec3(0.28, 0.16, 0.04) * _troughFire;
-          totalEmissiveRadiance += diffuseColor.rgb * _goldSheen * _goldMask * uSunPoolIntensity;
+          if (uSunPoolIntensity > 0.001) {
+            float _fres = pow(1.0 - clamp(abs(dot(_n, _vDir)), 0.0, 1.0), 2.2);
+            float _oculusLift = smoothstep(-44.0, -34.0, vColWorldPos.z) * smoothstep(-0.5, 4.2, vColWorldPos.y) * clamp(dot(_n, normalize(vec3(-0.35, 0.78, -0.52))), 0.0, 1.0);
+            vec3 _goldSheen = vec3(0.32, 0.24, 0.08) * _fres + vec3(0.38, 0.30, 0.14) * _oculusLift;
+            totalEmissiveRadiance += diffuseColor.rgb * _goldSheen * _goldMask * uSunPoolIntensity;
+          }
+          if (uTroughFireGlow > 0.001 && vColWorldPos.y < 0.75) {
+            // Warm curb fire-trough upward glow/bounce onto lower foreground gilded pillar shafts (zero when troughs unlit)
+            float _curbH = smoothstep(-3.32, -2.50, vColWorldPos.y) * (1.0 - smoothstep(-2.05, 0.65, vColWorldPos.y));
+            float _lowBand = smoothstep(-3.30, -2.50, vColWorldPos.y) * (1.0 - smoothstep(-2.15, -0.35, vColWorldPos.y));
+            float _foreBoost = mix(0.58, 1.26, smoothstep(-46.0, -30.5, vColWorldPos.z));
+            vec3 _toTrough = normalize(vec3(-sign(vColWorldPos.x) * 0.88, -0.44, 0.16));
+            float _fireDot = clamp(dot(_n, _toTrough), 0.0, 1.0);
+            float _fireWrap = pow(_fireDot, 1.25) * 0.86 + 0.14;
+            float _fireGrazing = pow(1.0 - clamp(abs(dot(_n, _vDir)), 0.0, 1.0), 1.85) * 0.28 * _fireDot;
+            vec3 _shaftBase = max(diffuseColor.rgb, vec3(0.042, 0.030, 0.015));
+            vec3 _goldFire = vec3(0.92, 0.46, 0.10) * (_curbH * (_fireWrap + _fireGrazing)) * _goldMask;
+            vec3 _reliefFire = vec3(0.68, 0.30, 0.07) * (_lowBand * _fireWrap) * (1.0 - _goldMask * 0.60);
+            totalEmissiveRadiance += _shaftBase * (_goldFire + _reliefFire) * _foreBoost * uTroughFireGlow;
+          }
         }`,
       );
   };
-  gildedColumn.customProgramCacheKey = () => 'pillars-gilded-column-sheen-v1';
+  gildedColumn.customProgramCacheKey = () => 'pillars-gilded-column-sheen-v2';
 
   // Sun seal gold: baked hammered-gold albedo map bound at load (hall_sun_seal_albedo.png), beam-driven solar glint
   const sunSealGold = new THREE.MeshStandardMaterial({
@@ -570,16 +588,16 @@ float pCeilNoise(vec2 p) {
 
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
-    color: 0xfff7e2,
-    opacity: 0.48,
-    rimPower: 2.90,
+    color: 0xfff8e6,
+    opacity: 0.72,
+    rimPower: 2.35,
     fadeLowY: -10,
     fadeHighY: -9,
     lowLevel: 1.0,
-    lengthFalloff: 0.18,
+    lengthFalloff: 0.14,
     endFeather: 0.16,
-    streakStrength: 0.62,
-    endFlare: 4.2,
+    streakStrength: 0.76,
+    endFlare: 5.4,
   });
 
   const dustMote = softenMoteMaterial(
@@ -634,6 +652,7 @@ float pCeilNoise(vec2 p) {
     mirrorBeam,
     dustMote,
     sunPoolUniform,
+    troughFireGlowUniform,
     wallMaskUniform,
     ceilMaskUniform,
     textureBytes: PREBAKED_SURFACE_MAP_BYTES,
