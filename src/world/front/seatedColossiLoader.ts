@@ -49,19 +49,19 @@ export async function loadSeatedColossi(): Promise<LoadedSeatedColossi> {
 
   const material = new THREE.MeshStandardMaterial({
     name: 'front_colossi_sandstone_pbr',
-    color: new THREE.Color(0xede4da),
+    color: new THREE.Color(0xf2dec8),
     map: albedoMap,
     normalMap,
-    normalScale: new THREE.Vector2(2.15, 2.15),
+    normalScale: new THREE.Vector2(1.38, 1.38),
     roughnessMap: ormMap,
     aoMap: ormMap,
-    aoMapIntensity: 1.65,
+    aoMapIntensity: 1.12,
     roughness: 1.0,
     metalness: 0.0,
     vertexColors: true,
   });
   applyFrontCanyonShadow(material, 'canyonShadowOnly', 'facade');
-  const dayTint = new THREE.Color(0xede4da);
+  const dayTint = new THREE.Color(0xf2dec8);
   const nightTint = new THREE.Color(0xffffff);
 
   const group = new THREE.Group();
