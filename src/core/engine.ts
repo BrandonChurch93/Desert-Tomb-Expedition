@@ -2550,13 +2550,10 @@ export class Engine {
     if (livePlayerCam) {
       const standing = this.lastRoomVisibility?.standingIn ?? [];
       const inPillars = standing.includes('pillars') && !standing.includes('bridge');
+      const approachingBridge =
+        (standing.includes('ramp') || standing.includes('pillars')) && !standing.includes('bridge');
       if (warmupTarget !== null) {
-        if (
-          m.pillarsOilLit &&
-          m.pillarsFarDoorOpenProgress <= 0 &&
-          cam.position.z <= -30 &&
-          inPillars
-        ) {
+        if (approachingBridge) {
           slots.push({
             id: 'pillarsFarDoorMainPass',
             areaIds: PILLARS_FAR_DOOR_WARMUP_AREAS,
@@ -2572,8 +2569,8 @@ export class Engine {
             onAfterSlice: () => this.pointLightPool?.restore(),
           });
         }
-      } else if (inPillars) {
-        if (!this.fixedLights) {
+      } else if (approachingBridge) {
+        if (!this.fixedLights && inPillars) {
           slots.push({
             id: 'treasuryApproachK10',
             areaIds: TREASURY_APPROACH_WARMUP_AREAS,
@@ -2585,30 +2582,34 @@ export class Engine {
             onAfterSlice: () => this.pointLightPool?.restore(),
           });
         }
-        if (m.pillarsOilLit && m.pillarsFarDoorOpenProgress <= 0 && cam.position.z > -30) {
+        if (!this.fixedLights && inPillars && m.pillarsOilLit && m.pillarsFarDoorOpenProgress <= 0 && cam.position.z > -30) {
           slots.push({
             id: 'pillarsFarDoor',
             areaIds: PILLARS_FAR_DOOR_WARMUP_AREAS,
             batchSize: roomBatch,
             hiddenNames: PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
             onBeforeSlice: () =>
-              this.applyPointLightCullingFor(
-                cam,
-                this.fixedLights ? CONSTANT_POINT_LIGHT_TARGET : AREA_ARRIVAL_POINT_LIGHT_COUNTS['5'],
-                true,
-              ),
+              this.applyPointLightCullingFor(cam, AREA_ARRIVAL_POINT_LIGHT_COUNTS['5'], true),
             onAfterSlice: () => this.pointLightPool?.restore(),
           });
         }
-        if (
-          (this.fixedLights || m.pillarsOilLit) &&
-          !(m.pillarsFarDoorOpenProgress > 0 && m.pillarsFarDoorOpenProgress < 0.99)
-        ) {
+        if (this.fixedLights || m.pillarsOilLit) {
+          // Warm Blade Bridge (Area 5) first as soon as the player enters Ramp or Pillars so
+          // its shaders and textures are GPU-resident well before the Pillars far door opens.
+          slots.push({
+            id: 'bridgeAheadK14',
+            areaIds: ['5'],
+            batchSize: Math.max(roomBatch, 4),
+            onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
+            onAfterSlice: () => this.pointLightPool?.restore(),
+          });
           slots.push({
             id: 'pillarsBridgeK14',
             areaIds: PILLARS_BRIDGE_K14_WARMUP_AREAS,
             batchSize: roomBatch,
-            hiddenNames: this.fixedLights ? TREASURY_APPROACH_HIDDEN_WARMUP_NAMES : undefined,
+            hiddenNames: this.fixedLights
+              ? [...TREASURY_APPROACH_HIDDEN_WARMUP_NAMES, ...PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES]
+              : undefined,
             includeUntagged: this.fixedLights ? true : undefined,
             onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
             onAfterSlice: () => this.pointLightPool?.restore(),
@@ -2895,10 +2896,8 @@ export class Engine {
             !this.activePhase3View &&
             !this.readingTestView &&
             !this.customCamera &&
-            m.pillarsOilLit &&
-            m.pillarsFarDoorOpenProgress <= 0 &&
-            cam.position.z <= -30 &&
-            Boolean(this.lastRoomVisibility?.standingIn.includes('pillars')) &&
+            (Boolean(this.lastRoomVisibility?.standingIn.includes('ramp')) ||
+              Boolean(this.lastRoomVisibility?.standingIn.includes('pillars'))) &&
             !this.lastRoomVisibility?.standingIn.includes('bridge');
           if (preRenderMainTargetActive) {
             this.stepEngineWarmup(cam, target, false);

@@ -28,6 +28,8 @@ export interface PillarsMaterials {
   readonly sunPoolUniform: { value: number };
   readonly troughFireGlowUniform: { value: number };
   readonly beamActiveUniform: { value: number };
+  readonly unlitCueUniform: { value: number };
+  readonly mirrorCueUniform: { value: number };
   readonly wallMaskUniform: { value: THREE.Texture | null };
   readonly ceilMaskUniform: { value: THREE.Texture | null };
   readonly textureBytes: number;
@@ -38,6 +40,8 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
   const sunPoolUniform = { value: 1.0 };
   const troughFireGlowUniform = { value: 0.0 };
   const beamActiveUniform = { value: 1.0 };
+  const unlitCueUniform = { value: 0.0 };
+  const mirrorCueUniform = { value: 0.0 };
   const wallMaskUniform: { value: THREE.Texture | null } = { value: null };
   const ceilMaskUniform: { value: THREE.Texture | null } = { value: null };
 
@@ -47,6 +51,7 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
   const FLOOR_CONTACT_AO_GLSL = `
     uniform float uSunPoolIntensity;
     uniform float uTroughFireGlow;
+    uniform float uUnlitCue;
     varying vec3 vContactWorldPos;
     float sdBox2D(vec2 p, vec2 b) {
       vec2 d = abs(p) - b;
@@ -128,6 +133,7 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
     mat.onBeforeCompile = (shader) => {
       shader.uniforms.uSunPoolIntensity = sunPoolUniform;
       shader.uniforms.uTroughFireGlow = troughFireGlowUniform;
+      shader.uniforms.uUnlitCue = unlitCueUniform;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vContactWorldPos;')
         .replace(
@@ -178,10 +184,17 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
             float _aisleDepth = smoothstep(-40.5, -52.2, vContactWorldPos.z);
             totalEmissiveRadiance += vec3(0.018, 0.022, 0.036) * _aisleDepth * (1.0 - sPool * 0.7) * uSunPoolIntensity;
           }
+          // Unlit arrival foreground lift: soft sandstone daylight spill on near walkway & curbs (0 when lit or night)
+          if (uUnlitCue > 0.001) {
+            float _nearEntry = smoothstep(-40.5, -28.0, vContactWorldPos.z);
+            float _curbGuide = smoothstep(1.15, 2.15, abs(vContactWorldPos.x)) * smoothstep(-36.5, -28.5, vContactWorldPos.z);
+            vec3 _unlitLift = vec3(0.32, 0.24, 0.14) * _nearEntry + vec3(0.28, 0.16, 0.06) * _curbGuide;
+            totalEmissiveRadiance += max(diffuseColor.rgb, vec3(0.05, 0.04, 0.03)) * _unlitLift * smoothstep(0.20, 0.85, cAo) * uUnlitCue;
+          }
           `,
         );
     };
-    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v7';
+    mat.customProgramCacheKey = () => 'pillars-floor-contact-ao-v8';
   };
 
   const sandstoneFloor = new THREE.MeshStandardMaterial({
@@ -428,6 +441,7 @@ float pCeilNoise(vec2 p) {
   gildedColumn.onBeforeCompile = (shader) => {
     shader.uniforms.uSunPoolIntensity = sunPoolUniform;
     shader.uniforms.uTroughFireGlow = troughFireGlowUniform;
+    shader.uniforms.uUnlitCue = unlitCueUniform;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vColWorldPos;\nvarying vec3 vColWorldNorm;')
       .replace(
@@ -435,7 +449,7 @@ float pCeilNoise(vec2 p) {
         '#include <worldpos_vertex>\nvColWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvColWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uSunPoolIntensity;\nuniform float uTroughFireGlow;\nvarying vec3 vColWorldPos;\nvarying vec3 vColWorldNorm;')
+      .replace('#include <common>', '#include <common>\nuniform float uSunPoolIntensity;\nuniform float uTroughFireGlow;\nuniform float uUnlitCue;\nvarying vec3 vColWorldPos;\nvarying vec3 vColWorldNorm;')
       .replace(
         '#include <color_fragment>',
         `#include <color_fragment>
@@ -484,10 +498,16 @@ float pCeilNoise(vec2 p) {
             vec3 _reliefFire = vec3(0.68, 0.30, 0.07) * (_lowBand * _fireWrap) * (1.0 - _goldMask * 0.60);
             totalEmissiveRadiance += _shaftBase * (_goldFire + _reliefFire) * _foreBoost * uTroughFireGlow;
           }
+          if (uUnlitCue > 0.001) {
+            // Unlit arrival foreground lift so near columns stay readable instead of dark silhouettes (0 when lit or night)
+            float _nearCol = smoothstep(-40.5, -28.5, vColWorldPos.z);
+            float _aisleFacing = clamp(dot(_n, normalize(vec3(-sign(vColWorldPos.x) * 0.78, 0.25, 0.58))), 0.0, 1.0) * 0.75 + 0.25;
+            totalEmissiveRadiance += max(diffuseColor.rgb, vec3(0.045, 0.036, 0.022)) * vec3(0.42, 0.32, 0.18) * _nearCol * _aisleFacing * uUnlitCue;
+          }
         }`,
       );
   };
-  gildedColumn.customProgramCacheKey = () => 'pillars-gilded-column-sheen-v3';
+  gildedColumn.customProgramCacheKey = () => 'pillars-gilded-column-sheen-v4';
 
   // Sun seal gold: baked hammered-gold albedo map bound at load (hall_sun_seal_albedo.png), beam-driven solar glint
   const sunSealGold = new THREE.MeshStandardMaterial({
@@ -514,6 +534,7 @@ float pCeilNoise(vec2 p) {
   patinatedBronze.onBeforeCompile = (shader) => {
     shader.uniforms.uSunPoolIntensity = sunPoolUniform;
     shader.uniforms.uBeamActive = beamActiveUniform;
+    shader.uniforms.uMirrorCue = mirrorCueUniform;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vBzWorldPos;\nvarying vec3 vBzWorldNorm;')
       .replace(
@@ -521,7 +542,7 @@ float pCeilNoise(vec2 p) {
         '#include <worldpos_vertex>\nvBzWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvBzWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uSunPoolIntensity;\nuniform float uBeamActive;\nvarying vec3 vBzWorldPos;\nvarying vec3 vBzWorldNorm;')
+      .replace('#include <common>', '#include <common>\nuniform float uSunPoolIntensity;\nuniform float uBeamActive;\nuniform float uMirrorCue;\nvarying vec3 vBzWorldPos;\nvarying vec3 vBzWorldNorm;')
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
@@ -546,10 +567,16 @@ float pCeilNoise(vec2 p) {
             float _bezelGlint = pow(_fres, 1.45) * 0.58 + _goldSpec * 1.45;
             totalEmissiveRadiance += vec3(1.55, 1.18, 0.50) * _bezelGlint * _bezelZone * (0.45 + 0.55 * _nearRightSun) * uBeamActive;
           }
+          if (uMirrorCue > 0.001) {
+            // Readable diegetic cue after lighting oil troughs: warm breathing gold bezel glint calling players to turn the 4 mirrors (0 when beam active)
+            float _bezelCueZone = smoothstep(-2.45, -1.55, vBzWorldPos.y);
+            float _cueRim = pow(_fres, 1.35) * 0.92 + _topSun * 0.42;
+            totalEmissiveRadiance += vec3(1.38, 1.02, 0.38) * _cueRim * _bezelCueZone * uMirrorCue;
+          }
         }`,
       );
   };
-  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-rim-v5';
+  patinatedBronze.customProgramCacheKey = () => 'pillars-patinated-bronze-rim-v6';
 
   // Polished antique bronze mirror plate: baked oval sheen & solar strike emissive maps (hall_mirror_face_{albedo,emissive}.png)
   const polishedMirrorBronze = new THREE.MeshStandardMaterial({
@@ -562,6 +589,7 @@ float pCeilNoise(vec2 p) {
   });
   polishedMirrorBronze.onBeforeCompile = (shader) => {
     shader.uniforms.uBeamActive = beamActiveUniform;
+    shader.uniforms.uMirrorCue = mirrorCueUniform;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vMirWorldPos;\nvarying vec3 vMirWorldNorm;')
       .replace(
@@ -569,22 +597,29 @@ float pCeilNoise(vec2 p) {
         '#include <worldpos_vertex>\nvMirWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvMirWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform float uBeamActive;\nvarying vec3 vMirWorldPos;\nvarying vec3 vMirWorldNorm;')
+      .replace('#include <common>', '#include <common>\nuniform float uBeamActive;\nuniform float uMirrorCue;\nvarying vec3 vMirWorldPos;\nvarying vec3 vMirWorldNorm;')
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-        if (uBeamActive > 0.001) {
-          // Crisp warm-gold focal specular catchlight on the mirror central disc where the reflected sunbeam strikes
+        if (uBeamActive > 0.001 || uMirrorCue > 0.001) {
           vec3 _vDir = normalize(cameraPosition - vMirWorldPos);
           vec3 _n = normalize(vMirWorldNorm);
           float _ndv = clamp(abs(dot(_n, _vDir)), 0.0, 1.0);
-          float _broadGold = pow(_ndv, 5.0) * 0.42;
-          float _focalGlint = pow(_ndv, 22.0) * 0.85;
-          totalEmissiveRadiance += vec3(1.42, 1.08, 0.48) * (_broadGold + _focalGlint) * uBeamActive;
+          if (uBeamActive > 0.001) {
+            // Crisp warm-gold focal specular catchlight on the mirror central disc where the reflected sunbeam strikes
+            float _broadGold = pow(_ndv, 5.0) * 0.42;
+            float _focalGlint = pow(_ndv, 22.0) * 0.85;
+            totalEmissiveRadiance += vec3(1.42, 1.08, 0.48) * (_broadGold + _focalGlint) * uBeamActive;
+          }
+          if (uMirrorCue > 0.001) {
+            // Subtle breathing solar gleam on unaligned mirror discs after troughs are lit (0 when beam active)
+            float _cueDisc = pow(_ndv, 2.5) * 0.65 + pow(_ndv, 10.0) * 0.55;
+            totalEmissiveRadiance += vec3(1.28, 0.94, 0.40) * _cueDisc * uMirrorCue;
+          }
         }`,
       );
   };
-  polishedMirrorBronze.customProgramCacheKey = () => 'pillars-mirror-disc-glint-v1';
+  polishedMirrorBronze.customProgramCacheKey = () => 'pillars-mirror-disc-glint-v2';
 
   const forgedIron = new THREE.MeshStandardMaterial({
     name: 'pillars_forged_iron',
@@ -596,6 +631,7 @@ float pCeilNoise(vec2 p) {
   });
 
   // Dark oil bed: baked molten-ember emissive & crust roughness maps (hall_oil_bed_{emissive,roughness}.png)
+  // When unlit by day, a glossy wet-oil sheen + warm amber glint along the near channels cues the player to light the troughs.
   const darkOilBed = new THREE.MeshStandardMaterial({
     name: 'pillars_dark_oil_bed',
     color: 0x0e0906,
@@ -605,6 +641,30 @@ float pCeilNoise(vec2 p) {
     metalness: 0.26,
     vertexColors: true,
   });
+  darkOilBed.onBeforeCompile = (shader) => {
+    shader.uniforms.uUnlitCue = unlitCueUniform;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vOilWorldPos;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvOilWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uUnlitCue;\nvarying vec3 vOilWorldPos;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        if (uUnlitCue > 0.001) {
+          // Glossy wet-oil amber sheen + gentle near-entry glint guiding a torch-bearing player to the oil troughs (0 when lit or night)
+          vec3 _vDir = normalize(cameraPosition - vOilWorldPos);
+          float _graz = pow(1.0 - clamp(abs(_vDir.y), 0.0, 1.0), 1.6);
+          float _nearBoost = mix(0.45, 1.25, smoothstep(-40.0, -29.0, vOilWorldPos.z));
+          float _ripple = 0.78 + 0.22 * sin(vOilWorldPos.z * 3.8 + vOilWorldPos.x * 5.0);
+          totalEmissiveRadiance += vec3(0.58, 0.30, 0.08) * (0.38 + 0.72 * _graz) * _nearBoost * _ripple * uUnlitCue;
+        }`,
+      );
+  };
+  darkOilBed.customProgramCacheKey = () => 'pillars-oil-bed-unlit-cue-v1';
 
   // Pre-baked 256x256 RGBA wind-blown sand drift and corner cobweb drape maps
   // (baked by pipeline/pillars/bake_hall_sand_cobweb_maps.mjs and loaded in pillars_treasury group by index.ts).
@@ -738,6 +798,8 @@ float pCeilNoise(vec2 p) {
     sunPoolUniform,
     troughFireGlowUniform,
     beamActiveUniform,
+    unlitCueUniform,
+    mirrorCueUniform,
     wallMaskUniform,
     ceilMaskUniform,
     textureBytes: PREBAKED_SURFACE_MAP_BYTES,
