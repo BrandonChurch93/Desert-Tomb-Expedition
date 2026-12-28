@@ -173,8 +173,8 @@ export function createNightSkyDome(existingTexture?: THREE.Texture | null): THRE
   if (existingTexture) {
     tex = existingTexture;
   } else {
-  const W = 1024;
-  const H = 256;
+  const W = 2048;
+  const H = 512;
   const data = new Uint8Array(W * H * 4);
   const mwNx = 0.6777965, mwNy = -0.6458061, mwNz = -0.3518944;
   const mwAx = -0.5255025, mwAy = -0.7607274, mwAz = 0.3843675;
@@ -242,59 +242,57 @@ export function createNightSkyDome(existingTexture?: THREE.Texture | null): THRE
       const distBand = Math.abs(signedDist);
       const db2 = distBand * distBand;
 
-      // Soft blue-indigo outer galactic halo
-      const halo = Math.exp(-db2 * 24.0) * sHaloH;
-      r += 0.11 * halo * 0.15;
-      g += 0.19 * halo * 0.15;
-      b += 0.42 * halo * 0.15;
+      // Restrained blue-indigo outer galactic halo (crisp starry sky, not hazy fog)
+      const halo = Math.exp(-db2 * 34.0) * sHaloH;
+      r += 0.08 * halo * 0.09;
+      g += 0.15 * halo * 0.09;
+      b += 0.36 * halo * 0.09;
 
-      // Structured Milky Way star clouds & bright nebular knots (only compute fbm near band)
+      // Structured Milky Way star clouds & fine filamentous knots (only compute fbm near band)
       let dustKeep = 1.0;
       let bandStrength = 0.0;
-      if (distBand < 0.32 && sBandH > 0.001) {
+      if (distBand < 0.28 && sBandH > 0.001) {
         const along = dx * mwAx + dy * mwAy + dz * mwAz;
-        const nWarp = fbm2(along * 8.5 + 3.1, signedDist * 10.5 - 1.7) - 0.5;
-        const warpedDist = signedDist + nWarp * 0.048;
+        const nWarp = fbm2(along * 9.5 + 3.1, signedDist * 11.5 - 1.7) - 0.5;
+        const warpedDist = signedDist + nWarp * 0.042;
         const wdb2 = warpedDist * warpedDist;
-        const band = Math.exp(-wdb2 * 165.0) * sBandH;
+        const band = Math.exp(-wdb2 * 220.0) * sBandH;
 
-        const cloudMacro = fbm2(along * 12.5 + nWarp * 2.4, warpedDist * 22.0 + 4.3);
-        const cloudDetail = fbm2(along * 30.0 - 5.1, warpedDist * 44.0 + nWarp * 3.2);
-        const cloudFine = fbm2(along * 52.0 + 11.7, warpedDist * 68.0 - 8.3);
-        const knots = smoothstep(0.46, 0.86, cloudMacro * 0.44 + cloudDetail * 0.36 + cloudFine * 0.20);
+        const cloudMacro = fbm2(along * 14.5 + nWarp * 2.6, warpedDist * 26.0 + 4.3);
+        const cloudDetail = fbm2(along * 38.0 - 5.1, warpedDist * 54.0 + nWarp * 3.4);
+        const cloudFine = fbm2(along * 76.0 + 11.7, warpedDist * 96.0 - 8.3);
+        const knots = smoothstep(0.50, 0.88, cloudMacro * 0.38 + cloudDetail * 0.36 + cloudFine * 0.26);
         const aShift = along + 0.07;
-        const core = Math.exp(-aShift * aShift * 24.0);
+        const core = Math.exp(-aShift * aShift * 28.0);
 
-        // Luminous silver-blue star clouds along the full band + tighter warm cream-gold core knots
-        const blueCloud = band * (0.24 + 0.94 * knots) * 0.42;
-        const warmCore = band * core * (0.18 + 1.12 * knots) * 0.46;
-        r += 0.16 * blueCloud + 0.62 * warmCore;
-        g += 0.27 * blueCloud + 0.43 * warmCore;
-        b += 0.56 * blueCloud + 0.32 * warmCore;
-        bandStrength = Math.min(1.0, (blueCloud + warmCore) * 1.30);
+        // Crisp silver-blue filamentous star clouds + delicate warm-gold galactic core (no thick hazy cloud)
+        const blueCloud = band * (0.14 + 0.96 * knots) * 0.28;
+        const warmCore = band * core * (0.10 + 1.08 * knots) * 0.29;
+        r += 0.15 * blueCloud + 0.56 * warmCore;
+        g += 0.26 * blueCloud + 0.42 * warmCore;
+        b += 0.54 * blueCloud + 0.34 * warmCore;
+        bandStrength = Math.min(1.0, (blueCloud + warmCore) * 1.45);
 
-        // Gnarled, branching dark cosmic dust rift carving sharply through the Milky Way core
-        const riftNoise = fbm2(along * 16.5 + 9.2, signedDist * 26.0 - 4.4) - 0.5;
-        const dOff = signedDist - 0.006 + riftNoise * 0.046;
-        const dustMain = Math.exp(-dOff * dOff * 880.0) * (0.52 + 0.48 * core) * sDustH;
-        const dBranch = signedDist + 0.028 - riftNoise * 0.034;
-        const dustBranch = Math.exp(-dBranch * dBranch * 1550.0) * (0.46 + 0.38 * cloudDetail) * sDustH;
-        const dustMottle = 0.74 + 0.58 * cloudFine;
-        dustKeep = Math.max(0.10, 1.0 - (0.84 * dustMain + 0.56 * dustBranch) * dustMottle);
+        // Sharp, branching dark cosmic dust rifts carving cleanly through the Milky Way spine
+        const riftNoise = fbm2(along * 19.5 + 9.2, signedDist * 30.0 - 4.4) - 0.5;
+        const dOff = signedDist - 0.005 + riftNoise * 0.040;
+        const dustMain = Math.exp(-dOff * dOff * 1220.0) * (0.58 + 0.42 * core) * sDustH;
+        const dBranch = signedDist + 0.024 - riftNoise * 0.030;
+        const dustBranch = Math.exp(-dBranch * dBranch * 2100.0) * (0.50 + 0.42 * cloudDetail) * sDustH;
+        const dustMottle = 0.78 + 0.58 * cloudFine;
+        dustKeep = Math.max(0.08, 1.0 - (0.88 * dustMain + 0.62 * dustBranch) * dustMottle);
         r *= dustKeep;
         g *= dustKeep;
         b *= dustKeep;
       }
 
-      // Ultra-subtle faint galactic stardust texture strictly inside the Milky Way band
-      // (avoid bright isolated single-texel stars on the 1024x256 dome that magnify into blurry squares;
-      // crisp pinpoint stars are rendered by `escape_night_stars` THREE.Points).
-      if (bandStrength > 0.22 && h > 0.04) {
+      // Fine resolved galactic stardust grain strictly inside the 2048x512 Milky Way band
+      if (bandStrength > 0.18 && h > 0.04) {
         const starHash = hash2(ix * 3 + 17, iy * 5 + 31);
-        const starThresh = 0.992 - bandStrength * 0.008;
+        const starThresh = 0.985 - bandStrength * 0.014;
         if (starHash > starThresh) {
           const starMag = (starHash - starThresh) / (1.0 - starThresh);
-          const lum = Math.pow(starMag, 2.2) * 0.065 * bandStrength * dustKeep * smoothstep(0.04, 0.12, h);
+          const lum = Math.pow(starMag, 2.4) * 0.11 * bandStrength * dustKeep * smoothstep(0.04, 0.12, h);
           const tint = hash2(ix + 101, iy + 211);
           const sr = tint > 0.78 ? 1.0 : tint < 0.30 ? 0.78 : 0.92;
           const sg = tint > 0.78 ? 0.89 : tint < 0.30 ? 0.89 : 0.96;
@@ -358,7 +356,7 @@ export function createNightSkyDome(existingTexture?: THREE.Texture | null): THRE
  */
 export function createNightStarfieldPoints(seed = 1): THREE.Points {
   const rand = mulberry32((seed ^ 42913013) >>> 0);
-  const starCount = 5400;
+  const starCount = 7200;
   const positions = new Float32Array(starCount * 3);
   const colors = new Float32Array(starCount * 3);
   const sizes = new Float32Array(starCount);
@@ -369,9 +367,9 @@ export function createNightStarfieldPoints(seed = 1): THREE.Points {
 
   let idx = 0;
   while (idx < starCount) {
-    const inCanyonExitSector = idx < 1500;
-    const inTombFrontSector = idx >= 1500 && idx < 1860;
-    const inBand = idx >= 1860 && idx < Math.floor(starCount * 0.72);
+    const inCanyonExitSector = idx < 1750;
+    const inTombFrontSector = idx >= 1750 && idx < 2110;
+    const inBand = idx >= 2110 && idx < Math.floor(starCount * 0.78);
     const u = rand();
     const v = rand();
     let theta: number;
@@ -799,7 +797,7 @@ function ensureHorizonStrataBreakup(mat: THREE.MeshStandardMaterial): { value: n
   mat.userData.escapeHorizonNightBlend = nightBlendUniform;
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey?.bind(mat);
-  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}-escape-horizon-strata-v13`;
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}-escape-horizon-strata-v14`;
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevCompile) prevCompile(shader, renderer);
     shader.uniforms.uEscapeHorizonNightBlend = nightBlendUniform;
@@ -864,6 +862,8 @@ varying vec4 vEhPackA;
 varying vec3 vEhPackB;
 varying vec3 vEhFlatViewN;
 float ehCapRimGlow = 0.0;
+vec3 ehMesaReliefGlow = vec3(0.0);
+vec2 ehReliefSlope = vec2(0.0);
 float ehHash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
   q += dot(q, q.yzx + 33.33);
@@ -886,6 +886,8 @@ float ehNoise(vec2 p) {
 #include <map_fragment>
 }
 ehCapRimGlow = 0.0;
+ehMesaReliefGlow = vec3(0.0);
+ehReliefSlope = vec2(0.0);
 if (uEscapeHorizonNightBlend > 0.001) {
   vec3 wp = vEhWorldPos;
   if (wp.z < 20.0) {
@@ -909,12 +911,27 @@ if (uEscapeHorizonNightBlend > 0.001) {
     if (wallMask < 0.005 && starlitBase < 0.005 && capSlope < 0.005 && (wp.x <= 26.0 || wp.z <= 95.0)) {
       diffuseColor.rgb = mix(diffuseColor.rgb, valleyFloorCol, uEscapeHorizonNightBlend);
     } else {
-      // Organic non-periodic horizontal sandstone strata (zero vertical checkerboard stripes)
+      // Craggy, fractured desert sandstone strata + sharp vertical cliff buttresses & erosion gullies
+      // (scaled to actual ~25 m mesa width so rock facets and vertical flutes break up every ledge)
       float hCoord = wp.x * 0.022 + wp.z * 0.018;
-      float warp = 0.5 + 0.30 * sin(hCoord * 1.9 + wp.y * 0.08) + 0.20 * cos(hCoord * 3.7 - wp.y * 0.05);
-      float strataY = wp.y * 0.26 + (warp - 0.5) * 2.2;
-      float strata = smoothstep(0.16, 0.84, ehNoise(vec2(hCoord * 0.42 + warp * 0.35, strataY * 1.55)));
-      float rockVar = smoothstep(0.20, 0.82, ehNoise(vec2(wp.x * 0.032 - wp.z * 0.026, wp.y * 0.065)));
+      float hButtress = wp.x * 0.15 - wp.z * 0.12;
+      float hFlute = wp.x * 0.38 + wp.z * 0.31;
+      float warp = 0.5 + 0.30 * sin(hButtress * 0.9 + wp.y * 0.12) + 0.20 * cos(hFlute * 0.55 - wp.y * 0.09);
+      float strataY = wp.y * 0.34 + (warp - 0.5) * 2.6 + (ehNoise(vec2(hButtress * 0.95, wp.y * 0.22)) - 0.5) * 1.8;
+      float strata = smoothstep(0.22, 0.80, ehNoise(vec2(hButtress * 0.55 + warp * 0.5, strataY * 1.45)));
+      // Broken, intermittent rock ledges (never continuous horizontal stripes)
+      float ledgeBreak = ehNoise(vec2(hButtress * 1.45, wp.y * 0.38));
+      float ledgeWave = ehNoise(vec2(hFlute * 0.65 + warp * 0.8, wp.y * 0.95 + (ledgeBreak - 0.5) * 1.4));
+      float thinLedge = smoothstep(0.54, 0.86, ledgeWave) * smoothstep(0.28, 0.78, ledgeBreak);
+      float ledgeShadow = smoothstep(0.18, 0.52, ledgeWave * 0.65 + ledgeBreak * 0.35);
+      // Crisp vertical rain-cut erosion gullies, cliff buttresses, and fine sandstone grain
+      float gullyBroad = ehNoise(vec2(hButtress * 1.65 + sin(wp.y * 0.16) * 0.35, wp.y * 0.11));
+      float gullyFine = ehNoise(vec2(hFlute * 1.45 - cos(wp.y * 0.28) * 0.25, wp.y * 0.26));
+      float rockGrain = ehNoise(vec2(hFlute * 2.8, wp.y * 1.65));
+      float gullyCarve = smoothstep(0.24, 0.76, gullyBroad * 0.54 + gullyFine * 0.32 + rockGrain * 0.14);
+      float fissureCrevice = 1.0 - smoothstep(0.18, 0.44, gullyBroad * 0.48 + gullyFine * 0.52);
+      float rockVar = smoothstep(0.18, 0.84, ehNoise(vec2(hButtress * 0.85, wp.y * 0.18)) * 0.65 + rockGrain * 0.35);
+      float wallReliefMask = wallMask * smoothstep(1.8, 9.5, wp.y);
 
       // Crisp sedimentary bedding ledges & subtle starlit plateau bevel strictly on the twin desert buttes
       float upperButte = 0.0;
@@ -925,30 +942,37 @@ if (uEscapeHorizonNightBlend > 0.001) {
       if (wp.x > 26.0 && wp.z > 95.0 && wp.y > 13.5) {
         float twinButteMask = smoothstep(26.0, 40.0, wp.x) * smoothstep(95.0, 115.0, wp.z);
         upperButte = smoothstep(13.5, 19.0, wp.y) * twinButteMask;
-        fineBed = smoothstep(0.30, 0.70, ehNoise(vec2(hCoord * 1.4 + warp * 0.3, wp.y * 0.95)));
+        fineBed = smoothstep(0.24, 0.78, ehNoise(vec2(hFlute * 0.95 + warp * 0.5, wp.y * 1.15)) * 0.65 + rockGrain * 0.35);
 
-        float capY = wp.y + (fineBed - 0.5) * 0.55;
-        capUndercut = smoothstep(21.4, 22.4, capY) * (1.0 - smoothstep(23.1, 23.9, capY)) * wallMask * twinButteMask;
-        capLip = smoothstep(23.6, 24.3, capY) * (1.0 - smoothstep(24.9, 25.7, capY)) * twinButteMask;
-        capTopEdge = smoothstep(23.5, 24.8, wp.y) * smoothstep(0.14, 0.52, capSlope) * twinButteMask;
+        float capY = wp.y + (fineBed - 0.5) * 0.65 + (gullyBroad - 0.5) * 0.55;
+        capUndercut = smoothstep(21.2, 22.4, capY) * (1.0 - smoothstep(23.1, 24.0, capY)) * wallMask * twinButteMask;
+        capLip = smoothstep(23.5, 24.3, capY) * (1.0 - smoothstep(24.9, 25.8, capY)) * twinButteMask;
+        capTopEdge = smoothstep(23.4, 24.8, wp.y) * smoothstep(0.14, 0.52, capSlope) * twinButteMask;
       }
 
-      // Muted nocturnal desert-sandstone slate matching the foreground canyon rock
-      float overhangAO = mix(1.0, 0.68, capUndercut);
-      float starlitRim = starlitBase * (0.55 + 0.55 * strata);
+      // Muted nocturnal desert-sandstone slate with rugged vertical cliff buttresses & broken rock strata
+      float overhangAO = mix(1.0, 0.58, capUndercut);
+      float gullyAO = mix(1.0, 0.50 + 0.72 * gullyCarve, wallReliefMask);
+      float fissureAO = mix(1.0, 0.56, fissureCrevice * wallReliefMask);
+      float starlitRim = starlitBase * (0.48 + 0.52 * gullyCarve + 0.28 * thinLedge);
 
-      vec3 darkBed = vec3(0.024, 0.028, 0.042);
-      vec3 lightBed = vec3(0.088, 0.090, 0.108);
-      float bedTone = mix(0.28, clamp(strata * 0.74 + rockVar * 0.26, 0.0, 1.0), wallMask);
+      vec3 darkBed = vec3(0.017, 0.021, 0.035);
+      vec3 lightBed = vec3(0.104, 0.108, 0.132);
+      float bedTone = mix(0.26, clamp(gullyCarve * 0.44 + strata * 0.28 + thinLedge * 0.16 + rockVar * 0.12, 0.0, 1.0), wallMask);
       vec3 erodedCol = mix(darkBed, lightBed, bedTone);
-      erodedCol *= talusAO * overhangAO * (0.88 + 0.20 * rockVar);
-      erodedCol *= mix(1.0, 0.84 + 0.34 * fineBed, upperButte * wallMask);
-      erodedCol += vec3(0.036, 0.046, 0.068) * starlitRim;
-      erodedCol += vec3(0.040, 0.052, 0.078) * (capLip * (0.45 + 0.55 * fineBed) + capTopEdge * 0.75);
-      erodedCol += vec3(0.012, 0.016, 0.026) * capSlope * (0.5 + 0.5 * strata);
+      erodedCol *= talusAO * overhangAO * gullyAO * fissureAO * (0.82 + 0.28 * rockVar) * (0.82 + 0.28 * ledgeShadow);
+      erodedCol *= mix(1.0, 0.78 + 0.42 * fineBed, upperButte * wallMask);
+      erodedCol += vec3(0.042, 0.054, 0.080) * starlitRim;
+      erodedCol += vec3(0.048, 0.062, 0.094) * (capLip * (0.40 + 0.60 * fineBed) + capTopEdge * 0.80);
+      erodedCol += vec3(0.014, 0.019, 0.030) * capSlope * (0.5 + 0.5 * strata);
+
+      // Direct moonlit cliff-buttress & fractured rock relief (vertical flutes + broken sandstone facets)
+      float cliffRidgeLight = (gullyCarve * 0.52 + thinLedge * 0.28 + rockGrain * 0.20) * (1.0 - 0.80 * fissureCrevice) * wallReliefMask;
+      ehMesaReliefGlow = vec3(0.013, 0.018, 0.030) * cliffRidgeLight + vec3(0.010, 0.014, 0.024) * fineBed * upperButte * wallMask * (1.0 - 0.70 * fissureCrevice);
+      ehReliefSlope = vec2((gullyCarve - 0.5) * 0.58 + (rockGrain - 0.5) * 0.24, (ledgeWave - 0.5) * 0.34) * wallReliefMask;
 
       // Razor-thin cool starlit bevel catch strictly along the upper plateau lip of the twin buttes
-      ehCapRimGlow = clamp((capLip * (0.40 + 0.60 * fineBed) + capTopEdge * 0.85), 0.0, 1.0);
+      ehCapRimGlow = clamp((capLip * (0.38 + 0.62 * fineBed) + capTopEdge * 0.88), 0.0, 1.0);
 
       // Ground lower mesa talus seamlessly into the moonlit valley floor (eliminates floating-cut seam)
       float talusGroundBlend = 1.0 - smoothstep(0.5, 9.5, wp.y);
@@ -962,8 +986,8 @@ if (uEscapeHorizonNightBlend > 0.001) {
       .replace(
         '#include <emissivemap_fragment>',
         `#include <emissivemap_fragment>
-if (ehCapRimGlow > 0.001) {
-  totalEmissiveRadiance += vec3(0.022, 0.030, 0.050) * ehCapRimGlow * uEscapeHorizonNightBlend;
+if (uEscapeHorizonNightBlend > 0.001) {
+  totalEmissiveRadiance += (ehMesaReliefGlow + vec3(0.026, 0.036, 0.058) * ehCapRimGlow) * uEscapeHorizonNightBlend;
 }`,
       )
       .replace(
@@ -975,7 +999,8 @@ if (uEscapeHorizonNightBlend > 0.001 && vEhWorldPos.z >= 20.0 && vEhPackA.x > 0.
   float normalKeep = (vEhWorldPos.x > 26.0 && vEhWorldPos.z > 95.0 && vEhWorldPos.y > 19.5)
     ? (1.0 - 0.80 * smoothstep(19.5, 23.5, vEhWorldPos.y) * smoothstep(26.0, 40.0, vEhWorldPos.x) * smoothstep(95.0, 115.0, vEhWorldPos.z))
     : 1.0;
-  normal = normalize(mix(normal, normalize(vEhFlatViewN), uEscapeHorizonNightBlend * normalKeep));
+  vec3 baseMesaN = normalize(mix(normal, normalize(vEhFlatViewN), uEscapeHorizonNightBlend * normalKeep));
+  normal = normalize(baseMesaN + vec3(ehReliefSlope.x, ehReliefSlope.y, 0.0) * uEscapeHorizonNightBlend);
 }`,
       );
   };
