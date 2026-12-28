@@ -39,7 +39,7 @@ const SAND_WISP_DAY_COLOR = new THREE.Color(0xf8e5c4);
 const SAND_WISP_NIGHT_COLOR = new THREE.Color(0xa8bad4);
 const SAND_WISP_DAY_EMISSIVE = new THREE.Color(0x362816);
 const SAND_WISP_NIGHT_EMISSIVE = new THREE.Color(0x3e4b63);
-const SAND_WISP_DAY_OPACITY = 0.24;
+const SAND_WISP_DAY_OPACITY = 0.34;
 const SAND_WISP_NIGHT_OPACITY = 0.16;
 
 /**
@@ -752,13 +752,19 @@ float cgN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
     float nF = wF > 0.001 ? (cgN(vCgPos * vec3(34.0, 58.0, 34.0)) - 0.5) : 0.0;
     gl_FragColor.rgb *= (1.0 + nM * 0.24 * wM + nF * 0.20 * wF);
   }
-  // Drop flanking foreground slot-canyon walls into deep cool framing shadow around the sunlit tomb court (S02, Order 495fd),
+  // Soften flanking foreground slot-canyon wall shadow transition with multiplicative warm sandstone court bounce (S02, Merge 173 polish),
   // releasing cleanly past z > 12.5 and whenever viewed from Dig Camp (cameraPosition.z > 20) or at Escape night (uFrontNightBlend -> 1).
-  float wallShadow = smoothstep(3.8, 7.6, vCgPos.z)
+  float canyonActive = (1.0 - smoothstep(20.0, 28.0, cameraPosition.z)) * (1.0 - uFrontNightBlend);
+  float wallShadow = smoothstep(3.4, 8.8, vCgPos.z)
     * (1.0 - smoothstep(12.5, 16.5, vCgPos.z))
-    * (1.0 - smoothstep(20.0, 28.0, cameraPosition.z))
-    * (1.0 - uFrontNightBlend);
-  vec3 frameGrade = mix(vec3(1.0), vec3(0.055, 0.054, 0.068), wallShadow);
+    * canyonActive;
+  vec3 frameGrade = mix(vec3(1.0), vec3(0.105, 0.068, 0.048), wallShadow);
+  float courtBounce = smoothstep(2.8, 4.6, vCgPos.z)
+    * (1.0 - smoothstep(5.4, 8.2, vCgPos.z))
+    * smoothstep(0.35, 1.15, vCgPos.y)
+    * (1.0 - smoothstep(2.6, 4.8, vCgPos.y))
+    * canyonActive;
+  frameGrade *= mix(vec3(1.0), vec3(1.65, 1.28, 0.90), courtBounce);
   gl_FragColor.rgb *= frameGrade;
 }
 #include <tonemapping_fragment>`,
@@ -850,8 +856,8 @@ float lobeCenterRight = exp(-pow((diagX - 0.55) / 0.85, 2.0));
 float lobeUpperLeft = exp(-pow((diagX + 1.15) / 0.72, 2.0)) * smoothstep(3.15, 4.15, wyW);
 float lobeMidRight = exp(-pow((diagX - 1.55) / 0.55, 2.0)) * 0.45;
 float organicVeil = clamp(0.16 + 0.88 * lobeCenterRight + 0.62 * lobeUpperLeft + lobeMidRight, 0.0, 1.0);
-float topFeather = smoothstep(4.95, 4.10, wyW);
-float botFeather = smoothstep(2.65, 3.65, wyW);
+float topFeather = smoothstep(5.05, 4.05, wyW);
+float botFeather = smoothstep(2.05, 3.35, wyW);
 float windRipple = 0.78 + 0.22 * sin(diagX * 3.7 + wyW * 2.1);
 diffuseColor.a *= organicVeil * topFeather * botFeather * windRipple;`,
       );
