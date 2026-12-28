@@ -491,17 +491,6 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
 
   let bladeAsset: LoadedBridgeBladeAsset | null = null;
 
-  const smallScorpionsReady: Promise<boolean> = attachRoomSmallScorpions(
-    group,
-    { unit: BRIDGE_UNIT, areaId: BRIDGE_AREA_ID, specs: BRIDGE_SMALL_SCORPIONS },
-    options.smallScorpionAssets === false ? null : (options.smallScorpionAssets ?? defaultBlenderAssetIo()),
-    () => !disposed,
-    smallScorpionClock,
-  ).then((handle) => {
-    smallScorpions = handle;
-    return handle !== null;
-  });
-
   const blenderReady: Promise<boolean> =
     typeof window !== 'undefined'
       ? Promise.all([
@@ -1127,7 +1116,6 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                 () => disposed,
               ),
               dustMotesOnce(),
-              smallScorpionsReady.catch(() => false),
             ]);
             if (slabs) {
               for (const d of slabs.disposables) {
@@ -1206,6 +1194,17 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
             );
           })
       : Promise.resolve(false);
+
+  const smallScorpionsReady: Promise<boolean> = attachRoomSmallScorpions(
+    group,
+    { unit: BRIDGE_UNIT, areaId: BRIDGE_AREA_ID, specs: BRIDGE_SMALL_SCORPIONS },
+    options.smallScorpionAssets === false ? null : (options.smallScorpionAssets ?? defaultBlenderAssetIo()),
+    () => !disposed,
+    smallScorpionClock,
+  ).then((handle) => {
+    smallScorpions = handle;
+    return handle !== null;
+  });
 
   const dispose = (): void => {
     disposed = true;
