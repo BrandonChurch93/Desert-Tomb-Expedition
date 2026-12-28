@@ -372,16 +372,16 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
             0,
             Math.min(1, Math.max(0, nx) * 0.80 + Math.max(0, ny) * 0.50 + Math.abs(nz) * 0.30),
           );
-          // Deep dark-iron recessed shadow in spokes/axle bore with burnished weathered antique-bronze teeth & rim (S07)
+          // Deep dark-iron recessed shadow in spokes/axle bore with oxidized verdigris-bronze patina & burnished antique-gold teeth/rim (S07)
           const toothTip = Math.max(0, Math.min(1, (radial - 0.80) / 0.20));
-          const toothRootGrease = Math.exp(-Math.pow((radial - 0.72) / 0.055, 2)) * 0.52;
-          const webRecess = Math.max(0, 1 - Math.abs(radial - 0.44) / 0.22) * 0.58;
-          const patinaHint = (1 - toothTip * 0.90) * (1 - axleGrease * 0.92) * (0.25 + 0.75 * patinaWave) * (0.35 * (1 - toothBand));
-          const bronzeLift = Math.min(2.55, (toothTip * 2.05 + toothBand * 1.04 + rimBand * 0.68 + hubRing * 1.38 + topBand * 0.42) * (0.42 + 0.58 * rimFacing));
-          const baseShade = (0.24 + 0.48 * rimFacing + 0.16 * topBand) * (1 - webRecess * 0.78) * (1 - toothRootGrease) * (1 - axleGrease * 0.82);
-          colors[i * 3] = baseShade * (0.88 - patinaHint * 0.08) + bronzeLift * 1.48;
-          colors[i * 3 + 1] = baseShade * (0.88 + patinaHint * 0.18) + bronzeLift * 1.22;
-          colors[i * 3 + 2] = baseShade * (0.72 + patinaHint * 0.18) + bronzeLift * 0.76;
+          const toothRootGrease = Math.exp(-Math.pow((radial - 0.72) / 0.055, 2)) * 0.56;
+          const webRecess = Math.max(0, 1 - Math.abs(radial - 0.44) / 0.22) * 0.62;
+          const patinaHint = (1 - toothTip * 0.88) * (1 - axleGrease * 0.90) * (0.30 + 0.70 * patinaWave) * (0.58 * (1 - toothBand * 0.78));
+          const bronzeLift = Math.min(2.65, (toothTip * 2.15 + toothBand * 1.08 + rimBand * 0.74 + hubRing * 1.44 + topBand * 0.46) * (0.42 + 0.58 * rimFacing));
+          const baseShade = (0.24 + 0.50 * rimFacing + 0.16 * topBand) * (1 - webRecess * 0.76) * (1 - toothRootGrease) * (1 - axleGrease * 0.84);
+          colors[i * 3] = baseShade * (0.82 - patinaHint * 0.22) + bronzeLift * 1.52;
+          colors[i * 3 + 1] = baseShade * (0.94 + patinaHint * 0.42) + bronzeLift * 1.24;
+          colors[i * 3 + 2] = baseShade * (0.76 + patinaHint * 0.36) + bronzeLift * 0.74;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -390,10 +390,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
         cloned.vertexColors = true;
-        cloned.color.setRGB(1.56, 1.38, 1.08);
-        cloned.roughness = 0.30;
-        cloned.metalness = 0.36;
-        cloned.envMapIntensity = 2.9;
+        cloned.color.setRGB(1.58, 1.42, 1.12);
+        cloned.roughness = 0.28;
+        cloned.metalness = 0.40;
+        cloned.envMapIntensity = 3.05;
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
         cloned.needsUpdate = true;
@@ -424,10 +424,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
         const cloned = srcMat.clone();
         // Powdery oxidized verdigris-emerald patina over burnished antique bronze (S07),
         // brightened top-ridge & sun-ray bow rim catchlight with strictly zero emissive
-        cloned.metalness = 0.16;
-        cloned.roughness = 0.38;
-        cloned.envMapIntensity = 2.75;
-        cloned.color.setRGB(1.94, 2.34, 1.98);
+        cloned.metalness = 0.20;
+        cloned.roughness = 0.34;
+        cloned.envMapIntensity = 2.95;
+        cloned.color.setRGB(2.02, 2.40, 2.02);
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
 
@@ -980,13 +980,15 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         const pedApron = Math.exp(-(dFrontPed * dFrontPed) / (0.78 * 0.78));
                         const wear = Math.min(1, pathBand * 0.92 + pedApron * 0.55) * (1 - pedFloorContact * 0.45) * (1 - floorWallContact * 0.65);
                         // Subtle contrast: gently lift the worn warm-sand walking track and feather dust drift around the pedestal foot
-                        // Plus a soft warm sand-grain catchlight where the right-hand golden sunbeam dust curtain hits the lower floor slab seam (Re-Judge 204 Gap #1)
-                        const dShaftHit = Math.hypot((vx - 0.86) / 0.62, (vz - -68.92) / 0.72);
-                        const shaftCatch = Math.exp(-(dShaftHit * dShaftHit)) * (1 - floorWallContact * 0.45);
-                        shade *= (0.88 + wear * 0.44 + pedDustDrift * 0.16 + shaftCatch * 0.28);
-                        rTint = 1.03 + wear * 0.09 + pedDustDrift * 0.10 + shaftCatch * 0.14;
-                        gTint = 0.95 + wear * 0.05 + pedDustDrift * 0.06 + shaftCatch * 0.10;
-                        bTint = 0.82 + wear * 0.02 - pedDustDrift * 0.04 + shaftCatch * 0.02;
+                        // Warm torchlight bounce pooling across center-right flagstones & where the golden sunbeam hits the floor slab seam (S07)
+                        const dShaftHit = Math.hypot((vx - 0.74) / 0.72, (vz - -68.88) / 0.84);
+                        const shaftCatch = Math.exp(-(dShaftHit * dShaftHit)) * (1 - floorWallContact * 0.42);
+                        const dFloorTorch = Math.hypot((vx - 0.35) / 1.15, (vz - -68.65) / 1.20);
+                        const floorTorchPool = Math.exp(-(dFloorTorch * dFloorTorch)) * (1 - floorWallContact * 0.55);
+                        shade *= (0.86 + wear * 0.46 + pedDustDrift * 0.18 + shaftCatch * 0.34 + floorTorchPool * 0.18);
+                        rTint = 1.04 + wear * 0.10 + pedDustDrift * 0.11 + shaftCatch * 0.18 + floorTorchPool * 0.14;
+                        gTint = 0.95 + wear * 0.05 + pedDustDrift * 0.06 + shaftCatch * 0.11 + floorTorchPool * 0.06;
+                        bTint = 0.80 + wear * 0.01 - pedDustDrift * 0.05 + shaftCatch * 0.00 - floorTorchPool * 0.08;
                         // Warm torchlit sandstone grounding, deeper +x wall-floor corner occlusion & heel-track patina across the reverse entry doorway threshold (z near -66)
                         if (vz > -67.80) {
                           const zEntry = Math.max(0, Math.min(1, (vz - -67.80) / 1.45));
@@ -1046,31 +1048,31 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                       // Warm local firelight wash on the right sandstone wall behind the S07 companion wall torch ([1.28, -1.82, -69.45])
                       if (vx > 1.24 && Math.abs(ny) < 0.5) {
                         const rTorchDist = Math.hypot(vy - -1.48, vz - -69.45);
-                        if (rTorchDist < 1.35) {
-                          const rt = Math.pow(1 - rTorchDist / 1.35, 1.6);
-                          shade *= 1.0 + 0.56 * rt;
-                          rTint *= 1.0 + 0.20 * rt;
-                          gTint *= 1.0 + 0.07 * rt;
-                          bTint *= 1.0 - 0.14 * rt;
+                        if (rTorchDist < 1.55) {
+                          const rt = Math.pow(1 - rTorchDist / 1.55, 1.5);
+                          shade *= 1.0 + 0.64 * rt;
+                          rTint *= 1.0 + 0.24 * rt;
+                          gTint *= 1.0 + 0.08 * rt;
+                          bTint *= 1.0 - 0.16 * rt;
                         }
                       }
-                      // Carved left gear-recess interior (vx < -2.52): deep cobwebbed dark-iron void with warm torch-bounce
-                      // grazing the far-torch-facing (-Z) inner wall and outer reveal so the bronze gears read crisply (S07)
+                      // Carved left gear-recess interior (vx < -2.52): deep cobwebbed dark-iron void with crisp warm torch-bounce
+                      // grazing the outer reveal so the oxidized bronze gears pop out of a deeply recessed alcove (S07)
                       if (vx < -2.52 && vz > -69.85 && vz < -68.15 && vy > -2.90 && vy < -1.10) {
                         const recDepth = Math.max(0, Math.min(1, (-2.52 - vx) / 0.22));
                         const topPocket = Math.max(0, Math.min(1, (vy - -1.48) / 0.42));
                         const botPocket = Math.max(0, Math.min(1, (-2.46 - vy) / 0.38));
                         const zEdge = Math.max(0, Math.min(1, (Math.abs(vz - -69.00) - 0.32) / 0.30));
-                        const perimeterAO = Math.min(1, topPocket * 0.80 + botPocket * 0.72 + zEdge * 0.62);
+                        const perimeterAO = Math.min(1, topPocket * 0.84 + botPocket * 0.76 + zEdge * 0.66);
                         const axleDist = Math.hypot(vy - -1.95, vz - -69.02);
-                        const greaseHalo = Math.exp(-(axleDist * axleDist) / (0.44 * 0.44)) * 0.18;
-                        const cavAO = Math.min(0.76, Math.pow(recDepth, 0.74) * (0.46 + 0.32 * perimeterAO + greaseHalo));
+                        const greaseHalo = Math.exp(-(axleDist * axleDist) / (0.46 * 0.46)) * 0.24;
+                        const cavAO = Math.min(0.86, Math.pow(recDepth, 0.70) * (0.56 + 0.34 * perimeterAO + greaseHalo));
                         // Warm torchlight bounce grazing the -Z/outer rim of the gear niche from the room's wall torches
-                        const warmGraze = (1 - recDepth * 0.55) * Math.max(0, Math.min(1, (-68.40 - vz) / 1.10)) * (1 - topPocket * 0.55);
-                        shade *= (1.0 - cavAO) * (1.0 + 0.36 * warmGraze);
-                        rTint *= (1.0 - 0.16 * cavAO) * (1.0 + 0.24 * warmGraze);
-                        gTint *= (1.0 - 0.18 * cavAO) * (1.0 + 0.10 * warmGraze);
-                        bTint *= (1.0 - 0.18 * cavAO) * (1.0 - 0.10 * warmGraze);
+                        const warmGraze = (1 - recDepth * 0.65) * Math.max(0, Math.min(1, (-68.40 - vz) / 1.10)) * (1 - topPocket * 0.58);
+                        shade *= (1.0 - cavAO) * (1.0 + 0.40 * warmGraze);
+                        rTint *= (1.0 - 0.18 * cavAO) * (1.0 + 0.26 * warmGraze);
+                        gTint *= (1.0 - 0.20 * cavAO) * (1.0 + 0.10 * warmGraze);
+                        bTint *= (1.0 - 0.20 * cavAO) * (1.0 - 0.12 * warmGraze);
                       }
                       // Warm sandstone corner grounding, subtle per-block stone value variation, and entry-jamb occlusion on walls flanking the reverse entry doorway (keyroom-back-rough)
                       if (vz > -67.85 && vy > floorY + 0.08 && Math.abs(ny) < 0.5) {
@@ -1135,6 +1137,15 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                         const lintelDist = Math.abs(vy - (floorY + 2.48));
                         const lintelAO = dxExit < 1.08 ? Math.exp(-(lintelDist * lintelDist) / (0.22 * 0.22)) * Math.max(0, 1 - Math.max(0, dxExit - 0.82) / 0.26) : 0;
                         shade *= 1.0 - 0.30 * Math.max(jambAO, lintelAO * 0.85);
+                        // Warm golden firelight bounce on the far back wall around the center-left torch sconce (S07)
+                        const backTorchDist = Math.hypot((vx - -0.95) / 1.45, (vy - -1.90) / 1.25);
+                        if (backTorchDist < 1.0) {
+                          const bt = Math.pow(1 - backTorchDist, 1.55) * (1 - upperSlateGrad * 0.65);
+                          shade *= 1.0 + 0.30 * bt;
+                          rTint *= 1.0 + 0.20 * bt;
+                          gTint *= 1.0 + 0.06 * bt;
+                          bTint *= 1.0 - 0.16 * bt;
+                        }
                       }
 
                       shade = Math.max(0.10, Math.min(1.42, shade));
@@ -1610,24 +1621,24 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                     const seamC = Math.exp(-Math.pow((py - 0.86) / 0.028, 2)) * 0.28;
                     // Carved stone pedestal flutes & top bevel catching warm golden firelight bounce from the right torch
                     const rimEdge = Math.max(0, Math.min(1, (Math.max(Math.abs(px), Math.abs(pz)) - 0.16) / 0.16));
-                    const topBevel = Math.max(0, pny) * (0.34 + rimEdge * 0.28);
-                    const rightLight = Math.max(0, pnx * 0.68 + pny * 0.52 + pnz * 0.34) * 0.42;
+                    const topBevel = Math.max(0, pny) * (0.38 + rimEdge * 0.32);
+                    const rightLight = Math.max(0, pnx * 0.68 + pny * 0.54 + pnz * 0.36) * 0.46;
                     const fluteCatch = Math.abs(pny) < 0.45 && py > 0.12 && py < 0.88
-                      ? Math.max(0, pnx * 0.55 + pnz * 0.65) * (0.5 + 0.5 * Math.sin(px * 38.0 + pz * 38.0)) * 0.18
+                      ? Math.max(0, pnx * 0.55 + pnz * 0.65) * (0.5 + 0.5 * Math.sin(px * 38.0 + pz * 38.0)) * 0.20
                       : 0;
-                    const leftShade = Math.max(0, -pnx) * 0.26;
-                    const baseAO = Math.max(0, 1 - py / 0.30) * 0.26;
+                    const leftShade = Math.max(0, -pnx) * 0.28;
+                    const baseAO = Math.max(0, 1 - py / 0.30) * 0.30;
                     // Subtle weathered ring under key center without darkening the pale limestone top
                     const keyWell = pny > 0.5 ? Math.exp(-(px * px + pz * pz) / (0.16 * 0.16)) * 0.08 : 0;
                     const shade = Math.max(
-                      0.40,
-                      Math.min(1.48, 0.96 + roughChip * 0.78 + topBevel + rightLight + fluteCatch - leftShade - baseAO - seamA * 0.72 - seamB * 0.72 - seamC * 0.78 - keyWell),
+                      0.38,
+                      Math.min(1.52, 0.96 + roughChip * 0.78 + topBevel + rightLight + fluteCatch - leftShade - baseAO - seamA * 0.72 - seamB * 0.72 - seamC * 0.78 - keyWell),
                     );
-                    // Enriched warm golden firelight bounce on top bevel & carved flutes vs cool-neutral shadowed left face
-                    const fireBounce = Math.min(1, topBevel * 0.72 + rightLight * 1.15 + fluteCatch * 1.5);
-                    pCols[i * 3] = shade * (0.94 + fireBounce * 0.22);
-                    pCols[i * 3 + 1] = shade * (1.00 + fireBounce * 0.06);
-                    pCols[i * 3 + 2] = shade * (1.08 - fireBounce * 0.18 - leftShade * 0.04);
+                    // Enriched warm golden firelight bounce on top crown & carved flutes vs cool-neutral shadowed left face
+                    const fireBounce = Math.min(1, topBevel * 0.78 + rightLight * 1.18 + fluteCatch * 1.55);
+                    pCols[i * 3] = shade * (0.95 + fireBounce * 0.24);
+                    pCols[i * 3 + 1] = shade * (1.00 + fireBounce * 0.07);
+                    pCols[i * 3 + 2] = shade * (1.06 - fireBounce * 0.20 - leftShade * 0.04);
                   }
                   pedGeo.setAttribute('color', new THREE.BufferAttribute(pCols, 3));
                 }
