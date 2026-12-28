@@ -282,7 +282,9 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     built.flameCoreMesh.visible = isTroughsLit;
     built.flameOuterMesh.visible = isTroughsLit;
     materials.patinatedBronze.emissiveIntensity = isTroughsLit ? 0.03 : 0.0;
-    materials.darkOilBed.emissiveIntensity = isTroughsLit ? 0.58 * Math.min(1, Math.max(0, troughFireProgress)) : 0.0;
+    const troughGlow = isTroughsLit ? Math.min(1, Math.max(0, troughFireProgress)) : 0.0;
+    materials.darkOilBed.emissiveIntensity = 0.58 * troughGlow;
+    materials.troughFireGlowUniform.value = troughGlow;
 
     for (let i = 0; i < troughLights.length; i++) {
       const light = troughLights[i];
@@ -1257,6 +1259,50 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         asset.dispose();
         blenderAsset = null;
         return false;
+      }
+      if (asset) {
+        // Warm curb fire-trough glow/bounce onto the lower foreground gilded pillar shafts
+        // in the lit/showcase state (strictly gated by troughFireGlowUniform so unlit walk states stay dark).
+        const prevOnBeforeCompile = asset.material.onBeforeCompile;
+        asset.material.onBeforeCompile = (shader, renderer) => {
+          prevOnBeforeCompile?.call(asset.material, shader, renderer);
+          shader.uniforms.uTroughFireGlow = materials.troughFireGlowUniform;
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying vec3 vHpWorldPos;\nvarying vec3 vHpWorldNorm;')
+            .replace(
+              '#include <worldpos_vertex>',
+              '#include <worldpos_vertex>\nvHpWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvHpWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
+            );
+          shader.fragmentShader = shader.fragmentShader
+            .replace(
+              '#include <common>',
+              '#include <common>\nuniform float uTroughFireGlow;\nvarying vec3 vHpWorldPos;\nvarying vec3 vHpWorldNorm;',
+            )
+            .replace(
+              '#include <emissivemap_fragment>',
+              `#include <emissivemap_fragment>
+              if (uTroughFireGlow > 0.001 && abs(vHpWorldPos.x) > 2.65 && vHpWorldPos.y > -3.32 && vHpWorldPos.y < 0.75) {
+                float _shaftMask = smoothstep(2.65, 3.05, abs(vHpWorldPos.x));
+                float _curbH = smoothstep(-3.32, -2.50, vHpWorldPos.y) * (1.0 - smoothstep(-2.05, 0.65, vHpWorldPos.y));
+                float _lowBand = smoothstep(-3.30, -2.50, vHpWorldPos.y) * (1.0 - smoothstep(-2.15, -0.35, vHpWorldPos.y));
+                float _foreBoost = mix(0.58, 1.26, smoothstep(-46.0, -30.5, vHpWorldPos.z));
+                vec3 _n = normalize(vHpWorldNorm);
+                vec3 _vDir = normalize(cameraPosition - vHpWorldPos);
+                // Trough flames sit inward at x = +-2.55, y = -2.35; keep cylindrical chiaroscuro on the far side of each column
+                vec3 _toTrough = normalize(vec3(-sign(vHpWorldPos.x) * 0.88, -0.44, 0.16));
+                float _fireDot = clamp(dot(_n, _toTrough), 0.0, 1.0);
+                float _fireWrap = pow(_fireDot, 1.25) * 0.86 + 0.14;
+                float _fireGrazing = pow(1.0 - clamp(abs(dot(_n, _vDir)), 0.0, 1.0), 1.85) * 0.28 * _fireDot;
+                float _goldMask = smoothstep(1.18, 1.54, diffuseColor.r / max(diffuseColor.b, 0.015)) * smoothstep(0.08, 0.22, diffuseColor.g);
+                vec3 _shaftBase = max(diffuseColor.rgb, vec3(0.042, 0.030, 0.015));
+                vec3 _goldFire = vec3(0.92, 0.46, 0.10) * (_curbH * (_fireWrap + _fireGrazing)) * _goldMask;
+                vec3 _reliefFire = vec3(0.68, 0.30, 0.07) * (_lowBand * _fireWrap) * (1.0 - _goldMask * 0.60);
+                totalEmissiveRadiance += _shaftBase * (_goldFire + _reliefFire) * _shaftMask * _foreBoost * uTroughFireGlow;
+              }`,
+            );
+        };
+        asset.material.customProgramCacheKey = () => 'pillars-glb-trough-fire-bounce-v1';
+        asset.material.needsUpdate = true;
       }
       blenderAsset = asset;
       return blenderAsset !== null;

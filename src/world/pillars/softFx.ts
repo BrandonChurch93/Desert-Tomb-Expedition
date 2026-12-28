@@ -287,9 +287,9 @@ const SHAFT_FRAGMENT = /* glsl */ `
     float tightCore = 0.0;
     float spanDip = 1.0;
     if (isMirrorBeam) {
-      // Soft, airy dusty volumetric cone + warm sunlit core (dissolves smoothly at top/bottom edges, never a hard bar; SR1 04)
-      float outerHalo = pow(ndv, uRimPower * 1.12) * mix(0.26, 0.40, nearTight);
-      tightCore = pow(ndv, uRimPower * mix(2.35, 2.05, nearTight)) * 0.56;
+      // Soft, airy dusty volumetric cone + radiant sunlit core (dissolves smoothly at top/bottom edges, never a hard bar; SR1 04)
+      float outerHalo = pow(ndv, uRimPower * 1.12) * mix(0.32, 0.48, nearTight);
+      tightCore = pow(ndv, uRimPower * mix(2.20, 1.88, nearTight)) * 0.82;
       rim = (outerHalo + tightCore) * smoothstep(0.0, 0.72, ndv);
       // Natural mid-span dissipation: brightest near mirror reflections, airier across the open aisle
       if (bakedProfile) {
@@ -358,7 +358,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
     // Warm golden-amber outer dusty halo, warm sunlit ivory core, warm amber mirror-bounce flare
     float oculusCoreTint = isMirrorBeam ? 0.0 : (1.0 - smoothstep(0.0, 0.40, vUv.y)) * smoothstep(0.35, 1.15, rim) * sunFwd;
     vec3 col = isMirrorBeam
-      ? mix(uColor * vec3(1.06, 0.86, 0.56), uColor * vec3(1.06, 1.01, 0.90), smoothstep(0.08, 0.72, tightCore))
+      ? mix(uColor * vec3(1.12, 0.94, 0.66), vec3(1.18, 1.13, 0.98), smoothstep(0.06, 0.62, tightCore))
       : mix(
           mix(uColor * vec3(1.06, 0.84, 0.54), mix(uColor * vec3(1.05, 0.86, 0.56), uColor, sunFwd), smoothstep(0.15, 0.85, rim)),
           vec3(1.0, 0.985, 0.935),
