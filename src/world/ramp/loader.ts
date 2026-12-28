@@ -120,9 +120,9 @@ export const RAMP_LIGHT_CHUNK_FIND = 'vec3 lightMapIrradiance = lightMapTexel.rg
 export const RAMP_LIGHT_CHUNK_SUM = `
 		vec3 rampP0 = lightMapTexel.rgb; rampP0 *= rampP0; rampP0 *= rampP0;
 		vec3 rampP1 = texture2D( uRampPack1, vLightMapUv ).rgb; rampP1 *= rampP1; rampP1 *= rampP1;
-		float rampDayRelief = clamp( 1.0 + 1.35 * dot( normal - nonPerturbedNormal, vRampDayDir ), 0.38, 1.58 );
+		float rampDayRelief = clamp( 1.0 + 1.52 * dot( normal - nonPerturbedNormal, vRampDayDir ), 0.34, 1.64 );
 		vec3 rampDayIrr = ( uRampTint[ 4 ] * ( rampP1.g * uRampB.y ) + uRampTint[ 5 ] * ( rampP1.b * uRampB.z ) ) * ( rampDayRelief * vRampDayMod.x );
-		rampDayIrr += ( vec3( 0.189, 0.171, 0.144 ) * vRampDayMod.y + vec3( 0.300, 0.274, 0.228 ) * vRampDayMod.z ) * ( uRampB.y * rampDayRelief );
+		rampDayIrr += ( vec3( 0.245, 0.228, 0.198 ) * vRampDayMod.y + vec3( 0.340, 0.316, 0.272 ) * vRampDayMod.z ) * ( uRampB.y * rampDayRelief );
 		vec3 lightMapIrradiance = ( uRampTint[ 0 ] * ( rampP0.r * uRampA.x ) + uRampTint[ 1 ] * ( rampP0.g * uRampA.y )
 			+ uRampTint[ 2 ] * ( rampP0.b * uRampA.z ) + uRampTint[ 3 ] * ( rampP1.r * uRampB.x )
 			+ rampDayIrr ) * lightMapIntensity;`;
@@ -229,7 +229,7 @@ export function applyRampBakedLight(
         vec3 rampWPos = ( modelMatrix * vec4( transformed, 1.0 ) ).xyz;
         vRampDayDir = normalize( mat3( viewMatrix ) * vec3( 0.12, 0.72, 0.68 ) );
         float rampAboveFloor = rampWPos.y - 0.125 * rampWPos.z;
-        float rampDepthFade = mix( 0.86, 0.24, smoothstep( 9.8, 24.5, -rampWPos.z ) );
+        float rampDepthFade = mix( 0.88, 0.16, smoothstep( 9.8, 25.5, -rampWPos.z ) );
         float rampRightWallTame = mix( 1.0, 0.72, smoothstep( 1.15, 2.1, rampWPos.x ) * smoothstep( 0.35, 1.15, rampAboveFloor ) );
         vec2 rampPoolD = vec2( ( rampWPos.x - 0.22 ) / 1.52, ( rampWPos.z + 7.80 ) / 2.25 );
         float rampPoolR = max( 0.0, 1.0 - 0.42 * dot( rampPoolD, rampPoolD ) );
@@ -259,8 +259,8 @@ export const RAMP_DAY_SHAFT = {
   source: [1.82, 3.38, -5.65] as readonly [number, number, number],
   target: [-0.05, -0.96, -7.85] as readonly [number, number, number],
   sheets: 3,
-  opacity: 0.148,
-  color: 0xffe0a8,
+  opacity: 0.172,
+  color: 0xfff0d4,
 } as const;
 
 /** How bright a shaft's sheet is at (u across, v along, both 0..1): silky, golden crepuscular Tyndall shafts suspended in warm dusty air, gone at both ends. */
@@ -485,16 +485,14 @@ function mountRampEntranceDaylightPortal(
         vec4 tex = texture2D(uMap, vUv);
         float farFade = smoothstep(28.0, 56.0, vDist);
         float a = tex.a * uOpacity * (1.0 - 0.88 * farFade);
-        vec2 cUL = (vUv - vec2(0.20, 0.74)) * vec2(4.2, 4.8);
-        vec2 cUR = (vUv - vec2(0.80, 0.74)) * vec2(4.2, 4.8);
-        vec2 cLL = (vUv - vec2(0.20, 0.20)) * vec2(4.4, 5.2);
-        vec2 cLR = (vUv - vec2(0.80, 0.20)) * vec2(4.4, 5.2);
-        float upperCornerGlow = exp(-dot(cUL, cUL)) + exp(-dot(cUR, cUR));
-        float lowerCornerGlow = exp(-dot(cLL, cLL)) + exp(-dot(cLR, cLR));
-        float lintelBar = exp(-pow((vUv.y - 0.75) * 4.6, 2.0)) * smoothstep(0.08, 0.26, vUv.x) * (1.0 - smoothstep(0.74, 0.92, vUv.x));
-        float lintelBloom = (0.48 * upperCornerGlow + 0.28 * lowerCornerGlow + 0.36 * lintelBar) * (uOpacity / 0.26) * (1.0 - 0.92 * farFade);
-        float outAlpha = min(1.0, a + lintelBloom * 0.38) * nearFade;
-        vec3 col = mix(tex.rgb * uColor, vec3(1.0, 0.78, 0.44), clamp((lintelBloom * 0.38) / max(outAlpha / max(nearFade, 0.0001), 0.0001), 0.0, 1.0));
+        // Keep the warm desert-doorway spill tightly hugged around the narrow aperture so the surrounding
+        // entrance stonework never washes out into a flat pale-grey rectangular halo box (ramp-back-rough).
+        vec2 ap = (vUv - vec2(0.50, 0.44)) * vec2(3.6, 2.2);
+        float apertureBloom = exp(-dot(ap, ap)) * (uOpacity / 0.26) * (1.0 - 0.92 * farFade);
+        vec2 edgeMaskV = abs(vUv * 2.0 - 1.0);
+        float borderFeather = (1.0 - smoothstep(0.32, 0.78, edgeMaskV.x)) * (1.0 - smoothstep(0.46, 0.84, edgeMaskV.y));
+        float outAlpha = min(1.0, (a * 0.42 + apertureBloom * 0.44) * borderFeather) * nearFade;
+        vec3 col = mix(tex.rgb * uColor, vec3(1.0, 0.84, 0.54), clamp(apertureBloom * 0.55, 0.0, 1.0));
         gl_FragColor = vec4(col, outAlpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -1130,6 +1128,8 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   float microRelief = 1.0 + ( bedWave * 0.055 + ( pitHash - 0.5 ) * 0.18 ) * sunReliefMask;
                   diffuseColor.rgb *= microRelief;
                 }
+                // Gently cool the overly warm amber flagstone tint toward S03's sun-bleached desert limestone
+                diffuseColor.rgb *= vec3( 0.95, 0.99, 1.09 );
               }`,
             )
             .replace(
@@ -1147,7 +1147,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 // Luminous cream-ivory desert sun glare core on the flagstones inside the diagonal sunbeam pool (S03)
                 float sunGlare = clamp( vRampDayMod.y, 0.0, 1.0 );
                 lightMapIrradiance += ( vec3( 0.54, 0.27, 0.072 ) * fTorchSpill
-                                      + vec3( 0.40, 0.33, 0.205 ) * ( sunGlare * sunGlare * min( 1.20, uRampA.x ) ) ) * lightMapIntensity;
+                                      + vec3( 0.54, 0.49, 0.39 ) * ( sunGlare * sunGlare * min( 1.25, uRampA.x ) ) ) * lightMapIntensity;
               }`,
             );
         };
@@ -1199,7 +1199,8 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   + vec3( 0.062 ) * grain
                   + vec3( 0.16, 0.135, 0.088 ) * ( sparkle * ( 0.35 + 0.65 * crest + 0.45 * sunCrest ) );
                 sandMod *= ( 1.0 - 0.24 * wallCove );
-                diffuseColor.rgb *= sandMod;
+                // Gently pull saturated mustard-orange sand drifts toward S03's pale-buff desert sand
+                diffuseColor.rgb *= sandMod * vec3( 0.93, 0.98, 1.10 );
               }`,
             )
             .replace(
@@ -1323,6 +1324,10 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float sunBeamFace = clamp( underFace * 0.80 + clamp( stN.z, 0.0, 1.0 ) * 0.90, 0.0, 1.0 );
                 float sunBeamBounce = sunBeamZ * sunBeamX * exitLowEdge * sunBeamFace * min( 1.20, uRampA.x );
                 lightMapIrradiance += vec3( 0.62, 0.38, 0.16 ) * ( sunBeamBounce * lightMapIntensity );
+                // Soften the bright tan lintel & jamb bars of the far foot-of-ramp doorway (z < -23.5)
+                // so the corridor end melts smoothly into S03's deep atmospheric haze instead of a sharp frame.
+                float farDoorMask = smoothstep( 23.5, 27.2, -vRampStoneWPos.z );
+                lightMapIrradiance *= mix( 1.0, 0.34, farDoorMask );
               }`,
             );
         };
@@ -1363,7 +1368,8 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float cJoint = 1.0 - smoothstep( 0.006, 0.036, cLum );
                 float cDust = 0.88 + 0.12 * sin( vRampCeilXZ.x * 3.7 + vRampCeilXZ.y * 2.1 );
                 float cGrain = 0.94 + 0.12 * fract( sin( dot( floor( vRampCeilXZ * 34.0 ), vec2( 12.9898, 78.233 ) ) ) * 43758.5453 );
-                diffuseColor.rgb = mix( diffuseColor.rgb * cGrain, vec3( 0.076, 0.056, 0.038 ) * cDust, cJoint * 0.50 );
+                diffuseColor.rgb = mix( diffuseColor.rgb * cGrain, vec3( 0.095, 0.082, 0.068 ) * cDust, cJoint * 0.62 );
+                diffuseColor.rgb *= vec3( 0.92, 0.97, 1.08 );
                 float cEdge = smoothstep( 1.50, 2.22, abs( vRampCeilXZ.x ) );
                 float cSlotNearZ = ( vRampCeilXZ.y + 6.8 ) * 0.24;
                 float cSlotNear = smoothstep( 0.15, 2.15, vRampCeilXZ.x ) * exp( -( cSlotNearZ * cSlotNearZ ) );
@@ -1529,7 +1535,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   * smoothstep( 0.36, 0.50, wLum )
                   * ( 1.0 - smoothstep( 0.78, 0.90, wLum ) )
                   * ( 1.0 - smoothstep( 0.52, 0.66, wSat ) );
-                diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.08, 0.96, 0.74 ), upperZone * ochreBg );
+                diffuseColor.rgb *= mix( vec3( 1.0 ), vec3( 1.02, 0.98, 0.88 ), upperZone * ochreBg );
                 // Subtle windblown desert dust-haze clinging to the lower blue star dado where the side sand drifts meet the wall (S03).
                 float dustCrest = 0.48 + 0.11 * sin( vRampWallZY.x * 1.35 ) + 0.06 * cos( vRampWallZY.x * 3.15 + 0.7 );
                 float dadoDustY = 1.0 - smoothstep( 0.14, dustCrest, vRampWallZY.y );
