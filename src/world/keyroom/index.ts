@@ -377,11 +377,11 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
           const toothRootGrease = Math.exp(-Math.pow((radial - 0.72) / 0.055, 2)) * 0.52;
           const webRecess = Math.max(0, 1 - Math.abs(radial - 0.44) / 0.22) * 0.58;
           const patinaHint = (1 - toothTip * 0.90) * (1 - axleGrease * 0.92) * (0.25 + 0.75 * patinaWave) * (0.35 * (1 - toothBand));
-          const bronzeLift = Math.min(2.30, (toothTip * 1.85 + toothBand * 0.90 + rimBand * 0.56 + hubRing * 1.24 + topBand * 0.34) * (0.38 + 0.62 * rimFacing));
-          const baseShade = (0.18 + 0.44 * rimFacing + 0.12 * topBand) * (1 - webRecess * 0.85) * (1 - toothRootGrease) * (1 - axleGrease * 0.86);
-          colors[i * 3] = baseShade * (0.80 - patinaHint * 0.10) + bronzeLift * 1.36;
-          colors[i * 3 + 1] = baseShade * (0.84 + patinaHint * 0.18) + bronzeLift * 1.14;
-          colors[i * 3 + 2] = baseShade * (0.70 + patinaHint * 0.18) + bronzeLift * 0.72;
+          const bronzeLift = Math.min(2.55, (toothTip * 2.05 + toothBand * 1.04 + rimBand * 0.68 + hubRing * 1.38 + topBand * 0.42) * (0.42 + 0.58 * rimFacing));
+          const baseShade = (0.24 + 0.48 * rimFacing + 0.16 * topBand) * (1 - webRecess * 0.78) * (1 - toothRootGrease) * (1 - axleGrease * 0.82);
+          colors[i * 3] = baseShade * (0.88 - patinaHint * 0.08) + bronzeLift * 1.48;
+          colors[i * 3 + 1] = baseShade * (0.88 + patinaHint * 0.18) + bronzeLift * 1.22;
+          colors[i * 3 + 2] = baseShade * (0.72 + patinaHint * 0.18) + bronzeLift * 0.76;
         }
       }
       geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
@@ -390,10 +390,10 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
         cloned.vertexColors = true;
-        cloned.color.setRGB(1.38, 1.26, 1.04);
-        cloned.roughness = 0.34;
-        cloned.metalness = 0.38;
-        cloned.envMapIntensity = 2.6;
+        cloned.color.setRGB(1.56, 1.38, 1.08);
+        cloned.roughness = 0.30;
+        cloned.metalness = 0.36;
+        cloned.envMapIntensity = 2.9;
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
         cloned.needsUpdate = true;
@@ -422,12 +422,12 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
       const srcMat = Array.isArray(obj.material) ? obj.material[0] : obj.material;
       if (srcMat instanceof THREE.MeshStandardMaterial) {
         const cloned = srcMat.clone();
-        // Powdery oxidized verdigris-emerald patina over burnished antique bronze (S07, Order 495fn),
-        // tuned for upright profile viewing so the sun-ray bow & bit teeth read brightly with zero emissive
-        cloned.metalness = 0.14;
-        cloned.roughness = 0.46;
-        cloned.envMapIntensity = 2.35;
-        cloned.color.setRGB(1.78, 2.08, 1.74);
+        // Powdery oxidized verdigris-emerald patina over burnished antique bronze (S07),
+        // brightened top-ridge & sun-ray bow rim catchlight with strictly zero emissive
+        cloned.metalness = 0.16;
+        cloned.roughness = 0.38;
+        cloned.envMapIntensity = 2.75;
+        cloned.color.setRGB(1.94, 2.34, 1.98);
         cloned.emissive.setRGB(0, 0, 0);
         cloned.emissiveIntensity = 0;
 
@@ -460,13 +460,13 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
               const topCatch = Math.max(0, Math.min(1, (upWorld + 0.30) / 0.90));
               const underAO = Math.max(0, Math.min(1, (-upWorld - 0.25) / 0.75));
               const rightTorch = Math.max(0, nx * 0.55 + upWorld * 0.65 + camFace * 0.45);
-              const crestGlint = Math.pow(Math.max(topCatch, camFace * 0.75), 1.5) * (0.55 + 0.45 * endFeature);
-              const rim = (0.92 + topCatch * 0.52 + camFace * 0.34 + rightTorch * 0.32 + crestGlint * 0.34) * (1.0 - underAO * 0.35);
-              const patinaMix = Math.min(1, topCatch * 0.70 + camFace * 0.50);
-              const bronzeEdge = Math.min(1, crestGlint * 0.45 + Math.max(0, nx) * 0.20);
-              colors[i * 3] = rim * (0.82 + patinaMix * 0.38 + bronzeEdge * 0.28);
-              colors[i * 3 + 1] = rim * (0.96 + patinaMix * 0.46 + bronzeEdge * 0.14);
-              colors[i * 3 + 2] = rim * (0.88 + patinaMix * 0.40 - bronzeEdge * 0.04);
+              const crestGlint = Math.pow(Math.max(topCatch, camFace * 0.78), 1.35) * (0.62 + 0.38 * endFeature);
+              const rim = (1.02 + topCatch * 0.64 + camFace * 0.38 + rightTorch * 0.40 + crestGlint * 0.46) * (1.0 - underAO * 0.32);
+              const patinaMix = Math.min(1, topCatch * 0.78 + camFace * 0.56);
+              const bronzeEdge = Math.min(1, crestGlint * 0.50 + Math.max(0, nx) * 0.24);
+              colors[i * 3] = rim * (0.86 + patinaMix * 0.42 + bronzeEdge * 0.28);
+              colors[i * 3 + 1] = rim * (1.04 + patinaMix * 0.54 + bronzeEdge * 0.16);
+              colors[i * 3 + 2] = rim * (0.94 + patinaMix * 0.48 - bronzeEdge * 0.02);
             }
             obj.geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
             cloned.vertexColors = true;
@@ -806,14 +806,14 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                 standin: false,
                 blenderMade: true,
               };
-              // Patinated verdigris-bronze tint matching SR1 07 ceiling spikes with crisp torchlit metallic flutes
+              // Patinated verdigris-bronze tint matching SR1 07 ceiling spikes with bright oxidized verdigris rim catchlight
               const spikeMat = Array.isArray(origSpikesMesh.material) ? origSpikesMesh.material[0] : origSpikesMesh.material;
               if (spikeMat instanceof THREE.MeshStandardMaterial) {
                 const warmSpikeMat = spikeMat.clone();
-                warmSpikeMat.color.setHex(0x9cb88e);
-                warmSpikeMat.roughness = 0.38;
-                warmSpikeMat.metalness = 0.48;
-                warmSpikeMat.envMapIntensity = 1.65;
+                warmSpikeMat.color.setHex(0xb4d6a8);
+                warmSpikeMat.roughness = 0.34;
+                warmSpikeMat.metalness = 0.44;
+                warmSpikeMat.envMapIntensity = 2.15;
                 warmSpikeMat.needsUpdate = true;
                 keepShellMaterial(warmSpikeMat);
                 origSpikesMesh.material = warmSpikeMat;
@@ -1051,21 +1051,23 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                           bTint *= 1.0 - 0.14 * rt;
                         }
                       }
-                      // Carved left gear-recess interior (vx < -2.52): deep cobwebbed dark-iron void so the bronze gears
-                      // and counterweight drum read in dramatic 3D silhouette inside an enlarged shadowy alcove (Order 495fn)
+                      // Carved left gear-recess interior (vx < -2.52): deep cobwebbed dark-iron void with warm torch-bounce
+                      // grazing the far-torch-facing (-Z) inner wall and outer reveal so the bronze gears read crisply (S07)
                       if (vx < -2.52 && vz > -69.85 && vz < -68.15 && vy > -2.90 && vy < -1.10) {
                         const recDepth = Math.max(0, Math.min(1, (-2.52 - vx) / 0.22));
                         const topPocket = Math.max(0, Math.min(1, (vy - -1.48) / 0.42));
                         const botPocket = Math.max(0, Math.min(1, (-2.46 - vy) / 0.38));
                         const zEdge = Math.max(0, Math.min(1, (Math.abs(vz - -69.00) - 0.32) / 0.30));
-                        const perimeterAO = Math.min(1, topPocket * 0.85 + botPocket * 0.78 + zEdge * 0.68);
+                        const perimeterAO = Math.min(1, topPocket * 0.80 + botPocket * 0.72 + zEdge * 0.62);
                         const axleDist = Math.hypot(vy - -1.95, vz - -69.02);
-                        const greaseHalo = Math.exp(-(axleDist * axleDist) / (0.44 * 0.44)) * 0.22;
-                        const cavAO = Math.min(0.86, Math.pow(recDepth, 0.70) * (0.56 + 0.34 * perimeterAO + greaseHalo));
-                        shade *= (1.0 - cavAO);
-                        rTint *= (1.0 - 0.26 * cavAO);
-                        gTint *= (1.0 - 0.22 * cavAO);
-                        bTint *= (1.0 - 0.14 * cavAO);
+                        const greaseHalo = Math.exp(-(axleDist * axleDist) / (0.44 * 0.44)) * 0.18;
+                        const cavAO = Math.min(0.76, Math.pow(recDepth, 0.74) * (0.46 + 0.32 * perimeterAO + greaseHalo));
+                        // Warm torchlight bounce grazing the -Z/outer rim of the gear niche from the room's wall torches
+                        const warmGraze = (1 - recDepth * 0.55) * Math.max(0, Math.min(1, (-68.40 - vz) / 1.10)) * (1 - topPocket * 0.55);
+                        shade *= (1.0 - cavAO) * (1.0 + 0.36 * warmGraze);
+                        rTint *= (1.0 - 0.16 * cavAO) * (1.0 + 0.24 * warmGraze);
+                        gTint *= (1.0 - 0.18 * cavAO) * (1.0 + 0.10 * warmGraze);
+                        bTint *= (1.0 - 0.18 * cavAO) * (1.0 - 0.10 * warmGraze);
                       }
                       // Warm sandstone corner grounding, subtle per-block stone value variation, and entry-jamb occlusion on walls flanking the reverse entry doorway (keyroom-back-rough)
                       if (vz > -67.85 && vy > floorY + 0.08 && Math.abs(ny) < 0.5) {
@@ -1448,11 +1450,12 @@ export function buildKeyroomUnit(options: KeyroomBuildOptions = {}): KeyroomUnit
                     const frontLipDrip = ry < -2.38 && ry > -2.92 && rnx > 0.45
                       ? Math.exp(-Math.pow((rz + 68.94) / 0.22, 2)) * 0.72
                       : 0;
-                    const torchCatch = Math.max(0, rnx * 0.55 + rny * 0.45 - rnz * 0.25) * 0.28;
-                    const shade = Math.max(0.08, Math.min(1.18, (0.86 + torchCatch) * (1 - Math.min(0.92, greaseSpot * 0.94 + frontLipDrip))));
-                    rCols[i * 3] = shade * 0.88;
-                    rCols[i * 3 + 1] = shade * 0.96;
-                    rCols[i * 3 + 2] = shade * 1.06;
+                    const torchCatch = Math.max(0, rnx * 0.62 + rny * 0.48 - rnz * 0.32) * 0.42;
+                    const warmBounce = Math.min(1, torchCatch * 1.85);
+                    const shade = Math.max(0.08, Math.min(1.26, (0.90 + torchCatch) * (1 - Math.min(0.92, greaseSpot * 0.94 + frontLipDrip))));
+                    rCols[i * 3] = shade * (1.04 + warmBounce * 0.16);
+                    rCols[i * 3 + 1] = shade * (0.96 + warmBounce * 0.06);
+                    rCols[i * 3 + 2] = shade * (0.86 - warmBounce * 0.06);
                   }
                   sillGeo.setAttribute('color', new THREE.BufferAttribute(rCols, 3));
                 }
