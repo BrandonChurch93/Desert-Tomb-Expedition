@@ -672,10 +672,16 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       // vertices to a dim, cool, moonlit aperture while leaving daytime and y <= 5.55 untouched.
       mat.onBeforeCompile = (shader) => {
         shader.uniforms.uNightBlend = stoneworkNightUniform;
+        shader.uniforms.uTroughFireGlow = materials.troughFireGlowUniform;
+        shader.uniforms.uSunPoolIntensity = materials.sunPoolUniform;
         shader.vertexShader = shader.vertexShader
           .replace(
             '#include <common>',
-            '#include <common>\nuniform float uNightBlend;\nvarying float vOculusMask;',
+            '#include <common>\nuniform float uNightBlend;\nvarying float vOculusMask;\nvarying vec3 vStoneWorldPos;\nvarying vec3 vStoneWorldNorm;',
+          )
+          .replace(
+            '#include <worldpos_vertex>',
+            '#include <worldpos_vertex>\nvStoneWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvStoneWorldNorm = normalize(mat3(modelMatrix) * objectNormal);',
           )
           .replace(
             '#include <color_vertex>',
@@ -690,17 +696,38 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         shader.fragmentShader = shader.fragmentShader
           .replace(
             '#include <common>',
-            '#include <common>\nuniform float uNightBlend;\nvarying float vOculusMask;',
+            '#include <common>\nuniform float uNightBlend;\nuniform float uTroughFireGlow;\nuniform float uSunPoolIntensity;\nvarying float vOculusMask;\nvarying vec3 vStoneWorldPos;\nvarying vec3 vStoneWorldNorm;',
           )
           .replace(
             '#include <emissivemap_fragment>',
             `#include <emissivemap_fragment>
             if (vOculusMask > 0.5 && uNightBlend > 0.0) {
               totalEmissiveRadiance += vec3(0.035, 0.060, 0.115) * uNightBlend;
+            }
+            // Warm torchlight bounce hugging oil-trough stone curbs and column base plinths (strictly zero when unlit)
+            if (vOculusMask < 0.5 && uTroughFireGlow > 0.001 && vStoneWorldPos.y < -1.85 && abs(vStoneWorldPos.x) > 1.85) {
+              float _sZ = smoothstep(-51.8, -49.8, vStoneWorldPos.z) * (1.0 - smoothstep(-29.0, -27.8, vStoneWorldPos.z));
+              float _sGap = (vStoneWorldPos.x > 0.0)
+                ? (1.0 - smoothstep(-40.55, -40.05, vStoneWorldPos.z) * (1.0 - smoothstep(-39.45, -38.95, vStoneWorldPos.z)))
+                : 1.0;
+              vec3 _sn = normalize(vStoneWorldNorm);
+              // Top beveled curb ledges + inward/outward faces adjacent to trough flames at x = +-2.55, y = -2.35
+              float _topLip = smoothstep(0.35, 0.90, _sn.y) * smoothstep(-3.05, -2.55, vStoneWorldPos.y);
+              float _sideGraz = (1.0 - abs(_sn.y)) * smoothstep(-3.38, -2.55, vStoneWorldPos.y) * (1.0 - smoothstep(-2.45, -1.90, vStoneWorldPos.y));
+              float _plinthBand = smoothstep(2.70, 3.15, abs(vStoneWorldPos.x)) * smoothstep(-3.45, -2.75, vStoneWorldPos.y);
+              float _foreScale = mix(0.58, 1.22, smoothstep(-47.5, -30.5, vStoneWorldPos.z));
+              vec3 _stoneBase = max(diffuseColor.rgb, vec3(0.045, 0.036, 0.026));
+              float _fireFactor = (_topLip * 0.78 + _sideGraz * 0.42 + _plinthBand * 0.56) * _sZ * _sGap * _foreScale;
+              totalEmissiveRadiance += _stoneBase * vec3(1.05, 0.48, 0.11) * _fireFactor * uTroughFireGlow;
+            }
+            // Subtle deep-aisle atmospheric separation on far plinths & curbs
+            if (vOculusMask < 0.5 && uSunPoolIntensity > 0.001 && vStoneWorldPos.z < -41.0) {
+              float _stoneDepth = smoothstep(-41.0, -52.2, vStoneWorldPos.z);
+              totalEmissiveRadiance += vec3(0.015, 0.020, 0.034) * _stoneDepth * uSunPoolIntensity;
             }`,
           );
       };
-      mat.customProgramCacheKey = () => 'pillars-hall-stonework-v1';
+      mat.customProgramCacheKey = () => 'pillars-hall-stonework-v2';
       const geoms: THREE.BufferGeometry[] = [];
       sceneObj.name = 'pillars_carved_stonework_asset';
       sceneObj.traverse((o) => {
@@ -1283,6 +1310,13 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
             .replace(
               '#include <color_fragment>',
               `#include <color_fragment>
+              // Column shaft & lotus-capital carving relief contrast (deepen dark carved grooves & crisp hammered-gold ridges; SR1 04)
+              if (abs(vHpWorldPos.x) > 2.4 && vHpWorldPos.y > -3.30) {
+                float _lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+                float _carveZone = max(smoothstep(1.65, 2.55, vHpWorldPos.y), 1.0 - smoothstep(-0.35, 0.85, vHpWorldPos.y));
+                float _grooveContrast = mix(0.74, 1.10, smoothstep(0.05, 0.34, _lum));
+                diffuseColor.rgb *= mix(1.0, _grooveContrast, _carveZone * 0.78);
+              }
               // Subtle warm-amber to deep-indigo atmospheric depth gradient along high lotus capitals down the colonnade
               if (uSunPoolIntensity > 0.001 && abs(vHpWorldPos.x) > 2.4 && vHpWorldPos.y > 1.85) {
                 float _capH = smoothstep(1.85, 4.45, vHpWorldPos.y);
@@ -1293,6 +1327,22 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
             .replace(
               '#include <emissivemap_fragment>',
               `#include <emissivemap_fragment>
+              if (uSunPoolIntensity > 0.001 && abs(vHpWorldPos.x) > 2.4 && vHpWorldPos.y > -3.20) {
+                // Crisp hammered-gold ridge specular catchlight from oculus on column shafts & lotus capitals
+                vec3 _cn = normalize(vHpWorldNorm);
+                vec3 _cv = normalize(cameraPosition - vHpWorldPos);
+                vec3 _ocDir = normalize(vec3(-0.32, 0.76, -0.56));
+                float _ridgeSpec = pow(clamp(dot(_cn, normalize(_cv + _ocDir)), 0.0, 1.0), 18.0);
+                float _goldRidge = smoothstep(1.18, 1.54, diffuseColor.r / max(diffuseColor.b, 0.015)) * smoothstep(0.08, 0.22, diffuseColor.g);
+                float _foreCarve = mix(0.45, 1.0, smoothstep(-47.0, -31.5, vHpWorldPos.z));
+                totalEmissiveRadiance += diffuseColor.rgb * vec3(0.52, 0.38, 0.14) * _ridgeSpec * _goldRidge * _foreCarve * uSunPoolIntensity;
+                // Deep-aisle atmospheric separation on far colonnade shafts
+                if (vHpWorldPos.z < -39.5) {
+                  float _farColSep = smoothstep(-39.5, -51.5, vHpWorldPos.z);
+                  float _notHighCap = 1.0 - smoothstep(1.85, 4.0, vHpWorldPos.y) * 0.55;
+                  totalEmissiveRadiance += vec3(0.018, 0.022, 0.038) * _farColSep * _notHighCap * uSunPoolIntensity;
+                }
+              }
               if (uSunPoolIntensity > 0.001 && abs(vHpWorldPos.x) > 2.4 && vHpWorldPos.y > 1.85) {
                 float _capH = smoothstep(1.85, 4.45, vHpWorldPos.y);
                 float _capDepth = smoothstep(-34.5, -50.5, vHpWorldPos.z);
@@ -1319,7 +1369,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
               }`,
             );
         };
-        asset.material.customProgramCacheKey = () => 'pillars-glb-trough-fire-bounce-v2';
+        asset.material.customProgramCacheKey = () => 'pillars-glb-trough-fire-bounce-v3';
         asset.material.needsUpdate = true;
       }
       blenderAsset = asset;
