@@ -354,13 +354,13 @@ float masonryNoise(vec2 p) {
   // limestone rubble matching the s13a guardians and tomb facade (SR4 13a Front Falls Take 2).
   // Doorway heap blocks (isCourt == 0) catch slightly brighter moonlit chalk-limestone fill
   // on their steep cleaved flanks so they tie into the guardian statues (Trial 127).
-  vec3 deepStone = mix(vec3(0.038, 0.034, 0.030), vec3(0.026, 0.023, 0.020), isCourt);
-  vec3 midStone = mix(vec3(0.168, 0.152, 0.132), vec3(0.132, 0.118, 0.100), isCourt);
-  vec3 dustyTop = mix(vec3(0.315, 0.292, 0.262), vec3(0.285, 0.262, 0.232), isCourt);
+  vec3 deepStone = mix(vec3(0.052, 0.048, 0.044), vec3(0.028, 0.025, 0.022), isCourt);
+  vec3 midStone = mix(vec3(0.210, 0.194, 0.174), vec3(0.138, 0.124, 0.106), isCourt);
+  vec3 dustyTop = mix(vec3(0.375, 0.352, 0.322), vec3(0.295, 0.272, 0.242), isCourt);
   float topMask = smoothstep(0.22, 0.85, vMasonryLocalNormal.y);
   // Wind-blown silver-taupe sand drift patches across the flat upper face of fallen court slabs
   float courtDrift = smoothstep(0.40, 0.78, mottle * 0.72 + grit * 0.28);
-  float dustAmt = topMask * mix(0.72 * (0.72 + 0.28 * grit), 0.16 + 0.46 * courtDrift, isCourt);
+  float dustAmt = topMask * mix(0.76 * (0.72 + 0.28 * grit), 0.16 + 0.46 * courtDrift, isCourt);
   vec3 stoneTint = mix(mix(deepStone, midStone, stoneVar), dustyTop, dustAmt);
 
   // Subtle sedimentary bedding ledges on steep cleaved flanks + cool moonlit upper-bevel rim catch
@@ -369,7 +369,7 @@ float masonryNoise(vec2 p) {
   float sideStep = mix(0.84, 1.12, sideBed);
   float upperBevel = smoothstep(0.18, 0.56, vMasonryLocalNormal.y) * (1.0 - smoothstep(0.68, 0.94, vMasonryLocalNormal.y));
   stoneTint *= mix(1.0, sideStep, sideFace * 0.78);
-  stoneTint += vec3(0.036, 0.042, 0.054) * upperBevel * (0.55 + 0.45 * grit);
+  stoneTint += vec3(0.058, 0.068, 0.088) * upperBevel * (0.55 + 0.45 * grit);
 
   // Ground lower block edges into moonlit court floor and doorway sand mound
   float courtGround = mix(0.24, 1.0, smoothstep(-1.20, -0.32, vMasonryPos.y));
