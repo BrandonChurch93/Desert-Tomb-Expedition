@@ -364,6 +364,9 @@ async function start() {
         drawDesktopLivePaced();
         drawn++;
         void engine.blockout!.firstCampReady.then(() => {
+          // Pre-compile headset (direct sRGB + CustomToneMapping + K=14 + visible hands)
+          // shaders and upload Dig Camp textures behind #loading before Enter VR is enabled.
+          engine.warmupHeadsetBoot?.();
           // Let queued GPU frames drain under #loading before revealing (Ruling 538ba).
           void waitGpuIdle().then(() => {
             drawDesktopLivePaced();

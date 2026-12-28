@@ -645,6 +645,106 @@ export class Engine {
     }
   }
 
+  /**
+   * Pre-compiles Dig Camp / Tomb Front / Exterior / Hands / Tools shaders and uploads their GPU
+   * textures for the live WebXR headset render state (direct sRGB framebuffer, CustomToneMapping,
+   * K=14 point lights, visible hands) while `#loading` is still up, so clicking Enter VR never
+   * hits a multi-second shader-compile stall on the first headset frame.
+   */
+  warmupHeadsetBoot(): void {
+    if (!this.blockout || this.mode !== 'live' || this.inSession) return;
+    const r = this.renderer;
+    this.placeBlockoutCamera();
+    this.camera.updateMatrixWorld(true);
+    this.cullRoomsFor(this.camera);
+    const visibleAreaIds = new Set(
+      (this.lastRoomVisibility?.visible ?? []).map((roomId) => CULL_ROOM_AREA_ID[roomId]),
+    );
+    const detached: Array<{ group: THREE.Object3D; parent: THREE.Object3D }> = [];
+    for (const [areaId, area] of this.blockout.areas.entries()) {
+      if (!visibleAreaIds.has(areaId) && area.group.parent) {
+        detached.push({ group: area.group, parent: area.group.parent });
+        area.group.parent.remove(area.group);
+      }
+    }
+    const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+    const showTemp = (obj: THREE.Object3D | null | undefined) => {
+      if (!obj || obj.visible) return;
+      savedVis.push({ obj, visible: obj.visible });
+      obj.visible = true;
+    };
+    showTemp(this.blockout.handsPair.root);
+    showTemp(this.blockout.handsPair.left.root);
+    showTemp(this.blockout.handsPair.right.root);
+    showTemp(this.blockout.waistGearGroup);
+    showTemp(this.blockout.toolsGroup);
+    for (const id of ['torch', 'prybar', 'disc', 'brush'] as const) {
+      showTemp(this.blockout.toolMeshes.get(id));
+    }
+
+    const prevToneMapping = r.toneMapping;
+    const prevExposure = r.toneMappingExposure;
+    const prevTarget = r.getRenderTarget();
+    const gradeOff =
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('sessionGrade') === '0';
+    try {
+      r.setRenderTarget(null);
+      r.toneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
+      r.toneMappingExposure = this.sampler.exposure;
+      r.compile(this.scene, this.camera);
+      // One hidden direct-framebuffer draw behind #loading warms BackgroundCubeMaterial and
+      // forces driver PSO/JIT specialization before Enter VR is enabled; drawDesktopLivePaced()
+      // immediately overwrites the canvas before clearLoading().
+      r.render(this.scene, this.camera);
+      if (typeof r.initTexture === 'function') {
+        const uploaded = new Set<THREE.Texture>();
+        const uploadMat = (mat: THREE.Material) => {
+          for (const val of Object.values(mat as unknown as Record<string, unknown>)) {
+            if (val && typeof val === 'object' && (val as THREE.Texture).isTexture) {
+              const tex = val as THREE.Texture;
+              if (tex.image && !uploaded.has(tex)) {
+                uploaded.add(tex);
+                try { r.initTexture(tex); } catch { /* ignore unsupported texture types */ }
+              }
+            }
+          }
+          const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+          if (uniforms && typeof uniforms === 'object') {
+            for (const u of Object.values(uniforms)) {
+              const val = u?.value;
+              if (val && typeof val === 'object' && (val as THREE.Texture).isTexture) {
+                const tex = val as THREE.Texture;
+                if (tex.image && !uploaded.has(tex)) {
+                  uploaded.add(tex);
+                  try { r.initTexture(tex); } catch { /* ignore unsupported texture types */ }
+                }
+              }
+            }
+          }
+        };
+        this.scene.traverseVisible((obj) => {
+          const mesh = obj as THREE.Mesh;
+          if (!mesh.material) return;
+          if (Array.isArray(mesh.material)) {
+            for (const m of mesh.material) if (m) uploadMat(m);
+          } else {
+            uploadMat(mesh.material);
+          }
+        });
+      }
+    } finally {
+      r.toneMapping = prevToneMapping;
+      r.toneMappingExposure = prevExposure;
+      r.setRenderTarget(prevTarget);
+      for (let i = savedVis.length - 1; i >= 0; i--) {
+        savedVis[i].obj.visible = savedVis[i].visible;
+      }
+      this.pointLightPool?.restore();
+      for (const { group, parent } of detached) parent.add(group);
+    }
+  }
+
   reset(): void {
     this.desktopEncounter.reset();
     this.clock.tick = 0;
