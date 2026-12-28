@@ -58,18 +58,18 @@ const MPFB_GRIP_SPECS: Record<HandGripPose, MpfbGripSpec> = {
     thumb: [0.14, 0.12, -0.10, 0.18, 0.14],
   },
   torch: {
-    // Q3 Trial 5c: snug rounded wrap around stitched leather grip with smooth pinky/ring curl
+    // Q3 Trial 5c + headset grip audit: snug rounded wrap around stitched leather grip without thumb-base skin-fold twist
     f01: [0.96, 1.00, 0.96, 0.88],
     f02: [1.00, 1.04, 0.98, 0.88],
     f03: [0.54, 0.56, 0.52, 0.44],
-    thumb: [-0.14, 0.28, 0.80, 0.42, 0.36],
+    thumb: [0.14, 0.24, 0.52, 0.58, 0.50],
   },
   prybar: {
-    // Q3 Trial 2: tight power grip with balanced, organic 3-joint finger curl around the prybar cord shaft
-    f01: [1.08, 1.14, 1.10, 1.02],
-    f02: [1.16, 1.20, 1.16, 1.08],
-    f03: [0.68, 0.72, 0.70, 0.64],
-    thumb: [-0.08, 0.34, 0.92, 0.48, 0.44],
+    // Q3 Trial 2 + headset grip audit: tight power grip seated on cord shaft so fingertips tuck snugly without thumb-base twist
+    f01: [1.24, 1.30, 1.26, 1.18],
+    f02: [1.34, 1.38, 1.34, 1.26],
+    f03: [0.84, 0.88, 0.86, 0.78],
+    thumb: [0.06, 0.30, 0.56, 0.62, 0.54],
   },
   disc: {
     f01: [0.46, 0.52, 0.56, 0.62],

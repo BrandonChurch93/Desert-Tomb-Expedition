@@ -1252,7 +1252,7 @@ export class Engine {
         if (!obj) continue;
         if (id === heldId) {
           if (obj.parent !== side.model.toolMount) side.model.toolMount.add(obj);
-          obj.position.set(0, id === 'torch' ? -0.02 : 0, 0);
+          obj.position.set(0, id === 'torch' ? -0.08 : id === 'prybar' ? -0.06 : 0, 0);
           if (id === 'torch') obj.rotation.set(-0.2, 0, 0.08);
           else if (id === 'prybar') obj.rotation.set(-0.24, -0.35, -0.1);
           else obj.rotation.set(0, 0, 0);
