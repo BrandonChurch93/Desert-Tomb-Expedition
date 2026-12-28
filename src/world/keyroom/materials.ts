@@ -74,7 +74,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     name: 'keyroom_sandstone_pedestal',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
-    normalScale: new THREE.Vector2(2.4, 2.4),
+    normalScale: new THREE.Vector2(1.35, 1.35),
     color: 0xede8e0,
     vertexColors: true,
   });
@@ -83,8 +83,8 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
     name: 'keyroom_recess_stone',
     map: atlas.monolithStoneMap,
     normalMap: atlas.monolithStoneNormal,
-    normalScale: new THREE.Vector2(0.45, 0.45),
-    color: 0xc1a47e,
+    normalScale: new THREE.Vector2(0.48, 0.48),
+    color: 0xd8d3c9,
     vertexColors: true,
   });
 
@@ -229,12 +229,12 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   const sandCurtain = new THREE.MeshLambertMaterial({
     name: 'keyroom_sand_curtain',
     map: atlas.sandCurtain,
-    color: 0xf2e8d6,
-    emissive: new THREE.Color(0x9c8e78),
-    emissiveIntensity: 0.22,
+    color: 0xf4eee0,
+    emissive: new THREE.Color(0x8e8678),
+    emissiveIntensity: 0.16,
     vertexColors: true,
     transparent: true,
-    opacity: 0.50,
+    opacity: 0.44,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
@@ -251,25 +251,25 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
   };
   sandCurtain.customProgramCacheKey = (): string => 'keyroom_sand_curtain_nearfade_v1';
 
-  // Soft volumetric dusty haze veiling the far exit doorway (S07) — kept subtle so it never washes out the right wall
+  // Soft volumetric dusty haze veiling the far exit doorway (S07) — cool-dusty mist so the doorway reads with depth
   const exitHaze = new THREE.MeshBasicMaterial({
     name: 'keyroom_exit_haze',
     map: atlas.exitHaze,
-    color: 0xffe8c2,
+    color: 0xe0dad0,
     transparent: true,
-    opacity: 0.15,
+    opacity: 0.14,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
 
-  // Soft feathered diagonal golden light shafts (fanned quintic-Gaussian vertex-colored ribbons, zero hard card edges)
+  // Discrete feathered diagonal warm-ivory light shafts fanning from the right-wall torch across the exit doorway
   const sunbeam = new THREE.MeshBasicMaterial({
     name: 'keyroom_sunbeam',
-    color: 0xffe8ba,
+    color: 0xfaf0dc,
     vertexColors: true,
     transparent: true,
-    opacity: 0.15,
+    opacity: 0.12,
     blending: THREE.AdditiveBlending,
     side: THREE.DoubleSide,
     depthWrite: false,
