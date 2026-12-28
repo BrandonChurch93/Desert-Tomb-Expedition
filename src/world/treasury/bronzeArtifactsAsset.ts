@@ -134,6 +134,12 @@ export async function attachTreasuryBronzeArtifacts(
             reflectedLight.directDiffuse = (reflectedLight.directDiffuse * 0.32) / (0.32 + reflectedLight.directDiffuse);
             reflectedLight.directSpecular = (reflectedLight.directSpecular * 0.25) / (0.25 + reflectedLight.directSpecular);
             reflectedLight.indirectSpecular = (reflectedLight.indirectSpecular * 0.25) / (0.25 + reflectedLight.indirectSpecular);
+          } else {
+            // Warm golden treasure-glint specular bounce on nearby bronze vessels (sun disc & goblet, S05)
+            float _bFres = 1.0 - abs(dot(normal, normalize(vViewPosition)));
+            float _bKey = clamp(dot(normalize(vBronzeWn), normalize(vec3(-0.68, 0.60, 0.42))), 0.0, 1.0);
+            reflectedLight.directSpecular *= vec3(1.52, 1.24, 0.82);
+            reflectedLight.indirectSpecular += vec3(0.14, 0.092, 0.026) * (_bFres * _bFres * (0.45 + 0.55 * _bKey) + 0.45 * _bKey * _bKey);
           }
         }`,
       );

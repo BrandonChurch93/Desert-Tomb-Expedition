@@ -83,13 +83,38 @@ export async function attachTreasuryCobwebs(
   const material = new THREE.MeshBasicMaterial({
     name: 'treasury_cobwebs_built_mat',
     map: albedo,
-    color: 0xd8cfc2,
+    color: 0xeee2cf,
     vertexColors: hasVertexColors,
     transparent: true,
-    opacity: 0.86,
+    opacity: 0.91,
     side: THREE.DoubleSide,
     depthWrite: false,
   });
+  // Subtle dusty torchlight catchlight on delicate silk strands across upper alcove arch corners (S05)
+  material.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCobWp;')
+      .replace(
+        '#include <worldpos_vertex>',
+        `#include <worldpos_vertex>
+        vCobWp = (modelMatrix * vec4(transformed, 1.0)).xyz;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCobWp;')
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        {
+          float _upperArch = smoothstep(-2.05, -1.15, vCobWp.y);
+          float _cornerBias = clamp(max(smoothstep(-39.6, -37.7, vCobWp.z), smoothstep(-40.2, -42.1, vCobWp.z)) * 0.85 + 0.35, 0.0, 1.0);
+          float _strand = smoothstep(0.16, 0.64, diffuseColor.a);
+          float _catch = _upperArch * _cornerBias * _strand;
+          diffuseColor.rgb = diffuseColor.rgb * (1.14 + 0.36 * _catch) + vec3(0.15, 0.12, 0.08) * _catch;
+          diffuseColor.a = clamp(diffuseColor.a * (1.06 + 0.28 * _upperArch * _cornerBias), 0.0, 0.92);
+        }`,
+      );
+  };
+  material.customProgramCacheKey = () => 'treasury-cobwebs-catchlight-v1';
   material.userData.softWeb = true;
 
   const mesh = new THREE.Mesh(geom, material);
