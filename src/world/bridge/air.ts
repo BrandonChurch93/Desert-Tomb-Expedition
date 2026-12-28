@@ -44,12 +44,24 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
   // Plane 0: compact threshold haze quad inside the far doorway (left half of atlas, u in [0, 0.5])
   // Planes 1 & 2: two overhead golden dust-shaft planes (right half of atlas, u in [0.5, 1.0])
   // Planes 3 & 4: subtle mid-chasm firelit dust-haze veils bridging the abyss (left half of atlas, Order 495ec)
-  const planes: Array<{ z: number; y: number; w: number; h: number; u0: number; u1: number; feathered?: boolean }> = [
+  // Planes 5 & 6: subtle warm amber-umber pit-haze veils descending below the bridge deck into the chasm (Merge 172 polish)
+  const planes: Array<{
+    z: number;
+    y: number;
+    w: number;
+    h: number;
+    u0: number;
+    u1: number;
+    feathered?: boolean;
+    tint?: readonly [number, number, number];
+  }> = [
     { z: -65.35, y: -2.35, w: 1.55, h: 2.55, u0: 0.002, u1: 0.498 },
     { z: -64.35, y: -0.50, w: 3.7, h: 5.4, u0: 0.502, u1: 0.998 },
     { z: -63.05, y: -0.40, w: 3.3, h: 4.8, u0: 0.502, u1: 0.998 },
     { z: -61.55, y: -3.05, w: 4.8, h: 2.8, u0: 0.002, u1: 0.498, feathered: true },
     { z: -59.85, y: -3.25, w: 5.0, h: 2.6, u0: 0.002, u1: 0.498, feathered: true },
+    { z: -62.10, y: -4.45, w: 5.2, h: 2.5, u0: 0.002, u1: 0.498, feathered: true, tint: [0.095, 0.054, 0.022] },
+    { z: -59.35, y: -4.65, w: 5.4, h: 2.4, u0: 0.002, u1: 0.498, feathered: true, tint: [0.062, 0.035, 0.014] },
   ];
 
   const positions: number[] = [];
@@ -92,8 +104,12 @@ export function createBridgeLitAir(seed: number): BridgeLitAirRig {
           normals.push(0, 0, 1);
           uvs.push(us[col], vs[row]);
           const inner = row === 1 && (col === 1 || col === 2);
-          const c = inner ? 0.10 : 0.0;
-          colors.push(c, c * 0.92, c * 0.82);
+          if (inner) {
+            const [tr, tg, tb] = p.tint ?? [0.10, 0.092, 0.082];
+            colors.push(tr, tg, tb);
+          } else {
+            colors.push(0.0, 0.0, 0.0);
+          }
         }
       }
       for (let row = 0; row < 2; row++) {
