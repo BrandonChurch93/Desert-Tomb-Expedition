@@ -44,6 +44,7 @@ import {
   AREA_ARRIVAL_POINT_LIGHT_COUNTS,
   arrivalPointLightCountForObject,
   BURIAL_K14_WARMUP_AREAS,
+  ESCAPE_K14_WARMUP_AREAS,
   EngineWarmupQueue,
   GALLERY_ENV_WARMUP_AREAS,
   PILLARS_BRIDGE_K14_WARMUP_AREAS,
@@ -2617,7 +2618,8 @@ export class Engine {
       } else if (
         standing.includes('bridge') ||
         standing.includes('keyroom') ||
-        standing.includes('gallery')
+        standing.includes('gallery') ||
+        standing.includes('burial')
       ) {
         if ((blockout.galleryUnit?.getEnvCaptureStats()?.zoneCaptureCount ?? 0) > 0) {
           slots.push({
@@ -2633,6 +2635,14 @@ export class Engine {
           id: 'burialK14',
           areaIds: BURIAL_K14_WARMUP_AREAS,
           batchSize: roomBatch,
+          onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
+          onAfterSlice: () => this.pointLightPool?.restore(),
+        });
+        slots.push({
+          id: 'escapeK14',
+          areaIds: ESCAPE_K14_WARMUP_AREAS,
+          batchSize: roomBatch,
+          includeHidden: true,
           onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
           onAfterSlice: () => this.pointLightPool?.restore(),
         });

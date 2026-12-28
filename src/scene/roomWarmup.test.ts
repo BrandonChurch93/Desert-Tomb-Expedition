@@ -621,4 +621,119 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     q.reset();
     for (const m of [holderEarly, holderGallery, handsMesh]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
   });
+
+  it('escapeK14 with includeHidden compiles all hidden Area 9 escape meshes in XR and restores visibility in finally', async () => {
+    const q = new EngineWarmupQueue();
+    const scene = new THREE.Scene();
+    const worldRoot = new THREE.Group();
+    scene.add(worldRoot);
+
+    const escapeGroup = new THREE.Group();
+    escapeGroup.name = 'area_9_escape';
+    escapeGroup.userData.areaId = '9';
+    escapeGroup.visible = false;
+
+    const sandFlood = new THREE.Mesh(
+      new THREE.PlaneGeometry(2, 2),
+      new THREE.MeshStandardMaterial({ name: 'escape_sand_flood_mat' }),
+    );
+    sandFlood.name = 'escape_sand_flood_interior';
+    sandFlood.visible = true;
+
+    const collapseFx = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshBasicMaterial({ name: 'escape_collapse_fx_mat' }),
+    );
+    collapseFx.name = 'escape_torch_flames';
+    collapseFx.visible = false;
+    collapseFx.userData.warmupWhenHidden = true;
+
+    const carriedMaskRoot = new THREE.Group();
+    carriedMaskRoot.name = 'tool_mask';
+    carriedMaskRoot.userData.areaId = '8';
+    carriedMaskRoot.userData.warmupShownLater = true;
+    carriedMaskRoot.visible = false;
+    const carriedMaskMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.2, 0.2, 0.2),
+      new THREE.MeshStandardMaterial({ name: 'hero_mask_gold_mat', metalness: 0.9 }),
+    );
+    carriedMaskMesh.name = 'tool_mask_mesh';
+    carriedMaskRoot.add(carriedMaskMesh);
+
+    escapeGroup.add(sandFlood, collapseFx);
+    worldRoot.add(escapeGroup, carriedMaskRoot);
+
+    const seen: Array<{ name: string; groupVis: boolean; objVis: boolean; targetWasNull: boolean }> = [];
+    let curTarget: THREE.WebGLRenderTarget | null = null;
+    const renderer: WarmupRendererLike = {
+      toneMapping: THREE.CustomToneMapping,
+      xr: { enabled: true, isPresenting: true },
+      getRenderTarget: () => curTarget,
+      setRenderTarget: (t) => { curTarget = t; },
+      compile: () => new Set(),
+      compileAsync: (obj) => {
+        const parentVis = obj === carriedMaskMesh ? carriedMaskRoot.visible : escapeGroup.visible;
+        seen.push({ name: obj.name, groupVis: parentVis, objVis: obj.visible, targetWasNull: curTarget === null });
+        return Promise.resolve(obj);
+      },
+    };
+
+    q.stepFrame({
+      frameToken: 1,
+      renderer,
+      scene,
+      camera: new THREE.PerspectiveCamera(),
+      worldRoot,
+      allowMainTargetFallback: true,
+      activeRoomSlots: [{ id: 'escapeK14', areaIds: ['9'], batchSize: 4, includeHidden: true }],
+    });
+    expect(seen).toContainEqual({
+      name: 'escape_sand_flood_interior',
+      groupVis: true,
+      objVis: true,
+      targetWasNull: true,
+    });
+    expect(seen).toContainEqual({
+      name: 'escape_torch_flames',
+      groupVis: true,
+      objVis: true,
+      targetWasNull: true,
+    });
+    expect(escapeGroup.visible).toBe(false);
+    expect(collapseFx.visible).toBe(false);
+
+    await Promise.resolve();
+    await Promise.resolve();
+    q.stepFrame({
+      frameToken: 2,
+      renderer,
+      scene,
+      camera: new THREE.PerspectiveCamera(),
+      worldRoot,
+      allowMainTargetFallback: true,
+      activeRoomSlots: [{ id: 'burialK14', areaIds: ['8'], batchSize: 4 }],
+    });
+    q.stepFrame({
+      frameToken: 3,
+      renderer,
+      scene,
+      camera: new THREE.PerspectiveCamera(),
+      worldRoot,
+      allowMainTargetFallback: true,
+      activeRoomSlots: [{ id: 'burialK14', areaIds: ['8'], batchSize: 4 }],
+    });
+    expect(seen).toContainEqual({
+      name: 'tool_mask_mesh',
+      groupVis: true,
+      objVis: true,
+      targetWasNull: true,
+    });
+    expect(carriedMaskRoot.visible).toBe(false);
+
+    q.reset();
+    for (const m of [sandFlood, collapseFx, carriedMaskMesh]) {
+      m.geometry.dispose();
+      (m.material as THREE.Material).dispose();
+    }
+  });
 });
