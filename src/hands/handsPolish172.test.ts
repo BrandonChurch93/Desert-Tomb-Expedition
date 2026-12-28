@@ -38,12 +38,12 @@ describe('Merge 172 Hands Polish — carried Sun Disc gilded-bronze calibration'
     expect(heldMat.aoMapIntensity).toBeLessThanOrEqual(0.45);
     expect(heldMat.metalness).toBeLessThan(0.85);
     expect(heldMat.envMapIntensity).toBeGreaterThanOrEqual(1.3);
-    expect(heldMat.customProgramCacheKey()).toBe('near_light_knee_v9+hands_disc_polish_v1');
+    expect(heldMat.customProgramCacheKey()).toBe('near_light_knee_v9+hands_disc_polish_v2');
 
     loaded.dispose();
   });
 
-  it('chains Merge 173 torch & prybar leather-wrap grain and firelight rim shader', async () => {
+  it('chains Merge 173+174 torch & prybar leather-wrap grain, bevel edge catch, and tomb key bronze sheen', async () => {
     const texStub = new THREE.Texture() as THREE.Texture<HTMLImageElement>;
     vi.spyOn(THREE.TextureLoader.prototype, 'loadAsync').mockResolvedValue(texStub);
 
@@ -71,7 +71,7 @@ describe('Merge 172 Hands Polish — carried Sun Disc gilded-bronze calibration'
       });
       expect(heldMesh).toBeTruthy();
       const heldMat = heldMesh!.material as THREE.MeshPhysicalMaterial;
-      expect(heldMat.customProgramCacheKey()).toBe('near_light_knee_v9+hands_tool_polish_v4');
+      expect(heldMat.customProgramCacheKey()).toBe('near_light_knee_v9+hands_tool_polish_v5');
 
       const shader = {
         uniforms: {},
@@ -81,6 +81,7 @@ describe('Merge 172 Hands Polish — carried Sun Disc gilded-bronze calibration'
       heldMat.onBeforeCompile(shader as unknown as THREE.WebGLProgramParametersWithUniforms, {} as THREE.WebGLRenderer);
       expect(shader.fragmentShader).toContain('_htLeatherWrap');
       expect(shader.fragmentShader).toContain('_htLeatherRim');
+      expect(shader.fragmentShader).toContain('_htBevelEdge');
       expect(shader.fragmentShader).toContain('uTorchBurning');
 
       loaded.dispose();
