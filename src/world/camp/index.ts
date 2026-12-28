@@ -24,6 +24,7 @@ import {
   CAMP_MAP_REST_TURN_RAD,
   CAMP_OIL_LAMP,
   CAMP_OPEN_CRATE,
+  CAMP_TENT,
   CAMP_UNIT,
   type CampMapLocation,
   type CampTier,
@@ -298,12 +299,23 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     campLampLight.intensity = 0;
   }
 
-  // Warm bounced sunset rim light nestled at the canyon mouth to soften vertical cutout walls & bathe the interior gap (Cand 6)
-  const canyonRimBaseIntensity = 22.0;
-  const canyonRimLight = new THREE.PointLight(0xffa446, canyonRimBaseIntensity, 17.0, 1.5);
+  // Warm golden-ochre bounced morning rim light nestled at the canyon mouth for stronger depth separation
+  const canyonRimBaseIntensity = 28.0;
+  const canyonRimLight = new THREE.PointLight(0xff9838, canyonRimBaseIntensity, 17.5, 1.5);
   canyonRimLight.name = 'camp_canyon_mouth_rim_light';
   canyonRimLight.position.set(4.59, CAMP_BOUNDS.floorLevel + 3.8, 28.8);
   canyonRimLight.userData = { lightGroup: 'sun', unit: CAMP_UNIT, areaId: CAMP_AREA_ID };
+
+  // Subtle warm sunlit canvas translucency & ridge/guy-rope rim catch on the tent (S01)
+  const tentRimBaseIntensity = 3.4;
+  const tentRimLight = new THREE.PointLight(0xffba5c, tentRimBaseIntensity, 4.8, 1.7);
+  tentRimLight.name = 'camp_tent_ridge_rim_light';
+  tentRimLight.position.set(
+    CAMP_TENT.centre[0] + 1.55,
+    CAMP_TENT.centre[1] + 1.65,
+    CAMP_TENT.centre[2] - 0.35,
+  );
+  tentRimLight.userData = { lightGroup: 'sun', unit: CAMP_UNIT, areaId: CAMP_AREA_ID };
 
   // Low-angle warm morning sunlit rim & straw-bed catchlight raking across the foreground open crate tools (crowbar, torch & sun disc; S01)
   const crateRimBaseIntensity = 1.95;
@@ -321,9 +333,17 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
   group.add(skyLight);
   group.add(campLampLight);
   group.add(canyonRimLight);
+  group.add(tentRimLight);
   group.add(crateRimLight);
 
-  const lights: THREE.Light[] = [sunLight, skyLight, campLampLight, canyonRimLight, crateRimLight];
+  const lights: THREE.Light[] = [
+    sunLight,
+    skyLight,
+    campLampLight,
+    canyonRimLight,
+    tentRimLight,
+    crateRimLight,
+  ];
 
   // Precompute deterministic budget statistics
   let triangles = 0;
@@ -403,6 +423,7 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
     const nightBlend = readEscapeNightBlend(root);
     const dayWeight = Math.max(0, 1 - nightBlend);
     canyonRimLight.intensity = canyonRimBaseIntensity * dayWeight;
+    tentRimLight.intensity = tentRimBaseIntensity * dayWeight;
     crateRimLight.intensity = crateRimBaseIntensity * dayWeight;
     materials.sunbeam.opacity = baseSunbeamOpacity * dayWeight;
     sunbeamsMesh.visible = nightBlend < 0.99;
@@ -507,7 +528,9 @@ export function buildCampUnit(options: CampBuildOptions = {}): CampUnitResult {
       sunLight.intensity += (0.04 - sunLight.intensity) * ug;
       skyLight.intensity += (0.06 - skyLight.intensity) * ug;
     }
-    crateRimLight.intensity = crateRimBaseIntensity * dayWeight * w * (1 - ug) * sunModeScale;
+    const campRimScale = dayWeight * w * (1 - ug) * sunModeScale;
+    tentRimLight.intensity = tentRimBaseIntensity * campRimScale;
+    crateRimLight.intensity = crateRimBaseIntensity * campRimScale;
     prevAppliedSunIntensity = sunLight.intensity;
     prevAppliedSkyIntensity = skyLight.intensity;
     sunLight.updateMatrixWorld();
