@@ -131,6 +131,28 @@ export const PLAYABLE_KTX2_STEMS: ReadonlySet<string> = new Set([
   'props/urn_terracotta_orm',
   'treasury/clay_jars_albedo',
   'treasury/clay_jars_normal',
+  // 21 Hands & Tools playable maps (Order 226)
+  'hands/belt_loop_albedo',
+  'hands/belt_loop_normal',
+  'hands/belt_loop_orm',
+  'hands/canvas_satchel_albedo',
+  'hands/canvas_satchel_normal',
+  'hands/canvas_satchel_orm',
+  'hands/hands_albedo',
+  'hands/hands_normal',
+  'hands/hands_orm',
+  'hands/holder_iron_albedo',
+  'hands/holder_iron_normal',
+  'hands/holder_iron_orm',
+  'tools/disc/maps/disc_albedo',
+  'tools/disc/maps/disc_normal',
+  'tools/disc/maps/disc_orm',
+  'tools/prybar/maps/prybar_albedo',
+  'tools/prybar/maps/prybar_normal',
+  'tools/prybar/maps/prybar_orm',
+  'tools/torch/maps/torch_albedo',
+  'tools/torch/maps/torch_normal',
+  'tools/torch/maps/torch_orm',
 ]);
 
 /**
@@ -144,8 +166,13 @@ export function resolvePlayableKtx2Url(url: string): string | null {
     if (idx === -1) continue;
     const rel = url.slice(idx + marker.length);
     const stem = rel.endsWith('.webp') ? rel.slice(0, -5) : rel.slice(0, -4);
-    if (PLAYABLE_KTX2_STEMS.has(stem)) {
-      return `${url.slice(0, idx)}/assets-playable/${stem}.ktx2`;
+    const canonical = PLAYABLE_KTX2_STEMS.has(stem)
+      ? stem
+      : stem.endsWith('_playable') && PLAYABLE_KTX2_STEMS.has(stem.slice(0, -9))
+        ? stem.slice(0, -9)
+        : null;
+    if (canonical) {
+      return `${url.slice(0, idx)}/assets-playable/${canonical}.ktx2`;
     }
     return null;
   }
