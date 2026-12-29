@@ -212,7 +212,7 @@ export function rideHeightM(headHeightM?: number): number {
   return Math.max(RIDE_HEIGHT_MIN_M, RIDE_HEIGHT_M - lowerM);
 }
 /** Reach, on the floor plan, from the walker to a hall-of-pillars mirror on its stand (centres from world/layout.json area 4). */
-export const PILLARS_MIRROR_REACH_M = 2.2;
+export const PILLARS_MIRROR_REACH_M = 3.2;
 
 /** Area 5 (Blade Bridge) oil basin lip and 3D torch-touch reach (Ruling 538rl item 4). */
 export const BRIDGE_OIL_BASIN_LIP: Vec3 = [-2.3, -3.1, -55.2];
@@ -1616,7 +1616,7 @@ export function liveInteractionPrompts(
         PILLARS_MIRRORS.forEach((mirror, i) => {
           const [mx, , mz] = mirror.centre;
           if (!m.mirrorsAligned[i] && Math.hypot(mx - w.x, mz - w.z) <= PILLARS_MIRROR_REACH_M) {
-            add('disc', 'E: Turn mirror', mx, -2.0, mz);
+            add('disc', 'E: Turn mirror', mx, -2.0, mz, PILLARS_MIRROR_REACH_M);
           }
         });
       }

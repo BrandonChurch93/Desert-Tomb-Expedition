@@ -154,8 +154,9 @@ describe('hand-driven play: Hall of Pillars (area 4)', () => {
     h.walkTo(-1.6, -29.6); h.press();
     const turned: number[] = [];
     for (const [i, x, z] of MIRROR_STANDS) {
-      // From the middle of the aisle level with mirrors 1 and 4 nothing is in reach: the walker has to step to the stand.
-      if (i === 0 || i === 3) { h.walkTo(-0.4, z); expect(h.prompts()).toEqual([]); expect(h.press()).toBe('none'); }
+      // Order 236: standing in the aisle level with mirrors 1 and 4 now shows the prompt; far back at the entry does not.
+      if (i === 0) { h.walkTo(-0.4, -28.2); expect(h.prompts()).toEqual([]); expect(h.press()).toBe('none'); }
+      if (i === 0 || i === 3) { h.walkTo(-0.4, z); expect(h.prompts()).toContain('E: Turn mirror'); }
       expect(h.walkTo(x, z).reached).toBe(true);
       expect(h.prompts()).toContain('E: Turn mirror');
       expect(h.press()).toBe(i === 3 ? 'align_four_mirrors' : 'align_mirror');
