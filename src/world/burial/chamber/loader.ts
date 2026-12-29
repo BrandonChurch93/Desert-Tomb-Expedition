@@ -162,61 +162,26 @@ function loadTexture(loader: THREE.TextureLoader, url: string, srgb: boolean): P
   });
 }
 
-export async function loadBurialChamber(options: LoadBurialChamberOptions = {}): Promise<LoadedBurialChamber> {
-  const base = options.baseUrl ?? BURIAL_CHAMBER_BASE_URL;
-  const res = await fetch(resolveHostedAssetUrl(`${base}/manifest.json`));
-  if (!res.ok) throw new Error(`burial chamber manifest: ${res.status}`);
-  const manifest = (await res.json()) as BurialChamberManifest;
+/**
+ * Installs the per-material Burial Chamber custom GLSL shader hook and cache key.
+ * Exported so boot warm-up stand-ins pre-compile the exact same WebGLPrograms behind #loading (Order 262).
+ */
+export const BURIAL_CHAMBER_BOOT_WARMUP_MATERIALS = [
+  "burial_granite",
+  "burial_stone",
+  "burial_gold",
+  "burial_bronze",
+  "burial_trim",
+  "burial_star",
+] as const;
 
-  const texLoader = new THREE.TextureLoader();
-  const gltfLoader = new GLTFLoader();
-  const disposables: { dispose: () => void }[] = [];
-
-  const light = await loadTexture(texLoader, `${base}/${manifest.light.file}`, true);
-  light.wrapS = THREE.ClampToEdgeWrapping;
-  light.wrapT = THREE.ClampToEdgeWrapping;
-  light.anisotropy = 1;
-  light.channel = manifest.light.uvSet;
-  disposables.push(light);
-
-  const materials = new Map<string, THREE.MeshStandardMaterial>();
-  await Promise.all(
-    Object.entries(manifest.materials).map(async ([name, def]) => {
-      const [albedo, normal, orm] = await Promise.all([
-        loadTexture(texLoader, `${base}/${def.albedo}`, true),
-        loadTexture(texLoader, `${base}/${def.normal}`, false),
-        loadTexture(texLoader, `${base}/${def.orm}`, false),
-      ]);
-      albedo.anisotropy = 4;
-      normal.anisotropy = 2;
-      orm.anisotropy = 1;
-      disposables.push(albedo, normal, orm);
-      const isGranite = name === 'burial_granite';
-      const isStone = name === 'burial_stone';
-      const isGold = name === 'burial_gold';
-      const isBronze = name === 'burial_bronze';
-      const isTrim = name === 'burial_trim';
-      const isStar = name === 'burial_star';
-      const mat = new THREE.MeshStandardMaterial({
-        name,
-        map: albedo,
-        normalMap: normal,
-        ...(isGold ? { normalScale: new THREE.Vector2(0.28, 0.28) } : {}),
-        roughnessMap: orm,
-        metalnessMap: orm,
-        // Satin-honed dark basalt on the sarcophagus catches subtle warm firelight specular without looking glossy
-        roughness: isGranite ? 0.50 : 1,
-        metalness: 1,
-        lightMap: light,
-        lightMapIntensity: 0,
-        emissive: new THREE.Color(def.emissive[0], def.emissive[1], def.emissive[2]),
-        emissiveIntensity: 0,
-      });
-      // Metal has no diffuse share, so the baked firelight would not show on the gold: let metal throw back its
-      // share of the same sheet (a blurred mirror of the room's firelight), still zero when the fires are out.
-      // For dark basalt (burial_granite), also add a subtle warm firelight grazing sheen (zero when fires are out).
-      // For flagstones (burial_stone), add subtle multiplicative contact darkening (AO) under the flanking jar bases.
-      // For hammered gold walls (burial_gold), shift from dark copper toward luminous antique champagne gold with subtle soot patina.
+export function finishBurialChamberMaterial(mat: THREE.MeshStandardMaterial, name: string): void {
+  const isGranite = name === "burial_granite";
+  const isStone = name === "burial_stone";
+  const isGold = name === "burial_gold";
+  const isBronze = name === "burial_bronze";
+  const isTrim = name === "burial_trim";
+  const isStar = name === "burial_star";
       mat.onBeforeCompile = (shader) => {
         if (isStone || isGold || isGranite || isBronze || isTrim || isStar) {
           const extraVarying = isGranite ? '\nvarying vec3 vBurialWorldNormal;' : '';
@@ -1325,6 +1290,64 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                   : isStar
                     ? 'burial.chamber.starVault.v2'
                     : 'burial.chamber.metalShare';
+}
+
+export async function loadBurialChamber(options: LoadBurialChamberOptions = {}): Promise<LoadedBurialChamber> {
+  const base = options.baseUrl ?? BURIAL_CHAMBER_BASE_URL;
+  const res = await fetch(resolveHostedAssetUrl(`${base}/manifest.json`));
+  if (!res.ok) throw new Error(`burial chamber manifest: ${res.status}`);
+  const manifest = (await res.json()) as BurialChamberManifest;
+
+  const texLoader = new THREE.TextureLoader();
+  const gltfLoader = new GLTFLoader();
+  const disposables: { dispose: () => void }[] = [];
+
+  const light = await loadTexture(texLoader, `${base}/${manifest.light.file}`, true);
+  light.wrapS = THREE.ClampToEdgeWrapping;
+  light.wrapT = THREE.ClampToEdgeWrapping;
+  light.anisotropy = 1;
+  light.channel = manifest.light.uvSet;
+  disposables.push(light);
+
+  const materials = new Map<string, THREE.MeshStandardMaterial>();
+  await Promise.all(
+    Object.entries(manifest.materials).map(async ([name, def]) => {
+      const [albedo, normal, orm] = await Promise.all([
+        loadTexture(texLoader, `${base}/${def.albedo}`, true),
+        loadTexture(texLoader, `${base}/${def.normal}`, false),
+        loadTexture(texLoader, `${base}/${def.orm}`, false),
+      ]);
+      albedo.anisotropy = 4;
+      normal.anisotropy = 2;
+      orm.anisotropy = 1;
+      disposables.push(albedo, normal, orm);
+      const isGranite = name === 'burial_granite';
+      const isStone = name === 'burial_stone';
+      const isGold = name === 'burial_gold';
+      const isBronze = name === 'burial_bronze';
+      const isTrim = name === 'burial_trim';
+      const isStar = name === 'burial_star';
+      const mat = new THREE.MeshStandardMaterial({
+        name,
+        map: albedo,
+        normalMap: normal,
+        ...(isGold ? { normalScale: new THREE.Vector2(0.28, 0.28) } : {}),
+        roughnessMap: orm,
+        metalnessMap: orm,
+        // Satin-honed dark basalt on the sarcophagus catches subtle warm firelight specular without looking glossy
+        roughness: isGranite ? 0.50 : 1,
+        metalness: 1,
+        lightMap: light,
+        lightMapIntensity: 0,
+        emissive: new THREE.Color(def.emissive[0], def.emissive[1], def.emissive[2]),
+        emissiveIntensity: 0,
+      });
+      // Metal has no diffuse share, so the baked firelight would not show on the gold: let metal throw back its
+      // share of the same sheet (a blurred mirror of the room's firelight), still zero when the fires are out.
+      // For dark basalt (burial_granite), also add a subtle warm firelight grazing sheen (zero when fires are out).
+      // For flagstones (burial_stone), add subtle multiplicative contact darkening (AO) under the flanking jar bases.
+      // For hammered gold walls (burial_gold), shift from dark copper toward luminous antique champagne gold with subtle soot patina.
+      finishBurialChamberMaterial(mat, name);
       disposables.push(mat);
       materials.set(name, mat);
     }),
