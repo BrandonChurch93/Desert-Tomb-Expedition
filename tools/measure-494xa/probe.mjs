@@ -137,10 +137,10 @@ export const PROBE_SCRIPT = `(() => {
   // frame before and at its own end (performance.memory; exact only with --enable-precise-memory-info, env DTE_HEAP=1),
   // the browser's own long-task entries of 500 ms or more, and the page time and cost of every read the test makes
   // of this probe (take), so that a long frame can be set against garbage collection and against the test's own work.
-  const longF = []; const longT = []; const pulls = []; let heapPrev = null;
+  const longF = []; const longT = []; const longA = []; const pulls = []; let heapPrev = null;
   const heapNow = () => { try { return performance.memory ? performance.memory.usedJSHeapSize : null; } catch (e) { return null; } };
   if (CAUSE && window.PerformanceObserver) {
-    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.duration >= 400 && longT.length < 300) longT.push([Math.round(e.startTime), Math.round(e.duration), e.name, (e.attribution && e.attribution[0] && e.attribution[0].containerType) || '']); }).observe({ entryTypes: ['longtask'] }); } catch (e) { /* no long-task entries in this browser */ }
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { if (longA.length < 20000) longA.push([Math.round(e.startTime * 10) / 10, Math.round(e.duration * 10) / 10]); if (e.duration >= 400 && longT.length < 300) longT.push([Math.round(e.startTime), Math.round(e.duration), e.name, (e.attribution && e.attribution[0] && e.attribution[0].containerType) || '']); } }).observe({ entryTypes: ['longtask'] }); } catch (e) { /* no long-task entries in this browser */ }
   }
   // 'calls' run only (DTE_SPLIT=calls): where the script time of a frame goes. Every WebGL2 and 2D-canvas call of the
   // page is timed as it runs and summed by call name, per area (key: p or n for presenting or not, the area id, e for
@@ -296,7 +296,7 @@ export const PROBE_SCRIPT = `(() => {
     /** Hands over what was recorded since the last call (frames are removed, samples and marks are kept by index). */
     /** Cause run: the use record of every program built (see useAll above). */
     uses() { return useAll; },
-    take() { const tk0 = performance.now(); if (CAUSE && pulls.length < 4000) pulls.push(Math.round(tk0)); const r = rows.splice(0); return { gcq: CAUSE ? { longF, longT, pulls } : null, now: performance.now(), origin: performance.timeOrigin, frames, rows: r, samples: samples.slice(), marks: marks.slice(), inv: inv.slice(), gpu: gpu.splice(0), split: splitInfo, links: linkList.splice(0), calls: SPLIT === 'calls' ? { by: callsBy, frames: callsFrames, slow: callsSlow } : null, draws: DR ? { kept: DR.kept, tot: DR.tot } : null }; },
+    take() { const tk0 = performance.now(); if (CAUSE && pulls.length < 4000) pulls.push(Math.round(tk0)); const r = rows.splice(0); return { gcq: CAUSE ? { longF, longT, longA, pulls } : null, now: performance.now(), origin: performance.timeOrigin, frames, rows: r, samples: samples.slice(), marks: marks.slice(), inv: inv.slice(), gpu: gpu.splice(0), split: splitInfo, links: linkList.splice(0), calls: SPLIT === 'calls' ? { by: callsBy, frames: callsFrames, slow: callsSlow } : null, draws: DR ? { kept: DR.kept, tot: DR.tot } : null }; },
     /** What the test's own reads of the page cost, in ms each (they run between frames and lengthen the gaps). */
     harnessCost() { const d = window.__DTE__; const time = (f) => { const t0 = performance.now(); for (let i = 0; i < 5; i++) f(); return Math.round((performance.now() - t0) / 5 * 100) / 100; }; return { stateMs: time(() => d.state()), sessionReportMs: time(() => d.sessionReport()) }; },
   };
@@ -443,7 +443,7 @@ export function splitTable(rows, samples, gpu = [], { onlyPresenting = null } = 
  * trace events of the main thread inside the task, and the raw samples [microseconds after the task began, node]
  * with the node table [id, function, file, line, column, parent] so the figures can be re-read later.
  */
-export function longTaskProfiles(trace, prof, longT) {
+export function longTaskProfiles(trace, prof, longT, opt = {}) {
   const m = (trace || []).find((e) => typeof e.name === 'string' && e.name.startsWith('p494sync:'));
   if (!m) return { error: 'no sync mark in the trace', tasks: [] };
   const sync = { ts: m.ts, now: Number(m.name.slice(9)) };
@@ -465,12 +465,35 @@ export function longTaskProfiles(trace, prof, longT) {
   const main = trace.filter((e) => e.pid === m.pid && e.tid === m.tid && e.ph === 'X' && e.dur > 0);
   const key = (n) => `${n[1] || '(anonymous)'}|${n[2]}|${n[3]}|${n[4]}`;
   const top = (o, k) => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, k).map(([q, v]) => [Math.round(v / 100) / 10, ...q.split('|')]);
+  const lower = (arr, ts, f) => { let lo = 0; let hi = arr.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (f(arr[mid]) < ts) lo = mid + 1; else hi = mid; } return lo; };
+  // Lead order file 78: EVERY long task of the page (50 ms or more, opt.all = [page ms at start, ms]) is split by where its
+  // sampled self time lies: emu = a function of a script without a file that is not a WebGL call (the emulator, added to
+  // the page as text: onDeviceFrame); gl = inside a WebGL call (the probe's wrapper C.*: the time is the browser's);
+  // app = a file of the built game (assets/: game code and the three.js library); gc; other. With the time inside
+  // animation-frame callbacks and the three functions with the most self time that are not of the emulator.
+  const fa = main.filter((e) => e.name === 'FireAnimationFrame').sort((x, y) => x.ts - y.ts);
+  const cls = (nd) => { const fn = nd[1] || ''; const f = nd[2] || ''; if (fn === '(garbage collector)') return 'gc'; if (fn.startsWith('(')) return 'other'; if (f.includes('/assets/')) return 'app'; if (!f) return fn.startsWith('C.') ? 'gl' : 'emu'; return 'other'; };
+  const r1 = (v) => Math.round(v / 100) / 10;
+  const all = [];
+  for (const [start, dur] of opt.all || []) {
+    const t0 = sync.ts + (start - sync.now) * 1000; const t1 = t0 + dur * 1000; const c = { emu: 0, gl: 0, app: 0, gc: 0, other: 0 }; const self = {};
+    for (let i = lower(st, t0, (x) => x[0]); i < st.length && st[i][0] < t1; i++) {
+      const w = Math.max(0, Math.min((i + 1 < st.length ? st[i + 1][0] : t1), t1) - st[i][0]); const nd = nodes.get(st[i][1]) || [0, '(unknown)', '', -1, -1, 0, '']; const k = cls(nd); c[k] += w;
+      if (k === 'app' || k === 'gl') { const kk = key(nd); self[kk] = (self[kk] || 0) + w; }
+    }
+    let cb = 0; for (let i = Math.max(0, lower(fa, t0, (e) => e.ts) - 1); i < fa.length && fa[i].ts < t1; i++) cb += Math.max(0, Math.min(fa[i].ts + fa[i].dur, t1) - Math.max(fa[i].ts, t0));
+    all.push({ startMs: start, ms: dur, frameCbMs: r1(cb), emuMs: r1(c.emu), glMs: r1(c.gl), appMs: r1(c.app), gcMs: r1(c.gc), otherMs: r1(c.other), top: top(self, 3).map((q) => [q[0], q[1], String(q[2]).split('/').pop(), q[3], q[4]]) });
+  }
+  // The full profile is also kept for the worst of them outside the emulator kind (by ms less the emulator's share) that
+  // lie in opt.span = [page ms from, to] (while presenting), opt.extra of them, when not already in longT.
+  const inSpan = (t) => !opt.span || (t.startMs >= opt.span[0] && t.startMs <= opt.span[1]);
+  const more = all.filter((t) => inSpan(t) && t.ms - t.emuMs >= 50 && !(longT || []).some((q) => Math.abs(q[0] - t.startMs) < 2)).sort((x, y) => (y.ms - y.emuMs) - (x.ms - x.emuMs)).slice(0, opt.extra || 0).map((t) => [t.startMs, t.ms, 'self', 'worst outside the emulator kind']);
   const tasks = [];
-  for (const [start, dur, name, container] of longT || []) {
+  for (const [start, dur, name, container] of [...(longT || []), ...more].sort((x, y) => x[0] - y[0])) {
     const t0 = sync.ts + (start - sync.now) * 1000; const t1 = t0 + dur * 1000;
     const self = {}; const total = {}; const byFile = {}; const leaf = {}; const raw = []; const used = new Set(); let n = 0; let sampled = 0;
-    for (let i = 0; i < st.length; i++) {
-      const [ts, id] = st[i]; if (ts < t0 || ts >= t1) continue;
+    for (let i = lower(st, t0, (x) => x[0]); i < st.length && st[i][0] < t1; i++) {
+      const [ts, id] = st[i];
       const w = Math.max(0, Math.min((i + 1 < st.length ? st[i + 1][0] : t1), t1) - ts); n++; sampled += w;
       const nd = nodes.get(id) || [id, '(unknown)', '', -1, -1, 0, '']; const k = key(nd);
       self[k] = (self[k] || 0) + w; byFile[nd[2] || `(${nd[1] || 'no file'})`] = (byFile[nd[2] || `(${nd[1] || 'no file'})`] || 0) + w; leaf[id] = (leaf[id] || 0) + w;
@@ -489,7 +512,7 @@ export function longTaskProfiles(trace, prof, longT) {
       raw, nodes: [...used].map((id) => nodes.get(id)).filter(Boolean),
     });
   }
-  return { profiles: use.length, profileOfMainThread: mine.length > 0, samplesAll: st.length, medianSampleGapUs: st.length > 2 ? st.slice(1).map((x, i) => x[0] - st[i][0]).sort((x, y) => x - y)[Math.floor((st.length - 1) / 2)] : null, tasks };
+  return { profiles: use.length, profileOfMainThread: mine.length > 0, samplesAll: st.length, medianSampleGapUs: st.length > 2 ? st.slice(1).map((x, i) => x[0] - st[i][0]).sort((x, y) => x - y)[Math.floor((st.length - 1) / 2)] : null, tasks, all };
 }
 
 /** Walks a trace buffer (JSON, "traceEvents":[...] or a bare array) event by event without making one string of it. */

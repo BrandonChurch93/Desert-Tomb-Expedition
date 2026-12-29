@@ -65,6 +65,11 @@ const PAGE_QUERY = process.env.DTE_PAGE_QUERY || ''; meta.pageQuery = PAGE_QUERY
 // still on, then after the session is ended by the page's own button (as tools/lib/emulator.mjs exit() does), then
 // opened by a press on the link. All of it happens after the last frame read of the walk, so no frame figure of the
 // run comes from it. Two stills of the opened report: one at the run's own window size, one at a larger window.
+// DTE_READY=<expression of the page> (Lead order file 78: a head with the loader fix says by a page flag when everything is
+// downloaded and built): the drive's own wait for the Enter VR button (#xr-enter) first waits, up to DTE_READY_S seconds
+// (300), until the expression is true, so that the session is entered only then, as a player would. The drive is not
+// touched. Kept: how long the page took to say ready, and the flag's value when the button was pressed.
+const READY = process.env.DTE_READY || ''; meta.readyExpr = READY || null;
 const SREP = /(^|&)sessionReport=1(&|$)/.test(PAGE_QUERY); meta.sessionReportRead = SREP; let ending = false;
 const SREP_READ = "(() => { const g = (i) => document.getElementById(i); const l = g('xr-session-report-link'), pn = g('xr-session-report-panel'), b = g('xr-session-report-body'); let stored = null; try { stored = localStorage.getItem('dte.xrSessionReport.v1'); } catch (e) { stored = 'UNREADABLE ' + e.message; } const rect = (el) => { if (!el) return null; const q = el.getBoundingClientRect(); return [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]; }; let presenting = null; try { presenting = !!window.__DTE__.sessionReport().presenting; } catch (e) { presenting = 'UNREADABLE'; } return { link: !!l, linkShown: !!l && getComputedStyle(l).display !== 'none', linkText: l ? l.textContent : null, linkRect: rect(l), panel: !!pn, panelShown: !!pn && getComputedStyle(pn).display !== 'none', panelRect: rect(pn), body: b ? b.textContent : null, stored, presenting, enterText: g('xr-enter') ? g('xr-enter').textContent : null, needsRect: rect(g('xr-needs')), search: location.search, webdriver: navigator.webdriver, inner: [window.innerWidth, window.innerHeight] }; })()";
 const sessionReportRead = async (p) => {
@@ -139,7 +144,14 @@ const longTaskTable = () => {
   // covers (a page call of the drive script that runs long gives no long-task entry in this browser: local test, order 76).
   const q = meta.gcq || {}; const lt0 = q.longT || [];
   const gaps = (q.longF || []).filter((f) => f[1] - f[3] >= 400 && !lt0.some((e) => Math.min(e[0] + e[1], f[0]) - Math.max(e[0], f[0] - f[1]) >= 0.5 * f[1])).map((f) => [f[0] - f[1], f[1], 'frame gap without a long-task entry', '']);
-  let lt; try { lt = longTaskProfiles(trace, prof, [...lt0, ...gaps].sort((x, y) => x[0] - y[0])); } catch (e) { return { error: String(e.message || e).slice(0, 300) }; }
+  // Order file 78: the span of the headset session on the page's clock (first to last frame of a sample that presents), every
+  // long task of 50 ms or more split by kind, and the full profile of the eight worst outside the emulator kind in the span.
+  let p0 = null; let p1 = null; for (const r of rowsAll) { const sm = samples[r[2]]; if (sm && sm.p) { if (p0 === null) p0 = r[0] - r[1]; p1 = r[0]; } }
+  const span = p0 === null ? null : [Math.round(p0), Math.round(p1)];
+  let lt; try { lt = longTaskProfiles(trace, prof, [...lt0, ...gaps].sort((x, y) => x[0] - y[0]), { all: q.longA || [], span, extra: 8 }); } catch (e) { return { error: String(e.message || e).slice(0, 300) }; }
+  lt.presentingSpanMs = span;
+  // where the walker stood when each task ended: the sample of the first frame that ended after the task
+  { let i = 0; for (const t of lt.all || []) { while (i < rowsAll.length && rowsAll[i][0] < t.startMs + t.ms) i++; const sm = samples[(rowsAll[Math.min(i, rowsAll.length - 1)] || [])[2]] || {}; t.area = sm.a ?? null; t.state = sm.s ?? null; t.tick = sm.tick ?? null; t.presenting = !!span && t.startMs >= span[0] && t.startMs <= span[1]; } }
   const o = meta.pageTimeOrigin || 0;
   for (const t of lt.tasks) {
     const s0 = o + t.startMs; const s1 = s0 + t.ms; const rel = (c) => [c[0], Math.round((c[1] - s0) * 10) / 10, c[2] === null ? null : Math.round((c[2] - c[1]) * 10) / 10, c[3]];
@@ -164,6 +176,23 @@ chromium.launch = async (opts) => {
     const newPage0 = context.newPage.bind(context);
     context.newPage = async () => {
       const p = await newPage0();
+      if (READY) {
+        const wfs0 = p.waitForSelector.bind(p); const click0 = p.click.bind(p);
+        p.waitForSelector = async (sel, o) => {
+          if (sel === '#xr-enter' && !meta.readyWait) await own.run('probe', async () => {
+            const t0 = Date.now(); const rw = meta.readyWait = { expr: READY, ok: false };
+            try { rw.atStart = await p.evaluate(`(() => { try { return String(${READY}); } catch (e) { return 'ERROR ' + e.message; } })()`); } catch (e) { rw.atStart = 'UNREADABLE'; }
+            try { await p.waitForFunction(`(() => { try { return !!(${READY}); } catch (e) { return false; } })()`, null, { timeout: Number(process.env.DTE_READY_S || 300) * 1000, polling: 100 }); rw.ok = true; } catch (e) { rw.error = String((e && e.message) || e).split('\n')[0].slice(0, 200); }
+            rw.waitMs = Date.now() - t0;
+            try { rw.pageMsAtReady = await p.evaluate(() => Math.round(performance.now())); rw.card = await p.evaluate(() => { const n = document.getElementById('xr-needs'); const b = document.getElementById('xr-enter'); return { card: n ? n.textContent.slice(0, 300) : null, button: b ? b.textContent : null, disabled: b ? !!b.disabled : null }; }); } catch (e) { /* kept as far as read */ }
+          });
+          return wfs0(sel, o);
+        };
+        p.click = async (sel, o) => {
+          if (sel === '#xr-enter' && meta.readyWait && meta.readyWait.atPress === undefined) { try { meta.readyWait.atPress = await own.run('probe', () => p.evaluate(`(() => { try { return String(${READY}); } catch (e) { return 'ERROR ' + e.message; } })()`)); } catch (e) { meta.readyWait.atPress = 'UNREADABLE'; } }
+          return click0(sel, o);
+        };
+      }
       if (PAGE_QUERY) { const goto0 = p.goto.bind(p); p.goto = (url, o) => goto0(String(url) + (String(url).includes('?') ? '&' : '?') + PAGE_QUERY, o); }
       await p.addInitScript({ content: (HOOK ? SCENE_HOOK : '') + (CAUSE ? 'window.__P494_CAUSE__ = true;\n' : '') + (SPLIT ? `window.__P494_SPLIT__ = ${JSON.stringify(SPLIT)};\n` : '') + (NOCLEAR ? "(() => { const t = setInterval(() => { if (window.__EMU__) { window.__EMU__.frameClearEnabled = false; window.__P494_NOCLEAR_SET__ = true; clearInterval(t); } }, 5); })();\n" : '') + PROBE_SCRIPT });
       if (CAUSE && !tracing) { try { await browser.startTracing(p, { categories: LT ? ['-*', 'devtools.timeline', 'disabled-by-default-v8.cpu_profiler', 'blink.user_timing'] : ['-*', 'v8', 'disabled-by-default-v8.gc', 'disabled-by-default-v8.compile', 'blink.user_timing'] }); tracing = true; } catch (e) { meta.traceError = String(e.message || e).slice(0, 200); } }
