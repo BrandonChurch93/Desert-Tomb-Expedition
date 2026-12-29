@@ -55,17 +55,19 @@ const say = (line: string): void => { lines.push(line); console.log(`CAMPSWEEP $
 const ALL = buildLayoutColliders() as BoxCollider[];
 const STOPS = ALL.filter((c) => c.active && (c.category === 'wall' || c.category === 'obstacle'));
 
-/** How far a round of RADIUS at [x, z] reaches into a box in plan (0 or less: clear of it). The step's own turn of the box. */
+/** How far a round of RADIUS at [x, z] reaches into a box (respecting cornerRadius) in plan (0 or less: clear of it). The step's own turn of the box. */
 function reachInto(c: BoxCollider, x: number, z: number): number {
   const turn = c.drawnYaw ? -c.turnYRad : c.turnYRad;
   const dx = x - c.centre[0], dz = z - c.centre[2];
   const cos = Math.cos(-turn), sin = Math.sin(-turn);
   const lx = dx * cos - dz * sin, lz = dx * sin + dz * cos;
   const hx = c.size[0] / 2, hz = c.size[2] / 2;
-  const ex = lx - Math.max(-hx, Math.min(hx, lx)), ez = lz - Math.max(-hz, Math.min(hz, lz));
+  const cr = Math.max(0, Math.min(c.cornerRadius ?? 0, hx, hz));
+  const ix = hx - cr, iz = hz - cr;
+  const ex = lx - Math.max(-ix, Math.min(ix, lx)), ez = lz - Math.max(-iz, Math.min(iz, lz));
   const d = Math.hypot(ex, ez);
-  if (d > 0) return RADIUS - d;
-  return RADIUS + Math.min(hx - Math.abs(lx), hz - Math.abs(lz)); // his middle is inside the box
+  if (d > 0) return RADIUS + cr - d;
+  return RADIUS + cr + Math.min(ix - Math.abs(lx), iz - Math.abs(lz)); // his middle is inside the core
 }
 /** The boxes that stand in the walker's heights at a floor of `y`. */
 const inHisHeights = (c: BoxCollider, y: number): boolean => !(c.centre[1] + c.size[1] / 2 < y + 0.15 || c.centre[1] - c.size[1] / 2 > y + EYE);

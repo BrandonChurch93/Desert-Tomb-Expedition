@@ -16,7 +16,7 @@ import { TREASURY_AMPHORAE, TREASURY_AREA_ID, TREASURY_CHESTS, TREASURY_GOLD_HEA
 import { keepOnCampSand } from '../world/camp/campSandEdge';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
 import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
-import { CAMP_CRATE_BAR_TOUCH_M, CAMP_LAMP_KEY_REACH_M, CAMP_LAMP_TOUCH_M, campLampPressLights } from '../world/camp/campTouchUse';
+import { CAMP_CRATE_BAR_TOUCH_M, CAMP_LAMP_TOUCH_M, campLampPressLights } from '../world/camp/campTouchUse';
 import { clearReadDistanceM, showBlockedPressWords, showWrongToolWords, tidyPressWords } from './press-words';
 import { treasuryChestTouchDistanceM } from '../world/treasury/spec';
 import {
@@ -1051,9 +1051,7 @@ function pressLive(
     }
     // The loose map on the camp table (or where it was let go) is taken like a tool when it is the nearest thing.
     // An unlit torch in hand at the lamp is lit first: that press is needed, the map is not.
-    const torchWaitsAtLamp = !by && !s.tools.inventory.torch.lit &&
-      (s.tools.inventory.torch.location === 'main_hand' || s.tools.inventory.torch.location === 'other_hand') &&
-      Math.hypot(24.36 - pos[0], 52.154 - pos[2]) < CAMP_LAMP_KEY_REACH_M;
+    const torchWaitsAtLamp = !by && campLampPressLights(s.tools, s.walker);
     // Crate tools hidden until their crate's model settles (Ruling 505m) or their own made model is drawn (494sn) still stand in the map's way.
     const anyCrateToolUndrawn = Boolean(
       opts?.canTakeTool &&
@@ -1069,7 +1067,7 @@ function pressLive(
       stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright, by?.headHeightM);
       return { action: 'pickup_map', detail: 'Picked up map' };
     }
-    if (bestId) {
+    if (!torchWaitsAtLamp && bestId) {
       if (bestId === 'key' && s.tools.inventory.key.location === 'pedestal') {
         sim.performAction({ kind: 'action', action: 'take_key', targetStateId: 'keyroom_trap_active', hand: by?.hand });
         s.tools.doorSealMessages = [];
