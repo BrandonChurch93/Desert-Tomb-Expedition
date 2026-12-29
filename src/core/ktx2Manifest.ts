@@ -113,6 +113,24 @@ export const PLAYABLE_KTX2_STEMS: ReadonlySet<string> = new Set([
   'ramp/trap_dart_albedo',
   'ramp/trap_dart_normal',
   'ramp/trap_dart_orm',
+  // 17 Treasury & props maps (Order 222)
+  'props/brush_albedo',
+  'props/brush_normal',
+  'props/brush_orm',
+  'props/canopic_jar_albedo',
+  'props/canopic_jar_normal',
+  'props/canopic_jar_orm',
+  'props/offering_bowl_albedo',
+  'props/offering_bowl_normal',
+  'props/offering_bowl_orm',
+  'props/scarab_relic_albedo',
+  'props/scarab_relic_normal',
+  'props/scarab_relic_orm',
+  'props/urn_terracotta_albedo',
+  'props/urn_terracotta_normal',
+  'props/urn_terracotta_orm',
+  'treasury/clay_jars_albedo',
+  'treasury/clay_jars_normal',
 ]);
 
 /**
