@@ -76,6 +76,7 @@ describe('Order 204 + 210: desktop floating prompts reach, centering, and contro
     s.walker.x = 0;
     s.walker.z = -106.2;
     s.mechanisms.sarcophagusUnlocked = false;
+    s.tools.inventory.key.location = 'rides_at';
     const unlock = liveInteractionPrompts(s, 1.65, false).find((p) => p.text === 'E: Unlock sarcophagus');
     expect(unlock).toBeDefined();
     expect(unlock!.walkerDistanceM).toBeLessThanOrEqual(1.25);

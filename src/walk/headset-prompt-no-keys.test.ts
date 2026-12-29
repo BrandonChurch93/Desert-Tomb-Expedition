@@ -116,6 +116,7 @@ describe('Headset session prompts never name keyboard keys or mouse', () => {
           s.walker.x = -0.5; s.walker.y = -3.0; s.walker.z = -108.5;
           s.mechanisms.burialOilLit = true;
           s.mechanisms.sarcophagusUnlocked = false;
+          s.tools.inventory.key.location = 'rides_at';
         },
         expectSubstring: 'unlock sarcophagus',
       },

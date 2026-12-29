@@ -119,4 +119,66 @@ describe('Burial Chamber dais-front first cue (Order 278)', () => {
     expect(maskSide[0].worldPosition[0]).toBeCloseTo(-1.312, 3);
     expect(maskSide[0].worldPosition[2]).toBeCloseTo(-111.0, 3);
   });
+
+  it('Order 292: with pry bar in right hand and tomb key carried, E unlocks from every spot where E: Unlock sarcophagus shows (including z = -105.4)', () => {
+    for (const z of [-105.4, -106.2, -108.63]) {
+      const sim = setupAtDaisFront(true);
+      sim.state.walker.x = 0;
+      sim.state.walker.z = z;
+      sim.state.tools.inventory.prybar.location = 'main_hand';
+      sim.state.tools.inventory.torch.location = 'other_hand';
+      sim.state.tools.inventory.key.location = 'rides_at';
+
+      const prompts = liveInteractionPrompts(sim.state, NUMS.eyeHeightM, false);
+      expect(prompts.map((p) => p.text)).toContain('E: Unlock sarcophagus');
+
+      const res = interactLive(sim, NUMS);
+      expect(res.action).toBe('unlock_sarcophagus');
+      expect(sim.state.mechanisms.sarcophagusUnlocked).toBe(true);
+      expect(sim.state.tools.inventory.prybar.location).toBe('main_hand');
+    }
+
+    // Outside unlock reach: neither line shows nor E unlocks
+    const farSim = setupAtDaisFront(true);
+    farSim.state.walker.x = 0;
+    farSim.state.walker.z = -104.8;
+    farSim.state.tools.inventory.prybar.location = 'main_hand';
+    farSim.state.tools.inventory.key.location = 'rides_at';
+    expect(liveInteractionPrompts(farSim.state, NUMS.eyeHeightM, false).some((p) => p.text.includes('Unlock'))).toBe(false);
+    expect(interactLive(farSim, NUMS).action).toBe('none');
+  });
+
+  it('Order 292: without the tomb key, shows "Locked. You need the tomb key from the Key Room" and never E: Unlock', () => {
+    const sim = setupAtDaisFront(true);
+    sim.state.walker.x = 0;
+    sim.state.walker.z = -108.63;
+    sim.state.tools.inventory.key.location = 'pedestal';
+
+    const desktop = liveInteractionPrompts(sim.state, NUMS.eyeHeightM, false);
+    expect(desktop.map((p) => p.text)).toEqual(['Locked. You need the tomb key from the Key Room']);
+    expect(desktop.some((p) => p.text.includes('E: Unlock'))).toBe(false);
+
+    const headsetRaw = liveInteractionPrompts(sim.state, NUMS.eyeHeightM, true, NUMS);
+    expect(headsetRaw).toHaveLength(1);
+    expect(formatSessionInteractionPrompt(headsetRaw[0], true, 'hand').text).toBe('Locked. You need the tomb key from the Key Room');
+    expect(formatSessionInteractionPrompt(headsetRaw[0], true, 'controller').text).toBe('Locked. You need the tomb key from the Key Room');
+  });
+
+  it('Order 292: desktop Lid and Mask prompts match E action parity (every spot showing the line performs the action)', () => {
+    for (const [x, z] of [[0, -106.2], [0, -108.63], [-1.312, -110.25]] as const) {
+      const sim = setupAtDaisFront(true);
+      sim.state.walker.x = x;
+      sim.state.walker.z = z;
+      sim.state.mechanisms.sarcophagusUnlocked = true;
+      sim.state.mechanisms.sarcophagusLidOpenProgress = 0;
+
+      expect(liveInteractionPrompts(sim.state, NUMS.eyeHeightM, false).map((p) => p.text)).toContain('E: Push sarcophagus lid');
+      expect(interactLive(sim, NUMS).action).toBe('push_sarcophagus_lid');
+
+      sim.state.mechanisms.sarcophagusLidOpenProgress = 1;
+      sim.state.tools.inventory.mask.location = 'sarcophagus';
+      expect(liveInteractionPrompts(sim.state, NUMS.eyeHeightM, false).map((p) => p.text)).toContain('E: Lift golden mask');
+      expect(interactLive(sim, NUMS).action).toBe('lift_mask');
+    }
+  });
 });
