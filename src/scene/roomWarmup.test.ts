@@ -924,6 +924,12 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     expect((curtain.material as THREE.MeshLambertMaterial).customProgramCacheKey()).toBe(
       'MeshLambertMaterial_escape_sand_curtain_camfade_v4',
     );
+    const bowlEnvProxy = proxies.meshes.find((o) => o.name === 'tomb_prop_offering_bowl_pbr_envmap_warmup_proxy') as THREE.Mesh | undefined;
+    const holderEnvProxy = proxies.meshes.find((o) => o.name === 'hands_forged_iron_holder_glb_envmap_warmup_proxy') as THREE.Mesh | undefined;
+    expect(bowlEnvProxy).toBeDefined();
+    expect(holderEnvProxy).toBeDefined();
+    expect((bowlEnvProxy!.material as THREE.MeshStandardMaterial).envMap?.mapping).toBe(THREE.CubeUVReflectionMapping);
+    expect((holderEnvProxy!.material as THREE.MeshStandardMaterial).envMap?.mapping).toBe(THREE.CubeUVReflectionMapping);
 
     const sand = byMatName.get('escape_hero_sand_mounds_pbr') as THREE.Mesh;
     expect(sand.geometry.getAttribute('galleryDrift')).toBeDefined();
