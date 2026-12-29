@@ -1053,4 +1053,81 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     geom.dispose();
     for (const mat of mats) mat.dispose();
   });
+
+  it('Order 310: XR Phase B JIT draws each slice into an isXRRenderTarget offscreen FBO with matching outputColorSpace and restores XR state', async () => {
+    const q = new EngineWarmupQueue();
+    const scene = new THREE.Scene();
+    const worldRoot = new THREE.Group();
+    const group = new THREE.Group();
+    group.userData.areaId = '6';
+    const mat = new THREE.MeshStandardMaterial({ name: 'keyroom_wall_pbr' });
+    const geom = new THREE.BoxGeometry(1, 1, 1);
+    const mesh = new THREE.Mesh(geom, mat);
+    mesh.name = 'keyroom_wall_mesh';
+    group.add(mesh);
+    worldRoot.add(group);
+    scene.add(worldRoot);
+
+    let curTarget: THREE.WebGLRenderTarget | null = null;
+    const jitDraws: Array<{
+      isXrTarget: boolean;
+      colorSpace: string;
+      xrEnabledDuringDraw: boolean;
+    }> = [];
+    const xr = { enabled: true, isPresenting: true };
+    const renderer: WarmupRendererLike = {
+      toneMapping: THREE.CustomToneMapping,
+      outputColorSpace: THREE.SRGBColorSpace,
+      capabilities: { maxSamples: 4 },
+      xr,
+      getRenderTarget: () => curTarget,
+      setRenderTarget: (t) => { curTarget = t; },
+      render: () => {
+        jitDraws.push({
+          isXrTarget: Boolean((curTarget as (THREE.WebGLRenderTarget & { isXRRenderTarget?: boolean }) | null)?.isXRRenderTarget),
+          colorSpace: curTarget?.texture.colorSpace ?? '',
+          xrEnabledDuringDraw: xr.enabled,
+        });
+      },
+      compile: () => new Set(),
+      compileAsync: (obj) => Promise.resolve(obj),
+    };
+    const cam = new THREE.PerspectiveCamera();
+
+    // Frame 1: Phase A compileAsync
+    const r1 = q.stepFrame({
+      frameToken: 1,
+      renderer,
+      scene,
+      camera: cam,
+      worldRoot,
+      activeRoomSlots: [{ id: 'pillarsBridgeK14', areaIds: ['6'], batchSize: 1 }],
+    });
+    expect(r1.phase).toBe('compile');
+    await Promise.resolve();
+    await Promise.resolve();
+
+    // Frame 2: Phase B JIT draw into isXRRenderTarget offscreen FBO
+    const r2 = q.stepFrame({
+      frameToken: 2,
+      renderer,
+      scene,
+      camera: cam,
+      worldRoot,
+      activeRoomSlots: [{ id: 'pillarsBridgeK14', areaIds: ['6'], batchSize: 1 }],
+    });
+    expect(r2.phase).toBe('jit');
+    expect(jitDraws).toHaveLength(1);
+    expect(jitDraws[0]).toEqual({
+      isXrTarget: true,
+      colorSpace: THREE.SRGBColorSpace,
+      xrEnabledDuringDraw: false,
+    });
+    expect(xr.enabled).toBe(true);
+    expect(curTarget).toBeNull();
+
+    q.reset();
+    geom.dispose();
+    mat.dispose();
+  });
 });
