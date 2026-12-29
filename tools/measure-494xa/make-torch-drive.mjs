@@ -9,6 +9,81 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const TOOLS = join(dirname(fileURLToPath(import.meta.url)), '..');
 let src = readFileSync(join(TOOLS, 'emulator-full-playthrough-494tc.mjs'), 'utf8');
+// ---- Second file (Lead order of Dec 28, 9:08 PM, orders file 93): the same drive with ONE other block added, written to
+// tools/emulator-full-playthrough-494tc-touch-walltorches.generated.mjs. In the Gallery the wearer walks beside each
+// wall torch and holds the hand that carries the lit torch up to the torch's fire point, within arm's length of the
+// head: the game lights a wall torch when that hand comes within its touch radius (src/walk/session-input.ts, SP18),
+// with no press. Pillars 2 to 6 before the scorpion's line, the rest after the fight. Up to 3 tries a torch: try 2
+// stands nearer, try 3 also presses the trigger of the torch hand (controllers only). A torch that is not lit after
+// 3 tries stops the walk. No state is patched and the walker is not placed.
+{
+  let t = src;
+  const putT = (find, add, before) => { if (!t.includes(find)) throw new Error('marker not found: ' + find); t = t.replace(find, before ? add + find : find + add); };
+  const TOUCH = `
+    // ---- 494xa: wall torches lit by touch with the carried lit torch (added by tools/measure-494xa/make-torch-drive.mjs) ----
+    const TZ494 = [-77.35, -80.85, -84.35, -87.85, -91.35, -94.85, -98.35, -101.85];
+    const touchLog494 = [];
+    const mk494 = (l) => e.page.evaluate((x) => window.__P494__ && window.__P494__.mark(x), l);
+    const holdWall494 = async (ms) => { const t0 = await e.page.evaluate(() => performance.now()); while ((await e.page.evaluate(() => performance.now())) - t0 < ms) await e.step(8, 4); };
+    const touchTorches494 = async (from, to) => {
+      for (let i = from; i <= to; i++) for (const side of [-1, 1]) {
+        const idx = (side < 0 ? 0 : 8) + i;
+        let q = await state();
+        if (q.m.galleryTorchesLit[idx]) continue;
+        const fire = [side * 3.4, -1.0, TZ494[i]];
+        const row = { idx, side: side < 0 ? 'left' : 'right', pillar: i + 2, tries: 0, lit: false, by: null };
+        for (let n = 1; n <= 3 && !row.lit; n++) {
+          row.tries = n;
+          await go([side * (n === 1 ? 2.6 : 2.8), TZ494[i] + (i === 7 ? 0.3 : 0)], { stop: n === 1 ? 0.2 : 0.1, maxS: 15 });
+          await w.lookAt(fire);
+          await w.setHead([0, 1.6, 0]);
+          const rr = await e.report();
+          const head = [rr.rig.x, rr.rig.y + 1.6, rr.rig.z];
+          const d = [fire[0] - head[0], fire[1] - head[1], fire[2] - head[2]];
+          const len = Math.hypot(d[0], d[1], d[2]);
+          const k = Math.min(1, (ARM_M - 0.03) / len);
+          const pt = [head[0] + d[0] * k, head[1] + d[1] * k, head[2] + d[2] * k];
+          await mk494('torch_try:' + idx + ':' + n);
+          const a0 = rr.actions.length;
+          const far = await w.hand('left', pt);
+          await e.step(6, 2);
+          q = await state();
+          let by = 'touch';
+          if (!q.m.galleryTorchesLit[idx] && n === 3 && kind !== 'hand') { await w.use('left'); await e.step(2, 2); q = await state(); by = 'touch+trigger'; }
+          row.far = f3(far); row.gap = f3(len * (1 - k)); row.pos = [f3(rr.walker.x), f3(rr.walker.z)];
+          row.acts = (await e.report()).actions.slice(a0).map((a) => a.action).join('+');
+          row.torch = q.inv.torch.location + (q.inv.torch.lit ? ' lit' : ' unlit'); row.area = q.areaId; row.state = q.stateId;
+          if (q.m.galleryTorchesLit[idx]) { row.lit = true; row.by = by; row.tick = q.tick; await mk494('torch_lit:' + idx + ':' + n); }
+          // The wearer looks straight at the first torch that caught for 2.2 s (the still is taken 1.5 s after it lights).
+          if (row.lit && touchLog494.length === 0) { await w.lookAt(fire, true); await holdWall494(2200); }
+          await upright();
+        }
+        row.litCount = q.m.galleryTorchesLit.filter(Boolean).length;
+        touchLog494.push(row);
+        console.log('494XA | torch ' + JSON.stringify(row));
+        if (!row.lit) {
+          logStep('7', 'wall_torch_touch_494xa', false, 'torch ' + idx + ' not lit in 3 tries: ' + JSON.stringify(row), { walker: q.walker });
+          throw new Error('STOP at Area 7 wall_torch_touch_494xa: torch ' + idx + ' not lit in 3 tries');
+        }
+      }
+    };
+    await touchTorches494(0, 4);
+    s = await state();
+    logStep('7', 'wall_torches_first_494xa', true, 'lit=' + s.m.galleryTorchesLit.filter(Boolean).length + ' of ' + s.m.galleryTorchesLit.length + ' tries=' + touchLog494.map((x) => x.tries).join(',') + ' by=' + [...new Set(touchLog494.map((x) => x.by))].join('/'), { walker: s.walker });
+`;
+  putT("    await go([-1.2, -85.0], { stop: 0.35, run: true });\n    await go([0, -95.2], { stop: 0.35, run: true });\n    s = await state();\n    let strikes = 0;", TOUCH, true);
+  putT("    if (!s.m.scorpionDefeated) throw new Error('STOP at Area 7 scorpion_defeated');\n", `    await touchTorches494(0, 7);
+    s = await state();
+    logStep('7', 'wall_torches_all_494xa', s.m.galleryTorchesLit.every(Boolean), 'lit=' + s.m.galleryTorchesLit.filter(Boolean).length + ' of ' + s.m.galleryTorchesLit.length + ' tries=' + touchLog494.map((x) => x.tries).join(',') + ' by=' + [...new Set(touchLog494.map((x) => x.by))].join('/') + ' far=' + touchLog494.map((x) => x.far).join(',') + ' gap=' + touchLog494.map((x) => x.gap).join(','), { walker: s.walker });
+    // After the last torch the wearer turns and looks back up the Gallery for 2.5 s (the still is taken 1.5 s after it lights).
+    await w.lookAt([-1.5, -1.9, -80.0]);
+    await holdWall494(2500);
+    await upright();
+`, false);
+  const touchPath = join(TOOLS, 'emulator-full-playthrough-494tc-touch-walltorches.generated.mjs');
+  writeFileSync(touchPath, t);
+  console.log('494XA | wrote ' + touchPath);
+}
 const put = (find, add, before) => { if (!src.includes(find)) throw new Error('marker not found: ' + find); src = src.replace(find, before ? add + find : find + add); };
 const HELPER = `
     // ---- 494xa: the wall-torch pass (added by tools/measure-494xa/make-torch-drive.mjs) ----

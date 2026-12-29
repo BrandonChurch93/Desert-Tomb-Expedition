@@ -138,6 +138,7 @@ export const PROBE_SCRIPT = `(() => {
   // the scorpion fight. burial: in Area 8, 1 s after the lid stands open (the mask lies in sight). Never in the escape.
   const STILLW = Array.isArray(window.__P494_STILLWANT__) ? window.__P494_STILLWANT__ : null; const stillDone = {};
   let swKey = '', swT = 0, sessT = -1;
+  let gtT1 = -1; let gtT16 = -1;
   const wantStill = (t, rec) => {
     if (!STILLW || !presenting) return;
     try {
@@ -148,6 +149,11 @@ export const PROBE_SCRIPT = `(() => {
       const fire = (name) => { stillDone[name] = 1; marks.push({ t: Math.round(t), label: 'still_wanted_' + name, tick: rec.tick, s: rec.s }); if (typeof window.__p494still === 'function') window.__p494still(name, Math.round(t)); };
       if (!stillDone.camp && STILLW.includes('camp') && rec.a === '1' && sessT >= 0 && t - sessT >= 1000) fire('camp');
       if (!stillDone.gallery && STILLW.includes('gallery') && rec.a === '7' && (rec.gt >= 1 || (rec.s === 'gallery_scorpion_fight' && dwell >= 1500))) fire('gallery');
+      // Lead order file 93 (Dec 28, 9:08 PM): one still 1.5 s after the first Gallery wall torch lights, one 1.5 s after the 16th.
+      if (rec.gt >= 1 && gtT1 < 0) gtT1 = t;
+      if (rec.gt >= 16 && gtT16 < 0) gtT16 = t;
+      if (!stillDone.torchfirst && STILLW.includes('torchfirst') && gtT1 >= 0 && t - gtT1 >= 1500) fire('torchfirst');
+      if (!stillDone.torchall && STILLW.includes('torchall') && gtT16 >= 0 && t - gtT16 >= 1500) fire('torchall');
       if (!stillDone.burial && STILLW.includes('burial') && rec.a === '8' && rec.s === 'burial_lid_open' && dwell >= 1000) fire('burial');
     } catch (e) { /* listening only */ }
   };
