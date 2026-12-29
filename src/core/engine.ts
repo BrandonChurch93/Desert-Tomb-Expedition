@@ -461,6 +461,7 @@ export class Engine {
   private sessionRig: THREE.Group | null = null;
   private sessionState: SessionRigState | null = null;
   private sessionInputKind: 'controller' | 'hand' = 'controller';
+  private sessionHeadHeightM: number | null = null;
   private handTurnPromptShown = false;
   private handTurnPromptRemainingTicks = 0;
   private handBeltPromptShown = false;
@@ -1263,19 +1264,23 @@ export class Engine {
     if (!this.blockout || !this.walkSim) return;
     const s = this.walkSim.state;
     if (this.mode === 'live') this.blockout.ensureUnitsForZ(s.walker.z);
+    const promptEyeHeightM =
+      this.inSession && typeof this.sessionHeadHeightM === 'number'
+        ? this.sessionHeadHeightM
+        : this.config.walk.eyeHeightM;
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : this.mode === 'live' && atWalkEnd(s)
-        ? liveRestartPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.sessionInputKind) // Ruling 538ux: at the end the end line outranks every other line
+        ? liveRestartPrompts(s, promptEyeHeightM, this.inSession, this.sessionInputKind) // Ruling 538ux: at the end the end line outranks every other line
       : [
-          ...(this.mode === 'live' ? rampDartSetBackHintPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.sessionInputKind) : []),
+          ...(this.mode === 'live' ? rampDartSetBackHintPrompts(s, promptEyeHeightM, this.inSession, this.sessionInputKind) : []),
           ...s.tools.activeMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)),
           ...s.tools.doorSealMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)),
-          ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.liveReach).map((msg) => formatSessionInteractionPrompt(msg, this.inSession, this.sessionInputKind)) : []),
-          ...(this.mode === 'live' ? sessionPickupPrompts(s, this.config.walk.eyeHeightM, this.inSession).map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)) : []),
-          ...(this.mode === 'live' && this.inSession && this.sessionInputKind === 'hand' && this.handTurnPromptRemainingTicks > 0 ? [handTurnPrompt(s, this.config.walk.eyeHeightM)] : []),
-          ...(this.mode === 'live' && this.inSession && this.handTurnPromptRemainingTicks === 0 && this.handBeltPromptRemainingTicks > 0 ? [handBeltPrompt(s, this.config.walk.eyeHeightM)] : []),
-          ...(this.mode === 'live' ? liveRestartPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.sessionInputKind) : []),
+          ...(this.mode === 'live' ? liveInteractionPrompts(s, promptEyeHeightM, this.inSession, this.liveReach).map((msg) => formatSessionInteractionPrompt(msg, this.inSession, this.sessionInputKind)) : []),
+          ...(this.mode === 'live' ? sessionPickupPrompts(s, promptEyeHeightM, this.inSession).map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)) : []),
+          ...(this.mode === 'live' && this.inSession && this.sessionInputKind === 'hand' && this.handTurnPromptRemainingTicks > 0 ? [handTurnPrompt(s, promptEyeHeightM)] : []),
+          ...(this.mode === 'live' && this.inSession && this.handTurnPromptRemainingTicks === 0 && this.handBeltPromptRemainingTicks > 0 ? [handBeltPrompt(s, promptEyeHeightM)] : []),
+          ...(this.mode === 'live' ? liveRestartPrompts(s, promptEyeHeightM, this.inSession, this.sessionInputKind) : []),
         ];
     // Ruling 538nr: in live play (desktop keys and headset hands) the scene's time is the walk tick, and the
     // units' updates run once for each new tick, as the film frame runs them: the same ticks give the same pixels.
@@ -1575,6 +1580,7 @@ export class Engine {
     this.sessionRig = rig;
     this.sessionState = newSessionRigState();
     this.sessionInputKind = 'controller';
+    this.sessionHeadHeightM = null;
     this.handTurnPromptRemainingTicks = 0;
     this.handBeltPromptRemainingTicks = 0;
     this.sessionEncounter.reset();
@@ -1634,6 +1640,7 @@ export class Engine {
     setSchedulerPresenting(false);
     this.sessionState = null;
     this.sessionInputKind = 'controller';
+    this.sessionHeadHeightM = null;
     this.handTurnPromptRemainingTicks = 0;
     this.handBeltPromptRemainingTicks = 0;
     this.sessionQueue = 0;
@@ -1656,6 +1663,10 @@ export class Engine {
   stepSession(sample: SessionSample, frameTimeMs: number): SessionFrameResult {
     const none: SessionFrameResult = { ticks: 0, actions: [] };
     if (!this.walkSim || !this.blockout || !this.sessionState) return none;
+    const headY = sample.head.position[1];
+    if (Number.isFinite(headY) && headY > 0.2) {
+      this.sessionHeadHeightM = headY;
+    }
     if (sample.left?.kind === 'hand' || sample.right?.kind === 'hand') {
       this.sessionInputKind = 'hand';
       if (!this.handTurnPromptShown) {

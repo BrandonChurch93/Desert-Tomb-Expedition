@@ -1500,19 +1500,29 @@ export function formatSessionInteractionPrompt(
   inSession: boolean,
   inputKind: 'controller' | 'hand' = 'controller',
 ): WorldMessagePlacement {
-  if (inSession && inputKind === 'hand' && msg.thing === 'prybar') {
-    if (msg.text === 'Press stone with pry bar') {
+  if (!inSession || msg.kind !== 'take') return msg;
+  if (msg.thing === 'prybar') {
+    if (inputKind === 'hand' && msg.text === 'Press stone with pry bar') {
       return { ...msg, text: RAMP_STONE_HAND_HINT_TEXT };
     }
     const handScorpion = SCORPION_CONTROLLER_TO_HAND[msg.text];
     if (handScorpion) {
-      return { ...msg, text: handScorpion };
+      return inputKind === 'hand' ? { ...msg, text: handScorpion } : msg;
     }
   }
-  if (inSession && inputKind === 'hand' && msg.thing === 'prybar' && msg.text === KEYROOM_TAKE_PRYBAR_CONTROLLER_TEXT) {
-    return { ...msg, text: KEYROOM_TAKE_PRYBAR_HAND_TEXT };
+  const text = msg.text;
+  if (/^(squeeze|pinch|pull trigger|trigger|swing|touch|belt|hold)\b/i.test(text)) {
+    if (inputKind === 'hand' && /^squeeze\b/i.test(text)) {
+      return { ...msg, text: text.replace(/^squeeze\b/i, 'Pinch') };
+    }
+    if (inputKind === 'controller' && /^pinch\b/i.test(text)) {
+      return { ...msg, text: text.replace(/^pinch\b/i, 'Squeeze') };
+    }
+    return msg;
   }
-  return msg;
+  const verb = inputKind === 'hand' ? 'Pinch' : 'Squeeze';
+  const body = text.charAt(0).toLowerCase() + text.slice(1);
+  return { ...msg, text: `${verb} to ${body}` };
 }
 
 /**
@@ -1667,7 +1677,7 @@ export function liveInteractionPrompts(
     if (chestDist3d <= TREASURY_CHEST_DESKTOP_REACH_M) {
       if (!m.treasuryChestOpened) {
         add('prybar', 'E: Pry open chest', TREASURY_CHEST_INTERACT_POS[0], -2.5, TREASURY_CHEST_INTERACT_POS[2], TREASURY_CHEST_DESKTOP_REACH_M);
-      } else if (!m.treasuryJewelTaken) {
+      } else if (!m.treasuryJewelTaken && !inSession) {
         add('prybar', 'E: Take gold scorpion jewel', TREASURY_CHEST_INTERACT_POS[0], -2.5, TREASURY_CHEST_INTERACT_POS[2], TREASURY_CHEST_DESKTOP_REACH_M);
       }
     }

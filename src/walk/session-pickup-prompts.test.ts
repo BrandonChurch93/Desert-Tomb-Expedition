@@ -125,7 +125,7 @@ describe('headset pickup prompts name squeeze (useOnly blocks controller trigger
   it('wires formatSessionPickupMessage and sessionPickupPrompts in Engine.syncBlockoutVisuals', () => {
     const engineSrc = readFileSync('src/core/engine.ts', 'utf8');
     expect(engineSrc).toContain('formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)');
-    expect(engineSrc).toContain('sessionPickupPrompts(s, this.config.walk.eyeHeightM, this.inSession)');
+    expect(engineSrc).toContain('sessionPickupPrompts(s, promptEyeHeightM, this.inSession)');
   });
 
   it('rewrites squeeze prompts to pinch for tracked hands (Ruling 538ps)', () => {
@@ -145,7 +145,7 @@ describe('headset pickup prompts name squeeze (useOnly blocks controller trigger
     const engineSrc = readFileSync('src/core/engine.ts', 'utf8');
     expect(engineSrc).toContain('handTurnPromptShown');
     expect(engineSrc).toContain('handTurnPromptRemainingTicks');
-    expect(engineSrc).toContain('handTurnPrompt(s, this.config.walk.eyeHeightM)');
+    expect(engineSrc).toContain('handTurnPrompt(s, promptEyeHeightM)');
     expect(engineSrc).toContain('this.sessionState.handTurn.didTurn');
   });
 
@@ -169,7 +169,7 @@ describe('headset pickup prompts name squeeze (useOnly blocks controller trigger
     const engineSrc = readFileSync('src/core/engine.ts', 'utf8');
     expect(engineSrc).toContain('handBeltPromptShown');
     expect(engineSrc).toContain('handBeltPromptRemainingTicks');
-    expect(engineSrc).toContain('handBeltPrompt(s, this.config.walk.eyeHeightM)');
+    expect(engineSrc).toContain('handBeltPrompt(s, promptEyeHeightM)');
     expect(engineSrc).toContain('hasHeldBeltTool(this.walkSim.state)');
   });
 });
