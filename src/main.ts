@@ -14,7 +14,15 @@ import { HEAVY_TAKE } from './testscene/take';
 import type { Input } from './walk/state';
 import { readSessionSample } from './walk/session-read';
 import { bindDesktopControls } from './ui/desktop-controls';
-import { VR_BELT_HINT, VR_NEEDS_CONTROLLERS, VR_TURN_HINT, whyNoEnterVr } from './ui/xr-why';
+import {
+  VR_BELT_HINT,
+  VR_NEEDS_CONTROLLERS,
+  VR_TURN_HINT,
+  isEmbeddedWithoutVrPermission,
+  whyNoEnterVr,
+} from './ui/xr-why';
+import { isPrepared, onPrepareProgress, prepareAllAreas } from './core/prepare';
+import { createPrepareCardController } from './ui/xr-prepare-card';
 import {
   SessionReportRecorder,
   createSessionReportWidget,
@@ -39,10 +47,15 @@ const loadingView = document.getElementById('loading');
 // While the loading screen is up nothing of the game may be played or entered (Rulings 538qw, 538qz): the walk is
 // not stepped, the keys and the mouse do nothing, and the Enter VR button is disabled until `clearLoading`.
 const loadingIsUp = () => Boolean(loadingView && loadingView.parentNode);
+let onLoadingCleared: (() => void) | null = null;
 const clearLoading = () => {
   if (loadingView && loadingView.parentNode) loadingView.remove();
-  const enter = document.getElementById('xr-enter') as HTMLButtonElement | null;
-  if (enter) enter.disabled = false;
+  if (onLoadingCleared) {
+    onLoadingCleared();
+  } else {
+    const enter = document.getElementById('xr-enter') as HTMLButtonElement | null;
+    if (enter) enter.disabled = false;
+  }
 };
 const say = (text: string) => { if (note) { note.textContent = text; note.style.display = text ? 'block' : 'none'; } };
 
@@ -90,13 +103,19 @@ async function attachWebXRButton(engine: Engine, mode: string): Promise<void> {
   let supported: boolean | null = null;
   if (hasXr) { try { supported = Boolean(await nav.xr!.isSessionSupported!('immersive-vr')); } catch { supported = null; } }
   // No button: the page says why, in one line at its top right, clear of the note at the bottom (src/ui/xr-why.ts).
-  const why = whyNoEnterVr({ secure: typeof isSecureContext === 'boolean' ? isSecureContext : true, hasXr, supported });
+  const why = whyNoEnterVr({
+    secure: typeof isSecureContext === 'boolean' ? isSecureContext : true,
+    hasXr,
+    supported,
+    embeddedNoVr: isEmbeddedWithoutVrPermission(),
+  });
   if (why) { showWhyNoEnterVr(why); return; }
 
+  const isWebdriver = Boolean((navigator as Navigator & { webdriver?: boolean }).webdriver);
   const reportEnabled = isSessionReportEnabled({
     mode,
     search: location.search,
-    webdriver: Boolean((navigator as Navigator & { webdriver?: boolean }).webdriver),
+    webdriver: isWebdriver,
   });
   let reportWidget: SessionReportWidget | null = null;
   let reportRecorder: SessionReportRecorder | null = null;
@@ -128,10 +147,26 @@ async function attachWebXRButton(engine: Engine, mode: string): Promise<void> {
     font: '14px Georgia, "Times New Roman", serif',
     cursor: 'pointer',
   });
+  let prepareStatusEl: HTMLElement | null = null;
+  const prepareCtrl = createPrepareCardController({
+    prepare: { prepareAllAreas, onPrepareProgress, isPrepared },
+    loadingUp: loadingIsUp(),
+    webdriver: isWebdriver,
+    onUpdate: (state) => {
+      btn.disabled = state.disabled;
+      btn.textContent = state.buttonLabel;
+      if (prepareStatusEl) {
+        prepareStatusEl.textContent = state.statusText;
+        prepareStatusEl.style.display = state.statusText ? 'block' : 'none';
+      }
+    },
+  });
+  onLoadingCleared = () => prepareCtrl.setLoadingUp(false);
+
   let activeSession: any = null;
   let lighterPictureOn = loadLighterPicturePref();
   btn.addEventListener('click', async () => {
-    if (loadingIsUp()) return;
+    if (loadingIsUp() || btn.disabled) return;
     if (activeSession) {
       await activeSession.end();
       return;
@@ -160,13 +195,13 @@ async function attachWebXRButton(engine: Engine, mode: string): Promise<void> {
       }
       engine.renderer.xr.enabled = true;
       await engine.renderer.xr.setSession(session);
-      btn.textContent = 'Exit VR';
+      prepareCtrl.setInSession(true);
       session.addEventListener('end', () => {
         activeSession = null;
         engine.renderer.xr.enabled = false;
         engine.renderer.setAnimationLoop(null);
         engine.endSession();
-        btn.textContent = 'Enter VR';
+        prepareCtrl.setInSession(false);
         if (reportEnabled && reportRecorder) {
           try {
             const snap = reportRecorder.snapshot(escapeReported ? 'escape_finished' : 'session_end');
@@ -248,6 +283,15 @@ async function attachWebXRButton(engine: Engine, mode: string): Promise<void> {
       lighterRow.appendChild(lighterBox);
       lighterRow.appendChild(lighterLabel);
       needs.appendChild(lighterRow);
+      prepareStatusEl = document.createElement('div');
+      prepareStatusEl.id = 'xr-prepare-status';
+      Object.assign(prepareStatusEl.style, {
+        display: 'none',
+        marginTop: '4px',
+        fontSize: '12px',
+        color: '#E9DFC9',
+      });
+      needs.appendChild(prepareStatusEl);
     } catch {
       // Never block Enter VR card rendering if the switch cannot be mounted.
     }
@@ -260,6 +304,7 @@ async function attachWebXRButton(engine: Engine, mode: string): Promise<void> {
     font: '13px/1.35 Georgia, "Times New Roman", serif', textAlign: 'right', whiteSpace: 'pre-line', pointerEvents: 'none',
   });
   document.body.appendChild(needs);
+  prepareCtrl.start();
 }
 
 async function start() {

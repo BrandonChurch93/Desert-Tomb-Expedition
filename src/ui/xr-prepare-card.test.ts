@@ -1,0 +1,152 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  XR_ENTER_LABEL,
+  XR_ENTER_STILL_PREPARING_LABEL,
+  XR_PREPARE_TIMEOUT_MS,
+  createPrepareCardController,
+  formatPrepareStatus,
+  type PrepareCardUiState,
+} from './xr-prepare-card';
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+function makeDeferredPrepare() {
+  let prepared = false;
+  let progress = 0;
+  const listeners = new Set<(f: number) => void>();
+  let resolveFn!: () => void;
+  let rejectFn!: (err: unknown) => void;
+  const promise = new Promise<void>((res, rej) => {
+    resolveFn = res;
+    rejectFn = rej;
+  });
+  return {
+    api: {
+      prepareAllAreas: vi.fn(() => promise),
+      onPrepareProgress: (cb: (f: number) => void) => {
+        listeners.add(cb);
+        cb(progress);
+        return () => { listeners.delete(cb); };
+      },
+      isPrepared: () => prepared,
+    },
+    setProgress(f: number) {
+      progress = f;
+      for (const cb of listeners) cb(f);
+    },
+    finish() {
+      prepared = true;
+      progress = 1;
+      for (const cb of listeners) cb(1);
+      resolveFn();
+    },
+    fail(err: unknown) {
+      rejectFn(err);
+    },
+  };
+}
+
+describe('createPrepareCardController', () => {
+  it('shows Preparing the tomb, NN% while preparing and enables Enter VR once done', async () => {
+    const d = makeDeferredPrepare();
+    let latest!: PrepareCardUiState;
+    const ctrl = createPrepareCardController({
+      prepare: d.api,
+      loadingUp: false,
+      webdriver: false,
+      onUpdate: (s) => { latest = s; },
+    });
+
+    ctrl.start();
+    expect(d.api.prepareAllAreas).toHaveBeenCalledTimes(1);
+    expect(latest.disabled).toBe(true);
+    expect(latest.buttonLabel).toBe(XR_ENTER_LABEL);
+    expect(latest.statusText).toBe('Preparing the tomb, 0%');
+
+    d.setProgress(0.42);
+    expect(latest.statusText).toBe('Preparing the tomb, 42%');
+    expect(latest.disabled).toBe(true);
+
+    d.finish();
+    await Promise.resolve();
+    expect(latest.disabled).toBe(false);
+    expect(latest.buttonLabel).toBe(XR_ENTER_LABEL);
+    expect(latest.statusText).toBe('');
+    ctrl.dispose();
+  });
+
+  it('enables Enter VR (still preparing) after 90 s and restores Enter VR when preparation later finishes', async () => {
+    vi.useFakeTimers();
+    const d = makeDeferredPrepare();
+    let latest!: PrepareCardUiState;
+    const ctrl = createPrepareCardController({
+      prepare: d.api,
+      loadingUp: false,
+      webdriver: false,
+      onUpdate: (s) => { latest = s; },
+    });
+
+    ctrl.start();
+    d.setProgress(0.65);
+    expect(latest.disabled).toBe(true);
+    expect(latest.statusText).toBe('Preparing the tomb, 65%');
+
+    vi.advanceTimersByTime(XR_PREPARE_TIMEOUT_MS);
+    expect(latest.disabled).toBe(false);
+    expect(latest.buttonLabel).toBe(XR_ENTER_STILL_PREPARING_LABEL);
+    expect(latest.statusText).toBe('Preparing the tomb, 65%');
+
+    d.finish();
+    await Promise.resolve();
+    expect(latest.disabled).toBe(false);
+    expect(latest.buttonLabel).toBe(XR_ENTER_LABEL);
+    expect(latest.statusText).toBe('');
+    ctrl.dispose();
+  });
+
+  it('never deadlocks under webdriver even if prepareAllAreas does not resolve', () => {
+    const d = makeDeferredPrepare();
+    let latest!: PrepareCardUiState;
+    const ctrl = createPrepareCardController({
+      prepare: d.api,
+      loadingUp: true,
+      webdriver: true,
+      onUpdate: (s) => { latest = s; },
+    });
+
+    ctrl.start();
+    expect(d.api.prepareAllAreas).toHaveBeenCalledTimes(1);
+    // Still disabled while loading screen is up
+    expect(latest.disabled).toBe(true);
+    // Enabled immediately once loading screen clears under webdriver
+    ctrl.setLoadingUp(false);
+    expect(latest.disabled).toBe(false);
+    expect(latest.buttonLabel).toBe(XR_ENTER_LABEL);
+    ctrl.dispose();
+  });
+
+  it('keeps button disabled while loading screen is up even when already prepared, and recovers on failure', async () => {
+    const d = makeDeferredPrepare();
+    let latest!: PrepareCardUiState;
+    const ctrl = createPrepareCardController({
+      prepare: d.api,
+      loadingUp: true,
+      webdriver: false,
+      onUpdate: (s) => { latest = s; },
+    });
+
+    ctrl.start();
+    d.fail(new Error('network error'));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(latest.disabled).toBe(true);
+
+    ctrl.setLoadingUp(false);
+    expect(latest.disabled).toBe(false);
+    expect(latest.statusText).toBe('');
+    expect(formatPrepareStatus(0.996)).toBe('Preparing the tomb, 100%');
+    ctrl.dispose();
+  });
+});

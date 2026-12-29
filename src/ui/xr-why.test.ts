@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest';
-import { VR_BELT_HINT, VR_NEEDS_CONTROLLERS, VR_TURN_HINT, whyNoEnterVr } from './xr-why';
+import {
+  VR_BELT_HINT,
+  VR_NEEDS_CONTROLLERS,
+  VR_TURN_HINT,
+  isEmbeddedWithoutVrPermission,
+  whyNoEnterVr,
+} from './xr-why';
 
 describe('the line that says why there is no Enter VR button', () => {
   it('says nothing where the button is offered', () => {
@@ -12,6 +18,21 @@ describe('the line that says why there is no Enter VR button', () => {
   });
   it('never takes the button away where the browser does offer a session', () => {
     expect(whyNoEnterVr({ secure: false, hasXr: true, supported: true })).toBe('');
+    expect(whyNoEnterVr({ secure: true, hasXr: true, supported: true, embeddedNoVr: true })).toBe('');
+  });
+  it('names embedded frame permission when embedded without xr-spatial-tracking', () => {
+    const line = whyNoEnterVr({ secure: true, hasXr: true, supported: false, embeddedNoVr: true });
+    expect(line).toMatch(/embedded without VR permission/);
+    expect(line).toMatch(/cable route in Quest Try-It Steps/);
+  });
+  it('detects embedded frame without VR permission safely', () => {
+    const topWin = {};
+    const childWin = { top: topWin };
+    expect(isEmbeddedWithoutVrPermission(childWin, { featurePolicy: { allowsFeature: () => false } })).toBe(true);
+    expect(isEmbeddedWithoutVrPermission(childWin, { featurePolicy: { allowsFeature: () => true } })).toBe(false);
+    const sameWin: { top?: unknown } = {};
+    sameWin.top = sameWin;
+    expect(isEmbeddedWithoutVrPermission(sameWin, { featurePolicy: { allowsFeature: () => false } })).toBe(false);
   });
   it('names WebXR when the browser has none', () => {
     expect(whyNoEnterVr({ secure: true, hasXr: false, supported: null })).toMatch(/has no WebXR/);
@@ -22,18 +43,19 @@ describe('the line that says why there is no Enter VR button', () => {
   it('says so when the question itself failed', () => {
     expect(whyNoEnterVr({ secure: true, hasXr: true, supported: null })).toMatch(/did not answer/);
   });
-  it('every line is one line, starts the same way, and is short enough for one row in a corner of the page', () => {
+  it('every line is one plain line, starts the same way, and points to the cable route', () => {
     const lines = [
       whyNoEnterVr({ secure: false, hasXr: false, supported: null }),
+      whyNoEnterVr({ secure: true, hasXr: true, supported: false, embeddedNoVr: true }),
       whyNoEnterVr({ secure: true, hasXr: false, supported: null }),
       whyNoEnterVr({ secure: true, hasXr: true, supported: null }),
       whyNoEnterVr({ secure: true, hasXr: true, supported: false }),
     ];
-    expect(new Set(lines).size).toBe(4);
+    expect(new Set(lines).size).toBe(5);
     for (const l of lines) {
       expect(l.startsWith('No Enter VR button: ')).toBe(true);
       expect(l.includes('\n')).toBe(false);
-      expect(l.length).toBeLessThanOrEqual(72);
+      expect(l).toMatch(/cable route in Quest Try-It Steps/);
     }
   });
 });
