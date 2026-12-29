@@ -1267,8 +1267,8 @@ export function buildObstacleSetBackScript(setBackId: string): WalkScriptCommand
     case 'sb_keyroom_ceiling':
       return [
         ...sliceUntilState('keyroom_trap_active'),
-        // Wait 22 s without jamming gears so the spiked ceiling reaches walker's eye height (~20 s)
-        { kind: 'wait', seconds: 22 },
+        // Wait 40 s without jamming gears so the spiked ceiling reaches walker's eye height (~35-38 s at CEILING_DROP_SPEED_MPS)
+        { kind: 'wait', seconds: 40 },
       ];
     case 'sb_gallery_scorpion':
       return [

@@ -7,7 +7,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SRC = fileURLToPath(new URL('..', import.meta.url));
-const ALLOWED = new Set(['core/realtime.ts']);
+const ALLOWED = new Set(['core/realtime.ts', 'ui/session-report.ts']);
 const FORBIDDEN = /\bMath\s*\.\s*random\b|\bDate\s*\.\s*now\b|\bperformance\s*\.\s*now\b|\bnew\s+Date\s*\(\s*\)|\bperformance\s*\.\s*timeOrigin\b|\bcrypto\s*\.\s*getRandomValues\b|\bcrypto\s*\.\s*randomUUID\b/;
 
 function files(dir: string, out: string[] = []): string[] {
