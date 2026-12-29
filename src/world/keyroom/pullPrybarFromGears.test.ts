@@ -146,7 +146,7 @@ describe('Ruling 538sf (494tj): pulling the wedged pry bar free of Key Room gear
     stepLiveTicks(sim, colliders, LIVE, { forward: 0, right: 0, turn: 0, run: false }, 120);
     expect(sim.state.mechanisms.keyRoomDoorDropProgress).toBe(0);
     const upPrompts = liveInteractionPrompts(sim.state, 6, false).map((p) => p.text);
-    expect(upPrompts).toContain('E: Pull pry bar free of gears');
+    expect(upPrompts).toContain('E: Take pry bar — doors stay open');
 
     let pullRes!: ReturnType<typeof interactLive>;
     const m35OnPull = collectM35(router, sim, () => {

@@ -1467,6 +1467,11 @@ export const RAMP_STONE_HAND_HINT_TEXT = 'Belt pry bar and pinch to press stone.
  * Rewrites live interaction prompts that have a tracked-hands-specific hint (Ruling 538rx),
  * leaving desktop, controller, and all other interaction prompts untouched.
  */
+/** Post-jam Key Room pry bar prompts: doors stay permanently locked open, and the player needs the bar for the Gallery scorpion ahead. */
+export const KEYROOM_TAKE_PRYBAR_DESKTOP_TEXT = 'E: Take pry bar — doors stay open';
+export const KEYROOM_TAKE_PRYBAR_CONTROLLER_TEXT = 'Squeeze to take pry bar — doors stay open';
+export const KEYROOM_TAKE_PRYBAR_HAND_TEXT = 'Pinch to take pry bar — doors stay open';
+
 export function formatSessionInteractionPrompt(
   msg: WorldMessagePlacement,
   inSession: boolean,
@@ -1474,6 +1479,9 @@ export function formatSessionInteractionPrompt(
 ): WorldMessagePlacement {
   if (inSession && inputKind === 'hand' && msg.thing === 'prybar' && msg.text === 'Press stone with pry bar') {
     return { ...msg, text: RAMP_STONE_HAND_HINT_TEXT };
+  }
+  if (inSession && inputKind === 'hand' && msg.thing === 'prybar' && msg.text === KEYROOM_TAKE_PRYBAR_CONTROLLER_TEXT) {
+    return { ...msg, text: KEYROOM_TAKE_PRYBAR_HAND_TEXT };
   }
   return msg;
 }
@@ -1493,7 +1501,7 @@ export function liveInteractionPrompts(
   const m = state.mechanisms;
   const strongShadow = !isBrightArea(state.areaId);
   let desktopSlot = 0;
-  const addDesktopCentered = (thing: ToolId, text: string) => {
+  const addDesktopCentered = (thing: ToolId, text: string, walkerDistanceM = 0.4) => {
     const fx = -Math.sin(w.yaw);
     const fz = -Math.cos(w.yaw);
     const y = w.y + eyeHeightM - 0.04 - desktopSlot * 0.16;
@@ -1507,7 +1515,7 @@ export function liveInteractionPrompts(
       atReadingDistance: true,
       strongShadow,
       style: MESSAGE_VISUAL_STYLE,
-      walkerDistanceM: 0.4,
+      walkerDistanceM,
       opacity: 1,
     });
   };
@@ -1676,13 +1684,29 @@ export function liveInteractionPrompts(
       });
     }
   } else if (state.areaId === '6') {
-    if (m.keyRoomTrapActive && !m.keyRoomGearsJammed) add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8, 5.0);
+    if (m.keyRoomTrapActive && !m.keyRoomGearsJammed) {
+      if (!inSession && Math.hypot(-1.9 - w.x, -68.8 - w.z) < 3.5) {
+        addDesktopCentered('prybar', 'E: Jam gears with pry bar', 0.25);
+      } else {
+        add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8, 5.0);
+      }
+    }
     if (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && m.keyRoomDoorDropProgress <= 0 && state.tools.inventory.prybar.location === 'gear_recess') {
-      add('prybar', 'E: Pull pry bar free of gears', -1.9, -2.0, -68.8);
+      if (!inSession) {
+        if (Math.hypot(-1.9 - w.x, -68.8 - w.z) < 3.5) {
+          addDesktopCentered('prybar', KEYROOM_TAKE_PRYBAR_DESKTOP_TEXT, 0.25);
+        }
+      } else {
+        add('prybar', KEYROOM_TAKE_PRYBAR_CONTROLLER_TEXT, -1.9, -2.0, -68.8);
+      }
     }
     if (!inSession && keyRoomSide(w.z) === 1 && state.tools.inventory.key.location === 'pedestal') {
       const kp = state.tools.positions.key;
-      add('key', 'E: Take the tomb key', kp[0], kp[1] + 0.35, kp[2]);
+      if (Math.hypot(kp[0] - w.x, kp[2] - w.z) <= 2.5) {
+        addDesktopCentered('key', 'E: Take the tomb key', 0.25);
+      } else {
+        add('key', 'E: Take the tomb key', kp[0], kp[1] + 0.35, kp[2]);
+      }
     }
     const wallTorch = keyRoomWallTorchInReach(state, inSession);
     if (wallTorch >= 0) {
