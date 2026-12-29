@@ -81,11 +81,20 @@ export function missingThingsOf(answer: PressAnswer): ToolId[] {
     .filter((part): part is ToolId => (ALL_THINGS as readonly string[]).includes(part));
 }
 
+/** Honest location lines when the pry bar is missing at the scorpion (Orders 291 & 299). */
+export const PRYBAR_IN_GEARS_LINE =
+  'Your pry bar is in the Key Room gears. Go back and take it; the doors stay open.';
+const PRYBAR_DROPPED_LINE = 'You dropped your pry bar. Go back and pick it up.';
+const PRYBAR_IN_CAMP_LINE = 'Your pry bar is back in the camp crate. Go back and take it.';
+
+/** Hand pickup reach (matches HAND_REACH_M in src/walk/live-step.ts). */
+const HAND_PICKUP_REACH_M = 0.35;
+
 /**
  * The kit's line for a thing the walker lacks, or null when he has it or the kit has no line for it.
  * Never taken, walker in the camp: its take line ("Take the pry bar."). Never taken, walker elsewhere: its
- * left-behind line ("Your pry bar is still at the camp."). Otherwise its dropped line ("Pick up your pry bar.",
- * "Pick up the key.").
+ * left-behind line ("Your pry bar is still at the camp."). Wedged in the Key Room gears: its gears line.
+ * Otherwise its dropped line ("Pick up your pry bar.", "Pick up the key.").
  */
 export function missingThingLine(
   state: PressWordsState,
@@ -93,6 +102,9 @@ export function missingThingLine(
 ): { kind: WorldMessagePlacement['kind']; text: string } | null {
   const tool = state.tools.inventory[thing];
   if (isToolWithWalker(tool, false)) return null;
+  if (thing === 'prybar' && tool.location === 'gear_recess') {
+    return { kind: 'leftBehind', text: PRYBAR_IN_GEARS_LINE };
+  }
   const g = WALK_STATE_TABLE.globalMessages;
   const meta = g.items.find((i) => i.thing === thing) ?? g.neededLater.find((i) => i.thing === thing);
   if (!meta) return null;
@@ -162,6 +174,49 @@ export function showBlockedPressWords<T extends PressAnswer>(
   by?: { at: Vec3 },
 ): T {
   if (answer.action === 'door_blocked') return answer;
+  if (answer.action === 'strike_scorpion_blocked') {
+    // Order 299: at the scorpion, keep telling the player where the pry bar is (gears / dropped / camp crate)
+    // across controllers, tracked hands, and desktop. Only show a pick-up line if the dropped pry bar is actually
+    // within hand pick-up reach right here.
+    const bar = state.tools.inventory.prybar;
+    const barPos = state.tools.positions.prybar;
+    const barReachableHere =
+      bar.location === 'ground' &&
+      Boolean(by) &&
+      Math.hypot(barPos[0] - by!.at[0], barPos[1] - by!.at[1], barPos[2] - by!.at[2]) < HAND_PICKUP_REACH_M;
+    if (!barReachableHere) {
+      const text =
+        bar.location === 'gear_recess'
+          ? PRYBAR_IN_GEARS_LINE
+          : bar.location === 'ground'
+            ? PRYBAR_DROPPED_LINE
+            : PRYBAR_IN_CAMP_LINE;
+      const w = state.walker;
+      let dx = -Math.sin(w.yaw), dz = -Math.cos(w.yaw);
+      if (by) {
+        const hx = by.at[0] - w.x, hz = by.at[2] - w.z;
+        const len = Math.hypot(hx, hz);
+        if (len > 0.05) { dx = hx / len; dz = hz / len; }
+      }
+      const d = clearReadDistanceM(w.x, w.y + eyeHeightM + 0.08, w.z, dx, dz);
+      const area = areaIdAtPosition(w.x, w.z);
+      state.tools.doorSealMessages = [
+        ...state.tools.doorSealMessages.filter((msg) => !PRESS_WORD_KINDS.has(msg.kind)),
+        {
+          thing: 'prybar',
+          kind: 'leftBehind',
+          text,
+          worldPosition: [w.x + dx * d, w.y + eyeHeightM + 0.08, w.z + dz * d],
+          atReadingDistance: true,
+          strongShadow: area === '1' || area === '2',
+          style: MESSAGE_VISUAL_STYLE,
+          walkerDistanceM: Math.hypot(barPos[0] - w.x, barPos[1] - w.y, barPos[2] - w.z),
+          opacity: 1,
+        },
+      ];
+      return answer;
+    }
+  }
   if (answer.action === 'treasury_chest_blocked') {
     showWrongToolWords(state, eyeHeightM, 'prybar', by);
     return answer;

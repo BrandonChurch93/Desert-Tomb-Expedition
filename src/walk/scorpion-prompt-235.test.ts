@@ -14,7 +14,10 @@ import {
   SCORPION_PRYBAR_IN_CAMP_TEXT,
   SCORPION_PRYBAR_IN_GEARS_TEXT,
   formatSessionInteractionPrompt,
+  formatSessionPickupMessage,
+  interactLive,
   liveInteractionPrompts,
+  liveNumbers,
 } from './live-step';
 
 const KEY_OR_MOUSE_RE = /\b([EQKRF]\s*:|WASD|Arrows?|Shift|Space|Mouse|click|Hold R)\b/i;
@@ -189,6 +192,92 @@ describe('Order 235 + Order 291: Gallery scorpion prompts for desktop, controlle
       expect(texts).toContain(c.expected);
       expect(c.expected).not.toMatch(KEY_OR_MOUSE_RE);
       expect(c.expected).not.toMatch(CONTROLLER_ONLY_RE);
+    }
+  });
+
+  it('Order 299: after a blocked press at the scorpion without the pry bar, keeps showing where the bar is (never a bogus pick-up line) across controllers, tracked hands, and desktop', () => {
+    const live = liveNumbers(showcaseConfig);
+    const topRenderedLine = (sim: WalkSimulation, mode: 'desktop' | 'controller' | 'hand'): string | null => {
+      const inSession = mode !== 'desktop';
+      const kind = mode === 'hand' ? 'hand' : 'controller';
+      const merged = [
+        ...sim.state.tools.doorSealMessages.map((m) => formatSessionPickupMessage(m, inSession, kind)),
+        ...liveInteractionPrompts(sim.state, 1.65, inSession, LIVE_REACH_AS_BUILT).map((m) =>
+          formatSessionInteractionPrompt(m, inSession, kind),
+        ),
+      ];
+      const nonTake = merged.filter((m) => m.kind !== 'take');
+      return (nonTake[0] ?? merged[0])?.text ?? null;
+    };
+
+    const scenarios: Array<{
+      label: string;
+      location: 'gear_recess' | 'ground' | 'camp_crate';
+      everPickedUp: boolean;
+      barPos: [number, number, number];
+      expected: string;
+    }> = [
+      {
+        label: 'pry bar left in Key Room gears',
+        location: 'gear_recess',
+        everPickedUp: true,
+        barPos: [-1.9, -2.0, -68.8],
+        expected: SCORPION_PRYBAR_IN_GEARS_TEXT,
+      },
+      {
+        label: 'pry bar dropped far away on the ground',
+        location: 'ground',
+        everPickedUp: true,
+        barPos: [0, -3.5, -75.0],
+        expected: SCORPION_PRYBAR_DROPPED_TEXT,
+      },
+      {
+        label: 'pry bar never taken from camp crate',
+        location: 'camp_crate',
+        everPickedUp: false,
+        barPos: [20.0, 0.0, 50.0],
+        expected: SCORPION_PRYBAR_IN_CAMP_TEXT,
+      },
+    ];
+
+    for (const sc of scenarios) {
+      for (const mode of ['controller', 'hand', 'desktop'] as const) {
+        const sim = makeReachScorpionSim(3.85);
+        sim.state.tools.inventory.torch.location = 'other_hand';
+        sim.state.tools.inventory.torch.lit = true;
+        sim.state.tools.inventory.prybar.location = sc.location;
+        sim.state.tools.inventory.prybar.everPickedUp = sc.everPickedUp;
+        sim.state.tools.positions.prybar = sc.barPos;
+
+        expect(topRenderedLine(sim, mode), `${sc.label} (${mode}) before press`).toBe(sc.expected);
+
+        const ans =
+          mode === 'desktop'
+            ? interactLive(sim, live)
+            : interactLive(sim, live, { hand: 'main', at: [0.2, -2.3, -96.4], useOnly: true });
+        expect(ans).toEqual({ action: 'strike_scorpion_blocked', detail: 'Missing: prybar' });
+
+        const after = topRenderedLine(sim, mode);
+        expect(after, `${sc.label} (${mode}) after one press`).toBe(sc.expected);
+        expect(after).not.toMatch(/squeeze to pick up|pinch to pick up|^pick up your pry bar/i);
+      }
+    }
+
+    // When a dropped pry bar IS actually within hand pickup reach right here (< 0.35 m), a trigger press
+    // (useOnly) legitimately shows Squeeze/Pinch to pick up your pry bar.
+    for (const mode of ['controller', 'hand'] as const) {
+      const sim = makeReachScorpionSim(3.85);
+      sim.state.tools.inventory.torch.location = 'other_hand';
+      sim.state.tools.inventory.torch.lit = true;
+      sim.state.tools.inventory.prybar.location = 'ground';
+      sim.state.tools.inventory.prybar.everPickedUp = true;
+      sim.state.tools.positions.prybar = [0.2, -2.4, -96.4];
+
+      const ans = interactLive(sim, live, { hand: 'main', at: [0.2, -2.3, -96.4], useOnly: true });
+      expect(ans).toEqual({ action: 'strike_scorpion_blocked', detail: 'Missing: prybar' });
+      expect(topRenderedLine(sim, mode)).toBe(
+        mode === 'hand' ? 'Pinch to pick up your pry bar.' : 'Squeeze to pick up your pry bar.',
+      );
     }
   });
 });
