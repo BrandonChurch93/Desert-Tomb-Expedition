@@ -60,11 +60,44 @@ const HOOK = process.env.DTE_SCENE_HOOK === '1'; meta.sceneHook = HOOK;
 // address the tool opens the page at. The tool itself and the game are not touched; the address the page ended at is
 // written to the summary (pageSearch), so that each result says which state it measured.
 const PAGE_QUERY = process.env.DTE_PAGE_QUERY || ''; meta.pageQuery = PAGE_QUERY || null;
+// Lead order file 77 (Dec 28, 5:11 PM): when the address carries sessionReport=1, the game's own "Session report" (the
+// link under the Enter VR card; off by default under webdriver) is read at the end: first as it stands with the session
+// still on, then after the session is ended by the page's own button (as tools/lib/emulator.mjs exit() does), then
+// opened by a press on the link. All of it happens after the last frame read of the walk, so no frame figure of the
+// run comes from it. Two stills of the opened report: one at the run's own window size, one at a larger window.
+const SREP = /(^|&)sessionReport=1(&|$)/.test(PAGE_QUERY); meta.sessionReportRead = SREP; let ending = false;
+const SREP_READ = "(() => { const g = (i) => document.getElementById(i); const l = g('xr-session-report-link'), pn = g('xr-session-report-panel'), b = g('xr-session-report-body'); let stored = null; try { stored = localStorage.getItem('dte.xrSessionReport.v1'); } catch (e) { stored = 'UNREADABLE ' + e.message; } const rect = (el) => { if (!el) return null; const q = el.getBoundingClientRect(); return [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]; }; let presenting = null; try { presenting = !!window.__DTE__.sessionReport().presenting; } catch (e) { presenting = 'UNREADABLE'; } return { link: !!l, linkShown: !!l && getComputedStyle(l).display !== 'none', linkText: l ? l.textContent : null, linkRect: rect(l), panel: !!pn, panelShown: !!pn && getComputedStyle(pn).display !== 'none', panelRect: rect(pn), body: b ? b.textContent : null, stored, presenting, enterText: g('xr-enter') ? g('xr-enter').textContent : null, needsRect: rect(g('xr-needs')), search: location.search, webdriver: navigator.webdriver, inner: [window.innerWidth, window.innerHeight] }; })()";
+const sessionReportRead = async (p) => {
+  const r = {}; const errs = []; const onErr = (e) => errs.push(String((e && e.message) || e).slice(0, 200)); p.on('pageerror', onErr);
+  const msg = (e) => String((e && e.message) || e).split('\n')[0].slice(0, 200); const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  try {
+    r.inSession = await p.evaluate(SREP_READ);
+    const t0 = Date.now();
+    try { await p.evaluate(() => document.getElementById('xr-enter').click()); await p.waitForFunction(() => !window.__DTE__.sessionReport().presenting, null, { timeout: 30000 }); r.sessionEnded = true; } catch (e) { r.sessionEnded = false; r.endError = msg(e); }
+    r.endMs = Date.now() - t0; await wait(500);
+    r.afterEnd = await p.evaluate(SREP_READ);
+    try { await p.click('#xr-session-report-link', { timeout: 5000 }); r.openedBy = 'pointer press on the link'; } catch (e) {
+      r.pressError = msg(e);
+      try { await p.evaluate(() => document.getElementById('xr-session-report-link').click()); r.openedBy = 'click sent through the document'; } catch (e2) { r.openError = msg(e2); }
+    }
+    await wait(300);
+    r.opened = await p.evaluate(SREP_READ);
+    try { await p.screenshot({ path: join(OUT, 'sr-small.png'), timeout: 15000 }); r.stillSmall = 'sr-small.png'; } catch (e) { r.stillSmallError = msg(e); }
+    try {
+      await p.setViewportSize({ width: 1000, height: 640 }); await wait(700);
+      await p.evaluate(() => { const c = document.getElementById('xr-session-report-close'); if (c) c.click(); const l = document.getElementById('xr-session-report-link'); if (l) l.click(); }); await wait(300);
+      r.openedLarge = await p.evaluate(SREP_READ);
+      await p.screenshot({ path: join(OUT, 'sr-large.png'), timeout: 15000 }); r.stillLarge = 'sr-large.png';
+    } catch (e) { r.stillLargeError = msg(e); }
+  } catch (e) { r.error = msg(e); }
+  p.off('pageerror', onErr); r.pageErrors = errs;
+  return r;
+};
 const SCENE_HOOK = "(() => { const T = new EventTarget(); const S = window.__P494_SCENE__ = { scenes: [], renderers: [] }; T.addEventListener('observe', (ev) => { const d = ev.detail; if (d && d.isScene) S.scenes.push(d); else if (d && d.isWebGLRenderer) S.renderers.push(d); }); window.__THREE_DEVTOOLS__ = T; })();\n";
 const SIZE_READ = "(() => ({ innerWidth: window.innerWidth, innerHeight: window.innerHeight, devicePixelRatio: window.devicePixelRatio, canvases: [...document.querySelectorAll('canvas')].map((c) => ({ width: c.width, height: c.height, clientWidth: c.clientWidth, clientHeight: c.clientHeight })) }))()";
 const pull = () => own.run('probe', pull1);
 const pull1 = async () => {
-  if (!page || pulling || closed) return;
+  if (!page || pulling || closed || ending) return;
   pulling = true;
   try {
     const n0 = nodeEpoch(); const d = await page.evaluate(() => window.__P494__ ? window.__P494__.take() : null); const n1 = nodeEpoch();
@@ -175,6 +208,7 @@ chromium.launch = async (opts) => {
     try { await page.screenshot({ path: join(OUT, 'end-1.png'), timeout: 15000 }); meta.endStill = 'end-1.png'; } catch (e) { meta.endStillError = String(e.message || e).slice(0, 200); }
     if (CAUSE) { try { meta.progUse = await page.evaluate(() => window.__P494__.uses()); } catch (e) { meta.progUseError = String(e.message || e).slice(0, 200); } }
     try { meta.harnessCost = await page.evaluate(() => window.__P494__.harnessCost()); } catch (e) { meta.harnessCostError = String(e.message || e).slice(0, 200); }
+    if (SREP) { for (let i = 0; i < 100 && pulling; i++) await new Promise((ok) => setTimeout(ok, 100)); await pull1(); ending = true; meta.sessionReport = await sessionReportRead(page); }
     if (tracing && LT) {
       // The trace of a long-task run can be larger than one string may be: it is read event by event, and only the sync
       // mark, the complete events of 1 ms or more, the garbage-collection events and the CPU profile are kept.
