@@ -1449,7 +1449,7 @@ function pressLive(
     return { action: 'light_burial_oil', detail: 'Lit burial chamber oil channel' };
   }
   if (s.areaId === '8' && m.burialOilLit) {
-    const nearSarcophagus = dist2d(0, -109.6) < 3.8 || dist2d(-1.312, -110.5) < 3.5;
+    const nearSarcophagus = isNearBurialSarcophagus(pos[0], pos[2], m.sarcophagusUnlocked);
     if (nearSarcophagus) {
       if (!m.sarcophagusUnlocked) {
         const ok = sim.performAction({ kind: 'action', action: 'unlock_sarcophagus', targetStateId: 'burial_unlocked' });
@@ -1496,6 +1496,21 @@ function pressLive(
 
   return { action: 'none', detail: 'Nothing within reach' };
 }
+
+/**
+ * Shared Burial Chamber sarcophagus reach (Order 292):
+ * used by both `interactLive` and `liveInteractionPrompts` so the on-screen line
+ * and the action key (E / controller trigger) never disagree.
+ */
+function isNearBurialSarcophagus(x: number, z: number, sarcophagusUnlocked: boolean): boolean {
+  return (
+    Math.hypot(0 - x, -109.6 - z) < 3.8 ||
+    Math.hypot(-1.312 - x, -110.5 - z) < 3.5 ||
+    (!sarcophagusUnlocked && Math.hypot(0 - x, -108.5 - z) <= 3.5)
+  );
+}
+
+const SARCOPHAGUS_NEEDS_KEY_TEXT = 'Locked. You need the tomb key from the Key Room';
 
 /**
  * Tracked-hands hint for the Entry Ramp pressure stone (Ruling 538rx):
@@ -1581,7 +1596,12 @@ export function liveInteractionPrompts(
   const m = state.mechanisms;
   const strongShadow = !isBrightArea(state.areaId);
   let desktopSlot = 0;
-  const addDesktopCentered = (thing: ToolId, text: string, walkerDistanceM = 0.4) => {
+  const addDesktopCentered = (
+    thing: ToolId,
+    text: string,
+    walkerDistanceM = 0.4,
+    kind: WorldMessagePlacement['kind'] = 'take',
+  ) => {
     const fx = -Math.sin(w.yaw);
     const fz = -Math.cos(w.yaw);
     const y = w.y + eyeHeightM - 0.04 - desktopSlot * 0.16;
@@ -1589,7 +1609,7 @@ export function liveInteractionPrompts(
     desktopSlot += 1;
     out.push({
       thing,
-      kind: 'take',
+      kind,
       text,
       worldPosition: [w.x + fx * d, y, w.z + fz * d],
       atReadingDistance: true,
@@ -1599,12 +1619,20 @@ export function liveInteractionPrompts(
       opacity: 1,
     });
   };
-  const add = (thing: ToolId, text: string, x: number, y: number, z: number, maxDist = 3.5) => {
+  const add = (
+    thing: ToolId,
+    text: string,
+    x: number,
+    y: number,
+    z: number,
+    maxDist = 3.5,
+    kind: WorldMessagePlacement['kind'] = 'take',
+  ) => {
     const d = Math.hypot(x - w.x, z - w.z);
     if (d <= maxDist) {
       out.push({
         thing,
-        kind: 'take',
+        kind,
         text: inSession ? text.replace(/^[A-Z]: /, '') : text,
         worldPosition: [x, Math.max(y, w.y + eyeHeightM - 0.35), z],
         atReadingDistance: true,
@@ -1920,13 +1948,13 @@ export function liveInteractionPrompts(
         }
       }
     } else if (!inSession) {
-      const nearSarcophagus =
-        Math.hypot(0 - w.x, -109.6 - w.z) < 3.8 ||
-        Math.hypot(-1.312 - w.x, -110.5 - w.z) < 3.5 ||
-        (!m.sarcophagusUnlocked && Math.hypot(0 - w.x, -108.5 - w.z) <= 3.5);
-      if (nearSarcophagus) {
+      if (isNearBurialSarcophagus(w.x, w.z, m.sarcophagusUnlocked)) {
         if (!m.sarcophagusUnlocked) {
-          addDesktopCentered('key', 'E: Unlock sarcophagus');
+          if (isToolWithWalker(state.tools.inventory.key, false)) {
+            addDesktopCentered('key', 'E: Unlock sarcophagus');
+          } else {
+            addDesktopCentered('key', SARCOPHAGUS_NEEDS_KEY_TEXT, 0.4, 'leftBehind');
+          }
         } else if (m.sarcophagusLidOpenProgress === 0) {
           addDesktopCentered('prybar', 'E: Push sarcophagus lid');
         } else if (m.sarcophagusLidOpenProgress >= 0.85 && state.tools.inventory.mask.location === 'sarcophagus') {
@@ -1934,7 +1962,11 @@ export function liveInteractionPrompts(
         }
       }
     } else if (!m.sarcophagusUnlocked) {
-      add('key', 'E: Unlock sarcophagus', 0, -2.0, frontPromptZ);
+      if (isToolWithWalker(state.tools.inventory.key, false)) {
+        add('key', 'E: Unlock sarcophagus', 0, -2.0, frontPromptZ);
+      } else {
+        add('key', SARCOPHAGUS_NEEDS_KEY_TEXT, 0, -2.0, frontPromptZ, 3.5, 'leftBehind');
+      }
     } else if (m.sarcophagusLidOpenProgress === 0) {
       if (atDaisFront) {
         add('prybar', 'E: Push sarcophagus lid', 0, -2.0, Math.min(-110.0, w.z - 1.25));

@@ -174,6 +174,7 @@ describe('Order 244: headset session prompt fixes', () => {
     s8.state.walker.z = -109.5;
     s8.state.mechanisms.burialOilLit = true;
     s8.state.mechanisms.sarcophagusUnlocked = false;
+    s8.state.tools.inventory.key.location = 'rides_at';
     expect(sessionLinesFor(s8, 'controller')).toContain('Squeeze to unlock sarcophagus');
     expect(sessionLinesFor(s8, 'hand')).toContain('Pinch to unlock sarcophagus');
 
