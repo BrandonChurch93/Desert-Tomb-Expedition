@@ -616,7 +616,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
           } else if (typeof renderer.compile === 'function') {
             renderer.compile(obj, camera, scene);
           }
-          if (inXr) sarcophagusWarmupXrCooldown = 6;
+          if (inXr) sarcophagusWarmupXrCooldown = 15;
         } catch {
           // Ignore transient compile errors; Three.js compiles on first draw.
         } finally {
