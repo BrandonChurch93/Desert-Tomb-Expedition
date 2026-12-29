@@ -9,7 +9,34 @@ import { lightWalkerTorch, type ToolSystemState, type Vec3 } from '../../hands/t
 import type { HandSlot } from '../../walk/state-table';
 import { CAMP_CRATE_LIDS, distanceToCrateBox, type CampCrateFields } from './campCrates';
 import { syncCampLampTouchWords, type CampHandKind } from './campLampTouchWords';
-import { CAMP_OIL_LAMP } from './spec';
+import { CAMP_MAP_TABLE, CAMP_OIL_LAMP } from './spec';
+
+const MAP_TABLE_TURN_RAD = (CAMP_MAP_TABLE.turnYDeg * Math.PI) / 180;
+const MAP_TABLE_COS = Math.cos(MAP_TABLE_TURN_RAD);
+const MAP_TABLE_SIN = Math.sin(MAP_TABLE_TURN_RAD);
+const MAP_TABLE_HX = CAMP_MAP_TABLE.size[0] / 2;
+const MAP_TABLE_HZ = CAMP_MAP_TABLE.size[2] / 2;
+
+/**
+ * Horizontal distance (m) from (x, z) to the camp map table's oriented 2-D footprint,
+ * matching its drawnYaw collider (src/scenes/colliders.ts).
+ */
+export function distanceToCampMapTableXZ(x: number, z: number): number {
+  const dx = x - CAMP_MAP_TABLE.centre[0];
+  const dz = z - CAMP_MAP_TABLE.centre[2];
+  const lx = dx * MAP_TABLE_COS - dz * MAP_TABLE_SIN;
+  const lz = dx * MAP_TABLE_SIN + dz * MAP_TABLE_COS;
+  const ox = Math.max(0, Math.abs(lx) - MAP_TABLE_HX);
+  const oz = Math.max(0, Math.abs(lz) - MAP_TABLE_HZ);
+  return Math.hypot(ox, oz);
+}
+
+/**
+ * Order 211: horizontal reach from any edge of the camp map table so a visitor standing
+ * naturally at the front (including front-left, >1.6 m from the far-right oil lamp) or
+ * any other side of the map table can light the torch on first press.
+ */
+export const CAMP_LAMP_TABLE_EDGE_REACH_M = 0.95;
 
 /**
  * From the hand that holds the unlit torch to the lamp's flame, in three dimensions. The torch's own length
@@ -45,7 +72,10 @@ export function campLampPressLights(
   const holds = SLOT_OF[torch.location];
   if (torch.lit || !holds || (pressBy && pressBy !== holds)) return false;
   const f = CAMP_OIL_LAMP.firePoint;
-  return Math.hypot(f[0] - walker.x, f[2] - walker.z) < CAMP_LAMP_KEY_REACH_M;
+  return (
+    Math.hypot(f[0] - walker.x, f[2] - walker.z) < CAMP_LAMP_KEY_REACH_M ||
+    distanceToCampMapTableXZ(walker.x, walker.z) <= CAMP_LAMP_TABLE_EDGE_REACH_M
+  );
 }
 
 export interface CampTouchUse {
