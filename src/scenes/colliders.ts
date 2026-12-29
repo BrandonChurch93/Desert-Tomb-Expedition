@@ -54,6 +54,8 @@ export interface BoxCollider {
   kind: string;
   category: ColliderCategory;
   shape: 'box' | 'cylinder';
+  /** Order 206: round horizontal corners (circle when size[0] == size[2], capsule/stadium otherwise) so a running walker slides past. */
+  rounded?: boolean;
   centre: Vec3;
   size: Vec3;
   turnYRad: number;
@@ -86,6 +88,13 @@ const BENT_CANYON_BANKS = new Set([
   'Cliff, right of the bent canyon, out to the face at the mouth',
 ]);
 const FALLEN_GALLERY_KING = 'Fallen king across the aisle (King 2 in P12), broken open at the waist';
+const ROUNDED_ESCAPE_OBSTACLES = new Set([
+  FALLEN_GALLERY_KING,
+  'King falling from the right, caught at about 45 degrees (P12)',
+  'Sand cone on the gallery floor, 1',
+  'Sand cone on the gallery floor, 2',
+  'Sand cone on the gallery floor, 3',
+]);
 // Low 0.2 m trickle mound in the middle of the Gallery aisle: walk-over floor, not a wall.
 const GALLERY_WALK_OVER_SAND_CONE = 'Sand cone under the ceiling crack';
 // Ruling 538nw: low ankle-height walk-over props/rocks (494ly two-cans model) that otherwise form narrow pinch traps.
@@ -199,6 +208,7 @@ export function buildLayoutColliders(): BoxCollider[] {
         kind: s.kind,
         category: walkOverFloor ? 'floor' : classifySolid(s.kind),
         shape: s.shape === 'cylinder' ? 'cylinder' : 'box',
+        ...(area.unit === 'escape' && ROUNDED_ESCAPE_OBSTACLES.has(s.name) ? { rounded: true } : {}),
         centre,
         size,
         turnYRad: (s.turn_y_deg ?? 0) * DEG2RAD,
@@ -395,6 +405,7 @@ export function syncEscapeFallenColumnColliders(
     if (fallen) {
       const spec = ESCAPE_FALLEN_COLUMNS[i];
       c.shape = 'box';
+      c.rounded = true;
       c.centre[0] = spec.landingPos[0];
       c.centre[1] = spec.landingPos[1];
       c.centre[2] = spec.landingPos[2];
@@ -405,6 +416,7 @@ export function syncEscapeFallenColumnColliders(
       c.active = true;
     } else {
       c.shape = 'cylinder';
+      c.rounded = false;
       c.centre[0] = entry.standingCentre[0];
       c.centre[1] = entry.standingCentre[1];
       c.centre[2] = entry.standingCentre[2];
@@ -425,6 +437,7 @@ const ESCAPE_CEILING_CHUNK_BOXES: readonly BoxCollider[] = ESCAPE_CEILING_CHUNKS
   kind: 'escape_ceiling_chunk',
   category: 'obstacle',
   shape: 'box',
+  rounded: true,
   centre: [chunk.landingPos[0], chunk.landingPos[1], chunk.landingPos[2]],
   size: [
     (chunk.halfExtentsXZ[0] + CEILING_CHUNK_COLLIDER_MARGIN_M) * 2,
@@ -570,7 +583,9 @@ function pushOutOnce(
 
     const hx = c.size[0] / 2;
     const hz = c.size[2] / 2;
-    const cornerR = c.cornerRadius ? Math.max(0, Math.min(c.cornerRadius, hx, hz)) : 0;
+    const cornerR = c.rounded
+      ? Math.min(hx, hz)
+      : (c.cornerRadius ? Math.max(0, Math.min(c.cornerRadius, hx, hz)) : 0);
     const ihx = hx - cornerR;
     const ihz = hz - cornerR;
     const cx = Math.max(-ihx, Math.min(ihx, lx));

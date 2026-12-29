@@ -570,6 +570,7 @@ export function stepSessionFrame(
   const w = sim.state.walker;
   const beforeX = w.x;
   const beforeZ = w.z;
+  const beforeSetBacks = sim.state.danger.setBackCount;
   const { input, events } = mapSessionSample(st, sample, w, n, whole);
   if (beforeLastTick && whole > 1) {
     // The same ticks in two calls: the head's turn and step are given once, in the first.
@@ -578,6 +579,10 @@ export function stepSessionFrame(
     stepLiveTicks(sim, colliders, live, { forward: input.forward, right: input.right, turn: input.turn, run: input.run }, 1);
   } else {
     stepLiveTicks(sim, colliders, live, input, whole);
+  }
+  if (sim.state.danger.setBackCount > beforeSetBacks && sim.state.danger.lastSetBack?.id.startsWith('sb_escape_')) {
+    // Order 206: align the headset rig so an escape set-back leaves the player facing the way out (+z).
+    st.rigYaw = w.yaw - headYawPitch(sample.head.quaternion).yaw;
   }
   if (st.handWalk.stepFired && Math.hypot(w.x - beforeX, w.z - beforeZ) > 1e-4) {
     w.handSwingSteps = (w.handSwingSteps ?? 0) + 1;
