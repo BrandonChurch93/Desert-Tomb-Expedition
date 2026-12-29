@@ -259,7 +259,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     } else {
       roofLight.color.setHex(PILLARS_LIGHTING.roofShaft.dayColor);
       roofLight.intensity = PILLARS_LIGHTING.roofShaft.dayIntensity;
-      materials.sunShaft.uniforms.uColor.value.setHex(0xfff5dc);
+      materials.sunShaft.uniforms.uColor.value.setHex(0xffdba0);
       materials.sunShaft.uniforms.uOpacity.value = 0.68;
       materials.dustMote.opacity = 0.34;
       built.sunShaftMesh.visible = true;
@@ -317,22 +317,25 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     if (isTroughsLit) {
       for (let i = 0; i < built.flameSeeds.length; i++) {
         const f = built.flameSeeds[i];
-        const wave = Math.sin(t * 9.5 + f.phase) * 0.5 + Math.cos(t * 15.2 + f.phase * 1.7) * 0.5;
-        const swayX = Math.sin(t * 6.8 + f.phase) * 0.022;
-        const swayZ = Math.cos(t * 5.9 + f.phase * 1.3) * 0.022;
+        const freq = 0.84 + ((f.phase * 0.3183) % 1.0) * 0.32;
+        const wave = Math.sin(t * 9.2 * freq + f.phase) * 0.5 + Math.cos(t * 14.8 * freq + f.phase * 1.7) * 0.5;
+        const swayX = Math.sin(t * 6.4 * freq + f.phase) * 0.026;
+        const swayZ = Math.cos(t * 5.6 * freq + f.phase * 1.3) * 0.026;
         // The race: a flame the fire has not reached is drawn at no size; it stands up as the fire comes to it.
-        // Keep oil-trough flames compact and hugging the stone bed per SR1 04 rather than tall foreground ribbons (Order 495dy).
+        // Varied height, width, and subtle draft lean so trough fire reads as organic licking flames, not flat cards (Order 192).
         const burn = flameBurn(i);
-        const sy = f.scaleY * (f.isTrough ? 0.58 : 1.0) * (0.86 + wave * 0.24) * burn;
-        const sx = f.scaleX * (f.isTrough ? 0.88 : 1.0) * (0.94 + wave * 0.08) * burn;
+        const sy = f.scaleY * (f.isTrough ? 0.62 : 1.0) * (0.82 + wave * 0.28) * burn;
+        const sx = f.scaleX * (f.isTrough ? 0.86 : 1.0) * (0.90 + wave * 0.12) * burn;
+        const leanX = f.isTrough ? Math.sin(t * 4.5 * freq + f.phase * 1.9) * 0.11 : 0;
+        const leanZ = f.isTrough ? Math.cos(t * 5.1 * freq + f.phase * 1.1) * 0.11 : 0;
 
-        tmpMatrix.copy(makeTransform(f.x + swayX * 0.5, f.y, f.z + swayZ * 0.5, 0, f.phase, 0, sx, sy, sx));
+        tmpMatrix.copy(makeTransform(f.x + swayX * 0.5, f.y, f.z + swayZ * 0.5, leanX * 0.6, f.phase, leanZ * 0.6, sx * 0.86, sy * 1.04, sx * 0.86));
         built.flameCoreMesh.setMatrixAt(i, tmpMatrix);
 
-        const outerYOff = f.isTrough ? 0.03 : 0.09;
-        const outerSx = sx * (f.isTrough ? 0.94 : 1.15);
-        const outerSy = sy * (f.isTrough ? 0.92 : 1.12);
-        tmpMatrix.copy(makeTransform(f.x + swayX, f.y + outerYOff, f.z + swayZ, 0, f.phase + 0.5, 0, outerSx, outerSy, outerSx));
+        const outerYOff = f.isTrough ? 0.02 : 0.09;
+        const outerSx = sx * (f.isTrough ? 1.10 : 1.15);
+        const outerSy = sy * (f.isTrough ? 0.94 : 1.12);
+        tmpMatrix.copy(makeTransform(f.x + swayX, f.y + outerYOff, f.z + swayZ, leanX, f.phase + 0.55, leanZ, outerSx, outerSy, outerSx));
         built.flameOuterMesh.setMatrixAt(i, tmpMatrix);
       }
       built.flameCoreMesh.instanceMatrix.needsUpdate = true;
