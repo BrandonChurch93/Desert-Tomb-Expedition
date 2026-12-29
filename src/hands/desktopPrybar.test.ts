@@ -150,4 +150,74 @@ describe('Ruling 538ni: desktop pry-bar close swing real MeshBVH contact', () =>
     const res = runSingleSwing(SCORPION_FIGHT_POS[2] + 7.6, [...SCORPION_FIGHT_POS], 'rest');
     expect(res.hits).toBe(0);
   });
+
+  it('Order 254: counts desktop swings whenever the strike prompt shows — touching, between claws, beside body, looking up, and outer reach (0.0–4.15 m)', () => {
+    const scorpPos: [number, number, number] = [...SCORPION_FIGHT_POS];
+    const runAt = (wx: number, wz: number, yaw: number, pitch = 0) => {
+      const sim = new WalkSimulation(showcaseConfig.seed, 60);
+      const colliders = buildLayoutColliders();
+      const s = sim.state;
+      s.areaId = '7';
+      s.stateId = 'gallery_scorpion_fight';
+      s.walker.x = wx; s.walker.y = -3.5; s.walker.eyeY = -3.5 + showcaseConfig.walk.eyeHeightM;
+      s.walker.z = wz; s.walker.yaw = yaw; s.walker.pitch = pitch;
+      s.mechanisms.scorpionEmerged = true;
+      s.mechanisms.scorpionPosition = [...scorpPos];
+      s.tools.inventory.prybar.location = 'main_hand';
+
+      const rig = new ScorpionRig(showcaseConfig.seed);
+      const pair = buildExplorerHandsPair({ seed: showcaseConfig.seed });
+      const bar = buildPryBar({ seed: showcaseConfig.seed });
+      markCollisionTags(rig, bar);
+      const encounter = new DesktopEncounter();
+      const camera = new PerspectiveCamera(75, 16 / 9, 0.05, 300);
+
+      try {
+        encounter.stepCreature(s, rig);
+        rig.setAction({ action: 'emerge', targetXZ: [scorpPos[0], scorpPos[2]] });
+        for (let i = 0; i < 240; i++) rig.advancePose();
+        rig.bodyGroup.position.set(scorpPos[0], rig.bodyGroup.position.y, scorpPos[2]);
+        rig.root.updateMatrixWorld(true);
+        s.mechanisms.scorpionPosition = [rig.bodyGroup.position.x, rig.bodyGroup.position.y, rig.bodyGroup.position.z];
+
+        const sw = encounter.use(s);
+        expect(sw?.action).toBe('swing_prybar');
+        const totalTicks = Math.ceil((SWING_END + 0.05) * 60);
+        for (let i = 0; i < totalTicks; i++) {
+          stepLiveTicks(sim, colliders, nums, idleInput, 1, () => {
+            s.walker.eyeY = -3.5 + showcaseConfig.walk.eyeHeightM;
+            rig.bodyGroup.position.set(scorpPos[0], rig.bodyGroup.position.y, scorpPos[2]);
+            rig.root.updateMatrixWorld(true);
+            camera.position.set(s.walker.x, s.walker.eyeY, s.walker.z);
+            camera.rotation.set(pitch, s.walker.yaw, 0, 'YXZ');
+            camera.updateMatrixWorld(true);
+            if (encounter.needsContact(s)) {
+              withDesktopPrybar(camera, pair, bar.root, () => encounter.testMounted(s, rig, bar.root), encounter.age(s));
+            }
+          });
+        }
+        return { hits: s.mechanisms.scorpionHitsTaken, hasSwingEvent: s.events.some((e) => e.detail === 'Desktop pry bar: swing') };
+      } finally {
+        rig.dispose(); pair.dispose(); bar.dispose();
+      }
+    };
+
+    const spots: Array<[string, number, number, number, number]> = [
+      ['contact 0.0m',     0,     scorpPos[2],        0, 0],
+      ['touching 0.5m',    0,     scorpPos[2] + 0.5,  0, 0],
+      ['touching 1.0m',    0,     scorpPos[2] + 1.0,  0, 0],
+      ['between claws L', -0.35,  scorpPos[2] + 1.15, Math.atan2(-0.35, 1.15), 0],
+      ['between claws R',  0.35,  scorpPos[2] + 1.15, Math.atan2( 0.35, 1.15), 0],
+      ['beside body L',   -1.6,   scorpPos[2],       -Math.PI / 2, 0],
+      ['beside collider',  2.55,  scorpPos[2],        Math.PI / 2, 0],
+      ['looking up 1.45m', 0,     scorpPos[2] + 1.45, 0, 0.25],
+      ['mid reach 3.0m',   0,     scorpPos[2] + 3.0,  0, 0],
+      ['outer reach 4.1m', 0,     scorpPos[2] + 4.1,  0, 0],
+    ];
+    for (const [label, wx, wz, yaw, pitch] of spots) {
+      const r = runAt(wx, wz, yaw, pitch);
+      expect(r.hasSwingEvent, label).toBe(true);
+      expect(r.hits, label).toBe(1);
+    }
+  });
 });

@@ -74,4 +74,26 @@ describe('a session strike with the pry bar', () => {
     e.step(sim, far, 1, () => false);
     expect(e.step(sim, near, 1, () => true)).toBeNull();
   });
+
+  it('Order 254: counts a fast point-blank swing even when the bar already overlaps the scorpion, while rejecting slow resting overlap', () => {
+    const sim = fight(); const e = new SessionEncounter();
+    // Initial sample already touching (e.g. player stepped right into the claws/body) -> first sample never counts
+    expect(e.step(sim, far, 1, () => true)).toBeNull();
+    sim.stepOneTick();
+    // Slow resting overlap (0.6 m/s) -> 0 hits
+    expect(e.step(sim, [0.2, 1.2, -0.31], 1, () => true)).toBeNull();
+    expect(sim.state.mechanisms.scorpionHitsTaken).toBe(0);
+    sim.stepOneTick();
+    // Fast point-blank swing while still touching (6 m/s) -> counts!
+    expect(e.step(sim, [0.2, 1.2, -0.41], 1, () => true)).toBe('hit');
+    expect(sim.state.mechanisms.scorpionHitsTaken).toBe(1);
+    // Inside recoil window -> still rejected
+    sim.stepOneTick();
+    expect(e.step(sim, [0.2, 1.2, -0.31], 1, () => true)).toBeNull();
+    expect(sim.state.mechanisms.scorpionHitsTaken).toBe(1);
+    // After recoil finishes, another fast point-blank swing counts
+    for (let i = 0; i < Math.round(SESSION_HIT_RECOVER_S * HZ); i++) sim.stepOneTick();
+    expect(e.step(sim, [0.2, 1.2, -0.41], 1, () => true)).toBe('hit');
+    expect(sim.state.mechanisms.scorpionHitsTaken).toBe(2);
+  });
 });
