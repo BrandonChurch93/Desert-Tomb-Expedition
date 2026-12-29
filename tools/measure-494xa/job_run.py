@@ -137,6 +137,12 @@ def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
             out["generated_285"] = (g.stdout.strip() + " " + g.stderr.strip())[-300:]
             if g.returncode != 0:
                 raise RuntimeError("make-places-285.mjs failed: " + out["generated_285"])
+        # Lead Order 287: make-places-285 again with a still for each of the three Burial lines (make-places-287.mjs).
+        if e.get("DTE_PLACES_287") == "1":
+            g = subprocess.run(["node", "tools/measure-494xa/make-places-287.mjs"], cwd="/app", capture_output=True, text=True, timeout=60)
+            out["generated_287"] = (g.stdout.strip() + " " + g.stderr.strip())[-300:]
+            if g.returncode != 0:
+                raise RuntimeError("make-places-287.mjs failed: " + out["generated_287"])
     # Scorpion's Gallery harness (tools/measure-gallery-freezes-494wh.mjs of agent/measure-494wh @ b8b23a1), byte for
     # byte, is not in the 121st's tools/: it is carried beside the overlays and copied into tools/ when asked for.
     if tool.endswith("measure-gallery-freezes-494wh.mjs"):
