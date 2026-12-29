@@ -656,6 +656,11 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     },
     markEnvDirty: () => envCapture?.markDirty(),
     warmupLightSum: (renderer: THREE.WebGLRenderer) => {
+      if (builtArch) {
+        for (let i = 0; i < 64; i++) {
+          if (!builtArch.uploadPictureAhead(renderer)) break;
+        }
+      }
       envCapture?.flushSums(renderer);
     },
     prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
