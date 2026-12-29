@@ -16,7 +16,12 @@
 // Deterministic: seeded PRNG only, no wall clock, no Math.random.
 
 import * as THREE from 'three';
-import { runSerializedLiveBuild, yieldAnimationFrame } from '../core/deferUpload';
+import {
+  flushPendingResumableTasks,
+  runSerializedLiveBuild,
+  waitResumableTasksIdle,
+  yieldAnimationFrame,
+} from '../core/deferUpload';
 import { runStagedRampCorridors } from './stageRampCorridors';
 import { restPrybarOnFloor } from '../hands/restingPrybar';
 import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee } from '../hands/nearLightKnee';
@@ -1565,6 +1570,7 @@ export class BlockoutSceneCore {
           if (!this.pillarsUnit) await runSerializedLiveBuild('pillars', () => this.buildPillarsArea());
           await runSerializedLiveBuild('bridge', () => this.buildBridgeArea());
           await runSerializedLiveBuild('keyroom', () => this.buildKeyroomArea());
+          await waitResumableTasksIdle();
           const mechP = this.startMechanismsLoad();
           const keyToolP = upgradeBlockoutToolsInBrowser(this.toolMeshes, {
             toolIds: ['key'],
@@ -1585,6 +1591,7 @@ export class BlockoutSceneCore {
           await Promise.all([this.loadAreaModule('gallery'), this.loadAreaModule('scorpion')]);
           if (this.disposed) return;
           if (!this.galleryUnit) await runSerializedLiveBuild('gallery', () => this.buildGalleryArea());
+          await waitResumableTasksIdle();
           await this.galleryUnit?.loadHallAndBay1();
           await this.prepareGroupTree(this.galleryUnit?.group);
           this.galleryHallPrepared = true;
@@ -1619,6 +1626,7 @@ export class BlockoutSceneCore {
           await this.loadAreaModule('burial');
           if (this.disposed) return;
           await runSerializedLiveBuild('burial', () => this.buildBurialArea());
+          await waitResumableTasksIdle();
           const burialPropsP = dressWorldWithPropsInBrowser(this.root, {
             placements: WORLD_PROP_PLACEMENTS.filter((p) => p.propId === 'canopic_jar'),
             isDisposed: () => this.disposed,
@@ -1646,9 +1654,11 @@ export class BlockoutSceneCore {
           await this.loadAreaModule('escape');
           if (this.disposed) return;
           if (!this.escapeUnit) await runSerializedLiveBuild('escape', () => this.buildEscapeArea());
+          await waitResumableTasksIdle();
           await this.escapeUnit?.escapeReady;
           if (this.escapeUnit && !this.disposed) {
             this.escapeUnit.attachInPassWarmup(this.root);
+            await waitResumableTasksIdle();
           }
         });
       default:
@@ -2068,6 +2078,7 @@ export class BlockoutSceneCore {
     }
     const doorFloorY = clamped > 0 ? 0.0 : -3.4;
     if (heldSpec) {
+      flushPendingResumableTasks();
       if (this.activeDoorHold && this.activeDoorHold.spec.id === heldSpec.id) {
         this.activeDoorHold.elapsedMs += Math.max(0, dtMs);
       } else {

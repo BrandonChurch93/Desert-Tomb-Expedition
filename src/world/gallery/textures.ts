@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { hashInts, hashString, toUnit } from '../../core/random';
+import { commitRgbaToTexture, fillRowsBudgeted } from '../../core/deferUpload';
 
 export interface PbrTextureSet {
   readonly map: THREE.Texture;
@@ -123,34 +124,42 @@ function buildPbrSet(
   const bump = new Uint8Array(count * 4);
   const rgb: [number, number, number] = [0, 0, 0];
 
-  for (let y = 0; y < height; y++) {
-    const v = y / height;
-    for (let x = 0; x < width; x++) {
-      const u = x / width;
-      const { roughness, height: h } = pixelFn(u, v, rgb);
-      const idx = (y * width + x) * 4;
-      albedo[idx] = clampByte(rgb[0]);
-      albedo[idx + 1] = clampByte(rgb[1]);
-      albedo[idx + 2] = clampByte(rgb[2]);
-      albedo[idx + 3] = 255;
-
-      const rb = clampByte(roughness * 255);
-      rough[idx] = rb;
-      rough[idx + 1] = rb;
-      rough[idx + 2] = rb;
-      rough[idx + 3] = 255;
-
-      const hb = clampByte(h * 255);
-      bump[idx] = hb;
-      bump[idx + 1] = hb;
-      bump[idx + 2] = hb;
-      bump[idx + 3] = 255;
-    }
-  }
-
   const map = createTextureFromRgba(albedo, width, height, THREE.SRGBColorSpace, repeatX, repeatY);
   const roughnessMap = createTextureFromRgba(rough, width, height, THREE.NoColorSpace, repeatX, repeatY);
   const bumpMap = createTextureFromRgba(bump, width, height, THREE.NoColorSpace, repeatX, repeatY);
+
+  fillRowsBudgeted(
+    height,
+    (y) => {
+      const v = y / height;
+      for (let x = 0; x < width; x++) {
+        const u = x / width;
+        const { roughness, height: h } = pixelFn(u, v, rgb);
+        const idx = (y * width + x) * 4;
+        albedo[idx] = clampByte(rgb[0]);
+        albedo[idx + 1] = clampByte(rgb[1]);
+        albedo[idx + 2] = clampByte(rgb[2]);
+        albedo[idx + 3] = 255;
+
+        const rb = clampByte(roughness * 255);
+        rough[idx] = rb;
+        rough[idx + 1] = rb;
+        rough[idx + 2] = rb;
+        rough[idx + 3] = 255;
+
+        const hb = clampByte(h * 255);
+        bump[idx] = hb;
+        bump[idx + 1] = hb;
+        bump[idx + 2] = hb;
+        bump[idx + 3] = 255;
+      }
+    },
+    () => {
+      commitRgbaToTexture(map, albedo, width, height);
+      commitRgbaToTexture(roughnessMap, rough, width, height);
+      commitRgbaToTexture(bumpMap, bump, width, height);
+    },
+  );
 
   return {
     map,

@@ -4,6 +4,7 @@
 
 import * as THREE from 'three';
 import { hashInts, hashString, toUnit } from '../../core/random';
+import { fillRowsBudgeted } from '../../core/deferUpload';
 import { BURIAL_TIER_CONFIG, type BurialTier } from './spec';
 
 export interface PbrTextureSet {
@@ -104,36 +105,48 @@ function buildPbrSet(
   const rough = new Uint8Array(byteLen);
   const bump = new Uint8Array(byteLen);
 
-  for (let py = 0; py < size; py++) {
-    const v = (py + 0.5) / size;
-    for (let px = 0; px < size; px++) {
-      const u = (px + 0.5) / size;
-      const idx = (py * size + px) * 4;
-      const sample = generator(u, v, px, py);
+  const map = makeDataTexture(albedo, size, THREE.SRGBColorSpace, repeatX, repeatY);
+  const roughnessMap = makeDataTexture(rough, size, THREE.NoColorSpace, repeatX, repeatY);
+  const bumpMap = makeDataTexture(bump, size, THREE.NoColorSpace, repeatX, repeatY);
 
-      albedo[idx] = clampByte(sample.r);
-      albedo[idx + 1] = clampByte(sample.g);
-      albedo[idx + 2] = clampByte(sample.b);
-      albedo[idx + 3] = 255;
+  fillRowsBudgeted(
+    size,
+    (py) => {
+      const v = (py + 0.5) / size;
+      for (let px = 0; px < size; px++) {
+        const u = (px + 0.5) / size;
+        const idx = (py * size + px) * 4;
+        const sample = generator(u, v, px, py);
 
-      const rv = clampByte(sample.rough * 255);
-      rough[idx] = rv;
-      rough[idx + 1] = rv;
-      rough[idx + 2] = rv;
-      rough[idx + 3] = 255;
+        albedo[idx] = clampByte(sample.r);
+        albedo[idx + 1] = clampByte(sample.g);
+        albedo[idx + 2] = clampByte(sample.b);
+        albedo[idx + 3] = 255;
 
-      const bv = clampByte(sample.bump * 255);
-      bump[idx] = bv;
-      bump[idx + 1] = bv;
-      bump[idx + 2] = bv;
-      bump[idx + 3] = 255;
-    }
-  }
+        const rv = clampByte(sample.rough * 255);
+        rough[idx] = rv;
+        rough[idx + 1] = rv;
+        rough[idx + 2] = rv;
+        rough[idx + 3] = 255;
+
+        const bv = clampByte(sample.bump * 255);
+        bump[idx] = bv;
+        bump[idx + 1] = bv;
+        bump[idx + 2] = bv;
+        bump[idx + 3] = 255;
+      }
+    },
+    () => {
+      map.needsUpdate = true;
+      roughnessMap.needsUpdate = true;
+      bumpMap.needsUpdate = true;
+    },
+  );
 
   return {
-    map: makeDataTexture(albedo, size, THREE.SRGBColorSpace, repeatX, repeatY),
-    roughnessMap: makeDataTexture(rough, size, THREE.NoColorSpace, repeatX, repeatY),
-    bumpMap: makeDataTexture(bump, size, THREE.NoColorSpace, repeatX, repeatY),
+    map,
+    roughnessMap,
+    bumpMap,
     byteSize: byteLen * 3,
   };
 }
