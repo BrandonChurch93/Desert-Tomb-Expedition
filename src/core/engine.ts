@@ -25,6 +25,7 @@ import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyVi
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutSceneCore as BlockoutScene } from '../scenes/blockoutCore';
 import { installLiveParseSerializer, setSchedulerPresenting } from './deferUpload';
+import { yieldNextFrame } from './frameYield';
 import {
   CULL_ROOM_AREA_ID,
   CULL_ROOM_BOUNDS,
@@ -748,6 +749,225 @@ export class Engine {
       this.pointLightPool?.restore();
       for (const { group, parent } of detached) parent.add(group);
     }
+  }
+
+  /**
+   * Compiles shader programs and uploads textures for every built area and shared group
+   * under the exact WebXR headset render state (direct sRGB framebuffer, CustomToneMapping,
+   * K=14 point lights, outbound linear fog and escape FogExp2) before `window.__areasPrepared`
+   * flips true, so no material links its shader mid-session on the normal Enter VR path.
+   */
+  async warmupHeadsetAllAreas(onProgress?: (fraction: number) => void): Promise<void> {
+    if (!this.blockout || this.mode !== 'live' || this.inSession) {
+      onProgress?.(1);
+      return;
+    }
+    const r = this.renderer;
+    const gradeOff =
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('sessionGrade') === '0';
+    const headsetToneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
+
+    const seenTargets = new Set<THREE.Object3D>();
+    const targets: THREE.Object3D[] = [];
+    const addTarget = (obj: THREE.Object3D | null | undefined) => {
+      if (!obj || seenTargets.has(obj)) return;
+      seenTargets.add(obj);
+      targets.push(obj);
+    };
+
+    for (const area of this.blockout.areas.values()) {
+      addTarget(area.group);
+    }
+    addTarget(this.blockout.toolsGroup);
+    addTarget(this.blockout.waistGearGroup);
+    addTarget(this.blockout.handsPair.root);
+    for (const child of this.blockout.root.children) {
+      if ((child as THREE.Light).isLight) continue;
+      addTarget(child);
+    }
+
+    const uploaded = new Set<THREE.Texture>();
+    const uploadTexturesIn = (root: THREE.Object3D) => {
+      if (typeof r.initTexture !== 'function') return;
+      const uploadMat = (mat: THREE.Material) => {
+        for (const val of Object.values(mat as unknown as Record<string, unknown>)) {
+          if (val && typeof val === 'object' && (val as THREE.Texture).isTexture) {
+            const tex = val as THREE.Texture;
+            if (tex.image && !uploaded.has(tex)) {
+              uploaded.add(tex);
+              try {
+                r.initTexture(tex);
+              } catch {
+                /* ignore unsupported texture types */
+              }
+            }
+          }
+        }
+        const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+        if (uniforms && typeof uniforms === 'object') {
+          for (const u of Object.values(uniforms)) {
+            const val = u?.value;
+            if (val && typeof val === 'object' && (val as THREE.Texture).isTexture) {
+              const tex = val as THREE.Texture;
+              if (tex.image && !uploaded.has(tex)) {
+                uploaded.add(tex);
+                try {
+                  r.initTexture(tex);
+                } catch {
+                  /* ignore unsupported texture types */
+                }
+              }
+            }
+          }
+        }
+      };
+      root.traverseVisible((obj) => {
+        const mesh = obj as THREE.Mesh;
+        if (!mesh.material) return;
+        if (Array.isArray(mesh.material)) {
+          for (const m of mesh.material) if (m) uploadMat(m);
+        } else {
+          uploadMat(mesh.material);
+        }
+      });
+    };
+
+    const escapeFog = new THREE.FogExp2(0x07090f, 0.016);
+    const passes: Array<{ fogOverride: THREE.Fog | THREE.FogExp2 | null; upload: boolean }> = [
+      { fogOverride: null, upload: true },
+      { fogOverride: escapeFog, upload: false },
+    ];
+    const totalSteps = Math.max(1, targets.length * passes.length);
+    let completed = 0;
+
+    for (const pass of passes) {
+      for (const target of targets) {
+        if (this.inSession || !this.blockout) return;
+        const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+        const showNode = (obj: THREE.Object3D) => {
+          if (!obj.visible) {
+            savedVis.push({ obj, visible: false });
+            obj.visible = true;
+          }
+        };
+        // Ensure ancestor chain up to scene is visible so compile traverses target.
+        let anc: THREE.Object3D | null = target.parent;
+        while (anc && anc !== this.scene) {
+          showNode(anc);
+          anc = anc.parent;
+        }
+        // Reveal hidden non-light meshes inside target (cobwebs, dust, sun shafts, scorpion, exit slabs, escape FX).
+        target.traverse((obj) => {
+          if ((obj as THREE.Light).isLight) return;
+          showNode(obj);
+        });
+
+        const prevToneMapping = r.toneMapping;
+        const prevExposure = r.toneMappingExposure;
+        const prevTarget = r.getRenderTarget();
+        const prevFog = this.scene.fog;
+        try {
+          if (pass.fogOverride !== null) {
+            this.scene.fog = pass.fogOverride;
+          }
+          this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
+          r.setRenderTarget(null);
+          r.toneMapping = headsetToneMapping;
+          r.toneMappingExposure = this.sampler.exposure;
+          if (typeof r.compileAsync === 'function') {
+            await r.compileAsync(target, this.camera, this.scene);
+          } else {
+            r.compile(target, this.camera, this.scene);
+          }
+          if (pass.upload) {
+            uploadTexturesIn(target);
+          }
+        } catch {
+          // Non-fatal: any uncompiled material falls back to first draw.
+        } finally {
+          this.scene.fog = prevFog;
+          r.toneMapping = prevToneMapping;
+          r.toneMappingExposure = prevExposure;
+          r.setRenderTarget(prevTarget);
+          this.pointLightPool?.restore();
+          for (let i = savedVis.length - 1; i >= 0; i--) {
+            savedVis[i].obj.visible = savedVis[i].visible;
+          }
+        }
+
+        completed += 1;
+        onProgress?.(completed / totalSteps);
+        await yieldNextFrame();
+      }
+    }
+
+    // Pre-compile PMREMGenerator internal shaders (CubemapToCubeUV, PMREMGGXConvolution)
+    // and NoToneMapping variants of hands/tools/escape so the first CubeCamera reflection
+    // probe in Pillars/Gallery never triggers mid-session shader links.
+    if (!this.inSession && this.blockout) {
+      const prevToneMapping = r.toneMapping;
+      const prevTarget = r.getRenderTarget();
+      try {
+        const pmrem = new THREE.PMREMGenerator(r);
+        try {
+          const cubeRt = new THREE.WebGLCubeRenderTarget(4);
+          const envRt = pmrem.fromCubemap(cubeRt.texture);
+          envRt.dispose();
+          cubeRt.dispose();
+        } finally {
+          pmrem.dispose();
+        }
+
+        const offscreenTargets: THREE.Object3D[] = [
+          this.blockout.handsPair.root,
+          this.blockout.toolsGroup,
+          this.blockout.waistGearGroup,
+        ];
+        const escapeArea = this.blockout.areas.get('9');
+        if (escapeArea) offscreenTargets.push(escapeArea.group);
+        for (const obj of offscreenTargets) {
+          if (this.inSession) break;
+          const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+          const showNode = (n: THREE.Object3D) => {
+            if (!n.visible) {
+              savedVis.push({ obj: n, visible: false });
+              n.visible = true;
+            }
+          };
+          let anc: THREE.Object3D | null = obj.parent;
+          while (anc && anc !== this.scene) {
+            showNode(anc);
+            anc = anc.parent;
+          }
+          obj.traverse((n) => {
+            if ((n as THREE.Light).isLight) return;
+            showNode(n);
+          });
+          try {
+            this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
+            r.setRenderTarget(null);
+            r.toneMapping = THREE.NoToneMapping;
+            if (typeof r.compileAsync === 'function') {
+              await r.compileAsync(obj, this.camera, this.scene);
+            } else {
+              r.compile(obj, this.camera, this.scene);
+            }
+          } finally {
+            this.pointLightPool?.restore();
+            for (let i = savedVis.length - 1; i >= 0; i--) {
+              savedVis[i].obj.visible = savedVis[i].visible;
+            }
+          }
+        }
+      } catch {
+        // Non-fatal: PMREM / offscreen probe falls back to first capture.
+      } finally {
+        r.toneMapping = prevToneMapping;
+        r.setRenderTarget(prevTarget);
+      }
+    }
+    onProgress?.(1);
   }
 
   reset(): void {
