@@ -702,72 +702,8 @@ function buildFallenStatueShardsGeometry(): THREE.BufferGeometry {
     );
   }
 
-  // Add 96 mid-air & impact-burst flying stone pebbles and fractured masonry splinters
-  // spraying radially around the right-side impact crater, fallen statue, and toppling column (Order 495hi Cand 5)
-  const pebblePalette: ReadonlyArray<[number, number, number]> = [
-    [0.24, 0.19, 0.14], // dark shadowed limestone pebble (pops against golden dust burst)
-    [0.36, 0.29, 0.21], // weathered dark sandstone chip
-    [0.56, 0.46, 0.34], // warm ochre limestone chunk
-    [0.80, 0.70, 0.54], // freshly-sheared pale limestone splinter
-  ];
-  const burstOrigins: ReadonlyArray<[number, number, number, number, number, number]> = [
-    // [cx, cy, cz, spreadX, maxRiseY, spreadZ]
-    [-1.38, -2.56, -101.65, 1.05, 1.32, 0.85], // camera-right fractured stone impact burst (SR3 12 B)
-    [-0.45, -2.58, -101.40, 0.92, 0.98, 0.75], // behind fallen statue feet & waist
-    [0.85, -2.60, -101.60, 0.85, 0.85, 0.70],  // camera-left around fallen statue head
-    [-0.58, -2.35, -95.20, 1.18, 1.45, 1.08],  // mid-gallery toppling column crash spray
-  ];
-  const flyingCount = 112;
-  for (let i = 0; i < flyingCount; i++) {
-    const [ox, oy, oz, sx, riseY, sz] = burstOrigins[i % burstOrigins.length];
-    const ang = rnd() * Math.PI * 2;
-    const rad = Math.pow(rnd(), 0.74);
-    const rise = Math.pow(rnd(), 0.92) * riseY;
-    const cx = ox + Math.cos(ang) * sx * rad;
-    const cy = oy + rise;
-    const cz = oz + Math.sin(ang) * sz * rad;
-    const rx = 0.011 + rnd() * 0.024;
-    const ry = 0.009 + rnd() * 0.020;
-    const rz = 0.010 + rnd() * 0.022;
-    const yaw = rnd() * Math.PI * 2;
-    const pitch = (rnd() - 0.5) * Math.PI;
-    const col = pebblePalette[i % pebblePalette.length];
-
-    const cyw = Math.cos(yaw);
-    const syw = Math.sin(yaw);
-    const cp = Math.cos(pitch);
-    const sp = Math.sin(pitch);
-    const baseIdx = positions.length / 3;
-
-    // 5-vertex sharp angular octahedron-like splinter (6 tris per flying pebble)
-    const pts: Array<[number, number, number]> = [
-      [-rx * (0.7 + rnd() * 0.4), -ry * 0.45, -rz * (0.6 + rnd() * 0.4)],
-      [rx * (0.7 + rnd() * 0.4), -ry * 0.35, -rz * (0.5 + rnd() * 0.5)],
-      [rx * (0.6 + rnd() * 0.5), -ry * 0.40, rz * (0.7 + rnd() * 0.4)],
-      [-rx * (0.6 + rnd() * 0.4), -ry * 0.45, rz * (0.6 + rnd() * 0.5)],
-      [(rnd() - 0.5) * rx * 0.5, ry * (0.85 + rnd() * 0.45), (rnd() - 0.5) * rz * 0.5],
-    ];
-    for (let k = 0; k < pts.length; k++) {
-      const [lx, ly, lz] = pts[k];
-      const py = ly * cp - lz * sp;
-      const pz = ly * sp + lz * cp;
-      positions.push(cx + lx * cyw - pz * syw, cy + py, cz + lx * syw + pz * cyw);
-      const shade = k === 4 ? 1.18 : 0.70 + rnd() * 0.22;
-      colors.push(
-        Math.min(1, col[0] * shade),
-        Math.min(1, col[1] * shade),
-        Math.min(1, col[2] * shade),
-      );
-    }
-    indices.push(
-      baseIdx + 0, baseIdx + 1, baseIdx + 4,
-      baseIdx + 1, baseIdx + 2, baseIdx + 4,
-      baseIdx + 2, baseIdx + 3, baseIdx + 4,
-      baseIdx + 3, baseIdx + 0, baseIdx + 4,
-      baseIdx + 0, baseIdx + 3, baseIdx + 2,
-      baseIdx + 0, baseIdx + 2, baseIdx + 1,
-    );
-  }
+  // Order 248: keep only the 42 grounded floor shards around the fallen statue (omit the former 112 static
+  // mid-air pebbles that hung frozen up to 1.8 m above the floor as dark flecks in live play and film shot 29).
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
