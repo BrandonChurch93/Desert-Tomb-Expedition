@@ -266,4 +266,15 @@ describe('src/world/pillars (Phase 4 · Area 4 Hall of Pillars)', () => {
 
     unit.dispose();
   });
+
+  it('Order 300: marks hidden-until-triggered flame and mirror beam meshes warmupWhenHidden for Entry Ramp pre-warm', () => {
+    const unit = buildPillarsUnit({ seed: 12345, tier: 'rough', troughsLit: false, beamActive: false });
+    for (const name of ['pillars_flames_core', 'pillars_flames_outer', 'pillars_mirror_beams']) {
+      const mesh = unit.group.getObjectByName(name);
+      expect(mesh, `${name} should exist`).toBeTruthy();
+      expect(mesh!.visible, `${name} starts hidden before oil/mirror trigger`).toBe(false);
+      expect(mesh!.userData.warmupWhenHidden, `${name} must opt into deferred warmup while hidden`).toBe(true);
+    }
+    unit.dispose();
+  });
 });

@@ -3367,9 +3367,12 @@ export class Engine {
       xrDoorHoldBatchSize: doorHeld ? 1 : undefined,
       xrCompileCooldownFrames: inXr ? (doorHeld ? 2 : 3) : 0,
     });
-    // Order 240: if early Enter VR skipped warmupHeadsetAllAreas(), pre-compile Gallery's light-sum
-    // shader on an idle post-render warmup frame while in Pillars/Bridge/Key Room before Gallery.
+    // Order 240 / Order 300: if early Enter VR skipped warmupHeadsetAllAreas(), do NOT run
+    // galleryUnit.warmupLightSum() synchronously inside a live XR frame — it loops up to 64
+    // uploadPictureAhead() calls plus envCapture.flushSums() in one frame (causing the Hall of
+    // Pillars long frame on the way in). Keep the pre-session call in warmupHeadsetAllAreas().
     if (
+      !inXr &&
       res.phase === 'idle' &&
       !warmupTarget &&
       !this.galleryLightSumWarmed &&
