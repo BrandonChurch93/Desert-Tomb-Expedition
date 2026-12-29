@@ -862,6 +862,45 @@ export class Engine {
     // Run nightEscape BEFORE day so lazy night-sky material hooks (ensureHorizonStrataBreakup,
     // registerLateFrontSandMaterials) are already installed and restored to blend=0 when the
     // day pass compiles every target — guaranteeing 0 links on both day entry and night escape.
+    // Three.js `compile(obj, cam, targetScene)` gathers lights from BOTH `targetScene` and `obj`,
+    // which double-counts any light already inside `obj` (e.g., `camp_sunset_sun` and `camp_open_sky`
+    // in Area 1, or active point lights in interior areas) and produces mismatched program cache keys
+    // (directionalLights[2] instead of [1]). Split any subtree that contains a Light into its
+    // light-free child subtrees so `this.scene` lights are counted exactly once.
+    const collectLightFreeSubtrees = (root: THREE.Object3D): THREE.Object3D[] => {
+      const hasLight = (node: THREE.Object3D): boolean => {
+        if ((node as THREE.Light).isLight) return true;
+        for (const ch of node.children) {
+          if (hasLight(ch)) return true;
+        }
+        return false;
+      };
+      const out: THREE.Object3D[] = [];
+      const visit = (node: THREE.Object3D) => {
+        if ((node as THREE.Light).isLight) return;
+        if (!hasLight(node)) {
+          out.push(node);
+          return;
+        }
+        for (const ch of node.children) {
+          visit(ch);
+        }
+      };
+      visit(root);
+      return out;
+    };
+
+    const compileLightFree = async (root: THREE.Object3D): Promise<void> => {
+      const subtrees = collectLightFreeSubtrees(root);
+      if (typeof r.compileAsync === 'function') {
+        await Promise.all(subtrees.map((sub) => r.compileAsync(sub, this.camera, this.scene)));
+      } else {
+        for (const sub of subtrees) {
+          r.compile(sub, this.camera, this.scene);
+        }
+      }
+    };
+
     const passes: Array<{
       nightEscape: boolean;
       upload: boolean;
@@ -937,11 +976,7 @@ export class Engine {
             r.setRenderTarget(null);
             r.toneMapping = headsetToneMapping;
             r.toneMappingExposure = this.sampler.exposure;
-            if (typeof r.compileAsync === 'function') {
-              await r.compileAsync(target, this.camera, this.scene);
-            } else {
-              r.compile(target, this.camera, this.scene);
-            }
+            await compileLightFree(target);
             if (pass.upload) {
               uploadTexturesIn(target);
             }
@@ -1013,7 +1048,7 @@ export class Engine {
           this.blockout.toolsGroup,
           this.blockout.waistGearGroup,
         ];
-        for (const areaId of ['3', '4', '5', '9']) {
+        for (const areaId of ['3', '4', '5', '6', '7', '8', '9']) {
           const area = this.blockout.areas.get(areaId);
           if (area) offscreenTargets.push(area.group);
         }
@@ -1054,11 +1089,7 @@ export class Engine {
             this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
             r.setRenderTarget(cubeRt);
             r.toneMapping = THREE.NoToneMapping;
-            if (typeof r.compileAsync === 'function') {
-              await r.compileAsync(obj, this.camera, this.scene);
-            } else {
-              r.compile(obj, this.camera, this.scene);
-            }
+            await compileLightFree(obj);
           } finally {
             this.pointLightPool?.restore();
             for (let i = savedMatVis.length - 1; i >= 0; i--) {
@@ -1075,6 +1106,44 @@ export class Engine {
         cubeRt?.dispose();
         r.toneMapping = prevToneMapping;
         r.setRenderTarget(prevTarget);
+      }
+    }
+
+    // Run Gallery's initial CubeCamera reflection capture + king fire sums before session
+    // entry so the first sightline at Bridge far ledge (tick 8796) never pays the initial
+    // 6-face capture, PMREM convolution, or GPU buffer/texture upload spike mid-session.
+    if (!this.inSession && this.blockout?.galleryUnit) {
+      const galleryArea = this.blockout.areas.get('7');
+      const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+      const showNode = (n: THREE.Object3D) => {
+        if (!n.visible) {
+          savedVis.push({ obj: n, visible: false });
+          n.visible = true;
+        }
+      };
+      if (galleryArea) {
+        let anc: THREE.Object3D | null = galleryArea.group;
+        while (anc && anc !== this.scene) {
+          showNode(anc);
+          anc = anc.parent;
+        }
+      }
+      const prevToneMapping = r.toneMapping;
+      const prevTarget = r.getRenderTarget();
+      try {
+        this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
+        r.setRenderTarget(null);
+        r.toneMapping = headsetToneMapping;
+        this.blockout.galleryUnit.prepareEnvCapture(r, this.scene, this.camera);
+      } catch {
+        // Non-fatal: falls back to first Bridge far ledge capture.
+      } finally {
+        this.pointLightPool?.restore();
+        r.toneMapping = prevToneMapping;
+        r.setRenderTarget(prevTarget);
+        for (let i = savedVis.length - 1; i >= 0; i--) {
+          savedVis[i].obj.visible = savedVis[i].visible;
+        }
       }
     }
     onProgress?.(1);
