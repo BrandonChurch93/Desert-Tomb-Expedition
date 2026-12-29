@@ -270,7 +270,7 @@ describe('inside the tomb (the walker is put in place by the test; the press is 
       s.walker.x = s.mechanisms.scorpionPosition[0]; s.walker.y = -3.5; s.walker.z = s.mechanisms.scorpionPosition[2] + 3.0;
       const r = interactLive(sim, live);
       expect(r).toEqual({ action: 'strike_scorpion_blocked', detail: 'Missing: prybar' });
-      expect(s.tools.doorSealMessages.map((msg) => msg.text)).toEqual(['Pick up your pry bar.']);
+      expect(s.tools.doorSealMessages.map((msg) => msg.text)).toEqual(['You dropped your pry bar. Go back and pick it up.']);
       lines.push(`${r.action} "${s.tools.doorSealMessages[0].text}"`);
     }
     // the sarcophagus, no key
