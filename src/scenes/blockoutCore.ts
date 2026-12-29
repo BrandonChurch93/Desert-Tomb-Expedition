@@ -1674,6 +1674,7 @@ export class BlockoutSceneCore {
             this.escapeUnit.attachInPassWarmup(this.root);
             await waitResumableTasksIdle();
           }
+          await this.prepareGroupTree(this.escapeUnit?.group);
         });
       default:
         return Promise.resolve();
