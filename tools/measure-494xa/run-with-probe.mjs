@@ -78,6 +78,9 @@ const STILLWANT = (process.env.DTE_STILLWANT || '').split(/[;+]/).filter(Boolean
 // touched. Kept: how long the page took to say ready, and the flag's value when the button was pressed.
 const READY = process.env.DTE_READY || ''; meta.readyExpr = READY || null;
 const SREP = /(^|&)sessionReport=1(&|$)/.test(PAGE_QUERY); meta.sessionReportRead = SREP; let ending = false;
+// DTE_FLAG_ONLY=1 (Lead order file 99): the run ends at the Enter VR flag (flag-only.mjs), no session is entered; the
+// Session report read at the end is then left out, because its first step presses the Enter VR button.
+const FLAG_ONLY = process.env.DTE_FLAG_ONLY === '1'; meta.flagOnly = FLAG_ONLY;
 // Lead order file 79 (Dec 28, 5:30 PM): the Enter VR button can be inactive while the page prepares (it becomes active when
 // prepare ends, or after 90 s as "Enter VR (still preparing)"). The drive's own wait for the button (#xr-enter) then also
 // waits, up to DTE_ENTER_WAIT_S seconds (100 in a Session report or ready-flag run, else off), until the button is
@@ -286,7 +289,7 @@ chromium.launch = async (opts) => {
     try { meta.harnessCost = await page.evaluate(() => window.__P494__.harnessCost()); } catch (e) { meta.harnessCostError = String(e.message || e).slice(0, 200); }
     // Read only (Camp owner's mail of Dec 28, 5:56 PM): the game's own figures of its background-build slices while presenting, and its prepared flags.
     try { meta.liveSchedulerStats = await page.evaluate(() => { try { return window.__liveSchedulerStats === undefined ? null : JSON.parse(JSON.stringify(window.__liveSchedulerStats)); } catch (e) { return 'UNREADABLE ' + e.message; } }); meta.preparedAtEnd = await page.evaluate(() => ({ areasPrepared: String(window.__areasPrepared), dtePrepared: String(window.__DTE__ ? window.__DTE__.prepared : undefined) })); } catch (e) { meta.liveSchedulerStatsError = String(e.message || e).slice(0, 200); }
-    if (SREP) { for (let i = 0; i < 100 && pulling; i++) await new Promise((ok) => setTimeout(ok, 100)); await pull1(); ending = true; meta.sessionReport = await sessionReportRead(page); }
+    if (SREP && !FLAG_ONLY) { for (let i = 0; i < 100 && pulling; i++) await new Promise((ok) => setTimeout(ok, 100)); await pull1(); ending = true; meta.sessionReport = await sessionReportRead(page); }
     if (tracing && LT) {
       // The trace of a long-task run can be larger than one string may be: it is read event by event, and only the sync
       // mark, the complete events of 1 ms or more, the garbage-collection events and the CPU profile are kept.

@@ -199,11 +199,68 @@ def join(label: str, tree: str, limit_s: int, return_mb: int, keep_row: bool) ->
             out.setdefault("row", {})[row.name] = {"files": sum(1 for _ in row.iterdir()), "kept": keep_row}
             if not keep_row:
                 subprocess.run(["rm", "-rf", str(row)])
+    od = take / "out"
+    # Lead order file 98 (Dec 28, ~10:10 PM): what is brought down is ONE 1920x1080 60 fps H.264 copy of at most about
+    # 150 MB and ONE 1280x720 60 fps copy under 50 MB. A file of the join that is already within its size is taken as
+    # it is; one that is bigger is encoded again here (two passes to a set size) into out/delivery/. The join's own
+    # files stay on the volume untouched.
+    out["delivery"] = {}
+    if od.is_dir() and out["exit"] == 0:
+        t1 = time.time()
+        volume.commit()  # the join is safe on the volume before anything else is tried
+        out["commit_join_s"] = round(time.time() - t1, 1)
+        dd = od / "delivery"
+        dd.mkdir(exist_ok=True)
+        clips = sorted(od.glob("*.mp4"))
+        full = next((f for f in clips if "1920x1080" in f.name), None)
+        for f in clips:
+            big = "1920x1080" in f.name
+            cap = (150 if big else 50) * 1000 * 1000
+            size = f.stat().st_size
+            row = {"from": f.name, "bytes": size, "cap_bytes": cap}
+            q = f
+            if size <= cap:
+                row["taken"] = "as the join made it"
+            else:
+                src = f if big or full is None else full  # the small copy is made from the full clip, not from a copy of a copy
+                dur = float(sh(f"ffprobe -v error -show_entries format=duration -of csv=p=0 '{src}'", 120) or 0)
+                kbps = int(0.92 * cap * 8 / dur / 1000) if dur > 0 else 0
+                q = dd / (f.stem + " delivery.mp4")
+                vf = [] if big else ["-vf", "scale=1280:720:flags=lanczos"]
+                base = ["ffmpeg", "-y", "-loglevel", "error", "-i", str(src)] + vf + ["-c:v", "libx264", "-preset", "medium", "-b:v", f"{kbps}k", "-passlogfile", "/tmp/pass-" + ("a" if big else "b"), "-pix_fmt", "yuv420p"]
+                row.update({"made_from": src.name, "kbps": kbps, "taken": "encoded again to the size (two passes)"})
+                t1 = time.time()
+                try:
+                    codes = []
+                    for tail in (["-an", "-pass", "1", "-f", "mp4", "/dev/null"], ["-c:a", "copy", "-pass", "2", "-movflags", "+faststart", str(q)]):
+                        left = 3420 - (time.time() - t_start)
+                        if left < 60 or kbps <= 0:
+                            raise RuntimeError("no time left in this job for the encode" if kbps > 0 else "no duration read")
+                        r2 = subprocess.run(base + tail, capture_output=True, text=True, timeout=left)
+                        codes.append(r2.returncode)
+                        row["encode_err"] = r2.stderr[-400:]
+                        if r2.returncode != 0:
+                            break
+                    row["encode_exit"] = codes
+                except Exception as ex:  # a time limit or a missing figure: said, and the join's own file stays the answer
+                    row["encode_exit"] = f"NOT MADE: {type(ex).__name__} {str(ex)[:200]}"
+                    subprocess.run("pkill -9 ffmpeg", shell=True)
+                    if q.is_file():
+                        q.unlink()
+                row["encode_s"] = round(time.time() - t1, 1)
+            if q.is_file():
+                h = hashlib.sha256()
+                with open(q, "rb") as fh:
+                    for blk in iter(lambda: fh.read(1 << 20), b""):
+                        h.update(blk)
+                row.update({"name": q.name, "path": str(q), "delivery_bytes": q.stat().st_size, "sha256": h.hexdigest(),
+                            "ffprobe": sh(f"ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_frames,pix_fmt -of csv=p=0 '{q}'", 600),
+                            "streams": sh(f"ffprobe -v error -show_entries stream=codec_type -of csv=p=0 '{q}'", 120)})
+            out["delivery"]["1920x1080" if big else "1280x720"] = row
     files = {}
     back = {}
     total = 0
-    od = take / "out"
-    listed = sorted(od.iterdir(), key=lambda q: (q.suffix == ".mp4", q.stat().st_size)) if od.is_dir() else []
+    listed = sorted((q for q in list(od.iterdir()) + list((od / "delivery").glob("*.mp4")) if q.is_file()), key=lambda q: (q.suffix == ".mp4", q.stat().st_size)) if od.is_dir() else []
     for f in listed + [p for p in (take / "manifest-test.json", take / "manifest.json") if p.is_file()]:
         if not f.is_file():
             continue
@@ -216,8 +273,8 @@ def join(label: str, tree: str, limit_s: int, return_mb: int, keep_row: bool) ->
         if f.suffix == ".mp4":
             files[f.name]["ffprobe"] = sh(f"ffprobe -v error -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,nb_frames,pix_fmt,duration -of json '{f}'", 300)
             files[f.name]["streams"] = sh(f"ffprobe -v error -show_entries stream=codec_type -of csv=p=0 '{f}'", 120)
-        if f.name.startswith("manifest"):
-            continue  # every frame's sha256: stays on the volume
+        if f.name.startswith("manifest") or f.suffix == ".mp4":
+            continue  # the manifest (every frame's sha256) stays on the volume; the clips are brought down in parts (mode get)
         if total + size <= return_mb * 1024 * 1024:
             back[f.name] = base64.b64encode(f.read_bytes()).decode()
             total += size
@@ -239,7 +296,8 @@ def join(label: str, tree: str, limit_s: int, return_mb: int, keep_row: bool) ->
 def read_part(path: str, offset: int, size: int) -> str:
     """One part of one file of the private volume, as base64 text with its size and sha256 (for files over the returned-text size)."""
     p = Path(path)
-    if not str(p.resolve()).startswith("/results/") or not p.is_file():
+    # normpath, not resolve(): the volume is mounted through a link, so resolve() leaves /results and every file was refused
+    if not os.path.normpath(path).startswith("/results/") or not p.is_file():
         return json.dumps({"error": f"not a file of the volume: {path}"})
     with open(p, "rb") as fh:
         fh.seek(offset)
@@ -276,25 +334,32 @@ def main(mode: str, label: str = "", tree: str = "", pieces: str = "", limit_s: 
         print(f"Function call ID: {call.object_id}", flush=True)
     elif mode == "look":
         print(look.remote(path or TAKE), flush=True)
-    elif mode == "get":  # brings one file of the volume back in parts, checks each part and the whole
-        got = 0
-        whole = hashlib.sha256()
-        os.makedirs(os.path.dirname(out), exist_ok=True)
-        with open(out, "wb") as fh:
-            while True:
-                j = json.loads(read_part.remote(path, got, part_mb * 1024 * 1024))
-                if j.get("error"):
-                    print(j["error"], flush=True)
-                    return
-                data = base64.b64decode(j["b64"])
-                if hashlib.sha256(data).hexdigest() != j["sha256"] or len(data) != j["bytes"]:
-                    print(f"PART AT {got} DOES NOT MATCH; stopped", flush=True)
-                    return
-                fh.write(data)
-                whole.update(data)
-                got += len(data)
-                if got >= j["file_bytes"] or not data:
-                    break
-        print(f"GOT {got} bytes of {j['file_bytes']} sha256 {whole.hexdigest()} -> {out}", flush=True)
+    elif mode == "get":  # brings files of the volume back in parts, checks each part: --path "<volume path>=<local file>;<volume path>=<local file>"
+        for pair in [x for x in path.split(";") if x]:
+            src, dst = pair.split("=", 1)
+            got = 0
+            whole = hashlib.sha256()
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            bad = None
+            with open(dst, "wb") as fh:
+                while True:
+                    j = json.loads(read_part.remote(src, got, part_mb * 1024 * 1024))
+                    if j.get("error"):
+                        bad = j["error"]
+                        break
+                    data = base64.b64decode(j["b64"])
+                    if hashlib.sha256(data).hexdigest() != j["sha256"] or len(data) != j["bytes"]:
+                        bad = f"PART AT {got} DOES NOT MATCH; stopped"
+                        break
+                    fh.write(data)
+                    whole.update(data)
+                    got += len(data)
+                    if got >= j["file_bytes"] or not data:
+                        break
+            if bad:
+                os.remove(dst)
+                print(f"NOT GOT {src}: {bad}", flush=True)
+            else:
+                print(f"GOT {got} bytes of {j['file_bytes']} sha256 {whole.hexdigest()} -> {dst}", flush=True)
     else:
         print("mode must be draw, join, look or get", flush=True)
