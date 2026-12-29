@@ -4,6 +4,8 @@ import { finishDoorwayMasonry } from '../world/escape/doorwayMasonry';
 import { finishGalleryDrifts } from '../world/escape/galleryDrifts';
 import { finishFallingBlocks, finishTopplingColumn } from '../world/escape/heroLoader';
 import { finishEscapeSandCurtain, guardFloodBumpNormal } from '../world/escape/materials';
+import { finishEscapeForegroundFlagstones } from '../world/escape/galleryCollapseFx';
+import { finishEscapeMouthRock, finishEscapeS13aRock } from '../world/escape/exteriorNightFraming';
 import { finishBurialMummyLinenWeave } from '../world/burial/mummyLoader';
 import {
   createRoomLightBeforeFirstCapture,
@@ -937,6 +939,104 @@ export function buildEscapeHeroBootWarmupProxies(): { meshes: THREE.Object3D[]; 
   for (const obj of meshes) {
     obj.receiveShadow = true;
   }
+
+  // 9. Order 262: remaining Escape unit materials that previously linked 6 programs in 1 s when
+  //    the deferred `escape` unit mounted at z = -95.0 (gallery_scorpion_defeated 303-320 ms).
+  //    `escape_desert_sand_cone` shares the exact WebGLProgram key with crackedSandstone,
+  //    brokenLintel, starCeilingChunk, and gildedKing (all 5 receiveShadow = true).
+  const coneGeom = mkBox();
+  const coneMat = new THREE.MeshStandardMaterial({
+    name: 'escape_desert_sand_cone',
+    map,
+    roughnessMap: orm,
+    bumpMap: orm,
+    bumpScale: 0.038,
+    color: 0xd1b07d,
+    roughness: 0.94,
+    metalness: 0.0,
+  });
+  disposables.push(coneMat);
+  const coneMesh = new THREE.Mesh(coneGeom, coneMat);
+  coneMesh.name = 'escape_desert_sand_cone_warmup_proxy';
+  coneMesh.receiveShadow = true;
+  meshes.push(coneMesh);
+
+  const hollowGeom = mkBox();
+  const hollowMat = new THREE.MeshStandardMaterial({
+    name: 'escape_king_hollow_interior',
+    color: 0x16110e,
+    roughness: 0.95,
+    metalness: 0.05,
+  });
+  disposables.push(hollowMat);
+  const hollowMesh = new THREE.Mesh(hollowGeom, hollowMat);
+  hollowMesh.name = 'escape_king_hollow_interior_warmup_proxy';
+  hollowMesh.receiveShadow = true;
+  meshes.push(hollowMesh);
+
+  // Escape meshes whose real scene instances have receiveShadow = false (default).
+  const mkColoredBox = (withMouthWing = false): THREE.BoxGeometry => {
+    const g = mkBox();
+    const count = g.attributes.position.count;
+    const colors = new Float32Array(count * 3);
+    colors.fill(1);
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    if (withMouthWing) {
+      g.setAttribute('aMouthWing', new THREE.BufferAttribute(new Float32Array(count), 1));
+    }
+    return g;
+  };
+
+  const flagMat = new THREE.MeshLambertMaterial({
+    name: 'escape_foreground_flagstones',
+    color: 0xdccbb2,
+    vertexColors: true,
+    emissive: new THREE.Color(0x181410),
+    emissiveIntensity: 0.02,
+    map,
+  });
+  finishEscapeForegroundFlagstones(flagMat);
+  disposables.push(flagMat);
+  const flagMesh = new THREE.Mesh(mkColoredBox(), flagMat);
+  flagMesh.name = 'escape_foreground_flagstones_warmup_proxy';
+  meshes.push(flagMesh);
+
+  const shardMat = new THREE.MeshStandardMaterial({
+    name: 'escape_fallen_statue_shards',
+    vertexColors: true,
+    roughness: 0.32,
+    metalness: 0.52,
+    flatShading: true,
+  });
+  disposables.push(shardMat);
+  const shardMesh = new THREE.Mesh(mkColoredBox(), shardMat);
+  shardMesh.name = 'escape_fallen_statue_shards_warmup_proxy';
+  meshes.push(shardMesh);
+
+  const s13aRockMat = new THREE.MeshLambertMaterial({
+    name: 'escape_s13a_rock',
+    color: 0xc4bcb0,
+    vertexColors: true,
+    map,
+  });
+  finishEscapeS13aRock(s13aRockMat);
+  disposables.push(s13aRockMat);
+  const s13aRockMesh = new THREE.Mesh(mkColoredBox(), s13aRockMat);
+  s13aRockMesh.name = 'escape_s13a_rock_warmup_proxy';
+  meshes.push(s13aRockMesh);
+
+  const mouthRockMat = new THREE.MeshLambertMaterial({
+    name: 'escape_mouth_rock',
+    color: 0x9a9496,
+    emissive: new THREE.Color(0x000000),
+    vertexColors: true,
+    map,
+  });
+  finishEscapeMouthRock(mouthRockMat);
+  disposables.push(mouthRockMat);
+  const mouthRockMesh = new THREE.Mesh(mkColoredBox(true), mouthRockMat);
+  mouthRockMesh.name = 'escape_mouth_rock_warmup_proxy';
+  meshes.push(mouthRockMesh);
 
   return {
     meshes,

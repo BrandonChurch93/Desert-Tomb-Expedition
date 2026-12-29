@@ -917,8 +917,15 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     expect(byMatName.has('burial_mummy_mat')).toBe(true);
     expect(byMatName.has('escape_desert_sand_flood')).toBe(true);
     expect(byMatName.has('escape_sand_curtain')).toBe(true);
+    const unshadowed = new Set([
+      'escape_foreground_flagstones',
+      'escape_fallen_statue_shards',
+      'escape_s13a_rock',
+      'escape_mouth_rock',
+    ]);
     for (const obj of proxies.meshes) {
-      expect(obj.receiveShadow).toBe(true);
+      const matName = ((obj as THREE.Mesh).material as THREE.Material).name;
+      expect(obj.receiveShadow).toBe(!unshadowed.has(matName));
     }
     const curtain = byMatName.get('escape_sand_curtain') as THREE.Mesh;
     expect((curtain.material as THREE.MeshLambertMaterial).customProgramCacheKey()).toBe(
@@ -930,6 +937,19 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     expect(holderEnvProxy).toBeDefined();
     expect((bowlEnvProxy!.material as THREE.MeshStandardMaterial).envMap?.mapping).toBe(THREE.CubeUVReflectionMapping);
     expect((holderEnvProxy!.material as THREE.MeshStandardMaterial).envMap?.mapping).toBe(THREE.CubeUVReflectionMapping);
+    expect(byMatName.has('escape_desert_sand_cone')).toBe(true);
+    expect(byMatName.has('escape_king_hollow_interior')).toBe(true);
+    expect(byMatName.has('escape_fallen_king2_phong')).toBe(true);
+    expect(byMatName.has('escape_fallen_statue_shards')).toBe(true);
+    expect(
+      ((byMatName.get('escape_foreground_flagstones') as THREE.Mesh).material as THREE.MeshLambertMaterial).customProgramCacheKey(),
+    ).toBe('escape-foreground-flagstones-stone-v3');
+    expect(
+      ((byMatName.get('escape_s13a_rock') as THREE.Mesh).material as THREE.MeshLambertMaterial).customProgramCacheKey(),
+    ).toBe('escape-s13a-rock-sandstone-v4');
+    expect(
+      ((byMatName.get('escape_mouth_rock') as THREE.Mesh).material as THREE.MeshLambertMaterial).customProgramCacheKey(),
+    ).toBe('escape-mouth-rock-bounce-v20');
 
     const sand = byMatName.get('escape_hero_sand_mounds_pbr') as THREE.Mesh;
     expect(sand.geometry.getAttribute('galleryDrift')).toBeDefined();
