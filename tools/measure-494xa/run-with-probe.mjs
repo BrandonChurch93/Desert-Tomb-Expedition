@@ -286,6 +286,7 @@ chromium.launch = async (opts) => {
     try { meta.pageSizeEnd = await page.evaluate(SIZE_READ); } catch (e) { meta.pageSizeError = String(e.message || e).slice(0, 200); }
     try { await page.screenshot({ path: join(OUT, 'end-1.png'), timeout: 15000 }); meta.endStill = 'end-1.png'; } catch (e) { meta.endStillError = String(e.message || e).slice(0, 200); }
     if (CAUSE) { try { meta.progUse = await page.evaluate(() => window.__P494__.uses()); } catch (e) { meta.progUseError = String(e.message || e).slice(0, 200); } }
+    try { meta.viewportScale = await page.evaluate(() => (window.__P494__.vps ? window.__P494__.vps() : null)); } catch (e) { meta.viewportScaleError = String(e.message || e).slice(0, 200); }
     try { meta.harnessCost = await page.evaluate(() => window.__P494__.harnessCost()); } catch (e) { meta.harnessCostError = String(e.message || e).slice(0, 200); }
     // Read only (Camp owner's mail of Dec 28, 5:56 PM): the game's own figures of its background-build slices while presenting, and its prepared flags.
     try { meta.liveSchedulerStats = await page.evaluate(() => { try { return window.__liveSchedulerStats === undefined ? null : JSON.parse(JSON.stringify(window.__liveSchedulerStats)); } catch (e) { return 'UNREADABLE ' + e.message; } }); meta.preparedAtEnd = await page.evaluate(() => ({ areasPrepared: String(window.__areasPrepared), dtePrepared: String(window.__DTE__ ? window.__DTE__.prepared : undefined) })); } catch (e) { meta.liveSchedulerStatsError = String(e.message || e).slice(0, 200); }

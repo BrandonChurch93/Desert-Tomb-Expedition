@@ -170,15 +170,91 @@ def draw(label: str, tree: str, pieces: str, limit_s: int, back: str, piece_floo
     return json.dumps(out)
 
 
+def _put_back(take: Path, vtake: Path, out: dict) -> None:
+    """The join's own files, from the container's own disk to the volume: out/ (with delivery/), the manifest, the join's log.
+    The runner's clip <take>/test-*.mp4 is not copied a second time: out/ holds the runner's own copy of it (cp)."""
+    import shutil
+    n = 0
+    if (take / "out").is_dir():
+        for f in sorted((take / "out").rglob("*")):
+            if f.is_file():
+                to = vtake / f.relative_to(take)
+                os.makedirs(to.parent, exist_ok=True)
+                if not to.is_file() or to.stat().st_size != f.stat().st_size:
+                    shutil.copyfile(str(f), str(to))
+                n += 1
+    for f in (take / "manifest-test.json", take / "manifest.json", take / "logs" / "join.log"):
+        if f.is_file():
+            to = vtake / f.relative_to(take)
+            os.makedirs(to.parent, exist_ok=True)
+            shutil.copyfile(str(f), str(to))
+            n += 1
+    out["put_back_files"] = n
+
+
 @app.function(image=image, cpu=8, memory=16384, timeout=3600, volumes={"/results": volume}, allow_pickle=False)
-def join(label: str, tree: str, limit_s: int, return_mb: int, keep_row: bool) -> str:
+def join(label: str, tree: str, limit_s: int, return_mb: int, keep_row: bool, local_disk: bool = False) -> str:
     t_start = time.time()
-    out = {"label": label, "mode": "join", "tree_name": tree, "limit_s": limit_s, "take": TAKE, "volume": "dte-494xa-results"}
+    out = {"label": label, "mode": "join", "tree_name": tree, "limit_s": limit_s, "take": TAKE, "volume": "dte-494xa-results", "local_disk": local_disk}
     if not _prepare(out, tree):
         return json.dumps(out)
-    take = Path(TAKE)
+    vtake = Path(TAKE)
+    take = vtake
     out["status_before"] = {p.stem: p.read_text().strip() for p in sorted((take / "status").glob("*.txt"))} if (take / "status").is_dir() else {}
-    cmd = ["sh", WRAPPER, "join", TAKE]
+    if local_disk:
+        # Dec 28, 11:07 PM: the first join hit its 2,400 s limit while the runner was still numbering the frames into its
+        # row ON THE VOLUME (5,645 of 9,840; every frame read and copied over the network volume, one after the other).
+        # Here the pieces are first copied to the container's own disk, many at once; Gallery Hall's runner is then run
+        # UNCHANGED with that copy as its take (the take is its own argument); out/ is put back on the volume after.
+        import shutil
+        from concurrent.futures import ThreadPoolExecutor, wait
+        lc = {}
+        out["local_copy"] = lc
+        spot = None
+        for cand in ("/var/film-take-939", "/tmp/film-take-939", "/root/film-take-939"):
+            par = os.path.dirname(cand)
+            fst = sh(f"df --output=fstype {par} | tail -1").strip()
+            free = shutil.disk_usage(par).free
+            lc.setdefault("spots", []).append([cand, fst, round(free / 1e9, 1)])
+            if fst != "tmpfs" and free > 40e9:
+                spot = cand
+                break
+        if not spot:
+            out["exit"] = "NOT RUN: no place on the container's own disk with 40 GB free that is not memory"
+            return json.dumps(out)
+        take = Path(spot)
+        jobs = []
+        for sub in ("pieces", "status"):
+            for f in sorted((vtake / sub).rglob("*")):
+                if f.is_file():
+                    jobs.append((f, take / f.relative_to(vtake)))
+        for d in sorted({str(b.parent) for _, b in jobs}):
+            os.makedirs(d, exist_ok=True)
+        os.makedirs(take / "logs", exist_ok=True)
+        lc["files_asked"] = len(jobs)
+        lc["frames_asked"] = sum(1 for a, _ in jobs if a.name.startswith("frame-") and a.suffix == ".png")
+        t1 = time.time()
+        ex = ThreadPoolExecutor(max_workers=32)
+        futs = [ex.submit(shutil.copyfile, str(a), str(b)) for a, b in jobs]
+        done, not_done = wait(futs, timeout=1200)
+        lc["seconds"] = round(time.time() - t1, 1)
+        lc["files_done"] = len(done)
+        lc["errors"] = [str(f.exception())[:200] for f in done if f.exception()][:5]
+        if not_done or lc["errors"]:
+            for f in not_done:
+                f.cancel()
+            ex.shutdown(wait=False, cancel_futures=True)
+            out["exit"] = "NOT RUN: the copy to the container's own disk did not end in 1,200 s" if not_done else "NOT RUN: the copy to the container's own disk failed"
+            return json.dumps(out)
+        ex.shutdown()
+        lc["bytes"] = sum(b.stat().st_size for _, b in jobs)
+        lc["same_sizes"] = sum(1 for a, b in jobs if a.stat().st_size == b.stat().st_size)
+        if lc["same_sizes"] != len(jobs):
+            out["exit"] = "NOT RUN: the copy on the container's own disk is not the size of the pieces on the volume"
+            return json.dumps(out)
+        limit_s = int(max(60, min(limit_s, 3420 - 600 - (time.time() - t_start))))
+        out["wrapper_limit_s"] = limit_s
+    cmd = ["sh", WRAPPER, "join", str(take)]
     out["command"] = " ".join(cmd)
     t0 = time.time()
     try:
@@ -196,8 +272,9 @@ def join(label: str, tree: str, limit_s: int, return_mb: int, keep_row: bool) ->
     # every frame. It is not kept on the volume unless asked; the manifest holds every frame's sha256 and the pieces stay.
     for row in (take / "row", take / "row-test"):
         if row.is_dir():
-            out.setdefault("row", {})[row.name] = {"files": sum(1 for _ in row.iterdir()), "kept": keep_row}
-            if not keep_row:
+            names = sorted(q.name for q in row.iterdir())
+            out.setdefault("row", {})[row.name] = {"files": len(names), "kept": keep_row or local_disk, "links_of_first": os.stat(row / names[0]).st_nlink if names else None}
+            if not keep_row and not local_disk:  # on the container's own disk the row is links and goes with the container
                 subprocess.run(["rm", "-rf", str(row)])
     od = take / "out"
     # Lead order file 98 (Dec 28, ~10:10 PM): what is brought down is ONE 1920x1080 60 fps H.264 copy of at most about
@@ -207,6 +284,8 @@ def join(label: str, tree: str, limit_s: int, return_mb: int, keep_row: bool) ->
     out["delivery"] = {}
     if od.is_dir() and out["exit"] == 0:
         t1 = time.time()
+        if local_disk:
+            _put_back(take, vtake, out)
         volume.commit()  # the join is safe on the volume before anything else is tried
         out["commit_join_s"] = round(time.time() - t1, 1)
         dd = od / "delivery"
@@ -257,6 +336,17 @@ def join(label: str, tree: str, limit_s: int, return_mb: int, keep_row: bool) ->
                             "ffprobe": sh(f"ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=codec_name,width,height,r_frame_rate,nb_read_frames,pix_fmt -of csv=p=0 '{q}'", 600),
                             "streams": sh(f"ffprobe -v error -show_entries stream=codec_type -of csv=p=0 '{q}'", 120)})
             out["delivery"]["1920x1080" if big else "1280x720"] = row
+    if local_disk:
+        # what was made is put on the volume (again, now with out/delivery) and everything below is read from the volume
+        t1 = time.time()
+        _put_back(take, vtake, out)
+        volume.commit()
+        out["put_back_s"] = round(time.time() - t1, 1)
+        for row in out["delivery"].values():
+            if row.get("path"):
+                row["path"] = row["path"].replace(str(take), TAKE, 1)
+        take = vtake
+        od = take / "out"
     files = {}
     back = {}
     total = 0
@@ -319,7 +409,7 @@ def look(path: str) -> str:
 
 
 @app.local_entrypoint()
-def main(mode: str, label: str = "", tree: str = "", pieces: str = "", limit_s: int = 3300, back: str = "", piece_floor_s: int = 120, return_mb: int = 60, keep_row: bool = False, path: str = "", out: str = "", part_mb: int = 24):
+def main(mode: str, label: str = "", tree: str = "", pieces: str = "", limit_s: int = 3300, back: str = "", piece_floor_s: int = 120, return_mb: int = 60, keep_row: bool = False, path: str = "", out: str = "", part_mb: int = 24, local_disk: bool = False):
     if mode == "draw":
         call = draw.spawn(label, tree, pieces, min(limit_s, 3400), back, piece_floor_s)
         print(f"Function call ID: {call.object_id}", flush=True)
@@ -330,7 +420,7 @@ def main(mode: str, label: str = "", tree: str = "", pieces: str = "", limit_s: 
             call = draw.spawn(name, tree, group, min(limit_s, 3400), back, piece_floor_s)
             print(f"SPAWNED {name} pieces [{group}] Function call ID: {call.object_id}", flush=True)
     elif mode == "join":
-        call = join.spawn(label, tree, min(limit_s, 3400), return_mb, keep_row)
+        call = join.spawn(label, tree, min(limit_s, 3400), return_mb, keep_row, local_disk)
         print(f"Function call ID: {call.object_id}", flush=True)
     elif mode == "look":
         print(look.remote(path or TAKE), flush=True)

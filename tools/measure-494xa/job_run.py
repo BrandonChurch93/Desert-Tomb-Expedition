@@ -170,7 +170,7 @@ def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
             pass
     out["tool_json"] = extra
     pics = {}
-    for pth in sorted(base.glob("*.png"))[:6]:
+    for pth in sorted(base.glob("*.png"))[:14]:  # was 6: the stills of order file 101 sort after the end and report pictures
         if pth.stat().st_size < 1500000:
             pics[pth.name] = base64.b64encode(pth.read_bytes()).decode()
     out["pictures_b64"] = pics

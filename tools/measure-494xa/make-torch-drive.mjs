@@ -78,6 +78,18 @@ let src = readFileSync(join(TOOLS, 'emulator-full-playthrough-494tc.mjs'), 'utf8
     // After the last torch the wearer turns and looks back up the Gallery for 2.5 s (the still is taken 1.5 s after it lights).
     await w.lookAt([-1.5, -1.9, -80.0]);
     await holdWall494(2500);
+    // Lead order file 101 (Dec 28, 10:50 PM): the hand that carries the lit torch is held 0.45 m before the face for 1.8 s,
+    // the wearer still looking up the lit Gallery; the probe is asked for one still of it (mark still:torchclose).
+    {
+      const rc = await e.report();
+      const dx = -1.5 - rc.walker.x; const dz = -80.0 - rc.walker.z; const dl = Math.hypot(dx, dz) || 1;
+      const farC = await w.hand('left', [rc.rig.x + (dx / dl) * 0.45, rc.rig.y + 1.6 - 0.22, rc.rig.z + (dz / dl) * 0.45]);
+      await e.step(6, 2);
+      await mk494('still:torchclose');
+      await holdWall494(1800);
+      const qc = await state();
+      console.log('494XA | torch close hold far=' + f3(farC) + ' torch=' + qc.inv.torch.location + (qc.inv.torch.lit ? ' lit' : ' unlit') + ' state=' + qc.stateId);
+    }
     await upright();
 `, false);
   const touchPath = join(TOOLS, 'emulator-full-playthrough-494tc-touch-walltorches.generated.mjs');

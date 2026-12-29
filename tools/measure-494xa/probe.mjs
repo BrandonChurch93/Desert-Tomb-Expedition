@@ -139,6 +139,8 @@ export const PROBE_SCRIPT = `(() => {
   const STILLW = Array.isArray(window.__P494_STILLWANT__) ? window.__P494_STILLWANT__ : null; const stillDone = {};
   let swKey = '', swT = 0, sessT = -1;
   let gtT1 = -1; let gtT16 = -1;
+  // Lead order file 101 (Dec 28, 10:50 PM): since when a world message stands visible (prompt run), and its text.
+  let pvSince = -1; let pvText = '';
   const wantStill = (t, rec) => {
     if (!STILLW || !presenting) return;
     try {
@@ -161,6 +163,10 @@ export const PROBE_SCRIPT = `(() => {
       if (!stillDone.torchall && STILLW.includes('torchall') && gtT16 >= 0 && t - gtT16 >= 1500) fire('torchall');
       if (!stillDone.pillars && STILLW.includes('pillars') && rec.a === '4' && rec.s === 'pillars_mirrors_aligned' && dwell >= 1000) fire('pillars');
       if (!stillDone.fight && STILLW.includes('fight') && rec.a === '7' && rec.s === 'gallery_scorpion_fight' && dwell >= 1500) fire('fight');
+      // Lead order file 101: fightprompt: in the scorpion fight, 0.3 s after a world message stands visible (prompt run only).
+      // fightlate: 4.5 s into the fight. torchclose and others: asked by the drive with the mark still:<name> (see mark below).
+      if (!stillDone.fightprompt && STILLW.includes('fightprompt') && rec.a === '7' && rec.s === 'gallery_scorpion_fight' && pvSince >= 0 && t - pvSince >= 300) { fire('fightprompt'); marks.push({ t: Math.round(t), label: 'prompt_at_still', text: String(pvText).slice(0, 80) }); }
+      if (!stillDone.fightlate && STILLW.includes('fightlate') && rec.a === '7' && rec.s === 'gallery_scorpion_fight' && dwell >= 4500) fire('fightlate');
       if (!stillDone.burial && STILLW.includes('burial') && rec.a === '8' && rec.s === 'burial_lid_open' && dwell >= 1000) fire('burial');
     } catch (e) { /* listening only */ }
   };
@@ -175,14 +181,17 @@ export const PROBE_SCRIPT = `(() => {
         if (!promptGroup) return;
       }
       promptReads++;
+      let vis = 0;
       for (const c of promptGroup.children) {
         if (!c.visible) continue;
         const m = c.material; const img = m && m.map && m.map.image; const text = img && img.__p494t ? img.__p494t : '(text not read)';
         const op = m && typeof m.opacity === 'number' ? m.opacity : 1;
+        vis++; pvText = text;
         let e = promptSeen[text];
         if (!e) { if (promptN >= 400) continue; promptN++; e = promptSeen[text] = { t: Math.round(t), a: rec.a, s: rec.s, tick: rec.tick, n: 0, op: 0, lastT: 0 }; }
         e.n++; if (op > e.op) e.op = Math.round(op * 100) / 100; e.lastT = Math.round(t);
       }
+      if (vis > 0) { if (pvSince < 0) pvSince = t; } else pvSince = -1;
     } catch (e) { promptErr = String(e && e.message || e).slice(0, 120); }
   };
   
@@ -276,6 +285,21 @@ export const PROBE_SCRIPT = `(() => {
     }
   }
   const readInv = (t) => { lastInvT = t; try { const t0 = performance.now(); const l = window.__DTE__.meshInventory(); inv.push([Math.round(t), Array.isArray(l) ? l.length : -1, Math.round((performance.now() - t0) * 10) / 10]); } catch (e) { inv.push([Math.round(t), -1, 0]); } };
+  // Lead order file 101: the game's automatic picture step-down asks each view of a session frame for a viewport scale
+  // (XRView.requestViewportScale, 0.75 when stepped down, 1 when stepped back up). Listening only: each call is counted and
+  // each change of the value asked is kept with the page clock; the call itself goes on unchanged.
+  const vps = { wrapped: false, calls: 0, changes: [] }; let vpsLast = null; let vpsClass = null;
+  const watchVps = () => {
+    const V = window.XRView;
+    if (!V || V === vpsClass || !V.prototype || typeof V.prototype.requestViewportScale !== 'function') return;
+    vpsClass = V; vps.wrapped = true;
+    const f0 = V.prototype.requestViewportScale;
+    V.prototype.requestViewportScale = function (sc) {
+      vps.calls++;
+      if (sc !== vpsLast) { vpsLast = sc; const tn = Math.round(performance.now()); if (vps.changes.length < 400) vps.changes.push([tn, sc]); marks.push({ t: tn, label: 'viewport_scale_asked', scale: sc }); }
+      return f0.call(this, sc);
+    };
+  };
   const watchXr = () => {
     const xr = navigator.xr;
     if (!xr || xr === xrWrapped || !xr.requestSession) return;
@@ -285,7 +309,7 @@ export const PROBE_SCRIPT = `(() => {
   };
   const sample = (t) => {
     lastSampleT = t;
-    watchXr();
+    watchXr(); watchVps();
     let rec = { t: Math.round(t), a: null, s: null };
     try {
       const d = window.__DTE__;
@@ -362,7 +386,9 @@ export const PROBE_SCRIPT = `(() => {
   };
   raf0(tick);
   window.__P494__ = {
-    mark(label) { marks.push({ t: Math.round(performance.now()), label }); },
+    mark(label) { marks.push({ t: Math.round(performance.now()), label }); if (typeof label === 'string' && label.indexOf('still:') === 0 && STILLW && typeof window.__p494still === 'function') { const n = label.slice(6); if (STILLW.includes(n) && !stillDone[n]) { stillDone[n] = 1; window.__p494still(n, Math.round(performance.now())); } } },
+    /** Order file 101: every change of the viewport scale the page asked a view of a session frame for (the game's automatic step-down). */
+    vps() { return vps; },
     /** Hands over what was recorded since the last call (frames are removed, samples and marks are kept by index). */
     /** Cause run: the use record of every program built (see useAll above). */
     uses() { return useAll; },
