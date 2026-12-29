@@ -187,7 +187,11 @@ describe('gallery: the room capture leaves each eye of a headset its own viewpor
     const scene = new THREE.Scene();
     const camera = hallCamera();
     try {
-      for (let frame = 0; frame < 8; frame++) {
+      // Order 252 paces XR cubemap face draws with an 8-frame cooldown (1 face every 9th frame: 0, 9, 18, 27, 36, 45),
+      // then joins them via PMREM after the final 8-frame cooldown (frame 54), and is idle on frame 55.
+      const XR_FACE_STRIDE = 9;
+      const PMREM_FRAME = 6 * XR_FACE_STRIDE;
+      for (let frame = 0; frame < PMREM_FRAME + 2; frame++) {
         const picturesBefore = calls.pictures;
         const capturesBefore = gallery.getStats().zoneCaptureCount;
         for (const eye of [LEFT, RIGHT]) {
@@ -204,9 +208,9 @@ describe('gallery: the room capture leaves each eye of a headset its own viewpor
             expect(card.scissorTest).toBe(false);
           }
         }
-        // the steps themselves are as they were: one face in each of six frames, the seventh joins them, the eighth is idle
-        expect(calls.pictures - picturesBefore).toBe(frame < 6 ? 1 : 0);
-        expect(gallery.getStats().zoneCaptureCount - capturesBefore).toBe(frame === 6 ? 1 : 0);
+        const isFaceFrame = frame < PMREM_FRAME && frame % XR_FACE_STRIDE === 0;
+        expect(calls.pictures - picturesBefore).toBe(isFaceFrame ? 1 : 0);
+        expect(gallery.getStats().zoneCaptureCount - capturesBefore).toBe(frame === PMREM_FRAME ? 1 : 0);
         await Promise.resolve();
       }
       expect(calls.faces).toEqual([0, 1, 2, 3, 4, 5]);
