@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { WalkSimulation } from './simulation';
-import { liveInteractionPrompts, LIVE_REACH_AS_BUILT } from './live-step';
+import {
+  liveInteractionPrompts,
+  LIVE_REACH_AS_BUILT,
+  SCORPION_CONTROLLER_STRIKE_TEXT,
+  SCORPION_DESKTOP_STRIKE_TEXT,
+  SCORPION_DESKTOP_TORCH_SWITCH_TEXT,
+} from './live-step';
 import { bindDesktopControls } from '../ui/desktop-controls';
 
 describe('Order 204 + 210: desktop floating prompts reach, centering, and controls toggle', () => {
@@ -17,14 +23,20 @@ describe('Order 204 + 210: desktop floating prompts reach, centering, and contro
     s.tools.inventory.torch.location = 'other_hand';
     s.tools.inventory.torch.lit = true;
 
+    const desktopTorchOnly = liveInteractionPrompts(s, 1.65, false, LIVE_REACH_AS_BUILT);
+    const torchSwitch = desktopTorchOnly.find((p) => p.text === SCORPION_DESKTOP_TORCH_SWITCH_TEXT);
+    expect(torchSwitch).toBeDefined();
+    expect(torchSwitch!.walkerDistanceM).toBeLessThanOrEqual(1.25);
+
+    s.tools.inventory.prybar.location = 'main_hand';
     const desktop = liveInteractionPrompts(s, 1.65, false, LIVE_REACH_AS_BUILT);
-    const strike = desktop.find((p) => p.text === 'E: Strike scorpion');
+    const strike = desktop.find((p) => p.text === SCORPION_DESKTOP_STRIKE_TEXT);
     expect(strike).toBeDefined();
     expect(strike!.walkerDistanceM).toBeLessThanOrEqual(1.25);
 
     // Headset prompt stays at <= 3.5 m (unchanged after Order 195)
     const headset = liveInteractionPrompts(s, 1.65, true, LIVE_REACH_AS_BUILT);
-    expect(headset.some((p) => p.text === 'Strike scorpion')).toBe(false);
+    expect(headset.some((p) => p.text === SCORPION_CONTROLLER_STRIKE_TEXT)).toBe(false);
   });
 
   it('centers desktop prompts for Pillars mirrors, Blade Bridge basin/chain, Sarcophagus, and Key Room holder within <= 1.25 m', () => {
