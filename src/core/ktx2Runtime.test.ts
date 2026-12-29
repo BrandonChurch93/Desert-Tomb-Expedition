@@ -15,8 +15,8 @@ describe('KTX2 playable pilot (Order 196)', () => {
     resetKtx2RuntimeForTest();
   });
 
-  it('ships all 33 standalone KTX2 maps, the KTX2 corridors GLB, and local Basis transcoder files', () => {
-    expect(PLAYABLE_KTX2_STEMS.size).toBe(33);
+  it('ships all manifest standalone KTX2 maps, the KTX2 corridors GLB, and local Basis transcoder files', () => {
+    expect(PLAYABLE_KTX2_STEMS.size).toBeGreaterThanOrEqual(50);
     for (const stem of PLAYABLE_KTX2_STEMS) {
       const ktx2Path = resolve(ROOT, 'public/assets-playable', `${stem}.ktx2`);
       expect(existsSync(ktx2Path), `missing ${ktx2Path}`).toBe(true);
