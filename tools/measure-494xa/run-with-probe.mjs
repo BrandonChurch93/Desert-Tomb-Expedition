@@ -107,6 +107,9 @@ const sessionReportRead = async (p) => {
 };
 const SCENE_HOOK = "(() => { const T = new EventTarget(); const S = window.__P494_SCENE__ = { scenes: [], renderers: [] }; T.addEventListener('observe', (ev) => { const d = ev.detail; if (d && d.isScene) S.scenes.push(d); else if (d && d.isWebGLRenderer) S.renderers.push(d); }); window.__THREE_DEVTOOLS__ = T; })();\n";
 const SIZE_READ = "(() => ({ innerWidth: window.innerWidth, innerHeight: window.innerHeight, devicePixelRatio: window.devicePixelRatio, canvases: [...document.querySelectorAll('canvas')].map((c) => ({ width: c.width, height: c.height, clientWidth: c.clientWidth, clientHeight: c.clientHeight })) }))()";
+// DTE_STILLS=<area>;<area> (Lead order file 83): one unmarked still of the page as it stands (the window's own size), taken
+// at the second pull that finds the headset session in that area, for a drive that takes no stills itself.
+const STILLS = (process.env.DTE_STILLS || '').split(';').filter(Boolean); const stillSeen = {}; if (STILLS.length) meta.stills = [];
 const pull = () => own.run('probe', pull1);
 const pull1 = async () => {
   if (!page || pulling || closed || ending) return;
@@ -121,6 +124,16 @@ const pull1 = async () => {
     if (d) {
       samples = d.samples; marks = d.marks; inv = d.inv || []; if (d.gpu && d.gpu.length) gpuAll.push(...d.gpu); if (d.split) meta.splitInfo = d.split; if (d.gcq) meta.gcq = d.gcq; if (d.origin) meta.pageTimeOrigin = d.origin; if (d.links && d.links.length) linkAll.push(...d.links); if (d.calls) meta.calls = d.calls; if (d.draws) meta.draws = d.draws;
       if (d.rows.length) { appendFileSync(framesPath, d.rows.map((r) => JSON.stringify(r)).join('\n') + '\n'); for (const r of d.rows) rowsAll.push(r); }
+    }
+    if (STILLS.length && samples.length) {
+      const q = samples[samples.length - 1]; const ar = String(q.a);
+      if (q.p && STILLS.includes(ar) && stillSeen[ar] !== 'done') {
+        stillSeen[ar] = (stillSeen[ar] || 0) + 1;
+        if (stillSeen[ar] >= 2) {
+          stillSeen[ar] = 'done'; const name = `still-area${ar}.png`; const t0 = Date.now();
+          try { await page.screenshot({ path: join(OUT, name), timeout: 15000 }); meta.stills.push({ file: name, area: ar, state: q.s, tick: q.tick, tookMs: Date.now() - t0 }); } catch (e) { meta.stills.push({ area: ar, error: String(e.message || e).slice(0, 200) }); }
+        }
+      }
     }
   } catch { /* the page is busy or gone: the next pull has it */ }
   pulling = false;
