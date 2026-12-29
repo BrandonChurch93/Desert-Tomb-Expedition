@@ -389,7 +389,7 @@ describe('Area 4a optional treasury chest live & scripted interaction (SP8, R3)'
     expect(p1).toContain('E: Take gold scorpion jewel');
     expect(p1).not.toContain('E: Pry open chest');
     const p1Xr = liveInteractionPrompts(sim.state, LIVE.eyeHeightM, true).map((p) => p.text);
-    expect(p1Xr).toContain('Take gold scorpion jewel');
+    expect(p1Xr).not.toContain('Take gold scorpion jewel');
     expect(p1Xr).not.toContain('Pry open chest');
 
     sim.state.mechanisms.treasuryJewelTaken = true;

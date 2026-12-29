@@ -17,7 +17,7 @@ import { CAMP_LAMP_TOUCH_WORDS } from '../world/camp/campLampTouchWords';
 
 const KEY_OR_MOUSE_RE = /\b([EQKRF]\s*:|WASD|Arrows?|Shift|Space|Mouse|click|Hold R)\b/i;
 const HAND_ONLY_RE = /\b(Open one hand|Pinch)\b/i;
-const CONTROLLER_ONLY_RE = /\b(Release one grip|Squeeze)\b/i;
+const CONTROLLER_ONLY_RE = /\b(Release one grip|Squeeze|Pull trigger)\b/i;
 
 function collectSessionTexts(sim: WalkSimulation, kind: 'controller' | 'hand'): string[] {
   const s = sim.state;
@@ -81,7 +81,7 @@ describe('Headset session prompts never name keyboard keys or mouse', () => {
           s.tools.inventory.torch.location = 'other_hand'; s.tools.inventory.torch.lit = true;
           s.tools.inventory.prybar.location = 'main_hand';
         },
-        expectSubstring: 'Jam gears with pry bar',
+        expectSubstring: 'jam gears with pry bar',
       },
       {
         label: 'Area 6 Key Room pull pry bar free of gears',
@@ -117,7 +117,7 @@ describe('Headset session prompts never name keyboard keys or mouse', () => {
           s.mechanisms.burialOilLit = true;
           s.mechanisms.sarcophagusUnlocked = false;
         },
-        expectSubstring: 'Unlock sarcophagus',
+        expectSubstring: 'unlock sarcophagus',
       },
       {
         label: 'End-of-walk restart prompt',

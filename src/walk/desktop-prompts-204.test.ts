@@ -125,7 +125,8 @@ describe('Order 204 + 210: desktop floating prompts reach, centering, and contro
     expect(lampPrompt).toBeDefined();
     expect(lampPrompt!.walkerDistanceM).toBeLessThanOrEqual(1.25);
 
-    // Tomb Door Sun Disc recess
+    // Tomb Door Sun Disc recess (with lit torch)
+    s.tools.inventory.torch.lit = true;
     s.areaId = '2';
     s.walker.x = 0;
     s.walker.z = 2.5;

@@ -113,7 +113,7 @@ describe('the two reaches are keys of config/showcase.json (Ruling 538mi item 2)
     expect(pickConfig(showcaseConfig).walk.reach).toEqual({ doorSealM: 3.0, ironHolderDesktopM: 1.8 });
     const engine = readFileSync(new URL('../core/engine.ts', import.meta.url), 'utf8');
     expect(engine).toContain('this.liveReach = liveNumbers(config);');
-    expect(engine).toContain('liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.liveReach)');
+    expect(engine).toContain('liveInteractionPrompts(s, promptEyeHeightM, this.inSession, this.liveReach)');
   });
 
   it('the config check names a reach that is missing or not above zero', () => {

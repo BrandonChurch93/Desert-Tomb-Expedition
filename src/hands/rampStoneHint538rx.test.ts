@@ -48,7 +48,7 @@ describe('Ruling 538rx: Entry Ramp pressure stone hint wording across three inpu
     const trackedHand = formattedPrompts(state, eye, true, 'hand');
 
     expect(desktop).toContain('E: Press stone with pry bar');
-    expect(controller).toContain('Press stone with pry bar');
+    expect(controller).toContain('Squeeze to press stone with pry bar');
     expect(trackedHand).toContain(RAMP_STONE_HAND_HINT_TEXT);
     expect(RAMP_STONE_HAND_HINT_TEXT).toBe('Belt pry bar and pinch to press stone.');
     expect(trackedHand).not.toContain('E: Press stone with pry bar');
@@ -74,7 +74,7 @@ describe('Ruling 538rx: Entry Ramp pressure stone hint wording across three inpu
   it('preserves the 4-arg liveInteractionPrompts call and maps formatSessionInteractionPrompt in Engine.syncBlockoutVisuals', () => {
     const engineSrc = readFileSync(new URL('../core/engine.ts', import.meta.url), 'utf8');
     expect(engineSrc).toContain(
-      'liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.liveReach).map((msg) => formatSessionInteractionPrompt(msg, this.inSession, this.sessionInputKind))',
+      'liveInteractionPrompts(s, promptEyeHeightM, this.inSession, this.liveReach).map((msg) => formatSessionInteractionPrompt(msg, this.inSession, this.sessionInputKind))',
     );
   });
 });

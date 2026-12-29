@@ -201,7 +201,7 @@ describe('the restart at the end, desktop: the R key on the real key path (job 7
     expect(RESTART_WORDS_HAND).toBe('Pinch the air and hold to start again');
     // Engine forwards sessionInputKind so controller vs tracked-hand end words match the active way of play (Ruling 538ta).
     const engineSrc = readFileSync(new URL('../core/engine.ts', import.meta.url), 'utf8');
-    expect(engineSrc).toContain('liveRestartPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.sessionInputKind)');
+    expect(engineSrc).toContain('liveRestartPrompts(s, promptEyeHeightM, this.inSession, this.sessionInputKind)');
   });
 });
 
