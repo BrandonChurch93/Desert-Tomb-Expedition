@@ -52,7 +52,7 @@ import {
   escapeRoomAtZ,
 } from '../scenes/mechanisms';
 import { carriedTorchLight, stepSmallScorpions } from '../world/smallLife/scatter';
-import { areaIdAtPosition, floorHeightAt, KEY_ROOM_SLABS, keyRoomSide, keyRoomSlabStopsWalker } from '../scenes/colliders';
+import { areaIdAtPosition, floorHeightAt, KEY_ROOM_SLABS, keyRoomSide, keyRoomSlabDropProgress, keyRoomSlabStopsWalker } from '../scenes/colliders';
 import { ESCAPE_DOORWAY_HEAP } from '../world/escape/spec';
 
 // Scripted steps still own their position and heading. Live controls report a displacement
@@ -347,7 +347,7 @@ export class WalkSimulation {
   private markThingsOutOfReach(): void {
     const s = this.state;
     const m = s.mechanisms;
-    const slabDown = KEY_ROOM_SLABS.some((slab) => keyRoomSlabStopsWalker(slab, m.keyRoomDoorDropProgress, this.eyeHeightM));
+    const slabDown = KEY_ROOM_SLABS.some((slab) => keyRoomSlabStopsWalker(slab, keyRoomSlabDropProgress(slab, m), this.eyeHeightM));
     if (!slabDown && !m.escapeActive) return;
     const walkerSide = keyRoomSide(s.walker.z);
     for (const id of ALL_TOOL_IDS) {
@@ -357,7 +357,7 @@ export class WalkSimulation {
       if (slabDown) {
         const side = keyRoomSide(z);
         const between = KEY_ROOM_SLABS.some((slab) =>
-          keyRoomSlabStopsWalker(slab, m.keyRoomDoorDropProgress, this.eyeHeightM) &&
+          keyRoomSlabStopsWalker(slab, keyRoomSlabDropProgress(slab, m), this.eyeHeightM) &&
           (side === -1 || (slab.z - z) * (slab.z - s.walker.z) < 0));
         if (between && (side === -1 || side !== walkerSide)) {
           markToolUnreachable(s.tools, id);

@@ -533,6 +533,26 @@ export function keyRoomSlabCentreY(slab: { restCentreY: number; travelM: number 
 }
 
 /**
+ * Effective drop progress (0 = open, 1 = shut) for the Key Room far/exit slab into Area 7 (Gallery of Kings).
+ * Before the player takes the key and jams the gears (`!keyRoomDoorsLockedOpen`), the exit slab stays shut (1)
+ * so nobody can walk past the pedestal into the Gallery without the key (Order 256); once unlocked it lifts
+ * with `keyRoomDoorDropProgress` (1 -> 0) and stays open.
+ */
+export function keyRoomExitDoorDropProgress(
+  m: { keyRoomDoorsLockedOpen: boolean; keyRoomDoorDropProgress: number },
+): number {
+  return m.keyRoomDoorsLockedOpen ? m.keyRoomDoorDropProgress : 1;
+}
+
+/** Effective drop progress (0 = open, 1 = shut) for either Key Room slab (entry vs far/exit). */
+export function keyRoomSlabDropProgress(
+  slab: { name: RegExp },
+  m: { keyRoomDoorsLockedOpen: boolean; keyRoomDoorDropProgress: number },
+): number {
+  return slab.name.test('Far door slab') ? keyRoomExitDoorDropProgress(m) : m.keyRoomDoorDropProgress;
+}
+
+/**
  * True when a dropped slab's underside is lower than the walker's eyes over the doorway's floor: the doorway under
  * it stops the walker (the same band as resolveHorizontalCollision), so what lies beyond it is behind a dropped slab.
  */
