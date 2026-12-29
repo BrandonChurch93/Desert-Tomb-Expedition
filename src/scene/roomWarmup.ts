@@ -5,7 +5,10 @@ import { finishGalleryDrifts } from '../world/escape/galleryDrifts';
 import { finishFallingBlocks, finishTopplingColumn } from '../world/escape/heroLoader';
 import { finishEscapeSandCurtain, guardFloodBumpNormal } from '../world/escape/materials';
 import { finishBurialMummyLinenWeave } from '../world/burial/mummyLoader';
-import { GALLERY_LIGHTING_CONFIG } from '../world/gallery/lighting';
+import {
+  createRoomLightBeforeFirstCapture,
+  GALLERY_LIGHTING_CONFIG,
+} from '../world/gallery/lighting';
 
 /**
  * Ruling 529d Part A — Incremental `compileAsync` shader warmup for rooms behind a closed door.
@@ -903,6 +906,29 @@ export function buildEscapeHeroBootWarmupProxies(): { meshes: THREE.Object3D[]; 
   const curtainMesh = new THREE.Mesh(curtainGeom, curtainMat);
   curtainMesh.name = 'escape_sand_curtain_warmup_proxy';
   meshes.push(curtainMesh);
+
+  // 8. Order 259: Gallery's createGalleryEnvCapture() attaches `roomLightAtMount` (CubeUVReflectionMapping,
+  //    USE_ENVMAP) to the shared `tomb_prop_offering_bowl_pbr` and `hands_forged_iron_holder_glb` materials
+  //    when Gallery mounts at ~50 s (pillars_lit). Pre-compile their exact USE_ENVMAP variants behind #loading
+  //    so Pillars' next frame hits Three.js's WebGLPrograms cache instead of linking both in one ~550 ms GL call.
+  const galleryMountEnv = createRoomLightBeforeFirstCapture(GALLERY_LIGHTING_CONFIG.filmPerGoldCaptureSize);
+  disposables.push(galleryMountEnv);
+  for (const name of ['tomb_prop_offering_bowl_pbr', 'hands_forged_iron_holder_glb']) {
+    const g = mkBox();
+    const m = new THREE.MeshStandardMaterial({
+      name,
+      map, normalMap, normalScale: new THREE.Vector2(1.0, 1.0),
+      aoMap: orm, aoMapIntensity: 0.85, roughnessMap: orm, roughness: 1.0,
+      metalnessMap: orm, metalness: 1.0,
+      emissive: new THREE.Color(0x000000), emissiveIntensity: 0.0,
+      envMap: galleryMountEnv,
+      envMapIntensity: 1.0,
+    });
+    disposables.push(m);
+    const mesh = new THREE.Mesh(g, m);
+    mesh.name = `${name}_envmap_warmup_proxy`;
+    meshes.push(mesh);
+  }
 
   // Order 258: real Escape, Torch Holder, Offering Bowl, and Burial Mummy meshes all set
   // receiveShadow = true (USE_SHADOWMAP program key). Match that on every boot proxy so
