@@ -4,13 +4,7 @@ import { finishDoorwayMasonry } from '../world/escape/doorwayMasonry';
 import { finishGalleryDrifts } from '../world/escape/galleryDrifts';
 import { finishFallingBlocks, finishTopplingColumn } from '../world/escape/heroLoader';
 import { finishEscapeSandCurtain, guardFloodBumpNormal } from '../world/escape/materials';
-import { finishEscapeForegroundFlagstones } from '../world/escape/galleryCollapseFx';
-import { finishEscapeMouthRock, finishEscapeS13aRock } from '../world/escape/exteriorNightFraming';
 import { finishBurialMummyLinenWeave } from '../world/burial/mummyLoader';
-import {
-  BURIAL_CHAMBER_BOOT_WARMUP_MATERIALS,
-  finishBurialChamberMaterial,
-} from '../world/burial/chamber/loader';
 import {
   finishBurialCanopicAlabasterVeins,
   finishBurialTorchStandRim,
@@ -965,138 +959,6 @@ export function buildEscapeHeroBootWarmupProxies(): { meshes: THREE.Object3D[]; 
     obj.receiveShadow = true;
   }
 
-  // 9. Order 262: remaining Escape unit materials that previously linked 6 programs in 1 s when
-  //    the deferred `escape` unit mounted at z = -95.0 (gallery_scorpion_defeated 303-320 ms).
-  //    `escape_desert_sand_cone` shares the exact WebGLProgram key with crackedSandstone,
-  //    brokenLintel, starCeilingChunk, and gildedKing (all 5 receiveShadow = true).
-  const coneGeom = mkBox();
-  const coneMat = new THREE.MeshStandardMaterial({
-    name: 'escape_desert_sand_cone',
-    map,
-    roughnessMap: orm,
-    bumpMap: orm,
-    bumpScale: 0.038,
-    color: 0xd1b07d,
-    roughness: 0.94,
-    metalness: 0.0,
-  });
-  disposables.push(coneMat);
-  const coneMesh = new THREE.Mesh(coneGeom, coneMat);
-  coneMesh.name = 'escape_desert_sand_cone_warmup_proxy';
-  coneMesh.receiveShadow = true;
-  meshes.push(coneMesh);
-
-  const hollowGeom = mkBox();
-  const hollowMat = new THREE.MeshStandardMaterial({
-    name: 'escape_king_hollow_interior',
-    color: 0x16110e,
-    roughness: 0.95,
-    metalness: 0.05,
-  });
-  disposables.push(hollowMat);
-  const hollowMesh = new THREE.Mesh(hollowGeom, hollowMat);
-  hollowMesh.name = 'escape_king_hollow_interior_warmup_proxy';
-  hollowMesh.receiveShadow = true;
-  meshes.push(hollowMesh);
-
-  // Escape meshes whose real scene instances have receiveShadow = false (default).
-  const mkColoredBox = (withMouthWing = false): THREE.BoxGeometry => {
-    const g = mkBox();
-    const count = g.attributes.position.count;
-    const colors = new Float32Array(count * 3);
-    colors.fill(1);
-    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    if (withMouthWing) {
-      g.setAttribute('aMouthWing', new THREE.BufferAttribute(new Float32Array(count), 1));
-    }
-    return g;
-  };
-
-  const flagMat = new THREE.MeshLambertMaterial({
-    name: 'escape_foreground_flagstones',
-    color: 0xdccbb2,
-    vertexColors: true,
-    emissive: new THREE.Color(0x181410),
-    emissiveIntensity: 0.02,
-    map,
-  });
-  finishEscapeForegroundFlagstones(flagMat);
-  disposables.push(flagMat);
-  const flagMesh = new THREE.Mesh(mkColoredBox(), flagMat);
-  flagMesh.name = 'escape_foreground_flagstones_warmup_proxy';
-  meshes.push(flagMesh);
-
-  const shardMat = new THREE.MeshStandardMaterial({
-    name: 'escape_fallen_statue_shards',
-    vertexColors: true,
-    roughness: 0.32,
-    metalness: 0.52,
-    flatShading: true,
-  });
-  disposables.push(shardMat);
-  const shardMesh = new THREE.Mesh(mkColoredBox(), shardMat);
-  shardMesh.name = 'escape_fallen_statue_shards_warmup_proxy';
-  meshes.push(shardMesh);
-
-  const s13aRockMat = new THREE.MeshLambertMaterial({
-    name: 'escape_s13a_rock',
-    color: 0xc4bcb0,
-    vertexColors: true,
-    map,
-  });
-  finishEscapeS13aRock(s13aRockMat);
-  disposables.push(s13aRockMat);
-  const s13aRockMesh = new THREE.Mesh(mkColoredBox(), s13aRockMat);
-  s13aRockMesh.name = 'escape_s13a_rock_warmup_proxy';
-  meshes.push(s13aRockMesh);
-
-  const mouthRockMat = new THREE.MeshLambertMaterial({
-    name: 'escape_mouth_rock',
-    color: 0x9a9496,
-    emissive: new THREE.Color(0x000000),
-    vertexColors: true,
-    map,
-  });
-  finishEscapeMouthRock(mouthRockMat);
-  disposables.push(mouthRockMat);
-  const mouthRockMesh = new THREE.Mesh(mkColoredBox(true), mouthRockMat);
-  mouthRockMesh.name = 'escape_mouth_rock_warmup_proxy';
-  meshes.push(mouthRockMesh);
-
-  // 10. Order 262 #2: Burial Chamber's 6 custom GLSL materials (especially ~500-line burial_granite
-  // and burial_stone) previously linked right during Key Room (keyroom_entry 255 ms,
-  // keyroom_trap_active 270-297 ms) after ['burial', -62.0] mounted. Pre-compile all 6 behind
-  // #loading with matching uv1 lightMap channel and receiveShadow = false.
-  const burialLightMap = mkTex([0, 0, 0, 255], THREE.SRGBColorSpace);
-  burialLightMap.channel = 1;
-  for (const bName of BURIAL_CHAMBER_BOOT_WARMUP_MATERIALS) {
-    const g = mkBox();
-    const uvAttr = g.getAttribute('uv');
-    if (uvAttr) g.setAttribute('uv1', uvAttr.clone());
-    const isGold = bName === 'burial_gold';
-    const isGranite = bName === 'burial_granite';
-    const m = new THREE.MeshStandardMaterial({
-      name: bName,
-      map,
-      normalMap,
-      ...(isGold ? { normalScale: new THREE.Vector2(0.28, 0.28) } : {}),
-      roughnessMap: orm,
-      metalnessMap: orm,
-      roughness: isGranite ? 0.50 : 1,
-      metalness: 1,
-      lightMap: burialLightMap,
-      lightMapIntensity: 0,
-      emissive: new THREE.Color(0x000000),
-      emissiveIntensity: 0,
-    });
-    finishBurialChamberMaterial(m, bName);
-    disposables.push(m);
-    const mesh = new THREE.Mesh(g, m);
-    mesh.name = `${bName}_warmup_proxy`;
-    mesh.receiveShadow = false;
-    meshes.push(mesh);
-  }
-
   return {
     meshes,
     dispose: () => {
@@ -1117,6 +979,9 @@ const CROSSING_OFFSCREEN_MAT_NAMES = new Set([
 const BURIAL_K14_HIDDEN_WARMUP_MAT_NAMES = new Set([
   'burial_far_doorway_blocker_mat',
   'burial_mummy_mat',
+  'burial_mummy_necklaces_pbr',
+  'burial_dried_flower_garlands_mat',
+  'burial_mask_mat',
   'pillars_flame_plume_baked',
   'escape_hero_sand_mounds_pbr',
   'escape_fallen_king2_phong',
