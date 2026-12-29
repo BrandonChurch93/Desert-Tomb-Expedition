@@ -92,6 +92,24 @@ let src = readFileSync(join(TOOLS, 'emulator-full-playthrough-494tc.mjs'), 'utf8
     }
     await upright();
 `, false);
+  // Lead order file 103 (Order 209, Dec 29, 12:15 AM): one still of the Burial lid from close, taken while the lid is
+  // still shut: after the reach to the lid the wearer looks down at it, the probe is asked for the still (mark still:lid),
+  // and the reach is then made again, so the push that follows starts from the pose the repository's drive has.
+  // If the drive of a commit has no such reach line, nothing is added and the walk goes on without that still.
+  {
+    const LID = "    await reach('right', [-0.75, -2.1, -110.25]);\n";
+    if (t.split(LID).length === 2) {
+      t = t.replace(LID, LID + `    {
+      await w.lookAt([-0.35, -2.1, -110.25], true);
+      await e.step(12, 4);
+      await e.page.evaluate(() => window.__P494__ && window.__P494__.mark('still:lid'));
+      await e.step(36, 4);
+      await reach('right', [-0.75, -2.1, -110.25]);
+    }
+`);
+      console.log('494XA | lid still added');
+    } else console.log('494XA | lid still NOT added (reach line not found once)');
+  }
   const touchPath = join(TOOLS, 'emulator-full-playthrough-494tc-touch-walltorches.generated.mjs');
   writeFileSync(touchPath, t);
   console.log('494XA | wrote ' + touchPath);
