@@ -61,6 +61,6 @@ if len(sys.argv) > 2:
         md.append('| # | session s | room | step (game tick) | frame ms | textures alive: 1 s before / frame before / this frame / 1 s after | texture MiB est.: 1 s before / at frame / 1 s after | shader programs alive: 1 s before -> 1 s after (linked within 1 s; in this frame) | responses finishing within 1 s (count, MiB, largest) | long task under the frame |')
         md.append('|---|---|---|---|---|---|---|---|---|---|')
         for h in v['L']:
-            o = h['own']; ot = 'none recorded' if not o else f"{o['ms']} ms, mostly {o['kind']} (emulator {o['emu']}, GL {o['gl']}, game code {o['app']}, GC {o['gc']})" + (f"; top {o['top'][0][1]} in {o['top'][0][2]} {o['top'][0][0]} ms" if o['top'] and o['kind'] != 'emulator' else '')
+            o = h['own']; ot = 'none recorded' if not o else f"{o['ms']} ms, mostly {o['kind']} (emulator {o['emu']}, GL {o['gl']}, game code {o['app']}, GC {o['gc']})" + (f"; top {o['top'][0][1]} in {o['top'][0][2]} {o['top'][0][0]} ms" if o['top'] else '')
             md.append(f"| {h['n']} | {h['s']} | {h['area']} {h['room']} | {h['step']} ({h['tick']}) | {h['ms']} | {h['tex'][0]} / {h['tex'][1]} / {h['tex'][2]} / {h['tex'][3]} | {h['mib'][0]} / {h['mib'][1]} / {h['mib'][2]} | {h['prog'][0]} -> {h['prog'][1]} ({h['links']}; {h['linksIn']}{': ' + ', '.join(h['linkNames']) if h['linksIn'] else ''}) | {h['res'][0]}, {h['res'][1]} MiB{', ' + ', '.join(h['res'][2]) if h['res'][2] else ''} | {ot} |")
     open(sys.argv[2], 'w').write('\n'.join(md) + '\n')

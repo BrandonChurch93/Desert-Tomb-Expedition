@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Job 494xa, Order 274: every presenting frame over 500 ms with what the probe can say about it.
 # Usage: over500.py <result.json> [limit ms, default 500]
-# Frame row: [end ms, frame ms, sample index, callback ms, GL ms, GL calls, programs, textures, buffers, vertex arrays, draw calls, triangles]
+# Frame row: [end ms, frame ms, sample index, callback ms, programs linked in the frame, ms in shader build calls, programs, textures, buffers, vertex arrays, draw calls, triangles]
 import json, gzip, base64, sys, bisect
 D = json.load(open(sys.argv[1])); LIM = float(sys.argv[2]) if len(sys.argv) > 2 else 500
 def run(name, d):
@@ -21,6 +21,7 @@ def run(name, d):
     gq = s.get('gcq') or {}
     ct = s.get('causeTable') or []
     pres = [r for r in rows if sm[r[2]].get('p')]
+    GPX = s.get('getParameter'); GPO = (GPX or {}).get('over20') or []
     G = [g for g in (d.get('gpu_util') or []) if isinstance(g, list)] if isinstance(d.get('gpu_util'), list) else []
     GT = [g[0] for g in G]; po = s.get('pageTimeOrigin'); gmed = sorted(G[q + 1][0] - G[q][0] for q in range(len(G) - 1))[len(G) // 2] if len(G) > 2 else None
     if po is None: G = []
@@ -32,12 +33,12 @@ def run(name, d):
         lkin = [v for v in ll if t0 - 5 <= v[0] <= t1 + 5]; lk1 = [v for v in ll if t0 - 1000 <= v[0] < t0 - 5]
         rs = [v for v in res if t0 - 1000 <= v[0] <= t1 + 1000]
         own = max((l for l in lt if min(l['startMs'] + l['ms'], t1) - max(l['startMs'], t0) > 0), key=lambda l: min(l['startMs'] + l['ms'], t1) - max(l['startMs'], t0), default=None)
-        handoff = r[4] < 20 and not lkin and own is not None and (own['selfTop'] or [[0, '']])[0][1] == 'onDeviceFrame' and own['selfTop'][0][0] > 0.8 * own['ms']
+        handoff = r[4] == 0 and r[5] < 20 and not lkin and own is not None and (own['selfTop'] or [[0, '']])[0][1] == 'onDeviceFrame' and own['selfTop'][0][0] > 0.8 * own['ms']
         print(f"- {round(r[1])} ms at session s {round((t1 - ss) / 1000, 1)} (page ms {round(t0)}..{round(t1)}) | area {x.get('a')} {names.get(str(x.get('a')), '?')} | {x.get('s')} | tick {x.get('tick')} | hand-off only: {handoff}")
-        print(f"    in frame: callback {r[3]} ms | GL {r[4]} ms in {r[5]} calls | draws {r[10]} tris {r[11]} | links in frame {len(lkin)} {[str(v[2])[:40] for v in lkin[:4]]} | links in the second before {len(lk1)}")
+        print(f"    in frame: callback {r[3]} ms | programs linked in frame {r[4]} | ms in shader build calls {r[5]} | draws {r[10]} tris {r[11]} | links in frame {len(lkin)} {[str(v[2])[:40] for v in lkin[:4]]} | links in the second before {len(lk1)}")
         b = rows[j0]; a = rows[j1]; p = rows[max(i - 1, 0)]
         print(f"    alive 1 s before / frame before / this frame / 1 s after: textures {b[7]} / {p[7]} / {r[7]} / {a[7]} | buffers {b[8]} / {p[8]} / {r[8]} / {a[8]} | vertex arrays {b[9]} / {p[9]} / {r[9]} / {a[9]} | programs {b[6]} / {p[6]} / {r[6]} / {a[6]} | texture MiB est. {mib(t0 - 1000)} / {mib(t0)} / {mib(t1)} / {mib(t1 + 1000)}")
-        print(f"    30 frames before: GL ms sum {round(sum(q[4] for q in prev), 1)} max {max((q[4] for q in prev), default=0)} | GL calls {sum(q[5] for q in prev)} | longest frame {max((q[1] for q in prev), default=0)} | 30 frames after: GL ms sum {round(sum(q[4] for q in nxt), 1)} max {max((q[4] for q in nxt), default=0)} | longest {max((q[1] for q in nxt), default=0)}")
+        print(f"    30 frames before: programs linked {sum(q[4] for q in prev)} | ms in shader build calls {sum(q[5] for q in prev)} | longest frame {max((q[1] for q in prev), default=0)} | 30 frames after: programs linked {sum(q[4] for q in nxt)} | longest {max((q[1] for q in nxt), default=0)}")
         print(f"    responses finishing within 1 s: {len(rs)}, {round(sum(v[2] for v in rs) / 1048576, 2)} MiB {[(round(v[0] - t0), v[2], v[3][-44:]) for v in sorted(rs, key=lambda v: -v[2])[:4]]}")
         if own:
             gc = sum(a_[0] for a_ in own['selfTop'] if 'garbage' in a_[1])
@@ -46,6 +47,8 @@ def run(name, d):
             print(f"      trace events: {json.dumps(own['events'])[:400]}")
             print(f"      harness calls in flight at start: {json.dumps(own['callsInFlight'])[:260]} | started inside: {json.dumps(own.get('callsInside'))[:200]} | ended inside: {json.dumps(own.get('callsEndedInside'))[:200]}")
         else: print('    long task: none recorded')
+        gin = [q for q in GPO if t0 - 5 <= q[0] <= t1 + 5]
+        if GPX is not None: print(f"      getParameter calls over 20 ms starting inside this frame [ms from frame start, pname, ms]: {[(round(q[0] - t0, 1), q[1], q[2]) for q in gin]}")
         for k in ('longF', 'longT', 'longA'):
             v = [q for q in (gq.get(k) or []) if isinstance(q, list) and t0 - 1000 <= q[0] <= t1 + 1000]
             if v: print(f"      gcq.{k} within 1 s: {v[:6]}")
@@ -58,6 +61,13 @@ def run(name, d):
             k = max(bisect.bisect_right(GT, e0) - 1, 0); span = G[max(k - 2, 0):k + 4]
             gap = max((G[q + 1][0] - G[q][0] for q in range(max(k - 1, 0), min(k + 3, len(G) - 1)) if G[q + 1][0] > e0 and G[q][0] < e1), default=None)
             print(f"      GPU reader (nvidia-smi, own process, one read per {gmed} ms): its gap across this frame {gap} ms | reads [ms from frame start, busy %, GPU memory MiB]: {[(round(q[0] - e0), q[1], q[3]) for q in span]}")
+    if GPX is not None:
+        byp = {}
+        for q in GPO: byp.setdefault(q[1], []).append(q[2])
+        print(f"  getParameter (Order 277): calls {GPX.get('calls')} | ms in all {GPX.get('ms')} | longest {GPX.get('maxMs')} | emulator frame clear enabled at the end: {GPX.get('frameClearEnabled')} (switch set by the tool: {GPX.get('noClearSet')}) | calls over 20 ms: {len(GPO)} | by pname [count, sum ms, longest]: { {k: [len(v), round(sum(v), 1), max(v)] for k, v in byp.items()} }")
+        for q in sorted(GPO, key=lambda q: -q[2])[:25]:
+            x = sm[rows[idx(q[0] + q[2])][2]]
+            print(f"    getParameter {q[1]} {q[2]} ms at page ms {q[0]} (session s {round((q[0] - ss) / 1000, 1) if ss else None}) | {names.get(str(x.get('a')), '?')} | {x.get('s')}")
     if G:
         big = sorted(((G[q + 1][0] - G[q][0], G[q][0]) for q in range(len(G) - 1) if ss is not None and G[q][0] > po + ss), reverse=True)[:8]
         def fr(e):  # longest presenting frame overlapping the reader gap that starts at epoch e

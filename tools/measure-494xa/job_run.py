@@ -277,6 +277,9 @@ def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
                 if e.get("DTE_THEN_KEEP") == "1":
                     if e.get("DTE_THEN_QUERY"):
                         e2["DTE_PAGE_QUERY"] = e["DTE_THEN_QUERY"]
+                    # Order 277 (c): DTE_THEN_NO_FRAME_CLEAR=1 turns the emulator's own frame clear off for the SECOND walk only.
+                    if e.get("DTE_THEN_NO_FRAME_CLEAR") == "1":
+                        e2["DTE_NO_FRAME_CLEAR"] = "1"
                     os.makedirs("/tmp/glcache-then", exist_ok=True)
                     e2["__GL_SHADER_DISK_CACHE_PATH"] = "/tmp/glcache-then"
                     t["driver_cache_before"] = subprocess.run("ls -d /root/.nv /root/.cache/nvidia /root/.nv/GLCache 2>&1 | head -5; du -sk /root/.nv /root/.cache/nvidia 2>/dev/null", shell=True, capture_output=True, text=True, timeout=20).stdout.strip()[-400:]
@@ -331,10 +334,16 @@ def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
                 except Exception as ex:  # noqa: BLE001
                     t["frames_gz_b64"] = ""
                 t["tool_json"] = _walk_json()
+                # Order 277: DTE_THEN_PICS=1 returns the second walk's stills too (at most 6 files under 1.5 MB each).
+                if e.get("DTE_THEN_PICS") == "1":
+                    try:
+                        t["pictures_b64"] = {q.name: base64.b64encode(q.read_bytes()).decode() for q in sorted(base2.glob("still-*.png"))[:6] if q.stat().st_size < 1500000}
+                    except Exception as ex:  # noqa: BLE001
+                        t["pictures_error"] = str(ex)
         except Exception as ex:  # noqa: BLE001
             t["error"] = str(ex)
         out["then"] = t
-        _early("then", t)
+        _early("then", {k: v for k, v in t.items() if k != "pictures_b64"})
     # DTE_THIRD_TREE=<name> (Lead Order 228: "one run of the older fa3d0b2a on that same host tells us host from code"):
     # after the first tool and its DTE_THEN repeat, the SAME drive with the SAME switches runs once more on the SAME
     # machine with another commit's dist/ laid (on the image's own dist/, as the first tree was). Inside the same limit.

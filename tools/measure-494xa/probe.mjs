@@ -52,6 +52,7 @@ export const PROBE_SCRIPT = `(() => {
   // Shading-program builds, counted frame by frame: every call that compiles, links or asks for the link result of a
   // shading program is counted and timed as it runs (WebGL 1 and 2). The calls themselves are passed on unchanged.
   let links = 0, shMs = 0;
+  const GP = { n: 0, ms: 0, max: 0, over: [] };
   for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) {
     if (!C || !C.prototype) continue;
     for (const name of ['compileShader', 'linkProgram', 'getProgramParameter', 'getShaderParameter', 'getProgramInfoLog']) {
@@ -59,6 +60,11 @@ export const PROBE_SCRIPT = `(() => {
       if (typeof f0 !== 'function') continue;
       C.prototype[name] = function (...a) { if (name === 'linkProgram') links++; const t0 = performance.now(); try { return f0.apply(this, a); } finally { shMs += performance.now() - t0; } };
     }
+    // Order 277 (b): getParameter is timed too (it is passed on unchanged). The emulator reads three clear values with it
+    // at the start of every headset frame, and each read waits for the GPU side. Every call over 20 ms is kept as
+    // [page ms at its start, pname as hex, ms]; the count and the sum of all calls are kept as well.
+    const gp0 = C.prototype.getParameter;
+    if (typeof gp0 === 'function') C.prototype.getParameter = function (p) { const t0 = performance.now(); try { return gp0.call(this, p); } finally { const d = performance.now() - t0; GP.n++; GP.ms += d; if (d > GP.max) GP.max = d; if (d > 20 && GP.over.length < 3000) GP.over.push([Math.round(t0 * 10) / 10, '0x' + Number(p).toString(16), Math.round(d * 10) / 10]); } };
   }
   // Cause run only: WHICH shading program each link call builds. three.js writes the material's name and its switches
   // as #define lines at the head of each shader text; they are read here from the texts the page itself hands to
@@ -432,6 +438,8 @@ export const PROBE_SCRIPT = `(() => {
     /** Hands over what was recorded since the last call (frames are removed, samples and marks are kept by index). */
     /** Cause run: the use record of every program built (see useAll above). */
     uses() { return useAll; },
+    /** Order 277 (b): the getParameter calls: count, ms in all, longest, and every call over 20 ms [page ms, pname, ms]. */
+    gp() { return { calls: GP.n, ms: Math.round(GP.ms * 10) / 10, maxMs: Math.round(GP.max * 10) / 10, over20: GP.over, frameClearEnabled: (window.__EMU__ ? window.__EMU__.frameClearEnabled : null), noClearSet: window.__P494_NOCLEAR_SET__ === true }; },
     /** Cause run (Order 242): the estimate of the bytes of all textures alive: now, at its peak (with the split by internal format and the 16 largest), and its course [page ms, textures alive, MiB] at most four times a second. */
     tex() { txPeakSnap(); let now = null; try { now = txParts(); } catch (e) { now = { error: String(e.message || e) }; } const mib = (b) => Math.round(b / 10485.76) / 100; return { on: CAUSE, aliveByCount: G.tex, alive: TX.live.size, MiB: mib(TX.bytes), now, peak: { tMs: TX.peak.t, alive: TX.peak.n, MiB: mib(TX.peak.bytes) }, peakParts: TX.peakParts ? { tMs: TX.peakParts.t, MiB: mib(TX.peakParts.bytes), byFormat: TX.peakParts.byFormat, top: TX.peakParts.top } : null, series: TX.series, unknownFormats: TX.unknown, errors: TX.err, sizeCalls: TX.calls }; },
     /** Cause run (Order 242): every file the page fetched, by the browser's own resource timing: [page ms when its response ended, ms it took, bytes, last two parts of its path]. */
@@ -621,7 +629,7 @@ export function longTaskProfiles(trace, prof, longT, opt = {}) {
     const t0 = sync.ts + (start - sync.now) * 1000; const t1 = t0 + dur * 1000; const c = { emu: 0, gl: 0, app: 0, gc: 0, other: 0 }; const self = {};
     for (let i = lower(st, t0, (x) => x[0]); i < st.length && st[i][0] < t1; i++) {
       const w = Math.max(0, Math.min((i + 1 < st.length ? st[i + 1][0] : t1), t1) - st[i][0]); const nd = nodes.get(st[i][1]) || [0, '(unknown)', '', -1, -1, 0, '']; const k = cls(nd); c[k] += w;
-      if (k === 'app' || k === 'gl') { const kk = key(nd); self[kk] = (self[kk] || 0) + w; }
+      if (k === 'app' || k === 'gl' || k === 'emu') { const kk = key(nd); self[kk] = (self[kk] || 0) + w; }
     }
     let cb = 0; for (let i = Math.max(0, lower(fa, t0, (e) => e.ts) - 1); i < fa.length && fa[i].ts < t1; i++) cb += Math.max(0, Math.min(fa[i].ts + fa[i].dur, t1) - Math.max(fa[i].ts, t0));
     all.push({ startMs: start, ms: dur, frameCbMs: r1(cb), emuMs: r1(c.emu), glMs: r1(c.gl), appMs: r1(c.app), gcMs: r1(c.gc), otherMs: r1(c.other), top: top(self, 3).map((q) => [q[0], q[1], String(q[2]).split('/').pop(), q[3], q[4]]) });
