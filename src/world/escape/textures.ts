@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import { hashInts, hashString, toUnit } from '../../core/random';
+import { commitRgbaToTexture, fillRowsBudgeted } from '../../core/deferUpload';
 import { getEscapeTierConfig, type EscapeTier } from './spec';
 
 export interface EscapePbrTextureSet {
@@ -181,36 +182,48 @@ function buildPbrSet(
   const bumpBytes = new Uint8Array(pixelCount * 4);
   const rgb: [number, number, number] = [0, 0, 0];
 
-  for (let y = 0; y < height; y++) {
-    const v = y / height;
-    for (let x = 0; x < width; x++) {
-      const u = x / width;
-      const { roughness, height: h } = fillPixel(u, v, rgb);
-      const i = (y * width + x) * 4;
+  const map = createTextureFromRgba(albedoBytes, width, height, THREE.SRGBColorSpace, repeatX, repeatY);
+  const roughnessMap = createTextureFromRgba(roughBytes, width, height, THREE.NoColorSpace, repeatX, repeatY);
+  const bumpMap = createTextureFromRgba(bumpBytes, width, height, THREE.NoColorSpace, repeatX, repeatY);
 
-      albedoBytes[i] = clampByte(rgb[0]);
-      albedoBytes[i + 1] = clampByte(rgb[1]);
-      albedoBytes[i + 2] = clampByte(rgb[2]);
-      albedoBytes[i + 3] = 255;
+  fillRowsBudgeted(
+    height,
+    (y) => {
+      const v = y / height;
+      for (let x = 0; x < width; x++) {
+        const u = x / width;
+        const { roughness, height: h } = fillPixel(u, v, rgb);
+        const i = (y * width + x) * 4;
 
-      const rByte = clampByte(roughness * 255);
-      roughBytes[i] = rByte;
-      roughBytes[i + 1] = rByte;
-      roughBytes[i + 2] = rByte;
-      roughBytes[i + 3] = 255;
+        albedoBytes[i] = clampByte(rgb[0]);
+        albedoBytes[i + 1] = clampByte(rgb[1]);
+        albedoBytes[i + 2] = clampByte(rgb[2]);
+        albedoBytes[i + 3] = 255;
 
-      const hByte = clampByte(h * 255);
-      bumpBytes[i] = hByte;
-      bumpBytes[i + 1] = hByte;
-      bumpBytes[i + 2] = hByte;
-      bumpBytes[i + 3] = 255;
-    }
-  }
+        const rByte = clampByte(roughness * 255);
+        roughBytes[i] = rByte;
+        roughBytes[i + 1] = rByte;
+        roughBytes[i + 2] = rByte;
+        roughBytes[i + 3] = 255;
+
+        const hByte = clampByte(h * 255);
+        bumpBytes[i] = hByte;
+        bumpBytes[i + 1] = hByte;
+        bumpBytes[i + 2] = hByte;
+        bumpBytes[i + 3] = 255;
+      }
+    },
+    () => {
+      commitRgbaToTexture(map, albedoBytes, width, height);
+      commitRgbaToTexture(roughnessMap, roughBytes, width, height);
+      commitRgbaToTexture(bumpMap, bumpBytes, width, height);
+    },
+  );
 
   return {
-    map: createTextureFromRgba(albedoBytes, width, height, THREE.SRGBColorSpace, repeatX, repeatY),
-    roughnessMap: createTextureFromRgba(roughBytes, width, height, THREE.NoColorSpace, repeatX, repeatY),
-    bumpMap: createTextureFromRgba(bumpBytes, width, height, THREE.NoColorSpace, repeatX, repeatY),
+    map,
+    roughnessMap,
+    bumpMap,
     byteSize: pixelCount * 4 * 3,
   };
 }
@@ -227,22 +240,29 @@ function buildRgbaTexture(
   const pixelCount = width * height;
   const bytes = new Uint8Array(pixelCount * 4);
   const rgba: [number, number, number, number] = [0, 0, 0, 0];
+  const texture = createTextureFromRgba(bytes, width, height, THREE.SRGBColorSpace, repeatX, repeatY, wrapS, wrapT);
 
-  for (let y = 0; y < height; y++) {
-    const v = y / height;
-    for (let x = 0; x < width; x++) {
-      const u = x / width;
-      fillPixel(u, v, rgba);
-      const i = (y * width + x) * 4;
-      bytes[i] = clampByte(rgba[0]);
-      bytes[i + 1] = clampByte(rgba[1]);
-      bytes[i + 2] = clampByte(rgba[2]);
-      bytes[i + 3] = clampByte(rgba[3]);
-    }
-  }
+  fillRowsBudgeted(
+    height,
+    (y) => {
+      const v = y / height;
+      for (let x = 0; x < width; x++) {
+        const u = x / width;
+        fillPixel(u, v, rgba);
+        const i = (y * width + x) * 4;
+        bytes[i] = clampByte(rgba[0]);
+        bytes[i + 1] = clampByte(rgba[1]);
+        bytes[i + 2] = clampByte(rgba[2]);
+        bytes[i + 3] = clampByte(rgba[3]);
+      }
+    },
+    () => {
+      commitRgbaToTexture(texture, bytes, width, height);
+    },
+  );
 
   return {
-    texture: createTextureFromRgba(bytes, width, height, THREE.SRGBColorSpace, repeatX, repeatY, wrapS, wrapT),
+    texture,
     byteSize: pixelCount * 4,
   };
 }

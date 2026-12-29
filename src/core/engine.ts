@@ -24,7 +24,7 @@ import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '.
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutSceneCore as BlockoutScene } from '../scenes/blockoutCore';
-import { installLiveParseSerializer } from './deferUpload';
+import { installLiveParseSerializer, setSchedulerPresenting } from './deferUpload';
 import {
   CULL_ROOM_AREA_ID,
   CULL_ROOM_BOUNDS,
@@ -1159,6 +1159,7 @@ export class Engine {
     // ?sessionGrade=0 switches the session's grade off; default on.
     const gradeOff = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('sessionGrade') === '0';
     this.renderer.toneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
+    setSchedulerPresenting(true);
     return true;
   }
 
@@ -1185,6 +1186,7 @@ export class Engine {
     this.scene.remove(this.sessionRig);
     this.sessionRig = null;
     this.renderer.toneMapping = THREE.NoToneMapping;
+    setSchedulerPresenting(false);
     this.sessionState = null;
     this.sessionInputKind = 'controller';
     this.handTurnPromptRemainingTicks = 0;

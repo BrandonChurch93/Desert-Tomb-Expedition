@@ -20,6 +20,7 @@
  */
 
 import * as THREE from 'three';
+import { fillRowsBudgeted } from '../../core/deferUpload';
 
 function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -411,63 +412,66 @@ function createCanyonRockTexture(seed: number): THREE.Texture | null {
 
   const img = ctx.createImageData(size, size);
   const data = img.data;
-
-  for (let py = 0; py < size; py++) {
-    const v = py / size;
-    for (let px = 0; px < size; px++) {
-      const u = px / size;
-
-      // Broad, gentle geological dip (low frequency so beds never squiggle evenly)
-      const macroWarp = (nMacro(u, v) - 0.5) * 0.045 + (nLow(u, v) - 0.5) * 0.018;
-      const bed = sampleIrregularBed(v + macroWarp);
-
-      // Modulate bedding seam horizontally so dark lines break up and pinch out naturally
-      const seamMask = Math.max(0.15, Math.min(1.0, nMacro(u * 1.5, v * 0.5) * 1.25 - 0.12));
-      const crevice = bed.seam * seamMask;
-
-      // Large-scale fractured rock-mass forms (broad blocky tonal planes across cliff)
-      const macroMass = (nMacro(u, v) - 0.5) * 0.24 + (nLow(u, v) - 0.5) * 0.14;
-      const midBlock = (nMid(u * 0.75, v * 0.75) - 0.5) * 0.09;
-
-      // Irregular vertical joint fractures & angled cleavages cutting across beds
-      const jointWarp = (nLow(u, v) - 0.5) * 0.08;
-      const crackN = Math.abs(nLow(u * 1.5 + jointWarp, v * 0.35) - 0.5) * 2.0;
-      const verticalCrack = crackN < 0.055 ? (1 - crackN / 0.055) * 0.20 : 0;
-      const crossN = Math.abs(nMid(u * 1.2 + v * 0.4, v * 0.8) - 0.5) * 2.0;
-      const crossCrack = crossN < 0.045 ? (1 - crossN / 0.045) * 0.12 : 0;
-
-      // Fine mineral sandstone grain
-      const grain = (nHigh(u, v) - 0.5) * 0.12 + (nFine(u, v) - 0.5) * 0.09;
-
-      // Combined rock value (0.22..0.76) in warm-neutral weathered sandstone
-      const lum = Math.max(
-        0.22,
-        Math.min(0.76, 0.48 + bed.tone + macroMass + midBlock + grain - crevice - verticalCrack - crossCrack),
-      );
-
-      // Subtle warm-ochre / dusty taupe rock palette (neutral enough that cool
-      // moonlight turns it slate-sandstone instead of saturated neon blue)
-      const r = Math.round(lum * 224);
-      const g = Math.round(lum * 212);
-      const b = Math.round(lum * 198);
-
-      const idx = (py * size + px) * 4;
-      data[idx] = r;
-      data[idx + 1] = g;
-      data[idx + 2] = b;
-      data[idx + 3] = 255;
-    }
-  }
-
-  ctx.putImageData(img, 0, 0);
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(1.4, 1.0);
   tex.anisotropy = 4;
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
+
+  fillRowsBudgeted(
+    size,
+    (py) => {
+      const v = py / size;
+      for (let px = 0; px < size; px++) {
+        const u = px / size;
+
+        // Broad, gentle geological dip (low frequency so beds never squiggle evenly)
+        const macroWarp = (nMacro(u, v) - 0.5) * 0.045 + (nLow(u, v) - 0.5) * 0.018;
+        const bed = sampleIrregularBed(v + macroWarp);
+
+        // Modulate bedding seam horizontally so dark lines break up and pinch out naturally
+        const seamMask = Math.max(0.15, Math.min(1.0, nMacro(u * 1.5, v * 0.5) * 1.25 - 0.12));
+        const crevice = bed.seam * seamMask;
+
+        // Large-scale fractured rock-mass forms (broad blocky tonal planes across cliff)
+        const macroMass = (nMacro(u, v) - 0.5) * 0.24 + (nLow(u, v) - 0.5) * 0.14;
+        const midBlock = (nMid(u * 0.75, v * 0.75) - 0.5) * 0.09;
+
+        // Irregular vertical joint fractures & angled cleavages cutting across beds
+        const jointWarp = (nLow(u, v) - 0.5) * 0.08;
+        const crackN = Math.abs(nLow(u * 1.5 + jointWarp, v * 0.35) - 0.5) * 2.0;
+        const verticalCrack = crackN < 0.055 ? (1 - crackN / 0.055) * 0.20 : 0;
+        const crossN = Math.abs(nMid(u * 1.2 + v * 0.4, v * 0.8) - 0.5) * 2.0;
+        const crossCrack = crossN < 0.045 ? (1 - crossN / 0.045) * 0.12 : 0;
+
+        // Fine mineral sandstone grain
+        const grain = (nHigh(u, v) - 0.5) * 0.12 + (nFine(u, v) - 0.5) * 0.09;
+
+        // Combined rock value (0.22..0.76) in warm-neutral weathered sandstone
+        const lum = Math.max(
+          0.22,
+          Math.min(0.76, 0.48 + bed.tone + macroMass + midBlock + grain - crevice - verticalCrack - crossCrack),
+        );
+
+        // Subtle warm-ochre / dusty taupe rock palette (neutral enough that cool
+        // moonlight turns it slate-sandstone instead of saturated neon blue)
+        const r = Math.round(lum * 224);
+        const g = Math.round(lum * 212);
+        const b = Math.round(lum * 198);
+
+        const idx = (py * size + px) * 4;
+        data[idx] = r;
+        data[idx + 1] = g;
+        data[idx + 2] = b;
+        data[idx + 3] = 255;
+      }
+    },
+    () => {
+      ctx.putImageData(img, 0, 0);
+      tex.needsUpdate = true;
+    },
+  );
   return tex;
 }
 
@@ -508,47 +512,52 @@ function createMistWispTexture(seed: number): THREE.Texture | null {
     return (a * (1 - ux) + b * ux) * (1 - uy) + (c * (1 - ux) + e * ux) * uy;
   };
 
-  for (let py = 0; py < size; py++) {
-    const v = py / (size - 1); // 0 = top, 1 = bottom
-    for (let px = 0; px < size; px++) {
-      const u = px / (size - 1);
-      // Soft arched silhouette: taller near center, feathered low at flanks & edges
-      const dx = (u - 0.5) / 0.46;
-      const archCenter = 0.62 - Math.sin(u * Math.PI) * 0.12;
-      const dy = (v - archCenter) / 0.36;
-      const r2 = dx * dx + dy * dy;
-      const env = r2 >= 1 ? 0 : Math.pow(1 - r2, 1.65);
-
-      // Wind-sheared multi-octave wisps with clear gaps so mist never reads as a uniform grey slab
-      const shearU = u * 5.2 + v * 1.1;
-      const shearV = v * 4.4 - u * 0.6;
-      const n1 = vnoise(shearU, shearV);
-      const n2 = vnoise(shearU * 2.3 + 7.1, shearV * 2.4 + 3.7);
-      const n3 = vnoise(shearU * 4.8 + 13.4, shearV * 4.6 + 9.2);
-      const fbm = n1 * 0.54 + n2 * 0.30 + n3 * 0.16;
-      // Carve wispy tendrils and translucent pockets
-      const wisp = Math.max(0, Math.min(1, (fbm - 0.32) / 0.52));
-      const alpha = env * (0.28 + 0.72 * wisp * wisp);
-
-      // Subtle color stratification: warm dusty limestone near lower mound base (v -> 1),
-      // cool moonlit silver-blue in upper airy tendrils (v -> 0)
-      const warmMix = Math.max(0, Math.min(1, (v - 0.35) * 1.35)) * (0.55 + 0.45 * n2);
-      const rCol = Math.round(146 + warmMix * 52 + wisp * 18);
-      const gCol = Math.round(160 + warmMix * 36 + wisp * 16);
-      const bCol = Math.round(186 + warmMix * 4 + wisp * 14);
-
-      const idx = (py * size + px) * 4;
-      d[idx] = Math.min(255, rCol);
-      d[idx + 1] = Math.min(255, gCol);
-      d[idx + 2] = Math.min(255, bCol);
-      d[idx + 3] = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
+
+  fillRowsBudgeted(
+    size,
+    (py) => {
+      const v = py / (size - 1); // 0 = top, 1 = bottom
+      for (let px = 0; px < size; px++) {
+        const u = px / (size - 1);
+        // Soft arched silhouette: taller near center, feathered low at flanks & edges
+        const dx = (u - 0.5) / 0.46;
+        const archCenter = 0.62 - Math.sin(u * Math.PI) * 0.12;
+        const dy = (v - archCenter) / 0.36;
+        const r2 = dx * dx + dy * dy;
+        const env = r2 >= 1 ? 0 : Math.pow(1 - r2, 1.65);
+
+        // Wind-sheared multi-octave wisps with clear gaps so mist never reads as a uniform grey slab
+        const shearU = u * 5.2 + v * 1.1;
+        const shearV = v * 4.4 - u * 0.6;
+        const n1 = vnoise(shearU, shearV);
+        const n2 = vnoise(shearU * 2.3 + 7.1, shearV * 2.4 + 3.7);
+        const n3 = vnoise(shearU * 4.8 + 13.4, shearV * 4.6 + 9.2);
+        const fbm = n1 * 0.54 + n2 * 0.30 + n3 * 0.16;
+        // Carve wispy tendrils and translucent pockets
+        const wisp = Math.max(0, Math.min(1, (fbm - 0.32) / 0.52));
+        const alpha = env * (0.28 + 0.72 * wisp * wisp);
+
+        // Subtle color stratification: warm dusty limestone near lower mound base (v -> 1),
+        // cool moonlit silver-blue in upper airy tendrils (v -> 0)
+        const warmMix = Math.max(0, Math.min(1, (v - 0.35) * 1.35)) * (0.55 + 0.45 * n2);
+        const rCol = Math.round(146 + warmMix * 52 + wisp * 18);
+        const gCol = Math.round(160 + warmMix * 36 + wisp * 16);
+        const bCol = Math.round(186 + warmMix * 4 + wisp * 14);
+
+        const idx = (py * size + px) * 4;
+        d[idx] = Math.min(255, rCol);
+        d[idx + 1] = Math.min(255, gCol);
+        d[idx + 2] = Math.min(255, bCol);
+        d[idx + 3] = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
+      }
+    },
+    () => {
+      ctx.putImageData(img, 0, 0);
+      tex.needsUpdate = true;
+    },
+  );
   return tex;
 }
 
@@ -594,56 +603,61 @@ function createSandImpactHaloTexture(seed: number): THREE.Texture | null {
     return t * t * (3 - 2 * t);
   };
 
-  for (let py = 0; py < size; py++) {
-    const v = py / (size - 1);
-    for (let px = 0; px < size; px++) {
-      const u = px / (size - 1);
-      // Elliptical Gaussian-like envelope that reaches strict 0 inside the quad border
-      const dx = (u - 0.50) / 0.45;
-      const dy = (v - 0.58) / 0.38;
-      const r2 = dx * dx + dy * dy;
-      const env = r2 >= 1 ? 0 : Math.pow(1 - r2, 2.35);
-
-      // Gentle sideways-sheared multi-octave fine dust wisps
-      const su = u * 5.8 + v * 1.4;
-      const sv = v * 4.6 - u * 0.5;
-      const n1 = vnoise(su, sv);
-      const n2 = vnoise(su * 2.1 + 5.3, sv * 2.2 + 2.9);
-      const n3 = vnoise(su * 4.4 + 11.7, sv * 4.3 + 8.1);
-      const n4 = vnoise(su * 8.9 + 19.1, sv * 8.7 + 14.3);
-      const fbm = n1 * 0.48 + n2 * 0.28 + n3 * 0.16 + n4 * 0.08;
-      const wisp = 0.42 + 0.58 * smoothstep(0.24, 0.78, fbm);
-
-      // Subtle denser sand-kickup core right at impact point, fading into cool air
-      const du = u - 0.50;
-      const dv = v - 0.60;
-      const core = Math.exp(-(du * du * 14.0 + dv * dv * 20.0));
-      const rawAlpha = env * (0.62 * wisp + 0.38 * core);
-
-      // Cool moonlit limestone-dust plume with a subtle pale dusty-stone core (SR4 13a; no yellow bloom)
-      const coreLift = Math.min(1, core * 0.75 + (1 - Math.min(1, Math.sqrt(r2))) * 0.20);
-      const rBase = 136 + coreLift * 22 + (wisp - 0.5) * 10;
-      const gBase = 148 + coreLift * 20 + (wisp - 0.5) * 9;
-      const bBase = 168 + coreLift * 14 + (wisp - 0.5) * 8;
-
-      // Zero-mean triangular dither to eliminate 8-bit banding against dark breach
-      const tri = (hash(px * 3 + 17, py * 3 + 29) + hash(px * 3 + 71, py * 3 + 43) - 1.0) * 0.75;
-      const idx = (py * size + px) * 4;
-      d[idx] = Math.max(0, Math.min(255, Math.round(rBase + tri)));
-      d[idx + 1] = Math.max(0, Math.min(255, Math.round(gBase + tri)));
-      d[idx + 2] = Math.max(0, Math.min(255, Math.round(bBase + tri)));
-      d[idx + 3] = env <= 0 ? 0 : Math.max(0, Math.min(255, Math.round(rawAlpha * 255 + tri * 0.6)));
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.ClampToEdgeWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.minFilter = THREE.LinearFilter;
   tex.magFilter = THREE.LinearFilter;
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
+
+  fillRowsBudgeted(
+    size,
+    (py) => {
+      const v = py / (size - 1);
+      for (let px = 0; px < size; px++) {
+        const u = px / (size - 1);
+        // Elliptical Gaussian-like envelope that reaches strict 0 inside the quad border
+        const dx = (u - 0.50) / 0.45;
+        const dy = (v - 0.58) / 0.38;
+        const r2 = dx * dx + dy * dy;
+        const env = r2 >= 1 ? 0 : Math.pow(1 - r2, 2.35);
+
+        // Gentle sideways-sheared multi-octave fine dust wisps
+        const su = u * 5.8 + v * 1.4;
+        const sv = v * 4.6 - u * 0.5;
+        const n1 = vnoise(su, sv);
+        const n2 = vnoise(su * 2.1 + 5.3, sv * 2.2 + 2.9);
+        const n3 = vnoise(su * 4.4 + 11.7, sv * 4.3 + 8.1);
+        const n4 = vnoise(su * 8.9 + 19.1, sv * 8.7 + 14.3);
+        const fbm = n1 * 0.48 + n2 * 0.28 + n3 * 0.16 + n4 * 0.08;
+        const wisp = 0.42 + 0.58 * smoothstep(0.24, 0.78, fbm);
+
+        // Subtle denser sand-kickup core right at impact point, fading into cool air
+        const du = u - 0.50;
+        const dv = v - 0.60;
+        const core = Math.exp(-(du * du * 14.0 + dv * dv * 20.0));
+        const rawAlpha = env * (0.62 * wisp + 0.38 * core);
+
+        // Cool moonlit limestone-dust plume with a subtle pale dusty-stone core (SR4 13a; no yellow bloom)
+        const coreLift = Math.min(1, core * 0.75 + (1 - Math.min(1, Math.sqrt(r2))) * 0.20);
+        const rBase = 136 + coreLift * 22 + (wisp - 0.5) * 10;
+        const gBase = 148 + coreLift * 20 + (wisp - 0.5) * 9;
+        const bBase = 168 + coreLift * 14 + (wisp - 0.5) * 8;
+
+        // Zero-mean triangular dither to eliminate 8-bit banding against dark breach
+        const tri = (hash(px * 3 + 17, py * 3 + 29) + hash(px * 3 + 71, py * 3 + 43) - 1.0) * 0.75;
+        const idx = (py * size + px) * 4;
+        d[idx] = Math.max(0, Math.min(255, Math.round(rBase + tri)));
+        d[idx + 1] = Math.max(0, Math.min(255, Math.round(gBase + tri)));
+        d[idx + 2] = Math.max(0, Math.min(255, Math.round(bBase + tri)));
+        d[idx + 3] = env <= 0 ? 0 : Math.max(0, Math.min(255, Math.round(rawAlpha * 255 + tri * 0.6)));
+      }
+    },
+    () => {
+      ctx.putImageData(img, 0, 0);
+      tex.needsUpdate = true;
+    },
+  );
   return tex;
 }
 
@@ -686,36 +700,41 @@ function createNightGroundDustTexture(seed: number): THREE.Texture | null {
     return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
   };
 
-  for (let py = 0; py < h; py++) {
-    const v = py / (h - 1); // 0 top .. 1 bottom
-    // Soft vertical envelope: fades to 0 near top and bottom edges, asymmetric wind curl
-    const vEnv = Math.sin(Math.pow(v, 0.85) * Math.PI);
-    for (let px = 0; px < w; px++) {
-      const u = px / (w - 1);
-      const uEnv = Math.sin(u * Math.PI);
-      // Anisotropic wind-sheared multi-octave noise (wispy diagonal tendrils + fine grit)
-      const shear = u * 5.2 + v * 2.1;
-      const n1 = vNoise(shear, v * 4.8);
-      const n2 = vNoise(u * 11.5 - v * 3.2 + 7.1, v * 9.5 + 3.4);
-      const n3 = vNoise(u * 24.0 + v * 5.0 + 19.3, v * 18.0 + 11.7);
-      const wisp = n1 * 0.50 + n2 * 0.32 + n3 * 0.18;
-      // Carve gaps so dust breaks into organic tufts rather than a continuous band
-      const carved = Math.max(0, Math.min(1, (wisp - 0.34) / 0.56));
-      const alpha = Math.pow(carved, 1.35) * Math.pow(uEnv, 1.15) * Math.pow(vEnv, 1.25);
-
-      const idx = (py * w + px) * 4;
-      const shade = Math.round(168 + n2 * 36);
-      data[idx] = Math.min(255, shade - 8);
-      data[idx + 1] = Math.min(255, shade + 2);
-      data[idx + 2] = Math.min(255, shade + 22);
-      data[idx + 3] = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
+
+  fillRowsBudgeted(
+    h,
+    (py) => {
+      const v = py / (h - 1); // 0 top .. 1 bottom
+      // Soft vertical envelope: fades to 0 near top and bottom edges, asymmetric wind curl
+      const vEnv = Math.sin(Math.pow(v, 0.85) * Math.PI);
+      for (let px = 0; px < w; px++) {
+        const u = px / (w - 1);
+        const uEnv = Math.sin(u * Math.PI);
+        // Anisotropic wind-sheared multi-octave noise (wispy diagonal tendrils + fine grit)
+        const shear = u * 5.2 + v * 2.1;
+        const n1 = vNoise(shear, v * 4.8);
+        const n2 = vNoise(u * 11.5 - v * 3.2 + 7.1, v * 9.5 + 3.4);
+        const n3 = vNoise(u * 24.0 + v * 5.0 + 19.3, v * 18.0 + 11.7);
+        const wisp = n1 * 0.50 + n2 * 0.32 + n3 * 0.18;
+        // Carve gaps so dust breaks into organic tufts rather than a continuous band
+        const carved = Math.max(0, Math.min(1, (wisp - 0.34) / 0.56));
+        const alpha = Math.pow(carved, 1.35) * Math.pow(uEnv, 1.15) * Math.pow(vEnv, 1.25);
+
+        const idx = (py * w + px) * 4;
+        const shade = Math.round(168 + n2 * 36);
+        data[idx] = Math.min(255, shade - 8);
+        data[idx + 1] = Math.min(255, shade + 2);
+        data[idx + 2] = Math.min(255, shade + 22);
+        data[idx + 3] = Math.round(Math.max(0, Math.min(1, alpha)) * 255);
+      }
+    },
+    () => {
+      ctx.putImageData(img, 0, 0);
+      tex.needsUpdate = true;
+    },
+  );
   return tex;
 }
 
@@ -781,44 +800,49 @@ function createNightSandFloorTexture(seed: number): THREE.Texture | null {
   const nDrift = makeTileableNoise(6, (seed ^ 0x8b73) >>> 0);
   const nFine = makeTileableNoise(24, (seed ^ 0x55a1) >>> 0);
 
-  // Sinuous, wind-sculpted moonlit desert sand ripples (tileable in both U and V,
-  // zero ruler-straight horizontal stripes, soft crest highlights & shadowed troughs)
-  for (let py = 0; py < size; py++) {
-    const v = py / size;
-    for (let px = 0; px < size; px++) {
-      const u = px / size;
-      // Smooth tileable domain warp so ripple crests curve & branch naturally like wind-blown sand
-      const warp =
-        Math.sin(u * TAU * 1.0 + v * TAU * 1.0 + 0.4) * 0.14 +
-        Math.cos(u * TAU * 2.0 - v * TAU * 1.0 + 1.1) * 0.08 +
-        (nWarp(u, v) - 0.5) * 0.22;
-      const phase = (v * 6.0 + warp) * TAU;
-      // Asymmetric wind-ripple profile (sharper moonlit crest, broader shadowed trough)
-      const primary = Math.sin(phase) * 0.65 + Math.sin(phase * 2.0 - 0.45) * 0.22;
-      // Secondary cross-swell & wind-drift variation so no uniform repeating pattern
-      const drift = (nDrift(u, v) - 0.5) * 0.55;
-      const fine = (nFine(u, v) - 0.5) * 0.24;
-
-      // Natural low-contrast wind-sculpted desert sand ripples with a subtle cool starlit
-      // crest sheen across the upper windward lips (Re-Judge 202 Gap 3)
-      const lum = Math.max(44, Math.min(71, 55 + primary * 6.8 + drift * 7.0 + fine * 5.0));
-      const crestPos = Math.max(0, primary);
-      const crestBoost = crestPos * 3.0 + Math.pow(crestPos, 1.8) * 5.8;
-      const idx = (py * size + px) * 4;
-      d[idx] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.56)));
-      d[idx + 1] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.76)));
-      d[idx + 2] = Math.round(Math.max(0, Math.min(255, lum + 3 + crestBoost * 1.12)));
-      d[idx + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(12, 7);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
+
+  // Sinuous, wind-sculpted moonlit desert sand ripples (tileable in both U and V,
+  // zero ruler-straight horizontal stripes, soft crest highlights & shadowed troughs)
+  fillRowsBudgeted(
+    size,
+    (py) => {
+      const v = py / size;
+      for (let px = 0; px < size; px++) {
+        const u = px / size;
+        // Smooth tileable domain warp so ripple crests curve & branch naturally like wind-blown sand
+        const warp =
+          Math.sin(u * TAU * 1.0 + v * TAU * 1.0 + 0.4) * 0.14 +
+          Math.cos(u * TAU * 2.0 - v * TAU * 1.0 + 1.1) * 0.08 +
+          (nWarp(u, v) - 0.5) * 0.22;
+        const phase = (v * 6.0 + warp) * TAU;
+        // Asymmetric wind-ripple profile (sharper moonlit crest, broader shadowed trough)
+        const primary = Math.sin(phase) * 0.65 + Math.sin(phase * 2.0 - 0.45) * 0.22;
+        // Secondary cross-swell & wind-drift variation so no uniform repeating pattern
+        const drift = (nDrift(u, v) - 0.5) * 0.55;
+        const fine = (nFine(u, v) - 0.5) * 0.24;
+
+        // Natural low-contrast wind-sculpted desert sand ripples with a subtle cool starlit
+        // crest sheen across the upper windward lips (Re-Judge 202 Gap 3)
+        const lum = Math.max(44, Math.min(71, 55 + primary * 6.8 + drift * 7.0 + fine * 5.0));
+        const crestPos = Math.max(0, primary);
+        const crestBoost = crestPos * 3.0 + Math.pow(crestPos, 1.8) * 5.8;
+        const idx = (py * size + px) * 4;
+        d[idx] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.56)));
+        d[idx + 1] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.76)));
+        d[idx + 2] = Math.round(Math.max(0, Math.min(255, lum + 3 + crestBoost * 1.12)));
+        d[idx + 3] = 255;
+      }
+    },
+    () => {
+      ctx.putImageData(img, 0, 0);
+      tex.needsUpdate = true;
+    },
+  );
   return tex;
 }
 
@@ -851,70 +875,75 @@ function createNightSandSpillTexture(seed: number): THREE.Texture | null {
     return t * t * (3 - 2 * t);
   };
 
-  for (let py = 0; py < size; py++) {
-    const tv = py / size; // 0 -> lz = -5.5, 1 -> lz = +22.5
-    const lz = -5.5 + tv * 28.0;
-    for (let px = 0; px < size; px++) {
-      const tu = px / size; // 0 -> lx = -8.0, 1 -> lx = +8.0
-      const lx = -8.0 + tu * 16.0;
-
-      // World-scaled sinuous sand ripples matching s13bApronGeo frequency
-      const ru = (lx * 0.028 + Math.sin(lz * 0.24) * 0.018) * 12.0;
-      const rv = (lz * 0.046 + lx * 0.010 + Math.sin(lx * 0.45 + lz * 0.18) * 0.020) * 7.0;
-      const wu = ((ru % 1) + 1) % 1;
-      const wv = ((rv % 1) + 1) % 1;
-
-      const warp =
-        Math.sin(wu * TAU * 1.0 + wv * TAU * 1.0 + 0.4) * 0.14 +
-        Math.cos(wu * TAU * 2.0 - wv * TAU * 1.0 + 1.1) * 0.08 +
-        (nWarp(wu, wv) - 0.5) * 0.22;
-      const phase = (wv * 6.0 + warp) * TAU;
-      const primary = Math.sin(phase) * 0.65 + Math.sin(phase * 2.0 - 0.45) * 0.22;
-      const drift = (nDrift(wu, wv) - 0.5) * 0.55;
-      const fine = (nFine(wu, wv) - 0.5) * 0.24;
-
-      const lum = Math.max(32, Math.min(58, 43 + primary * 5.2 + drift * 5.5 + fine * 3.8));
-      const crestPos = Math.max(0, primary);
-      const crestBoost = crestPos * 1.8 + Math.pow(crestPos, 1.8) * 3.2;
-
-      // Broad organic alpha feather:
-      // - Full opacity inside the bent canyon floor (lz <= 5.2, wz <= 28.0 m) so
-      //   front_canyon_court_ground never pokes through in walk-out approach frames
-      // - Smooth organic wind-swept dissolve across lz = 5.0..10.5 and |lx| = 1.3..3.5
-      //   strictly inside the flat y = -1.20 valley of camp_sand_dunes.glb so rising
-      //   flank dunes (y > -1.145 at |lx| >= 3.8) never slice a diagonal Z-buffer seam
-      //   across the night sand path (Ruling 538cc #1).
-      const edgeNoise = (nEdge(tu, tv) - 0.5) * 1.4;
-      const contourWarp =
-        Math.sin(lx * 0.46 + 0.4) * 0.95 +
-        Math.cos(lx * 0.92 - 0.5) * 0.50 +
-        edgeNoise;
-      const frontAlpha = 1.0 - smooth01(5.0 + contourWarp * 0.45, 10.4 + contourWarp * 0.65, lz);
-      const backAlpha = smooth01(-5.4, -3.2, lz);
-      const flankOpenMask = smooth01(2.2, 5.4, lz);
-      const leftAlpha =
-        (1.0 - smooth01(2.8, 3.65, lx)) *
-        (1.0 - smooth01(1.2 + edgeNoise * 0.35, 3.25 + edgeNoise * 0.35, lx) * flankOpenMask);
-      const rightAlpha =
-        (1.0 - smooth01(2.8, 3.65, -lx)) *
-        (1.0 - smooth01(1.2 + edgeNoise * 0.35, 3.25 + edgeNoise * 0.35, -lx) * flankOpenMask);
-      const alpha = Math.max(0, Math.min(1, frontAlpha * backAlpha * leftAlpha * rightAlpha));
-
-      const idx = (py * size + px) * 4;
-      d[idx] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.56)));
-      d[idx + 1] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.76)));
-      d[idx + 2] = Math.round(Math.max(0, Math.min(255, lum + 4 + crestBoost * 1.12)));
-      d[idx + 3] = Math.round(alpha * 255);
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.ClampToEdgeWrapping;
   tex.wrapT = THREE.ClampToEdgeWrapping;
   tex.flipY = false;
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.needsUpdate = true;
+
+  fillRowsBudgeted(
+    size,
+    (py) => {
+      const tv = py / size; // 0 -> lz = -5.5, 1 -> lz = +22.5
+      const lz = -5.5 + tv * 28.0;
+      for (let px = 0; px < size; px++) {
+        const tu = px / size; // 0 -> lx = -8.0, 1 -> lx = +8.0
+        const lx = -8.0 + tu * 16.0;
+
+        // World-scaled sinuous sand ripples matching s13bApronGeo frequency
+        const ru = (lx * 0.028 + Math.sin(lz * 0.24) * 0.018) * 12.0;
+        const rv = (lz * 0.046 + lx * 0.010 + Math.sin(lx * 0.45 + lz * 0.18) * 0.020) * 7.0;
+        const wu = ((ru % 1) + 1) % 1;
+        const wv = ((rv % 1) + 1) % 1;
+
+        const warp =
+          Math.sin(wu * TAU * 1.0 + wv * TAU * 1.0 + 0.4) * 0.14 +
+          Math.cos(wu * TAU * 2.0 - wv * TAU * 1.0 + 1.1) * 0.08 +
+          (nWarp(wu, wv) - 0.5) * 0.22;
+        const phase = (wv * 6.0 + warp) * TAU;
+        const primary = Math.sin(phase) * 0.65 + Math.sin(phase * 2.0 - 0.45) * 0.22;
+        const drift = (nDrift(wu, wv) - 0.5) * 0.55;
+        const fine = (nFine(wu, wv) - 0.5) * 0.24;
+
+        const lum = Math.max(32, Math.min(58, 43 + primary * 5.2 + drift * 5.5 + fine * 3.8));
+        const crestPos = Math.max(0, primary);
+        const crestBoost = crestPos * 1.8 + Math.pow(crestPos, 1.8) * 3.2;
+
+        // Broad organic alpha feather:
+        // - Full opacity inside the bent canyon floor (lz <= 5.2, wz <= 28.0 m) so
+        //   front_canyon_court_ground never pokes through in walk-out approach frames
+        // - Smooth organic wind-swept dissolve across lz = 5.0..10.5 and |lx| = 1.3..3.5
+        //   strictly inside the flat y = -1.20 valley of camp_sand_dunes.glb so rising
+        //   flank dunes (y > -1.145 at |lx| >= 3.8) never slice a diagonal Z-buffer seam
+        //   across the night sand path (Ruling 538cc #1).
+        const edgeNoise = (nEdge(tu, tv) - 0.5) * 1.4;
+        const contourWarp =
+          Math.sin(lx * 0.46 + 0.4) * 0.95 +
+          Math.cos(lx * 0.92 - 0.5) * 0.50 +
+          edgeNoise;
+        const frontAlpha = 1.0 - smooth01(5.0 + contourWarp * 0.45, 10.4 + contourWarp * 0.65, lz);
+        const backAlpha = smooth01(-5.4, -3.2, lz);
+        const flankOpenMask = smooth01(2.2, 5.4, lz);
+        const leftAlpha =
+          (1.0 - smooth01(2.8, 3.65, lx)) *
+          (1.0 - smooth01(1.2 + edgeNoise * 0.35, 3.25 + edgeNoise * 0.35, lx) * flankOpenMask);
+        const rightAlpha =
+          (1.0 - smooth01(2.8, 3.65, -lx)) *
+          (1.0 - smooth01(1.2 + edgeNoise * 0.35, 3.25 + edgeNoise * 0.35, -lx) * flankOpenMask);
+        const alpha = Math.max(0, Math.min(1, frontAlpha * backAlpha * leftAlpha * rightAlpha));
+
+        const idx = (py * size + px) * 4;
+        d[idx] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.56)));
+        d[idx + 1] = Math.round(Math.max(0, Math.min(255, lum + 1 + crestBoost * 0.76)));
+        d[idx + 2] = Math.round(Math.max(0, Math.min(255, lum + 4 + crestBoost * 1.12)));
+        d[idx + 3] = Math.round(alpha * 255);
+      }
+    },
+    () => {
+      ctx.putImageData(img, 0, 0);
+      tex.needsUpdate = true;
+    },
+  );
   return tex;
 }
 

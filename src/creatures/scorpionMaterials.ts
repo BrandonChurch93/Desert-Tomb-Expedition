@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import { hashInts, hashString, toUnit } from '../core/random';
+import { commitRgbaToTexture, fillRowsBudgeted } from '../core/deferUpload';
 
 export const SCORPION_TEX_SIZE = 512;
 
@@ -156,93 +157,107 @@ export function createScorpionMaterials(seed: number): ScorpionMaterialSet {
   const stDust = hashString('scorpion_chitin_dust');
   const stScratch = hashString('scorpion_chitin_scratch');
 
-  // 1. Evaluate heightfield, albedo, and roughness per texel
-  for (let y = 0; y < size; y++) {
-    const v = y / size;
-    for (let x = 0; x < size; x++) {
-      const u = x / size;
-      const idx = y * size + x;
-      const p4 = idx * 4;
-
-      // Broad chitin plates & subtle longitudinal ridges
-      const macro = tileFbm(s, stMacro, u, v, 6, 3);
-      // Granular chitin dimples / pitting visible in T-G & T-H closeups
-      const cell = tileCellDist(s, stPits, u, v, 28);
-      const pit = cell < 0.34 ? (0.34 - cell) / 0.34 : 0; // indented pits
-      // Fine micro-grain & subtle directional scratches
-      const fine = tileFbm(s, stFine, u, v, 32, 2);
-      const scratchRaw = tileValueNoise(s, stScratch, u * 0.5 + v * 0.12, v * 4.0, 24);
-      const scratch = scratchRaw > 0.88 ? (scratchRaw - 0.88) / 0.12 : 0;
-
-      // Combined surface height in [0, 1]
-      const h = Math.max(0, Math.min(1, 0.52 + (macro - 0.5) * 0.36 - pit * 0.34 + (fine - 0.5) * 0.12 - scratch * 0.16));
-      heightBuf[idx] = h;
-
-      // Desert dust accumulates in recessed pits & macro valleys
-      const dustNoise = tileFbm(s, stDust, u, v, 8, 3);
-      const crevice = Math.max(0, Math.min(1, (0.56 - h) * 2.2 + pit * 0.65));
-      const dustMask = Math.max(0, Math.min(1, crevice * (0.45 + 0.75 * dustNoise)));
-
-      // Base obsidian-brown / charcoal chitin: RGB around (26, 22, 20) with warm brown variation
-      const baseR = 22 + macro * 14 + fine * 6;
-      const baseG = 19 + macro * 11 + fine * 5;
-      const baseB = 18 + macro * 9 + fine * 4;
-
-      // Warm amber-ochre desert dust: RGB around (158, 124, 82)
-      const dustR = 158;
-      const dustG = 124;
-      const dustB = 82;
-
-      const mix = dustMask * 0.58;
-      // Scratches expose slightly warmer dark chitin edge
-      const scratchLift = scratch * 18;
-
-      albedoBuf[p4] = clampByte(baseR * (1 - mix) + dustR * mix + scratchLift);
-      albedoBuf[p4 + 1] = clampByte(baseG * (1 - mix) + dustG * mix + scratchLift * 0.85);
-      albedoBuf[p4 + 2] = clampByte(baseB * (1 - mix) + dustB * mix + scratchLift * 0.65);
-      albedoBuf[p4 + 3] = 255;
-
-      // Roughness: convex chitin ridges are glossy (~0.24-0.36) to catch orange torch streaks;
-      // pitted crevices and dusty pockets are rougher (~0.68-0.90).
-      const rough = Math.max(0.18, Math.min(0.95, 0.28 + (1 - h) * 0.25 + dustMask * 0.48 + scratch * 0.18));
-      const rByte = clampByte(rough * 255);
-      roughBuf[p4] = rByte;
-      roughBuf[p4 + 1] = rByte;
-      roughBuf[p4 + 2] = rByte;
-      roughBuf[p4 + 3] = 255;
-    }
-  }
-
-  // 2. Sobel normal map from heightfield
-  const strength = 3.2;
-  for (let y = 0; y < size; y++) {
-    const ym = (y - 1 + size) % size;
-    const yp = (y + 1) % size;
-    for (let x = 0; x < size; x++) {
-      const xm = (x - 1 + size) % size;
-      const xp = (x + 1) % size;
-
-      const hL = heightBuf[y * size + xm];
-      const hR = heightBuf[y * size + xp];
-      const hD = heightBuf[ym * size + x];
-      const hU = heightBuf[yp * size + x];
-
-      const dx = (hL - hR) * strength;
-      const dy = (hD - hU) * strength;
-      const dz = 1.0;
-      const invLen = 1 / Math.hypot(dx, dy, dz);
-
-      const p4 = (y * size + x) * 4;
-      normalBuf[p4] = clampByte((dx * invLen * 0.5 + 0.5) * 255);
-      normalBuf[p4 + 1] = clampByte((dy * invLen * 0.5 + 0.5) * 255);
-      normalBuf[p4 + 2] = clampByte((dz * invLen * 0.5 + 0.5) * 255);
-      normalBuf[p4 + 3] = 255;
-    }
-  }
-
   const albedoMap = createBakedTexture(albedoBuf, size, THREE.SRGBColorSpace, 'scorpion_chitin_albedo');
   const normalMap = createBakedTexture(normalBuf, size, THREE.NoColorSpace, 'scorpion_chitin_normal');
   const roughnessMap = createBakedTexture(roughBuf, size, THREE.NoColorSpace, 'scorpion_chitin_roughness');
+
+  // 1. Evaluate heightfield, albedo, and roughness per texel
+  const strength = 3.2;
+  fillRowsBudgeted(
+    size,
+    (y) => {
+      const v = y / size;
+      for (let x = 0; x < size; x++) {
+        const u = x / size;
+        const idx = y * size + x;
+        const p4 = idx * 4;
+
+        // Broad chitin plates & subtle longitudinal ridges
+        const macro = tileFbm(s, stMacro, u, v, 6, 3);
+        // Granular chitin dimples / pitting visible in T-G & T-H closeups
+        const cell = tileCellDist(s, stPits, u, v, 28);
+        const pit = cell < 0.34 ? (0.34 - cell) / 0.34 : 0; // indented pits
+        // Fine micro-grain & subtle directional scratches
+        const fine = tileFbm(s, stFine, u, v, 32, 2);
+        const scratchRaw = tileValueNoise(s, stScratch, u * 0.5 + v * 0.12, v * 4.0, 24);
+        const scratch = scratchRaw > 0.88 ? (scratchRaw - 0.88) / 0.12 : 0;
+
+        // Combined surface height in [0, 1]
+        const h = Math.max(0, Math.min(1, 0.52 + (macro - 0.5) * 0.36 - pit * 0.34 + (fine - 0.5) * 0.12 - scratch * 0.16));
+        heightBuf[idx] = h;
+
+        // Desert dust accumulates in recessed pits & macro valleys
+        const dustNoise = tileFbm(s, stDust, u, v, 8, 3);
+        const crevice = Math.max(0, Math.min(1, (0.56 - h) * 2.2 + pit * 0.65));
+        const dustMask = Math.max(0, Math.min(1, crevice * (0.45 + 0.75 * dustNoise)));
+
+        // Base obsidian-brown / charcoal chitin: RGB around (26, 22, 20) with warm brown variation
+        const baseR = 22 + macro * 14 + fine * 6;
+        const baseG = 19 + macro * 11 + fine * 5;
+        const baseB = 18 + macro * 9 + fine * 4;
+
+        // Warm amber-ochre desert dust: RGB around (158, 124, 82)
+        const dustR = 158;
+        const dustG = 124;
+        const dustB = 82;
+
+        const mix = dustMask * 0.58;
+        // Scratches expose slightly warmer dark chitin edge
+        const scratchLift = scratch * 18;
+
+        albedoBuf[p4] = clampByte(baseR * (1 - mix) + dustR * mix + scratchLift);
+        albedoBuf[p4 + 1] = clampByte(baseG * (1 - mix) + dustG * mix + scratchLift * 0.85);
+        albedoBuf[p4 + 2] = clampByte(baseB * (1 - mix) + dustB * mix + scratchLift * 0.65);
+        albedoBuf[p4 + 3] = 255;
+
+        // Roughness: convex chitin ridges are glossy (~0.24-0.36) to catch orange torch streaks;
+        // pitted crevices and dusty pockets are rougher (~0.68-0.90).
+        const rough = Math.max(0.18, Math.min(0.95, 0.28 + (1 - h) * 0.25 + dustMask * 0.48 + scratch * 0.18));
+        const rByte = clampByte(rough * 255);
+        roughBuf[p4] = rByte;
+        roughBuf[p4 + 1] = rByte;
+        roughBuf[p4 + 2] = rByte;
+        roughBuf[p4 + 3] = 255;
+      }
+    },
+    () => {
+      commitRgbaToTexture(albedoMap, albedoBuf, size, size);
+      commitRgbaToTexture(roughnessMap, roughBuf, size, size);
+      // 2. Sobel normal map from heightfield (starts once heightBuf is complete)
+      fillRowsBudgeted(
+        size,
+        (y) => {
+          const ym = (y - 1 + size) % size;
+          const yp = (y + 1) % size;
+          for (let x = 0; x < size; x++) {
+            const xm = (x - 1 + size) % size;
+            const xp = (x + 1) % size;
+
+            const hL = heightBuf[y * size + xm];
+            const hR = heightBuf[y * size + xp];
+            const hD = heightBuf[ym * size + x];
+            const hU = heightBuf[yp * size + x];
+
+            const dx = (hL - hR) * strength;
+            const dy = (hD - hU) * strength;
+            const dz = 1.0;
+            const invLen = 1 / Math.hypot(dx, dy, dz);
+
+            const p4 = (y * size + x) * 4;
+            normalBuf[p4] = clampByte((dx * invLen * 0.5 + 0.5) * 255);
+            normalBuf[p4 + 1] = clampByte((dy * invLen * 0.5 + 0.5) * 255);
+            normalBuf[p4 + 2] = clampByte((dz * invLen * 0.5 + 0.5) * 255);
+            normalBuf[p4 + 3] = 255;
+          }
+        },
+        () => {
+          commitRgbaToTexture(normalMap, normalBuf, size, size);
+        },
+        16,
+      );
+    },
+    4,
+  );
 
   // Shared PBR material definitions (strictly emissive = 0x000000: nothing on the scorpion glows)
   const carapace = new THREE.MeshPhysicalMaterial({
