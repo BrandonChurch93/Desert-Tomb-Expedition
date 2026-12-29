@@ -357,21 +357,10 @@ function createForegroundDustFalloffTexture(): THREE.CanvasTexture | null {
     ctx.fill();
   }
 
-  // Crisp scattered dark shale & pale limestone grit flecks suspended in the impact dust
-  for (let i = 0; i < 320; i++) {
-    const u = rand();
-    const v = rand();
-    const edge = Math.min(u, 1 - u, v, 1 - v);
-    if (edge < 0.08) continue;
-    const gx = u * size;
-    const gy = v * size;
-    const gr = 1.2 + rand() * 2.8;
-    const dark = rand() < 0.72;
-    ctx.fillStyle = dark
-      ? `rgba(48, 34, 20, ${(0.34 + rand() * 0.34).toFixed(2)})`
-      : `rgba(232, 198, 144, ${(0.24 + rand() * 0.24).toFixed(2)})`;
-    ctx.fillRect(gx, gy, gr, gr * (0.7 + rand() * 0.6));
-  }
+  // Order 288: no grit flecks are painted into this haze texture. The 320 crisp dark-shale and
+  // pale-limestone squares that used to be drawn here are stretched over large floor and air quads,
+  // where they showed as frozen dark specks hanging in the dust and as flat dark ovals lying on the
+  // sand flood (live play and film shots 29 and 30). The haze puffs above are unchanged.
 
   // Soft perimeter fade to zero alpha so no quad edge is ever visible
   ctx.globalCompositeOperation = 'destination-in';
