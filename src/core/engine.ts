@@ -3232,7 +3232,9 @@ export class Engine {
       !this.customCamera;
     const inXr = this.renderer.xr?.isPresenting === true;
     const doorHeld = blockout.isDoorHeld();
-    const roomBatch = inXr && !doorHeld ? 1 : 2;
+    // Order 252: always clamp XR room-slot compile batches to 1 even during door holds so two
+    // heavy PBR shaders never link synchronously in one XR frame (keyroom_unlocked / escapeK14).
+    const roomBatch = inXr ? 1 : 2;
     const slots: EngineRoomWarmupSlotRequest[] = [];
 
     if (livePlayerCam) {
@@ -3355,11 +3357,12 @@ export class Engine {
       activeRoomSlots: slots,
       allowMainTargetFallback,
       allowXrDoorHoldBatch: doorHeld,
-      // Order 240/252: never chain Phase B->A or burst 16 shaders in XR; pace compileAsync launches
-      // with an inter-compile cooldown so GPU driver queues never stall XR submitFrame.
+      // Order 240/252: never chain Phase B->A or burst multiple shaders per frame in XR;
+      // keep 1 shader per slice (roomBatch=1, xrDoorHoldBatchSize=1) with a 2/3-frame cooldown
+      // so Gallery/Escape warmups finish before gallery_approaching without stalling submitFrame.
       xrDoorHoldChainPhaseB: false,
       xrDoorHoldBatchSize: doorHeld ? 1 : undefined,
-      xrCompileCooldownFrames: inXr ? (doorHeld ? 6 : 8) : 0,
+      xrCompileCooldownFrames: inXr ? (doorHeld ? 2 : 3) : 0,
     });
     // Order 240: if early Enter VR skipped warmupHeadsetAllAreas(), pre-compile Gallery's light-sum
     // shader on an idle post-render warmup frame while in Pillars/Bridge/Key Room before Gallery.
