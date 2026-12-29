@@ -559,6 +559,12 @@ export class Engine {
                 }
                 return Promise.resolve();
               }
+              // During pre-headset full-area preparation, skip the redundant desktop NoToneMapping
+              // compile here; warmupHeadsetAllAreas() compiles every area once in the exact headset
+              // CustomToneMapping state right after. Non-headset desktop play never sets this flag.
+              if (this.headsetPrewarmActive) {
+                return Promise.resolve();
+              }
               // Ruling 538xh (Job 494zd): default fixed K=14 builds every deferred warm-up at 14;
               // setting the fixedLights URL param to 0 restores the 125th per-room arrival light counts.
               const arrivalLights = this.fixedLights
@@ -751,10 +757,17 @@ export class Engine {
     }
   }
 
+  /** True while pre-headset full-area prep is building deferred areas behind the Enter VR card. */
+  private headsetPrewarmActive = false;
+
+  setHeadsetPrewarmActive(active: boolean): void {
+    this.headsetPrewarmActive = active;
+  }
+
   /**
    * Compiles shader programs and uploads textures for every built area and shared group
    * under the exact WebXR headset render state (direct sRGB framebuffer, CustomToneMapping,
-   * K=14 point lights, outbound linear fog and escape FogExp2) before `window.__areasPrepared`
+   * K=14 point lights, linear day and night-escape fog) before `window.__areasPrepared`
    * flips true, so no material links its shader mid-session on the normal Enter VR path.
    */
   async warmupHeadsetAllAreas(onProgress?: (fraction: number) => void): Promise<void> {
@@ -844,19 +857,18 @@ export class Engine {
     }
     const nightEscapeTargets = targets.filter((t) => !interiorAreaGroups.has(t));
 
-    const escapeFog = new THREE.FogExp2(0x07090f, 0.016);
+    // Live VR play uses linear THREE.Fog everywhere (day applyExteriorAtmosphere and night
+    // escape nightFog); FogExp2 is only used by diagnostic still views, so we omit it here.
     // Run nightEscape BEFORE day so lazy night-sky material hooks (ensureHorizonStrataBreakup,
     // registerLateFrontSandMaterials) are already installed and restored to blend=0 when the
     // day pass compiles every target — guaranteeing 0 links on both day entry and night escape.
     const passes: Array<{
       nightEscape: boolean;
-      fogOverride: THREE.Fog | THREE.FogExp2 | null;
       upload: boolean;
       list: THREE.Object3D[];
     }> = [
-      { nightEscape: true, fogOverride: null, upload: false, list: nightEscapeTargets },
-      { nightEscape: false, fogOverride: null, upload: true, list: targets },
-      { nightEscape: false, fogOverride: escapeFog, upload: false, list: targets },
+      { nightEscape: true, upload: false, list: nightEscapeTargets },
+      { nightEscape: false, upload: true, list: targets },
     ];
     const totalSteps = Math.max(
       1,
@@ -921,9 +933,6 @@ export class Engine {
           const prevTarget = r.getRenderTarget();
           const prevFog = this.scene.fog;
           try {
-            if (pass.fogOverride !== null) {
-              this.scene.fog = pass.fogOverride;
-            }
             this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
             r.setRenderTarget(null);
             r.toneMapping = headsetToneMapping;
