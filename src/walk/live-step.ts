@@ -1490,7 +1490,7 @@ export function liveInteractionPrompts(
       out.push({
         thing,
         kind: 'take',
-        text: inSession ? text.replace(/^E: /, '') : text,
+        text: inSession ? text.replace(/^[A-Z]: /, '') : text,
         worldPosition: [x, Math.max(y, w.y + eyeHeightM - 0.35), z],
         atReadingDistance: true,
         strongShadow,
