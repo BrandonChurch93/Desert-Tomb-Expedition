@@ -14,6 +14,7 @@ import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blender
 import { FixedClock } from './clock';
 import { readSubpixelGrid } from './subpixelGrid';
 import { installPlayableWebpResolver } from './playableWebp';
+import { initKtx2Runtime } from './ktx2Runtime';
 import { installImageFetchRetry } from './imageFetchRetry';
 import { isVfxStillView, VFX_STILL_VIEWS } from '../world/shared/vfxStillViews';
 import { Sampler, jitterTable, EXTENSIONS_USED, type SampleJitter } from './sampler';
@@ -526,6 +527,7 @@ export class Engine {
     const dbg = gl.getExtension('WEBGL_debug_renderer_info'); // read for info() only; nothing is drawn with it
     this.gl = { renderer: dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER)), maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE) };
     readSubpixelGrid(gl);
+    initKtx2Runtime(r, this.mode);
     this.sampler = new Sampler(r);
 
     if (this.sceneKind === 'heavy-test') {

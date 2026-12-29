@@ -11,6 +11,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { syncStandInFlags } from '../../parts/register';
+import { CORRIDORS_PLAYABLE_KTX2_GLB } from '../../core/ktx2Manifest';
+import { getSharedKtx2Loader } from '../../core/ktx2Runtime';
 
 export const CORRIDORS_BASE_URL = '/assets/corridors';
 export const CORRIDORS_GLB = 'corridors_hero.glb';
@@ -171,7 +173,14 @@ function getScenePointLights(scene: THREE.Object3D, frame: number): THREE.PointL
 export async function loadCorridors(options: LoadCorridorsOptions = {}): Promise<LoadedCorridors> {
   const base = options.baseUrl ?? CORRIDORS_BASE_URL;
   const yieldStep = options.yieldFrame;
-  const gltf = await new GLTFLoader().loadAsync(`${base}/${CORRIDORS_GLB}`);
+  const gltfLoader = new GLTFLoader();
+  const ktx2 = getSharedKtx2Loader();
+  let glbUrl = `${base}/${CORRIDORS_GLB}`;
+  if (ktx2 && !options.baseUrl) {
+    gltfLoader.setKTX2Loader(ktx2);
+    glbUrl = CORRIDORS_PLAYABLE_KTX2_GLB;
+  }
+  const gltf = await gltfLoader.loadAsync(glbUrl);
   if (yieldStep) await yieldStep();
 
   const group = new THREE.Group();
