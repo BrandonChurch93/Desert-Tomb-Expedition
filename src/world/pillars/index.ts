@@ -105,6 +105,8 @@ export interface PillarsUnitResult {
   readonly isFarDoorWaitingForNextSection: () => boolean;
   readonly setFarDoorWaitingForNextSection: (waiting: boolean) => void;
   readonly setMirrorAngle: (index: number, yawRad: number) => void;
+  /** Per-mirror turned state (0 unturned, 1 turned) fed to the bronze & mirror face cue shaders. */
+  readonly getMirrorsAlignedMask: () => readonly [number, number, number, number];
   readonly setEscapeNight: (isNight: boolean) => void;
   /** One flag per small scorpion of PILLARS_SMALL_SCORPIONS: true once it has run from the light. */
   readonly setSmallScorpionsScattered: (flags: readonly boolean[]) => void;
@@ -458,6 +460,9 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   };
 
   const setMirrorAngle = (index: number, yawRad: number): void => {
+    if (index >= 0 && index < 4) {
+      materials.mirrorAlignedUniform.value.setComponent(index, Math.abs(yawRad) > 1e-4 ? 1.0 : 0.0);
+    }
     const pivot = built.mirrorHeadPivots[index];
     if (pivot && pivot.rotation.y !== yawRad) {
       pivot.rotation.y = yawRad;
@@ -1511,6 +1516,10 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
       farDoorWaitingForNextSection = Boolean(waiting);
     },
     setMirrorAngle,
+    getMirrorsAlignedMask: () => {
+      const v = materials.mirrorAlignedUniform.value;
+      return [v.x, v.y, v.z, v.w] as const;
+    },
     setEscapeNight,
     setSmallScorpionsScattered: (flags) => smallScorpionClock.set(flags),
     getSmallScorpions: () => smallScorpions,
