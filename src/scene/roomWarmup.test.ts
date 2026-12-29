@@ -922,11 +922,24 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
       'escape_fallen_statue_shards',
       'escape_s13a_rock',
       'escape_mouth_rock',
+      'burial_granite',
+      'burial_stone',
+      'burial_gold',
+      'burial_bronze',
+      'burial_trim',
+      'burial_star',
     ]);
     for (const obj of proxies.meshes) {
       const matName = ((obj as THREE.Mesh).material as THREE.Material).name;
       expect(obj.receiveShadow).toBe(!unshadowed.has(matName));
     }
+    expect(
+      ((byMatName.get('burial_granite') as THREE.Mesh).material as THREE.MeshStandardMaterial).customProgramCacheKey(),
+    ).toBe('burial.chamber.graniteGraze');
+    expect(
+      ((byMatName.get('burial_stone') as THREE.Mesh).material as THREE.MeshStandardMaterial).customProgramCacheKey(),
+    ).toBe('burial.chamber.stoneContactAo.v2');
+    expect((byMatName.get('burial_granite') as THREE.Mesh).geometry.getAttribute('uv1')).toBeDefined();
     const curtain = byMatName.get('escape_sand_curtain') as THREE.Mesh;
     expect((curtain.material as THREE.MeshLambertMaterial).customProgramCacheKey()).toBe(
       'MeshLambertMaterial_escape_sand_curtain_camfade_v4',

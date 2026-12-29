@@ -8,6 +8,10 @@ import { finishEscapeForegroundFlagstones } from '../world/escape/galleryCollaps
 import { finishEscapeMouthRock, finishEscapeS13aRock } from '../world/escape/exteriorNightFraming';
 import { finishBurialMummyLinenWeave } from '../world/burial/mummyLoader';
 import {
+  BURIAL_CHAMBER_BOOT_WARMUP_MATERIALS,
+  finishBurialChamberMaterial,
+} from '../world/burial/chamber/loader';
+import {
   createRoomLightBeforeFirstCapture,
   GALLERY_LIGHTING_CONFIG,
 } from '../world/gallery/lighting';
@@ -1037,6 +1041,40 @@ export function buildEscapeHeroBootWarmupProxies(): { meshes: THREE.Object3D[]; 
   const mouthRockMesh = new THREE.Mesh(mkColoredBox(true), mouthRockMat);
   mouthRockMesh.name = 'escape_mouth_rock_warmup_proxy';
   meshes.push(mouthRockMesh);
+
+  // 10. Order 262 #2: Burial Chamber's 6 custom GLSL materials (especially ~500-line burial_granite
+  // and burial_stone) previously linked right during Key Room (keyroom_entry 255 ms,
+  // keyroom_trap_active 270-297 ms) after ['burial', -62.0] mounted. Pre-compile all 6 behind
+  // #loading with matching uv1 lightMap channel and receiveShadow = false.
+  const burialLightMap = mkTex([0, 0, 0, 255], THREE.SRGBColorSpace);
+  burialLightMap.channel = 1;
+  for (const bName of BURIAL_CHAMBER_BOOT_WARMUP_MATERIALS) {
+    const g = mkBox();
+    const uvAttr = g.getAttribute('uv');
+    if (uvAttr) g.setAttribute('uv1', uvAttr.clone());
+    const isGold = bName === 'burial_gold';
+    const isGranite = bName === 'burial_granite';
+    const m = new THREE.MeshStandardMaterial({
+      name: bName,
+      map,
+      normalMap,
+      ...(isGold ? { normalScale: new THREE.Vector2(0.28, 0.28) } : {}),
+      roughnessMap: orm,
+      metalnessMap: orm,
+      roughness: isGranite ? 0.50 : 1,
+      metalness: 1,
+      lightMap: burialLightMap,
+      lightMapIntensity: 0,
+      emissive: new THREE.Color(0x000000),
+      emissiveIntensity: 0,
+    });
+    finishBurialChamberMaterial(m, bName);
+    disposables.push(m);
+    const mesh = new THREE.Mesh(g, m);
+    mesh.name = `${bName}_warmup_proxy`;
+    mesh.receiveShadow = false;
+    meshes.push(mesh);
+  }
 
   return {
     meshes,
