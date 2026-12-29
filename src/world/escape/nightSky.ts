@@ -113,32 +113,38 @@ export const ESCAPE_NIGHT_SPEC = {
   hemiGroundHex: 0x0c121e,
   hemiIntensity: 0.18,
   // Preserved open-desert starlight fill for Dig Camp at night (S13b, eyeZ >= 19 m).
-  s13bHemiSkyHex: 0x80a2d4,
-  s13bHemiGroundHex: 0x52627c,
-  s13bHemiIntensity: 1.25,
+  s13bHemiSkyHex: 0x88ace0,
+  s13bHemiGroundHex: 0x5c6d88,
+  s13bHemiIntensity: 1.38,
   // Crisp raking high-upper-left moonlit key matching SR4 13a Front Falls Take 2
   // without blowing out the upper cliff rock above the cornice into chalky white.
   moonColorHex: 0xdde8f8,
-  moonIntensity: 2.85,
+  moonIntensity: 3.05,
   moonPosition: [-24.0, 24.0, 13.0] as readonly [number, number, number],
   moonTarget: [0.0, 3.0, 2.5] as readonly [number, number, number],
-  // Grazing high-left-side moon angle for s13b (progress >= 0.93..1.00)
-  // so distant twin mesas and canyon rock ridges catch a faint silver-blue rim
-  // and clean 3D plane separation without front-lighting normal-map strata bands.
-  s13bMoonColorHex: 0xc8deff,
-  s13bMoonIntensity: 2.40,
-  s13bMoonPosition: [-46.0, 22.0, 32.0] as readonly [number, number, number],
-  s13bMoonTarget: [14.0, 0.0, 52.0] as readonly [number, number, number],
+  // Grazing high-viewer-left moon angle for s13b (progress >= 0.93..1.00)
+  // so canyon ridges, camp sand, and the camera-facing tent gable catch crisp silver-blue
+  // moonlight without backlighting the tent into dark charcoal.
+  s13bMoonColorHex: 0xcce0ff,
+  s13bMoonIntensity: 2.65,
+  s13bMoonPosition: [-34.0, 26.0, 14.0] as readonly [number, number, number],
+  s13bMoonTarget: [14.0, 0.0, 48.0] as readonly [number, number, number],
   // Restrained low-intensity distance-attenuated moon accent placed below cornice height
   // so the upper cliff never washes chalky-bright while directional shadows stay crisp.
   facadeSpotColorHex: 0xd4e2f6,
   facadeSpotIntensity: 3.8,
   facadeSpotPosition: [-14.0, 6.0, 14.0] as readonly [number, number, number],
   facadeSpotTarget: [0.5, 2.2, 1.5] as readonly [number, number, number],
-  campLampColorHex: 0xffad4e,
-  campLampIntensity: 18.5,
-  campLampDistance: 36.0,
-  campLampDecay: 0.76,
+  campLampColorHex: 0xffb456,
+  campLampIntensity: 25.0,
+  campLampDistance: 44.0,
+  campLampDecay: 0.72,
+  // Soft warm-moonlit bounce on existing camp_tent_ridge_rim_light during S13b night
+  // so the front-facing canvas tent catches lantern bounce + silver moonlight instead of dark charcoal.
+  tentRimColorHex: 0xf0cfa0,
+  tentRimIntensity: 10.5,
+  tentRimDistance: 12.0,
+  tentRimDecay: 1.25,
 } as const;
 
 function mulberry32(seed: number): () => number {
@@ -265,25 +271,25 @@ export function createNightSkyDome(existingTexture?: THREE.Texture | null): THRE
         const aShift = along + 0.07;
         const core = Math.exp(-aShift * aShift * 28.0);
 
-        // Crisp silver-blue filamentous star clouds + delicate warm-gold galactic core (no thick hazy cloud)
-        const blueCloud = band * (0.14 + 0.96 * knots) * 0.28;
-        const warmCore = band * core * (0.10 + 1.08 * knots) * 0.29;
-        r += 0.15 * blueCloud + 0.56 * warmCore;
-        g += 0.26 * blueCloud + 0.42 * warmCore;
-        b += 0.54 * blueCloud + 0.34 * warmCore;
-        bandStrength = Math.min(1.0, (blueCloud + warmCore) * 1.45);
+        // Luminous silver-blue outer star clouds + warm ivory-gold galactic core (never muddy orange)
+        const blueCloud = band * (0.20 + 1.10 * knots) * 0.34;
+        const warmCore = band * core * (0.18 + 1.25 * knots) * 0.42;
+        const mwR = 0.19 * blueCloud + 0.68 * warmCore;
+        const mwG = 0.31 * blueCloud + 0.54 * warmCore;
+        const mwB = 0.64 * blueCloud + 0.45 * warmCore;
 
-        // Sharp, branching dark cosmic dust rifts carving cleanly through the Milky Way spine
-        const riftNoise = fbm2(along * 19.5 + 9.2, signedDist * 30.0 - 4.4) - 0.5;
-        const dOff = signedDist - 0.005 + riftNoise * 0.040;
-        const dustMain = Math.exp(-dOff * dOff * 1220.0) * (0.58 + 0.42 * core) * sDustH;
-        const dBranch = signedDist + 0.024 - riftNoise * 0.030;
-        const dustBranch = Math.exp(-dBranch * dBranch * 2100.0) * (0.50 + 0.42 * cloudDetail) * sDustH;
-        const dustMottle = 0.78 + 0.58 * cloudFine;
-        dustKeep = Math.max(0.08, 1.0 - (0.88 * dustMain + 0.62 * dustBranch) * dustMottle);
-        r *= dustKeep;
-        g *= dustKeep;
-        b *= dustKeep;
+        // Translucent dark cosmic dust rifts carving ONLY through the Milky Way glow (never blacker than midnight sky)
+        const riftNoise = fbm2(along * 20.0 + 9.2, signedDist * 30.0 - 4.4) - 0.5;
+        const dOff = signedDist - 0.004 + riftNoise * 0.036;
+        const dustMain = Math.exp(-dOff * dOff * 1650.0) * (0.58 + 0.42 * core) * sDustH;
+        const dBranch = signedDist + 0.022 - riftNoise * 0.028;
+        const dustBranch = Math.exp(-dBranch * dBranch * 2600.0) * (0.48 + 0.40 * cloudDetail) * sDustH;
+        const dustMottle = 0.72 + 0.58 * cloudFine;
+        dustKeep = Math.max(0.22, 1.0 - (0.72 * dustMain + 0.50 * dustBranch) * dustMottle);
+        r += mwR * dustKeep;
+        g += mwG * dustKeep;
+        b += mwB * dustKeep;
+        bandStrength = Math.min(1.0, (blueCloud + warmCore) * 1.65 * dustKeep);
       }
 
       // Fine resolved galactic stardust grain strictly inside the 2048x512 Milky Way band
@@ -1162,6 +1168,11 @@ interface SavedSceneState {
   lampDistance: number | null;
   lampDecay: number | null;
   lampColor: THREE.Color | null;
+  tentRimLight: THREE.PointLight | null;
+  tentRimIntensity: number | null;
+  tentRimDistance: number | null;
+  tentRimDecay: number | null;
+  tentRimColor: THREE.Color | null;
   savedGroundColors: SavedMaterialColor[];
   savedUnlitRockColors: SavedBasicMaterialColor[];
   savedUnlitSandMats: SavedUnlitSandMaterial[];
@@ -1205,6 +1216,7 @@ export class EscapeNightAtmosphereController {
   private readonly tmpTargetHemiSky = new THREE.Color();
   private readonly tmpTargetHemiGround = new THREE.Color();
   private readonly tmpNightLampColor = new THREE.Color(ESCAPE_NIGHT_SPEC.campLampColorHex);
+  private readonly tmpNightTentRimColor = new THREE.Color(ESCAPE_NIGHT_SPEC.tentRimColorHex);
   private readonly tmpNightGroundColor = new THREE.Color(0x6d788b);
   private readonly tmpNightUnlitRockColor = new THREE.Color(0x365ce0);
   private readonly tmpNightHorizonColor = new THREE.Color(0x647ca4);
@@ -1409,6 +1421,8 @@ export class EscapeNightAtmosphereController {
       const hemiLight = hemiObj instanceof THREE.HemisphereLight ? hemiObj : null;
       const lampObj = scene.getObjectByName('camp_oil_lamp_light');
       const lampLight = lampObj instanceof THREE.PointLight ? lampObj : null;
+      const tentRimObj = scene.getObjectByName('camp_tent_ridge_rim_light');
+      const tentRimLight = tentRimObj instanceof THREE.PointLight ? tentRimObj : null;
 
       // Register unlit slot-canyon rock walls FIRST so if any fallback sand mesh ever
       // shares the same MeshBasicMaterial, rock-wall night shading takes precedence and
@@ -1580,6 +1594,11 @@ export class EscapeNightAtmosphereController {
         lampDistance: lampLight ? lampLight.distance : null,
         lampDecay: lampLight ? lampLight.decay : null,
         lampColor: lampLight ? lampLight.color.clone() : null,
+        tentRimLight,
+        tentRimIntensity: tentRimLight ? tentRimLight.intensity : null,
+        tentRimDistance: tentRimLight ? tentRimLight.distance : null,
+        tentRimDecay: tentRimLight ? tentRimLight.decay : null,
+        tentRimColor: tentRimLight ? tentRimLight.color.clone() : null,
         savedGroundColors,
         savedUnlitRockColors,
         savedUnlitSandMats,
@@ -1820,6 +1839,22 @@ export class EscapeNightAtmosphereController {
         s.lampDecay + (ESCAPE_NIGHT_SPEC.campLampDecay - s.lampDecay) * blend;
       s.lampLight.color.lerpColors(s.lampColor, this.tmpNightLampColor, blend);
     }
+    if (
+      s.tentRimLight &&
+      s.tentRimIntensity !== null &&
+      s.tentRimDistance !== null &&
+      s.tentRimDecay !== null &&
+      s.tentRimColor
+    ) {
+      const tentNightBlend = blend * clampedOutdoor * s13bSwing;
+      s.tentRimLight.intensity =
+        s.tentRimIntensity + (ESCAPE_NIGHT_SPEC.tentRimIntensity - s.tentRimIntensity) * tentNightBlend;
+      s.tentRimLight.distance =
+        s.tentRimDistance + (ESCAPE_NIGHT_SPEC.tentRimDistance - s.tentRimDistance) * tentNightBlend;
+      s.tentRimLight.decay =
+        s.tentRimDecay + (ESCAPE_NIGHT_SPEC.tentRimDecay - s.tentRimDecay) * tentNightBlend;
+      s.tentRimLight.color.lerpColors(s.tentRimColor, this.tmpNightTentRimColor, tentNightBlend);
+    }
 
     for (const entry of s.savedDaytimeHaze) {
       if (entry.mat) {
@@ -1916,6 +1951,18 @@ export class EscapeNightAtmosphereController {
       s.lampLight.distance = s.lampDistance;
       s.lampLight.decay = s.lampDecay;
       s.lampLight.color.copy(s.lampColor);
+    }
+    if (
+      s.tentRimLight &&
+      s.tentRimIntensity !== null &&
+      s.tentRimDistance !== null &&
+      s.tentRimDecay !== null &&
+      s.tentRimColor
+    ) {
+      s.tentRimLight.intensity = s.tentRimIntensity;
+      s.tentRimLight.distance = s.tentRimDistance;
+      s.tentRimLight.decay = s.tentRimDecay;
+      s.tentRimLight.color.copy(s.tentRimColor);
     }
     for (const entry of s.savedDaytimeHaze) {
       entry.obj.visible = entry.visible;
