@@ -12,9 +12,11 @@ import {
   finishBurialChamberMaterial,
 } from '../world/burial/chamber/loader';
 import {
-  createRoomLightBeforeFirstCapture,
-  GALLERY_LIGHTING_CONFIG,
-} from '../world/gallery/lighting';
+  finishBurialCanopicAlabasterVeins,
+  finishBurialTorchStandRim,
+  finishBurialVesselFireRim,
+} from '../world/burial/materials';
+import { GALLERY_LIGHTING_CONFIG } from '../world/gallery/lighting';
 
 /**
  * Ruling 529d Part A — Incremental `compileAsync` shader warmup for rooms behind a closed door.
@@ -913,26 +915,45 @@ export function buildEscapeHeroBootWarmupProxies(): { meshes: THREE.Object3D[]; 
   curtainMesh.name = 'escape_sand_curtain_warmup_proxy';
   meshes.push(curtainMesh);
 
-  // 8. Order 259: Gallery's createGalleryEnvCapture() attaches `roomLightAtMount` (CubeUVReflectionMapping,
-  //    USE_ENVMAP) to the shared `tomb_prop_offering_bowl_pbr` and `hands_forged_iron_holder_glb` materials
-  //    when Gallery mounts at ~50 s (pillars_lit). Pre-compile their exact USE_ENVMAP variants behind #loading
-  //    so Pillars' next frame hits Three.js's WebGLPrograms cache instead of linking both in one ~550 ms GL call.
-  const galleryMountEnv = createRoomLightBeforeFirstCapture(GALLERY_LIGHTING_CONFIG.filmPerGoldCaptureSize);
-  disposables.push(galleryMountEnv);
-  for (const name of ['tomb_prop_offering_bowl_pbr', 'hands_forged_iron_holder_glb']) {
+  // 8. Order 265: Burial's refineDaisProps() clones `tomb_prop_offering_bowl_pbr` with
+  //    `burial.dais.vesselFireRim.v2` (+48 vertex / +1,254 fragment chars), `hands_forged_iron_holder_glb`
+  //    with `burial.dais.torchStandRim.v2` (+930 fragment chars), and `tomb_prop_canopic_jar_pbr` with
+  //    `burial.canopic.alabasterVeins.v3` (none use USE_ENVMAP). Pre-compile those exact shader variants
+  //    behind #loading so Burial's mount hits Three.js's WebGLPrograms cache instead of stalling 506-747 ms.
+  const burialDaisRimSpecs: Array<{
+    name: string;
+    proxyName: string;
+    finish: (m: THREE.MeshStandardMaterial) => void;
+  }> = [
+    {
+      name: 'tomb_prop_offering_bowl_pbr',
+      proxyName: 'tomb_prop_offering_bowl_pbr_vessel_rim_warmup_proxy',
+      finish: finishBurialVesselFireRim,
+    },
+    {
+      name: 'hands_forged_iron_holder_glb',
+      proxyName: 'hands_forged_iron_holder_glb_torch_rim_warmup_proxy',
+      finish: finishBurialTorchStandRim,
+    },
+    {
+      name: 'tomb_prop_canopic_jar_pbr',
+      proxyName: 'tomb_prop_canopic_jar_pbr_alabaster_warmup_proxy',
+      finish: finishBurialCanopicAlabasterVeins,
+    },
+  ];
+  for (const spec of burialDaisRimSpecs) {
     const g = mkBox();
     const m = new THREE.MeshStandardMaterial({
-      name,
+      name: spec.name,
       map, normalMap, normalScale: new THREE.Vector2(1.0, 1.0),
       aoMap: orm, aoMapIntensity: 0.85, roughnessMap: orm, roughness: 1.0,
       metalnessMap: orm, metalness: 1.0,
       emissive: new THREE.Color(0x000000), emissiveIntensity: 0.0,
-      envMap: galleryMountEnv,
-      envMapIntensity: 1.0,
     });
+    spec.finish(m);
     disposables.push(m);
     const mesh = new THREE.Mesh(g, m);
-    mesh.name = `${name}_envmap_warmup_proxy`;
+    mesh.name = spec.proxyName;
     meshes.push(mesh);
   }
 
