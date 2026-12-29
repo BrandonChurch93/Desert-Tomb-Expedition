@@ -10,6 +10,10 @@
  *  - High-quality ETC1S (qlevel 200) for stone/sand albedos and ORM maps.
  *  - Exact resolution preserved (2048 for corridors, 1024 for gallery & bridge_keyroom).
  *  - Upper-left origin (matches flipY = false on all 39 maps).
+ *
+ * Order 224 (the rest of the Gallery): 30 more maps, each with its coder named in GALLERY_224 below
+ * (measured against the picture the page loads today, tools/reports/gallery-ktx2-224.md).
+ *   node tools/build-playable-ktx2.mjs --only=224   builds those 30 alone and leaves the pilot's files as they are.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -58,6 +62,62 @@ const BRIDGE_KEYROOM_1024 = [
   'bridge_keyroom/slab_orm.webp',
 ];
 
+/**
+ * Order 224. `from` is the file live play loads today (under public/); `stem` is the manifest's stem and the .ktx2
+ * goes to public/assets-playable/<stem>.ktx2. `coder` is per map: ETC1S where its picture held (32 dB and more
+ * against the source on stone, sand and plain ORM), UASTC for normals, the kings' ORM (their gold), the painted
+ * walls and pillars, the webs, and any ORM that ETC1S broke (pillar 21.6 dB, ceiling 29.5 dB, side wall 31.4 dB).
+ * Left out on purpose: the four sheets of baked torch light and the kings' fire sheets (RGBM: UASTC measured a mean
+ * error of 0.018 of full scale in the lit texels and 823 texels off by more than 0.1 on pack_1), the webs' film map
+ * (one channel on the card already) and rubble_stone_albedo (its loader asks the card for mipmaps).
+ */
+const A224 = 'gallery/architecture/maps';
+const GALLERY_224 = [
+  ...['beam', 'plinth', 'sand', 'end_wall', 'floor', 'torch'].map((n) => ({ stem: `${A224}/${n}_orm`, coder: 'etc1s' })),
+  ...['ceiling', 'pillar', 'wall_side'].map((n) => ({ stem: `${A224}/${n}_orm`, coder: 'uastc' })),
+  ...['end_wall', 'floor', 'torch'].map((n) => ({ stem: `${A224}/${n}_albedo`, coder: 'etc1s', srgb: true })),
+  ...['pillar', 'wall_side', 'cobweb'].map((n) => ({ stem: `${A224}/${n}_albedo`, coder: 'uastc', srgb: true })),
+  ...['end_wall', 'floor', 'pillar', 'torch', 'torch_holder', 'wall_side'].map((n) => ({ stem: `${A224}/${n}_normal`, coder: 'uastc' })),
+  { stem: 'gallery/bay1/maps/king_left1_orm', coder: 'uastc' },
+  { stem: 'gallery/kings/king2/king2_orm', coder: 'uastc' },
+  { stem: 'gallery/kings/king3/maps/king3_orm', coder: 'uastc' },
+  { stem: 'gallery/kings/king4/maps/king4_orm', coder: 'uastc' },
+  { stem: 'gallery/kings/king5/maps/king5_orm', coder: 'uastc' },
+  { stem: 'gallery/kings/king6/king6_orm', coder: 'uastc' },
+  { stem: 'gallery/kings/king7/king7_orm', coder: 'uastc' },
+  { stem: 'gallery/kings/king8/king8_orm', coder: 'uastc' },
+  // the hung webs' threads: live play loads the 2048 x 1024 original, so that is what is coded (colour read as it stands)
+  { stem: 'gallery/air/maps/cobweb_drapes_albedo', from: 'assets/gallery/air/maps/cobweb_drapes_albedo.png', coder: 'uastc' },
+].map((e) => ({ srgb: false, from: `assets-playable/${e.stem}.webp`, ...e }));
+
+const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice('--only='.length);
+
+function encode224(tmpDir) {
+  let before = 0;
+  let after = 0;
+  for (const e of GALLERY_224) {
+    const src = path.join(ROOT, 'public', e.from);
+    const dst = path.join(ROOT, 'public/assets-playable', `${e.stem}.ktx2`);
+    const tmpPng = path.join(tmpDir, e.stem.replace(/[\\/]/g, '_') + '.png');
+    execFileSync('python3', ['-c', `from PIL import Image; im=Image.open(${JSON.stringify(src)}); im=im if im.mode in ('RGB','RGBA') else im.convert('RGB'); im.save(${JSON.stringify(tmpPng)})`]);
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    const args = [
+      '--t2', '--genmipmap', '--assign_oetf', e.srgb ? 'srgb' : 'linear',
+      ...(e.coder === 'uastc'
+        ? ['--encode', 'uastc', '--uastc_quality', '2', '--uastc_rdo_l', '1.5', '--zcmp', '18']
+        : ['--encode', 'etc1s', '--clevel', '2', '--qlevel', '220']),
+      dst, tmpPng,
+    ];
+    execFileSync(TOKTX, args, { stdio: 'pipe' });
+    const was = fs.statSync(src).size;
+    const now = fs.statSync(dst).size;
+    before += was;
+    after += now;
+    console.log(`[224 ] ${e.stem.padEnd(52)} ${e.coder === 'uastc' ? 'UASTC' : 'ETC1S'} ${e.srgb ? 'sRGB ' : 'lin  '} ${(was / 1024).toFixed(0).padStart(4)} KB -> ${(now / 1024).toFixed(0).padStart(4)} KB ktx2`);
+  }
+  console.log(`Order 224, ${GALLERY_224.length} maps: ${before} bytes as loaded today -> ${after} bytes ktx2`);
+}
+
 function useUastc(name) {
   if (name.includes('_normal')) return true;
   if (name.includes('king') && name.includes('_albedo')) return true; // gilded gold kings
@@ -89,6 +149,12 @@ function encodePngToKtx2(pngPath, ktx2Path, label) {
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ktx2-pilot-'));
 
 try {
+  if (ONLY === '224') {
+    encode224(tmpDir);
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+    process.exit(0);
+  }
+  if (ONLY === '') encode224(tmpDir);
   // 1. Standalone 24 gallery + 9 bridge_keyroom maps
   const standalone = [...GALLERY_1024, ...BRIDGE_KEYROOM_1024];
   let webpTotal = 0;

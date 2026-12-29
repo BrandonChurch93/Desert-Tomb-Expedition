@@ -912,6 +912,11 @@ export async function loadGalleryArchitecture(
   // be made it is not sent ahead (its upload would be a decode, 20 ms and more inside a frame) and is uploaded by
   // its first draw as before.
   const addDecodedAhead = (tex: THREE.Texture, priority: number): void => {
+    // Order 224: a compressed picture (KTX2) has no decode to do: it goes ahead as it is.
+    if ((tex as { isCompressedTexture?: boolean }).isCompressedTexture) {
+      picturesAhead.add(() => tex, priority);
+      return;
+    }
     void addDecodedCopy(tex).then((ok) => {
       if (ok && !takenDown) picturesAhead.add(() => tex, priority);
     });
