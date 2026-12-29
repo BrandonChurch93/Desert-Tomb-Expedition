@@ -32,7 +32,7 @@ Each call is its own machine; numbers of one call are not to be set against anot
 | Time in the headset session (s) | 176.0 | 142.0 | 173.1 |
 | getParameter calls, ms in all, longest | 21,339; 53,707; 783.3 | 24; 35; 17.7 | 21,225; 52,088; 768.9 |
 | getParameter calls over 20 ms, by pname | 342: 0xc22 320 (20.4 s), 0xb73 21 (2.0 s), 0xb91 1 (0.2 s) | 0 | 362: 0xc22 345 (20.3 s), 0xb73 10 (1.2 s), 0xb91 7 (0.9 s) |
-| Emulator self time (onDeviceFrame) on a long frame | no: the time is under C.getParameter, called from onDeviceFrame | no | no: under C.getParameter |
+| Emulator time (onDeviceFrame) on a long frame | yes, the same time as before: the timing wrapper now books it under C.getParameter, which onDeviceFrame calls | no: main thread idle | yes, the same: booked under C.getParameter, called from onDeviceFrame |
 | Steps, set-backs, page errors, torches | 25 of 25, 0, 0, 16 of 16 | 25 of 25, 0, 0, 16 of 16 | 25 of 25, 0, 0, 16 of 16 |
 
 pname: 0xc22 COLOR_CLEAR_VALUE, 0xb73 DEPTH_CLEAR_VALUE, 0xb91 STENCIL_CLEAR_VALUE. It is nearly always the first of the three reads that waits.
