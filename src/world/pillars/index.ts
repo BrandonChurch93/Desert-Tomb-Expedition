@@ -291,12 +291,6 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
   const beamCornersPerLeg = built.mirrorBeamMesh.geometry.getAttribute('position').count / BEAM_LEGS;
   // The beam's own part row from the start: made in code it is counted there as a stand-in (./mirrorBeamsLoader.ts).
   built.mirrorBeamMesh.userData.partId = HALL_MIRROR_BEAMS_PART_ID;
-  // Order 300: these meshes start hidden until the oil troughs are lit or a mirror is turned;
-  // mark them so pillars_treasury deferred warmup at the Entry Ramp doorway pre-compiles and
-  // uploads them instead of hitching on the first lit/beam frame inside Hall of Pillars.
-  built.flameCoreMesh.userData.warmupWhenHidden = true;
-  built.flameOuterMesh.userData.warmupWhenHidden = true;
-  built.mirrorBeamMesh.userData.warmupWhenHidden = true;
   const beamLegsDrawn = (): number => (isEscapeNight ? 0 : (beamLegs ?? (isBeamActive ? BEAM_LEGS : 0)));
   let isEscapeNight = options.escapeNight ?? false;
   const stoneworkNightUniform = { value: isEscapeNight ? 1.0 : 0.0 };
