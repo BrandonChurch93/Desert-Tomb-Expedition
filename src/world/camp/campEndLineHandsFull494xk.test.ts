@@ -1,6 +1,6 @@
 // Job 494xk, ruling 538uq item 3: the line at the end when the hand that does not hold the mask is full.
 // With both hands full no hand can ask the restart (Ruling 538tq: only a hand that holds nothing counts), so the
-// line must say what to do first. Controllers: "Open one hand, then squeeze and hold to start again". Tracked
+// line must say what to do first. Controllers: "Release one grip, then squeeze and hold to start again". Tracked
 // hands: "Open one hand, then pinch the air and hold to start again". With that hand empty the lines stay as they
 // are; desktop stays "Hold R to start again". Node: no page, no headset.
 // The walk is brought to its end from a cold start by the walk's own route script, as in
@@ -25,7 +25,7 @@ const WAIST: [number, number, number] = [-0.25, 1.0, -0.1];
 const DESKTOP = 'Hold R to start again';
 const CONTROLLER = 'Squeeze and hold to start again';
 const HAND = 'Pinch the air and hold to start again';
-const CONTROLLER_FULL = 'Open one hand, then squeeze and hold to start again';
+const CONTROLLER_FULL = 'Release one grip, then squeeze and hold to start again';
 const HAND_FULL = 'Open one hand, then pinch the air and hold to start again';
 
 function syncSolids(colliders: BoxCollider[], m: any): void {

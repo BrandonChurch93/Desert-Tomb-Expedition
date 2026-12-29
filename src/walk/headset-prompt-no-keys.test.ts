@@ -16,6 +16,8 @@ import { ALL_TOOL_IDS } from '../hands/tools';
 import { CAMP_LAMP_TOUCH_WORDS } from '../world/camp/campLampTouchWords';
 
 const KEY_OR_MOUSE_RE = /\b([EQKRF]\s*:|WASD|Arrows?|Shift|Space|Mouse|click|Hold R)\b/i;
+const HAND_ONLY_RE = /\b(Open one hand|Pinch)\b/i;
+const CONTROLLER_ONLY_RE = /\b(Release one grip|Squeeze)\b/i;
 
 function collectSessionTexts(sim: WalkSimulation, kind: 'controller' | 'hand'): string[] {
   const s = sim.state;
@@ -123,6 +125,13 @@ describe('Headset session prompts never name keyboard keys or mouse', () => {
           sim.state.stateId = WALK_STATE_TABLE.endStateId;
         },
       },
+      {
+        label: 'End-of-walk restart prompt (both hands full)',
+        setup: (sim) => {
+          sim.state.stateId = WALK_STATE_TABLE.endStateId;
+          sim.state.tools.inventory.torch.location = 'other_hand';
+        },
+      },
     ];
 
     for (const sc of scenarios) {
@@ -135,6 +144,11 @@ describe('Headset session prompts never name keyboard keys or mouse', () => {
         }
         for (const t of texts) {
           expect(t, `${sc.label} (${kind}) leaked key/mouse in "${t}"`).not.toMatch(KEY_OR_MOUSE_RE);
+          if (kind === 'controller') {
+            expect(t, `${sc.label} (${kind}) leaked tracked-hand wording in "${t}"`).not.toMatch(HAND_ONLY_RE);
+          } else {
+            expect(t, `${sc.label} (${kind}) leaked controller wording in "${t}"`).not.toMatch(CONTROLLER_ONLY_RE);
+          }
         }
       }
     }

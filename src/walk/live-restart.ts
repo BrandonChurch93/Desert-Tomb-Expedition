@@ -18,7 +18,7 @@ export const RESTART_WORDS_SESSION = RESTART_WORDS_CONTROLLER;
  * The same words when no hand is empty (Ruling 538uq, job 494xk): the mask in one hand and a thing in the other.
  * Only a hand that holds nothing can ask the restart, so the line says what to do first.
  */
-export const RESTART_WORDS_CONTROLLER_HANDS_FULL = 'Open one hand, then squeeze and hold to start again';
+export const RESTART_WORDS_CONTROLLER_HANDS_FULL = 'Release one grip, then squeeze and hold to start again';
 export const RESTART_WORDS_HAND_HANDS_FULL = 'Open one hand, then pinch the air and hold to start again';
 /** How far ahead of the walker the words stand, m: inside the one-prompt reach of the world's words. */
 export const RESTART_WORDS_AHEAD_M = 2.0;
