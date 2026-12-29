@@ -351,34 +351,34 @@
       "id": "T-J",
       "shot": "m2-s1",
       "room": "Tomb Front (area 2)",
-      "shows": "The court and the tomb front from high over the canyon mouth: the camera comes down and in over the sand-filled court to the two seated figures and the sealed door, while the walker is still in the canyon behind it.",
+      "shows": "The tomb front from low on the court sand, looking up: the picture starts on the open sky between the canyon rims and the top of the front, then tilts down and moves in until the two seated figures and the sealed door stand over the camera, while the walker is still in the canyon behind it.",
       "startPos": [
         0.0,
-        6.2,
-        9.8
+        -0.95,
+        6.4
       ],
       "endPos": [
         0.0,
-        2.6,
-        7.4
+        -1.0,
+        4.8
       ],
       "startLookAt": [
         0.0,
-        0.6,
-        1.6
+        6.5,
+        0.6
       ],
       "endLookAt": [
         0.0,
-        1.2,
+        2.3,
         0.6
       ],
-      "vfovDeg": 38.0,
+      "vfovDeg": 50.0,
       "move": "one straight move from start to end, eased in and out (the rule of sampleFilmShotCamera)",
-      "moveLengthM": 4.327,
+      "moveLengthM": 1.601,
       "firstTick": 3051,
       "lastTick": 3410,
       "ticks": 360,
-      "basis": "The court is 7 wide and open to the sky, its ground at -1.2; the door slab and socket stand at z 0.15 to 0.32 and the seated figures at x -1.4 and 1.4, z 1.05 (world/layout.json). The walker is in the bent leg of the canyon from tick 3,051 (4.59, 28.55) to 3,410 (0.13, 22.18) (MEASURED) and is not drawn under a set camera. The film camera S02 (eye height, z 11 to 9, lens 32.71) stays the picture of shot m2-s3. Order 249."
+      "basis": "The court is 7 wide and open to the sky, its ground at -1.2; the door slab and socket stand at z 0.15 to 0.32 and the seated figures at x -1.4 and 1.4, z 1.05 (world/layout.json). The walker is in the bent leg of the canyon from tick 3,051 (4.59, 28.55) to 3,410 (0.13, 22.18) (MEASURED) and is not drawn under a set camera. The film camera S02 (eye height, z 11 to 9, lens 32.71) stays the picture of shot m2-s3. Order 249. Second pass (Dec 29, after take 249): the first T-J (high over the canyon mouth, 0 6.2 9.8 to 0 2.6 7.4, lens 38) still showed the same front between the same canyon walls as m2-s3, so it was replaced by this low, upward view with the sky in it; 31 frames of the path drawn at 960x540 on the film tier, brightness 73.6 to 78.0, no page errors (MEASURED)."
     },
     {
       "id": "S12",
@@ -420,5 +420,5 @@
     "No two proposals share a tick. Each first tick is later than the last tick of the shot before it in the cut list."
   ],
   "order200": "Order 200 (lead, Dec 29): two cameras added for the film preview. T-I gives shot m2-s2 its own picture (the cut list's S02 showed the same front for shots m2-s1 and m2-s2). S12 here stands in for the film camera S12 of src/capture/filmShots.ts in a film take (a name found in this file wins): the same start, a shorter move, so the camera stops before the fallen column it used to pass through. Places CHOSEN by Gallery Hall; the clear path MEASURED at 90 ticks of the shot (every 4th, 320x180, rough tier, this box).",
-  "order249": "Order 249 (lead, Dec 29): camera T-J added for the film preview. It gives shot m2-s1 its own picture, so the cut no longer shows the film camera S02's view of the front in both m2-s1 and m2-s3; S02 stays on m2-s3, where the slab goes down. Place, target, lens and move CHOSEN by Gallery Hall."
+  "order249": "Order 249 (lead, Dec 29): camera T-J added for the film preview. It gives shot m2-s1 its own picture, so the cut no longer shows the film camera S02's view of the front in both m2-s1 and m2-s3; S02 stays on m2-s3, where the slab goes down. Place, target, lens and move CHOSEN by Gallery Hall. Second pass the same day: T-J moved from the high view over the canyon mouth to a low upward view from the court sand that starts on the sky, because the high view still read as the view of m2-s3."
 }
