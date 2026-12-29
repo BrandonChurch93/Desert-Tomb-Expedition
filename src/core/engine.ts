@@ -14,7 +14,7 @@ import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blender
 import { FixedClock } from './clock';
 import { readSubpixelGrid } from './subpixelGrid';
 import { installPlayableWebpResolver } from './playableWebp';
-import { initKtx2Runtime } from './ktx2Runtime';
+import { initKtx2Runtime, setOnKtx2TextureReady } from './ktx2Runtime';
 import { installImageFetchRetry } from './imageFetchRetry';
 import { isVfxStillView, VFX_STILL_VIEWS } from '../world/shared/vfxStillViews';
 import { Sampler, jitterTable, EXTENSIONS_USED, type SampleJitter } from './sampler';
@@ -50,6 +50,7 @@ import {
   ESCAPE_K14_WARMUP_AREAS,
   EngineWarmupQueue,
   GALLERY_ENV_WARMUP_AREAS,
+  isTextureReadyForUpload,
   PILLARS_BRIDGE_K14_WARMUP_AREAS,
   PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
   PILLARS_FAR_DOOR_WARMUP_AREAS,
@@ -529,6 +530,11 @@ export class Engine {
     this.gl = { renderer: dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER)), maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE) };
     readSubpixelGrid(gl);
     initKtx2Runtime(r, this.mode);
+    if (this.mode === 'live') {
+      setOnKtx2TextureReady((tex) => {
+        if (this.inSession) this.engineWarmup.enqueueTextureUpload(tex);
+      });
+    }
     this.sampler = new Sampler(r);
 
     if (this.sceneKind === 'heavy-test') {
@@ -690,6 +696,9 @@ export class Engine {
       r.toneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
       r.toneMappingExposure = this.sampler.exposure;
       r.compile(this.scene, this.camera);
+      // Order 240: pre-compile PMREMGenerator shaders behind #loading so entering Hall of Pillars
+      // after an early Enter VR never triggers a synchronous multi-shader PMREM compile mid-session.
+      this.engineWarmup.prelinkPmrem(r);
       // One hidden direct-framebuffer draw behind #loading warms BackgroundCubeMaterial and
       // forces driver PSO/JIT specialization before Enter VR is enabled; drawDesktopLivePaced()
       // immediately overwrites the canvas before clearLoading().
@@ -700,7 +709,7 @@ export class Engine {
           for (const val of Object.values(mat as unknown as Record<string, unknown>)) {
             if (val && typeof val === 'object' && (val as THREE.Texture).isTexture) {
               const tex = val as THREE.Texture;
-              if (tex.image && !uploaded.has(tex)) {
+              if (isTextureReadyForUpload(tex) && !uploaded.has(tex)) {
                 uploaded.add(tex);
                 try { r.initTexture(tex); } catch { /* ignore unsupported texture types */ }
               }
@@ -712,7 +721,7 @@ export class Engine {
               const val = u?.value;
               if (val && typeof val === 'object' && (val as THREE.Texture).isTexture) {
                 const tex = val as THREE.Texture;
-                if (tex.image && !uploaded.has(tex)) {
+                if (isTextureReadyForUpload(tex) && !uploaded.has(tex)) {
                   uploaded.add(tex);
                   try { r.initTexture(tex); } catch { /* ignore unsupported texture types */ }
                 }
@@ -1040,9 +1049,10 @@ export class Engine {
     // Pre-compile the Gallery's private light-sum scene (`arch_light_*` and king fire sums,
     // drawn in a scene of its own with no lights and no fog) so lighting the first torch in
     // Pillars/Gallery never links its shader mid-session.
-    if (!this.inSession && this.blockout) {
+    if (!this.inSession && this.blockout && !this.galleryLightSumWarmed) {
       try {
         this.blockout.galleryUnit?.warmupLightSum(r);
+        this.galleryLightSumWarmed = true;
       } catch {
         // Non-fatal: falls back to first sum draw.
       }
@@ -3085,6 +3095,7 @@ export class Engine {
   private readonly fixedLights = typeof window === 'undefined' || new URLSearchParams(window.location.search).get('fixedLights') !== '0'; // Ruling 538xh (Job 494zd): fixed K=14 is default on in live play; `?fixedLights=0` restores 125th per-room counts.
   private readonly cullEye = new THREE.Vector3();
   private readonly engineWarmup = new EngineWarmupQueue();
+  private galleryLightSumWarmed = false;
   private warmupFrameToken = 0;
   private readonly galleryNorthScissor = createGalleryNorthDoorwayScissor();
   private pointLightPool: ConstantPointLightPool | null = null;
@@ -3224,9 +3235,35 @@ export class Engine {
       activeRoomSlots: slots,
       allowMainTargetFallback,
       allowXrDoorHoldBatch: doorHeld,
-      xrDoorHoldChainPhaseB: doorHeld,
-      xrDoorHoldBatchSize: doorHeld ? 16 : undefined,
+      // Order 240: never chain Phase B->A or burst 16 shaders in XR; pace compileAsync launches
+      // with an inter-compile cooldown so GPU driver queues never stall XR submitFrame.
+      xrDoorHoldChainPhaseB: false,
+      xrDoorHoldBatchSize: doorHeld ? 1 : undefined,
+      xrCompileCooldownFrames: inXr ? (doorHeld ? 4 : 10) : 0,
     });
+    // Order 240: if early Enter VR skipped warmupHeadsetAllAreas(), pre-compile Gallery's light-sum
+    // shader on an idle post-render warmup frame while in Pillars/Bridge/Key Room before Gallery.
+    if (
+      res.phase === 'idle' &&
+      !warmupTarget &&
+      !this.galleryLightSumWarmed &&
+      blockout.galleryUnit &&
+      livePlayerCam
+    ) {
+      const standingNow = this.lastRoomVisibility?.standingIn ?? [];
+      if (
+        standingNow.includes('pillars') ||
+        standingNow.includes('bridge') ||
+        standingNow.includes('keyroom')
+      ) {
+        try {
+          blockout.galleryUnit.warmupLightSum(this.renderer);
+          this.galleryLightSumWarmed = true;
+        } catch {
+          // Non-fatal: falls back to first sum draw.
+        }
+      }
+    }
     return res.phase === 'compile' || res.phase === 'jit';
   }
 

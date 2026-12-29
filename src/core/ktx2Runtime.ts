@@ -6,6 +6,15 @@ import { resolvePlayableKtx2Url } from './ktx2Manifest';
 
 let sharedLoader: KTX2Loader | null = null;
 let origTextureLoad: typeof THREE.TextureLoader.prototype.load | null = null;
+let onKtx2TextureReady: ((tex: THREE.Texture) => void) | null = null;
+
+/**
+ * Registers a callback fired whenever a KTX2 texture finishes worker transcoding and its
+ * compressed mipmaps are ready for GPU upload (Order 240: budgeted per-frame VR upload queue).
+ */
+export function setOnKtx2TextureReady(cb: ((tex: THREE.Texture) => void) | null): void {
+  onKtx2TextureReady = cb;
+}
 
 /**
  * Returns the initialized shared KTX2Loader in live/play-only mode, or null in capture/test mode.
@@ -56,6 +65,7 @@ export function initKtx2Runtime(renderer: THREE.WebGLRenderer, mode: string): KT
       // Synchronous CompressedTexture placeholder so callers setting wrapS/wrapT/colorSpace/flipY
       // before onLoad fires mutate the exact texture instance that receives the transcoded mipmaps.
       const placeholder = new THREE.CompressedTexture([], 1, 1);
+      placeholder.generateMipmaps = false;
       placeholder.flipY = false;
 
       activeLoader.load(
@@ -75,6 +85,7 @@ export function initKtx2Runtime(renderer: THREE.WebGLRenderer, mode: string): KT
             placeholder.colorSpace = loaded.colorSpace;
           }
           placeholder.needsUpdate = true;
+          onKtx2TextureReady?.(placeholder);
           onLoad?.(placeholder as unknown as THREE.Texture<HTMLImageElement>);
         },
         onProgress,
@@ -93,6 +104,7 @@ export function initKtx2Runtime(renderer: THREE.WebGLRenderer, mode: string): KT
 
 /** Test-only helper to restore TextureLoader and dispose the shared KTX2Loader. */
 export function resetKtx2RuntimeForTest(): void {
+  onKtx2TextureReady = null;
   if (origTextureLoad) {
     THREE.TextureLoader.prototype.load = origTextureLoad;
     origTextureLoad = null;

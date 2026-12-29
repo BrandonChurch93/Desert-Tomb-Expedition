@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { realNowMs } from '../core/realtime';
 import { finishDoorwayMasonry } from '../world/escape/doorwayMasonry';
 import { GALLERY_LIGHTING_CONFIG } from '../world/gallery/lighting';
 
@@ -35,7 +36,10 @@ export const TREASURY_APPROACH_HIDDEN_WARMUP_NAMES: readonly string[] = [
 ];
 export const GALLERY_ENV_WARMUP_AREAS: readonly string[] = ['7'];
 export const BURIAL_K14_WARMUP_AREAS: readonly string[] = ['8'];
-export const ESCAPE_K14_WARMUP_AREAS: readonly string[] = ['9'];
+// Order 240: include Areas 2 (Tomb Front) and 1 (Dig Camp / horizon) so night/escape K=14 variants
+// of front_canyon_rock, front_sand_drifts_lambert, front_tomb_facade_lambert, and
+// mat_desert_horizon_baked compile ahead of time instead of stalling escape_bridge_span_run / escape_pillars_run.
+export const ESCAPE_K14_WARMUP_AREAS: readonly string[] = ['9', '2', '1'];
 export const DEFAULT_WARMUP_BATCH_SIZE = 4;
 
 /**
@@ -227,6 +231,7 @@ const TEXTURE_SLOTS = [
 ] as const;
 
 const initializedTextures = new WeakSet<THREE.Texture>();
+const queuedForUploadTextures = new WeakSet<THREE.Texture>();
 const WARMUP_LAYER_BIT = 1 << 30;
 const NOOP_RENDER_HOOK = (): void => {};
 
@@ -299,8 +304,8 @@ function objectMaterialStateKey(obj: THREE.Object3D): string {
       const tex = rec[slot];
       if (tex && (tex as THREE.Texture).isTexture) {
         const t = tex as THREE.Texture;
-        const hasImg = t.image ? 1 : 0;
-        const init = initializedTextures.has(t) ? 1 : 0;
+        const hasImg = isTextureReadyForUpload(t) ? 1 : 0;
+        const init = initializedTextures.has(t) || queuedForUploadTextures.has(t) ? 1 : 0;
         key += `,${slot}:${t.uuid}:${hasImg}${init}`;
       }
     }
@@ -309,25 +314,60 @@ function objectMaterialStateKey(obj: THREE.Object3D): string {
   return key;
 }
 
-/** Uploads any ready (`t.image`) textures on `obj`'s materials that have not yet been initialized. */
-export function initializeObjectTextures(renderer: WarmupRendererLike, obj: THREE.Object3D): number {
-  if (typeof renderer.initTexture !== 'function') return 0;
-  let count = 0;
+/**
+ * Returns true when `tex` has pixel or compressed mipmap data ready for WebGL upload.
+ * KTX2 placeholders (`new CompressedTexture([], 1, 1)`) have a truthy `{ width: 1, height: 1 }`
+ * image before worker transcoding completes; requiring non-empty `mipmaps` prevents prematurely
+ * marking them initialized before their real mipmaps arrive (Order 240).
+ */
+export function isTextureReadyForUpload(tex: THREE.Texture): boolean {
+  if ((tex as THREE.CompressedTexture).isCompressedTexture) {
+    const mips = (tex as THREE.CompressedTexture).mipmaps;
+    return Array.isArray(mips) && mips.length > 0;
+  }
+  return Boolean(tex.image);
+}
+
+function collectReadyUninitializedTextures(obj: THREE.Object3D): THREE.Texture[] {
   const matField = (obj as THREE.Mesh).material;
   const mats = Array.isArray(matField) ? matField : matField ? [matField] : [];
+  const out: THREE.Texture[] = [];
+  const seen = new Set<THREE.Texture>();
+  const maybeAdd = (val: unknown) => {
+    if (!val || typeof val !== 'object' || !(val as THREE.Texture).isTexture) return;
+    const t = val as THREE.Texture;
+    if (seen.has(t) || initializedTextures.has(t) || !isTextureReadyForUpload(t)) return;
+    seen.add(t);
+    out.push(t);
+  };
   for (const mat of mats) {
     if (!mat) continue;
     const rec = mat as unknown as Record<string, unknown>;
     for (const slot of TEXTURE_SLOTS) {
-      const tex = rec[slot];
-      if (tex && (tex as THREE.Texture).isTexture && !initializedTextures.has(tex as THREE.Texture)) {
-        const t = tex as THREE.Texture;
-        if (t.image) {
-          initializedTextures.add(t);
-          renderer.initTexture(t);
-          count += 1;
-        }
+      maybeAdd(rec[slot]);
+    }
+    const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+    if (uniforms && typeof uniforms === 'object') {
+      for (const u of Object.values(uniforms)) {
+        maybeAdd(u?.value);
       }
+    }
+  }
+  return out;
+}
+
+/** Uploads any ready (`isTextureReadyForUpload`) textures on `obj`'s materials that have not yet been initialized. */
+export function initializeObjectTextures(renderer: WarmupRendererLike, obj: THREE.Object3D): number {
+  if (typeof renderer.initTexture !== 'function') return 0;
+  const ready = collectReadyUninitializedTextures(obj);
+  let count = 0;
+  for (const t of ready) {
+    initializedTextures.add(t);
+    try {
+      renderer.initTexture(t);
+      count += 1;
+    } catch {
+      // Ignore transient upload errors; Three.js uploads on first draw.
     }
   }
   return count;
@@ -636,6 +676,8 @@ export interface EngineWarmupStepContext {
   xrDoorHoldChainPhaseB?: boolean;
   /** Optional minimum compile batch size in XR during a door hold (Job 494uj). */
   xrDoorHoldBatchSize?: number;
+  /** Minimum frames to wait between XR Phase A compile launches to avoid GPU driver queue stalls (Order 240). */
+  xrCompileCooldownFrames?: number;
 }
 
 export interface EngineWarmupStepResult {
@@ -730,6 +772,8 @@ const CROSSING_OFFSCREEN_MAT_NAMES = new Set([
 
 const BURIAL_K14_HIDDEN_WARMUP_MAT_NAMES = new Set([
   'burial_far_doorway_blocker_mat',
+  'burial_mummy_mat',
+  'pillars_flame_plume_baked',
   'escape_hero_sand_mounds_pbr',
   'escape_fallen_king2_phong',
   'escape_hero_toppling_column_pbr',
@@ -794,17 +838,19 @@ const VARIANT_KEYED_OFFSCREEN_MAT_NAMES = new Set([
   'tomb_prop_offering_bowl_pbr',
 ]);
 
-/** Pre-links offscreen (`tm0:k14`/`tm0:k0`) cube-face materials matching Gallery's `zoneCubeCamera` state (Orders 495dj, 495dq). */
+/** Pre-links offscreen (`tm0:k14`/`tm0:k0`) cube-face materials matching Gallery's `zoneCubeCamera` state (Orders 495dj, 495dq, 240). */
 function prelinkCrossingOffscreenK14(
   ctx: EngineWarmupStepContext,
   req: EngineRoomWarmupSlotRequest,
   alreadyPrelinked?: Set<string>,
-): void {
-  if (typeof ctx.renderer.setRenderTarget !== 'function' || typeof ctx.renderer.getRenderTarget !== 'function') return;
+  maxTargets = Infinity,
+): number {
+  if (typeof ctx.renderer.setRenderTarget !== 'function' || typeof ctx.renderer.getRenderTarget !== 'function') return 0;
   const seen = alreadyPrelinked ?? new Set<string>();
   const targets: THREE.Object3D[] = [];
   const firePointsKey = '__gallery_env_capture_fire_points__';
   ctx.scene.traverse((obj) => {
+    if (targets.length >= maxTargets) return;
     if (obj.name === 'gallery_env_capture_fire_points' && !seen.has(firePointsKey)) {
       const childMesh = obj.children.find((c) => (c as THREE.Mesh).isMesh);
       if (childMesh) { seen.add(firePointsKey); targets.push(childMesh); }
@@ -813,6 +859,7 @@ function prelinkCrossingOffscreenK14(
     const m = (obj as THREE.Mesh).material;
     if (!m) return;
     for (const mat of Array.isArray(m) ? m : [m]) {
+      if (targets.length >= maxTargets) return;
       if (!mat || !CROSSING_OFFSCREEN_MAT_NAMES.has(mat.name)) continue;
       const key = VARIANT_KEYED_OFFSCREEN_MAT_NAMES.has(mat.name) ? meshVariantKey(obj) : mat.name;
       if (seen.has(key)) continue;
@@ -820,7 +867,7 @@ function prelinkCrossingOffscreenK14(
       targets.push(obj);
     }
   });
-  if (targets.length === 0) return;
+  if (targets.length === 0) return 0;
   const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType });
   rt.texture.colorSpace = THREE.LinearSRGBColorSpace;
   const prevTarget = ctx.renderer.getRenderTarget();
@@ -848,6 +895,7 @@ function prelinkCrossingOffscreenK14(
     for (const e of savedVis) e.obj.visible = e.visible;
     rt.dispose();
   }
+  return targets.length;
 }
 
 const SCORPION_WARMUP_FOG_EXP2 = new THREE.FogExp2(0x140f0a, 0.015);
@@ -957,11 +1005,50 @@ export class EngineWarmupQueue {
   private roomSlots = new Map<string, RoomSlotState>();
   private pendingCompile: PendingCompileSlice | null = null;
   private lastSteppedFrameToken = -1;
+  private lastCompileFrameToken = -1;
   private totalCompileSlices = 0;
   private totalJitSlices = 0;
   private pmremPrelinkDispose: (() => void) | null = null;
   private pmremPrelinked = false;
   private offscreenPrelinked = new Set<string>();
+  private pendingTextureUploads: THREE.Texture[] = [];
+  private queuedTextures = new WeakSet<THREE.Texture>();
+
+  /** Pre-compiles PMREMGenerator shaders once (ideally behind #loading in warmupHeadsetBoot, Order 240). */
+  prelinkPmrem(renderer: WarmupRendererLike): void {
+    if (this.pmremPrelinked) return;
+    this.pmremPrelinked = true;
+    this.pmremPrelinkDispose = prelinkPmremCubeShaders(renderer);
+  }
+
+  /** Enqueues a ready texture for budgeted per-frame GPU upload (Order 240). */
+  enqueueTextureUpload(tex: THREE.Texture): void {
+    if (!tex || initializedTextures.has(tex) || this.queuedTextures.has(tex)) return;
+    if (!isTextureReadyForUpload(tex)) return;
+    this.queuedTextures.add(tex);
+    queuedForUploadTextures.add(tex);
+    this.pendingTextureUploads.push(tex);
+  }
+
+  /** Uploads queued textures up to `maxCount` or `budgetMs` (whichever comes first, Order 240). */
+  pumpTextureUploads(renderer: WarmupRendererLike, budgetMs = 2.5, maxCount = 2): number {
+    if (this.pendingTextureUploads.length === 0 || typeof renderer.initTexture !== 'function') return 0;
+    const t0 = realNowMs();
+    let uploaded = 0;
+    while (this.pendingTextureUploads.length > 0 && uploaded < maxCount) {
+      if (uploaded > 0 && realNowMs() - t0 >= budgetMs) break;
+      const tex = this.pendingTextureUploads.shift()!;
+      if (initializedTextures.has(tex) || !isTextureReadyForUpload(tex)) continue;
+      initializedTextures.add(tex);
+      try {
+        renderer.initTexture(tex);
+        uploaded += 1;
+      } catch {
+        // Ignore transient upload errors; Three.js uploads on first draw.
+      }
+    }
+    return uploaded;
+  }
 
   enqueueDeferredObject(
     root: THREE.Object3D,
@@ -1032,8 +1119,11 @@ export class EngineWarmupQueue {
     this.pmremPrelinkDispose = null;
     this.pmremPrelinked = false;
     this.offscreenPrelinked.clear();
+    this.pendingTextureUploads = [];
+    this.queuedTextures = new WeakSet<THREE.Texture>();
     this.pendingCompile = null;
     this.lastSteppedFrameToken = -1;
+    this.lastCompileFrameToken = -1;
     for (const job of dangling) {
       job.resolve();
     }
@@ -1067,6 +1157,7 @@ export class EngineWarmupQueue {
       }
       if (!pending.done) {
         this.lastSteppedFrameToken = ctx.frameToken;
+        if (!hasMainTarget) this.pumpTextureUploads(ctx.renderer, 1.5, 1);
         return {
           phase: 'waiting',
           compiledThisFrame: 0,
@@ -1096,11 +1187,32 @@ export class EngineWarmupQueue {
       // next Phase A compile slice on the same frame instead of spending an extra stereo frame.
     }
 
+    // Order 240: enforce inter-compile cooldown in XR so back-to-back compileAsync launches
+    // never pile up in the GPU driver queue and stall XR submitFrame.
+    const inXr = ctx.renderer.xr?.isPresenting === true;
+    const xrCooldown = ctx.xrCompileCooldownFrames ?? 0;
+    if (
+      inXr &&
+      xrCooldown > 0 &&
+      this.lastCompileFrameToken >= 0 &&
+      ctx.frameToken - this.lastCompileFrameToken <= xrCooldown
+    ) {
+      this.lastSteppedFrameToken = ctx.frameToken;
+      if (!hasMainTarget) this.pumpTextureUploads(ctx.renderer, 1.5, 1);
+      return {
+        phase: 'idle',
+        compiledThisFrame: 0,
+        jitThisFrame: 0,
+        pendingDeferredJobs: this.deferredJobs.length,
+      };
+    }
+
     // Phase A (priority 1): deferred-object warm-up jobs (offscreen post-render only).
     if (!hasMainTarget && this.deferredJobs.length > 0) {
       const started = this.startNextDeferredCompileSlice(ctx);
       if (started > 0) {
         this.lastSteppedFrameToken = ctx.frameToken;
+        this.lastCompileFrameToken = ctx.frameToken;
         this.totalCompileSlices += 1;
         return {
           phase: 'compile',
@@ -1119,6 +1231,7 @@ export class EngineWarmupQueue {
         const started = this.startNextRoomSlotCompileSlice(req, ctx);
         if (started > 0) {
           this.lastSteppedFrameToken = ctx.frameToken;
+          this.lastCompileFrameToken = ctx.frameToken;
           this.totalCompileSlices += 1;
           return {
             phase: 'compile',
@@ -1128,6 +1241,10 @@ export class EngineWarmupQueue {
           };
         }
       }
+    }
+
+    if (!hasMainTarget) {
+      this.pumpTextureUploads(ctx.renderer, 1.5, 1);
     }
 
     return {
@@ -1154,7 +1271,13 @@ export class EngineWarmupQueue {
           savedMasks.push({ obj, mask: obj.layers.mask });
           obj.layers.mask = ctx.camera.layers.mask;
         }
-        initializeObjectTextures(ctx.renderer, obj);
+        if (inXr) {
+          for (const tex of collectReadyUninitializedTextures(obj)) {
+            this.enqueueTextureUpload(tex);
+          }
+        } else {
+          initializeObjectTextures(ctx.renderer, obj);
+        }
       }
       // On desktop, Sampler renders into an offscreen WebGLRenderTarget matching `getWarmupTarget()`.
       // In immersive XR (or direct-framebuffer TONE_MAPPING warmup), Three.js renders directly to
@@ -1407,11 +1530,14 @@ export class EngineWarmupQueue {
         state.queue = ahead.concat(rest);
       }
       if (req.id === 'burialK14' || req.id === 'pillarsBridgeK14') {
-        if (!this.pmremPrelinked) {
-          this.pmremPrelinked = true;
-          this.pmremPrelinkDispose = prelinkPmremCubeShaders(ctx.renderer);
-        }
-        prelinkCrossingOffscreenK14(ctx, req, this.offscreenPrelinked);
+        const inXr = ctx.renderer.xr?.isPresenting === true;
+        this.prelinkPmrem(ctx.renderer);
+        const offscreenCompiled = prelinkCrossingOffscreenK14(
+          ctx,
+          req,
+          this.offscreenPrelinked,
+          inXr ? 1 : Infinity,
+        );
         const queued = new Set(state.queue);
         const hiddenToPrepend: THREE.Object3D[] = [];
         for (const hiddenMesh of collectBurialHiddenWarmupMeshes(ctx.scene)) {
@@ -1426,47 +1552,68 @@ export class EngineWarmupQueue {
         const proxy = buildBurialDoorwayMasonryWarmupProxy();
         state.syntheticDispose = proxy.dispose;
         state.queue.unshift(proxy.mesh);
+        if (inXr && offscreenCompiled > 0) {
+          state.cursor = 0;
+          state.warmedLightSig = sig;
+          state.warmedObjectKeys = new WeakMap<THREE.Object3D, string>();
+          state.jitWarmedKeys.clear();
+          return offscreenCompiled;
+        }
       }
       state.cursor = 0;
       state.warmedLightSig = sig;
       state.warmedObjectKeys = new WeakMap<THREE.Object3D, string>();
       state.jitWarmedKeys.clear();
-    } else if (state.cursor >= state.queue.length) {
-      if (req.id === 'burialK14' || req.id === 'pillarsBridgeK14') {
-        prelinkCrossingOffscreenK14(ctx, req, this.offscreenPrelinked);
+    } else {
+      if (
+        (req.id === 'burialK14' || req.id === 'pillarsBridgeK14') &&
+        ctx.renderer.xr?.isPresenting === true
+      ) {
+        // Order 240: in XR, drain remaining offscreen cube-face targets at most 1 per frame.
+        const offscreenCompiled = prelinkCrossingOffscreenK14(ctx, req, this.offscreenPrelinked, 1);
+        if (offscreenCompiled > 0) return offscreenCompiled;
       }
-      const candidates = collectWarmupMeshesForAreas(
-        ctx.worldRoot,
-        req.areaIds,
-        hiddenNames,
-        envMapOnly,
-        includeUntagged,
-        includeHidden,
-      );
-      if (req.id === 'burialK14' || req.id === 'pillarsBridgeK14') {
-        const seenCand = new Set(candidates);
-        for (const hiddenMesh of collectBurialHiddenWarmupMeshes(ctx.scene)) {
-          if (!seenCand.has(hiddenMesh)) {
-            seenCand.add(hiddenMesh);
-            candidates.push(hiddenMesh);
+      if (state.cursor >= state.queue.length) {
+        if (
+          (req.id === 'burialK14' || req.id === 'pillarsBridgeK14') &&
+          ctx.renderer.xr?.isPresenting !== true
+        ) {
+          prelinkCrossingOffscreenK14(ctx, req, this.offscreenPrelinked);
+        }
+        const candidates = collectWarmupMeshesForAreas(
+          ctx.worldRoot,
+          req.areaIds,
+          hiddenNames,
+          envMapOnly,
+          includeUntagged,
+          includeHidden,
+        );
+        if (req.id === 'burialK14' || req.id === 'pillarsBridgeK14') {
+          const seenCand = new Set(candidates);
+          for (const hiddenMesh of collectBurialHiddenWarmupMeshes(ctx.scene)) {
+            if (!seenCand.has(hiddenMesh)) {
+              seenCand.add(hiddenMesh);
+              candidates.push(hiddenMesh);
+            }
           }
         }
-      }
-      const fresh = candidates.filter((obj) => {
-        const prevKey = state.warmedObjectKeys.get(obj);
-        return prevKey === undefined || prevKey !== objectMaterialStateKey(obj);
-      });
-      if (fresh.length > 0) {
-        state.queue = fresh;
-        state.cursor = 0;
+        const fresh = candidates.filter((obj) => {
+          const prevKey = state.warmedObjectKeys.get(obj);
+          return prevKey === undefined || prevKey !== objectMaterialStateKey(obj);
+        });
+        if (fresh.length > 0) {
+          state.queue = fresh;
+          state.cursor = 0;
+        }
       }
     }
 
     if (state.cursor >= state.queue.length) return 0;
 
+    const inXr = ctx.renderer.xr?.isPresenting === true;
     const batchSize = Math.max(
       1,
-      req.id === 'pillarsBridgeK14'
+      req.id === 'pillarsBridgeK14' && !inXr
         ? Math.max(req.batchSize, DEFAULT_WARMUP_BATCH_SIZE * 2)
         : req.batchSize,
     );

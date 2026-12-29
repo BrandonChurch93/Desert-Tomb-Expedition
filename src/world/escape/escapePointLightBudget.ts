@@ -17,6 +17,7 @@
  */
 
 import * as THREE from 'three';
+import { isTextureReadyForUpload } from '../../scene/roomWarmup';
 import { CONSTANT_POINT_LIGHT_TARGET } from '../../scene/lightCulling';
 
 export const ESCAPE_MAX_ACTIVE_POINT_LIGHTS = CONSTANT_POINT_LIGHT_TARGET;
@@ -218,7 +219,7 @@ function initObjectMaterialTextures(renderer: THREE.WebGLRenderer, obj: THREE.Ob
     const rec = mat as unknown as Record<string, unknown>;
     for (const key of WARMUP_TEXTURE_KEYS) {
       const tex = rec[key];
-      if (tex && typeof tex === 'object' && (tex as THREE.Texture).isTexture) {
+      if (tex && typeof tex === 'object' && (tex as THREE.Texture).isTexture && isTextureReadyForUpload(tex as THREE.Texture)) {
         try {
           renderer.initTexture(tex as THREE.Texture);
         } catch {
@@ -703,7 +704,11 @@ export function createEscapeInPassWarmupDriver(
         const targetMesh = queue.shift()!;
         batch.push(targetMesh);
         try {
-          renderer.compile(targetMesh, camera, scene);
+          if (xrPresenting && typeof renderer.compileAsync === 'function') {
+            void renderer.compileAsync(targetMesh, camera, scene).catch(() => {});
+          } else {
+            renderer.compile(targetMesh, camera, scene);
+          }
           initObjectMaterialTextures(renderer, targetMesh);
         } catch {
           // Fallback to first-draw compile if a transient mesh cannot compile yet.
