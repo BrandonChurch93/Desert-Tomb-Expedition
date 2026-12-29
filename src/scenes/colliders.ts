@@ -109,7 +109,7 @@ const WALK_OVER_FLOOR_BY_AREA: ReadonlyMap<string, ReadonlySet<string>> = new Ma
 // Only the invisible collision box changes; no visible mesh moves and no draw calls are added.
 const SEAM_CLOSURE_OVERRIDES: ReadonlyMap<
   string,
-  { readonly centre: Vec3; readonly size: Vec3; readonly cornerRadius?: number }
+  { readonly centre: Vec3; readonly size: Vec3; readonly cornerRadius?: number; readonly turnYRad?: number }
 > = new Map([
   // Area 1 Rank #14: close 0.103 m canyon-bend seam between left straight cliff and left bent cliff.
   ['1:Cliff, left of the straight canyon', { centre: [-16.25, 13.8, 16.15], size: [30, 30, 12.3] }],
@@ -144,9 +144,19 @@ const SEAM_CLOSURE_OVERRIDES: ReadonlyMap<
   ['6:Key room far wall, part left of opening 1', { centre: [-2.54, -0.25, -70.1], size: [3.72, 6.5, 0.2], cornerRadius: 0.1 }],
   ['6:Key room far wall, part right of the openings', { centre: [2.54, -0.25, -70.1], size: [3.72, 6.5, 0.2], cornerRadius: 0.1 }],
   ['6:Far door slab (way on)', { centre: [0, -0.5, -70.15], size: [1.42, 2, 0.3] }],
-  // Area 9 Rank #10 (Gallery Hall objection): keep 0.6 m escape sand cone solid and close flush to Plinth, left 7,
-  // keeping the aisle-side (+X = -0.850) face unchanged.
-  ['9:Sand cone on the gallery floor, 1', { centre: [-1.75, -3.2, -95.025], size: [1.8, 0.6, 1.55] }],
+  // Area 9 Order 233: angle the rounded toppling-column collider so a straight centre-aisle runner deflecting off
+  // the fallen king glides east (+X, screen-left facing the exit) into the open aisle instead of funneling west
+  // into the Plinth, left 7 / Sand cone 1 pocket.
+  [
+    '9:King falling from the right, caught at about 45 degrees (P12)',
+    { centre: [-1.4, -2.263, -97.222], size: [1.2, 3.5, 0.9], turnYRad: 28 * DEG2RAD },
+  ],
+  // Area 9 Rank #10 + Order 233: keep 0.6 m escape sand cone solid and close flush to Plinth, left 7,
+  // while angling its rounded capsule so any north-face contact glides east (+X) into the open aisle with no dead stop.
+  [
+    '9:Sand cone on the gallery floor, 1',
+    { centre: [-1.85, -3.2, -95.2], size: [2.15, 0.6, 1.55], turnYRad: 28 * DEG2RAD },
+  ],
 ]);
 
 // Camp props whose box is turned the way the model is drawn: the cans (Ruling 538my) and, by name, the six other
@@ -220,7 +230,7 @@ export function buildLayoutColliders(): BoxCollider[] {
         ...(area.unit === 'escape' && ROUNDED_ESCAPE_OBSTACLES.has(s.name) ? { rounded: true } : {}),
         centre,
         size,
-        turnYRad: (s.turn_y_deg ?? 0) * DEG2RAD,
+        turnYRad: seamOverride?.turnYRad ?? (s.turn_y_deg ?? 0) * DEG2RAD,
         ...((area.unit === 'camp' && s.kind === 'rock' && BENT_CANYON_BANKS.has(s.name)) ||
           (area.unit === 'escape' && s.kind === 'statue' && s.name === FALLEN_GALLERY_KING) ||
           (area.id === '1' && s.kind === 'prop' && CAMP_PROPS_TURNED_AS_DRAWN.has(s.name))
