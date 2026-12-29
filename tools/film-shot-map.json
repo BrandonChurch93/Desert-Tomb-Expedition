@@ -44,9 +44,10 @@
   },
   {
    "shot": "m2-s1",
-   "eye": "S02",
+   "eye": "T-J",
    "firstTick": 3051,
-   "why": "The canyon is entered at tick 3,051."
+   "eyeBy": "Order 249: through the cut list's picture S02 this shot and m2-s3 showed the same view of the front",
+   "why": "Camera T-J, down and in over the court from high over the canyon mouth (Order 249). The canyon is entered at tick 3,051; the walker is still in it at the end of the shot (3,410), behind the camera."
   },
   {
    "shot": "m2-s2",
