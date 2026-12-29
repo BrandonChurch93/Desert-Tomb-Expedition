@@ -69,13 +69,14 @@ describe('Area 8 Burial hand-play: carried lit torch gate and full headset sessi
     s.walker.y = -3.0;
     s.walker.z = -108.5;
     const lockPrompts = liveInteractionPrompts(s, nums.eyeHeightM, true).map((p) => p.text);
-    expect(lockPrompts).toContain('Unlock sarcophagus');
+    expect(lockPrompts).toContain('Locked. You need the tomb key from the Key Room');
     for (const t of lockPrompts) expect(t).not.toMatch(/^[EQ]: /);
 
     expect(
       interactLive(sim, nums, { hand: 'main', at: [0, -2.5, -108.85], useOnly: true }).action,
     ).toBe('unlock_sarcophagus_blocked');
     s.tools.inventory.key.location = 'rides_at';
+    expect(liveInteractionPrompts(s, nums.eyeHeightM, true).map((p) => p.text)).toContain('Unlock sarcophagus');
     expect(
       interactLive(sim, nums, { hand: 'main', at: [0, -2.5, -108.85], useOnly: true }).action,
     ).toBe('unlock_sarcophagus');

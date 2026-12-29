@@ -638,6 +638,7 @@ export function stepSessionFrame(
   }
   // Area 4 (Hall of Pillars, Ruling 538rh / 494qx & 494qy) and Area 8 (Burial Chamber, 494rd & 494qy):
   // the hand holding the lit torch touches an oil trough and lights it with no press, before any pinch/belt pickup.
+  const touchLitHands = new Set<HandSlot>();
   {
     const loc = sim.state.tools.inventory.torch.location;
     const heldSlot: HandSlot | null = loc === 'main_hand' ? 'main' : loc === 'other_hand' ? 'other' : null;
@@ -645,9 +646,15 @@ export function stepSessionFrame(
     if (heldSlot && handSample && sim.state.tools.inventory.torch.lit) {
       const at = sessionToWorld(st, sample, w, handSample.position);
       const litPillars = tryTouchLightPillarsOil(sim, at);
-      if (litPillars) out.actions.push({ hand: heldSlot, kind: 'use', at, action: litPillars.action, detail: litPillars.detail });
+      if (litPillars) {
+        touchLitHands.add(heldSlot);
+        out.actions.push({ hand: heldSlot, kind: 'use', at, action: litPillars.action, detail: litPillars.detail });
+      }
       const litBurial = tryTouchLightBurialOil(sim, at);
-      if (litBurial) out.actions.push({ hand: heldSlot, kind: 'use', at, action: litBurial.action, detail: litBurial.detail });
+      if (litBurial) {
+        touchLitHands.add(heldSlot);
+        out.actions.push({ hand: heldSlot, kind: 'use', at, action: litBurial.action, detail: litBurial.detail });
+      }
     }
   }
   // Area 1 (camp): the hand that holds the unlit torch at the lamp's flame lights it, the hand that holds the pry bar at a shut crate levers its lid, with no press.
@@ -697,6 +704,7 @@ export function stepSessionFrame(
         r = dropHeldLive(sim, colliders, live, { hand: e.hand, at, handKind, headHeightM: sample.head.position[1] });
       }
     } else {
+      if (e.kind === 'use' && touchLitHands.has(e.hand)) continue;
       const forward = handSample ? sessionForwardToWorld(st, sample, w, handSample.quaternion) : undefined;
       r = interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use', handKind, forward, headHeightM: sample.head.position[1] }, interactOpts);
       if (r.action === 'jam_gears') {

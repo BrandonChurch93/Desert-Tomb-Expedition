@@ -1392,6 +1392,20 @@ function pressLive(
         };
       }
       if (canDesktopStrikeScorpion(s)) {
+        // Order 303: when a strike would be blocked anyway (no pry bar) and an unlit wall torch is within reach
+        // with a lit torch carried, let E light the wall torch; a possible strike still wins when carrying the pry bar.
+        const prybarLoc = s.tools.inventory.prybar.location;
+        const hasPrybar = prybarLoc === 'main_hand' || prybarLoc === 'other_hand' || prybarLoc === 'rides_at';
+        if (!hasPrybar && hasCarriedLitTorch(s)) {
+          const fallbackTorch = findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, GALLERY_TORCH_REACH_M);
+          if (fallbackTorch) {
+            sim.performAction({ kind: 'action', action: 'light_gallery_torches', torchIndices: [fallbackTorch.index] });
+            return {
+              action: 'light_gallery_torch',
+              detail: `Lit gallery wall torch (${fallbackTorch.side} pillar ${fallbackTorch.pillarNumber})`,
+            };
+          }
+        }
         const ok = sim.performAction({ kind: 'action', action: 'strike_scorpion' });
         if (!ok) return { action: 'strike_scorpion_blocked', detail: 'Missing: prybar' };
         if (m.scorpionDefeated) {
