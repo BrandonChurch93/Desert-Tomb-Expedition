@@ -59,6 +59,8 @@ export interface BoxCollider {
   turnYRad: number;
   /** Contact follows the rendered mesh's Three.js Y rotation, rather than legacy 2-D XZ yaw. */
   drawnYaw?: boolean;
+  /** Optional horizontal corner rounding radius (m) so off-centre walkers slide smoothly into doorways. */
+  cornerRadius?: number;
   tiltXRad: number;
   tiltZRad: number;
   moves: boolean;
@@ -92,9 +94,14 @@ const WALK_OVER_FLOOR_BY_AREA: ReadonlyMap<string, ReadonlySet<string>> = new Ma
   ['7', new Set([GALLERY_WALK_OVER_SAND_CONE])],
 ]);
 
-// Ruling 538nw: collider-only seam closures for narrow (0.04..0.200 m) wall/prop pinch pockets.
-// Only the invisible collision box is extended flush into the adjacent solid; no visible mesh moves.
-const SEAM_CLOSURE_OVERRIDES: ReadonlyMap<string, { readonly centre: Vec3; readonly size: Vec3 }> = new Map([
+// Ruling 538nw: collider-only seam closures for narrow (0.04..0.200 m) wall/prop pinch pockets,
+// plus Order 208 rounded, slightly more generous collision at both Key Room doorways (bridge entry & gallery exit)
+// with matching shut-slab widths so the trap state blocks identically.
+// Only the invisible collision box changes; no visible mesh moves and no draw calls are added.
+const SEAM_CLOSURE_OVERRIDES: ReadonlyMap<
+  string,
+  { readonly centre: Vec3; readonly size: Vec3; readonly cornerRadius?: number }
+> = new Map([
   // Area 1 Rank #14: close 0.103 m canyon-bend seam between left straight cliff and left bent cliff.
   ['1:Cliff, left of the straight canyon', { centre: [-16.25, 13.8, 16.15], size: [30, 30, 12.3] }],
   // Area 2 Ranks #1, #6, #7, #8, #16 (King 7 objection): keep canyon-mouth loose rocks 4/5/7/8 solid so desktop drop
@@ -111,11 +118,23 @@ const SEAM_CLOSURE_OVERRIDES: ReadonlyMap<string, { readonly centre: Vec3; reado
   ['4a:Chest, lower right of the stack', { centre: [9.458, -3.275, -39.243], size: [0.61, 0.45, 0.92] }],
   // Area 4a Rank #15: close 0.050 m back-wall seam behind back chest.
   ['4a:Chest at the back, by the black', { centre: [11.335, -3.275, -39.662], size: [0.57, 0.45, 0.9] }],
-  // Area 5 Ranks #4 & #5: close symmetric 0.175 m pockets between far-door gilded pillars and doorway surrounds.
-  ['5:Gilded surround of the far doorway, left', { centre: [-0.9, -2.2, -64.96], size: [0.6, 2.6, 0.08] }],
-  ['5:Gilded surround of the far doorway, right', { centre: [0.9, -2.2, -64.96], size: [0.6, 2.6, 0.08] }],
+  // Area 5 Ranks #4 & #5 + Order 208: keep symmetric 0.175 m pockets between far-door gilded pillars (x=±1.175)
+  // and doorway surrounds closed, while pulling inner edges back to ±0.970 so they never protrude into the
+  // 0.25 m rounded funnel of the bridge-to-key-room doorway (opening x in [-0.720, +0.720], width 1.44 m vs 1.20 m).
+  ['5:Gilded surround of the far doorway, left', { centre: [-1.085, -2.2, -64.96], size: [0.23, 2.6, 0.08] }],
+  ['5:Gilded surround of the far doorway, right', { centre: [1.085, -2.2, -64.96], size: [0.23, 2.6, 0.08] }],
+  ['5:Bridge chamber far wall, part left of opening 1', { centre: [-1.735, 0.5, -65.5], size: [2.03, 8, 1], cornerRadius: 0.25 }],
+  ['5:Bridge chamber far wall, part right of the openings', { centre: [1.735, 0.5, -65.5], size: [2.03, 8, 1], cornerRadius: 0.25 }],
   // Area 5 Rank #11: widen Small oil basin 0.200 m flush to left wall (walked-side face stays x = -2.05 / stop x = -1.850).
   ['5:Small oil basin on the near ledge', { centre: [-2.4, -3.3, -55.2], size: [0.7, 0.4, 0.5] }],
+  // Area 6 Order 208: round & slightly widen both Key Room doorways (entry 1.20 -> 1.44 m, exit 1.00 -> 1.36 m)
+  // while keeping walker centerline inside the visible frames and widening both door slabs to match when shut.
+  ['6:Key room near wall, part left of opening 1', { centre: [-1.785, -1.625, -65.995], size: [1.63, 3.75, 0.01] }],
+  ['6:Key room near wall, part right of the openings', { centre: [1.185, -1.625, -65.995], size: [0.43, 3.75, 0.01] }],
+  ['6:Entry door slab (way in)', { centre: [0, -0.2, -65.85], size: [1.5, 2.2, 0.3] }],
+  ['6:Key room far wall, part left of opening 1', { centre: [-2.54, -0.25, -70.1], size: [3.72, 6.5, 0.2], cornerRadius: 0.1 }],
+  ['6:Key room far wall, part right of the openings', { centre: [2.54, -0.25, -70.1], size: [3.72, 6.5, 0.2], cornerRadius: 0.1 }],
+  ['6:Far door slab (way on)', { centre: [0, -0.5, -70.15], size: [1.42, 2, 0.3] }],
   // Area 9 Rank #10 (Gallery Hall objection): keep 0.6 m escape sand cone solid and close flush to Plinth, left 7,
   // keeping the aisle-side (+X = -0.850) face unchanged.
   ['9:Sand cone on the gallery floor, 1', { centre: [-1.75, -3.2, -95.025], size: [1.8, 0.6, 1.55] }],
@@ -187,6 +206,7 @@ export function buildLayoutColliders(): BoxCollider[] {
           (area.unit === 'escape' && s.kind === 'statue' && s.name === FALLEN_GALLERY_KING) ||
           (area.id === '1' && s.kind === 'prop' && CAMP_PROPS_TURNED_AS_DRAWN.has(s.name))
           ? { drawnYaw: true } : {}),
+        ...(seamOverride?.cornerRadius ? { cornerRadius: seamOverride.cornerRadius } : {}),
         tiltXRad: (s.tilt_x_deg ?? 0) * DEG2RAD,
         tiltZRad: (s.tilt_z_deg ?? 0) * DEG2RAD,
         moves: Boolean(s.moves),
@@ -550,24 +570,28 @@ function pushOutOnce(
 
     const hx = c.size[0] / 2;
     const hz = c.size[2] / 2;
-    const cx = Math.max(-hx, Math.min(hx, lx));
-    const cz = Math.max(-hz, Math.min(hz, lz));
+    const cornerR = c.cornerRadius ? Math.max(0, Math.min(c.cornerRadius, hx, hz)) : 0;
+    const ihx = hx - cornerR;
+    const ihz = hz - cornerR;
+    const cx = Math.max(-ihx, Math.min(ihx, lx));
+    const cz = Math.max(-ihz, Math.min(ihz, lz));
     const ex = lx - cx;
     const ez = lz - cz;
     const distSq = ex * ex + ez * ez;
+    const effRadius = bodyRadius + cornerR;
 
-    if (distSq < bodyRadius * bodyRadius) {
-      if (least > 0 && distSq > 1e-8 && bodyRadius - Math.sqrt(distSq) <= least) continue;
+    if (distSq < effRadius * effRadius) {
+      if (least > 0 && distSq > 1e-8 && effRadius - Math.sqrt(distSq) <= least) continue;
       hit(c);
       let pushX = 0;
       let pushZ = 0;
       if (distSq > 1e-8) {
         const dist = Math.sqrt(distSq);
-        const overlap = bodyRadius - dist;
+        const overlap = effRadius - dist;
         pushX = (ex / dist) * overlap;
         pushZ = (ez / dist) * overlap;
       } else {
-        // Centre is inside box: push out along shortest axis
+        // Centre is inside inner box: push out along shortest axis
         const penX = hx - Math.abs(lx) + bodyRadius;
         const penZ = hz - Math.abs(lz) + bodyRadius;
         if (penX < penZ) {
