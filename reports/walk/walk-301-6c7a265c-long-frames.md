@@ -50,9 +50,9 @@ Hands only, 10 frames:
 ### Reading
 
 - Better: the Hall of Pillars frame on the way in (843.5 ms -> 276.5 ms, controllers) and the Gallery frames (779.2 and 752.1 ms -> none over 250 ms, hands; 288.0 -> 247.0 ms, controllers).
-- Worse: more frames between 250 and 300 ms in the first three areas, before the Hall of Pillars, in both walks (controllers 0 -> 4, hands 1 -> 9). In the Order 296 walks the worst frames of those areas sat just under the line (205 to 249 ms); now they sit just over it (255 to 299 ms).
+- Worse: more frames between 250 and 300 ms in the first three areas, before the Hall of Pillars, in both walks (controllers 0 -> 4, hands 1 -> 9). In the Order 296 walks the worst frames of those areas sat at or just under the line (205 to 256 ms); now they sit just over it (255 to 299 ms).
 - Worse: the controllers escape, 1 -> 5 frames, four of them over 500 ms, one a freeze of 1.84 s. The hands escape shows none of this (5 -> 1). Cause UNKNOWN; one call cannot say whether it repeats. Not replayed (the order allows no rerun for a finished walk).
-- The hands call ran on a slower cloud machine (host memory 109 GB against 352 GB for the other three calls; median frame 18.9 ms against 16.5 ms in every area, also before any changed code is reached). STATED: that explains most of the longer hands walk time (820.5 s against 606.3 s), and may add to the 250 to 300 ms frames of that walk.
+- The hands call ran on a slower cloud machine (host memory 109 GB against 352 GB for the other three calls; median frame of the whole walk 18.9 ms against 16.5 ms, and the Dig Camp and Tomb Front are already slower). STATED: that explains most of the longer hands walk time (820.5 s against 606.3 s), and may add to the 250 to 300 ms frames of that walk.
 - The stills did not cause long frames: the Hall of Pillars still was taken at about 62.7 s of the controllers page clock and the Gallery stills at about 150.7 s; the nearest frames over 250 ms are at 78.3 s and 182.1 s.
 
 ## Picture
