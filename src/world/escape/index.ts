@@ -149,6 +149,8 @@ export interface EscapeUnitResult {
   readonly isMapUploadQueueEmpty: () => boolean;
   readonly getMapUploadPendingCount: () => number;
   readonly flushMapUploads: (renderer?: THREE.WebGLRenderer | null) => void;
+  /** Order 302: upload at most one pending XR collapse-FX or staged escape texture per frame after render. */
+  readonly pumpPendingTextureUpload: (renderer: THREE.WebGLRenderer) => boolean;
   readonly setEscapeProgress: (p: number) => void;
   readonly setTombFrontCollapseProgress?: (p: number | null) => void;
   readonly setKingsToppled?: (count: number | null) => void;
@@ -772,7 +774,10 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
 
   const setActive = (nextActive: boolean): void => {
     active = Boolean(nextActive);
-    if (active && stagedMapQueue && !stagedMapQueue.isEmpty()) {
+    // Order 302: only flush without a renderer when no live in-pass driver is attached.
+    // In live play, stagedMapDriver + pumpPendingTextureUpload drain remaining maps 1/frame
+    // via renderer.initTexture() before binding, preventing a first-Gallery-draw upload burst.
+    if (active && !stagedMapDriver && stagedMapQueue && !stagedMapQueue.isEmpty()) {
       stagedMapQueue.flush();
     }
     applyState(lastTime);
@@ -1005,7 +1010,7 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
       }
     }
     stagedMapsAllEnqueued = true;
-    if (active && stagedMapQueue && !stagedMapQueue.isEmpty()) {
+    if (active && !stagedMapDriver && stagedMapQueue && !stagedMapQueue.isEmpty()) {
       stagedMapQueue.flush();
     }
     return loaded;
@@ -1123,6 +1128,16 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     getMapUploadPendingCount: () => (stagedMapQueue ? stagedMapQueue.getPendingCount() : 0),
     flushMapUploads: (renderer?: THREE.WebGLRenderer | null) => {
       stagedMapQueue?.flush(renderer);
+    },
+    pumpPendingTextureUpload: (renderer: THREE.WebGLRenderer): boolean => {
+      if (disposed) return false;
+      if (active && stagedMapQueue && !stagedMapQueue.isEmpty()) {
+        return stagedMapQueue.pumpNow(renderer) !== null;
+      }
+      if (inPassWarmup?.pumpXrTextureUpload(renderer)) {
+        return true;
+      }
+      return false;
     },
     setEscapeProgress,
     setTombFrontCollapseProgress,

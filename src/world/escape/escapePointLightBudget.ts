@@ -209,6 +209,36 @@ const WARMUP_TEXTURE_KEYS = [
   'envMap',
 ] as const;
 
+function collectReadyObjectMaterialTextures(
+  obj: THREE.Object3D,
+  seen: WeakSet<THREE.Texture>,
+  out: THREE.Texture[],
+): void {
+  const matField = (obj as { material?: THREE.Material | THREE.Material[] }).material;
+  if (!matField) return;
+  const mats = Array.isArray(matField) ? matField : [matField];
+  const maybeAdd = (val: unknown) => {
+    if (!val || typeof val !== 'object' || !(val as THREE.Texture).isTexture) return;
+    const tex = val as THREE.Texture;
+    if (seen.has(tex) || !isTextureReadyForUpload(tex)) return;
+    seen.add(tex);
+    out.push(tex);
+  };
+  for (const mat of mats) {
+    if (!mat) continue;
+    const rec = mat as unknown as Record<string, unknown>;
+    for (const key of WARMUP_TEXTURE_KEYS) {
+      maybeAdd(rec[key]);
+    }
+    const uniforms = (mat as { uniforms?: Record<string, { value?: unknown }> }).uniforms;
+    if (uniforms) {
+      for (const u of Object.values(uniforms)) {
+        maybeAdd(u?.value);
+      }
+    }
+  }
+}
+
 function initObjectMaterialTextures(renderer: THREE.WebGLRenderer, obj: THREE.Object3D): void {
   if (typeof renderer.initTexture !== 'function') return;
   const matField = (obj as { material?: THREE.Material | THREE.Material[] }).material;
@@ -247,6 +277,9 @@ export interface EscapeInPassWarmupHandle {
   readonly driver: THREE.Mesh;
   readonly getRemaining: () => number;
   readonly isDone: () => boolean;
+  /** Order 302: upload at most one queued XR collapse/escape texture per frame after render. */
+  readonly pumpXrTextureUpload: (renderer: Pick<THREE.WebGLRenderer, 'initTexture'> | null | undefined) => boolean;
+  readonly getPendingXrTextureCount: () => number;
   readonly dispose: () => void;
 }
 
@@ -652,6 +685,8 @@ export function createEscapeInPassWarmupDriver(
   driver.visible = !isAllDone();
 
   const tmpCamPos = new THREE.Vector3();
+  const xrTextureQueue: THREE.Texture[] = [];
+  const xrQueuedTextures = new WeakSet<THREE.Texture>();
   let lastRenderFrame = -1;
   let lastXrPhase1Frame = -100;
   let lastXrPhase2Frame = -100;
@@ -718,6 +753,8 @@ export function createEscapeInPassWarmupDriver(
           }
           if (!xrPresenting) {
             initObjectMaterialTextures(renderer, targetMesh);
+          } else {
+            collectReadyObjectMaterialTextures(targetMesh, xrQueuedTextures, xrTextureQueue);
           }
         } catch {
           // Fallback to first-draw compile if a transient mesh cannot compile yet.
@@ -836,11 +873,31 @@ export function createEscapeInPassWarmupDriver(
     }
   };
 
+  const pumpXrTextureUpload = (
+    renderer: Pick<THREE.WebGLRenderer, 'initTexture'> | null | undefined,
+  ): boolean => {
+    if (disposed || xrTextureQueue.length === 0 || !renderer || typeof renderer.initTexture !== 'function') {
+      return false;
+    }
+    while (xrTextureQueue.length > 0) {
+      const tex = xrTextureQueue.shift()!;
+      if (!isTextureReadyForUpload(tex)) continue;
+      try {
+        renderer.initTexture(tex);
+        return true;
+      } catch {
+        // Ignore transient upload errors; Three.js uploads on first draw.
+      }
+    }
+    return false;
+  };
+
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
     queue.length = 0;
     lidOpenQueue.length = 0;
+    xrTextureQueue.length = 0;
     warmupTarget?.dispose();
     warmupTarget = null;
     warmupCam = null;
@@ -854,6 +911,8 @@ export function createEscapeInPassWarmupDriver(
     driver,
     getRemaining: () => queue.length + lidOpenQueue.length,
     isDone: isAllDone,
+    pumpXrTextureUpload,
+    getPendingXrTextureCount: () => xrTextureQueue.length,
     dispose,
   };
 }

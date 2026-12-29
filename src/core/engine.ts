@@ -3367,29 +3367,49 @@ export class Engine {
       xrDoorHoldBatchSize: doorHeld ? 1 : undefined,
       xrCompileCooldownFrames: inXr ? (doorHeld ? 2 : 3) : 0,
     });
-    // Order 240 / Order 300: if early Enter VR skipped warmupHeadsetAllAreas(), do NOT run
-    // galleryUnit.warmupLightSum() synchronously inside a live XR frame — it loops up to 64
-    // uploadPictureAhead() calls plus envCapture.flushSums() in one frame (causing the Hall of
-    // Pillars long frame on the way in). Keep the pre-session call in warmupHeadsetAllAreas().
-    if (
-      !inXr &&
-      res.phase === 'idle' &&
-      !warmupTarget &&
-      !this.galleryLightSumWarmed &&
-      blockout.galleryUnit &&
-      livePlayerCam
-    ) {
+    // Order 240 / Order 300 / Order 302:
+    // - Desktop (!inXr): pre-warm Gallery light sums once on an idle warmup frame before Gallery.
+    // - Headset (inXr): never run the 64-picture synchronous warmupLightSum; instead run at most
+    //   ONE small post-render slice per frame: Gallery stepWarmup (upload -> fire sheet -> light
+    //   sum -> env-capture slice) while on Bridge / Key Room, or Escape pumpPendingTextureUpload
+    //   (1 queued collapse-FX / staged map per frame) while approaching Burial or escaping.
+    if (res.phase === 'idle' && !warmupTarget && livePlayerCam) {
       const standingNow = this.lastRoomVisibility?.standingIn ?? [];
-      if (
-        standingNow.includes('pillars') ||
-        standingNow.includes('bridge') ||
-        standingNow.includes('keyroom')
-      ) {
-        try {
-          blockout.galleryUnit.warmupLightSum(this.renderer);
-          this.galleryLightSumWarmed = true;
-        } catch {
-          // Non-fatal: falls back to first sum draw.
+      if (!inXr) {
+        if (!this.galleryLightSumWarmed && blockout.galleryUnit) {
+          if (
+            standingNow.includes('pillars') ||
+            standingNow.includes('bridge') ||
+            standingNow.includes('keyroom')
+          ) {
+            try {
+              blockout.galleryUnit.warmupLightSum(this.renderer);
+              this.galleryLightSumWarmed = true;
+            } catch {
+              // Non-fatal: falls back to first sum draw.
+            }
+          }
+        }
+      } else {
+        const escapeActive = this.walkSim?.state.mechanisms.escapeActive === true;
+        let stepped = false;
+        if (
+          !escapeActive &&
+          blockout.galleryUnit &&
+          (standingNow.includes('bridge') || standingNow.includes('keyroom'))
+        ) {
+          try {
+            stepped = blockout.galleryUnit.stepWarmup(this.renderer, this.scene, cam);
+          } catch {
+            // Non-fatal: falls back to onBeforeRender safety net.
+          }
+        }
+        if (!stepped && blockout.escapeUnit) {
+          try {
+            blockout.escapeUnit.pumpPendingTextureUpload(this.renderer);
+          } catch {
+            // Non-fatal: falls back to first-draw upload.
+          }
         }
       }
     }
