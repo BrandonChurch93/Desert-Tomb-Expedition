@@ -44,6 +44,8 @@ PROFILES = {
     "216": ("/mnt/overlays/film-preview-197.sh", "42891f8b93279e109aa0db5bb8bd9858b129dfe1f490e06a58f0628cc0d1eb6c", "/results/film-preview-216"),
     # Gallery Hall's LIST 249 of Dec 29, 4:42 AM: a fourth take, same wrapper as take 197; takes 197 and 216 are only read.
     "249": ("/mnt/overlays/film-preview-197.sh", "42891f8b93279e109aa0db5bb8bd9858b129dfe1f490e06a58f0628cc0d1eb6c", "/results/film-preview-249"),
+    # Gallery Hall LIST 249b (Dec 29, 5:31 AM): piece 6 again with camera T-J moved (film/hide-prompts-197 @ 5d8306e87619); the other 31 from take 249, read only
+    "249b": ("/mnt/overlays/film-preview-197.sh", "42891f8b93279e109aa0db5bb8bd9858b129dfe1f490e06a58f0628cc0d1eb6c", "/results/film-preview-249b"),
 }
 
 
@@ -318,7 +320,7 @@ def join(label: str, tree: str, limit_s: int, return_mb: int, keep_row: bool, lo
                     nn = rel.parts[1][:2]
                     if f.is_file() and nn not in skip and str(take / rel) not in have:
                         jobs.append((f, take / rel))
-            lc["from_base_files"] = sum(1 for a, _ in jobs if str(a).startswith(str(btake)))
+            lc["from_base_files"] = sum(1 for a, _ in jobs if str(a).startswith(str(btake) + "/"))  # with the slash: take 249b is not "under" take 249 (LIST 249b counted 9,904 / 0 for 9,542 / 362)
             lc["from_here_files"] = len(jobs) - lc["from_base_files"]
             lc["piece_folders"] = sorted({b.parent.name for _, b in jobs if b.parent.parent.name == "pieces"})
         for d in sorted({str(b.parent) for _, b in jobs}):
@@ -445,7 +447,7 @@ def join(label: str, tree: str, limit_s: int, return_mb: int, keep_row: bool, lo
             import shutil as _sh
             from concurrent.futures import ThreadPoolExecutor as _TP2, wait as _wait2
             t2 = time.time()
-            kept = [(b, vtake / b.relative_to(take)) for a_, b in jobs if str(a_).startswith(str(btake))]
+            kept = [(b, vtake / b.relative_to(take)) for a_, b in jobs if str(a_).startswith(str(btake) + "/")]
             for d in sorted({str(v.parent) for _, v in kept}):
                 os.makedirs(d, exist_ok=True)
             ex2 = _TP2(max_workers=32)

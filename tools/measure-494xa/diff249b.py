@@ -21,4 +21,4 @@ for part in spec.split(','):
     name, r = part.split(':'); s, e = [int(v) for v in r.split('-')]
     rest[s:e+1] = False
     print(f'{name}: frames {s}-{e} | mean diff {diff[s:e+1].mean():.2f} max {diff[s:e+1].max():.2f} | share of picture changed by over 24 grey: mean {big[s:e+1].mean():.2f} % max {big[s:e+1].max():.2f} % | brightness {ma[s:e+1].mean():.1f} -> {mb[s:e+1].mean():.1f}')
-print(f'all other ({int(rest.sum())} frames): mean diff {diff[rest].mean():.2f} max {diff[rest].max():.2f} | share changed by over 24 grey: mean {big[rest].mean():.3f} % max {big[rest].max():.2f} % | brightness {ma[rest].mean():.1f} -> {mb[rest].mean():.1f}')
+if rest.any(): print(f'all other ({int(rest.sum())} frames): mean diff {diff[rest].mean():.2f} max {diff[rest].max():.2f} | share changed by over 24 grey: mean {big[rest].mean():.3f} % max {big[rest].max():.2f} % | brightness {ma[rest].mean():.1f} -> {mb[rest].mean():.1f}')
