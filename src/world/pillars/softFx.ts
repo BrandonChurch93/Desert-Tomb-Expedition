@@ -218,8 +218,8 @@ const SHAFT_VERTEX = /* glsl */ `
 
   void main() {
     vUv = uv;
-    // Gently widen horizontal mirror-beam envelopes along their cylinder normal so they read as wide misty light cones (Order 495dy)
-    float widen = uEndFlare > 0.001 ? mix(0.085, 0.145, abs(uv.y * 2.0 - 1.0)) : 0.0;
+    // Keep horizontal mirror beams focused and airy instead of inflating them into broad white bands (Order 203)
+    float widen = uEndFlare > 0.001 ? 0.012 : 0.0;
     vec4 wp = modelMatrix * vec4(position + normal * widen, 1.0);
     vWorld = wp.xyz;
     vec4 mv = viewMatrix * wp;
@@ -287,10 +287,10 @@ const SHAFT_FRAGMENT = /* glsl */ `
     float tightCore = 0.0;
     float spanDip = 1.0;
     if (isMirrorBeam) {
-      // Soft, airy dusty volumetric cone + radiant sunlit core (dissolves smoothly at top/bottom edges, never a hard bar; SR1 04)
-      float outerHalo = pow(ndv, uRimPower * 1.12) * mix(0.32, 0.48, nearTight);
-      tightCore = pow(ndv, uRimPower * mix(2.20, 1.88, nearTight)) * 0.82;
-      rim = (outerHalo + tightCore) * smoothstep(0.0, 0.72, ndv);
+      // Focused, warm dusty volumetric beam: soft feathered outer veil + warm sunlit inner core (no broad white band; Order 203)
+      float outerHalo = pow(ndv, uRimPower * 1.15) * mix(0.24, 0.36, nearTight);
+      tightCore = pow(ndv, uRimPower * mix(2.60, 2.20, nearTight)) * 0.62;
+      rim = (outerHalo + tightCore) * smoothstep(0.0, 0.78, ndv);
       // Natural mid-span dissipation: brightest near mirror reflections, airier across the open aisle
       if (bakedProfile) {
         spanDip = beamProfile.r;
@@ -317,8 +317,8 @@ const SHAFT_FRAGMENT = /* glsl */ `
         float endCap = smoothstep(0.0, 0.11, vUv.y) * smoothstep(1.0, 0.89, vUv.y);
         flareZone = endZone * endCap;
       }
-      float flareRim = pow(ndv, 2.25) * smoothstep(0.0, 0.52, ndv);
-      flare = flareZone * flareRim * uEndFlare * mix(0.26, 1.0, nearTight);
+      float flareRim = pow(ndv, 3.0) * smoothstep(0.0, 0.60, ndv);
+      flare = flareZone * flareRim * uEndFlare * mix(0.24, 0.85, nearTight);
     }
     if ((rim + flare) * uOpacity < 0.0015) discard;
     // Delicate reverse-view attenuation: keep descending sunbeam airy and soften mirror beams in both walk directions
@@ -330,7 +330,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
       : mix(0.26, 1.0, sunFwd) * sunNearFade;
     // Slow dust drifting through the light plus subtle god-ray striations along the shaft
     float dustNoise = vnoise2(vec2((vWorld.x + vWorld.z) * 1.15 + uTime * 0.025, vWorld.y * 0.85 - uTime * 0.045));
-    float dust = isMirrorBeam ? (0.66 + 0.60 * dustNoise) : (0.76 + 0.46 * dustNoise);
+    float dust = isMirrorBeam ? (0.56 + 0.72 * dustNoise) : (0.76 + 0.46 * dustNoise);
     // Delicate sunlit dust sparkle suspended inside the horizontal mirror beams (zero sqrt)
     float sparkle = 0.0;
     if (isMirrorBeam) {
@@ -352,27 +352,30 @@ const SHAFT_FRAGMENT = /* glsl */ `
       baseAlpha *= mix(1.0, alphaSample.r * 1.24, 0.58);
       shaftTexTint = mix(vec3(1.0), alphaSample / max(alphaSample.r, 0.001), 0.45);
     }
-    if (!isMirrorBeam) {
+    if (isMirrorBeam) {
+      // Soft-knee peak roll-off on the mirror beam so it reads as warm dusty light, never a white band (Order 203)
+      baseAlpha = baseAlpha / (1.0 + baseAlpha * 1.65);
+    } else {
       // Soft-knee peak roll-off on the skylight shaft so close-up views never bleach out columns or wall relief (Order 192)
       baseAlpha = baseAlpha / (1.0 + baseAlpha * 1.45);
     }
-    float flareAlpha = flare * uOpacity * 0.94 * mix(revProximity * revProximity * 0.72, 1.0, revSide);
+    float flareAlpha = flare * uOpacity * 0.42 * mix(revProximity * revProximity * 0.72, 1.0, revSide);
     float alpha = baseAlpha + flareAlpha + sparkle * vAlongFactor * endSoft * uOpacity * backAtten;
     if (alpha < 0.0015) discard;
-    // Warm golden-amber outer dusty halo, warm sunlit ivory core, warm amber mirror-bounce flare
+    // Warm golden-amber outer dusty halo, warm sunlit ivory-gold core, gentle amber mirror-bounce kiss
     float oculusCoreTint = isMirrorBeam ? 0.0 : (1.0 - smoothstep(0.0, 0.40, vUv.y)) * smoothstep(0.35, 1.15, rim) * sunFwd;
     vec3 col = isMirrorBeam
-      ? mix(uColor * vec3(1.12, 0.94, 0.66), vec3(1.18, 1.13, 0.98), smoothstep(0.06, 0.62, tightCore))
+      ? mix(uColor * vec3(1.04, 0.78, 0.42), vec3(1.02, 0.90, 0.66), smoothstep(0.18, 0.78, tightCore))
       : mix(
           mix(uColor * vec3(1.04, 0.80, 0.48), mix(uColor * vec3(1.02, 0.82, 0.50), uColor, sunFwd), smoothstep(0.15, 0.85, rim)),
           vec3(1.0, 0.91, 0.72),
           oculusCoreTint * 0.36
         );
     if (sparkle > 0.001) {
-      col = mix(col, vec3(1.0, 0.96, 0.84), clamp(sparkle * 1.4, 0.0, 0.75));
+      col = mix(col, vec3(1.0, 0.93, 0.74), clamp(sparkle * 1.4, 0.0, 0.68));
     }
     if (flareAlpha > 0.0005) {
-      vec3 flareCol = uColor * vec3(1.18, 0.96, 0.64);
+      vec3 flareCol = uColor * vec3(1.06, 0.84, 0.50);
       col = mix(col, flareCol, clamp(flareAlpha / max(alpha, 0.001), 0.0, 1.0));
     }
     col *= shaftTexTint;

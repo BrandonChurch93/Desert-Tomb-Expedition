@@ -311,31 +311,35 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
 
     materials.flameCore.uniforms.uTime.value = t;
     materials.flameOuter.uniforms.uTime.value = t + 3.7;
+    const bakedFlameTime = (built.flameCoreMesh.material as THREE.Material).userData?.uTime as { value: number } | undefined;
+    if (bakedFlameTime) bakedFlameTime.value = t;
     materials.sunShaft.uniforms.uTime.value = t;
     materials.mirrorBeam.uniforms.uTime.value = t;
 
     if (isTroughsLit) {
       for (let i = 0; i < built.flameSeeds.length; i++) {
         const f = built.flameSeeds[i];
-        const freq = 0.84 + ((f.phase * 0.3183) % 1.0) * 0.32;
-        const wave = Math.sin(t * 9.2 * freq + f.phase) * 0.5 + Math.cos(t * 14.8 * freq + f.phase * 1.7) * 0.5;
-        const swayX = Math.sin(t * 6.4 * freq + f.phase) * 0.026;
-        const swayZ = Math.cos(t * 5.6 * freq + f.phase * 1.3) * 0.026;
+        const freq = 0.82 + ((f.phase * 0.3183) % 1.0) * 0.38;
+        const wave = Math.sin(t * 9.6 * freq + f.phase) * 0.52 + Math.cos(t * 15.4 * freq + f.phase * 1.7) * 0.48;
+        const swayX = Math.sin(t * 6.4 * freq + f.phase) * (f.isTrough ? 0.014 : 0.026);
+        const swayZ = Math.cos(t * 5.6 * freq + f.phase * 1.3) * 0.024;
         // The race: a flame the fire has not reached is drawn at no size; it stands up as the fire comes to it.
-        // Varied height, width, and subtle draft lean so trough fire reads as organic licking flames, not flat cards (Order 192).
+        // Keep trough flame cards aligned along the oil channel (small yaw jitter) so they never poke through the stone lip (Order 203).
         const burn = flameBurn(i);
-        const sy = f.scaleY * (f.isTrough ? 0.62 : 1.0) * (0.82 + wave * 0.28) * burn;
-        const sx = f.scaleX * (f.isTrough ? 0.86 : 1.0) * (0.90 + wave * 0.12) * burn;
-        const leanX = f.isTrough ? Math.sin(t * 4.5 * freq + f.phase * 1.9) * 0.11 : 0;
-        const leanZ = f.isTrough ? Math.cos(t * 5.1 * freq + f.phase * 1.1) * 0.11 : 0;
+        const sy = f.scaleY * (f.isTrough ? 0.76 : 1.0) * (0.78 + wave * 0.34) * burn;
+        const sx = f.scaleX * (f.isTrough ? 0.72 : 1.0) * (0.90 + wave * 0.12) * burn;
+        const leanX = f.isTrough ? Math.sin(t * 4.5 * freq + f.phase * 1.9) * 0.07 : 0;
+        const leanZ = f.isTrough ? Math.cos(t * 5.1 * freq + f.phase * 1.1) * 0.10 : 0;
+        const yawCore = f.isTrough ? Math.sin(f.phase * 1.7) * 0.14 : f.phase;
+        const yawOuter = f.isTrough ? Math.cos(f.phase * 1.3) * 0.18 : f.phase + 0.55;
 
-        tmpMatrix.copy(makeTransform(f.x + swayX * 0.5, f.y, f.z + swayZ * 0.5, leanX * 0.6, f.phase, leanZ * 0.6, sx * 0.86, sy * 1.04, sx * 0.86));
+        tmpMatrix.copy(makeTransform(f.x + swayX * 0.5, f.y, f.z + swayZ * 0.5, leanX * 0.6, yawCore, leanZ * 0.6, sx * 0.88, sy * 1.05, sx * 0.88));
         built.flameCoreMesh.setMatrixAt(i, tmpMatrix);
 
-        const outerYOff = f.isTrough ? 0.02 : 0.09;
-        const outerSx = sx * (f.isTrough ? 1.10 : 1.15);
-        const outerSy = sy * (f.isTrough ? 0.94 : 1.12);
-        tmpMatrix.copy(makeTransform(f.x + swayX, f.y + outerYOff, f.z + swayZ, leanX, f.phase + 0.55, leanZ, outerSx, outerSy, outerSx));
+        const outerYOff = f.isTrough ? 0.015 : 0.09;
+        const outerSx = sx * (f.isTrough ? 1.06 : 1.15);
+        const outerSy = sy * (f.isTrough ? 0.98 : 1.12);
+        tmpMatrix.copy(makeTransform(f.x + swayX, f.y + outerYOff, f.z + swayZ, leanX, yawOuter, leanZ, outerSx, outerSy, outerSx));
         built.flameOuterMesh.setMatrixAt(i, tmpMatrix);
       }
       built.flameCoreMesh.instanceMatrix.needsUpdate = true;

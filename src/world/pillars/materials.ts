@@ -800,16 +800,16 @@ float pCeilNoise(vec2 p) {
 
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
-    color: 0xfff4d6,
-    opacity: 0.56,
-    rimPower: 2.85,
+    color: 0xffd592,
+    opacity: 0.36,
+    rimPower: 3.6,
     fadeLowY: -10,
     fadeHighY: -9,
     lowLevel: 1.0,
     lengthFalloff: 0.14,
     endFeather: 0.16,
     streakStrength: 0.80,
-    endFlare: 5.4,
+    endFlare: 0.55,
   });
 
   const dustMote = softenMoteMaterial(
