@@ -714,24 +714,25 @@ export class ScorpionRig {
           const dustRipple = dustNoise(localX * 6.5 + dustDrift * 1.6, localZ * 3.2 + 4.1);
           const dustGrain = dustNoise(localX * 16.0 + 1.9, localZ * 16.0 + 8.4);
           const driftMask = clamp((dustDrift * 0.58 + dustRipple * 0.26 + dustGrain * 0.16 - 0.34) / 0.38, 0, 1);
-          // Keep core under-body umbra & foot pins 100% dark; settle warm golden sand pockets cleanly inside the outer shadow penumbra
-          // (gating by combinedShadow >= 0.02 guarantees zero extra pixels pass alphaTest: 0.015 vs baseline).
-          const penumbraGate = clamp((combinedShadow - 0.02) / 0.10, 0, 1);
+          // Keep core under-body umbra & foot pins 100% dark; settle soft low-key Gallery-sand dust inside the outer shadow penumbra
+          // (smoothstep penumbra gate + low-value warm sand tone so unlit MeshBasicMaterial never reads as a pale or glowing patch).
+          const penumbraRaw = clamp((combinedShadow - 0.02) / 0.28, 0, 1);
+          const penumbraGate = penumbraRaw * penumbraRaw * (3 - 2 * penumbraRaw);
           const umbraSuppress = clamp(1 - Math.max(bodyA * 1.45, footPin * 1.55, legBandA * 1.10), 0, 1);
-          const settledDustA = clamp((bodyDustBelt * 0.56 + footDustRim * 0.46) * driftMask * umbraSuppress * penumbraGate * edgeFade, 0, 0.50);
+          const settledDustA = clamp((bodyDustBelt * 0.24 + footDustRim * 0.20) * driftMask * umbraSuppress * penumbraGate * edgeFade, 0, 0.16);
           const shadowA = Math.min(0.995, combinedShadow * edgeFade);
           const alpha = Math.min(0.995, 1 - (1 - shadowA) * (1 - settledDustA));
           // Convert base dark-umber shadow color (0.028, 0.017, 0.009 linear -> 47, 36, 25 sRGB)
-          // and blend warm golden-ochre tomb sand drifts matching the sunlit gallery flagstones.
+          // and blend soft settled warm Gallery-sand dust (dark enough never to glow unlit).
           const pinFactor = 1 - Math.min(0.95, footPin * 0.86 + footCore * 0.36 + prosomaUmbraA * 0.42 + thoraxUmbraA * 0.32);
           const shR = 47 * pinFactor;
           const shG = 36 * pinFactor;
           const shB = 25 * pinFactor;
-          const crestShade = 0.84 + 0.22 * dustRipple + 0.12 * dustGrain;
-          const duR = clamp(216 * crestShade, 146, 236);
-          const duG = clamp(168 * crestShade, 108, 192);
-          const duB = clamp(106 * crestShade, 64, 128);
-          const dustMix = alpha > 1e-4 ? clamp((settledDustA / alpha) * (1 - footPin * 0.94), 0, 0.88) : 0;
+          const crestShade = 0.86 + 0.16 * dustRipple + 0.10 * dustGrain;
+          const duR = clamp(108 * crestShade, 82, 122);
+          const duG = clamp(70 * crestShade, 50, 82);
+          const duB = clamp(34 * crestShade, 22, 42);
+          const dustMix = alpha > 1e-4 ? clamp((settledDustA / alpha) * 0.55 * (1 - footPin * 0.96), 0, 0.48) : 0;
           atlasData[idx] = Math.round(shR + (duR - shR) * dustMix);
           atlasData[idx + 1] = Math.round(shG + (duG - shG) * dustMix);
           atlasData[idx + 2] = Math.round(shB + (duB - shB) * dustMix);
@@ -905,6 +906,14 @@ export class ScorpionRig {
         `#ifdef USE_MAP
           if ( vMapUv.x < 1.0 ) {
             vec4 sampledDiffuseColor = texture2D( map, vMapUv );
+            // Order 247: keep dark contact-shadow umbra & 8 tarsus pools untouched, while shifting
+            // the baked pale dust rings in scorpion_dust_atlas.png to soft low-key warm Gallery sand
+            // so unlit MeshBasicMaterial never reads as a pale or glowing patch.
+            float sLuma = dot( sampledDiffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );
+            float paleMask = smoothstep( 0.032, 0.13, sLuma );
+            vec3 warmSand = vec3( 0.078, 0.036, 0.010 );
+            sampledDiffuseColor.rgb = mix( sampledDiffuseColor.rgb, warmSand, paleMask * 0.94 );
+            sampledDiffuseColor.a *= mix( 1.0, 0.24, paleMask );
             diffuseColor *= sampledDiffuseColor;
           } else if ( vMapUv.x < 2.0 ) {
             // Band-free smooth radial warm floor-sand wisp behind the legs (zero periodic banding, zero flat yellow box)
@@ -914,10 +923,10 @@ export class ScorpionRig {
             float env = max( 0.0, 1.0 - r2 );
             float env2 = env * env;
             float wisp = env2 * env2;
-            vec3 sandLit = mix( vec3( 0.24, 0.105, 0.020 ), vec3( 0.36, 0.165, 0.034 ), s09Boost );
-            vec3 sandShd = mix( vec3( 0.10, 0.038, 0.007 ), vec3( 0.15, 0.060, 0.012 ), s09Boost );
+            vec3 sandLit = mix( vec3( 0.18, 0.080, 0.016 ), vec3( 0.25, 0.115, 0.024 ), s09Boost );
+            vec3 sandShd = mix( vec3( 0.08, 0.030, 0.006 ), vec3( 0.11, 0.044, 0.009 ), s09Boost );
             vec3 sandCol = mix( sandShd, sandLit, smoothstep( -0.6, 0.5, p.y ) );
-            float plumeA = clamp( wisp * mix( 0.14, 0.28, s09Boost ), 0.0, 0.28 );
+            float plumeA = clamp( wisp * mix( 0.10, 0.18, s09Boost ), 0.0, 0.18 );
             diffuseColor *= vec4( sandCol, plumeA );
           } else {
             // Band-free ultra-soft radial warm mist veil behind the raised tail
