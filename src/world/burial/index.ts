@@ -552,11 +552,13 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     enqueueSarcophagusWarmupRoot(group.getObjectByName('burial_mask_gold_neck'));
   };
 
+  let sarcophagusWarmupXrCooldown = 0;
+
   /**
-   * Time-sliced pre-warm of the hidden sarcophagus interior meshes (Ruling 538aw Task B).
+   * Time-sliced pre-warm of the hidden sarcophagus interior meshes (Ruling 538aw Task B, Order 251).
    * Compiles at most `SARCOPHAGUS_WARMUP_BATCH_SIZE` unique-material meshes per outer player frame
-   * once the player is inside the Burial Chamber approach (`z < -108.8`) while the lid is still shut,
-   * temporarily toggling ancestor `.visible` only around `compileAsync` and restoring it in `finally`.
+   * once the player enters the Burial Chamber approach (`z <= -104.0`) while the lid is still shut,
+   * pacing XR compiles with a cooldown so multiple program links never burst at `burial_unlocked`.
    */
   const stepSarcophagusInteriorWarmup = (
     renderer: THREE.WebGLRenderer,
@@ -568,7 +570,12 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     if (scene.userData?.skipEnvCapture === true) return;
     if (camera.parent && (camera.parent instanceof THREE.CubeCamera || camera.parent.type === 'CubeCamera')) return;
     camera.getWorldPosition(sarcophagusWarmupCamPos);
-    if (sarcophagusWarmupCamPos.z > -108.8) return;
+    if (sarcophagusWarmupCamPos.z > -104.0) return;
+    const inXr = renderer.xr?.isPresenting === true;
+    if (inXr && sarcophagusWarmupXrCooldown > 0) {
+      sarcophagusWarmupXrCooldown -= 1;
+      return;
+    }
     refreshSarcophagusWarmupQueue();
     if (sarcophagusWarmupCursor >= sarcophagusWarmupQueue.length) return;
 
@@ -593,7 +600,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
         const prevMask = obj.layers.mask;
         try {
           if (prevMask === 0) obj.layers.mask = camera.layers.mask;
-          if (typeof renderer.initTexture === 'function') {
+          if (!inXr && typeof renderer.initTexture === 'function') {
             const rawMat = (obj as THREE.Mesh).material;
             const mats = Array.isArray(rawMat) ? rawMat : [rawMat];
             for (const m of mats) {
@@ -609,6 +616,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
           } else if (typeof renderer.compile === 'function') {
             renderer.compile(obj, camera, scene);
           }
+          if (inXr) sarcophagusWarmupXrCooldown = 6;
         } catch {
           // Ignore transient compile errors; Three.js compiles on first draw.
         } finally {
