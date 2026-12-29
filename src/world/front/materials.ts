@@ -740,17 +740,21 @@ export function createFrontMaterials(atlas: FrontTextureAtlas): FrontMaterials {
   });
   const canyonNightBlendUniform = { value: 0 };
   canyonRock.userData.frontNightBlendUniform = canyonNightBlendUniform;
-  canyonRock.customProgramCacheKey = () => 'MeshBasicMaterial_front_canyon_micrograin_v2';
+  canyonRock.customProgramCacheKey = () => 'MeshBasicMaterial_front_canyon_micrograin_v3';
   canyonRock.onBeforeCompile = (shader) => {
     shader.uniforms.uFrontNightBlend = canyonNightBlendUniform;
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCgPos;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvCgPos = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      .replace('#include <common>', '#include <common>\nvarying vec3 vCgPos;\nvarying vec3 vCgNormal;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvCgPos = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvCgNormal = mat3(modelMatrix) * normal;',
+      );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
 varying vec3 vCgPos;
+varying vec3 vCgNormal;
 uniform float uFrontNightBlend;
 float cgH(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
 float cgN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(cgH(i),cgH(i+vec3(1,0,0)),f.x),mix(cgH(i+vec3(0,1,0)),cgH(i+vec3(1,1,0)),f.x),f.y),mix(mix(cgH(i+vec3(0,0,1)),cgH(i+vec3(1,0,1)),f.x),mix(cgH(i+vec3(0,1,1)),cgH(i+vec3(1,1,1)),f.x),f.y),f.z);}`,
@@ -772,7 +776,7 @@ float cgN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
   float wallShadow = smoothstep(3.4, 8.8, vCgPos.z)
     * (1.0 - smoothstep(12.5, 16.5, vCgPos.z))
     * canyonActive;
-  vec3 frameGrade = mix(vec3(1.0), vec3(0.105, 0.068, 0.048), wallShadow);
+  vec3 frameGrade = mix(vec3(1.0), vec3(0.24, 0.16, 0.11), wallShadow);
   float courtBounce = smoothstep(2.8, 4.6, vCgPos.z)
     * (1.0 - smoothstep(5.4, 8.2, vCgPos.z))
     * smoothstep(0.35, 1.15, vCgPos.y)
@@ -780,6 +784,26 @@ float cgN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
     * canyonActive;
   frameGrade *= mix(vec3(1.0), vec3(1.65, 1.28, 0.90), courtBounce);
   gl_FragColor.rgb *= frameGrade;
+  // Order 212: day-only shadow lift on shadowed slot-canyon walls (shadow floor, sky/sun wrap, warm sand-floor bounce, softer rim).
+  // Strictly bypassed at Escape night (uFrontNightBlend >= 0.999) so Order 205 night look stays byte-identical, and gated by shadowMask so sunlit walls stay unchanged.
+  if (uFrontNightBlend < 0.999) {
+    float dayW = 1.0 - uFrontNightBlend;
+    float dayLuma = dot(gl_FragColor.rgb, vec3(0.30, 0.58, 0.12));
+    float shadowMask = 1.0 - smoothstep(0.03, 0.22, dayLuma);
+    if (shadowMask > 0.001) {
+      float nLen = length(vCgNormal);
+      vec3 nrm = nLen > 0.0001 ? vCgNormal / nLen : vec3(0.0, 1.0, 0.0);
+      vec3 toEye = normalize(cameraPosition - vCgPos);
+      float sunWrap = max(dot(nrm, normalize(vec3(-0.62, 0.56, 0.55))) * 0.5 + 0.5, 0.0);
+      float skyBounce = max(nrm.y * 0.5 + 0.5, 0.0);
+      float sandBounce = 1.0 - smoothstep(-1.4, 2.8, vCgPos.y);
+      float softRim = pow(1.0 - abs(dot(nrm, toEye)), 2.5);
+      float rockGrain = 0.78 + 0.44 * cgN(vCgPos * vec3(1.8, 4.6, 1.8));
+      vec3 warmLift = vec3(0.82, 0.46, 0.24) * (0.018 + 0.034 * sunWrap + 0.042 * sandBounce + 0.048 * softRim);
+      vec3 skyLift = vec3(0.56, 0.48, 0.42) * (0.014 * skyBounce);
+      gl_FragColor.rgb += (warmLift + skyLift) * rockGrain * shadowMask * dayW;
+    }
+  }
 }
 #include <tonemapping_fragment>`,
       );
