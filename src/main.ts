@@ -297,7 +297,12 @@ async function start() {
     if (engine.blockout) {
       dte.prepared = false;
       registerAreaPreparer(async (reportProgress) => {
-        await engine.blockout!.prepareAllAreasForHeadset((f) => reportProgress(f * 0.65));
+        engine.setHeadsetPrewarmActive(true);
+        try {
+          await engine.blockout!.prepareAllAreasForHeadset((f) => reportProgress(f * 0.65));
+        } finally {
+          engine.setHeadsetPrewarmActive(false);
+        }
         engine.blockout?.escapeUnit?.flushMapUploads(engine.renderer);
         await engine.warmupHeadsetAllAreas((f) => reportProgress(0.65 + f * 0.35));
         dte.prepared = true;
