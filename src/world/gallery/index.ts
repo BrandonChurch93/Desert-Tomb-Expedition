@@ -34,11 +34,6 @@ import { archPageTier, loadGalleryArchitecture, type LoadedGalleryArchitecture }
 import { setKingLodTier, updateKingLods } from './kings/lod';
 import { putOnLateStepUps, putOnLateStepUpsFromLastDraw } from './kings/lateStepUp';
 import {
-  allowOneFireUploadThisFrame,
-  pendingFireUploadCount,
-  pumpFireTextureUpload,
-} from './kings/fireUpload';
-import {
   hideLoadedKingsStaging,
   loadFarKingsLightOnly,
   loadGalleryKings,
@@ -98,12 +93,6 @@ export interface GalleryBuildResult {
   readonly preloadAllLightLayers: () => Promise<void>;
   readonly markEnvDirty: () => void;
   readonly warmupLightSum: (renderer: THREE.WebGLRenderer) => void;
-  /** Order 302: perform at most one small Gallery warm-up slice per frame after render (XR). */
-  readonly stepWarmup: (
-    renderer: THREE.WebGLRenderer,
-    scene: THREE.Scene,
-    camera: THREE.Camera,
-  ) => boolean;
   readonly prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => void;
   readonly dispose: () => void;
 }
@@ -495,7 +484,6 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     }
     await nearKingsPromise;
     if (!disposed) {
-      envCapture?.resetFlushCursor();
       await loadFarKingsLight();
     }
   };
@@ -514,7 +502,6 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
                 onLateStepUp: () => {
                   sumAllKingsOnce = true;
                   envCapture?.markDirty();
-                  envCapture?.resetFlushCursor();
                 },
               }),
             )
@@ -532,7 +519,6 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
                 if (prepareGroup) loaded.group.visible = false;
                 group.add(loaded.group);
                 envCapture?.markDirty();
-                envCapture?.resetFlushCursor();
                 if (prepareGroup) {
                   await prepareGroup(loaded.group);
                   if (!disposed) loaded.group.visible = true;
@@ -562,7 +548,6 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
               await prepareGroup(lightLoaded.group);
             }
             sumAllKingsOnce = true;
-            envCapture?.resetFlushCursor();
           }
           return lightLoaded;
         }
@@ -573,7 +558,6 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
           GALLERY_KINGS_FAR_SECTION,
         );
         sumAllKingsOnce = true;
-        envCapture?.resetFlushCursor();
         return fallback;
       })();
     }
@@ -678,28 +662,6 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
         }
       }
       envCapture?.flushSums(renderer);
-    },
-    stepWarmup: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): boolean => {
-      if (disposed) return false;
-      // 1. At most one Gallery architecture lightmap upload per frame.
-      if (builtArch?.uploadPictureAhead(renderer)) return true;
-      // 2. At most one king fire-sheet upload per frame, ahead of light sums so kings never read dark.
-      if (pendingFireUploadCount() > 0) {
-        allowOneFireUploadThisFrame();
-        if (pumpFireTextureUpload(renderer)) return true;
-      }
-      // 3. At most one light-sum flush per frame (arch / bay1 / one king).
-      if (envCapture?.stepFlushSum(renderer)) return true;
-      if (sumAllKingsOnce) {
-        sumAllKingsOnce = false;
-      }
-      // 4. At most one time-sliced zone env-capture compile / cube face / PMREM blur step per frame
-      // (gated inside envCapture.update to camPos.z <= -63.5, i.e. far Bridge ledge / Key Room).
-      if (envCapture?.hasPendingUpdate()) {
-        envCapture.update(renderer, scene, camera);
-        return true;
-      }
-      return false;
     },
     prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
       updateKingLods(camera);

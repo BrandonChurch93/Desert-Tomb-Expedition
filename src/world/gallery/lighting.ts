@@ -626,12 +626,6 @@ export interface GalleryEnvCapture {
   readonly runPrePass: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => void;
   /** Every registered sum that is out of date, in view or not (once, when the far kings have loaded). */
   readonly flushSums: (renderer: THREE.WebGLRenderer) => void;
-  /** Order 302: flush at most one registered light sum per call for sliced post-render XR warm-up. */
-  readonly stepFlushSum: (renderer: THREE.WebGLRenderer) => boolean;
-  /** Order 302: re-arm sliced flush traversal after near/far kings finish loading or lights change. */
-  readonly resetFlushCursor: () => void;
-  /** Order 302: true when a live zone env-capture compile, face draw, or PMREM blur step is pending. */
-  readonly hasPendingUpdate: () => boolean;
   readonly setTier: (tier: string) => void;
   readonly setPerGoldAllowed: (allowed: boolean) => void;
   readonly isCapturing: () => boolean;
@@ -890,7 +884,6 @@ export function createGalleryEnvCapture(
   const MAX_ZONE_ENV_CACHE = 6;
   const zoneEnvCache = new Map<string, THREE.WebGLRenderTarget>();
   const flushes: Array<(renderer: THREE.WebGLRenderer) => void> = [];
-  let flushCursor = 0;
   const sumsBeforePicture = createSumBeforePicture();
 
   let pmrem: THREE.PMREMGenerator | null = null;
@@ -1537,23 +1530,7 @@ export function createGalleryEnvCapture(
     },
     flushSums: (renderer) => {
       for (const flush of flushes) flush(renderer);
-      flushCursor = flushes.length;
     },
-    stepFlushSum: (renderer) => {
-      if (flushCursor >= flushes.length) return false;
-      const flush = flushes[flushCursor++]!;
-      flush(renderer);
-      return true;
-    },
-    resetFlushCursor: () => {
-      flushCursor = 0;
-    },
-    hasPendingUpdate: () =>
-      mirror > 0 &&
-      (zoneDirty ||
-        zoneFaceStep >= 0 ||
-        (zoneCompileQueue !== null && zoneCompileQueue.length > 0) ||
-        zoneCompileInFlight),
     setTier: (nextTier) => {
       if (nextTier !== tier) {
         tier = nextTier;

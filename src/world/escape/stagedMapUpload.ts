@@ -31,8 +31,6 @@ export interface EscapeStagedMapUploadQueue {
     apply: () => void;
   }) => void;
   readonly pump: (renderer: THREE.WebGLRenderer, frameId: number) => StagedMapUploadEntry | null;
-  /** Order 302: upload and apply at most one queued map immediately (post-render XR drain). */
-  readonly pumpNow: (renderer: THREE.WebGLRenderer) => StagedMapUploadEntry | null;
   readonly flush: (renderer?: THREE.WebGLRenderer | null) => number;
   readonly isEmpty: () => boolean;
   readonly getPendingCount: () => number;
@@ -176,14 +174,6 @@ export function createEscapeStagedMapUploadQueue(
     return next;
   };
 
-  const pumpNow = (renderer: THREE.WebGLRenderer): StagedMapUploadEntry | null => {
-    if (disposed || pending.length === 0) return null;
-    const next = pending.shift()!;
-    framesSinceUpload = 0;
-    uploadAndApply(next, renderer);
-    return next;
-  };
-
   const flush = (renderer?: THREE.WebGLRenderer | null): number => {
     if (disposed || pending.length === 0) return 0;
     let count = 0;
@@ -206,7 +196,6 @@ export function createEscapeStagedMapUploadQueue(
   return {
     enqueue,
     pump,
-    pumpNow,
     flush,
     isEmpty: () => pending.length === 0,
     getPendingCount: () => pending.length,
