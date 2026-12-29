@@ -48,6 +48,8 @@ PROFILES = {
     "249b": ("/mnt/overlays/film-preview-197.sh", "42891f8b93279e109aa0db5bb8bd9858b129dfe1f490e06a58f0628cc0d1eb6c", "/results/film-preview-249b"),
     # Gallery Hall LIST 288 (Dec 29, 12:08 PM): pieces 6 and 29 again (film/hide-prompts-197 @ 27cc8251e150); the other 30 from take 249b, read only
     "288": ("/mnt/overlays/film-preview-197.sh", "42891f8b93279e109aa0db5bb8bd9858b129dfe1f490e06a58f0628cc0d1eb6c", "/results/film-preview-288"),
+    # Gallery Hall LIST 298 (Dec 29, 1:50 PM): piece 6 again, camera T-J end look target moved (film/hide-prompts-197 @ 81cdfbd24c7f); the other 31 from take 288, read only
+    "298": ("/mnt/overlays/film-preview-197.sh", "42891f8b93279e109aa0db5bb8bd9858b129dfe1f490e06a58f0628cc0d1eb6c", "/results/film-preview-298"),
 }
 
 

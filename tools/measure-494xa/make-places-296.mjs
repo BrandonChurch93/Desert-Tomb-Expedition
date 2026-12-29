@@ -1,0 +1,391 @@
+#!/usr/bin/env node
+// Job 494xa (measure only), Lead Order 296 (Dec 29, orders file 128): the four spots where the first-visit desktop
+// pass got stuck, looked at in the software headset. Rewrites, for ONE run, the generated headset drive
+// tools/emulator-full-playthrough-494tc-touch-walltorches.generated.mjs. Mode is the first argument:
+//   main  : the whole walk, camp to the canyon mouth, with
+//           1. Hall of Pillars, RIGHT trough: a stand by the near part ([1.6, -35.5]) and, tracked hands only, by the far
+//              end ([1.6, -51.3]); at each the word line is looked at and one still taken. Controllers press at the near
+//              stand, tracked hands at the far end (one standing press, then the fall-backs of Order 287).
+//           2. Gallery: as the scorpion comes out he stands 3.8 m from it (still), then 3.2 m (still), then the drive's
+//              usual fight.
+//           3. Burial: the unlock from the centre front of the dais, as Order 287 (still, one standing press).
+//   bar   : SIDE TEST. The pry bar is left in the Key Room gears; the same two stands before the scorpion with a still
+//           each, one standing press, the drive's usual strike once, then the run ENDS (planned).
+//   nokey : SIDE TEST. The tomb key is never taken; the walk goes on to the Burial Chamber, the sarcophagus line is
+//           looked at from the dais front (still), one standing press and the drive's usual press, then the run ENDS.
+//   close : SIDE TEST. The pry bar carried (on the belt), the lit torch in the other hand: after the two stands he walks
+//           at the scorpion (it backs away from the torch) until he is within 3.5 m of it, a quick still each time (up to
+//           four), then the drive's usual fight, and the run ENDS when the scorpion is beaten (planned).
+//   dropkey : SIDE TEST (the one retry of "nokey", which stopped at the Key Room's far door: that door stays shut until
+//           the gears are jammed, and the trap starts only when the key is taken). The tomb key is taken, then let go
+//           with the hand held out to the side, away from the belt, so it lies on the Key Room floor and stays there;
+//           everything else as usual up to the sarcophagus, where the run ENDS as in "nokey".
+// No probe: the report is the game's own (sessionReport=1). The words themselves are read by eye from the stills.
+// No state is patched and the walker is not placed. Every marker must be found exactly once, or this stops.
+// Usage: node tools/measure-494xa/make-torch-drive.mjs && node tools/measure-494xa/make-places-296.mjs <main|bar|nokey|close|dropkey>
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const MODE = process.argv[2];
+if (!['main', 'bar', 'nokey', 'close', 'dropkey'].includes(MODE)) { console.error('mode must be main, bar, nokey, close or dropkey'); process.exit(2); }
+const TOOLS = join(dirname(fileURLToPath(import.meta.url)), '..');
+const path = join(TOOLS, 'emulator-full-playthrough-494tc-touch-walltorches.generated.mjs');
+let t = readFileSync(path, 'utf8');
+const swap = (find, to) => { if (t.split(find).length !== 2) throw new Error('marker not found exactly once: ' + find.slice(0, 90)); t = t.replace(find, () => to); };
+// replaces everything from the marker `from` up to (not including) the marker `upTo`
+const cut = (from, upTo, to) => {
+  if (t.split(from).length !== 2 || t.split(upTo).length !== 2) throw new Error('range marker not found exactly once: ' + from.slice(0, 60) + ' .. ' + upTo.slice(0, 60));
+  const a = t.indexOf(from); const b = t.indexOf(upTo);
+  if (b <= a) throw new Error('range markers in the wrong order');
+  t = t.slice(0, a) + to + t.slice(b);
+};
+
+// ---- shared ----
+swap("const w = wearer(e, config);\n", `const w = wearer(e, config);
+// ---- 494xa Order 296 (added by tools/measure-494xa/make-places-296.mjs, mode ${MODE}) ----
+const MODE296 = '${MODE}';
+const N296 = {
+  order: 296, mode: MODE296, kind,
+  pillars: { near: { stand: [1.6, -35.5], tries: [], worked: false, by: null }, far: { stand: [1.6, -51.3], tries: [], worked: false, by: null } },
+  scorpion: { mid: {}, near: {}, acts: [] },
+  bar: { close: {} },
+  burial: { stand: [0, -108.67], unlock: { tries: [], worked: false } },
+  stills: [],
+};
+out.order296 = N296;
+const r3 = (v) => Math.round(v * 1000) / 1000;
+const ans296 = (a) => (Array.isArray(a) ? a.map((x) => x.action + ': ' + x.detail) : [String(a)]);
+// what the game's own session report says stands in the scene: its messages, and its word sprites (no text in the report)
+const seen296 = async () => {
+  const r = await e.report();
+  const inView = (v) => !!v && Array.isArray(v.rect) && v.depth > -1 && v.depth < 1 && v.rect[2] > -1 && v.rect[0] < 1 && v.rect[3] > -1 && v.rect[1] < 1;
+  const whole = (v) => !!v && Array.isArray(v.rect) && v.depth > -1 && v.depth < 1 && v.rect[0] >= -1 && v.rect[2] <= 1 && v.rect[1] >= -1 && v.rect[3] <= 1;
+  return {
+    messages: (r.messages || []).map((m) => ({ text: m.text, thing: m.thing, opacity: r3(m.opacity ?? 1), at: (m.worldPosition || []).map(r3) })),
+    sprites: (r.words || []).filter((x) => x.visible && x.opacity > 0.02).map((x) => ({
+      at: x.position.map(r3), size: x.size.map(r3), opacity: r3(x.opacity),
+      fromWalkerM: r3(Math.hypot(x.position[0] - r.walker.x, x.position[2] - r.walker.z)),
+      inViewLeftRight: (x.inEyes || []).map(inView), wholeInViewLeftRight: (x.inEyes || []).map(whole),
+      heightDeg: (x.inEyes || []).map((v) => r3(v.heightDeg)), heightPx: (x.inEyes || []).map((v) => Math.round(v.heightPx)),
+    })),
+  };
+};
+// turns the head to the word sprite nearest to a point (or to the point, when no sprite stands), and says which
+const lookWord296 = async (near) => {
+  const r = await e.report();
+  const list = (r.words || []).filter((x) => x.visible && x.opacity > 0.02);
+  let best = null; let bd = Infinity;
+  for (const x of list) { const d = Math.hypot(x.position[0] - near[0], x.position[1] - near[1], x.position[2] - near[2]); if (d < bd) { bd = d; best = x; } }
+  if (bd > 3) best = null; // a word far from the place is not this place's prompt
+  const p = best ? best.position : near;
+  await w.lookAt(p, true);
+  return { lookedAt: p.map(r3), sprite: !!best, spriteFromExpectedM: best ? r3(bd) : null };
+};
+const still296 = async (name) => {
+  if (!process.env.DTE_OUT || N296.stills.some((x) => x.name === name)) return;
+  const rec = { name };
+  try {
+    const { readdirSync } = await import('node:fs');
+    const d = readdirSync(process.env.DTE_OUT)[0];
+    rec.file = 'still-296-' + name + '.png';
+    await e.page.screenshot({ path: join(process.env.DTE_OUT, d, rec.file), timeout: 15000 });
+  } catch (x) { rec.error = String(x?.message ?? x).slice(0, 200); }
+  N296.stills.push(rec);
+};
+// The pressing hand held before the chest toward a point: 0.45 m ahead of the head, 0.3 m under it (not at the belt).
+const point296 = async (side, target) => {
+  const r = await e.report();
+  const dx = target[0] - r.rig.x; const dz = target[2] - r.rig.z; const dl = Math.hypot(dx, dz) || 1;
+  const pt = [r.rig.x + (dx / dl) * 0.45, r.rig.y + 1.6 - 0.3, r.rig.z + (dz / dl) * 0.45];
+  await w.hand(side, pt);
+  return pt;
+};
+// one press of an empty hand: a pinch closed and let go (tracked hands), a trigger pressed and let go (controllers)
+const press296 = (side) => emptyHandUse(side);
+const boxFar296 = (p, c, h) => Math.hypot(Math.max(0, Math.abs(p[0] - c[0]) - h[0]), Math.max(0, Math.abs(p[1] - c[1]) - h[1]), Math.max(0, Math.abs(p[2] - c[2]) - h[2]));
+// a stand before the scorpion: hands hanging, the head turned to the word line that stands 1.25 m ahead, one still
+const readScorpion296 = async (X, name) => {
+  await upright();
+  let q = await state();
+  const sp = q.m.scorpionPosition ?? [0, -2.9, -98.8];
+  X.pos = [r3(q.walker.x), r3(q.walker.z)]; X.emerged = q.m.scorpionEmerged === true; X.state = q.stateId;
+  X.scorpionAt = sp.map(r3); X.toScorpionM = r3(Math.hypot(sp[0] - q.walker.x, sp[2] - q.walker.z));
+  X.prybar = q.inv.prybar.location; X.torch = q.inv.torch.location + (q.inv.torch.lit ? ' lit' : ' unlit');
+  await e.step(20, 4);
+  X.look = await lookWord296([q.walker.x, q.walker.y + 1.56, q.walker.z - 1.25]);
+  await e.step(12, 4);
+  X.seen = await seen296();
+  q = await state();
+  const sp2 = q.m.scorpionPosition ?? sp;
+  X.toScorpionAtStillM = r3(Math.hypot(sp2[0] - q.walker.x, sp2[2] - q.walker.z)); X.setBacksAtStill = q.d.setBackCount; X.defeated = q.m.scorpionDefeated === true;
+  await still296(name);
+};
+// the same, quickly (the scorpion backs away from the lit torch): no wait before the look, 3 ticks before the still
+const quickScorpion296 = async (X, name) => {
+  await upright();
+  let q = await state();
+  const sp = q.m.scorpionPosition ?? [0, -2.9, -98.8];
+  X.pos = [r3(q.walker.x), r3(q.walker.z)]; X.state = q.stateId;
+  X.scorpionAt = sp.map(r3); X.toScorpionM = r3(Math.hypot(sp[0] - q.walker.x, sp[2] - q.walker.z));
+  X.prybar = q.inv.prybar.location; X.torch = q.inv.torch.location + (q.inv.torch.lit ? ' lit' : ' unlit');
+  X.look = await lookWord296([q.walker.x, q.walker.y + 1.56, q.walker.z - 1.25]);
+  await e.step(3, 3);
+  X.seen = await seen296();
+  q = await state();
+  const sp2 = q.m.scorpionPosition ?? sp;
+  X.toScorpionAtStillM = r3(Math.hypot(sp2[0] - q.walker.x, sp2[2] - q.walker.z)); X.setBacksAtStill = q.d.setBackCount; X.defeated = q.m.scorpionDefeated === true;
+  await still296(name);
+  q = await state();
+  const sp3 = q.m.scorpionPosition ?? sp2;
+  X.toScorpionAfterStillM = r3(Math.hypot(sp3[0] - q.walker.x, sp3[2] - q.walker.z));
+};
+`);
+
+// ---- spot 1: Hall of Pillars, the right trough (whole walks only) ----
+if (MODE === 'main') {
+  swap("    await go(PILLARS_TROUGH_STAND, { stop: 0.15 });\n    await reach('left', PILLARS_TROUGH_POS);\n    s = await state();\n", `    {
+      const P = N296.pillars;
+      const TN = { c: [2.55, -3.15, -34.025], h: [0.3, 0.35, 5.025] }; // the right trough, near part: centre and half sizes
+      const TF = { c: [2.55, -3.15, -46.225], h: [0.3, 0.35, 5.775] }; // the right trough, far part
+      // body still facing down the hall, hands hanging; only the head turns to the words by the trough
+      const read = async (X, T, name) => {
+        let q = await state();
+        X.pos = [r3(q.walker.x), r3(q.walker.z)]; X.area = q.areaId; X.stateAtArrival = q.stateId;
+        X.toRightTroughCentreLineM = r3(Math.abs(2.55 - q.walker.x));
+        X.torch = q.inv.torch.location + (q.inv.torch.lit ? ' lit' : ' unlit');
+        X.litOnArrival = q.m.pillarsOilLit === true;
+        await e.step(30, 6);
+        X.look = await lookWord296([2.55, -2.5, q.walker.z]);
+        await e.step(12, 4);
+        q = await state();
+        const r0 = await e.report();
+        const tp = r0.tools.torch.position || [];
+        X.torchToTroughM = tp.length === 3 ? r3(boxFar296(tp, T.c, T.h)) : null;
+        X.seenBefore = await seen296();
+        X.litBeforePress = q.m.pillarsOilLit === true;
+        if (!q.m.pillarsOilLit) await still296(name);
+      };
+      const press = async (X, T) => {
+        let q = await state();
+        const tryIt = async (way, fn) => {
+          if (q.m.pillarsOilLit) return;
+          const a = await fn();
+          await e.step(2, 2);
+          q = await state();
+          X.tries.push({ way, answers: ans296(a), lit: q.m.pillarsOilLit === true });
+          if (q.m.pillarsOilLit && !X.by) X.by = way;
+        };
+        if (X.litOnArrival || X.litBeforePress) X.by = 'lit with no press as he came to stand there (torch touch)';
+        await tryIt('standing press: the empty hand held before the chest down the hall, pressed once; the torch hand hanging', async () => {
+          const pt = await point296('right', [q.walker.x, 0, q.walker.z - 1]);
+          X.pressHandToTroughM = r3(boxFar296(pt, T.c, T.h));
+          await e.step(1);
+          return press296('right');
+        });
+        await tryIt('touch: the torch hand held down to the trough, no press', async () => { const x = await reach('left', [2.25, -2.6, q.walker.z]); await e.step(6, 2); return 'far=' + r3(x.far) + (x.bent ? ' bent' : ''); });
+        await tryIt('touch and press: the torch hand at the trough, the empty hand pressed once', () => press296('right'));
+        X.worked = q.m.pillarsOilLit === true;
+        if (!X.worked) X.seenAfterFail = await seen296();
+      };
+      await go([0, -30.5], { stop: 0.3 });
+      await go([0.6, -35.5], { stop: 0.3 });
+      await go(P.near.stand, { stop: 0.1 });
+      await read(P.near, TN, 'pillars-near');
+      if (kind !== 'hand') { P.near.pressedHere = true; await press(P.near, TN); } else P.near.pressedHere = false;
+      await upright();
+      console.log('494XA296 | pillars near ' + JSON.stringify(P.near));
+      await go([0, -37.0], { stop: 0.3 });
+      if (kind === 'hand') {
+        await go([0, -44.0], { stop: 0.3 });
+        await go([1.25, -47.5], { stop: 0.2 });
+        await go(P.far.stand, { stop: 0.1 });
+        await read(P.far, TF, 'pillars-far');
+        P.far.fromTroughFarEndM = r3(Math.abs(-52.0 - P.far.pos[1]));
+        P.far.pressedHere = true;
+        await press(P.far, TF);
+        await upright();
+        console.log('494XA296 | pillars far ' + JSON.stringify(P.far));
+        await go([0, -51.3], { stop: 0.3 });
+      }
+    }
+    s = await state();
+    if (!s.m.pillarsOilLit) {
+      await go([0, -30.5], { stop: 0.3 });
+      await go(PILLARS_TROUGH_STAND, { stop: 0.15 });
+      await reach('left', PILLARS_TROUGH_POS);
+      s = await state();
+    }
+`);
+}
+
+// ---- side test "nokey": the tomb key is never taken (so no trap, no gears, the pry bar stays on the belt) ----
+if (MODE === 'nokey') {
+  cut("    await go([0, -67.5], { stop: 0.2 });\n    let r = await e.report();\n    const kp = r.tools.key.position;\n", "    // Walk into Gallery (Door 4 hold may wait for Gallery/Scorpion/Kings)\n", `    await go([0, -67.5], { stop: 0.2 });
+    s = await state();
+    N296.keyAtKeyRoom = s.inv.key.location; N296.trapAtKeyRoom = s.m.keyRoomTrapActive === true;
+    logStep('6', 'key_left_296', s.inv.key.location !== 'rides_at' && s.inv.key.location !== 'main_hand' && s.inv.key.location !== 'other_hand',
+      'SIDE TEST 296: the tomb key is not taken. keyLoc=' + s.inv.key.location + ' trap=' + s.m.keyRoomTrapActive, { walker: s.walker });
+
+`);
+}
+
+// ---- side test "dropkey": the tomb key is taken and then let go away from the belt (it lies on the Key Room floor) ----
+if (MODE === 'dropkey') {
+  cut("    // Release right hand at waist so key rides in satchel\n", "    logStep('6', 'take_key', keyOk,", `    // 494xa Order 296 side test: the hand held out to the right at chest height, away from the belt, and opened there
+    await w.setHead([0, 1.6, 0]);
+    await w.hand('right', [r.walker.x + 0.6, r.walker.y + 1.25, r.walker.z + 0.1]);
+    await e.step(2, 2);
+    const let296 = await w.grip('right', 0);
+    await e.step(6, 6);
+    await upright();
+    s = await state();
+    r = await e.report();
+    N296.keyDropped = { answers: ans296(let296), keyLoc: s.inv.key.location, keyAt: (r.tools.key.position || []).map(r3), walker: [r3(s.walker.x), r3(s.walker.z)], trap: s.m.keyRoomTrapActive === true };
+    console.log('494XA296 | key let go ' + JSON.stringify(N296.keyDropped));
+    const keyOk = s.m.keyRoomTrapActive === true && s.inv.key.location === 'ground';
+`);
+}
+
+// ---- side test "bar": the pry bar is left in the gears ----
+if (MODE === 'bar') {
+  cut("    // Job 494tv (Ruling 538sf Condition g): wait until both Key Room slabs finish lifting\n", "    // Walk into Gallery (Door 4 hold may wait for Gallery/Scorpion/Kings)\n", `    {
+      let waitTicks = 0;
+      s = await state();
+      while (s.m.keyRoomDoorDropProgress > 0 && waitTicks < 360) { await e.step(15, 15); waitTicks += 15; s = await state(); }
+      await w.grip('right', 0);
+      await e.step(1);
+      await upright();
+      const r = await e.report();
+      N296.bar.leftAt = r.tools.prybar.location; N296.bar.doorsLockedOpen = s.m.keyRoomDoorsLockedOpen === true;
+      logStep('6', 'prybar_left_in_gears_296', r.tools.prybar.location === 'gear_recess',
+        'SIDE TEST 296: the pry bar is left where it is. loc=' + r.tools.prybar.location + ' waitTicks=' + waitTicks + ' doorsLockedOpen=' + s.m.keyRoomDoorsLockedOpen, { walker: r.walker });
+      if (r.tools.prybar.location !== 'gear_recess') throw new Error('STOP side test 296: the pry bar is not in the gears');
+    }
+
+`);
+}
+
+// ---- spots 2 and 3: the scorpion; two stands as it comes out (all modes) ----
+swap("    await go([0, -95.2], { stop: 0.35, run: true });\n    s = await state();\n    let strikes = 0;\n    let loops = 0;\n", `    {
+      const S = N296.scorpion;
+      await go([0, -94.3], { stop: 0.12 });
+      S.beforeTrigger = { emerged: (await state()).m.scorpionEmerged === true };
+      await go([0, -95.0], { stop: 0.08 });
+      await readScorpion296(S.mid, 'scorpion-mid');
+      await go([0, -95.6], { stop: 0.08 });
+      await readScorpion296(S.near, 'scorpion-near');
+      if (MODE296 === 'close') {
+        for (let n = 1; n <= 4; n++) {
+          const q = await state();
+          if (q.m.scorpionDefeated) break;
+          const sp = q.m.scorpionPosition ?? [0, -2.9, -98.8];
+          await go([sp[0], Math.min(-72.5, sp[2] + 2.4)], { stop: 0.15, maxS: 15 });
+          const X = (S['close' + n] = {});
+          await quickScorpion296(X, 'scorpion-close-' + n);
+          if (X.toScorpionAtStillM <= 3.5 && X.toScorpionAfterStillM <= 3.5 && X.seen.sprites.length) break;
+        }
+      }
+      console.log('494XA296 | scorpion ' + JSON.stringify(S));
+    }
+    s = await state();
+    let strikes = 0;
+    let loops = 0;
+    if (MODE296 === 'bar') {
+      const X = N296.bar;
+      let q = await state();
+      const sp = q.m.scorpionPosition ?? [0, -2.9, -98.8];
+      await w.lookAt([sp[0], -2.6, sp[2]], true);
+      await point296('right', [sp[0], -2.6, sp[2]]);
+      await e.step(2, 2);
+      const a1 = await press296('right');
+      await e.step(2, 2);
+      q = await state();
+      X.standingPress = { answers: ans296(a1), defeated: q.m.scorpionDefeated === true, prybar: q.inv.prybar.location, setBacks: q.d.setBackCount };
+      await upright();
+      // the drive's usual strike, once: 1.5 m from it, the hand reached to it, one press
+      await go([sp[0], Math.min(-72.5, sp[2] + 1.5)], { stop: 0.35, run: true, maxS: 15 });
+      q = await state();
+      const sp2 = q.m.scorpionPosition ?? sp;
+      await reach('right', [sp2[0], -2.5, sp2[2]]);
+      const a2 = await emptyHandUse('right');
+      await upright();
+      await e.step(15, 4);
+      q = await state();
+      X.usualStrike = { answers: ans296(a2), defeated: q.m.scorpionDefeated === true, prybar: q.inv.prybar.location, setBacks: q.d.setBackCount, pos: [r3(q.walker.x), r3(q.walker.z)], state: q.stateId };
+      await readScorpion296(X.close, 'scorpion-bar-close');
+      q = await state();
+      X.setBacksAtEnd = q.d.setBackCount; X.stateAtEnd = q.stateId;
+      logStep('7', 'side_test_296_prybar_in_gears', q.m.scorpionDefeated !== true, 'SIDE TEST 296 ended as planned. prybar=' + q.inv.prybar.location + ' defeated=' + q.m.scorpionDefeated + ' setBacks=' + q.d.setBackCount, { walker: q.walker });
+      console.log('494XA296 | bar ' + JSON.stringify(X));
+      out.sideTest296 = 'ended as planned: pry bar left in the Key Room gears, scorpion met';
+      throw new Error('END of side test 296 (planned): pry bar left in the Key Room gears, scorpion met');
+    }
+`);
+swap("      const act = await emptyHandUse('right');\n      if (act.some((a) => a.action === 'strike_scorpion')) strikes += 1;\n", "      const act = await emptyHandUse('right');\n      if (N296.scorpion.acts.length < 12) N296.scorpion.acts.push(one(act));\n      if (act.some((a) => a.action === 'strike_scorpion')) strikes += 1;\n");
+
+if (MODE === 'close') {
+  swap("    if (!s.m.scorpionDefeated) throw new Error('STOP at Area 7 scorpion_defeated');\n", `    if (!s.m.scorpionDefeated) throw new Error('STOP at Area 7 scorpion_defeated');
+    out.sideTest296 = 'ended as planned: scorpion fought with the pry bar carried';
+    throw new Error('END of side test 296 (planned): scorpion fought with the pry bar carried');
+`);
+}
+
+// ---- spot 4: Burial Chamber, the sarcophagus from the centre front of the dais (whole walks and "nokey") ----
+if (MODE !== 'bar') {
+  swap("    await go([0, -108.5], { stop: 0.15 });\n    await reach('right', [0, -2.0, -109.2]);\n    let act = await emptyHandUse('right');\n    s = await state();\n    if (!s.m.sarcophagusUnlocked) {\n", `    {
+      const B = N296.burial; const X = B.unlock;
+      await go(B.stand, { stop: 0.08 });
+      let q = await state();
+      B.pos = [r3(q.walker.x), r3(q.walker.z)]; B.walkerY = r3(q.walker.y); B.area = q.areaId; B.stateAtArrival = q.stateId;
+      X.pos = B.pos; X.keyAt = q.inv.key.location; X.oilLit = q.m.burialOilLit === true;
+      await w.lookAt([0, -2.125, -110.25], true);
+      await e.step(30, 6);
+      X.seenLookingAtSarcophagus = await seen296();
+      X.look = await lookWord296([0, -1.75, -109.88]);
+      await e.step(12, 4);
+      X.seenBefore = await seen296();
+      if (!q.m.sarcophagusUnlocked) await still296(MODE296 === 'nokey' || MODE296 === 'dropkey' ? 'burial-nokey' : 'burial-unlock');
+      await point296('right', [0, -2.125, -110.25]);
+      await e.step(2, 2);
+      const tryIt = async (way) => {
+        const a = await press296('right');
+        await e.step(2, 2);
+        q = await state();
+        X.tries.push({ way, answers: ans296(a), done: q.m.sarcophagusUnlocked === true });
+        if (Array.isArray(a) && a.length) X.rawActs = a;
+        return q.m.sarcophagusUnlocked === true;
+      };
+      X.worked = q.m.sarcophagusUnlocked === true || await tryIt('standing press: the empty hand held before the chest, pressed once');
+      if (!X.worked) { await e.step(60, 6); X.worked = await tryIt('standing press again, one second later'); }
+      if (!X.worked) X.seenAfterFail = await seen296();
+      await upright();
+      if (MODE296 === 'nokey' || MODE296 === 'dropkey') {
+        // the drive's usual way too, once: the hand reached to the lock, one press
+        await go([0, -108.5], { stop: 0.15 });
+        await reach('right', [0, -2.0, -109.2]);
+        const a2 = await emptyHandUse('right');
+        q = await state();
+        X.usualPress = { answers: ans296(a2), unlocked: q.m.sarcophagusUnlocked === true, pos: [r3(q.walker.x), r3(q.walker.z)] };
+        X.seenAtUsualStand = await seen296();
+        await upright();
+        logStep('8', 'side_test_296_no_key', q.m.sarcophagusUnlocked !== true, 'SIDE TEST 296 ended as planned. keyLoc=' + q.inv.key.location + ' unlocked=' + q.m.sarcophagusUnlocked + ' setBacks=' + q.d.setBackCount, { walker: q.walker });
+        console.log('494XA296 | burial no key ' + JSON.stringify(X));
+        out.sideTest296 = 'ended as planned: sarcophagus met without the tomb key';
+        throw new Error('END of side test 296 (planned): sarcophagus met without the tomb key');
+      }
+      console.log('494XA296 | burial unlock ' + JSON.stringify(X));
+    }
+    let act = N296.burial.unlock.rawActs || [];
+    s = await state();
+    if (!s.m.sarcophagusUnlocked) {
+      await go([0, -108.5], { stop: 0.15 });
+      await reach('right', [0, -2.0, -109.2]);
+      act = await emptyHandUse('right');
+      s = await state();
+    }
+    if (!s.m.sarcophagusUnlocked) {
+`);
+}
+
+writeFileSync(path, t);
+console.log('494XA296 | places of Order 296 (mode ' + MODE + ') written into ' + path);

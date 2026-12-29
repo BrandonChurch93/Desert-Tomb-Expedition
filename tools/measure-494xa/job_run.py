@@ -143,6 +143,13 @@ def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
             out["generated_287"] = (g.stdout.strip() + " " + g.stderr.strip())[-300:]
             if g.returncode != 0:
                 raise RuntimeError("make-places-287.mjs failed: " + out["generated_287"])
+        # Lead Order 296: the four spots of the first-visit desktop pass (make-places-296.mjs); DTE_PLACES_296 is the mode:
+        # main (whole walk), bar (side test: pry bar left in the Key Room gears) or nokey (side test: tomb key never taken).
+        if e.get("DTE_PLACES_296"):
+            g = subprocess.run(["node", "tools/measure-494xa/make-places-296.mjs", e["DTE_PLACES_296"]], cwd="/app", capture_output=True, text=True, timeout=60)
+            out["generated_296"] = (g.stdout.strip() + " " + g.stderr.strip())[-300:]
+            if g.returncode != 0:
+                raise RuntimeError("make-places-296.mjs failed: " + out["generated_296"])
     # Scorpion's Gallery harness (tools/measure-gallery-freezes-494wh.mjs of agent/measure-494wh @ b8b23a1), byte for
     # byte, is not in the 121st's tools/: it is carried beside the overlays and copied into tools/ when asked for.
     if tool.endswith("measure-gallery-freezes-494wh.mjs"):
