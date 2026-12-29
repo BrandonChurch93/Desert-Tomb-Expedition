@@ -369,7 +369,7 @@
       ],
       "endLookAt": [
         0.0,
-        2.4,
+        2.9,
         0.6
       ],
       "vfovDeg": 50.0,
@@ -378,7 +378,7 @@
       "firstTick": 3051,
       "lastTick": 3410,
       "ticks": 360,
-      "basis": "The court is 7 wide and open to the sky, its ground at -1.2; the door slab and socket stand at z 0.15 to 0.32 and the seated figures at x -1.4 and 1.4, z 1.05 (world/layout.json). The walker is in the bent leg of the canyon from tick 3,051 (4.59, 28.55) to 3,410 (0.13, 22.18) (MEASURED) and is not drawn under a set camera. The film camera S02 (eye height, z 11 to 9, lens 32.71) stays the picture of shot m2-s3. Order 249. Second pass (Dec 29, after take 249): the first T-J (high over the canyon mouth, 0 6.2 9.8 to 0 2.6 7.4, lens 38) still showed the same front between the same canyon walls as m2-s3, so it was replaced by this low, upward view with the sky in it; 31 frames of the path drawn at 960x540 on the film tier, brightness 73.6 to 78.0, no page errors (MEASURED). Order 288: the end of the move was raised from 0 -1.0 4.8 (look 2.3) to 0 -0.8 4.6 (look 2.4), because a dune in shadow drew a dark strip along the bottom edge in the last second of take 249b; 13 frames of the new path at 960x540, brightness 74.0 to 80.2, strip gone (MEASURED)."
+      "basis": "The court is 7 wide and open to the sky, its ground at -1.2; the door slab and socket stand at z 0.15 to 0.32 and the seated figures at x -1.4 and 1.4, z 1.05 (world/layout.json). The walker is in the bent leg of the canyon from tick 3,051 (4.59, 28.55) to 3,410 (0.13, 22.18) (MEASURED) and is not drawn under a set camera. The film camera S02 (eye height, z 11 to 9, lens 32.71) stays the picture of shot m2-s3. Order 249. Second pass (Dec 29, after take 249): the first T-J (high over the canyon mouth, 0 6.2 9.8 to 0 2.6 7.4, lens 38) still showed the same front between the same canyon walls as m2-s3, so it was replaced by this low, upward view with the sky in it; 31 frames of the path drawn at 960x540 on the film tier, brightness 73.6 to 78.0, no page errors (MEASURED). Order 288: the end of the move was raised from 0 -1.0 4.8 (look 2.3) to 0 -0.8 4.6 (look 2.4), because a dune in shadow drew a dark strip along the bottom edge in the last second of take 249b; 13 frames of the new path at 960x540, brightness 74.0 to 80.2, strip gone (MEASURED). Order 298: the end look target was raised from 2.4 to 2.9 (place unchanged), because a dune in shadow still drew a small dark corner at the bottom right in the last second of take 288; 12 frames of the new path at 1280x720 on the film tier, 9 of them over the last 2 seconds, brightness 73.9 to 80.9, corner gone, no page errors (MEASURED)."
     },
     {
       "id": "S12",
