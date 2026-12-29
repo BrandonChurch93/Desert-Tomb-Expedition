@@ -434,6 +434,26 @@ def join(label: str, tree: str, limit_s: int, return_mb: int, keep_row: bool, lo
         _put_back(take, vtake, out)
         volume.commit()
         out["put_back_s"] = round(time.time() - t1, 1)
+        if btake is not None and out.get("exit") == 0:
+            # Gallery Hall's LAST LIST (Dec 29, 12:38 AM), join step 1: the pieces kept from the base take are also put
+            # into THIS take on the volume, unchanged (pieces/NN-* and status/NN.txt), so the take is whole there. They
+            # are written from the copy on the container's own disk (same bytes); the base take is only read.
+            import shutil as _sh
+            from concurrent.futures import ThreadPoolExecutor as _TP2, wait as _wait2
+            t2 = time.time()
+            kept = [(b, vtake / b.relative_to(take)) for a_, b in jobs if str(a_).startswith(str(btake))]
+            for d in sorted({str(v.parent) for _, v in kept}):
+                os.makedirs(d, exist_ok=True)
+            ex2 = _TP2(max_workers=32)
+            futs2 = [ex2.submit(_sh.copyfile, str(b), str(v)) for b, v in kept if not v.is_file() or v.stat().st_size != b.stat().st_size]
+            done2, not_done2 = _wait2(futs2, timeout=900)
+            for f in not_done2:
+                f.cancel()
+            ex2.shutdown(wait=False, cancel_futures=True)
+            volume.commit()
+            out["kept_into_take"] = {"files": len(kept), "written": len(done2), "not_done": len(not_done2), "errors": [str(f.exception())[:200] for f in done2 if f.exception()][:5],
+                                     "same_sizes": sum(1 for b, v in kept if v.is_file() and v.stat().st_size == b.stat().st_size), "seconds": round(time.time() - t2, 1),
+                                     "folders": sorted({v.parent.name for _, v in kept if v.parent.parent.name == "pieces"})}
         for row in out["delivery"].values():
             if row.get("path"):
                 row["path"] = row["path"].replace(str(take), TAKE, 1)
