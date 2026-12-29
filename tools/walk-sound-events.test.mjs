@@ -93,16 +93,25 @@ describe('Order 495cq: tools/walk-sound-events.mjs pure-Node sound-event logger'
       expect(ev.timeS).toBeLessThanOrEqual(runA.film.durationS);
     }
 
-    // Stop 2: all 174 non-silent cues are generated in audio/private/sfx/ship/ (0 missing WAVs)
-    expect(runA.film.missingCount).toBe(0);
-    expect(runA.walk.missingCount).toBe(0);
+    // Stop 2: when the git-ignored private WAV folder is present, all 174 non-silent cues have WAVs (0 missing).
+    // In clean clones without audio/private/sfx/ship/, every missing cue must still classify cleanly.
+    const shipDir = join(REPO_ROOT, 'audio/private/sfx/ship');
+    const hasPrivateShipWavs =
+      existsSync(shipDir) && readdirSync(shipDir).some((f) => /\.wav$/i.test(f));
+    if (hasPrivateShipWavs) {
+      expect(runA.film.missingCount).toBe(0);
+      expect(runA.walk.missingCount).toBe(0);
+    } else {
+      expect(runA.film.missingCount).toBeGreaterThan(0);
+      expect(runA.walk.missingCount).toBeGreaterThan(0);
+    }
     for (const missing of runA.film.missingEvents) {
       expect(typeof missing.cue).toBe('string');
       expect(typeof missing.tick).toBe('number');
       expect(typeof missing.areaId).toBe('string');
       expect(typeof missing.stateId).toBe('string');
       expect(typeof missing.reason).toBe('string');
-      expect(resolveCueWavPath(join(REPO_ROOT, 'audio/private/sfx/ship'), missing.cue)).toBeNull();
+      expect(resolveCueWavPath(shipDir, missing.cue)).toBeNull();
     }
 
     // Direct in-memory mixEventsOffline compatibility (zero WAV written)

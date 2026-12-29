@@ -33,15 +33,28 @@ describe('model files and decoders (no request leaves the site while the gallery
     expect(needing).toEqual([]);
   });
 
-  it('no loader of the site sets a decoder path or makes a Draco, KTX2 or meshopt loader of its own', () => {
+  it('no loader of the site points to an external decoder host; KTX2 uses only the in-site /basis/ transcoder', () => {
     const code = walk(join(ROOT, 'src')).filter((p) => /\.(ts|tsx)$/.test(p) && !p.endsWith('.test.ts'));
     const hits = [];
     for (const p of code) {
+      const rel = p.slice(ROOT.length + 1);
       const text = readFileSync(p, 'utf8');
-      for (const word of ['DRACOLoader', 'KTX2Loader', 'MeshoptDecoder', 'setDecoderPath', 'setTranscoderPath', 'unpkg.com']) {
-        if (text.includes(word)) hits.push(`${p.slice(ROOT.length + 1)}: ${word}`);
+      for (const word of ['DRACOLoader', 'MeshoptDecoder', 'setDecoderPath', 'unpkg.com']) {
+        if (text.includes(word)) hits.push(`${rel}: ${word}`);
+      }
+      if (text.includes('setTranscoderPath')) {
+        if (rel !== 'src/core/ktx2Runtime.ts' || /https?:\/\//i.test(text)) {
+          hits.push(`${rel}: setTranscoderPath`);
+        }
+      }
+      if (/\bnew\s+KTX2Loader\b/.test(text) && rel !== 'src/core/ktx2Runtime.ts') {
+        hits.push(`${rel}: new KTX2Loader`);
       }
     }
     expect(hits).toEqual([]);
+    expect(existsSync(join(ROOT, 'public', 'basis', 'basis_transcoder.js'))).toBe(true);
+    expect(existsSync(join(ROOT, 'public', 'basis', 'basis_transcoder.wasm'))).toBe(true);
+    const ktx2Src = readFileSync(join(ROOT, 'src', 'core', 'ktx2Runtime.ts'), 'utf8');
+    expect(ktx2Src).toContain("resolveHostedAssetUrl('/basis/')");
   });
 });

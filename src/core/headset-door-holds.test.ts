@@ -39,6 +39,8 @@ function makeHeadsetEngineHarness(blockout: BlockoutScene) {
   walkSim.state.mechanisms.pillarsFarDoorOpenProgress = 1;
   walkSim.state.mechanisms.bridgeSwingProgress = 1;
   walkSim.state.mechanisms.keyRoomDoorDropProgress = 0;
+  // Order 256 keeps the Key Room far/exit slab shut until keyRoomDoorsLockedOpen is true.
+  walkSim.state.mechanisms.keyRoomDoorsLockedOpen = true;
   blockout.syncFromWalkState(walkSim.state);
 
   const clock = new FixedClock(showcaseConfig.clock);

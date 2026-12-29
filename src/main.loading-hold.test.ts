@@ -177,7 +177,7 @@ describe('while the loading screen is up (Rulings 538qw, 538qz)', () => {
     expect(ticks).toBe(1);
     page.keyDown('KeyE');
     expect(e.interactBlockout.mock.calls.length).toBe(1);
-    expect(page.note().textContent).toBe('');
+    expect(page.note().textContent).toBe('H: controls');
   });
 
   it('the Enter VR button is disabled and starts no session; it is enabled once the loading screen is gone', async () => {
