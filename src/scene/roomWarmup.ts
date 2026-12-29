@@ -3,6 +3,7 @@ import { realNowMs } from '../core/realtime';
 import { finishDoorwayMasonry } from '../world/escape/doorwayMasonry';
 import { finishGalleryDrifts } from '../world/escape/galleryDrifts';
 import { finishFallingBlocks, finishTopplingColumn } from '../world/escape/heroLoader';
+import { finishEscapeSandCurtain, guardFloodBumpNormal } from '../world/escape/materials';
 import { finishBurialMummyLinenWeave } from '../world/burial/mummyLoader';
 import { GALLERY_LIGHTING_CONFIG } from '../world/gallery/lighting';
 
@@ -874,6 +875,42 @@ export function buildEscapeHeroBootWarmupProxies(): { meshes: THREE.Object3D[]; 
   const kingMesh = new THREE.Mesh(kingGeom, kingMat);
   kingMesh.name = 'escape_fallen_king2_phong_warmup_proxy';
   meshes.push(kingMesh);
+
+  // 6. escape_desert_sand_flood (MeshStandardMaterial + vertexColors + bumpMap + guardFloodBumpNormal)
+  const floodGeom = mkBox();
+  const floodVCount = floodGeom.attributes.position.count;
+  floodGeom.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(floodVCount * 3).fill(1), 3));
+  const floodMat = new THREE.MeshStandardMaterial({
+    name: 'escape_desert_sand_flood',
+    map, roughnessMap: orm, bumpMap: normalMap, bumpScale: 0.045,
+    color: 0xd9ba8a, vertexColors: true, roughness: 0.92, metalness: 0.0,
+  });
+  guardFloodBumpNormal(floodMat);
+  disposables.push(floodMat);
+  const floodMesh = new THREE.Mesh(floodGeom, floodMat);
+  floodMesh.name = 'escape_desert_sand_flood_warmup_proxy';
+  meshes.push(floodMesh);
+
+  // 7. escape_sand_curtain (MeshLambertMaterial + camfade_v4 custom shader)
+  const curtainGeom = mkBox();
+  const curtainMat = new THREE.MeshLambertMaterial({
+    name: 'escape_sand_curtain',
+    map, color: 0xe8d5b0, emissive: new THREE.Color(0xa68c60), emissiveIntensity: 0.48,
+    transparent: true, opacity: 0.58, side: THREE.DoubleSide, depthWrite: false,
+  });
+  finishEscapeSandCurtain(curtainMat);
+  disposables.push(curtainMat);
+  const curtainMesh = new THREE.Mesh(curtainGeom, curtainMat);
+  curtainMesh.name = 'escape_sand_curtain_warmup_proxy';
+  meshes.push(curtainMesh);
+
+  // Order 258: real Escape, Torch Holder, Offering Bowl, and Burial Mummy meshes all set
+  // receiveShadow = true (USE_SHADOWMAP program key). Match that on every boot proxy so
+  // Three.js WebGLPrograms hits 100% cache in XR instead of recompiling at keyroom_unlocked
+  // and gallery_approaching.
+  for (const obj of meshes) {
+    obj.receiveShadow = true;
+  }
 
   return {
     meshes,
