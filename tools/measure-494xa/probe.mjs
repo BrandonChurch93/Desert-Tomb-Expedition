@@ -140,7 +140,7 @@ export const PROBE_SCRIPT = `(() => {
   const longF = []; const longT = []; const pulls = []; let heapPrev = null;
   const heapNow = () => { try { return performance.memory ? performance.memory.usedJSHeapSize : null; } catch (e) { return null; } };
   if (CAUSE && window.PerformanceObserver) {
-    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.duration >= 500 && longT.length < 300) longT.push([Math.round(e.startTime), Math.round(e.duration), e.name, (e.attribution && e.attribution[0] && e.attribution[0].containerType) || '']); }).observe({ entryTypes: ['longtask'] }); } catch (e) { /* no long-task entries in this browser */ }
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (e.duration >= 400 && longT.length < 300) longT.push([Math.round(e.startTime), Math.round(e.duration), e.name, (e.attribution && e.attribution[0] && e.attribution[0].containerType) || '']); }).observe({ entryTypes: ['longtask'] }); } catch (e) { /* no long-task entries in this browser */ }
   }
   // 'calls' run only (DTE_SPLIT=calls): where the script time of a frame goes. Every WebGL2 and 2D-canvas call of the
   // page is timed as it runs and summed by call name, per area (key: p or n for presenting or not, the area id, e for
@@ -262,7 +262,7 @@ export const PROBE_SCRIPT = `(() => {
       lookForMask(now);
       const row = [Math.round(now * 10) / 10, Math.round(dt * 100) / 100, cur, Math.round(work * 100) / 100, links, Math.round(shMs)];
       if (CAUSE || SPLIT) { row.push(G.prog, G.tex, G.buf, G.vao, G.draws, G.tris); G.draws = 0; G.tris = 0; }
-      if (CAUSE) { const h = heapNow(); if (dt >= 500 && longF.length < 300) longF.push([Math.round(now), Math.round(dt), cur, Math.round(work), links, heapPrev, h]); heapPrev = h; }
+      if (CAUSE) { const h = heapNow(); if (dt >= 400 && longF.length < 300) longF.push([Math.round(now), Math.round(dt), cur, Math.round(work), links, heapPrev, h]); heapPrev = h; }
       if (CAUSE && window.__DTE__ && window.__DTE__.meshInventory && (now - lastInvT >= 1000 || dt >= 1000)) readInv(now);
       if (SPLIT) { row.push(frames, Math.round(finMs * 100) / 100); finMs = 0; }
       if (SPLIT === 'calls') {
@@ -430,4 +430,79 @@ export function splitTable(rows, samples, gpu = [], { onlyPresenting = null } = 
     finishMedianMs: med(b.fin), finishP95Ms: p95(b.fin), drawCallsMedian: med(b.draws), trianglesMedian: med(b.tris),
     drawCallsMax: b.draws.length ? Math.max(...b.draws) : null, trianglesMax: b.tris.length ? Math.max(...b.tris) : null,
   }));
+}
+
+/**
+ * Long-task run (DTE_LT=1 with DTE_CAUSE=1; Lead order file 76, Dec 28): WHAT runs inside each long task of the page
+ * (the browser's own long-task entries of 0.4 s or more, read in the page by the probe). From the browser's trace
+ * with JS CPU samples (categories devtools.timeline and disabled-by-default-v8.cpu_profiler). `trace` are the kept
+ * trace events (the sync mark and every complete event of 1 ms or more), `prof` the Profile and ProfileChunk events,
+ * `longT` the probe's entries [page ms at start, ms, name, container]. Per task: the time spent inside animation-frame
+ * callbacks (frameCbMs: the rest is outside the frame callback), the functions with the most self time and the most
+ * total time as [ms, function, file, line, column], self time by file, the heaviest stacks (leaf first), the longest
+ * trace events of the main thread inside the task, and the raw samples [microseconds after the task began, node]
+ * with the node table [id, function, file, line, column, parent] so the figures can be re-read later.
+ */
+export function longTaskProfiles(trace, prof, longT) {
+  const m = (trace || []).find((e) => typeof e.name === 'string' && e.name.startsWith('p494sync:'));
+  if (!m) return { error: 'no sync mark in the trace', tasks: [] };
+  const sync = { ts: m.ts, now: Number(m.name.slice(9)) };
+  const heads = (prof || []).filter((e) => e.name === 'Profile' && e.pid === m.pid);
+  const mine = heads.filter((e) => e.tid === m.tid);
+  const use = mine.length ? mine : heads;
+  const nodes = new Map(); const st = []; // st: [ts, node id]
+  for (const h of use) {
+    const chunks = prof.filter((e) => e.name === 'ProfileChunk' && e.pid === h.pid && e.id === h.id).sort((x, y) => x.ts - y.ts);
+    let t = (h.args && h.args.data && h.args.data.startTime) || h.ts;
+    for (const c of chunks) {
+      const d = (c.args && c.args.data) || {}; const cp = d.cpuProfile || {};
+      for (const n of cp.nodes || []) { const f = n.callFrame || {}; nodes.set(n.id, [n.id, f.functionName || '', f.url || '', f.lineNumber ?? -1, f.columnNumber ?? -1, n.parent ?? 0, f.codeType || '']); }
+      const sm = cp.samples || []; const td = d.timeDeltas || [];
+      for (let i = 0; i < sm.length; i++) { t += td[i] || 0; st.push([t, sm[i]]); }
+    }
+  }
+  st.sort((x, y) => x[0] - y[0]);
+  const main = trace.filter((e) => e.pid === m.pid && e.tid === m.tid && e.ph === 'X' && e.dur > 0);
+  const key = (n) => `${n[1] || '(anonymous)'}|${n[2]}|${n[3]}|${n[4]}`;
+  const top = (o, k) => Object.entries(o).sort((x, y) => y[1] - x[1]).slice(0, k).map(([q, v]) => [Math.round(v / 100) / 10, ...q.split('|')]);
+  const tasks = [];
+  for (const [start, dur, name, container] of longT || []) {
+    const t0 = sync.ts + (start - sync.now) * 1000; const t1 = t0 + dur * 1000;
+    const self = {}; const total = {}; const byFile = {}; const leaf = {}; const raw = []; const used = new Set(); let n = 0; let sampled = 0;
+    for (let i = 0; i < st.length; i++) {
+      const [ts, id] = st[i]; if (ts < t0 || ts >= t1) continue;
+      const w = Math.max(0, Math.min((i + 1 < st.length ? st[i + 1][0] : t1), t1) - ts); n++; sampled += w;
+      const nd = nodes.get(id) || [id, '(unknown)', '', -1, -1, 0, '']; const k = key(nd);
+      self[k] = (self[k] || 0) + w; byFile[nd[2] || `(${nd[1] || 'no file'})`] = (byFile[nd[2] || `(${nd[1] || 'no file'})`] || 0) + w; leaf[id] = (leaf[id] || 0) + w;
+      const seen = new Set(); let c = nd; let guard = 0;
+      while (c && guard++ < 400) { used.add(c[0]); const kk = key(c); if (!seen.has(kk)) { seen.add(kk); total[kk] = (total[kk] || 0) + w; } c = nodes.get(c[5]); }
+      if (raw.length < 9000) raw.push([Math.round(ts - t0), id]);
+    }
+    const stacks = Object.entries(leaf).sort((x, y) => y[1] - x[1]).slice(0, 12).map(([id, v]) => { const ch = []; let c = nodes.get(Number(id)); let g = 0; while (c && g++ < 14) { ch.push(`${c[1] || '(anonymous)'} (${String(c[2]).split('/').pop()}:${c[3]}:${c[4]})`); c = nodes.get(c[5]); } return [Math.round(v / 100) / 10, ch]; });
+    const ev = main.filter((e) => Math.min(e.ts + e.dur, t1) - Math.max(e.ts, t0) > 0);
+    const cb = ev.filter((e) => e.name === 'FireAnimationFrame').reduce((a, e) => a + Math.min(e.ts + e.dur, t1) - Math.max(e.ts, t0), 0);
+    const brief = (e) => { const d = (e.args && (e.args.data || e.args.beginData)) || {}; return [d.functionName, d.url || d.scriptName, d.lineNumber, d.columnNumber, d.type, d.timerId, d.id].filter((v) => v !== undefined && v !== '').map((v) => String(v).slice(-80)).join(' '); };
+    tasks.push({
+      startMs: start, ms: dur, name, container, frameCbMs: Math.round(cb / 100) / 10, samples: n, sampledMs: Math.round(sampled / 100) / 10,
+      selfTop: top(self, 30), totalTop: top(total, 30), selfByFile: Object.entries(byFile).sort((x, y) => y[1] - x[1]).slice(0, 12).map(([f, v]) => [Math.round(v / 100) / 10, f]),
+      stacks, events: ev.sort((x, y) => y.dur - x.dur).slice(0, 40).map((e) => [e.name, Math.round((e.ts - t0) / 100) / 10, Math.round(e.dur / 100) / 10, brief(e)]),
+      raw, nodes: [...used].map((id) => nodes.get(id)).filter(Boolean),
+    });
+  }
+  return { profiles: use.length, profileOfMainThread: mine.length > 0, samplesAll: st.length, medianSampleGapUs: st.length > 2 ? st.slice(1).map((x, i) => x[0] - st[i][0]).sort((x, y) => x - y)[Math.floor((st.length - 1) / 2)] : null, tasks };
+}
+
+/** Walks a trace buffer (JSON, "traceEvents":[...] or a bare array) event by event without making one string of it. */
+export function eachTraceEvent(buf, cb) {
+  let i = buf.indexOf('['); if (i < 0) return 0;
+  let depth = 0; let inStr = false; let esc = false; let a = -1; let n = 0;
+  for (i += 1; i < buf.length; i++) {
+    const c = buf[i];
+    if (inStr) { if (esc) esc = false; else if (c === 92) esc = true; else if (c === 34) inStr = false; continue; }
+    if (c === 34) inStr = true;
+    else if (c === 123) { if (depth === 0) a = i; depth++; }
+    else if (c === 125) { depth--; if (depth === 0 && a >= 0) { let e = null; try { e = JSON.parse(buf.toString('utf8', a, i + 1)); } catch { e = null; } if (e) { n++; cb(e); } a = -1; } }
+    else if (c === 93 && depth === 0) break;
+  }
+  return n;
 }

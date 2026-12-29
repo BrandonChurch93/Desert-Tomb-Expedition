@@ -14,7 +14,8 @@ import { chromium } from 'playwright-core';
 import { CHROMIUM_FLAGS } from '../lib/browser.mjs';
 import { RUN_SIZE } from '../lib/emulator.mjs';
 import { DRAW_FLAGS, glProbe } from './launch.mjs';
-import { PROBE_SCRIPT, summarise, causeTable, splitTable } from './probe.mjs';
+import { AsyncLocalStorage } from 'node:async_hooks';
+import { PROBE_SCRIPT, summarise, causeTable, splitTable, longTaskProfiles, eachTraceEvent } from './probe.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const [label, tool, ...toolArgs] = process.argv.slice(2);
@@ -40,6 +41,12 @@ let page = null; let samples = []; let marks = []; let rowsAll = []; let pulling
 // garbage collection and script compile (categories v8 only). It is slower than a plain run: its frame times are not rows.
 const CAUSE = !!process.env.DTE_CAUSE; const linkAll = []; let inv = []; let trace = null; let tracing = false; meta.causeRun = CAUSE;
 // A split run (DTE_SPLIT=query or finish) also asks the GPU for its own time per frame (see probe.mjs).
+// DTE_LT=1 with DTE_CAUSE=1 (Lead order file 76): the trace also holds JS CPU samples and the browser's timeline events, and
+// is kept around every long task of the page of 0.4 s or more (probe.mjs longTaskProfiles). Every page call of the drive
+// script (and, marked 'probe.', of this wrapper) is logged with the job machine's clock at its start and its end, so
+// that a task can be set against the call before it. The page's clock is tied to this one at every probe read (clock).
+const LT = CAUSE && process.env.DTE_LT === '1'; meta.longTaskRun = LT; const pageCalls = []; const clock = []; const own = new AsyncLocalStorage(); let prof = [];
+const nodeEpoch = () => performance.timeOrigin + performance.now();
 const SPLIT = process.env.DTE_SPLIT || ''; let gpuAll = []; meta.splitRun = SPLIT || null;
 // DTE_NO_FRAME_CLEAR=1: the emulator's own clear at the start of every headset frame is turned off (its documented
 // switch XRDevice.frameClearEnabled). That clear reads three values back from the GPU side and so waits for it;
@@ -55,11 +62,13 @@ const HOOK = process.env.DTE_SCENE_HOOK === '1'; meta.sceneHook = HOOK;
 const PAGE_QUERY = process.env.DTE_PAGE_QUERY || ''; meta.pageQuery = PAGE_QUERY || null;
 const SCENE_HOOK = "(() => { const T = new EventTarget(); const S = window.__P494_SCENE__ = { scenes: [], renderers: [] }; T.addEventListener('observe', (ev) => { const d = ev.detail; if (d && d.isScene) S.scenes.push(d); else if (d && d.isWebGLRenderer) S.renderers.push(d); }); window.__THREE_DEVTOOLS__ = T; })();\n";
 const SIZE_READ = "(() => ({ innerWidth: window.innerWidth, innerHeight: window.innerHeight, devicePixelRatio: window.devicePixelRatio, canvases: [...document.querySelectorAll('canvas')].map((c) => ({ width: c.width, height: c.height, clientWidth: c.clientWidth, clientHeight: c.clientHeight })) }))()";
-const pull = async () => {
+const pull = () => own.run('probe', pull1);
+const pull1 = async () => {
   if (!page || pulling || closed) return;
   pulling = true;
   try {
-    const d = await page.evaluate(() => window.__P494__ ? window.__P494__.take() : null);
+    const n0 = nodeEpoch(); const d = await page.evaluate(() => window.__P494__ ? window.__P494__.take() : null); const n1 = nodeEpoch();
+    if (LT && d && d.origin && clock.length < 5000) clock.push([Math.round(n0 * 10) / 10, Math.round((d.origin + d.now) * 10) / 10, Math.round(n1 * 10) / 10]);
     if (!meta.gl && await page.evaluate(() => !!(window.__DTE__ && window.__DTE__.info))) {
       try { meta.engineGl = (await page.evaluate(() => window.__DTE__.info())).gl; meta.gl = await glProbe(page); } catch { /* next pull */ }
     }
@@ -82,10 +91,33 @@ const writeSummary = (final) => {
     // Holds of a drive (make-torch-drive.mjs, DTE_DRIVE_HOLDS): the same split per hold, between the marks hold_start:<name> and hold_end:<name>.
     ...(SPLIT && marks.some((x) => String(x.label).startsWith('hold_start:')) ? { holds: Object.fromEntries(marks.filter((x) => String(x.label).startsWith('hold_start:')).map((x) => { const n = String(x.label).slice(11); const e1 = marks.find((y) => y.label === 'hold_end:' + n); const t1 = e1 ? e1.t : Infinity; return [n, splitTable(rowsAll.filter((r) => r[0] >= x.t && r[0] <= t1), samples, gpuAll, { onlyPresenting: true })]; })) } : {}),
     ...(SPLIT ? { split: { presenting: splitTable(rowsAll, samples, gpuAll, { onlyPresenting: true }), notPresenting: splitTable(rowsAll, samples, gpuAll, { onlyPresenting: false }) }, gpuAnswers: gpuAll.length } : {}),
-    ...(CAUSE ? { linkList: linkAll, causeTable: causeTable(rowsAll, samples, inv, trace), traceEvents: trace ? trace.length : null, traceError: meta.traceError || null, meshReadCostMs: inv.length ? inv.map((v) => v[2]).sort((x, y) => x - y)[Math.floor(inv.length / 2)] : null, meshReads: inv.length } : {}),
+    ...(CAUSE ? { linkList: linkAll, causeTable: causeTable(rowsAll, samples, inv, trace), traceEvents: trace ? (meta.traceEventsAll || trace.length) : null, ...(LT ? { longTasks: longTaskTable() } : {}), traceError: meta.traceError || null, meshReadCostMs: inv.length ? inv.map((v) => v[2]).sort((x, y) => x - y)[Math.floor(inv.length / 2)] : null, meshReads: inv.length } : {}),
   };
   writeFileSync(join(OUT, 'summary.json'), JSON.stringify(s));
   return s;
+};
+
+// Long-task run: the profile of each long task, with the page calls near it. Times of calls are ms after the task began
+// (negative = before), on the job machine's clock; the page's clock is taken as the same one (see clockLagMs: the
+// page's clock read at a probe read lies between that read's start and end on this clock by these margins).
+const longTaskTable = () => {
+  if (!trace) return null;
+  // Also every gap between frames of 0.4 s or more whose own callback took under half of it and that no long-task entry
+  // covers (a page call of the drive script that runs long gives no long-task entry in this browser: local test, order 76).
+  const q = meta.gcq || {}; const lt0 = q.longT || [];
+  const gaps = (q.longF || []).filter((f) => f[1] - f[3] >= 400 && !lt0.some((e) => Math.min(e[0] + e[1], f[0]) - Math.max(e[0], f[0] - f[1]) >= 0.5 * f[1])).map((f) => [f[0] - f[1], f[1], 'frame gap without a long-task entry', '']);
+  let lt; try { lt = longTaskProfiles(trace, prof, [...lt0, ...gaps].sort((x, y) => x[0] - y[0])); } catch (e) { return { error: String(e.message || e).slice(0, 300) }; }
+  const o = meta.pageTimeOrigin || 0;
+  for (const t of lt.tasks) {
+    const s0 = o + t.startMs; const s1 = s0 + t.ms; const rel = (c) => [c[0], Math.round((c[1] - s0) * 10) / 10, c[2] === null ? null : Math.round((c[2] - c[1]) * 10) / 10, c[3]];
+    t.callsInFlight = pageCalls.filter((c) => c[1] < s0 && (c[2] === null || c[2] > s0)).map(rel);
+    t.callsBefore = pageCalls.filter((c) => c[1] >= s0 - 2000 && c[1] < s0).slice(-12).map(rel);
+    t.callsInside = pageCalls.filter((c) => c[1] >= s0 && c[1] < s1).slice(0, 12).map(rel);
+    t.callsEndedInside = pageCalls.filter((c) => c[2] !== null && c[2] >= s0 - 50 && c[2] < s1 + 50).slice(0, 12).map(rel);
+  }
+  lt.pageCalls = pageCalls.length; lt.clockReads = clock.length;
+  if (clock.length) lt.clockLagMs = { pageAfterReadStart: Math.round(Math.min(...clock.map((c) => c[1] - c[0])) * 10) / 10, readEndAfterPage: Math.round(Math.min(...clock.map((c) => c[2] - c[1])) * 10) / 10 };
+  return lt;
 };
 
 // (3) and (4): every page of the launched browser gets the probe (and the link) before its first request.
@@ -101,7 +133,16 @@ chromium.launch = async (opts) => {
       const p = await newPage0();
       if (PAGE_QUERY) { const goto0 = p.goto.bind(p); p.goto = (url, o) => goto0(String(url) + (String(url).includes('?') ? '&' : '?') + PAGE_QUERY, o); }
       await p.addInitScript({ content: (HOOK ? SCENE_HOOK : '') + (CAUSE ? 'window.__P494_CAUSE__ = true;\n' : '') + (SPLIT ? `window.__P494_SPLIT__ = ${JSON.stringify(SPLIT)};\n` : '') + (NOCLEAR ? "(() => { const t = setInterval(() => { if (window.__EMU__) { window.__EMU__.frameClearEnabled = false; window.__P494_NOCLEAR_SET__ = true; clearInterval(t); } }, 5); })();\n" : '') + PROBE_SCRIPT });
-      if (CAUSE && !tracing) { try { await browser.startTracing(p, { categories: ['-*', 'v8', 'disabled-by-default-v8.gc', 'disabled-by-default-v8.compile', 'blink.user_timing'] }); tracing = true; } catch (e) { meta.traceError = String(e.message || e).slice(0, 200); } }
+      if (CAUSE && !tracing) { try { await browser.startTracing(p, { categories: LT ? ['-*', 'devtools.timeline', 'disabled-by-default-v8.cpu_profiler', 'blink.user_timing'] : ['-*', 'v8', 'disabled-by-default-v8.gc', 'disabled-by-default-v8.compile', 'blink.user_timing'] }); tracing = true; } catch (e) { meta.traceError = String(e.message || e).slice(0, 200); } }
+      if (LT) {
+        const wrap = (obj, name, tag) => { const f0 = obj && obj[name]; if (typeof f0 !== 'function') return; obj[name] = function (...a) {
+          const rec = [(own.getStore() ? 'probe.' : '') + tag, nodeEpoch(), null, String(a[0] === undefined ? '' : a[0]).replace(/\s+/g, ' ').slice(0, 100)]; if (pageCalls.length < 300000) pageCalls.push(rec);
+          const done = () => { rec[2] = nodeEpoch(); }; let r; try { r = f0.apply(this, a); } catch (e) { done(); throw e; }
+          if (r && typeof r.then === 'function') r.then(done, done); else done(); return r; }; };
+        for (const n of ['evaluate', 'evaluateHandle', 'waitForFunction', 'waitForSelector', 'click', 'goto', 'screenshot', '$eval', '$$eval', 'reload', 'setViewportSize', 'focus', 'dispatchEvent', 'bringToFront']) wrap(p, n, n);
+        for (const n of ['press', 'down', 'up', 'type', 'insertText']) wrap(p.keyboard, n, 'keyboard.' + n);
+        for (const n of ['move', 'down', 'up', 'click', 'wheel']) wrap(p.mouse, n, 'mouse.' + n);
+      }
       const cdp = await context.newCDPSession(p);
       await cdp.send('Network.enable');
       await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
@@ -124,8 +165,9 @@ chromium.launch = async (opts) => {
     return context;
   };
   const close0 = browser.close.bind(browser);
-  browser.close = async () => {
-    await pull();
+  browser.close = () => own.run('probe', close1);
+  const close1 = async () => {
+    await pull1();
     if (!meta.gl) { try { meta.engineGl = (await page.evaluate(() => window.__DTE__.info())).gl; meta.gl = await glProbe(page); } catch (e) { meta.glError = String(e.message || e).slice(0, 200); } }
     try { meta.pageSearch = await page.evaluate(() => window.location.search); } catch (e) { meta.pageSearch = 'UNREADABLE'; }
     // Lead order of Dec 28 1:22 PM (orders file 60): the window size is read back from the page, not taken from the setting; one still at the end.
@@ -133,7 +175,11 @@ chromium.launch = async (opts) => {
     try { await page.screenshot({ path: join(OUT, 'end-1.png'), timeout: 15000 }); meta.endStill = 'end-1.png'; } catch (e) { meta.endStillError = String(e.message || e).slice(0, 200); }
     if (CAUSE) { try { meta.progUse = await page.evaluate(() => window.__P494__.uses()); } catch (e) { meta.progUseError = String(e.message || e).slice(0, 200); } }
     try { meta.harnessCost = await page.evaluate(() => window.__P494__.harnessCost()); } catch (e) { meta.harnessCostError = String(e.message || e).slice(0, 200); }
-    if (tracing) { try { const buf = await browser.stopTracing(); const j = JSON.parse(buf.toString('utf8')); trace = Array.isArray(j) ? j : (j.traceEvents || []); } catch (e) { meta.traceError = String(e.message || e).slice(0, 200); } }
+    if (tracing && LT) {
+      // The trace of a long-task run can be larger than one string may be: it is read event by event, and only the sync
+      // mark, the complete events of 1 ms or more, the garbage-collection events and the CPU profile are kept.
+      try { const buf = await browser.stopTracing(); meta.traceBytes = buf.length; const keep = []; meta.traceEventsAll = eachTraceEvent(buf, (e) => { if (e.name === 'Profile' || e.name === 'ProfileChunk') prof.push(e); else if ((e.ph === 'X' && e.dur >= 1000) || e.name === 'MajorGC' || e.name === 'MinorGC' || (typeof e.name === 'string' && e.name.startsWith('p494sync:'))) keep.push(e); }); trace = keep; meta.traceKept = keep.length; meta.profEvents = prof.length; } catch (e) { meta.traceError = String(e.message || e).slice(0, 200); }
+    } else if (tracing) { try { const buf = await browser.stopTracing(); const j = JSON.parse(buf.toString('utf8')); trace = Array.isArray(j) ? j : (j.traceEvents || []); } catch (e) { meta.traceError = String(e.message || e).slice(0, 200); } }
     closed = true;
     const s = writeSummary(true);
     console.log(`494XA | ${label} | draw ${draw} | renderer ${meta.gl?.unmaskedRenderer} | presenting frames ${s.presenting.all.frames} median ${s.presenting.all.medianMs} p95 ${s.presenting.all.p95Ms} worst ${s.presenting.all.worstMs} | wall ${s.wallS} s`);
