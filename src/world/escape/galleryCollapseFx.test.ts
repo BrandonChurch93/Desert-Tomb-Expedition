@@ -76,4 +76,27 @@ describe('EscapeGalleryCollapseController (rear gallery torches & firelight)', (
       warnSpy.mockRestore();
     }
   });
+
+  it('Order 248: escape_fallen_statue_shards keeps only the 42 grounded floor shards with zero frozen mid-air flecks', () => {
+    const scene = new THREE.Scene();
+    const escapeAnchor = new THREE.Group();
+    scene.add(escapeAnchor);
+
+    const ctrl = new EscapeGalleryCollapseController(42);
+    ctrl.apply(escapeAnchor, true, 0.55);
+    const shards = scene.getObjectByName('escape_fallen_statue_shards') as THREE.Mesh | undefined;
+    expect(shards).toBeDefined();
+    const pos = shards!.geometry.getAttribute('position');
+    const idx = shards!.geometry.getIndex();
+    expect(idx).not.toBeNull();
+    // 42 grounded floor shards * 6 tris = 252 tris (756 indices), zero mid-air pebbles
+    expect(idx!.count / 3).toBe(252);
+    let maxY = -Infinity;
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i);
+      if (y > maxY) maxY = y;
+    }
+    expect(maxY).toBeLessThanOrEqual(-2.45);
+    ctrl.dispose();
+  });
 });
