@@ -15,8 +15,8 @@ describe('KTX2 playable pilot (Order 196)', () => {
     resetKtx2RuntimeForTest();
   });
 
-  it('ships all 33 standalone KTX2 maps, the KTX2 corridors GLB, and local Basis transcoder files', () => {
-    expect(PLAYABLE_KTX2_STEMS.size).toBe(33);
+  it('ships all manifest standalone KTX2 maps, the KTX2 corridors GLB, and local Basis transcoder files', () => {
+    expect(PLAYABLE_KTX2_STEMS.size).toBeGreaterThanOrEqual(54);
     for (const stem of PLAYABLE_KTX2_STEMS) {
       const ktx2Path = resolve(ROOT, 'public/assets-playable', `${stem}.ktx2`);
       expect(existsSync(ktx2Path), `missing ${ktx2Path}`).toBe(true);
@@ -27,7 +27,7 @@ describe('KTX2 playable pilot (Order 196)', () => {
     expect(existsSync(resolve(ROOT, 'public/basis/basis_transcoder.wasm'))).toBe(true);
   });
 
-  it('resolves raw /assets, /assets-playable, and subfolder-anchored URLs to .ktx2 for pilot maps only', () => {
+  it('resolves raw /assets, /assets-playable, and subfolder-anchored URLs to .ktx2 for manifest maps only', () => {
     expect(resolvePlayableKtx2Url('/assets/gallery/kings/king2/king2_albedo.webp')).toBe(
       '/assets-playable/gallery/kings/king2/king2_albedo.ktx2',
     );
@@ -36,6 +36,15 @@ describe('KTX2 playable pilot (Order 196)', () => {
     );
     expect(resolvePlayableKtx2Url('https://example.com/sub/assets-playable/bridge_keyroom/metal_orm.webp')).toBe(
       'https://example.com/sub/assets-playable/bridge_keyroom/metal_orm.ktx2',
+    );
+    expect(resolvePlayableKtx2Url('/assets/hands/hands_albedo_playable.webp')).toBe(
+      '/assets-playable/hands/hands_albedo.ktx2',
+    );
+    expect(resolvePlayableKtx2Url('/assets/tools/torch/maps/torch_albedo.png')).toBe(
+      '/assets-playable/tools/torch/maps/torch_albedo.ktx2',
+    );
+    expect(resolvePlayableKtx2Url('/assets/hands/canvas_satchel_albedo.webp')).toBe(
+      '/assets-playable/hands/canvas_satchel_albedo.ktx2',
     );
     expect(resolvePlayableKtx2Url('/assets/camp/camp_sand_albedo.webp')).toBeNull();
     expect(resolvePlayableKtx2Url('/assets/gallery/kings/king2/king2.glb')).toBeNull();
