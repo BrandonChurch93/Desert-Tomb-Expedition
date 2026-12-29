@@ -1,6 +1,6 @@
 # Order 261: hands-only walk against controllers walk on join/candidate-175-batch @ ce4da32e8a8b, both on ONE host
 
-Written 6:53 AM MST Dec 29 by the GPU helper (job 494xa). Software headset session on a cloud T4 (headset emulator in a headless browser, 1280x720 window). No real headset, not a physical Quest; real Quest 3 UNKNOWN. All figures MEASURED unless marked.
+Written 6:51 AM MST Dec 29 by the GPU helper (job 494xa). Software headset session on a cloud T4 (headset emulator in a headless browser, 1280x720 window). No real headset, not a physical Quest; real Quest 3 UNKNOWN. All figures MEASURED unless marked.
 
 One call (fc-01MB10A8DYK1NHB6PJA5R22N99, exit 0, host 352 GB, ended 6:49:54 AM, app stopped). Same driver for both walks (tools/emulator-full-playthrough-494tc-touch-walltorches.generated.mjs): first with the argument "hand" (tracked hands, arm-swing walking, touch), then with "controller". Same build (code hash f9a070bc3175), same hitch logging in both (frame times, long tasks, link and texture probes). Order in the call: hands first, controllers second (STATED: an order effect cannot be ruled out; one walk of each, so run-to-run spread is not shown by this call).
 
@@ -39,7 +39,7 @@ What differs between the two ways of playing, in same-call terms:
 
 6. Controllers only: Bridge crossing 380 ms, Key Room trap active 285 ms, Gallery way in 785 and 366 ms (all inside the hand-off).
 
-STATED: the long hand-off frames with nothing linked or loaded under them (hands 842, 695, 811; controllers 785) have fallen in different places in every run of Orders 257, 259, 260 and 261, so by this measure they are not tied to a way of playing. One walk of each cannot show that hands-only play is better or worse than controllers.
+STATED: the long hand-off frames with nothing linked or loaded under them (hands 842, 695, 811; controllers 785) fell in different places in the runs of Orders 259, 260 and 261 that had one (Gallery way in, Bridge extended and Gallery escape run before; Pillars lit, Burial lid, escape start and Gallery way in here), so by this measure they are not tied to a way of playing. One walk of each cannot show that hands-only play is better or worse than controllers.
 
 Console: 2 warnings in each walk (glGenerateMipmap once; "Can't change size while VR device is presenting" once at the end); 0 errors.
 
