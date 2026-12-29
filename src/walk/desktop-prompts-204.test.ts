@@ -125,7 +125,7 @@ describe('Order 204 + 210: desktop floating prompts reach, centering, and contro
     expect(lampPrompt).toBeDefined();
     expect(lampPrompt!.walkerDistanceM).toBeLessThanOrEqual(1.25);
 
-    // Tomb Door Sun Disc recess (with lit torch)
+    // Tomb Door Sun Disc recess (with lit torch so Order 232's unlit-torch reminder does not appear)
     s.tools.inventory.torch.lit = true;
     s.areaId = '2';
     s.walker.x = 0;

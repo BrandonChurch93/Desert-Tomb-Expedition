@@ -10,8 +10,10 @@
 import { MESSAGE_VISUAL_STYLE, type ToolSystemState, type WorldMessagePlacement } from '../../hands/tools';
 import { CAMP_OIL_LAMP } from './spec';
 
-/** The line, word for word as the ruling gives it, in the pattern of the camp's own "Take the pry bar." */
+/** The line for tracked hands, word for word as Ruling 538pd gives it. */
 export const CAMP_LAMP_TOUCH_WORDS = 'Touch the torch to the lamp flame.';
+/** The line for controllers (Order 232): trigger pull or touching the flame lights the held unlit torch. */
+export const CAMP_LAMP_CONTROLLER_WORDS = 'Pull trigger or touch lamp to light torch.';
 /**
  * Near the lamp: from the walker to the flame, on the ground. The builder's number: the 2.5 m inside which the
  * scene draws a `take` line at all (src/scenes/blockoutCore.ts, syncWorldMessages); from further off the line
@@ -25,20 +27,24 @@ export const CAMP_LAMP_TOUCH_WORDS_UP_M = 0.35;
 export type CampHandKind = 'controller' | 'hand';
 
 export function isCampLampTouchWords(msg: { readonly thing: string; readonly kind: string; readonly text: string }): boolean {
-  return msg.thing === 'torch' && msg.kind === 'take' && msg.text === CAMP_LAMP_TOUCH_WORDS;
+  return (
+    msg.thing === 'torch' &&
+    msg.kind === 'take' &&
+    (msg.text === CAMP_LAMP_TOUCH_WORDS || msg.text === CAMP_LAMP_CONTROLLER_WORDS)
+  );
 }
 
 /**
  * The line as it stands this frame, or null. `handsAre` is what the session's hands are: the hand that holds the
  * torch, or the other hand when the headset has lost sight of that one; null when it sees neither, or outside a
- * session. The line stands while the hands are tracked hands, the torch is unlit in one of them, and the walker is
- * within `CAMP_LAMP_TOUCH_WORDS_NEAR_M` of the flame.
+ * session. The line stands while the torch is unlit in a hand and the walker is within
+ * `CAMP_LAMP_TOUCH_WORDS_NEAR_M` of the flame, using tracked-hand or controller wording to match `handsAre`.
  */
 export function campLampTouchWords(
   state: { readonly tools: ToolSystemState; readonly walker: { readonly x: number; readonly z: number } },
   handsAre: CampHandKind | null,
 ): WorldMessagePlacement | null {
-  if (handsAre !== 'hand') return null;
+  if (handsAre !== 'hand' && handsAre !== 'controller') return null;
   const torch = state.tools.inventory.torch;
   if (torch.lit || (torch.location !== 'main_hand' && torch.location !== 'other_hand')) return null;
   const f = CAMP_OIL_LAMP.firePoint;
@@ -47,7 +53,7 @@ export function campLampTouchWords(
   return {
     thing: 'torch',
     kind: 'take',
-    text: CAMP_LAMP_TOUCH_WORDS,
+    text: handsAre === 'hand' ? CAMP_LAMP_TOUCH_WORDS : CAMP_LAMP_CONTROLLER_WORDS,
     worldPosition: [f[0], f[1] + CAMP_LAMP_TOUCH_WORDS_UP_M, f[2]],
     atReadingDistance: true,
     strongShadow: true, // the camp stands in daylight: the stronger shadow, as its "Take the pry bar." has

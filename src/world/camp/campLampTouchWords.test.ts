@@ -377,5 +377,9 @@ describe('the camp lamp\'s words for tracked hands (Ruling 538pd item 3)', () =>
  * What the scene drew in these two plays on the base (join/candidate-494pd-494pe @ 51c2ef23), before the line
  * existed: MEASURED by this file's own run there and written down here, so the same plays show the same after.
  */
-const CONTROLLER_LINES_AS_BUILT: string[] = ['Squeeze to take the torch.', 'Squeeze to take the sun disc.'];
+const CONTROLLER_LINES_AS_BUILT: string[] = [
+  'Squeeze to take the torch.',
+  'Squeeze to take the sun disc.',
+  'Pull trigger or touch lamp to light torch.',
+];
 const KEYS_LINES_AS_BUILT: string[] = ['E: Take torch', 'E: Take sun disc (to satchel)', 'E: Light torch at lantern'];

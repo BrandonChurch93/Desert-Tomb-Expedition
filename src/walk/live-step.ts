@@ -736,6 +736,11 @@ export function stepLiveTicks(
   return steps;
 }
 
+/** Order 232: short reminder shown in desktop, controllers, and tracked hands if the player heads into the canyon or reaches the tomb door with an unlit torch. */
+export const UNLIT_TORCH_CANYON_REMINDER_TEXT = 'Light your torch at the camp oil lamp.';
+/** Z threshold in Area 1 (south of Dig Camp ~52-55, heading toward the canyon mouth at z = 28.553) where the unlit-torch reminder begins. */
+export const UNLIT_TORCH_CANYON_REMINDER_Z = 36;
+
 /** Plain-language Gallery Scorpion cue (no key names: works for desktop, controllers, and tracked hands). */
 export const SCORPION_TORCH_CUE_TEXT = 'Hold your lit torch in hand to drive it back; strike with the pry bar.';
 
@@ -1596,6 +1601,31 @@ export function liveInteractionPrompts(
       else if (bestCrateTool === 'prybar') addDesktopCentered('prybar', 'E: Take pry bar');
       else if (bestCrateTool === 'disc') addDesktopCentered('disc', 'E: Take sun disc (to satchel)');
     }
+  }
+  if (
+    !m.escapeActive &&
+    !state.tools.inventory.torch.lit &&
+    isToolWithWalker(state.tools.inventory.torch, true) &&
+    ((state.areaId === '1' && w.z <= UNLIT_TORCH_CANYON_REMINDER_Z) ||
+      state.areaId === '2' ||
+      state.areaId === '3' ||
+      state.areaId === '4')
+  ) {
+    const fx = -Math.sin(w.yaw);
+    const fz = -Math.cos(w.yaw);
+    const y = w.y + eyeHeightM - 0.15;
+    const d = Math.min(1.35, clearReadDistanceM(w.x, y, w.z, fx, fz));
+    out.push({
+      thing: 'torch',
+      kind: 'leftBehind',
+      text: UNLIT_TORCH_CANYON_REMINDER_TEXT,
+      worldPosition: [w.x + fx * d, y, w.z + fz * d],
+      atReadingDistance: true,
+      strongShadow,
+      style: MESSAGE_VISUAL_STYLE,
+      walkerDistanceM: d,
+      opacity: 1,
+    });
   }
   if (
     !inSession &&
