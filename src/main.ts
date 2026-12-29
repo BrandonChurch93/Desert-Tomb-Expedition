@@ -6,6 +6,8 @@ import { loadConfigInPage } from './core/config';
 import { Engine, type SceneKind } from './core/engine';
 import { notifySessionFrame, yieldNextFrame } from './core/frameYield';
 import {
+  allowEarlyEnterVr,
+  isEarlyEnterVrAllowed,
   isEnterVrAllowed,
   isPrepared,
   onEnterVrAllowed,
@@ -208,7 +210,14 @@ async function attachWebXRButton(engine: Engine, mode: string): Promise<void> {
   });
   let prepareStatusEl: HTMLElement | null = null;
   const prepareCtrl = createPrepareCardController({
-    prepare: { prepareAllAreas, onPrepareProgress, isPrepared, isEnterVrAllowed, onEnterVrAllowed },
+    prepare: {
+      prepareAllAreas,
+      onPrepareProgress,
+      isPrepared,
+      isEnterVrAllowed,
+      isEarlyEnterVrAllowed,
+      onEnterVrAllowed,
+    },
     loadingUp: loadingIsUp(),
     webdriver: isWebdriver,
     onUpdate: (state) => {
@@ -526,14 +535,23 @@ async function start() {
     if (engine.blockout) {
       dte.prepared = false;
       registerAreaPreparer(async (reportProgress) => {
-        engine.setHeadsetPrewarmActive(true);
+        if (!engine.inSession) {
+          engine.setHeadsetPrewarmActive(true);
+        }
         try {
-          await engine.blockout!.prepareAllAreasForHeadset((f) => reportProgress(f * 0.65));
+          await engine.blockout!.prepareAllAreasForHeadset(
+            (f) => reportProgress(f * 0.65),
+            () => engine.inSession,
+          );
         } finally {
           engine.setHeadsetPrewarmActive(false);
         }
-        engine.blockout?.escapeUnit?.flushMapUploads(engine.renderer);
-        await engine.warmupHeadsetAllAreas((f) => reportProgress(0.65 + f * 0.35));
+        if (!engine.inSession) {
+          engine.blockout?.escapeUnit?.flushMapUploads(engine.renderer);
+          await engine.warmupHeadsetAllAreas((f) => reportProgress(0.65 + f * 0.35));
+        } else {
+          reportProgress(1);
+        }
         dte.prepared = true;
       });
     }
@@ -620,6 +638,7 @@ async function start() {
           }).then(() => {
             campGateOpen = true;
             clearLoading();
+            allowEarlyEnterVr();
             void yieldNextFrame().then(() => {
               void xrAttachDone.then(() => {
                 if (document.getElementById('xr-enter')) {

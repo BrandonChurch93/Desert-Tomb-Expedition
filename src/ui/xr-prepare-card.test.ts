@@ -8,6 +8,8 @@ import {
   type PrepareCardUiState,
 } from './xr-prepare-card';
 import {
+  allowEarlyEnterVr,
+  isEarlyEnterVrAllowed,
   isEnterVrAllowed,
   isPrepared,
   onEnterVrAllowed,
@@ -219,6 +221,52 @@ describe('createPrepareCardController', () => {
     expect(latest.disabled).toBe(false);
     expect(latest.buttonLabel).toBe(XR_ENTER_STILL_PREPARING_LABEL);
     expect(latest.statusText).toBe('Preparing the tomb, 72%');
+    ctrl.dispose();
+    resetAreaPreparerForTests();
+  });
+
+  it('Order 215: enables Enter VR with standard label as soon as allowEarlyEnterVr fires while keeping progress line until full prep completes', async () => {
+    resetAreaPreparerForTests();
+    let release!: () => void;
+    let reportFn!: (f: number) => void;
+    registerAreaPreparer((report) => {
+      reportFn = report;
+      return new Promise<void>((res) => { release = res; });
+    });
+    let latest!: PrepareCardUiState;
+    const ctrl = createPrepareCardController({
+      prepare: {
+        prepareAllAreas,
+        onPrepareProgress,
+        isPrepared,
+        isEnterVrAllowed,
+        isEarlyEnterVrAllowed,
+        onEnterVrAllowed,
+      },
+      loadingUp: true,
+      webdriver: false,
+      onUpdate: (s) => { latest = s; },
+    });
+
+    ctrl.start();
+    expect(latest.disabled).toBe(true);
+
+    // Boot finishes: #loading clears and early Enter VR is allowed
+    ctrl.setLoadingUp(false);
+    allowEarlyEnterVr();
+    reportFn(0.15);
+    expect(latest.disabled).toBe(false);
+    expect(latest.buttonLabel).toBe(XR_ENTER_LABEL);
+    expect(latest.statusText).toBe('Preparing the tomb, 15%');
+    expect(latest.prepared).toBe(false);
+
+    release();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(latest.disabled).toBe(false);
+    expect(latest.buttonLabel).toBe(XR_ENTER_LABEL);
+    expect(latest.statusText).toBe('');
+    expect(latest.prepared).toBe(true);
     ctrl.dispose();
     resetAreaPreparerForTests();
   });
