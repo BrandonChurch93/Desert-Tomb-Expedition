@@ -11,6 +11,9 @@ print(f"walk: {sum(1 for x in st if x.get('ok'))}/{len(st)} steps PASS | complet
 for x in st:
     if not x.get('ok'): print('  FAILED STEP:', x.get('area'), x.get('step'), str(x.get('detail'))[:200])
 print('address:', s.get('pageSearch'), '| window start', (s.get('pageSizeStart') or {}).get('innerWidth'), 'x', (s.get('pageSizeStart') or {}).get('innerHeight'), '| browser', s.get('browserVersion'))
+ew = s.get('enterWait') or {}; wa = ew.get('whenActive') if isinstance(ew.get('whenActive'), dict) else {}; ap = ew.get('atPress') if isinstance(ew.get('atPress'), dict) else {}
+print(f"Enter VR wait: limit {ew.get('limitS')} s | active {ew.get('active')} after {ew.get('waitedS')} s (page clock {wa.get('pageMs')} ms) | button '{ap.get('button')}' disabled {ap.get('disabled')} | prepare line '{ap.get('prepareLine')}' | __areasPrepared {ap.get('areasPrepared')} __DTE__.prepared {ap.get('dtePrepared')} | at start: {json.dumps(ew.get('atStart'))[:300]} {ew.get('error', '')}")
+print('ready flag wait:', json.dumps(s.get('readyWait'))[:400])
 lf = s.get('presenting', {}).get('longFrames') or []
 print('probe frames over 1 s:', len([f for f in lf if f['ms'] > 1000]), '| worst', max([f['ms'] for f in lf], default=None), '|', [(f['ms'], f['area'], f['state']) for f in lf if f['ms'] > 1000])
 if not r: print('NO sessionReport record in the summary'); sys.exit(1)

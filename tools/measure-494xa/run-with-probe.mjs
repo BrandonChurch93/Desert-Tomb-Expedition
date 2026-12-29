@@ -71,6 +71,13 @@ const PAGE_QUERY = process.env.DTE_PAGE_QUERY || ''; meta.pageQuery = PAGE_QUERY
 // touched. Kept: how long the page took to say ready, and the flag's value when the button was pressed.
 const READY = process.env.DTE_READY || ''; meta.readyExpr = READY || null;
 const SREP = /(^|&)sessionReport=1(&|$)/.test(PAGE_QUERY); meta.sessionReportRead = SREP; let ending = false;
+// Lead order file 79 (Dec 28, 5:30 PM): the Enter VR button can be inactive while the page prepares (it becomes active when
+// prepare ends, or after 90 s as "Enter VR (still preparing)"). The drive's own wait for the button (#xr-enter) then also
+// waits, up to DTE_ENTER_WAIT_S seconds (100 in a Session report or ready-flag run, else off), until the button is
+// there and not disabled. Kept in enterWait: the seconds waited, the page's clock then, the button's and the card's
+// text, the prepare line, and what the page's prepared flags said when the button was pressed. The drive is not touched.
+const ENTER_WAIT = Number(process.env.DTE_ENTER_WAIT_S ?? ((SREP || READY) ? 100 : 0)); meta.enterWaitLimitS = ENTER_WAIT || null;
+const ENTER_READ = "(() => { const g = (i) => document.getElementById(i); const b = g('xr-enter'), n = g('xr-needs'), ps = g('xr-prepare-status'); let d = null; try { d = window.__DTE__ ? window.__DTE__.prepared : undefined; } catch (e) { d = 'ERROR'; } return { pageMs: Math.round(performance.now()), button: b ? b.textContent : null, disabled: b ? !!b.disabled : null, prepareLine: ps ? ps.textContent : null, card: n ? n.textContent.slice(0, 400) : null, areasPrepared: String(window.__areasPrepared), dtePrepared: String(d) }; })()";
 const SREP_READ = "(() => { const g = (i) => document.getElementById(i); const l = g('xr-session-report-link'), pn = g('xr-session-report-panel'), b = g('xr-session-report-body'); let stored = null; try { stored = localStorage.getItem('dte.xrSessionReport.v1'); } catch (e) { stored = 'UNREADABLE ' + e.message; } const rect = (el) => { if (!el) return null; const q = el.getBoundingClientRect(); return [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]; }; let presenting = null; try { presenting = !!window.__DTE__.sessionReport().presenting; } catch (e) { presenting = 'UNREADABLE'; } return { link: !!l, linkShown: !!l && getComputedStyle(l).display !== 'none', linkText: l ? l.textContent : null, linkRect: rect(l), panel: !!pn, panelShown: !!pn && getComputedStyle(pn).display !== 'none', panelRect: rect(pn), body: b ? b.textContent : null, stored, presenting, enterText: g('xr-enter') ? g('xr-enter').textContent : null, needsRect: rect(g('xr-needs')), search: location.search, webdriver: navigator.webdriver, inner: [window.innerWidth, window.innerHeight] }; })()";
 const sessionReportRead = async (p) => {
   const r = {}; const errs = []; const onErr = (e) => errs.push(String((e && e.message) || e).slice(0, 200)); p.on('pageerror', onErr);
@@ -176,19 +183,27 @@ chromium.launch = async (opts) => {
     const newPage0 = context.newPage.bind(context);
     context.newPage = async () => {
       const p = await newPage0();
-      if (READY) {
+      if (READY || ENTER_WAIT) {
         const wfs0 = p.waitForSelector.bind(p); const click0 = p.click.bind(p);
         p.waitForSelector = async (sel, o) => {
-          if (sel === '#xr-enter' && !meta.readyWait) await own.run('probe', async () => {
+          if (READY && sel === '#xr-enter' && !meta.readyWait) await own.run('probe', async () => {
             const t0 = Date.now(); const rw = meta.readyWait = { expr: READY, ok: false };
             try { rw.atStart = await p.evaluate(`(() => { try { return String(${READY}); } catch (e) { return 'ERROR ' + e.message; } })()`); } catch (e) { rw.atStart = 'UNREADABLE'; }
             try { await p.waitForFunction(`(() => { try { return !!(${READY}); } catch (e) { return false; } })()`, null, { timeout: Number(process.env.DTE_READY_S || 300) * 1000, polling: 100 }); rw.ok = true; } catch (e) { rw.error = String((e && e.message) || e).split('\n')[0].slice(0, 200); }
             rw.waitMs = Date.now() - t0;
             try { rw.pageMsAtReady = await p.evaluate(() => Math.round(performance.now())); rw.card = await p.evaluate(() => { const n = document.getElementById('xr-needs'); const b = document.getElementById('xr-enter'); return { card: n ? n.textContent.slice(0, 300) : null, button: b ? b.textContent : null, disabled: b ? !!b.disabled : null }; }); } catch (e) { /* kept as far as read */ }
           });
+          if (ENTER_WAIT && sel === '#xr-enter' && !meta.enterWait) await own.run('probe', async () => {
+            const t0 = Date.now(); const ew = meta.enterWait = { limitS: ENTER_WAIT, active: false };
+            try { ew.atStart = await p.evaluate(ENTER_READ); } catch (e) { ew.atStart = 'UNREADABLE'; }
+            try { await p.waitForFunction(() => { const b = document.getElementById('xr-enter'); return !!b && !b.disabled; }, null, { timeout: ENTER_WAIT * 1000, polling: 100 }); ew.active = true; } catch (e) { ew.error = String((e && e.message) || e).split('\n')[0].slice(0, 200); }
+            ew.waitedS = Math.round((Date.now() - t0) / 100) / 10;
+            try { ew.whenActive = await p.evaluate(ENTER_READ); } catch (e) { ew.whenActive = 'UNREADABLE'; }
+          });
           return wfs0(sel, o);
         };
         p.click = async (sel, o) => {
+          if (sel === '#xr-enter' && meta.enterWait && meta.enterWait.atPress === undefined) { try { meta.enterWait.atPress = await own.run('probe', () => p.evaluate(ENTER_READ)); } catch (e) { meta.enterWait.atPress = 'UNREADABLE'; } }
           if (sel === '#xr-enter' && meta.readyWait && meta.readyWait.atPress === undefined) { try { meta.readyWait.atPress = await own.run('probe', () => p.evaluate(`(() => { try { return String(${READY}); } catch (e) { return 'ERROR ' + e.message; } })()`)); } catch (e) { meta.readyWait.atPress = 'UNREADABLE'; } }
           return click0(sel, o);
         };
