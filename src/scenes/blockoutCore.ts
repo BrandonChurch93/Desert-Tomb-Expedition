@@ -1766,6 +1766,48 @@ export class BlockoutSceneCore {
     })();
   }
 
+  /**
+   * Pre-headset full-speed preparation: downloads and builds every deferred area
+   * behind the Enter VR card without the desktop walk-order hold timers.
+   * Safe to call multiple times; `triggerGroupById` deduplicates each group.
+   */
+  async prepareAllAreasForHeadset(onProgress?: (fraction: number) => void): Promise<void> {
+    if (!this.deferInterior || this.disposed) {
+      onProgress?.(1);
+      return;
+    }
+    this.prefetchChainStarted = true;
+    await this.firstCampReady;
+    if (this.disposed) return;
+
+    const groups: readonly string[] = ['camp_extras', ...BlockoutSceneCore.WALK_PREFETCH_ORDER];
+    const total = groups.length;
+    let completed = 0;
+    let nextIdx = 0;
+    onProgress?.(0);
+
+    const workerCount = Math.min(4, total);
+    const worker = async (): Promise<void> => {
+      while (!this.disposed) {
+        const idx = nextIdx++;
+        if (idx >= total) return;
+        const id = groups[idx];
+        try {
+          await this.triggerGroupById(id, null);
+        } catch (err) {
+          console.warn(`[prepare] group "${id}" failed during pre-headset prep:`, err);
+        }
+        completed += 1;
+        onProgress?.(completed / total);
+      }
+    };
+
+    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+    if (!this.disposed) {
+      onProgress?.(1);
+    }
+  }
+
   /** Live-mode hook: ensures camp extras and walk-order prefetch chain are running (idempotent). */
   startPostFirstFrameAssets(walkerZ: number | null = null): void {
     if (!this.deferInterior) return;
