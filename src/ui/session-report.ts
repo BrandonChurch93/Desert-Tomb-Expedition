@@ -36,6 +36,7 @@ export interface SessionReport {
   reason: 'session_end' | 'escape_finished';
   userAgent: string;
   reportedFrameRate: number | null;
+  renderScale?: number | null;
   areas: AreaReportRow[];
 }
 
@@ -81,19 +82,31 @@ export class SessionReportRecorder {
   private buckets = new Map<string, AreaBucket>();
   private lastTimeMs: number | null = null;
   private reportedFrameRate: number | null = null;
+  private renderScale: number | null = null;
   private userAgent: string;
 
-  constructor(userAgent: string, reportedFrameRate?: number | null) {
+  constructor(userAgent: string, reportedFrameRate?: number | null, renderScale?: number | null) {
     this.userAgent = userAgent || 'unknown';
     this.setReportedFrameRate(reportedFrameRate);
+    this.setRenderScale(renderScale);
   }
 
-  reset(userAgent?: string, reportedFrameRate?: number | null): void {
+  reset(userAgent?: string, reportedFrameRate?: number | null, renderScale?: number | null): void {
     this.buckets.clear();
     this.lastTimeMs = null;
     this.reportedFrameRate = null;
+    this.renderScale = null;
     if (typeof userAgent === 'string' && userAgent.length > 0) this.userAgent = userAgent;
     this.setReportedFrameRate(reportedFrameRate);
+    this.setRenderScale(renderScale);
+  }
+
+  setRenderScale(scale?: number | null): void {
+    if (typeof scale === 'number' && Number.isFinite(scale) && scale > 0) {
+      this.renderScale = Math.round(scale * 1000) / 1000;
+    } else {
+      this.renderScale = null;
+    }
   }
 
   setReportedFrameRate(rate?: number | null): void {
@@ -158,6 +171,7 @@ export class SessionReportRecorder {
       reason,
       userAgent: this.userAgent,
       reportedFrameRate: this.reportedFrameRate,
+      renderScale: this.renderScale,
       areas,
     };
   }
@@ -169,10 +183,14 @@ export function formatAreaReportLine(row: AreaReportRow): string {
 
 export function formatSessionReportText(report: SessionReport): string {
   const rate = report.reportedFrameRate !== null ? `${report.reportedFrameRate.toFixed(1)} Hz` : 'unknown';
+  const scale = typeof report.renderScale === 'number' && Number.isFinite(report.renderScale)
+    ? `${report.renderScale}`
+    : 'default';
   const header = [
     `Session report (${report.reason === 'escape_finished' ? 'escape finished' : 'session ended'}, ${report.recordedAtIso})`,
     `Device: ${report.userAgent}`,
     `Headset rate: ${rate}`,
+    `Render scale: ${scale}`,
   ];
   const areaLines = report.areas.length > 0
     ? report.areas.map(formatAreaReportLine)
@@ -224,6 +242,10 @@ export function loadSessionReport(
       reportedFrameRate:
         typeof parsed.reportedFrameRate === 'number' && Number.isFinite(parsed.reportedFrameRate)
           ? parsed.reportedFrameRate
+          : null,
+      renderScale:
+        typeof parsed.renderScale === 'number' && Number.isFinite(parsed.renderScale)
+          ? parsed.renderScale
           : null,
       areas,
     };

@@ -23,6 +23,14 @@ import {
   saveSessionReport,
   type SessionReportWidget,
 } from './ui/session-report';
+import {
+  XR_LIGHTER_PICTURE_LABEL,
+  applyXrScaleBeforeSession,
+  loadLighterPicturePref,
+  resolveXrScale,
+  saveLighterPicturePref,
+  type ResolvedXrScale,
+} from './ui/xr-scale';
 
 const MODES = ['live', 'autopilot', 'capture', 'probe'] as const;
 const SCENES = ['blockout', 'heavy-test'] as const;
@@ -121,6 +129,7 @@ async function attachWebXRButton(engine: Engine, mode: string): Promise<void> {
     cursor: 'pointer',
   });
   let activeSession: any = null;
+  let lighterPictureOn = loadLighterPicturePref();
   btn.addEventListener('click', async () => {
     if (loadingIsUp()) return;
     if (activeSession) {
@@ -128,6 +137,13 @@ async function attachWebXRButton(engine: Engine, mode: string): Promise<void> {
       return;
     }
     try {
+      let resolvedScale: ResolvedXrScale = { scale: null, source: 'default' };
+      try {
+        resolvedScale = resolveXrScale({ search: location.search, lighterPicture: lighterPictureOn });
+        applyXrScaleBeforeSession(engine.renderer.xr, resolvedScale);
+      } catch {
+        resolvedScale = { scale: null, source: 'default' };
+      }
       const session = await nav.xr!.requestSession!('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
       activeSession = session;
       if (reportEnabled) {
@@ -135,6 +151,7 @@ async function attachWebXRButton(engine: Engine, mode: string): Promise<void> {
           reportRecorder = new SessionReportRecorder(
             navigator.userAgent,
             typeof session.frameRate === 'number' ? session.frameRate : null,
+            resolvedScale.scale,
           );
           escapeReported = false;
         } catch {
@@ -199,7 +216,44 @@ async function attachWebXRButton(engine: Engine, mode: string): Promise<void> {
   const needs = document.createElement('div');
   needs.id = 'xr-needs';
   needs.setAttribute('role', 'note');
-  needs.textContent = `${VR_NEEDS_CONTROLLERS}\n${VR_TURN_HINT}\n${VR_BELT_HINT}`;
+  if (typeof needs.appendChild === 'function') {
+    const needsText = document.createElement('div');
+    needsText.textContent = `${VR_NEEDS_CONTROLLERS}\n${VR_TURN_HINT}\n${VR_BELT_HINT}`;
+    needs.appendChild(needsText);
+    try {
+      const lighterRow = document.createElement('label');
+      lighterRow.id = 'xr-lighter-picture-row';
+      Object.assign(lighterRow.style, {
+        display: 'inline-flex',
+        alignItems: 'center',
+        justifyContent: 'flex-end',
+        gap: '6px',
+        marginTop: '4px',
+        fontSize: '12px',
+        color: '#E9DFC9',
+        cursor: 'pointer',
+        pointerEvents: 'auto',
+      });
+      const lighterBox = document.createElement('input');
+      lighterBox.id = 'xr-lighter-picture';
+      lighterBox.type = 'checkbox';
+      lighterBox.checked = lighterPictureOn;
+      Object.assign(lighterBox.style, { margin: '0', cursor: 'pointer', accentColor: '#D6B87C' });
+      lighterBox.addEventListener('change', () => {
+        lighterPictureOn = lighterBox.checked;
+        saveLighterPicturePref(lighterPictureOn);
+      });
+      const lighterLabel = document.createElement('span');
+      lighterLabel.textContent = XR_LIGHTER_PICTURE_LABEL;
+      lighterRow.appendChild(lighterBox);
+      lighterRow.appendChild(lighterLabel);
+      needs.appendChild(lighterRow);
+    } catch {
+      // Never block Enter VR card rendering if the switch cannot be mounted.
+    }
+  } else {
+    needs.textContent = `${VR_NEEDS_CONTROLLERS}\n${VR_TURN_HINT}\n${VR_BELT_HINT}`;
+  }
   Object.assign(needs.style, {
     position: 'fixed', right: '14px', bottom: '72px', zIndex: '20', maxWidth: 'calc(100vw - 28px)', boxSizing: 'border-box',
     padding: '6px 10px', background: 'rgba(20, 16, 12, 0.82)', color: '#F6EFE0', border: '1px solid rgba(246, 239, 224, 0.2)',
