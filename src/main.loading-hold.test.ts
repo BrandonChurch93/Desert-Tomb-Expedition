@@ -24,13 +24,20 @@ vi.mock('./core/engine', () => ({
     renderer: any;
     // 50 ticks a second: a frame every 20 ms is one whole tick, with no rounding.
     clock = new FixedClock({ tickHz: 50, physicsSubsteps: 1, captureFps: 50, maxCatchUpTicks: 6 });
-    blockout = { firstCampReady: h.firstCampReady, startPostFirstFrameAssets: vi.fn(), startPrefetchChain: vi.fn() };
+    blockout = {
+      firstCampReady: h.firstCampReady,
+      startPostFirstFrameAssets: vi.fn(),
+      startPrefetchChain: vi.fn(),
+      prepareAllAreasForHeadset: vi.fn(async () => {}),
+    };
     walkSim = { state: { walker: { z: 55 }, tick: 0, areaId: 'camp' } };
     format = { width: 320, height: 180, fps: 60 };
     tier = 'rough';
     roomCullingEnabled = true;
     init = vi.fn(async () => {});
     setFormat = vi.fn();
+    setHeadsetPrewarmActive = vi.fn();
+    warmupHeadsetAllAreas = vi.fn(async () => {});
     stepBlockoutLive = vi.fn();
     stepBlockoutAutopilot = vi.fn();
     drawDesktopLive = vi.fn();
@@ -210,7 +217,7 @@ describe('while the loading screen is up (Rulings 538qw, 538qz)', () => {
     await page.settle();
     expect(page.loadingUp()).toBe(false);
     expect(e.stepBlockoutLive.mock.calls.length).toBe(0);
-    expect(e.blockout.startPrefetchChain.mock.calls.length, 'the walk-order downloads start after it, as before').toBe(1);
+    expect(e.blockout.prepareAllAreasForHeadset.mock.calls.length, 'the headset area preparation starts after it').toBe(1);
     page.frames(5);
     expect(e.stepBlockoutLive.mock.calls.map((c: unknown[]) => c[1])).toEqual([1, 1, 1, 1, 1]);
   });
