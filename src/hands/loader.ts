@@ -157,15 +157,15 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
     ]).then(([albedo, normal, orm, sleeveAlbedo, sleeveNormal, sleeveRoughness, cuffHemAlbedo, cuffHemNormal]) => {
       const material = new THREE.MeshPhysicalMaterial({
         name: 'explorer_hands_mpfb_pbr',
-        // Merge 172 polish: hands_albedo_playable.webp already encodes sun-tanned expedition skin (p50 sRGB [92,73,59]);
-        // avoid crushing albedo with a dark tint and soften heavy baked ORM AO (p50 R=98/255) so knuckles/tendons read
-        // as warm natural skin in both desert daylight and tomb shadow instead of charred mahogany.
+        // Merge 172 + Order 193 polish: hands_albedo_playable.webp contains dark blotchy streaks across the hand
+        // dorsum and heavy baked ORM AO (p50 R=98/255). Keep albedo tint clean, soften normalScale & aoMapIntensity,
+        // and equalize crushed dark albedo valleys toward even warm sun-tanned explorer skin in onBeforeCompile.
         color: new THREE.Color('#fff6ee'),
         map: albedo,
         normalMap: normal,
-        normalScale: new THREE.Vector2(1.25, 1.25),
+        normalScale: new THREE.Vector2(0.70, 0.70),
         aoMap: orm,
-        aoMapIntensity: 0.42,
+        aoMapIntensity: 0.24,
         roughnessMap: orm,
         roughness: 1.0,
         metalnessMap: orm,
@@ -183,6 +183,14 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
       material.onBeforeCompile = (shader, renderer) => {
         prevHandCompile(shader, renderer);
         shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <color_fragment>',
+          '#include <color_fragment>\n' +
+            'vec3 _hsBase=vec3(.28,.145,.082);\n' +
+            'float _hsLum=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));\n' +
+            'float _hsLift=smoothstep(.18,.02,_hsLum);\n' +
+            'diffuseColor.rgb=mix(diffuseColor.rgb,_hsBase,.42+.46*_hsLift);',
+        );
+        shader.fragmentShader = shader.fragmentShader.replace(
           '#include <emissivemap_fragment>',
           '#include <emissivemap_fragment>\n' +
             'vec3 _hsV=normalize(vViewPosition),_hsN=normalize(vNormal);\n' +
@@ -192,7 +200,7 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
             'totalEmissiveRadiance+=(diffuseColor.rgb*vec3(1.40,.75,.35)*.42+vec3(.14,.056,.017))*_hsR*uTorchBurning;',
         );
       };
-      material.customProgramCacheKey = () => 'near_light_knee_v9+hands_skin_wrap_v3';
+      material.customProgramCacheKey = () => 'near_light_knee_v9+hands_skin_wrap_v4';
 
       const applyCuffEdgeWrap = (mat: THREE.MeshStandardMaterial): void => {
         const prev = mat.onBeforeCompile;
