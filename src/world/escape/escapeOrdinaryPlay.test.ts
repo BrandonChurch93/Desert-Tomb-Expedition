@@ -178,18 +178,23 @@ function walkUnseededToMaskLift(): { sim: WalkSimulation; colliders: BoxCollider
   for (let i = 0; i < 400 && sim.state.mechanisms.bridgeSwingProgress < 0.99; i++) {
     waitTicks(sim, colliders, 1);
   }
-  walkTo(sim, colliders, 0.0, -55.2, { run: true });
-  // Wait for blades clear and sprint across the 7.5 m span
-  for (let attempt = 0; attempt < 12; attempt++) {
-    const sbBefore = sim.state.danger.setBackCount;
-    try {
-      walkTo(sim, colliders, 0.0, -64.5, { run: true, waitBladeSafe: true, maxTicks: 600 });
-      if (sim.state.walker.z <= -64.0 && sim.state.danger.setBackCount === sbBefore) break;
-    } catch {
-      // retry after brief blade wait
+  walkTo(sim, colliders, 0.0, -55.6, { run: false });
+  // Order 243: match Order 213 inward deck pacing (1.3 m/s) by waiting at each blade gap until the blade is clear
+  // and swinging outward, then walking across with 0 set-backs (same real-player cadence as entry-states-live.test.ts).
+  const bridgeSbBefore = sim.state.danger.setBackCount;
+  const WAIT_Z = [-56.75, -58.5, -60.0, -61.5];
+  for (let bi = 0; bi < WAIT_Z.length; bi++) {
+    walkTo(sim, colliders, 0.0, WAIT_Z[bi]!, { run: false });
+    let prevX = Math.abs(Math.sin(sim.state.mechanisms.bladeAnglesRad[bi]!) * 7.45);
+    for (let t = 0; t < 600; t++) {
+      waitTicks(sim, colliders, 1);
+      const curX = Math.abs(Math.sin(sim.state.mechanisms.bladeAnglesRad[bi]!) * 7.45);
+      if (curX >= 0.4 && curX <= 0.9 && curX > prevX) break;
+      prevX = curX;
     }
-    waitTicks(sim, colliders, 25);
   }
+  walkTo(sim, colliders, 0.0, -64.5, { run: false });
+  expect(sim.state.danger.setBackCount).toBe(bridgeSbBefore);
   expect(sim.state.walker.z).toBeLessThanOrEqual(-64.0);
 
   // 5. Area 6 (Key Room): take key from pedestal, jam gears with prybar
