@@ -60,6 +60,9 @@ const HOOK = process.env.DTE_SCENE_HOOK === '1'; meta.sceneHook = HOOK;
 // address the tool opens the page at. The tool itself and the game are not touched; the address the page ended at is
 // written to the summary (pageSearch), so that each result says which state it measured.
 const PAGE_QUERY = process.env.DTE_PAGE_QUERY || ''; meta.pageQuery = PAGE_QUERY || null;
+// DTE_PROMPTS=1 (Lead order file 91, Dec 28 8:37 PM): the floating world messages that stand in the scene while the headset
+// session presents are noted with their text (probe.mjs, readPrompts). It needs the scene hook, so that is put in too.
+const PROMPTS = process.env.DTE_PROMPTS === '1'; meta.promptRun = PROMPTS;
 // Lead order file 77 (Dec 28, 5:11 PM): when the address carries sessionReport=1, the game's own "Session report" (the
 // link under the Enter VR card; off by default under webdriver) is read at the end: first as it stands with the session
 // still on, then after the session is ended by the page's own button (as tools/lib/emulator.mjs exit() does), then
@@ -125,6 +128,7 @@ const pull1 = async () => {
       samples = d.samples; marks = d.marks; inv = d.inv || []; if (d.gpu && d.gpu.length) gpuAll.push(...d.gpu); if (d.split) meta.splitInfo = d.split; if (d.gcq) meta.gcq = d.gcq; if (d.origin) meta.pageTimeOrigin = d.origin; if (d.links && d.links.length) linkAll.push(...d.links); if (d.calls) meta.calls = d.calls; if (d.draws) meta.draws = d.draws;
       if (d.rows.length) { appendFileSync(framesPath, d.rows.map((r) => JSON.stringify(r)).join('\n') + '\n'); for (const r of d.rows) rowsAll.push(r); }
     }
+    if (PROMPTS) { try { const pr = await page.evaluate(() => window.__P494__ ? window.__P494__.prompts() : null); if (pr) meta.prompts = pr; } catch { /* next pull */ } }
     if (STILLS.length && samples.length) {
       const q = samples[samples.length - 1]; const ar = String(q.a);
       if (q.p && STILLS.includes(ar) && stillSeen[ar] !== 'done') {
@@ -222,7 +226,7 @@ chromium.launch = async (opts) => {
         };
       }
       if (PAGE_QUERY) { const goto0 = p.goto.bind(p); p.goto = (url, o) => goto0(String(url) + (String(url).includes('?') ? '&' : '?') + PAGE_QUERY, o); }
-      await p.addInitScript({ content: (HOOK ? SCENE_HOOK : '') + (CAUSE ? 'window.__P494_CAUSE__ = true;\n' : '') + (SPLIT ? `window.__P494_SPLIT__ = ${JSON.stringify(SPLIT)};\n` : '') + (NOCLEAR ? "(() => { const t = setInterval(() => { if (window.__EMU__) { window.__EMU__.frameClearEnabled = false; window.__P494_NOCLEAR_SET__ = true; clearInterval(t); } }, 5); })();\n" : '') + PROBE_SCRIPT });
+      await p.addInitScript({ content: ((HOOK || PROMPTS) ? SCENE_HOOK : '') + (PROMPTS ? 'window.__P494_PROMPTS__ = true;\n' : '') + (CAUSE ? 'window.__P494_CAUSE__ = true;\n' : '') + (SPLIT ? `window.__P494_SPLIT__ = ${JSON.stringify(SPLIT)};\n` : '') + (NOCLEAR ? "(() => { const t = setInterval(() => { if (window.__EMU__) { window.__EMU__.frameClearEnabled = false; window.__P494_NOCLEAR_SET__ = true; clearInterval(t); } }, 5); })();\n" : '') + PROBE_SCRIPT });
       if (CAUSE && !tracing) { try { await browser.startTracing(p, { categories: LT ? ['-*', 'devtools.timeline', 'disabled-by-default-v8.cpu_profiler', 'blink.user_timing'] : ['-*', 'v8', 'disabled-by-default-v8.gc', 'disabled-by-default-v8.compile', 'blink.user_timing'] }); tracing = true; } catch (e) { meta.traceError = String(e.message || e).slice(0, 200); } }
       if (LT) {
         const wrap = (obj, name, tag) => { const f0 = obj && obj[name]; if (typeof f0 !== 'function') return; obj[name] = function (...a) {

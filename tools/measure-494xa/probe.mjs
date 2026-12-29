@@ -117,6 +117,42 @@ export const PROBE_SCRIPT = `(() => {
   // delete), draw calls and triangles per frame. And, once a second and right after a long frame, the count of meshes
   // in the scene from the page's own window.__DTE__.meshInventory(). The calls are passed on unchanged.
   const CAUSE = !!window.__P494_CAUSE__;
+  // Prompt run only (window.__P494_PROMPTS__ set by the test, env DTE_PROMPTS=1; Lead order file 91): which floating
+  // world messages stand in the scene while the headset session presents. The text of each message canvas is noted
+  // when the page draws it (fillText is passed on unchanged); the scene is read through the three.js library's own
+  // "observe" event (the scene hook), at most as often as the state is read. Listening only.
+  const PROMPTS = !!window.__P494_PROMPTS__; const promptSeen = {}; const promptDrawn = [];
+  let promptN = 0, promptGroup = null, promptLookT = -1e9, promptReads = 0, promptErr = null;
+  if (PROMPTS) {
+    try {
+      const ft0 = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (text, ...a) {
+        try { const c = this.canvas; if (c && c.__p494t !== String(text)) { c.__p494t = String(text); if (promptDrawn.length < 600) promptDrawn.push([Math.round(performance.now()), String(text).slice(0, 200), presenting ? 1 : 0]); } } catch (e) { /* listening only */ }
+        return ft0.call(this, text, ...a);
+      };
+    } catch (e) { promptErr = String(e && e.message || e).slice(0, 120); }
+  }
+  const readPrompts = (t, rec) => {
+    if (!PROMPTS || !presenting) return;
+    try {
+      if (!promptGroup) {
+        if (t - promptLookT < 1000) return;
+        promptLookT = t;
+        const S = window.__P494_SCENE__; if (!S) return;
+        for (const sc of S.scenes) { const g = sc.getObjectByName('world-messages'); if (g) { promptGroup = g; break; } }
+        if (!promptGroup) return;
+      }
+      promptReads++;
+      for (const c of promptGroup.children) {
+        if (!c.visible) continue;
+        const m = c.material; const img = m && m.map && m.map.image; const text = img && img.__p494t ? img.__p494t : '(text not read)';
+        const op = m && typeof m.opacity === 'number' ? m.opacity : 1;
+        let e = promptSeen[text];
+        if (!e) { if (promptN >= 400) continue; promptN++; e = promptSeen[text] = { t: Math.round(t), a: rec.a, s: rec.s, tick: rec.tick, n: 0, op: 0, lastT: 0 }; }
+        e.n++; if (op > e.op) e.op = Math.round(op * 100) / 100; e.lastT = Math.round(t);
+      }
+    } catch (e) { promptErr = String(e && e.message || e).slice(0, 120); }
+  };
   
   const inv = [];            // [tMs, meshes in the scene, cost of the read in ms]
   let lastInvT = -1e9;
@@ -237,6 +273,7 @@ export const PROBE_SCRIPT = `(() => {
         if (rec.mask === 'main_hand' && !maskHandSeen) { maskHandSeen = true; marks.push({ t: Math.round(t), label: 'mask_in_hand_state', tick: st.tick }); }
       }
       rec.p = presenting;
+      readPrompts(t, rec);
     } catch (e) { rec.err = String(e && e.message || e).slice(0, 80); }
     const prev = samples[cur];
     if (prev && prev.a === rec.a && prev.s === rec.s && prev.p === rec.p && prev.esc === rec.esc && prev.mask === rec.mask && prev.mw === rec.mw && prev.gt === rec.gt && prev.sc === rec.sc && prev.sh === rec.sh) { prev.z = rec.z; prev.x = rec.x; prev.tick = rec.tick; return; }
@@ -296,6 +333,8 @@ export const PROBE_SCRIPT = `(() => {
     /** Hands over what was recorded since the last call (frames are removed, samples and marks are kept by index). */
     /** Cause run: the use record of every program built (see useAll above). */
     uses() { return useAll; },
+    /** Prompt run: the world messages that stood in the scene while presenting, and every text the page drew to a canvas. */
+    prompts() { return { on: PROMPTS, reads: promptReads, group: !!promptGroup, err: promptErr, seen: promptSeen, drawn: promptDrawn }; },
     take() { const tk0 = performance.now(); if (CAUSE && pulls.length < 4000) pulls.push(Math.round(tk0)); const r = rows.splice(0); return { gcq: CAUSE ? { longF, longT, longA, pulls } : null, now: performance.now(), origin: performance.timeOrigin, frames, rows: r, samples: samples.slice(), marks: marks.slice(), inv: inv.slice(), gpu: gpu.splice(0), split: splitInfo, links: linkList.splice(0), calls: SPLIT === 'calls' ? { by: callsBy, frames: callsFrames, slow: callsSlow } : null, draws: DR ? { kept: DR.kept, tot: DR.tot } : null }; },
     /** What the test's own reads of the page cost, in ms each (they run between frames and lengthen the gaps). */
     harnessCost() { const d = window.__DTE__; const time = (f) => { const t0 = performance.now(); for (let i = 0; i < 5; i++) f(); return Math.round((performance.now() - t0) / 5 * 100) / 100; }; return { stateMs: time(() => d.state()), sessionReportMs: time(() => d.sessionReport()) }; },
