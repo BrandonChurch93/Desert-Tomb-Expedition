@@ -123,6 +123,14 @@ def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
     # The wall-torch headset drive is generated in the container from the repository's own drive (see make-torch-drive.mjs).
     if tool.endswith("walltorches.generated.mjs"):
         out["generated"] = subprocess.run(["node", "tools/measure-494xa/make-torch-drive.mjs"], cwd="/app", capture_output=True, text=True, timeout=60).stdout.strip()[-200:]
+        # Lead Order 284: DTE_PLACES_284=1 rewrites that generated drive, for this run only, so the wearer lights the Hall of
+        # Pillars oil at the far end of the right trough and does the Burial unlock, lid and mask from the centre front of
+        # the dais (make-places-284.mjs). A marker that is not found stops the job before the walk.
+        if e.get("DTE_PLACES_284") == "1":
+            g = subprocess.run(["node", "tools/measure-494xa/make-places-284.mjs"], cwd="/app", capture_output=True, text=True, timeout=60)
+            out["generated_284"] = (g.stdout.strip() + " " + g.stderr.strip())[-300:]
+            if g.returncode != 0:
+                raise RuntimeError("make-places-284.mjs failed: " + out["generated_284"])
     # Scorpion's Gallery harness (tools/measure-gallery-freezes-494wh.mjs of agent/measure-494wh @ b8b23a1), byte for
     # byte, is not in the 121st's tools/: it is carried beside the overlays and copied into tools/ when asked for.
     if tool.endswith("measure-gallery-freezes-494wh.mjs"):
