@@ -20,14 +20,18 @@
 //           the gears are jammed, and the trap starts only when the key is taken). The tomb key is taken, then let go
 //           with the hand held out to the side, away from the belt, so it lies on the Key Room floor and stays there;
 //           everything else as usual up to the sarcophagus, where the run ENDS as in "nokey".
+//   main301 : Lead Order 301: the whole walk exactly as "main", plus three stills that add no walking (the head turns
+//           only): the Hall of Pillars just after the oil lights (still pillars-oil-lit), and the Gallery of Kings with
+//           all wall torches lit, from where the last torch was lit: looking back up the hall (the drive's own look,
+//           still gallery-torches-lit) and across to the kings of the other wall (still gallery-kings-across).
 // No probe: the report is the game's own (sessionReport=1). The words themselves are read by eye from the stills.
 // No state is patched and the walker is not placed. Every marker must be found exactly once, or this stops.
-// Usage: node tools/measure-494xa/make-torch-drive.mjs && node tools/measure-494xa/make-places-296.mjs <main|bar|nokey|close|dropkey>
+// Usage: node tools/measure-494xa/make-torch-drive.mjs && node tools/measure-494xa/make-places-296.mjs <main|main301|bar|nokey|close|dropkey>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const MODE = process.argv[2];
-if (!['main', 'bar', 'nokey', 'close', 'dropkey'].includes(MODE)) { console.error('mode must be main, bar, nokey, close or dropkey'); process.exit(2); }
+if (!['main', 'main301', 'bar', 'nokey', 'close', 'dropkey'].includes(MODE)) { console.error('mode must be main, main301, bar, nokey, close or dropkey'); process.exit(2); }
 const TOOLS = join(dirname(fileURLToPath(import.meta.url)), '..');
 const path = join(TOOLS, 'emulator-full-playthrough-494tc-touch-walltorches.generated.mjs');
 let t = readFileSync(path, 'utf8');
@@ -142,7 +146,7 @@ const quickScorpion296 = async (X, name) => {
 `);
 
 // ---- spot 1: Hall of Pillars, the right trough (whole walks only) ----
-if (MODE === 'main') {
+if (MODE === 'main' || MODE === 'main301') {
   swap("    await go(PILLARS_TROUGH_STAND, { stop: 0.15 });\n    await reach('left', PILLARS_TROUGH_POS);\n    s = await state();\n", `    {
       const P = N296.pillars;
       const TN = { c: [2.55, -3.15, -34.025], h: [0.3, 0.35, 5.025] }; // the right trough, near part: centre and half sizes
@@ -226,6 +230,40 @@ if (MODE === 'nokey') {
     logStep('6', 'key_left_296', s.inv.key.location !== 'rides_at' && s.inv.key.location !== 'main_hand' && s.inv.key.location !== 'other_hand',
       'SIDE TEST 296: the tomb key is not taken. keyLoc=' + s.inv.key.location + ' trap=' + s.m.keyRoomTrapActive, { walker: s.walker });
 
+`);
+}
+
+// ---- Order 301: three stills, head turns only ----
+if (MODE === 'main301') {
+  swap("    if (!ok) throw new Error('STOP at Area 4 pillars_oil_lit');\n", `    if (!ok) throw new Error('STOP at Area 4 pillars_oil_lit');
+    {
+      await upright();
+      const q = await state();
+      const to = [0, -2.6, q.walker.z > -45 ? q.walker.z - 9 : q.walker.z + 9];
+      await w.lookAt(to, true);
+      await e.step(6, 3);
+      const q2 = await state();
+      N296.pillarsLit = { pos: [r3(q2.walker.x), r3(q2.walker.z)], lookedAt: to.map(r3), lit: q2.m.pillarsOilLit === true, fire: r3(q2.m.pillarsOilFireProgress ?? -1), tick: q2.tick };
+      await still296('pillars-oil-lit');
+      await upright();
+      console.log('494XA296 | pillars lit still ' + JSON.stringify(N296.pillarsLit));
+    }
+`);
+  swap("    await w.lookAt([-1.5, -1.9, -80.0]);\n    await holdWall494(2500);\n", `    await w.lookAt([-1.5, -1.9, -80.0]);
+    await holdWall494(2500);
+    {
+      let q = await state();
+      N296.galleryLit = { pos: [r3(q.walker.x), r3(q.walker.z)], lookedAt: [-1.5, -1.9, -80], torchesLit: q.m.galleryTorchesLit.filter(Boolean).length, of: q.m.galleryTorchesLit.length, scorpionDefeated: q.m.scorpionDefeated === true, tick: q.tick };
+      await still296('gallery-torches-lit');
+      const to = [q.walker.x > 0 ? -3.4 : 3.4, q.walker.y + 1.9, q.walker.z + 3.5];
+      await w.lookAt(to, true);
+      await e.step(6, 3);
+      N296.galleryLit.across = to.map(r3);
+      await still296('gallery-kings-across');
+      await w.lookAt([-1.5, -1.9, -80.0]);
+      await e.step(2, 2);
+      console.log('494XA296 | gallery lit stills ' + JSON.stringify(N296.galleryLit));
+    }
 `);
 }
 
