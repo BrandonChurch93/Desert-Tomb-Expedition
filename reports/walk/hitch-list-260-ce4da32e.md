@@ -38,7 +38,7 @@ The five things the Lead asked to be called out, in same-call terms:
 
 (e) Frames over 100 / 250 / 1,000 ms: 134 / 6 / 0 | 133 / 5 / 0 on ce4da32e against 133 / 8 / 0 on 69f0e315. Time in frames over 250 ms: 2.2 | 1.7 s against 3.1 s. None over 1,000 ms in any run. STATED: ce4da32e has fewer frames over 250 ms and less time in them in both walks, but 0.8 s of the 69f0e315 total is the single 865 ms hand-off frame, and the change between the trees is one cooldown number in the Burial chamber; this call does not show that number to be the cause.
 
-Other frames: Key Room entry (255 | none | 252 ms) and Key Room trap active (270 | 297 | none), inside the hand-off; Tomb Front canyon entry 251 ms on 69f0e315 only; no frame over 250 ms in the Burial chamber, on the Bridge crossing or on the escape run after the Gallery in any run.
+Other frames: Key Room entry (255 | none | 252 ms) and Key Room trap active (270 | 297 | none), inside the hand-off; Tomb Front canyon entry 251 ms on 69f0e315 only; no frame over 250 ms in the Burial chamber or on the escape run after the Gallery in any run; on the Bridge only the 258 ms frame of walk 2 named under (a).
 
 Console: 2 warnings in each run (glGenerateMipmap once; "Can't change size while VR device is presenting" once at the end); 0 errors.
 
