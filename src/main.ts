@@ -23,10 +23,15 @@ import type { Input } from './walk/state';
 import { readSessionSample } from './walk/session-read';
 import { bindDesktopControls } from './ui/desktop-controls';
 import {
+  OPEN_IN_OWN_TAB_LABEL,
   VR_BELT_HINT,
   VR_NEEDS_CONTROLLERS,
   VR_TURN_HINT,
   isEmbeddedWithoutVrPermission,
+  isFramedWindow,
+  isXrSecurityError,
+  shouldOfferOpenInOwnTab,
+  splitWhyAndCableHint,
   whyNoEnterVr,
 } from './ui/xr-why';
 import { createPrepareCardController } from './ui/xr-prepare-card';
@@ -69,13 +74,44 @@ const say = (text: string) => { if (note) { note.textContent = text; note.style.
 // The line that says why there is no Enter VR button. It goes when the player starts to play, as the note does.
 let whyDismissed = false;
 let whyText = '';
-function showWhyNoEnterVr(text: string): void {
+let whyOfferOwnTab = false;
+function showWhyNoEnterVr(text: string, offerOpenOwnTab = false): void {
   whyText = text;
+  whyOfferOwnTab = offerOpenOwnTab;
   if (whyDismissed || document.getElementById('xr-why')) return;
   const line = document.createElement('div');
   line.id = 'xr-why';
   line.setAttribute('role', 'note');
-  line.textContent = text;
+  if (offerOpenOwnTab) {
+    const { reason, cableHint } = splitWhyAndCableHint(text);
+    const reasonEl = document.createElement('div');
+    reasonEl.textContent = reason;
+    line.appendChild(reasonEl);
+
+    const linkRow = document.createElement('div');
+    linkRow.style.margin = '4px 0';
+    const openLink = document.createElement('a');
+    openLink.id = 'xr-open-own-tab';
+    openLink.href = location.href;
+    openLink.target = '_blank';
+    openLink.rel = 'noopener noreferrer';
+    openLink.textContent = OPEN_IN_OWN_TAB_LABEL;
+    Object.assign(openLink.style, {
+      color: '#F6EFE0',
+      textDecoration: 'underline',
+      fontWeight: '600',
+    });
+    linkRow.appendChild(openLink);
+    line.appendChild(linkRow);
+
+    if (cableHint) {
+      const cableEl = document.createElement('div');
+      cableEl.textContent = cableHint;
+      line.appendChild(cableEl);
+    }
+  } else {
+    line.textContent = text;
+  }
   Object.assign(line.style, {
     position: 'fixed',
     right: '14px',
@@ -89,7 +125,7 @@ function showWhyNoEnterVr(text: string): void {
     border: '1px solid rgba(246, 239, 224, 0.2)',
     font: '13px/1.35 Georgia, "Times New Roman", serif',
     textAlign: 'right',
-    pointerEvents: 'none',
+    pointerEvents: offerOpenOwnTab ? 'auto' : 'none',
   });
   document.body.appendChild(line);
 }
@@ -108,7 +144,15 @@ async function attachWebXRButton(engine: Engine, mode: string): Promise<void> {
   };
   const hasXr = Boolean(nav.xr) && typeof nav.xr!.isSessionSupported === 'function' && typeof nav.xr!.requestSession === 'function';
   let supported: boolean | null = null;
-  if (hasXr) { try { supported = Boolean(await nav.xr!.isSessionSupported!('immersive-vr')); } catch { supported = null; } }
+  let securityError = false;
+  if (hasXr) {
+    try {
+      supported = Boolean(await nav.xr!.isSessionSupported!('immersive-vr'));
+    } catch (err) {
+      supported = null;
+      securityError = isXrSecurityError(err);
+    }
+  }
   // No button: the page says why, in one line at its top right, clear of the note at the bottom (src/ui/xr-why.ts).
   const why = whyNoEnterVr({
     secure: typeof isSecureContext === 'boolean' ? isSecureContext : true,
@@ -116,7 +160,13 @@ async function attachWebXRButton(engine: Engine, mode: string): Promise<void> {
     supported,
     embeddedNoVr: isEmbeddedWithoutVrPermission(),
   });
-  if (why) { showWhyNoEnterVr(why); return; }
+  if (why) {
+    showWhyNoEnterVr(
+      why,
+      shouldOfferOpenInOwnTab({ why, framed: isFramedWindow(), securityError }),
+    );
+    return;
+  }
 
   const isWebdriver = Boolean((navigator as Navigator & { webdriver?: boolean }).webdriver);
   const reportEnabled = isSessionReportEnabled({
@@ -501,7 +551,7 @@ async function start() {
       // The page's own start lines come back with the game, as a fresh load has them.
       if (!stats) { noteUp = true; say(startNote); }
       whyDismissed = false;
-      if (whyText) showWhyNoEnterVr(whyText);
+      if (whyText) showWhyNoEnterVr(whyText, whyOfferOwnTab);
     };
   }
 

@@ -1,9 +1,15 @@
 import { describe, it, expect } from 'vitest';
 import {
+  CABLE_ROUTE_HINT,
+  OPEN_IN_OWN_TAB_LABEL,
   VR_BELT_HINT,
   VR_NEEDS_CONTROLLERS,
   VR_TURN_HINT,
   isEmbeddedWithoutVrPermission,
+  isFramedWindow,
+  isXrSecurityError,
+  shouldOfferOpenInOwnTab,
+  splitWhyAndCableHint,
   whyNoEnterVr,
 } from './xr-why';
 
@@ -57,6 +63,35 @@ describe('the line that says why there is no Enter VR button', () => {
       expect(l.includes('\n')).toBe(false);
       expect(l).toMatch(/cable route in Quest Try-It Steps/);
     }
+  });
+  it('offers Open in its own tab when framed or when isSessionSupported fails with a security error, never top-level without error', () => {
+    const why = whyNoEnterVr({ secure: true, hasXr: true, supported: false });
+    expect(OPEN_IN_OWN_TAB_LABEL).toBe('Open in its own tab');
+    expect(shouldOfferOpenInOwnTab({ why, framed: true, securityError: false })).toBe(true);
+    expect(shouldOfferOpenInOwnTab({ why, framed: false, securityError: true })).toBe(true);
+    expect(shouldOfferOpenInOwnTab({ why, framed: false, securityError: false })).toBe(false);
+    expect(shouldOfferOpenInOwnTab({ why: '', framed: true, securityError: true })).toBe(false);
+
+    const topWin: { top?: unknown; self?: unknown } = {};
+    topWin.top = topWin;
+    topWin.self = topWin;
+    expect(isFramedWindow(topWin)).toBe(false);
+    const childWin = { top: topWin, self: {} };
+    expect(isFramedWindow(childWin)).toBe(true);
+    const crossOriginWin = {
+      get top() {
+        throw new Error('Blocked a frame from accessing a cross-origin frame');
+      },
+    };
+    expect(isFramedWindow(crossOriginWin)).toBe(true);
+
+    expect(isXrSecurityError({ name: 'SecurityError', message: 'Access denied' })).toBe(true);
+    expect(isXrSecurityError({ name: 'NotAllowedError', message: 'Disallowed' })).toBe(true);
+    expect(isXrSecurityError({ name: 'TypeError', message: 'network' })).toBe(false);
+
+    const parts = splitWhyAndCableHint(why);
+    expect(parts.reason).toBe('No Enter VR button: this browser finds no VR headset.');
+    expect(parts.cableHint).toBe(CABLE_ROUTE_HINT);
   });
 });
 
