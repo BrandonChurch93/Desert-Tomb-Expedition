@@ -259,7 +259,7 @@ describe('through the runner: the whole row of a take, joined (tiny frames of no
     for (const p of plan.pieces) {
       const dir = join(take, 'pieces', p.folder); mkdirSync(dir, { recursive: true });
       for (let k = 0; k < p.frames; k++) writeFileSync(join(dir, `frame-${String(k).padStart(6, '0')}.png`), stock[(p.n + k) % stock.length]);
-      writeFileSync(join(dir, 'record.json'), JSON.stringify({ framesAsked: p.frames, framesWritten: p.frames, pageErrors: [], fromTick: p.firstTick, firstFrameTick: p.firstTick, lastFrameTick: p.lastFrameTick, eyes: [{ name: p.eye }], fps: plan.fps, tickHz: plan.tickHz, size: plan.size, tier: plan.tier, codeHash: 'a test', seed: null, renderer: 'none: a test', pieceStart: { starts: [{ tick: p.firstTick, wrong: [] }] } }));
+      writeFileSync(join(dir, 'record.json'), JSON.stringify({ framesAsked: p.frames, framesWritten: p.frames, pageErrors: [], fromTick: p.firstTick, firstFrameTick: p.firstTick, lastFrameTick: p.lastFrameTick, eyes: [{ name: p.eye }], fps: plan.fps, tickHz: plan.tickHz, size: plan.size, tier: plan.tier, codeHash: 'a test', seed: null, renderer: 'none: a test', pieceStart: { starts: [{ tick: p.firstTick, wrong: [] }] }, ...(p.fill === null ? {} : { filmFill: { strength: p.fill } }), ...(p.movePart === null ? {} : { movePart: { from: p.movePart[0], to: p.movePart[1] } }) })); // Order 200: each piece drawn with its row's fill and part of the move
     }
     return take;
   };

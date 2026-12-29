@@ -1,7 +1,7 @@
 {
  "what": "The shot map of the film runner (Order 495aw, Ruling 538ys): for each shot of cut/cut-list.json, the eye it is drawn through and the first tick of the walk it shows. Read by tools/film-run.mjs.",
  "status": "A draft. The eyes are the cut list's pictures; the nine cameras of the camera file are candidate data (Ruling 538yn); the first ticks are CHOSEN by Gallery Hall from the ticks MEASURED on the walk (Jobs 495ak and 495ar). The final pick is made at the film preview after Review stop 1.",
- "rules": "A row holds no length: the last tick follows from the shot's bars in the cut list. eye is walker (the walker's own eye), a film camera of src/capture/filmShots.ts, or a camera of cameraFile. The rows stand in film order, one for each shot.",
+ "rules": "A row holds no length: the last tick follows from the shot's bars in the cut list. eye is walker (the walker's own eye), a film camera of src/capture/filmShots.ts, or a camera of cameraFile. The rows stand in film order, one for each shot. A row may hold fill (the strength of the film's fill light for that shot), movePart ([a, b], the part of its camera's move the shot shows) and eyeBy (the order by which its eye is not the cut list's picture).",
  "cutList": "cut/cut-list.json",
  "cameraFile": "tools/proposals/film-cameras-495ar.json",
  "kingsSchedule": "tools/film-kings-schedule.json",
@@ -10,7 +10,7 @@
  },
  "walkLastMovingTick": 24533,
  "held": "ending-s1",
- "darkGallery": "Ruling 538yo: shots m7-s2, m7-s3 and m7-s4 fall before the walk lights any wall torch of the Gallery (all 16 unlit until tick 18,573; six lit at 18,580, MEASURED) and are very dark through any eye. The walk is not changed and no light is added. Two remedies, both made here by changing a row and nothing else: (a) eye walker, which carries the lit torch; (b) a first tick of 18,580 or later, where about 242 lit ticks lie before the fight at 18,822. Remedy (b) shows ticks the next shots also show, and the scorpion is out from 18,574. The rows below keep the dark ticks until the pick at the film preview.",
+ "darkGallery": "Ruling 538yo: shots m7-s2, m7-s3 and m7-s4 fall before the walk lights any wall torch of the Gallery (all 16 unlit until tick 18,573; six lit at 18,580, MEASURED) and are very dark through any eye. The walk is not changed and no light is added. Two remedies, both made here by changing a row and nothing else: (a) eye walker, which carries the lit torch; (b) a first tick of 18,580 or later, where about 242 lit ticks lie before the fight at 18,822. Remedy (b) shows ticks the next shots also show, and the scorpion is out from 18,574. The rows below keep the dark ticks until the pick at the film preview. Order 200(d) (lead, Dec 29): at the film preview the dark shots were found unreadable; the walker's eye with its lit torch was tried first (MEASURED mean brightness 8 to 17 of 255 on ticks 16,581 to 18,569, 480x270, rough tier) and was not enough, so rows m7-s1 to m7-s4 and m8-s1, m8-s2 ask the film's fill light (fill, a strength; tools/record-walk.mjs --film-fill). The walk and the game are not changed.",
  "shots": [
   {
    "shot": "m1-s1",
@@ -50,15 +50,16 @@
   },
   {
    "shot": "m2-s2",
-   "eye": "S02",
-   "firstTick": 4400,
-   "why": "Torch into the holder 4,388, seal brushed 4,390; the disc is seated and turned at 4,751, inside the shot."
+   "eye": "T-I",
+   "firstTick": 4500,
+   "eyeBy": "Order 200(b): the cut list's picture S02 showed the same front twice (shots m2-s1 and m2-s2)",
+   "why": "Camera T-I, the seal close (Order 200(b)). The disc is seated and turned at 4,751, 251 ticks into the shot; the slab starts down at 4,760."
   },
   {
    "shot": "m2-s3",
    "eye": "S02",
-   "firstTick": 4760,
-   "why": "The slab starts down after the disc is turned; fully down at 5,231 (past the shot)."
+   "firstTick": 4860,
+   "why": "Follows m2-s2 with no tick shown twice (Order 200(b)): the slab is on its way down from 4,760 and fully down at 5,231 (past the shot)."
   },
   {
    "shot": "m3-s1",
@@ -118,25 +119,29 @@
    "shot": "m7-s1",
    "eye": "S08",
    "firstTick": 16581,
-   "why": "The Gallery is entered at 16,581. No wall torch is lit yet."
+   "fill": 0.9,
+   "why": "The Gallery is entered at 16,581. No wall torch is lit yet: the film's fill light (Order 200(d))."
   },
   {
    "shot": "m7-s2",
    "eye": "T-D",
    "firstTick": 16900,
-   "why": "Proposal T-D. Dark: see darkGallery."
+   "fill": 2.0,
+   "why": "Proposal T-D. Dark: see darkGallery; the film's fill light (Order 200(d))."
   },
   {
    "shot": "m7-s3",
    "eye": "T-E",
    "firstTick": 18180,
-   "why": "Proposal T-E. Dark: see darkGallery."
+   "fill": 1.4,
+   "why": "Proposal T-E. Dark: see darkGallery; the film's fill light (Order 200(d))."
   },
   {
    "shot": "m7-s4",
    "eye": "LOOK",
    "firstTick": 18330,
-   "why": "Proposal LOOK. Dark: see darkGallery."
+   "fill": 0.9,
+   "why": "Proposal LOOK. Dark: see darkGallery; the film's fill light (Order 200(d))."
   },
   {
    "shot": "m7-s5",
@@ -160,13 +165,23 @@
    "shot": "m8-s1",
    "eye": "S10",
    "firstTick": 19383,
-   "why": "Ends on the tick before the oil is lit (19,623); the chamber is entered at 19,579."
+   "fill": 2.5,
+   "movePart": [
+    0,
+    0.4
+   ],
+   "why": "Ends on the tick before the oil is lit (19,623); the chamber is entered at 19,579. Dark before the oil: the film's fill light; the first 0.4 of S10's move, which m8-s2 goes on with (Order 200(d))."
   },
   {
    "shot": "m8-s2",
    "eye": "S10",
    "firstTick": 19623,
-   "why": "Oil lit at 19,623; the fire run is complete at 19,923."
+   "fill": 2.5,
+   "movePart": [
+    0.4,
+    1
+   ],
+   "why": "Oil lit at 19,623; the fire run is complete at 19,923. The rest of S10's move and the same fill as m8-s1, so the cut between them shows no jump of camera or light (Order 200(d))."
   },
   {
    "shot": "m8-s3",
@@ -184,13 +199,13 @@
    "shot": "m9-s1",
    "eye": "S12",
    "firstTick": 21216,
-   "why": "The Gallery in collapse; kings fall at 21,216 and 21,288."
+   "why": "The Gallery in collapse; kings fall at 21,216 and 21,288. Drawn through the camera file's S12 (a shorter move that stops before the fallen column; Order 200(a))."
   },
   {
    "shot": "m9-s2",
-   "eye": "S12",
+   "eye": "walker",
    "firstTick": 22151,
-   "why": "The cut list gives this shot picture S12, a Gallery camera, but its text is the bridge, the pillars and the ramp (ticks 22,151 to 23,653). Open: through S12 the walker is not in the picture on these ticks; the walker's eye is the other choice."
+   "why": "The walker's eye (Order 200(a)): the run across the breaking blade bridge into the hall of pillars, as the cut list's text has it. Through S12, a Gallery camera, this shot showed the Gallery's fall of m9-s1 a second time."
   },
   {
    "shot": "m9-s3",

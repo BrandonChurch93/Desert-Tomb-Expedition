@@ -1,8 +1,12 @@
 // The frame interface (kit/05-ARCHITECTURE.md, The frame interface): how tools drive the page.
 // window.__DTE__ . Everything here answers honestly: what is not built says so and returns empty data.
+import * as THREE from 'three';
 import type { Engine } from '../core/engine';
 import type { Input } from '../walk/state';
 import { FILM_SHOTS, getFilmShotById, sampleFilmShotCamera, type FilmShotId } from './filmShots';
+
+/** Order 200: the name of the film take's fill light in the scene (never there in the game). */
+export const FILM_FILL_NAME = 'film-fill-200';
 
 function base64(bytes: Uint8Array, from: number, to: number): string {
   let s = '';
@@ -81,6 +85,32 @@ export function frameInterface(engine: Engine) {
           opacity: Number((o as { material?: { opacity?: number } }).material?.opacity ?? 1),
         })),
       };
+    },
+    /**
+     * Order 200: a film take's fill light, for the shots that fall before the walk lights a room (the Gallery before
+     * its wall torches, the burial chamber before its oil) and are near black through any eye, the walker's own with
+     * its lit torch included. One soft warm light from above and below, of the strength given; 0 takes it away. For a
+     * film take alone: the game never calls this, so its rooms stay as dark as they are. Answers the strength now held.
+     */
+    setFilmFill: (strength: number) => {
+      const want = Number.isFinite(strength) && strength > 0 ? strength : 0;
+      let light = engine.scene.getObjectByName(FILM_FILL_NAME) as THREE.HemisphereLight | undefined;
+      if (want === 0) {
+        if (light) { engine.scene.remove(light); light.dispose(); }
+        return 0;
+      }
+      if (!light) {
+        light = new THREE.HemisphereLight(0xffd2a0, 0x6a5038, want);
+        light.name = FILM_FILL_NAME;
+        engine.scene.add(light);
+      }
+      light.intensity = want;
+      return light.intensity;
+    },
+    /** Order 200: the strength of the film take's fill light as the scene holds it now (0: none, as in the game). */
+    filmFill: () => {
+      const light = engine.scene.getObjectByName(FILM_FILL_NAME) as THREE.HemisphereLight | undefined;
+      return light ? light.intensity : 0;
     },
     /** Deterministic first-person hands stride bob, wrist sway, and torch flicker (seconds). */
     setHandsMotion: (phaseS: number) => engine.setHandsMotion(phaseS),

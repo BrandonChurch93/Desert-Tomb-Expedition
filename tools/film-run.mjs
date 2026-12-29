@@ -106,13 +106,13 @@ export function planFilm({ cutList, config, shotMap, cameraIds = [], fileCameraI
   check('every shot has exactly one row in the shot map, in film order, and the map has no other row', ids.length === mapIds.length && ids.every((id, i) => id === mapIds[i]), `cut list ${ids.length} shots, shot map ${mapIds.length} rows${ids.every((id, i) => id === mapIds[i]) ? '' : `; first difference at row ${ids.findIndex((id, i) => id !== mapIds[i]) + 1}`}`);
 
   const known = new Set([WALKER_EYE, ...cameraIds, ...fileCameraIds]);
-  const pieces = []; const badEye = []; const badPicture = []; const badTick = []; const pastEnd = []; const short = [];
+  const pieces = []; const badRow = []; const badEye = []; const badPicture = []; const badTick = []; const pastEnd = []; const short = [];
   rows.forEach((row, i) => {
     const shot = shots.find((s) => s.id === row.shot); if (!shot) return;
     const seconds = shot.bars * barS; const ticks = seconds * tickHz; const frames = seconds * fps;
     const picture = pictureNames[shot.picture] ?? shot.picture;
     if (!known.has(row.eye)) badEye.push(`${row.shot}: ${row.eye}`);
-    if (row.eye !== WALKER_EYE && row.eye !== picture) badPicture.push(`${row.shot}: eye ${row.eye}, the cut list's picture ${shot.picture}`);
+    if (row.eye !== WALKER_EYE && row.eye !== picture && !(typeof row.eyeBy === 'string' && row.eyeBy.trim().length > 0)) badPicture.push(`${row.shot}: eye ${row.eye}, the cut list's picture ${shot.picture}`);
     if (!Number.isInteger(row.firstTick) || row.firstTick < 0 || !Number.isInteger(ticks) || !Number.isInteger(frames)) badTick.push(`${row.shot}: first tick ${row.firstTick}, ${ticks} ticks, ${frames} frames`);
     const lastTick = row.firstTick + ticks - 1; const lastFrameTick = row.firstTick + Math.round(((frames - 1) * tickHz) / fps);
     if (lastTick > shotMap.walkLastMovingTick && row.shot !== shotMap.held) pastEnd.push(`${row.shot}: last tick ${lastTick}`);
@@ -121,12 +121,20 @@ export function planFilm({ cutList, config, shotMap, cameraIds = [], fileCameraI
     const kings = kingsSchedule ? kingsAt(kingsSchedule, row.firstTick) : null;
     const command = ['tools/record-walk.mjs', '--from-tick', String(row.firstTick), '--ticks', String(ticks), '--fps', String(fps), '--size', size, '--tier', tier, '--camera', row.eye, '--no-words']; // Order 197: a film frame shows none of the game's floating words
     if (fileCameraIds.includes(row.eye)) command.push('--camera-file', shotMap.cameraFile);
+    // Order 200: a row may ask the film's fill light (a shot before the walk lights its room) and a part of its camera's move (shots that share one move).
+    if (row.fill !== undefined) { if (!(Number.isFinite(row.fill) && row.fill > 0)) badRow.push(`${row.shot}: fill ${JSON.stringify(row.fill)}`); else command.push('--film-fill', String(row.fill)); }
+    if (row.movePart !== undefined) {
+      const mp = row.movePart;
+      if (!(Array.isArray(mp) && mp.length === 2 && mp[0] >= 0 && mp[1] <= 1 && mp[0] < mp[1]) || row.eye === WALKER_EYE) badRow.push(`${row.shot}: movePart ${JSON.stringify(mp)} with eye ${row.eye}`);
+      else command.push('--move-part', `${mp[0]}:${mp[1]}`);
+    }
     if (kingsSchedule) command.push('--kings-schedule', shotMap.kingsSchedule);
     command.push('--frames-dir', `${takeDir}/pieces/${folder}`);
-    pieces.push({ n, shot: row.shot, picture: shot.picture, eye: row.eye, bars: shot.bars, seconds, firstTick: row.firstTick, ticks, lastTick, frames, lastFrameTick, send: Math.ceil(n / PIECES_A_SEND), folder, warmTicks: kings ? kings.warmTicks : [], kingsCovered: kings ? kings.covered : false, command });
+    pieces.push({ n, shot: row.shot, picture: shot.picture, eye: row.eye, fill: row.fill ?? null, movePart: row.movePart ?? null, bars: shot.bars, seconds, firstTick: row.firstTick, ticks, lastTick, frames, lastFrameTick, send: Math.ceil(n / PIECES_A_SEND), folder, warmTicks: kings ? kings.warmTicks : [], kingsCovered: kings ? kings.covered : false, command });
   });
   check('every eye named exists', badEye.length === 0, badEye.length ? badEye.join('; ') : `${pieces.length} eyes; film cameras ${cameraIds.length}, camera-file cameras ${fileCameraIds.length}, and the walker's eye`);
-  check('every eye is the cut list\'s picture for its shot, or the walker\'s eye', badPicture.length === 0, badPicture.length ? badPicture.join('; ') : 'all rows');
+  check('every fill and move part asked by a row is well formed (Order 200)', badRow.length === 0, badRow.length ? badRow.join('; ') : `${rows.filter((r) => r.fill !== undefined).length} rows with the fill light, ${rows.filter((r) => r.movePart !== undefined).length} with a part of a move`);
+  check('every eye is the cut list\'s picture for its shot, or the walker\'s eye', badPicture.length === 0, badPicture.length ? badPicture.join('; ') : `all rows${rows.some((r) => r.eyeBy) ? `; by an order, another eye: ${rows.filter((r) => r.eyeBy).map((r) => `${r.shot} ${r.eye}`).join(', ')}` : ''}`);
   check('every first tick is a whole number and every shot is a whole number of ticks and frames', badTick.length === 0, badTick.length ? badTick.join('; ') : 'all rows');
   check('no shot runs past the walk\'s last moving tick, except the held one', pastEnd.length === 0, pastEnd.length ? `${pastEnd.join('; ')}; the walk's last moving tick is ${shotMap.walkLastMovingTick}` : `last moving tick ${shotMap.walkLastMovingTick}; held shot ${shotMap.held ?? 'none'}`);
   check('no shot is shorter than the cut list allows', short.length === 0, short.length ? short.join('; ') : `at least ${cutList.limits.minShotSeconds} s each`);
@@ -166,6 +174,11 @@ export function checkPieceRecord(piece, record, plan, { kingsExpected = false } 
   want(record.firstFrameTick === piece.firstTick && record.lastFrameTick === piece.lastFrameTick, `frame ticks ${record.firstFrameTick} to ${record.lastFrameTick}, planned ${piece.firstTick} to ${piece.lastFrameTick}`);
   want(Array.isArray(record.eyes) && record.eyes.length === 1 && record.eyes[0].name === piece.eye, `eye ${Array.isArray(record.eyes) ? record.eyes.map((e) => e.name).join(', ') : 'not told'}, planned ${piece.eye}`);
   want(record.fps === plan.fps && record.tickHz === plan.tickHz && record.size === plan.size && record.tier === plan.tier, `${record.size}, ${record.fps} frames a second, tier ${record.tier}; planned ${plan.size}, ${plan.fps}, tier ${plan.tier}`);
+  // Order 200: the fill light and the part of the move are the row's; a piece drawn before the row asked them does not pass.
+  const fillHeld = record.filmFill && typeof record.filmFill === 'object' ? record.filmFill.strength : null;
+  want(fillHeld === (piece.fill ?? null), `fill light ${fillHeld === null ? 'none' : fillHeld}, planned ${piece.fill ?? 'none'}`);
+  const partHeld = record.movePart && typeof record.movePart === 'object' ? [record.movePart.from, record.movePart.to] : null;
+  want(JSON.stringify(partHeld) === JSON.stringify(piece.movePart ?? null), `part of the move ${partHeld ? partHeld.join(' to ') : 'whole'}, planned ${piece.movePart ? piece.movePart.join(' to ') : 'whole'}`);
   if (kingsExpected) {
     const ps = record.pieceStart;
     want(ps && Array.isArray(ps.starts) && ps.starts.length >= 1 && ps.starts.every((s) => !s.wrong || s.wrong.length === 0), 'the piece-start rule was not applied, or a king wore the wrong model at the start');
