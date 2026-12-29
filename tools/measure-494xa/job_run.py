@@ -241,6 +241,16 @@ def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
         if pth.stat().st_size < 1500000:
             pics[pth.name] = base64.b64encode(pth.read_bytes()).decode()
     out["pictures_b64"] = pics
+    # Order 245 ("mail me as soon as the first walk is in"): the first run's result (no pictures) is put on the private
+    # volume and committed at once, so it can be read while the later runs still go. A failure here changes nothing.
+    def _early(name, obj):
+        try:
+            os.makedirs(f"/results/{label}", exist_ok=True)
+            Path(f"/results/{label}/{name}.json").write_text(json.dumps(obj))
+            volume.commit()
+        except Exception as ex:  # noqa: BLE001
+            out[f"early_{name}_error"] = str(ex)
+    _early("first", {k: v for k, v in out.items() if k != "pictures_b64"})
     # DTE_THEN=<tool.mjs> (ruling 538xg items 5 and 6): a second measuring tool on the same machine, after the first
     # has ended and its results are read, inside the same time limit. Whatever happens to it, the first tool's results
     # above are returned as they are. The second tool gets the scene hook (DTE_SCENE_HOOK=1); the first never does.
@@ -317,6 +327,7 @@ def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
         except Exception as ex:  # noqa: BLE001
             t["error"] = str(ex)
         out["then"] = t
+        _early("then", t)
     # DTE_THIRD_TREE=<name> (Lead Order 228: "one run of the older fa3d0b2a on that same host tells us host from code"):
     # after the first tool and its DTE_THEN repeat, the SAME drive with the SAME switches runs once more on the SAME
     # machine with another commit's dist/ laid (on the image's own dist/, as the first tree was). Inside the same limit.
