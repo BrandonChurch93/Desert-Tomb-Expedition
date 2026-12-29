@@ -82,9 +82,10 @@ describe('Lead Rulings 538jl / 538kh — Door 4 holds for gallery_kings_far and 
       expect(stat?.holdTicks).toBe(1);
 
       // Physical Door 4 exit slab stays shut (exit = 1) while gallery_kings_far is unready,
-      // even when the entry door is open (keyRoomDoorDropProgress = 0)
+      // even when the Key Room is unlocked and the entry door is open (keyRoomDoorDropProgress = 0)
       const sim = new WalkSimulation(showcaseConfig.seed);
       sim.state.elapsedSeconds = 10.0;
+      sim.state.mechanisms.keyRoomDoorsLockedOpen = true;
       sim.state.mechanisms.keyRoomDoorDropProgress = 0;
       scene.syncFromWalkState(sim.state);
       expect(setDoorDrop).toHaveBeenLastCalledWith(0, 1);

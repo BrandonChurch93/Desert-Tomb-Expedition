@@ -39,7 +39,9 @@ import {
   type BoxCollider,
   type LayoutArea,
   KEY_ROOM_SLABS,
+  keyRoomExitDoorDropProgress,
   keyRoomSlabCentreY,
+  keyRoomSlabDropProgress,
   syncBridgeBladeColliders,
   syncScorpionCollider,
   syncEscapeFallenColumnColliders,
@@ -3333,20 +3335,21 @@ export class BlockoutSceneCore {
         this.isGroupReady('gallery_scorpion');
       const door4Dt = Math.max(0, Math.min(0.1, this.simTimeS - this.door4ExitHoldTimeS));
       this.door4ExitHoldTimeS = this.simTimeS;
+      const targetExitDrop = keyRoomExitDoorDropProgress(m);
       if (!door4Ready) {
         this.door4ExitWasHeld = true;
         this.door4ExitHoldProgress = 1;
-      } else if (this.door4ExitWasHeld && this.door4ExitHoldProgress > m.keyRoomDoorDropProgress) {
+      } else if (this.door4ExitWasHeld && this.door4ExitHoldProgress > targetExitDrop) {
         this.door4ExitHoldProgress = Math.max(
-          m.keyRoomDoorDropProgress,
+          targetExitDrop,
           this.door4ExitHoldProgress - (door4Dt > 0 ? door4Dt : 1 / 60) / 3.0,
         );
-        if (this.door4ExitHoldProgress <= m.keyRoomDoorDropProgress) {
+        if (this.door4ExitHoldProgress <= targetExitDrop) {
           this.door4ExitWasHeld = false;
         }
       } else {
         this.door4ExitWasHeld = false;
-        this.door4ExitHoldProgress = m.keyRoomDoorDropProgress;
+        this.door4ExitHoldProgress = targetExitDrop;
       }
       this.keyroomUnit.setDoorDrop(
         m.keyRoomDoorDropProgress,
@@ -3509,7 +3512,7 @@ export class BlockoutSceneCore {
         // The solid goes down with the slab (kit/02-SUBJECT.md line 79; `messages.unreachable`: "behind a shut door or a
         // dropped slab"): at rest it hangs over the doorway, clear of the walker's head, and shut it fills the doorway.
         const slab = KEY_ROOM_SLABS.find((k) => k.name.test(c.name));
-        if (slab) c.centre[1] = keyRoomSlabCentreY(slab, m.keyRoomDoorDropProgress);
+        if (slab) c.centre[1] = keyRoomSlabCentreY(slab, keyRoomSlabDropProgress(slab, m));
         c.active = true;
       } else if (c.areaId === '8' && /^Sarcophagus lid/i.test(c.name)) {
         const slide = Math.max(0, Math.min(1, m.sarcophagusLidOpenProgress));
