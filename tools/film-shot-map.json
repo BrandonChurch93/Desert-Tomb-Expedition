@@ -146,20 +146,22 @@
   {
    "shot": "m7-s5",
    "eye": "S09",
-   "firstTick": 18573,
-   "why": "Six wall torches are lit after 18,573; the scorpion is out at 18,574."
+   "firstTick": 18574,
+   "why": "Six wall torches are lit after 18,573; the scorpion is out at 18,574. The shot starts at 18,574: drawn at 18,573 its first frame was still dark (Order 216; MEASURED mean brightness 11 of 255 at 18,573, 58 at 18,574)."
   },
   {
    "shot": "m7-s6",
    "eye": "T-H",
    "firstTick": 18822,
-   "why": "Proposal T-H: hits at 18,821 (one tick before), 18,942 and, one tick after the shot, 19,063."
+   "fill": 1.4,
+   "why": "Proposal T-H: hits at 18,821 (one tick before), 18,942 and, one tick after the shot, 19,063. The scorpion fills the frame away from the lit torches: the film's fill light, so it reads (Order 216)."
   },
   {
    "shot": "m7-s7",
    "eye": "T-G",
    "firstTick": 19063,
-   "why": "Proposal T-G: third hit at 19,063, fourth hit and defeat at 19,184; 240 ticks (Ruling 538yn)."
+   "fill": 0.9,
+   "why": "Proposal T-G: third hit at 19,063, fourth hit and defeat at 19,184; 240 ticks (Ruling 538yn). Seen from above, away from the lit torches: the film's fill light, so the scorpion reads (Order 216)."
   },
   {
    "shot": "m8-s1",
