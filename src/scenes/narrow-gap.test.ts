@@ -80,8 +80,10 @@ function awayFrom(c: BoxCollider, x: number, z: number): number {
   const turn = c.drawnYaw ? -c.turnYRad : c.turnYRad;
   const dx = x - c.centre[0], dz = z - c.centre[2];
   const lx = dx * Math.cos(-turn) - dz * Math.sin(-turn), lz = dx * Math.sin(-turn) + dz * Math.cos(-turn);
-  const ex = Math.abs(lx) - c.size[0] / 2, ez = Math.abs(lz) - c.size[2] / 2;
-  return ex > 0 || ez > 0 ? Math.hypot(Math.max(ex, 0), Math.max(ez, 0)) : Math.max(ex, ez);
+  const hx = c.size[0] / 2, hz = c.size[2] / 2;
+  const r = c.cornerRadius ? Math.max(0, Math.min(c.cornerRadius, hx, hz)) : 0;
+  const ex = Math.abs(lx) - (hx - r), ez = Math.abs(lz) - (hz - r);
+  return (ex > 0 || ez > 0 ? Math.hypot(Math.max(ex, 0), Math.max(ez, 0)) : Math.max(ex, ez)) - r;
 }
 /** The gap in plan between two boxes: the least distance from points along the edges of one to the other, both ways. */
 function gapBetween(a: BoxCollider, b: BoxCollider): number {
@@ -312,14 +314,17 @@ function onePass(x: number, y: number, z: number, bodyRadius: number, bodyHeight
     const cos = Math.cos(-turn), sin = Math.sin(-turn);
     const lx = dx * cos - dz * sin, lz = dx * sin + dz * cos;
     const hx = c.size[0] / 2, hz = c.size[2] / 2;
-    const cx = Math.max(-hx, Math.min(hx, lx)), cz = Math.max(-hz, Math.min(hz, lz));
+    const cornerR = c.cornerRadius ? Math.max(0, Math.min(c.cornerRadius, hx, hz)) : 0;
+    const ihx = hx - cornerR, ihz = hz - cornerR;
+    const cx = Math.max(-ihx, Math.min(ihx, lx)), cz = Math.max(-ihz, Math.min(ihz, lz));
     const ex = lx - cx, ez = lz - cz;
     const distSq = ex * ex + ez * ez;
-    if (distSq < bodyRadius * bodyRadius) {
+    const effRadius = bodyRadius + cornerR;
+    if (distSq < effRadius * effRadius) {
       collidedWith.push(c.name);
       let pushX = 0, pushZ = 0;
       if (distSq > 1e-8) {
-        const dist = Math.sqrt(distSq), overlap = bodyRadius - dist;
+        const dist = Math.sqrt(distSq), overlap = effRadius - dist;
         pushX = (ex / dist) * overlap; pushZ = (ez / dist) * overlap;
       } else {
         const penX = hx - Math.abs(lx) + bodyRadius, penZ = hz - Math.abs(lz) + bodyRadius;
