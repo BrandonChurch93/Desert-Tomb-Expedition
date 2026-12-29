@@ -913,7 +913,17 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     expect(byMatName.has('escape_hero_doorway_masonry_pbr')).toBe(true);
     expect(byMatName.has('escape_fallen_king2_phong')).toBe(true);
     expect(byMatName.has('tomb_prop_offering_bowl_pbr')).toBe(true);
+    expect(byMatName.has('hands_forged_iron_holder_glb')).toBe(true);
     expect(byMatName.has('burial_mummy_mat')).toBe(true);
+    expect(byMatName.has('escape_desert_sand_flood')).toBe(true);
+    expect(byMatName.has('escape_sand_curtain')).toBe(true);
+    for (const obj of proxies.meshes) {
+      expect(obj.receiveShadow).toBe(true);
+    }
+    const curtain = byMatName.get('escape_sand_curtain') as THREE.Mesh;
+    expect((curtain.material as THREE.MeshLambertMaterial).customProgramCacheKey()).toBe(
+      'MeshLambertMaterial_escape_sand_curtain_camfade_v4',
+    );
 
     const sand = byMatName.get('escape_hero_sand_mounds_pbr') as THREE.Mesh;
     expect(sand.geometry.getAttribute('galleryDrift')).toBeDefined();

@@ -57,46 +57,7 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
     side: THREE.DoubleSide,
     depthWrite: false,
   });
-  sandCurtain.customProgramCacheKey = () => 'MeshLambertMaterial_escape_sand_curtain_camfade_v4';
-  sandCurtain.onBeforeCompile = (shader) => {
-    shader.vertexShader = shader.vertexShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-varying vec3 vEscapeCurtainWorldPos;
-varying vec2 vEscapeCurtainUv;`,
-      )
-      .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
-vEscapeCurtainWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
-vEscapeCurtainUv = uv;`,
-      );
-    shader.fragmentShader = shader.fragmentShader
-      .replace(
-        '#include <common>',
-        `#include <common>
-varying vec3 vEscapeCurtainWorldPos;
-varying vec2 vEscapeCurtainUv;`,
-      )
-      .replace(
-        '#include <map_fragment>',
-        `#include <map_fragment>
-float escapeCurtainEyeDist = length(cameraPosition - vEscapeCurtainWorldPos);
-diffuseColor.a *= smoothstep(0.45, 2.20, escapeCurtainEyeDist);
-float escVertFade = smoothstep(0.03, 0.30, vEscapeCurtainUv.y) * smoothstep(0.99, 0.85, vEscapeCurtainUv.y);
-float escEdgeDist = 1.0 - abs(vEscapeCurtainUv.x * 2.0 - 1.0);
-float escBandRnd = fract(sin(floor(vEscapeCurtainUv.x * 24.0) * 12.9898 + floor(vEscapeCurtainWorldPos.z * 2.0) * 78.233) * 43758.5453);
-float escEdgeTear = smoothstep(0.02 + escBandRnd * 0.26, 0.52, escEdgeDist);
-float escFilament = 0.46 + 0.54 * sin(vEscapeCurtainUv.x * 46.0 + vEscapeCurtainWorldPos.z * 3.1 + sin(vMapUv.y * 14.0) * 1.5);
-vec2 escGrainCell = floor(vec2(vEscapeCurtainUv.x * 44.0, vMapUv.y * 108.0));
-float escGrainRnd = fract(sin(dot(escGrainCell, vec2(127.1, 311.7))) * 43758.5453);
-float escGrainSpec = smoothstep(0.68, 0.94, escGrainRnd);
-float escDarkGrit = smoothstep(0.86, 0.99, fract(escGrainRnd * 17.3));
-diffuseColor.a *= escVertFade * escEdgeTear * (0.44 + 0.34 * escFilament + 0.52 * escGrainSpec);
-diffuseColor.rgb = mix(diffuseColor.rgb * (0.88 + 0.26 * escGrainSpec), vec3(0.24, 0.19, 0.13), escDarkGrit * 0.58);`,
-      );
-  };
+  finishEscapeSandCurtain(sandCurtain);
 
   const crackedSandstone = new THREE.MeshStandardMaterial({
     name: 'escape_cracked_sandstone',
@@ -307,6 +268,50 @@ export function floodRoomHeightVertex(vertexShader: string): string {
   return vertexShader
     .replace('#include <common>', `#include <common>\n${FLOOD_ROOM_VERTEX_UNIFORMS}`)
     .replace('#include <begin_vertex>', FLOOD_ROOM_VERTEX_DISPLACE);
+}
+
+/** Installs the camera-distance fade & grain filament shader hook on `escape_sand_curtain` (shared with boot warmup proxy). */
+export function finishEscapeSandCurtain(sandCurtain: THREE.MeshLambertMaterial): void {
+  sandCurtain.customProgramCacheKey = () => 'MeshLambertMaterial_escape_sand_curtain_camfade_v4';
+  sandCurtain.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vEscapeCurtainWorldPos;
+varying vec2 vEscapeCurtainUv;`,
+      )
+      .replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+vEscapeCurtainWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+vEscapeCurtainUv = uv;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        `#include <common>
+varying vec3 vEscapeCurtainWorldPos;
+varying vec2 vEscapeCurtainUv;`,
+      )
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+float escapeCurtainEyeDist = length(cameraPosition - vEscapeCurtainWorldPos);
+diffuseColor.a *= smoothstep(0.45, 2.20, escapeCurtainEyeDist);
+float escVertFade = smoothstep(0.03, 0.30, vEscapeCurtainUv.y) * smoothstep(0.99, 0.85, vEscapeCurtainUv.y);
+float escEdgeDist = 1.0 - abs(vEscapeCurtainUv.x * 2.0 - 1.0);
+float escBandRnd = fract(sin(floor(vEscapeCurtainUv.x * 24.0) * 12.9898 + floor(vEscapeCurtainWorldPos.z * 2.0) * 78.233) * 43758.5453);
+float escEdgeTear = smoothstep(0.02 + escBandRnd * 0.26, 0.52, escEdgeDist);
+float escFilament = 0.46 + 0.54 * sin(vEscapeCurtainUv.x * 46.0 + vEscapeCurtainWorldPos.z * 3.1 + sin(vMapUv.y * 14.0) * 1.5);
+vec2 escGrainCell = floor(vec2(vEscapeCurtainUv.x * 44.0, vMapUv.y * 108.0));
+float escGrainRnd = fract(sin(dot(escGrainCell, vec2(127.1, 311.7))) * 43758.5453);
+float escGrainSpec = smoothstep(0.68, 0.94, escGrainRnd);
+float escDarkGrit = smoothstep(0.86, 0.99, fract(escGrainRnd * 17.3));
+diffuseColor.a *= escVertFade * escEdgeTear * (0.44 + 0.34 * escFilament + 0.52 * escGrainSpec);
+diffuseColor.rgb = mix(diffuseColor.rgb * (0.88 + 0.26 * escGrainSpec), vec3(0.24, 0.19, 0.13), escDarkGrit * 0.58);`,
+      );
+  };
 }
 
 /** For the sand flood material alone: no other material, no shared chunk and no renderer setting is touched. */
