@@ -14,7 +14,7 @@ import * as THREE from 'three';
 import { hashInts, hashString, toUnit } from '../core/random';
 import { commitRgbaToTexture, fillRowsBudgeted } from '../core/deferUpload';
 
-export const SCORPION_TEX_SIZE = 512;
+export const SCORPION_TEX_SIZE = 256;
 
 export interface ScorpionMaterialSet {
   carapace: THREE.MeshPhysicalMaterial;

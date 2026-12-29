@@ -40,6 +40,10 @@ export const PLAYABLE_KTX2_STEMS: ReadonlySet<string> = new Set([
   'bridge_keyroom/slab_albedo',
   'bridge_keyroom/slab_normal',
   'bridge_keyroom/slab_orm',
+  // 3 Creatures (Scorpion) 1024x1024 maps (Order 220)
+  'creatures/scorpion/scorpion_albedo',
+  'creatures/scorpion/scorpion_normal',
+  'creatures/scorpion/scorpion_orm',
 ]);
 
 /**
