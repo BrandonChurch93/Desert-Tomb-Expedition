@@ -151,16 +151,52 @@ export interface LiveNumbers {
 /** The two reaches that `config/showcase.json` holds under walk.reach (Ruling 538mi item 2). */
 export type LiveReach = Pick<LiveNumbers, 'doorSealReachM' | 'ironHolderDesktopReachM'>;
 
-/** Where the Hall of Pillars oil troughs are lit from, on the floor plan [x, z]. */
+/** Where the Hall of Pillars oil troughs are lit from at the doorway approach, on the floor plan [x, z]. */
 export const PILLARS_TROUGH_POINT: readonly [number, number] = [-1.9, -29.6];
-/** How near the walker must stand to light them, in metres on the floor plan. */
+/** How near the walker must stand to the doorway trough point, in metres on the floor plan. */
 export const PILLARS_TROUGH_REACH_M = 3.5;
+/** How near the walker must stand to either oil trough's centerline along the Hall of Pillars aisle, in metres (0.8 m from the trough's inner edge). */
+export const PILLARS_TROUGH_SEGMENT_REACH_M = 1.1;
+/** Aisle-side half-width limit so the Treasury room behind the right trough (x >= 4.0) stays out of reach. */
+const PILLARS_TROUGH_AISLE_MAX_X = 3.2;
+
+/** Floor-plan line segments [x, zMin, zMax] derived from the Hall of Pillars oil trough geometry. */
+export const PILLARS_TROUGH_SEGMENTS: readonly { readonly id: string; readonly x: number; readonly zMin: number; readonly zMax: number }[] =
+  PILLARS_OIL_TROUGHS.map((t) => ({
+    id: t.id,
+    x: t.centre[0],
+    zMin: t.centre[2] - t.size[2] / 2,
+    zMax: t.centre[2] + t.size[2] / 2,
+  }));
+
+/** Nearest floor-plan point on any Hall of Pillars oil trough segment and its 2D distance in metres. */
+export function nearestPillarsTroughPoint(x: number, z: number): { x: number; z: number; distance: number } {
+  let bestX = PILLARS_TROUGH_POINT[0];
+  let bestZ = PILLARS_TROUGH_POINT[1];
+  let bestDist = Infinity;
+  for (const seg of PILLARS_TROUGH_SEGMENTS) {
+    const cz = Math.max(seg.zMin, Math.min(seg.zMax, z));
+    const d = Math.hypot(x - seg.x, z - cz);
+    if (d < bestDist) {
+      bestDist = d;
+      bestX = seg.x;
+      bestZ = cz;
+    }
+  }
+  return { x: bestX, z: bestZ, distance: bestDist };
+}
+
 /**
- * Ruling 538mm: the oil troughs answer by distance alone, in whichever area the walker stands. The hall's
- * doorway is at z = -28.0 and the trough point 1.6 m inside it, so the stand point just outside the doorway is
- * in reach. The action and its prompt both ask this one question.
+ * Ruling 538mm + Order 275: the oil troughs answer by distance to the nearest trough segment anywhere along
+ * the Hall of Pillars aisle (excluding the Treasury side behind the right trough), and also from the ramp's
+ * doorway stand point just outside z = -28.0. The action and its prompt both ask this one question.
  */
 export function withinPillarsTroughReach(x: number, z: number): boolean {
+  if (z <= -28.0 && Math.abs(x) <= PILLARS_TROUGH_AISLE_MAX_X) {
+    if (nearestPillarsTroughPoint(x, z).distance < PILLARS_TROUGH_SEGMENT_REACH_M) {
+      return true;
+    }
+  }
   return Math.hypot(PILLARS_TROUGH_POINT[0] - x, PILLARS_TROUGH_POINT[1] - z) < PILLARS_TROUGH_REACH_M;
 }
 
@@ -1660,9 +1696,10 @@ export function liveInteractionPrompts(
       add('prybar', 'E: Press stone with pry bar', sx, sy, sz);
     }
   }
-  // The same rule as the action in interactLive (Ruling 538mm): the prompt and the E key never disagree.
+  // The same rule as the action in interactLive (Ruling 538mm + Order 275): the prompt and the E key never disagree.
   if (!m.pillarsOilLit && state.tools.inventory.torch.lit && withinPillarsTroughReach(w.x, w.z)) {
-    add('torch', 'E: Light oil trough', PILLARS_TROUGH_POINT[0], -2.5, PILLARS_TROUGH_POINT[1]);
+    const pt = nearestPillarsTroughPoint(w.x, w.z);
+    add('torch', 'E: Light oil trough', pt.x, -2.5, pt.z);
   }
   // Desktop keys and the iron torch holders: standing the torch (let-go key) and taking it back (use key).
   // Not in a headset session: there the hands do both at arm's length, and no control is named (Ruling 538lz).
