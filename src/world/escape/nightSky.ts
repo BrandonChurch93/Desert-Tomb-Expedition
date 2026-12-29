@@ -803,7 +803,7 @@ function ensureHorizonStrataBreakup(mat: THREE.MeshStandardMaterial): { value: n
   mat.userData.escapeHorizonNightBlend = nightBlendUniform;
   const prevCompile = mat.onBeforeCompile;
   const prevKey = mat.customProgramCacheKey?.bind(mat);
-  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}-escape-horizon-strata-v14`;
+  mat.customProgramCacheKey = () => `${prevKey ? prevKey() : 'std'}-escape-horizon-strata-v15`;
   mat.onBeforeCompile = (shader, renderer) => {
     if (prevCompile) prevCompile(shader, renderer);
     shader.uniforms.uEscapeHorizonNightBlend = nightBlendUniform;
@@ -917,68 +917,46 @@ if (uEscapeHorizonNightBlend > 0.001) {
     if (wallMask < 0.005 && starlitBase < 0.005 && capSlope < 0.005 && (wp.x <= 26.0 || wp.z <= 95.0)) {
       diffuseColor.rgb = mix(diffuseColor.rgb, valleyFloorCol, uEscapeHorizonNightBlend);
     } else {
-      // Craggy, fractured desert sandstone strata + sharp vertical cliff buttresses & erosion gullies
-      // (scaled to actual ~25 m mesa width so rock facets and vertical flutes break up every ledge)
-      float hCoord = wp.x * 0.022 + wp.z * 0.018;
-      float hButtress = wp.x * 0.15 - wp.z * 0.12;
-      float hFlute = wp.x * 0.38 + wp.z * 0.31;
-      float warp = 0.5 + 0.30 * sin(hButtress * 0.9 + wp.y * 0.12) + 0.20 * cos(hFlute * 0.55 - wp.y * 0.09);
-      float strataY = wp.y * 0.34 + (warp - 0.5) * 2.6 + (ehNoise(vec2(hButtress * 0.95, wp.y * 0.22)) - 0.5) * 1.8;
-      float strata = smoothstep(0.22, 0.80, ehNoise(vec2(hButtress * 0.55 + warp * 0.5, strataY * 1.45)));
-      // Broken, intermittent rock ledges (never continuous horizontal stripes)
-      float ledgeBreak = ehNoise(vec2(hButtress * 1.45, wp.y * 0.38));
-      float ledgeWave = ehNoise(vec2(hFlute * 0.65 + warp * 0.8, wp.y * 0.95 + (ledgeBreak - 0.5) * 1.4));
-      float thinLedge = smoothstep(0.54, 0.86, ledgeWave) * smoothstep(0.28, 0.78, ledgeBreak);
-      float ledgeShadow = smoothstep(0.18, 0.52, ledgeWave * 0.65 + ledgeBreak * 0.35);
-      // Crisp vertical rain-cut erosion gullies, cliff buttresses, and fine sandstone grain
-      float gullyBroad = ehNoise(vec2(hButtress * 1.65 + sin(wp.y * 0.16) * 0.35, wp.y * 0.11));
-      float gullyFine = ehNoise(vec2(hFlute * 1.45 - cos(wp.y * 0.28) * 0.25, wp.y * 0.26));
-      float rockGrain = ehNoise(vec2(hFlute * 2.8, wp.y * 1.65));
-      float gullyCarve = smoothstep(0.24, 0.76, gullyBroad * 0.54 + gullyFine * 0.32 + rockGrain * 0.14);
-      float fissureCrevice = 1.0 - smoothstep(0.18, 0.44, gullyBroad * 0.48 + gullyFine * 0.52);
-      float rockVar = smoothstep(0.18, 0.84, ehNoise(vec2(hButtress * 0.85, wp.y * 0.18)) * 0.65 + rockGrain * 0.35);
-      float wallReliefMask = wallMask * smoothstep(1.8, 9.5, wp.y);
+      // Vertical cliff buttresses, angular fractured rock blocks, and isotropic sandstone grain
+      // (zero horizontally-stretched stripe noise so distant mesas never read as soft/banded)
+      float hButtress = wp.x * 0.24 - wp.z * 0.19;
+      float hFlute = wp.x * 0.52 + wp.z * 0.44;
+      float colNoiseA = ehNoise(vec2(hButtress * 1.15, wp.y * 0.085));
+      float colNoiseB = ehNoise(vec2(hFlute * 0.95 + (colNoiseA - 0.5) * 0.65, wp.y * 0.19));
+      float ridgeBroad = 1.0 - abs(colNoiseA * 2.0 - 1.0);
+      float ridgeFine = 1.0 - abs(colNoiseB * 2.0 - 1.0);
+      float rockGrain = ehNoise(vec2(hFlute * 1.75 + wp.y * 0.35, wp.y * 0.95 - hButtress * 0.45));
+      float rockFacet = ehNoise(vec2(hButtress * 2.1 + wp.y * 0.42, wp.y * 0.48 - hFlute * 0.35));
 
-      // Crisp sedimentary bedding ledges & subtle starlit plateau bevel strictly on the twin desert buttes
-      float upperButte = 0.0;
-      float fineBed = 0.5;
-      float capUndercut = 0.0;
-      float capLip = 0.0;
-      float capTopEdge = 0.0;
-      if (wp.x > 26.0 && wp.z > 95.0 && wp.y > 13.5) {
-        float twinButteMask = smoothstep(26.0, 40.0, wp.x) * smoothstep(95.0, 115.0, wp.z);
-        upperButte = smoothstep(13.5, 19.0, wp.y) * twinButteMask;
-        fineBed = smoothstep(0.24, 0.78, ehNoise(vec2(hFlute * 0.95 + warp * 0.5, wp.y * 1.15)) * 0.65 + rockGrain * 0.35);
+      float gullyCarve = smoothstep(0.18, 0.84, ridgeBroad * 0.50 + ridgeFine * 0.34 + rockGrain * 0.16);
+      float fissureCrevice = 1.0 - smoothstep(0.12, 0.36, ridgeBroad * 0.52 + ridgeFine * 0.48);
+      float rockVar = smoothstep(0.16, 0.86, rockFacet * 0.60 + rockGrain * 0.40);
+      float wallReliefMask = wallMask * smoothstep(1.5, 8.5, wp.y);
 
-        float capY = wp.y + (fineBed - 0.5) * 0.65 + (gullyBroad - 0.5) * 0.55;
-        capUndercut = smoothstep(21.2, 22.4, capY) * (1.0 - smoothstep(23.1, 24.0, capY)) * wallMask * twinButteMask;
-        capLip = smoothstep(23.5, 24.3, capY) * (1.0 - smoothstep(24.9, 25.8, capY)) * twinButteMask;
-        capTopEdge = smoothstep(23.4, 24.8, wp.y) * smoothstep(0.14, 0.52, capSlope) * twinButteMask;
-      }
+      // Subtle cool moonlight catch strictly on the true upward-facing caprock bevel (no horizontal collar bands)
+      float capTopEdge = smoothstep(20.5, 24.8, wp.y) * smoothstep(0.22, 0.62, capSlope);
 
-      // Muted nocturnal desert-sandstone slate with rugged vertical cliff buttresses & broken rock strata
-      float overhangAO = mix(1.0, 0.58, capUndercut);
-      float gullyAO = mix(1.0, 0.50 + 0.72 * gullyCarve, wallReliefMask);
-      float fissureAO = mix(1.0, 0.56, fissureCrevice * wallReliefMask);
-      float starlitRim = starlitBase * (0.48 + 0.52 * gullyCarve + 0.28 * thinLedge);
+      // Cohesive nocturnal desert-sandstone slate with crisp vertical cliff buttresses & angular rock grain
+      float gullyAO = mix(1.0, 0.62 + 0.52 * gullyCarve, wallReliefMask);
+      float fissureAO = mix(1.0, 0.64, fissureCrevice * wallReliefMask);
+      float starlitRim = starlitBase * (0.42 + 0.58 * gullyCarve);
 
-      vec3 darkBed = vec3(0.017, 0.021, 0.035);
-      vec3 lightBed = vec3(0.104, 0.108, 0.132);
-      float bedTone = mix(0.26, clamp(gullyCarve * 0.44 + strata * 0.28 + thinLedge * 0.16 + rockVar * 0.12, 0.0, 1.0), wallMask);
+      vec3 darkBed = vec3(0.022, 0.026, 0.042);
+      vec3 lightBed = vec3(0.068, 0.075, 0.102);
+      float bedTone = mix(0.28, clamp(gullyCarve * 0.52 + rockVar * 0.34 + rockGrain * 0.14, 0.0, 1.0), wallMask);
       vec3 erodedCol = mix(darkBed, lightBed, bedTone);
-      erodedCol *= talusAO * overhangAO * gullyAO * fissureAO * (0.82 + 0.28 * rockVar) * (0.82 + 0.28 * ledgeShadow);
-      erodedCol *= mix(1.0, 0.78 + 0.42 * fineBed, upperButte * wallMask);
-      erodedCol += vec3(0.042, 0.054, 0.080) * starlitRim;
-      erodedCol += vec3(0.048, 0.062, 0.094) * (capLip * (0.40 + 0.60 * fineBed) + capTopEdge * 0.80);
-      erodedCol += vec3(0.014, 0.019, 0.030) * capSlope * (0.5 + 0.5 * strata);
+      erodedCol *= talusAO * gullyAO * fissureAO * (0.86 + 0.24 * rockVar);
+      erodedCol += vec3(0.032, 0.042, 0.066) * starlitRim;
+      erodedCol += vec3(0.030, 0.040, 0.064) * capTopEdge;
+      erodedCol += vec3(0.012, 0.017, 0.028) * capSlope * (0.55 + 0.45 * rockVar);
 
-      // Direct moonlit cliff-buttress & fractured rock relief (vertical flutes + broken sandstone facets)
-      float cliffRidgeLight = (gullyCarve * 0.52 + thinLedge * 0.28 + rockGrain * 0.20) * (1.0 - 0.80 * fissureCrevice) * wallReliefMask;
-      ehMesaReliefGlow = vec3(0.013, 0.018, 0.030) * cliffRidgeLight + vec3(0.010, 0.014, 0.024) * fineBed * upperButte * wallMask * (1.0 - 0.70 * fissureCrevice);
-      ehReliefSlope = vec2((gullyCarve - 0.5) * 0.58 + (rockGrain - 0.5) * 0.24, (ledgeWave - 0.5) * 0.34) * wallReliefMask;
+      // Crisp moonlit vertical cliff-buttress & fractured rock relief (zero horizontal banding)
+      float cliffRidgeLight = (gullyCarve * 0.62 + rockFacet * 0.24 + rockGrain * 0.14) * (1.0 - 0.72 * fissureCrevice) * wallReliefMask;
+      ehMesaReliefGlow = vec3(0.012, 0.016, 0.028) * cliffRidgeLight;
+      ehReliefSlope = vec2((colNoiseA - 0.5) * 0.68 + (colNoiseB - 0.5) * 0.32, (rockFacet - 0.5) * 0.24 + (rockGrain - 0.5) * 0.18) * wallReliefMask;
 
-      // Razor-thin cool starlit bevel catch strictly along the upper plateau lip of the twin buttes
-      ehCapRimGlow = clamp((capLip * (0.38 + 0.62 * fineBed) + capTopEdge * 0.88), 0.0, 1.0);
+      // Subtle cool starlit bevel strictly along the upward-facing plateau rim
+      ehCapRimGlow = clamp(capTopEdge * 0.75, 0.0, 1.0);
 
       // Ground lower mesa talus seamlessly into the moonlit valley floor (eliminates floating-cut seam)
       float talusGroundBlend = 1.0 - smoothstep(0.5, 9.5, wp.y);
