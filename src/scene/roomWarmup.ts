@@ -838,8 +838,14 @@ export function buildEscapeHeroBootWarmupProxies(): { meshes: THREE.Object3D[]; 
   fbInst.setMatrixAt(0, new THREE.Matrix4());
   meshes.push(fbInst);
 
-  // 4. escape_hero_toppling_column_pbr (custom finishTopplingColumn) & tomb_prop_offering_bowl_pbr & burial_mummy_mat
-  for (const name of ['escape_hero_toppling_column_pbr', 'tomb_prop_offering_bowl_pbr', 'burial_mummy_mat']) {
+  // 4. escape_hero_toppling_column_pbr (custom finishTopplingColumn), tomb_prop_offering_bowl_pbr,
+  //    hands_forged_iron_holder_glb, and burial_mummy_mat (custom linen weave)
+  for (const name of [
+    'escape_hero_toppling_column_pbr',
+    'tomb_prop_offering_bowl_pbr',
+    'hands_forged_iron_holder_glb',
+    'burial_mummy_mat',
+  ]) {
     const g = mkBox();
     const m = new THREE.MeshStandardMaterial({
       name,
