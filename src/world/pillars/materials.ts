@@ -784,17 +784,17 @@ float pCeilNoise(vec2 p) {
     heightScale: 0.82,
   });
 
-  // Light in dusty air: luminous sunlit shaft pouring from ceiling oculus to near-right mirror, god-ray striations (Order 495hj)
+  // Light in dusty air: warm golden sunlit shaft pouring from ceiling oculus to near-right mirror, god-ray striations (Order 192)
   const sunShaft = createShaftMaterial({
     name: 'pillars_sun_shaft',
-    color: 0xfff6e0,
-    opacity: 0.82,
-    rimPower: 1.72,
+    color: 0xffdba0,
+    opacity: 0.68,
+    rimPower: 2.25,
     fadeLowY: -3.2,
     fadeHighY: 5.3,
-    lowLevel: 0.86,
-    lengthFalloff: 0.08,
-    endFeather: 0.14,
+    lowLevel: 0.56,
+    lengthFalloff: 0.14,
+    endFeather: 0.16,
     streakStrength: 0.88,
   });
 

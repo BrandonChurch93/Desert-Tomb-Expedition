@@ -886,8 +886,8 @@ export function buildPillarsGeometry(
       y: -2.68,
       z: zPos,
       phase,
-      scaleX: 0.78 + heat * 0.34 + randX * 0.32,
-      scaleY: 0.42 + heat * 1.18 + randY * 0.50,
+      scaleX: 0.48 + heat * 0.34 + randX * 0.80,
+      scaleY: 0.26 + heat * 0.82 + Math.pow(randY, 1.35) * 1.18,
       isTrough: true,
     });
   }
@@ -908,8 +908,8 @@ export function buildPillarsGeometry(
       y: -2.68,
       z: zPos,
       phase,
-      scaleX: 0.78 + heat * 0.34 + randX * 0.32,
-      scaleY: 0.42 + heat * 1.18 + randY * 0.50,
+      scaleX: 0.48 + heat * 0.34 + randX * 0.80,
+      scaleY: 0.26 + heat * 0.82 + Math.pow(randY, 1.35) * 1.18,
       isTrough: true,
     });
   }
@@ -926,8 +926,8 @@ export function buildPillarsGeometry(
       y: -2.68,
       z: zPos,
       phase,
-      scaleX: 0.78 + heat * 0.34 + randX * 0.32,
-      scaleY: 0.42 + heat * 1.18 + randY * 0.50,
+      scaleX: 0.48 + heat * 0.34 + randX * 0.80,
+      scaleY: 0.26 + heat * 0.82 + Math.pow(randY, 1.35) * 1.18,
       isTrough: true,
     });
   }
