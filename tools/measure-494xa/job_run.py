@@ -107,7 +107,14 @@ def _again(e: dict, label: str, tool: str, args: str, left: int, smi_path: str) 
 def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
     out = {"label": label, "tool": tool, "args": args, "env": env, "limit_s": limit_s}
     d = gpu_diagnostics()
-    out["machine"] = {"gpu": d["nvidia_smi"], "cpu": d["cpu"]}
+    out["machine"] = {"gpu": d["nvidia_smi"], "cpu": d["cpu"], "host": d.get("host", "")}
+    # Order 274: the machine line is put on the private volume at once, so the host can be read while the walks go.
+    try:
+        os.makedirs(f"/results/{label}", exist_ok=True)
+        Path(f"/results/{label}/machine.json").write_text(json.dumps(out["machine"]))
+        volume.commit()
+    except Exception as ex:  # noqa: BLE001
+        out["early_machine_error"] = str(ex)
     e = dict(os.environ)
     e["DTE_OUT"] = "/tmp/out"
     for kv in [x for x in env.split(",") if x]:

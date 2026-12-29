@@ -75,6 +75,9 @@ def gpu_diagnostics() -> dict:
         d["tools_unpacked"] = sh("tar -C /app -xf /mnt/app-tools.tar && ls /app/tools | wc -l")
     d["nvidia_smi"] = sh("nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv,noheader")
     d["cpu"] = sh("nproc; grep -m1 'model name' /proc/cpuinfo; grep MemTotal /proc/meminfo")
+    # Order 274 (a call on a DIFFERENT host): what tells one host from another. The GPU's own id is the host's; the
+    # load figures are the container's view at the start of the job.
+    d["host"] = sh("nvidia-smi --query-gpu=uuid,serial --format=csv,noheader; cat /proc/loadavg; cat /proc/uptime")
     d["libs"] = sh("ls /usr/lib/x86_64-linux-gnu | grep -i -E 'nvidia|libEGL|libGLES|libvulkan' | head -80")
     d["egl_vendor"] = sh("ls -la /usr/share/glvnd/egl_vendor.d /etc/glvnd/egl_vendor.d 2>&1; cat /usr/share/glvnd/egl_vendor.d/*.json 2>/dev/null")
     d["vk_icd"] = sh("ls -la /usr/share/vulkan/icd.d /etc/vulkan/icd.d 2>&1; cat /usr/share/vulkan/icd.d/*.json /etc/vulkan/icd.d/*.json 2>/dev/null")
