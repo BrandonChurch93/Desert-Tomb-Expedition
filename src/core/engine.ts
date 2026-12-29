@@ -563,36 +563,16 @@ export class Engine {
                 }
                 return Promise.resolve();
               }
-              // During pre-headset full-area preparation, skip the redundant desktop NoToneMapping
-              // compile here; warmupHeadsetAllAreas() compiles every area once in the exact headset
-              // CustomToneMapping state right after. Non-headset desktop play never sets this flag.
-              if (this.headsetPrewarmActive) {
+              // During pre-headset full-area preparation (before the player enters a session),
+              // skip the redundant desktop NoToneMapping compile here and record the object so
+              // warmupHeadsetAllAreas() compiles it once in headset CustomToneMapping state, or
+              // beginSession() immediately enqueues it for sliced per-frame warming if the player
+              // enters VR early (Order 215).
+              if (this.headsetPrewarmActive && !this.inSession) {
+                this.builtDuringPrewarm.push(obj);
                 return Promise.resolve();
               }
-              // Ruling 538xh (Job 494zd): default fixed K=14 builds every deferred warm-up at 14;
-              // setting the fixedLights URL param to 0 restores the 125th per-room arrival light counts.
-              const arrivalLights = this.fixedLights
-                ? CONSTANT_POINT_LIGHT_TARGET
-                : arrivalPointLightCountForObject(obj) ??
-                  (isDeepInteriorWarmupObject(obj) ? CONSTANT_POINT_LIGHT_TARGET : null);
-              const baseBatch = 4;
-              const passes =
-                arrivalLights !== null
-                  ? [
-                      {
-                        batchSize: baseBatch,
-                        onBeforeSlice: () => {
-                          if (roomCullStack.depth() === 0) {
-                            this.applyPointLightCullingFor(this.camera, arrivalLights, true);
-                          }
-                        },
-                        onAfterSlice: () => {
-                          if (roomCullStack.depth() === 0) this.pointLightPool?.restore();
-                        },
-                      },
-                    ]
-                  : [{ batchSize: baseBatch }];
-              return this.engineWarmup.enqueueDeferredObject(obj, { passes });
+              return this.enqueueDeferredWarmup(obj, roomCullStack);
             }
           : undefined,
       );
@@ -763,6 +743,43 @@ export class Engine {
 
   /** True while pre-headset full-area prep is building deferred areas behind the Enter VR card. */
   private headsetPrewarmActive = false;
+  private headsetWarmedObjects = new WeakSet<THREE.Object3D>();
+  private builtDuringPrewarm: THREE.Object3D[] = [];
+  private roomCullStackRef: { depth(): number } | null = null;
+
+  private enqueueDeferredWarmup(
+    obj: THREE.Object3D,
+    cullStack?: { depth(): number } | null,
+  ): Promise<void> {
+    if (cullStack) this.roomCullStackRef = cullStack;
+    const stack = cullStack ?? this.roomCullStackRef;
+    // Ruling 538xh (Job 494zd): default fixed K=14 builds every deferred warm-up at 14;
+    // setting the fixedLights URL param to 0 restores the 125th per-room arrival light counts.
+    const arrivalLights = this.fixedLights
+      ? CONSTANT_POINT_LIGHT_TARGET
+      : arrivalPointLightCountForObject(obj) ??
+        (isDeepInteriorWarmupObject(obj) ? CONSTANT_POINT_LIGHT_TARGET : null);
+    const baseBatch = 4;
+    const passes =
+      arrivalLights !== null
+        ? [
+            {
+              batchSize: baseBatch,
+              onBeforeSlice: () => {
+                if (!stack || stack.depth() === 0) {
+                  this.applyPointLightCullingFor(this.camera, arrivalLights, true);
+                }
+              },
+              onAfterSlice: () => {
+                if (!stack || stack.depth() === 0) this.pointLightPool?.restore();
+              },
+            },
+          ]
+        : [{ batchSize: baseBatch }];
+    return this.engineWarmup.enqueueDeferredObject(obj, { passes }).then(() => {
+      this.headsetWarmedObjects.add(obj);
+    });
+  }
 
   setHeadsetPrewarmActive(active: boolean): void {
     this.headsetPrewarmActive = active;
@@ -983,6 +1000,7 @@ export class Engine {
             await compileLightFree(target);
             if (pass.upload) {
               uploadTexturesIn(target);
+              this.headsetWarmedObjects.add(target);
             }
           } catch {
             // Non-fatal: any uncompiled material falls back to first draw.
@@ -1562,6 +1580,18 @@ export class Engine {
     // ?sessionGrade=0 switches the session's grade off; default on.
     const gradeOff = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('sessionGrade') === '0';
     this.renderer.toneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
+    // Order 215: if the player entered VR early while pre-headset preparation was still running,
+    // stop skipping per-object warm-up and queue any already-built un-warmed objects into the
+    // sliced per-frame session warm-up queue so they compile smoothly before their doorways.
+    this.headsetPrewarmActive = false;
+    if (this.builtDuringPrewarm.length > 0) {
+      const pending = this.builtDuringPrewarm.splice(0, this.builtDuringPrewarm.length);
+      for (const obj of pending) {
+        if (!this.headsetWarmedObjects.has(obj)) {
+          void this.enqueueDeferredWarmup(obj);
+        }
+      }
+    }
     setSchedulerPresenting(true);
     return true;
   }

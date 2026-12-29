@@ -169,6 +169,13 @@ const CAMP_CRATES_DRAWN_MIDDLE: Readonly<Record<string, readonly [number, number
   'Closed crate left of the tent': [19.12, 54.12],
   'Closed crate at the right edge': [25.18, 52.32],
 };
+// Order 211: round the tent corners (0.50 m) and stacked-crates corners (0.08 m) so a walker
+// heading from Dig Camp to the canyon mouth slides smoothly past instead of snagging on 90° box corners,
+// while preserving >90% model-vertex containment on the crate stack.
+const CAMP_CORNER_RADIUS_BY_NAME: Readonly<Record<string, number>> = {
+  'Canvas ridge tent': 0.5,
+  'Closed crates, stack of 3 right of the tent': 0.08,
+};
 
 const CEILING_CHUNK_AREA_ID: Record<EscapeRoomId, string> = {
   burial: '8',
@@ -200,6 +207,8 @@ export function buildLayoutColliders(): BoxCollider[] {
       const size: Vec3 = seamOverride
         ? [seamOverride.size[0], seamOverride.size[1], seamOverride.size[2]]
         : [s.size[0], s.size[1], s.size[2]];
+      const campCornerRadius = area.id === '1' && s.kind === 'prop' ? CAMP_CORNER_RADIUS_BY_NAME[s.name] : undefined;
+      const cornerRadius = seamOverride?.cornerRadius ?? campCornerRadius;
       out.push({
         id: `${area.id}:${idx}:${s.name}`,
         areaId: area.id,
@@ -216,7 +225,7 @@ export function buildLayoutColliders(): BoxCollider[] {
           (area.unit === 'escape' && s.kind === 'statue' && s.name === FALLEN_GALLERY_KING) ||
           (area.id === '1' && s.kind === 'prop' && CAMP_PROPS_TURNED_AS_DRAWN.has(s.name))
           ? { drawnYaw: true } : {}),
-        ...(seamOverride?.cornerRadius ? { cornerRadius: seamOverride.cornerRadius } : {}),
+        ...(cornerRadius ? { cornerRadius } : {}),
         tiltXRad: (s.tilt_x_deg ?? 0) * DEG2RAD,
         tiltZRad: (s.tilt_z_deg ?? 0) * DEG2RAD,
         moves: Boolean(s.moves),

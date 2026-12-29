@@ -349,14 +349,20 @@ describe('the whole walk by hand, from the start to the canyon mouth at night', 
     expect(s.stateId).toBe('bridge_extended');
     for (let i = 0; i < 400 && m.bridgeSwingProgress < 0.99; i++) wait(k, 1);
     walkTo(k, 0.0, -55.2);
-    for (let attempt = 0; attempt < 12; attempt++) {
-      const before = s.danger.setBackCount;
-      try {
-        walkTo(k, 0.0, -64.5, { blades: true, maxTicks: 600 });
-        if (s.walker.z <= -64.0 && s.danger.setBackCount === before) break;
-      } catch { /* a blade in the way: wait and go again */ }
-      wait(k, 25);
+    // Follow the near-ledge cue ("Wait for the gap, then walk across."): wait before each blade until clear
+    // and swinging outward, then walk across with 0 set-backs.
+    const bridgeWaitZ = [-56.4, -58.15, -59.65, -61.15];
+    for (let bi = 0; bi < bridgeWaitZ.length; bi++) {
+      walkTo(k, 0.0, bridgeWaitZ[bi]!, { run: false, tolM: 0.12 });
+      let prevX = Math.abs(Math.sin(m.bladeAnglesRad[bi]!) * 7.45);
+      for (let t = 0; t < 400; t++) {
+        wait(k, 1);
+        const curX = Math.abs(Math.sin(m.bladeAnglesRad[bi]!) * 7.45);
+        if (curX >= 0.4 && curX <= 0.9 && curX > prevX) break;
+        prevX = curX;
+      }
     }
+    walkTo(k, 0.0, -64.5, { run: false, tolM: 0.15 });
     expect(s.walker.z).toBeLessThanOrEqual(-64.0);
     expect(s.stateId).toBe('bridge_far_ledge');
     const bridgeSetBacks = s.danger.setBackCount;

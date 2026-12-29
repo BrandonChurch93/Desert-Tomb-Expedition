@@ -16,7 +16,7 @@ import { TREASURY_AMPHORAE, TREASURY_AREA_ID, TREASURY_CHESTS, TREASURY_GOLD_HEA
 import { keepOnCampSand } from '../world/camp/campSandEdge';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
 import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
-import { CAMP_CRATE_BAR_TOUCH_M, CAMP_LAMP_KEY_REACH_M, CAMP_LAMP_TOUCH_M, campLampPressLights } from '../world/camp/campTouchUse';
+import { CAMP_CRATE_BAR_TOUCH_M, CAMP_LAMP_TOUCH_M, campLampPressLights } from '../world/camp/campTouchUse';
 import { clearReadDistanceM, showBlockedPressWords, showWrongToolWords, tidyPressWords } from './press-words';
 import { treasuryChestTouchDistanceM } from '../world/treasury/spec';
 import {
@@ -674,7 +674,14 @@ export function stepLiveTicks(
       const scale = len > 1 ? 1 / len : 1;
       const f = input.forward * scale;
       const r = input.right * scale;
-      const speed = input.run ? n.runSpeedMps : n.walkSpeedMps;
+      // Narrow rail-less blade bridge deck (way in only): steady crossing pace so a first-time player
+      // holding Run still hits the same fair 1.895 s safe blade window (escape stays full runSpeedMps).
+      const onInwardBridgeDeck =
+        !s.mechanisms.escapeActive &&
+        s.mechanisms.bridgeSwingProgress >= 1 &&
+        s.walker.z <= -55.8 &&
+        s.walker.z >= -63.6;
+      const speed = input.run && !onInwardBridgeDeck ? n.runSpeedMps : n.walkSpeedMps;
       const sinY = Math.sin(s.walker.yaw);
       const cosY = Math.cos(s.walker.yaw);
       const dx = (-sinY * f + cosY * r) * speed * dt;
@@ -731,6 +738,9 @@ export function stepLiveTicks(
 
 /** Plain-language Gallery Scorpion cue (no key names: works for desktop, controllers, and tracked hands). */
 export const SCORPION_TORCH_CUE_TEXT = 'Hold your lit torch in hand to drive it back; strike with the pry bar.';
+
+/** Plain-language Blade Bridge near-ledge cue (no key names: works for desktop, controllers, and tracked hands). */
+export const BRIDGE_CROSSING_CUE_TEXT = 'Wait for the gap, then walk across.';
 
 /**
  * Plain-language auto-return cue for each tool when it returns from `'unreachable'` after `messages.returnSeconds`,
@@ -1051,9 +1061,7 @@ function pressLive(
     }
     // The loose map on the camp table (or where it was let go) is taken like a tool when it is the nearest thing.
     // An unlit torch in hand at the lamp is lit first: that press is needed, the map is not.
-    const torchWaitsAtLamp = !by && !s.tools.inventory.torch.lit &&
-      (s.tools.inventory.torch.location === 'main_hand' || s.tools.inventory.torch.location === 'other_hand') &&
-      Math.hypot(24.36 - pos[0], 52.154 - pos[2]) < CAMP_LAMP_KEY_REACH_M;
+    const torchWaitsAtLamp = !by && campLampPressLights(s.tools, s.walker);
     // Crate tools hidden until their crate's model settles (Ruling 505m) or their own made model is drawn (494sn) still stand in the map's way.
     const anyCrateToolUndrawn = Boolean(
       opts?.canTakeTool &&
@@ -1069,7 +1077,7 @@ function pressLive(
       stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright, by?.headHeightM);
       return { action: 'pickup_map', detail: 'Picked up map' };
     }
-    if (bestId) {
+    if (!torchWaitsAtLamp && bestId) {
       if (bestId === 'key' && s.tools.inventory.key.location === 'pedestal') {
         sim.performAction({ kind: 'action', action: 'take_key', targetStateId: 'keyroom_trap_active', hand: by?.hand });
         s.tools.doorSealMessages = [];
@@ -1642,6 +1650,30 @@ export function liveInteractionPrompts(
     } else {
       if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil basin', -1.75, -2.5, -55.2);
       if (!m.bridgeChainPulled) add('prybar', 'E: Pull bridge chain', 1.8, -2.0, -55.4);
+    }
+    const onNearLedgeFacingBridge =
+      !m.escapeActive &&
+      m.bridgeSwingProgress >= 1 &&
+      w.z >= -56.4 &&
+      w.z <= -54.0 &&
+      Math.abs(w.x) <= 2.2 &&
+      (m.bridgeOilBasinLit || !state.tools.inventory.torch.lit || Math.hypot(-1.75 - w.x, -55.2 - w.z) > 1.6);
+    if (onNearLedgeFacingBridge) {
+      const fx = -Math.sin(w.yaw);
+      const fz = -Math.cos(w.yaw);
+      const y = w.y + eyeHeightM - 0.04;
+      const d = Math.min(1.35, clearReadDistanceM(w.x, y, w.z, fx, fz));
+      out.push({
+        thing: 'prybar',
+        kind: 'leftBehind',
+        text: BRIDGE_CROSSING_CUE_TEXT,
+        worldPosition: [w.x + fx * d, y, w.z + fz * d],
+        atReadingDistance: true,
+        strongShadow,
+        style: MESSAGE_VISUAL_STYLE,
+        walkerDistanceM: d,
+        opacity: 1,
+      });
     }
   } else if (state.areaId === '6') {
     if (m.keyRoomTrapActive && !m.keyRoomGearsJammed) add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8, 5.0);

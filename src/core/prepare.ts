@@ -20,6 +20,7 @@ const listeners = new Set<PrepareProgressListener>();
 const allowedListeners = new Set<EnterVrAllowedListener>();
 let runner: AreaPreparerRunner | null = null;
 let prepared = true;
+let earlyAllowed = false;
 let fallbackUnlocked = false;
 let progress = 1;
 let activePromise: Promise<void> | null = null;
@@ -29,7 +30,7 @@ function setWindowFlags(): void {
   if (typeof window !== 'undefined') {
     const w = window as unknown as { __areasPrepared?: boolean; __enterVrAllowed?: boolean };
     w.__areasPrepared = prepared;
-    w.__enterVrAllowed = prepared || fallbackUnlocked;
+    w.__enterVrAllowed = prepared || earlyAllowed || fallbackUnlocked;
   }
 }
 
@@ -38,6 +39,33 @@ function clearStallTimer(): void {
     clearTimeout(stallTimer);
     stallTimer = null;
   }
+}
+
+/**
+ * Order 215: allow Enter VR as soon as Dig Camp, the canyon, and the Tomb Front
+ * are loaded and headset-boot-warmed, while later rooms continue preparing in
+ * sliced background passes before their doorways. Keeps `isPrepared()` truthful.
+ */
+export function allowEarlyEnterVr(): void {
+  if (prepared || earlyAllowed) return;
+  earlyAllowed = true;
+  clearStallTimer();
+  setWindowFlags();
+  if (typeof document !== 'undefined') {
+    const btn = document.getElementById('xr-enter') as HTMLButtonElement | null;
+    const loading = document.getElementById('loading');
+    const loadingUp = Boolean(loading && !loading.classList.contains('gone'));
+    if (btn && !loadingUp) {
+      btn.disabled = false;
+    }
+  }
+  for (const cb of allowedListeners) {
+    cb(true);
+  }
+}
+
+export function isEarlyEnterVrAllowed(): boolean {
+  return earlyAllowed;
 }
 
 function unlockEnterVrFallback(): void {
@@ -90,6 +118,7 @@ export function registerAreaPreparer(fn: AreaPreparerRunner): void {
   clearStallTimer();
   runner = fn;
   prepared = false;
+  earlyAllowed = false;
   fallbackUnlocked = false;
   progress = 0;
   activePromise = null;
@@ -171,7 +200,7 @@ export function onPrepareProgress(cb: PrepareProgressListener): () => void {
  */
 export function onEnterVrAllowed(cb: EnterVrAllowedListener): () => void {
   allowedListeners.add(cb);
-  cb(prepared || fallbackUnlocked);
+  cb(prepared || earlyAllowed || fallbackUnlocked);
   return () => {
     allowedListeners.delete(cb);
   };
@@ -182,9 +211,9 @@ export function isPrepared(): boolean {
   return prepared;
 }
 
-/** True when Enter VR can be activated (either prepared or unlocked by error/stall fallback). */
+/** True when Enter VR can be activated (prepared, early-allowed after boot warm, or error/stall fallback). */
 export function isEnterVrAllowed(): boolean {
-  return prepared || fallbackUnlocked;
+  return prepared || earlyAllowed || fallbackUnlocked;
 }
 
 /** Test-only helper to restore default no-op state between unit tests. */
@@ -192,6 +221,7 @@ export function resetAreaPreparerForTests(): void {
   clearStallTimer();
   runner = null;
   prepared = true;
+  earlyAllowed = false;
   fallbackUnlocked = false;
   progress = 1;
   activePromise = null;
