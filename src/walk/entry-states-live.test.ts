@@ -262,22 +262,22 @@ describe('Ruling 538nh: 12 live keys-only entry states (one failing-first test e
     expect(E().action).toBe('pull_bridge_chain');
     while (m.bridgeSwingProgress < 0.99) frame();
     go(false, [0.0, -55.6]);
-    for (let a = 0; a < 4000 && w.z > -64.2; a++) {
-      syncBridgeBladeColliders(colliders, m.bladeAnglesRad, m.bladeFallen);
-      const unsafe =
-        hitBridgeBlade(0, w.y, w.z - 0.35, RADIUS + 0.2, EYE, colliders) ||
-        hitBridgeBlade(0, w.y, w.z - 0.85, RADIUS + 0.2, EYE, colliders);
-      if (unsafe) {
+    // Follow the near-ledge cue ("Wait for the gap, then walk across."): wait at each blade until it is clear
+    // and swinging outward, then walk across (0 set-backs).
+    // go() halts within 0.35 m of target, so aim 0.35 m past each mid-gap wait point (-56.4, -58.15, -59.65, -61.15).
+    const BLADE_Z = [-57.4, -58.9, -60.4, -61.9];
+    const WAIT_Z = [-56.75, -58.5, -60.0, -61.5];
+    for (let bi = 0; bi < BLADE_Z.length; bi++) {
+      go(false, [0.0, WAIT_Z[bi]!]);
+      let prevX = Math.abs(Math.sin(m.bladeAnglesRad[bi]!) * 7.45);
+      for (let t = 0; t < 400; t++) {
         frame();
-      } else {
-        aim([0.0, -65.0]);
-        down('ShiftLeft');
-        down('KeyW');
-        frame();
-        up('KeyW');
-        up('ShiftLeft');
+        const curX = Math.abs(Math.sin(m.bladeAnglesRad[bi]!) * 7.45);
+        if (curX >= 0.4 && curX <= 0.9 && curX > prevX) break;
+        prevX = curX;
       }
     }
+    go(false, [0.0, -64.6]);
     expect(w.z).toBeLessThanOrEqual(-64.2);
 
     // Area 6: Key Room

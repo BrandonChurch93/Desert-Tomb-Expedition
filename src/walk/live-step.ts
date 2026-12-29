@@ -674,7 +674,14 @@ export function stepLiveTicks(
       const scale = len > 1 ? 1 / len : 1;
       const f = input.forward * scale;
       const r = input.right * scale;
-      const speed = input.run ? n.runSpeedMps : n.walkSpeedMps;
+      // Narrow rail-less blade bridge deck (way in only): steady crossing pace so a first-time player
+      // holding Run still hits the same fair 1.895 s safe blade window (escape stays full runSpeedMps).
+      const onInwardBridgeDeck =
+        !s.mechanisms.escapeActive &&
+        s.mechanisms.bridgeSwingProgress >= 1 &&
+        s.walker.z <= -55.8 &&
+        s.walker.z >= -63.6;
+      const speed = input.run && !onInwardBridgeDeck ? n.runSpeedMps : n.walkSpeedMps;
       const sinY = Math.sin(s.walker.yaw);
       const cosY = Math.cos(s.walker.yaw);
       const dx = (-sinY * f + cosY * r) * speed * dt;
@@ -731,6 +738,9 @@ export function stepLiveTicks(
 
 /** Plain-language Gallery Scorpion cue (no key names: works for desktop, controllers, and tracked hands). */
 export const SCORPION_TORCH_CUE_TEXT = 'Hold your lit torch in hand to drive it back; strike with the pry bar.';
+
+/** Plain-language Blade Bridge near-ledge cue (no key names: works for desktop, controllers, and tracked hands). */
+export const BRIDGE_CROSSING_CUE_TEXT = 'Wait for the gap, then walk across.';
 
 /**
  * Plain-language auto-return cue for each tool when it returns from `'unreachable'` after `messages.returnSeconds`,
@@ -1640,6 +1650,30 @@ export function liveInteractionPrompts(
     } else {
       if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil basin', -1.75, -2.5, -55.2);
       if (!m.bridgeChainPulled) add('prybar', 'E: Pull bridge chain', 1.8, -2.0, -55.4);
+    }
+    const onNearLedgeFacingBridge =
+      !m.escapeActive &&
+      m.bridgeSwingProgress >= 1 &&
+      w.z >= -56.4 &&
+      w.z <= -54.0 &&
+      Math.abs(w.x) <= 2.2 &&
+      (m.bridgeOilBasinLit || !state.tools.inventory.torch.lit || Math.hypot(-1.75 - w.x, -55.2 - w.z) > 1.6);
+    if (onNearLedgeFacingBridge) {
+      const fx = -Math.sin(w.yaw);
+      const fz = -Math.cos(w.yaw);
+      const y = w.y + eyeHeightM - 0.04;
+      const d = Math.min(1.35, clearReadDistanceM(w.x, y, w.z, fx, fz));
+      out.push({
+        thing: 'prybar',
+        kind: 'leftBehind',
+        text: BRIDGE_CROSSING_CUE_TEXT,
+        worldPosition: [w.x + fx * d, y, w.z + fz * d],
+        atReadingDistance: true,
+        strongShadow,
+        style: MESSAGE_VISUAL_STYLE,
+        walkerDistanceM: d,
+        opacity: 1,
+      });
     }
   } else if (state.areaId === '6') {
     if (m.keyRoomTrapActive && !m.keyRoomGearsJammed) add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8, 5.0);
