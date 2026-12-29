@@ -107,9 +107,9 @@ const sessionReportRead = async (p) => {
 };
 const SCENE_HOOK = "(() => { const T = new EventTarget(); const S = window.__P494_SCENE__ = { scenes: [], renderers: [] }; T.addEventListener('observe', (ev) => { const d = ev.detail; if (d && d.isScene) S.scenes.push(d); else if (d && d.isWebGLRenderer) S.renderers.push(d); }); window.__THREE_DEVTOOLS__ = T; })();\n";
 const SIZE_READ = "(() => ({ innerWidth: window.innerWidth, innerHeight: window.innerHeight, devicePixelRatio: window.devicePixelRatio, canvases: [...document.querySelectorAll('canvas')].map((c) => ({ width: c.width, height: c.height, clientWidth: c.clientWidth, clientHeight: c.clientHeight })) }))()";
-// DTE_STILLS=<area>;<area> (Lead order file 83): one unmarked still of the page as it stands (the window's own size), taken
+// DTE_STILLS=<area>+<area> (Lead order file 83): one unmarked still of the page as it stands (the window's own size), taken
 // at the second pull that finds the headset session in that area, for a drive that takes no stills itself.
-const STILLS = (process.env.DTE_STILLS || '').split(';').filter(Boolean); const stillSeen = {}; if (STILLS.length) meta.stills = [];
+const STILLS = (process.env.DTE_STILLS || '').split(/[;+]/).filter(Boolean); const stillSeen = {}; if (STILLS.length) meta.stills = [];
 const pull = () => own.run('probe', pull1);
 const pull1 = async () => {
   if (!page || pulling || closed || ending) return;
