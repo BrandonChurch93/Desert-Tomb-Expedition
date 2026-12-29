@@ -729,17 +729,12 @@ export class Engine {
       this.bootWarmupProxies = bootProxies;
       try {
         this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
-        // Main XR direct-framebuffer variants: compile exterior linear-fog pass only for
-        // non-Burial-interior proxies (Burial mummy + dais rim shaders never render under Camp fog).
-        const isBurialInteriorOnlyProxy = (name: string): boolean =>
-          name.startsWith('burial_') ||
-          name.endsWith('_vessel_rim_warmup_proxy') ||
-          name.endsWith('_torch_rim_warmup_proxy') ||
-          name.endsWith('_alabaster_warmup_proxy');
+        // Main XR direct-framebuffer variants (current linear fog + null interior fog).
+        // Keep the linear-fog pass for Burial dais rim and mummy proxies too: Order 270 measured
+        // that those exact 3 linear-fog variants (bowl fpeum53, holder fm71vw1, burial_mummy_mat
+        // f46kbd5) are what Pillars mirrors_aligned and burial_lid_open link in XR.
         for (const proxy of bootProxies.meshes) {
-          if (!isBurialInteriorOnlyProxy(proxy.name)) {
-            r.compile(proxy, this.camera, this.scene);
-          }
+          r.compile(proxy, this.camera, this.scene);
         }
         this.scene.fog = null;
         for (const proxy of bootProxies.meshes) {
