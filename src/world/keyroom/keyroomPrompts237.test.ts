@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { BlockoutScene } from '../../scenes/blockout';
 import { WalkSimulation } from '../../walk/simulation';
 import {
   formatSessionInteractionPrompt,
@@ -137,5 +138,64 @@ describe('Order 237: Key Room pedestal key prompt priority and post-jam pry bar 
     expect(s.mechanisms.keyRoomTrapActive).toBe(false);
     expect(s.mechanisms.keyRoomDoorDropProgress).toBe(0);
     expect(s.tools.inventory.prybar.location).toBe('main_hand');
+  });
+
+  it('3. Room-wide "Jam gears with pry bar" prompt draws from anywhere in the Key Room (> 2.5 m) on desktop and in headset', () => {
+    const sim = new WalkSimulation();
+    const s = sim.state;
+    s.areaId = '6';
+    s.walker.y = -3.5;
+    s.tools.inventory.prybar.location = 'main_hand';
+    s.tools.inventory.torch.location = 'rides_at';
+    s.tools.inventory.key.location = 'rides_at';
+    s.mechanisms.keyTaken = true;
+    s.mechanisms.keyRoomTrapActive = true;
+    s.mechanisms.keyRoomGearsJammed = false;
+
+    const scene = new BlockoutScene(1922, 'rough');
+    try {
+      const sync = (scene as unknown as { syncWorldMessages: (m: readonly WorldMessagePlacement[]) => void })
+        .syncWorldMessages.bind(scene);
+
+      // Far walkable Key Room spots (> 2.5 m and > 3.5 m from gear recess [-1.9, -68.8])
+      const farSpots: Array<[number, number]> = [
+        [1.5, -67.5], // 3.64 m
+        [2.8, -65.8], // 5.57 m (farthest corner)
+        [2.8, -71.2], // 5.28 m
+      ];
+
+      for (const [x, z] of farSpots) {
+        s.walker.x = x;
+        s.walker.z = z;
+
+        // Desktop
+        const deskMsgs = liveInteractionPrompts(s, nums.eyeHeightM, false, nums);
+        const deskJam = deskMsgs.find((m) => m.text === 'E: Jam gears with pry bar');
+        expect(deskJam, `desktop jam prompt at (${x}, ${z})`).toBeDefined();
+        expect(deskJam!.maxDisplayDistanceM).toBe(6.5);
+        sync(deskMsgs);
+        expect(scene.messagesGroup.children.filter((c) => c.visible).length).toBe(1);
+
+        // Headset (controllers & tracked hands)
+        const xrMsgs = liveInteractionPrompts(s, nums.eyeHeightM, true, nums);
+        const xrJam = xrMsgs.find((m) => m.text === 'Jam gears with pry bar');
+        expect(xrJam, `headset jam prompt at (${x}, ${z})`).toBeDefined();
+        expect(xrJam!.maxDisplayDistanceM).toBe(6.5);
+        sync(xrMsgs);
+        expect(scene.messagesGroup.children.filter((c) => c.visible).length).toBe(1);
+      }
+
+      // Ordinary 'take' prompt without maxDisplayDistanceM beyond 2.5 m stays hidden
+      const farOrdinary: WorldMessagePlacement = {
+        ...liveInteractionPrompts(s, nums.eyeHeightM, true, nums)[0],
+        text: 'Ordinary prompt',
+        walkerDistanceM: 3.0,
+        maxDisplayDistanceM: undefined,
+      };
+      sync([farOrdinary]);
+      expect(scene.messagesGroup.children.filter((c) => c.visible).length).toBe(0);
+    } finally {
+      scene.dispose();
+    }
   });
 });

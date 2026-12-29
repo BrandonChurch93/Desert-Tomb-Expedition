@@ -3556,7 +3556,8 @@ export class BlockoutSceneCore {
           ) {
             continue;
           }
-          if (msg.walkerDistanceM <= TAKE_PROMPT_REACH_M && msg.walkerDistanceM < bestDist) {
+          const reachM = msg.maxDisplayDistanceM ?? TAKE_PROMPT_REACH_M;
+          if (msg.walkerDistanceM <= reachM && msg.walkerDistanceM < bestDist) {
             bestDist = msg.walkerDistanceM;
             bestTake = msg;
           }

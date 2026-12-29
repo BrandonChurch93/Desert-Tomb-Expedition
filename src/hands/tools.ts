@@ -190,6 +190,8 @@ export interface WorldMessagePlacement {
   style: MessageVisualStyle;
   /** Optional 3D distance from walker to the referenced tool (used to gate in-reach prompt display). */
   walkerDistanceM?: number;
+  /** Optional display reach override for `syncWorldMessages` (defaults to 2.5 m when omitted). */
+  maxDisplayDistanceM?: number;
   /** How strongly the words are drawn, 1 to 0; left out where they stand whole (only the far words fade). */
   opacity?: number;
 }

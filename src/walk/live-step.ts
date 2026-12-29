@@ -1717,7 +1717,9 @@ export function liveInteractionPrompts(
       if (!inSession && Math.hypot(-1.9 - w.x, -68.8 - w.z) < 3.5) {
         addDesktopCentered('prybar', 'E: Jam gears with pry bar', 0.25);
       } else {
-        add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8, 5.0);
+        const beforeLen = out.length;
+        add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8, 6.5);
+        if (out.length > beforeLen) out[out.length - 1].maxDisplayDistanceM = 6.5;
       }
     }
     if (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && m.keyRoomDoorDropProgress <= 0 && state.tools.inventory.prybar.location === 'gear_recess') {
