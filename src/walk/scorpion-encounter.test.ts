@@ -232,7 +232,7 @@ describe('Area 7 ordinary-play giant scorpion encounter mechanics', () => {
     expect(s.walker.z).toBeGreaterThan(-98.5);
   });
 
-  it('requires real pry-bar MeshBVH contact on desktop swings rather than scoring an instant 4.2 m hit', () => {
+  it('misses outside strike-prompt reach and scores real pry-bar MeshBVH contact on desktop swings until defeat', () => {
     const sim = new WalkSimulation(42, 60);
     const colliders = buildLayoutColliders();
     const s = sim.state;
@@ -241,7 +241,7 @@ describe('Area 7 ordinary-play giant scorpion encounter mechanics', () => {
     s.stateId = 'gallery_scorpion_fight';
     s.walker.x = 0;
     s.walker.y = -3.5;
-    s.walker.z = -95.7; // 3.1 m from scorpion fight pos (-98.8): within 4.2 m desktop reach, outside 2.95 m tail strike reach
+    s.walker.z = -94.0; // 4.8 m from scorpion fight pos (-98.8): outside 4.2 m desktop strike prompt reach
     s.mechanisms.scorpionEmerged = true;
     s.mechanisms.scorpionPosition = [...SCORPION_FIGHT_POS];
     s.tools.inventory.prybar.location = 'main_hand';

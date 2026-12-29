@@ -149,13 +149,14 @@ export class DesktopEncounter {
   private recoilUntil = -Infinity;
   private action: ScorpionAction | null = null;
   private swing = 0;
+  private lastCohort = '';
   private readonly onset = new ContactOnset();
   private readonly relative = new Matrix4();
   private readonly partBounds = new Box3();
   private readonly barBounds = new Box3();
   get driving() { return this.action !== null; }
   age(s: FullWalkState) { return (s.tick-this.start)/s.tickHz; }
-  cancelSwing() { this.start = -Infinity; this.onset.reset(); this.scored = false; }
+  cancelSwing() { this.start = -Infinity; this.onset.reset(); this.lastCohort = ''; this.scored = false; }
   reset() { this.cancelSwing(); this.action = null; this.recoilUntil = -Infinity; this.swing = 0; }
   use(s: FullWalkState) {
     if (s.areaId !== '7' || !s.mechanisms.scorpionEmerged || s.mechanisms.scorpionDefeated || s.mechanisms.escapeActive
@@ -163,7 +164,7 @@ export class DesktopEncounter {
     // Ruling 538tg: an unlit wall torch that wins the facing check lights via interactLive and nothing is swung/struck.
     if (chooseDesktopGalleryTarget(s).kind === 'torch') return null;
     if (this.age(s) < SWING_END) return {action:'recovering', detail:'Finish this swing first'};
-    this.onset.reset(); this.start = s.tick; this.scored = false; this.swing++;
+    this.onset.reset(); this.lastCohort = ''; this.start = s.tick; this.scored = false; this.swing++;
     s.events.push({tick:s.tick,type:'mechanism',detail:'Desktop pry bar: swing'});
     return {action:'swing_prybar', detail:'Swing the pry bar'};
   }
@@ -222,12 +223,33 @@ export class DesktopEncounter {
         }
       }
     }
-    if (!this.onset.sample(s.tick,this.age(s)>SWING_WIND,!!part,cohort) || !part) return;
+    const age = this.age(s);
+    const forward = age > SWING_WIND;
+    const prevCohort = this.lastCohort;
+    this.lastCohort = cohort;
+    const began = this.onset.sample(s.tick, forward, !!part, cohort);
+    // Order 254: a deliberate desktop swing that starts already overlapping at point-blank
+    // (touching the scorpion, between its claws, or beside its body) still counts on forward drive.
+    const pointBlankOverlap = forward && !!part && cohort !== '' && cohort === prevCohort;
+    let hitLabel = part ? `touched ${part.name}` : '';
+    if (!began && !pointBlankOverlap) {
+      // Order 254: whenever the desktop strike prompt is showing (< 4.2 m) and the player is
+      // aimed at the scorpion (or point-blank <= 1.8 m and not lighting a wall torch), a full
+      // drive swing counts even if the visual arc passes slightly over/short of the low carapace.
+      const atDrivePeak = forward && age >= SWING_DRIVE - 1 / s.tickHz - 1e-6;
+      if (!atDrivePeak) return;
+      const target = chooseDesktopGalleryTarget(s);
+      const m = s.mechanisms;
+      const dist = Math.hypot(s.walker.x - m.scorpionPosition[0], s.walker.z - m.scorpionPosition[2]);
+      const inPromptHit = target.kind === 'scorpion' || (target.kind !== 'torch' && dist <= 1.8);
+      if (!inPromptHit) return;
+      hitLabel = `struck scorpion_carapace (prompt reach ${dist.toFixed(2)}m)`;
+    }
     const result = resolveScorpionStrike(s);
     if (result !== 'defeated' && result !== 'hit') return;
     this.scored = true; this.recoilUntil = s.tick+Math.round(.55*s.tickHz);
     this.pose(r,result === 'defeated' ? 'fall' : 'flinch');
     s.stateId = result === 'defeated' ? 'gallery_scorpion_defeated' : 'gallery_scorpion_fight';
-    s.events.push({tick:s.tick,type:'mechanism',detail:`Desktop pry bar: ${this.swing} touched ${part.name}`});
+    s.events.push({tick:s.tick,type:'mechanism',detail:`Desktop pry bar: ${this.swing} ${hitLabel}`});
   }
 }

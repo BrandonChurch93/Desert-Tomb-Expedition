@@ -51,8 +51,10 @@ export class SessionEncounter {
     }
     const now = touch();
     this.touching = now;
-    // A touch that begins: not one held, not one met on the first sample, not one inside the recoil.
-    if (now !== true || was !== false || !prev || s.tick < this.readyTick) return null;
+    // Order 254: allow fast point-blank swings even when the bar already overlaps the scorpion
+    // (touching, between claws, beside body), while still rejecting first samples, missing meshes,
+    // slow/resting hands, and any second hit inside the recoil window.
+    if (now !== true || was === null || !prev || s.tick < this.readyTick) return null;
     const speed = (Math.hypot(handLocal[0] - prev[0], handLocal[1] - prev[1], handLocal[2] - prev[2]) * s.tickHz) / ticks;
     if (speed < SESSION_SWING_MIN_MPS) return null;
     if (!sim.performAction({ kind: 'action', action: 'strike_scorpion' })) return null;
