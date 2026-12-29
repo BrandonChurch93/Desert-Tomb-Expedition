@@ -3233,9 +3233,11 @@ export class Engine {
       activeRoomSlots: slots,
       allowMainTargetFallback,
       allowXrDoorHoldBatch: doorHeld,
-      xrDoorHoldChainPhaseB: doorHeld,
-      // Order 240: cap XR door-hold compile batch to 4 (down from 16) to keep each frame well under 250 ms.
-      xrDoorHoldBatchSize: doorHeld ? 4 : undefined,
+      // Order 240: never chain Phase B->A or burst 16 shaders in XR; pace compileAsync launches
+      // with an inter-compile cooldown so GPU driver queues never stall XR submitFrame.
+      xrDoorHoldChainPhaseB: false,
+      xrDoorHoldBatchSize: doorHeld ? 1 : undefined,
+      xrCompileCooldownFrames: inXr ? (doorHeld ? 4 : 10) : 0,
     });
     // Order 240: if early Enter VR skipped warmupHeadsetAllAreas(), pre-compile Gallery's light-sum
     // shader on an idle post-render warmup frame while in Pillars/Bridge/Key Room before Gallery.

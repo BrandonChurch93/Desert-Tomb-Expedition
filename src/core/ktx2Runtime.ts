@@ -65,6 +65,7 @@ export function initKtx2Runtime(renderer: THREE.WebGLRenderer, mode: string): KT
       // Synchronous CompressedTexture placeholder so callers setting wrapS/wrapT/colorSpace/flipY
       // before onLoad fires mutate the exact texture instance that receives the transcoded mipmaps.
       const placeholder = new THREE.CompressedTexture([], 1, 1);
+      placeholder.generateMipmaps = false;
       placeholder.flipY = false;
 
       activeLoader.load(

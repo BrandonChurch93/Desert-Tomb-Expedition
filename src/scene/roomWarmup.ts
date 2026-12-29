@@ -36,7 +36,10 @@ export const TREASURY_APPROACH_HIDDEN_WARMUP_NAMES: readonly string[] = [
 ];
 export const GALLERY_ENV_WARMUP_AREAS: readonly string[] = ['7'];
 export const BURIAL_K14_WARMUP_AREAS: readonly string[] = ['8'];
-export const ESCAPE_K14_WARMUP_AREAS: readonly string[] = ['9'];
+// Order 240: include Areas 2 (Tomb Front) and 1 (Dig Camp / horizon) so night/escape K=14 variants
+// of front_canyon_rock, front_sand_drifts_lambert, front_tomb_facade_lambert, and
+// mat_desert_horizon_baked compile ahead of time instead of stalling escape_bridge_span_run / escape_pillars_run.
+export const ESCAPE_K14_WARMUP_AREAS: readonly string[] = ['9', '2', '1'];
 export const DEFAULT_WARMUP_BATCH_SIZE = 4;
 
 /**
@@ -228,6 +231,7 @@ const TEXTURE_SLOTS = [
 ] as const;
 
 const initializedTextures = new WeakSet<THREE.Texture>();
+const queuedForUploadTextures = new WeakSet<THREE.Texture>();
 const WARMUP_LAYER_BIT = 1 << 30;
 const NOOP_RENDER_HOOK = (): void => {};
 
@@ -300,8 +304,8 @@ function objectMaterialStateKey(obj: THREE.Object3D): string {
       const tex = rec[slot];
       if (tex && (tex as THREE.Texture).isTexture) {
         const t = tex as THREE.Texture;
-        const hasImg = t.image ? 1 : 0;
-        const init = initializedTextures.has(t) ? 1 : 0;
+        const hasImg = isTextureReadyForUpload(t) ? 1 : 0;
+        const init = initializedTextures.has(t) || queuedForUploadTextures.has(t) ? 1 : 0;
         key += `,${slot}:${t.uuid}:${hasImg}${init}`;
       }
     }
@@ -672,6 +676,8 @@ export interface EngineWarmupStepContext {
   xrDoorHoldChainPhaseB?: boolean;
   /** Optional minimum compile batch size in XR during a door hold (Job 494uj). */
   xrDoorHoldBatchSize?: number;
+  /** Minimum frames to wait between XR Phase A compile launches to avoid GPU driver queue stalls (Order 240). */
+  xrCompileCooldownFrames?: number;
 }
 
 export interface EngineWarmupStepResult {
@@ -766,6 +772,8 @@ const CROSSING_OFFSCREEN_MAT_NAMES = new Set([
 
 const BURIAL_K14_HIDDEN_WARMUP_MAT_NAMES = new Set([
   'burial_far_doorway_blocker_mat',
+  'burial_mummy_mat',
+  'pillars_flame_plume_baked',
   'escape_hero_sand_mounds_pbr',
   'escape_fallen_king2_phong',
   'escape_hero_toppling_column_pbr',
@@ -997,6 +1005,7 @@ export class EngineWarmupQueue {
   private roomSlots = new Map<string, RoomSlotState>();
   private pendingCompile: PendingCompileSlice | null = null;
   private lastSteppedFrameToken = -1;
+  private lastCompileFrameToken = -1;
   private totalCompileSlices = 0;
   private totalJitSlices = 0;
   private pmremPrelinkDispose: (() => void) | null = null;
@@ -1017,6 +1026,7 @@ export class EngineWarmupQueue {
     if (!tex || initializedTextures.has(tex) || this.queuedTextures.has(tex)) return;
     if (!isTextureReadyForUpload(tex)) return;
     this.queuedTextures.add(tex);
+    queuedForUploadTextures.add(tex);
     this.pendingTextureUploads.push(tex);
   }
 
@@ -1113,6 +1123,7 @@ export class EngineWarmupQueue {
     this.queuedTextures = new WeakSet<THREE.Texture>();
     this.pendingCompile = null;
     this.lastSteppedFrameToken = -1;
+    this.lastCompileFrameToken = -1;
     for (const job of dangling) {
       job.resolve();
     }
@@ -1146,7 +1157,7 @@ export class EngineWarmupQueue {
       }
       if (!pending.done) {
         this.lastSteppedFrameToken = ctx.frameToken;
-        if (!hasMainTarget) this.pumpTextureUploads(ctx.renderer, 2.5, 2);
+        if (!hasMainTarget) this.pumpTextureUploads(ctx.renderer, 1.5, 1);
         return {
           phase: 'waiting',
           compiledThisFrame: 0,
@@ -1164,7 +1175,6 @@ export class EngineWarmupQueue {
         ctx.allowXrDoorHoldBatch === true &&
         ctx.xrDoorHoldChainPhaseB === true;
       if (!chainInXrDoorHold) {
-        if (!hasMainTarget) this.pumpTextureUploads(ctx.renderer, 1.5, 1);
         return {
           phase: 'jit',
           compiledThisFrame: 0,
@@ -1177,13 +1187,33 @@ export class EngineWarmupQueue {
       // next Phase A compile slice on the same frame instead of spending an extra stereo frame.
     }
 
+    // Order 240: enforce inter-compile cooldown in XR so back-to-back compileAsync launches
+    // never pile up in the GPU driver queue and stall XR submitFrame.
+    const inXr = ctx.renderer.xr?.isPresenting === true;
+    const xrCooldown = ctx.xrCompileCooldownFrames ?? 0;
+    if (
+      inXr &&
+      xrCooldown > 0 &&
+      this.lastCompileFrameToken >= 0 &&
+      ctx.frameToken - this.lastCompileFrameToken <= xrCooldown
+    ) {
+      this.lastSteppedFrameToken = ctx.frameToken;
+      if (!hasMainTarget) this.pumpTextureUploads(ctx.renderer, 1.5, 1);
+      return {
+        phase: 'idle',
+        compiledThisFrame: 0,
+        jitThisFrame: 0,
+        pendingDeferredJobs: this.deferredJobs.length,
+      };
+    }
+
     // Phase A (priority 1): deferred-object warm-up jobs (offscreen post-render only).
     if (!hasMainTarget && this.deferredJobs.length > 0) {
       const started = this.startNextDeferredCompileSlice(ctx);
       if (started > 0) {
         this.lastSteppedFrameToken = ctx.frameToken;
+        this.lastCompileFrameToken = ctx.frameToken;
         this.totalCompileSlices += 1;
-        this.pumpTextureUploads(ctx.renderer, 1.5, 1);
         return {
           phase: 'compile',
           compiledThisFrame: started,
@@ -1201,8 +1231,8 @@ export class EngineWarmupQueue {
         const started = this.startNextRoomSlotCompileSlice(req, ctx);
         if (started > 0) {
           this.lastSteppedFrameToken = ctx.frameToken;
+          this.lastCompileFrameToken = ctx.frameToken;
           this.totalCompileSlices += 1;
-          if (!hasMainTarget) this.pumpTextureUploads(ctx.renderer, 1.5, 1);
           return {
             phase: 'compile',
             compiledThisFrame: started,
@@ -1214,7 +1244,7 @@ export class EngineWarmupQueue {
     }
 
     if (!hasMainTarget) {
-      this.pumpTextureUploads(ctx.renderer, 2.5, 2);
+      this.pumpTextureUploads(ctx.renderer, 1.5, 1);
     }
 
     return {
@@ -1580,9 +1610,10 @@ export class EngineWarmupQueue {
 
     if (state.cursor >= state.queue.length) return 0;
 
+    const inXr = ctx.renderer.xr?.isPresenting === true;
     const batchSize = Math.max(
       1,
-      req.id === 'pillarsBridgeK14'
+      req.id === 'pillarsBridgeK14' && !inXr
         ? Math.max(req.batchSize, DEFAULT_WARMUP_BATCH_SIZE * 2)
         : req.batchSize,
     );
