@@ -294,6 +294,25 @@ describe('through the runner: the whole row of a take, joined (tiny frames of no
     expect(r.lines.join('\n')).toMatch(/they were not used/);
   }, 120000);
 
+  it('pieces of two builds: refused as ever, joined as a test clip with --mixed-code, never as a film take (Order 197)', async () => {
+    const plan = loadPlan({ size: SIZE, tier: 'film', fps: 60 }); const take = drawTake(join(tmp, 'take-mixed'), plan);
+    for (const n of [1, 4]) { // pieces 1 and 4 redrawn from another build of the page
+      const rec = join(take, 'pieces', plan.pieces[n - 1].folder, 'record.json');
+      writeFileSync(rec, JSON.stringify({ ...JSON.parse(readFileSync(rec, 'utf8')), codeHash: 'a later build', floatingWords: 'not drawn (--no-words, Order 197)' }));
+    }
+    const argv = ['--join', '--take', take, '--size', SIZE, '--tier', 'film', '--fps', '60'];
+    await expect(quietly(argv)).rejects.toThrow(/codeHash is not the same in every piece/);
+    await expect(quietly([...argv, '--mixed-code', '--review-stop-1-released'])).rejects.toThrow(/a test clip only/);
+    const r = await quietly([...argv, '--mixed-code']);
+    expect(r.failedRun).toBe(false);
+    expect(r.lines.join('\n')).toMatch(/--mixed-code: 2 builds of the page: a later buil pieces 1,4; a test pieces 2,3,5,/);
+    const name = `test-${plan.pieces[0].shot}-to-${plan.pieces[plan.pieces.length - 1].shot}.mp4`;
+    expect(mp4s(take)).toEqual([name]);
+    const manifest = JSON.parse(readFileSync(join(take, 'manifest-test.json'), 'utf8'));
+    expect([manifest.mixedCode, manifest.frames, manifest.framesInFile, manifest.framesASecond, manifest.soundStreams]).toEqual([true, cutList.totals.frames * 2, cutList.totals.frames * 2, '60/1', 0]);
+    expect(manifest.builds.map((b) => [b.codeHash, b.pieces.length])).toEqual([['a later build', 2], ['a test', plan.pieces.length - 2]]);
+  }, 120000);
+
   it('at the film tier with the release: the film body as before, and no preview', async () => {
     const plan = loadPlan({ size: SIZE, tier: 'film' }); const take = drawTake(join(tmp, 'take-film'), plan);
     const r = await quietly(['--join', '--take', take, '--size', SIZE, '--tier', 'film', '--review-stop-1-released']);
