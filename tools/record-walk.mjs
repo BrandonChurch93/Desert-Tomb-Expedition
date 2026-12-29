@@ -35,6 +35,10 @@
 //                number in the piece. Raw frames only (--frames-dir)
 //                A run whose first tick lies past the first frame its page draws in the one run of the piece
 //                draws that frame once first, at its tick and with its eye, and keeps nothing of it (the lead-in)
+//   --no-words   a film take (Order 197): the game's floating words (take lines, door-seal lines, the door-hold line)
+//                are not drawn; the page is told so each time it opens (window.__DTE__.setWorldWords(false)), the
+//                run stops if the page does not answer that they are off, and the record says so. Without this flag
+//                the words are drawn as the game draws them
 //   --camera-file a JSON file of proposed cameras ({ "cameras": [{ "id", "startPos", "endPos", "startLookAt",
 //                "endLookAt", "vfovDeg" }] }), sampled by the same rule as the film cameras; a name found there wins
 //
@@ -309,6 +313,8 @@ export async function main(argv = process.argv.slice(2)) {
   const fileCameras = cameraFile ? readCameraFile(cameraFile) : new Map();
   const anyCamera = cuts.some((c) => c.name !== WALKER_EYE);
   const kingsSchedule = a['kings-schedule'] ? readKingsSchedule(resolve(String(a['kings-schedule']))) : null;
+  const noWords = a['no-words'] === true;
+  if (a['no-words'] !== undefined && !noWords) throw new Error(`record-walk: --no-words takes no value (got "${a['no-words']}")`);
   const minDrawSeconds = a['min-draw-seconds'] !== undefined ? Number(a['min-draw-seconds']) : null;
   if (minDrawSeconds !== null && (!Number.isFinite(minDrawSeconds) || minDrawSeconds <= 0)) {
     throw new Error(`record-walk: --min-draw-seconds must be a positive number (got ${a['min-draw-seconds']})`);
@@ -345,6 +351,10 @@ export async function main(argv = process.argv.slice(2)) {
       await page.goto(`${server.url}?mode=capture&tier=${tier}&scene=blockout${seed === null ? '' : `&seed=${seed}`}`);
       await page.evaluate(() => window.__DTE__.ready);
       await call('setFormat', size.width, size.height, fps);
+      if (noWords) {
+        const shown = await page.evaluate(() => (typeof window.__DTE__.setWorldWords === 'function' ? window.__DTE__.setWorldWords(false) : 'no setWorldWords in this page'));
+        if (shown !== false) throw new Error(`record-walk: --no-words: the page did not turn the floating words off (it answered ${JSON.stringify(shown)})`);
+      }
     };
     await openWalk();
     try {
@@ -478,6 +488,10 @@ export async function main(argv = process.argv.slice(2)) {
     }
     if (!guardFail) {
       endState = await snap();
+      if (noWords) {
+        const w = await page.evaluate(() => (typeof window.__DTE__.worldWords === 'function' ? window.__DTE__.worldWords() : null));
+        if (!w || w.groupShown !== false) throw new Error(`record-walk: --no-words: at the end of the run the page's floating words are ${w ? 'drawn again' : 'not readable'}`);
+      }
       if (endState.tick !== plan[lastDrawn]) throw new Error(`record-walk: the walk ended at tick ${endState.tick}, the last frame asks tick ${plan[lastDrawn]}`);
     }
   } finally {
@@ -496,6 +510,7 @@ export async function main(argv = process.argv.slice(2)) {
     codeHash: code,
     tier, seed, size: `${size.width}x${size.height}`, fps, tickHz, fromTick, ticks,
     cameraPlacedBy: 'tick', moveFps,
+    floatingWords: noWords ? 'not drawn (--no-words, Order 197)' : 'drawn as the game draws them',
     framesAsked: drawn.length,
     framesWritten: written,
     onlyTicks: onlyTicks ? { asked: String(a['only-ticks']), framesOfThePiece: plan.length, firstTick: plan[firstDrawn], lastTick: plan[lastDrawn], frames: drawn } : null,

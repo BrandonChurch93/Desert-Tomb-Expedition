@@ -2,7 +2,7 @@
 // node tools/film-run.mjs --plan [--tier film --size 1920x1080] [--fps 60]
 // node tools/film-run.mjs --draw <all | send:N | 18,19,...> --take <folder> [--tier film --size 1920x1080] [--fps 60] [--redo]
 //                         [--chunk-frame-seconds S [--chunk-minutes 20] [--chunk-start-seconds 60] [--pass grid]]
-// node tools/film-run.mjs --join --take <folder> [--pieces 18,19] [--review-stop-1-released]
+// node tools/film-run.mjs --join --take <folder> [--pieces 18,19] [--review-stop-1-released] [--mixed-code]
 //                         [--sound <mix.wav>] [--opening <frames folder>] [--number NN]
 // node tools/film-run.mjs --judge <pieceFolderA> <pieceFolderB> [--kings-frame-rule [--redraw <dir>[,<dir2>...]] [--joint-ticks <t1,t2,...>]]
 //
@@ -33,6 +33,10 @@
 //             manifest and encodes the row once. With all pieces and --review-stop-1-released the file is the film
 //             body; without the flag, or with --pieces, it is a test clip and is named so. No film take is kept
 //             before Review stop 1 is released (Ruling 538yf).
+//             --mixed-code (Order 197; a test clip only, refused with --review-stop-1-released): the pieces may come
+//             from more than one build of the page, so a few pieces redrawn after a change join with the pieces
+//             kept from before it. Tier, size, frames a second, seed and renderer must still be the same in every
+//             piece; the join's line and the manifest name each build and its pieces.
 //             Drawn as the view whole.film (the default), the whole row with the flag is the whole-film preview
 //             (Order 495bm; kit/08-BUILD-ORDER.md, Phase 6 step 2; tools/lib/film-preview.mjs): it is written under
 //             <take>/preview by its name of export.files.previewWholeFilm, with the next preview number or --number.
@@ -115,7 +119,7 @@ export function planFilm({ cutList, config, shotMap, cameraIds = [], fileCameraI
     if (seconds < cutList.limits.minShotSeconds) short.push(`${row.shot}: ${seconds} s`);
     const n = i + 1; const folder = `${pad2(n)}-${row.shot}`;
     const kings = kingsSchedule ? kingsAt(kingsSchedule, row.firstTick) : null;
-    const command = ['tools/record-walk.mjs', '--from-tick', String(row.firstTick), '--ticks', String(ticks), '--fps', String(fps), '--size', size, '--tier', tier, '--camera', row.eye];
+    const command = ['tools/record-walk.mjs', '--from-tick', String(row.firstTick), '--ticks', String(ticks), '--fps', String(fps), '--size', size, '--tier', tier, '--camera', row.eye, '--no-words']; // Order 197: a film frame shows none of the game's floating words
     if (fileCameraIds.includes(row.eye)) command.push('--camera-file', shotMap.cameraFile);
     if (kingsSchedule) command.push('--kings-schedule', shotMap.kingsSchedule);
     command.push('--frames-dir', `${takeDir}/pieces/${folder}`);
@@ -170,13 +174,25 @@ export function checkPieceRecord(piece, record, plan, { kingsExpected = false } 
 }
 
 /** What must be the same in every piece of one take. Returns the list of what differs. */
-export function checkSameAcross(records) {
+export function checkSameAcross(records, { mixedCode = false } = {}) {
   const wrong = []; if (records.length === 0) return wrong;
   for (const key of ['codeHash', 'tier', 'size', 'fps', 'seed', 'renderer']) {
+    if (mixedCode && key === 'codeHash') continue;
     const seen = new Set(records.map((r) => JSON.stringify(r[key] ?? null)));
     if (seen.size > 1) wrong.push(`${key} is not the same in every piece: ${[...seen].join(' / ')}`);
   }
   return wrong;
+}
+
+/** The builds of the page a row's pieces were drawn from: each code hash with the numbers of its pieces, in film order. */
+export function buildsOf(pieces, records) {
+  const out = [];
+  pieces.forEach((p, i) => {
+    const codeHash = records[i]?.codeHash ?? null;
+    const at = out.find((x) => x.codeHash === codeHash);
+    if (at) at.pieces.push(p.n); else out.push({ codeHash, pieces: [p.n] });
+  });
+  return out;
 }
 
 /** Ruling 538ym on two frames of raw RGBA of one size. */
@@ -484,6 +500,9 @@ export async function main(argv = process.argv.slice(2)) {
   if (a.join) {
     const chosen = pickPieces(plan, a.pieces); const whole = chosen.length === plan.pieces.length;
     const film = whole && a['review-stop-1-released'] === true;
+    const mixedCode = a['mixed-code'] === true;
+    if (a['mixed-code'] !== undefined && !mixedCode) throw new Error(`film-run: --mixed-code takes no value (got "${a['mixed-code']}")`);
+    if (mixedCode && a['review-stop-1-released'] === true) throw new Error('film-run: --mixed-code makes a test clip only: a film take is drawn from one build of the page');
     const records = []; const manifest = [];
     for (const p of chosen) {
       const dir = join(takeDir, 'pieces', p.folder); const rec = join(dir, 'record.json');
@@ -492,8 +511,10 @@ export async function main(argv = process.argv.slice(2)) {
       if (wrong.length) throw new Error(`film-run: piece ${pad2(p.n)} ${p.shot} fails: ${wrong.join('; ')}`);
       records.push(record);
     }
-    const differs = checkSameAcross(records);
+    const differs = checkSameAcross(records, { mixedCode });
     if (differs.length) throw new Error(`film-run: the pieces were not drawn alike: ${differs.join('; ')}`);
+    const builds = buildsOf(chosen, records);
+    if (mixedCode) console.log(`film-run: --mixed-code: ${builds.length} build${builds.length === 1 ? '' : 's'} of the page: ${builds.map((x) => `${String(x.codeHash).slice(0, 12)} pieces ${x.pieces.join(',')}`).join('; ')}`);
     const row = join(takeDir, whole ? 'row' : 'row-test'); if (existsSync(row)) rmSync(row, { recursive: true }); mkdirSync(row, { recursive: true });
     let n = 0;
     for (const p of chosen) {
@@ -516,7 +537,7 @@ export async function main(argv = process.argv.slice(2)) {
     const video = streams.filter((s) => s.codec_type === 'video'); const sound = streams.filter((s) => s.codec_type === 'audio');
     const gotFrames = video.length === 1 ? Number(video[0].nb_read_frames) : -1; const rate = video.length === 1 ? video[0].r_frame_rate : 'none';
     const okFile = gotFrames === wantFrames && rate === `${plan.fps}/1` && sound.length === 0;
-    writeFileSync(join(takeDir, film ? 'manifest.json' : 'manifest-test.json'), JSON.stringify({ what: preview ? 'the body of the whole-film preview' : film ? 'the film body' : 'a test clip, not a film take', file: name, sha256: sha256(readFileSync(out)), frames: wantFrames, framesInFile: gotFrames, framesASecond: rate, soundStreams: sound.length, seconds: wantFrames / plan.fps, whole, cutListFrames: plan.totals.frames, pieces: manifest }, null, 1) + '\n');
+    writeFileSync(join(takeDir, film ? 'manifest.json' : 'manifest-test.json'), JSON.stringify({ what: preview ? 'the body of the whole-film preview' : film ? 'the film body' : 'a test clip, not a film take', file: name, sha256: sha256(readFileSync(out)), frames: wantFrames, framesInFile: gotFrames, framesASecond: rate, soundStreams: sound.length, seconds: wantFrames / plan.fps, whole, cutListFrames: plan.totals.frames, mixedCode, builds, pieces: manifest }, null, 1) + '\n');
     console.log(`film-run: ${preview ? 'body of the whole-film preview' : film ? 'film body' : 'test clip (not a film take)'} ${out}: ${gotFrames} frames in the file, ${wantFrames} asked, at ${rate}; sound streams ${sound.length}; ${okFile ? 'passes' : 'FAILS'}`);
     if (!okFile || (whole && wantFrames !== plan.totals.frames)) { process.exitCode = 1; return plan; }
     if (preview) { const made = makePreview({ plan, takeDir, body: out, sound: a.sound, opening: a.opening, number: a.number }); if (!made.ok) process.exitCode = 1; }

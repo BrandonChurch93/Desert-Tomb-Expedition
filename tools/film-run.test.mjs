@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FILM_SHOTS } from '../src/capture/filmShots';
-import { JOIN_RULE, PIECES_A_SEND, checkPieceRecord, checkSameAcross, filmCameraIds, frameTicks, judgeFrames, loadPlan, planFilm } from './film-run.mjs';
+import { JOIN_RULE, PIECES_A_SEND, buildsOf, checkPieceRecord, checkSameAcross, filmCameraIds, frameTicks, judgeFrames, loadPlan, planFilm } from './film-run.mjs';
 import { checkKingsSchedule, kingsAt, kingsMismatch, nextModel, readKingsSchedule } from './lib/film-kings.mjs';
 import { planFrames } from './record-walk.mjs';
 
@@ -43,6 +43,9 @@ describe('the film plan, from the cut list, the config and the shot map', () => 
       expect(frames[0]).toBe(x.firstTick);
       expect(frames[frames.length - 1]).toBe(x.lastFrameTick);
       expect(x.command.slice(0, 5)).toEqual(['tools/record-walk.mjs', '--from-tick', String(x.firstTick), '--ticks', String(x.ticks)]);
+      // Order 197: every film piece is drawn without the game's floating words, and the flag eats no other flag's value.
+      expect(x.command).toContain('--no-words');
+      expect(x.command[x.command.indexOf('--no-words') + 1].startsWith('--')).toBe(true);
     }
   });
 
@@ -99,6 +102,13 @@ describe('a drawn piece against the plan', () => {
   it('wants every piece of a take drawn alike', () => {
     expect(checkSameAcross([good(), good()])).toEqual([]);
     expect(checkSameAcross([good(), { ...good(), renderer: 'other' }]).length).toBe(1);
+  });
+  it('lets a test clip join pieces of more than one build, and nothing else that differs (Order 197)', () => {
+    const other = { ...good(), codeHash: 'another-build' };
+    expect(checkSameAcross([good(), other]).length).toBe(1);
+    expect(checkSameAcross([good(), other], { mixedCode: true })).toEqual([]);
+    expect(checkSameAcross([good(), { ...other, renderer: 'other' }], { mixedCode: true }).length).toBe(1);
+    expect(buildsOf([{ n: 1 }, { n: 2 }, { n: 4 }], [other, good(), other])).toEqual([{ codeHash: 'another-build', pieces: [1, 4] }, { codeHash: good().codeHash ?? null, pieces: [2] }]);
   });
   it('gives each frame of a record its tick', () => {
     expect(frameTicks({ framesWritten: 4, fromTick: 16581, tickHz: 60, fps: 30 })).toEqual([16581, 16583, 16585, 16587]);

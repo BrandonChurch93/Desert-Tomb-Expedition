@@ -59,6 +59,29 @@ export function frameInterface(engine: Engine) {
     })),
     /** One named film camera at t in [0, 1] along its move (0 its start, 1 its end); the caller hands it to setCamera. */
     filmCamera: (id: string, t: number) => sampleFilmShotCamera(getFilmShotById(id as FilmShotId), t),
+    /**
+     * Order 197: the game's floating words (the take lines, the door-seal lines, the door-hold line: every sprite of
+     * the scene's `world-messages` group) drawn or not. For a film take alone: the game never calls this, so it keeps
+     * its words. Answers what now holds, or null when the scene has no such group.
+     */
+    setWorldWords: (shown: boolean) => {
+      const group = engine.blockout?.messagesGroup;
+      if (!group) return null;
+      group.visible = shown === true;
+      return group.visible;
+    },
+    /** Order 197: the floating words as the scene holds them now (each sprite: where, how large, shown or not), and whether their group is drawn. */
+    worldWords: () => {
+      const group = engine.blockout?.messagesGroup;
+      if (!group) return null;
+      return {
+        groupShown: group.visible,
+        words: group.children.map((o) => ({
+          position: [o.position.x, o.position.y, o.position.z], size: [o.scale.x, o.scale.y], shown: o.visible,
+          opacity: Number((o as { material?: { opacity?: number } }).material?.opacity ?? 1),
+        })),
+      };
+    },
     /** Deterministic first-person hands stride bob, wrist sway, and torch flicker (seconds). */
     setHandsMotion: (phaseS: number) => engine.setHandsMotion(phaseS),
     /** Mount or unmount first-person explorer hands with lit Hero Torch (left) and Forged Pry Bar (right). */
