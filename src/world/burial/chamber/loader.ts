@@ -256,11 +256,9 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               // Chipped front lid-edge breakup & settled pale ash-dust veil on the closed lid crown/recesses (S10, zero-trig, zero when unlit)
               float _chipBreak = 1.0;
               if ( vBurialWorldPos.z > -110.75 && vBurialWorldNormal.x > -0.45 ) {
-                vec2 _dp = vBurialWorldPos.xz;
-                vec2 _dw1 = abs( fract( _dp * 0.65 + vec2( _dp.y * 0.31, -_dp.x * 0.27 ) ) * 2.0 - 1.0 );
-                vec2 _dw2 = abs( fract( _dp * 2.35 + vec2( -_dp.y * 0.83, _dp.x * 0.71 ) ) * 2.0 - 1.0 );
-                float _nDust1 = _dw1.x * 0.56 + _dw1.y * 0.44;
-                float _nDust2 = _dw2.x * 0.50 + _dw2.y * 0.50;
+                vec2 _dp = vBurialWorldPos.xz - vec2( 0.0, -110.3 );
+                float _nDust1 = _bVNoise( _dp * 1.45 );
+                float _nDust2 = _bVNoise( mat2( 0.80, -0.60, 0.60, 0.80 ) * _dp * 4.8 + vec2( _nDust1 * 1.6, -_nDust1 * 1.3 ) );
                 float _dPat = _nDust1 * 0.62 + _nDust2 * 0.38;
                 if ( vBurialWorldPos.z > -109.15 && vBurialWorldNormal.z > 0.25 ) {
                   float _c1 = abs( fract( vBurialWorldPos.x * 8.5 + _nDust2 * 0.55 ) * 2.0 - 1.0 );
@@ -279,14 +277,18 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 * ( _bevel * 0.68 + _rimGraze * 0.96 ) * _frontTilt * _stoneGrain * _chipBreak * _bLit;
               // Raking warm amber firelight polish, organic Aswan black-granite mineral mottling, and recessed cartouche-step crease AO across the honed basalt lid top deck (burial-back-rough, T139/T159; moire-free value noise, zero when unlit)
               if ( _up > 0.85 && vBurialWorldPos.y > -2.19 && abs( vBurialWorldPos.x ) < 0.78 && vBurialWorldPos.z < -108.88 && vBurialWorldPos.z > -111.65 ) {
-                vec2 _ldP = vBurialWorldPos.xz;
-                float _ldMottle = 0.76 + 0.48 * _bVNoise( _ldP * 7.5 );
-                float _ldSpeck = clamp( ( _bHash( floor( _ldP * 140.0 ) ) - 0.90 ) * 10.0, 0.0, 1.0 );
+                vec2 _ldP = vBurialWorldPos.xz - vec2( 0.0, -110.3 );
+                float _ldM1 = _bVNoise( _ldP * 7.5 );
+                float _ldMottle = 0.76 + 0.48 * _ldM1;
+                float _ldM2 = _bVNoise( mat2( 0.80, -0.60, 0.60, 0.80 ) * _ldP * 54.0 + vec2( _ldM1 * 2.6, -_ldM1 * 2.1 ) );
+                float _ldM3 = _bVNoise( mat2( -0.53, 0.85, -0.85, -0.53 ) * _ldP * 145.0 + vec2( _ldM2 * 3.1, _ldM1 * 2.4 ) );
+                float _ldSpeck = smoothstep( 0.76, 0.95, _ldM3 ) * ( 0.30 + 0.70 * _ldM2 )
+                  + smoothstep( 0.80, 0.96, _ldM2 ) * 0.35;
                 // Soft south-end fade across the honed basalt lid top deck (no unaligned linear stripes outside the oval cartouche)
-                float _ldSouthFade = clamp( ( -108.88 - _ldP.y ) * 4.545, 0.0, 1.0 );
+                float _ldSouthFade = clamp( ( -108.88 - vBurialWorldPos.z ) * 4.545, 0.0, 1.0 );
                 float _lidDeckF = _bFresnel * ( 0.35 + 0.65 * clamp( ( vBurialWorldPos.z + 111.65 ) * 0.38, 0.0, 1.0 ) ) * _ldSouthFade;
                 reflectedLight.indirectSpecular += ( vec3( 0.148, 0.080, 0.026 ) * _lidDeckF * ( 0.45 + 0.90 * _stoneGrain ) * _ldMottle
-                  + vec3( 0.14, 0.082, 0.030 ) * _ldSpeck * ( 0.30 + 0.70 * _bFresnel ) * _ldSouthFade ) * _bLit;
+                  + vec3( 0.125, 0.074, 0.028 ) * _ldSpeck * ( 0.30 + 0.70 * _bFresnel ) * _ldSouthFade ) * _bLit;
               }
             }
             if ( vBurialWorldPos.z > -109.25 && vBurialWorldNormal.z > 0.35 && vBurialWorldPos.y < -2.38 && vBurialWorldPos.y > -3.02 && abs( vBurialWorldPos.x ) < 0.85 ) {
@@ -523,16 +525,21 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
           shader.fragmentShader = shader.fragmentShader.replace(
             '#include <map_fragment>',
             `#include <map_fragment>
-            // Lean micro-chisel basalt grain & round quartz/mica pinpoints (S11 close-up, zero smoothstep)
-            vec2 _bUV = vec2( vBurialWorldPos.x + vBurialWorldPos.z, vBurialWorldPos.y + vBurialWorldPos.x * 0.37 );
-            vec2 _bW = abs( fract( _bUV * vec2( 42.0, 155.0 ) + vec2( _bUV.y * 23.0, -_bUV.x * 13.0 ) ) * 2.0 - 1.0 );
-            vec2 _bFP = _bUV * 380.0;
-            vec2 _bFL = fract( _bFP ) - 0.5;
-            float _bFR = fract( dot( floor( _bFP ), vec2( 0.75487766, 0.56984029 ) ) * 43.7585 );
-            float _bSpark = clamp( ( _bFR - 0.945 ) * 21.3, 0.0, 1.0 ) * clamp( ( 0.072 - dot( _bFL, _bFL ) ) * 14.7, 0.0, 1.0 );
-            diffuseColor.rgb = diffuseColor.rgb * ( 0.80 + 0.40 * ( _bW.x * 0.42 + _bW.y * 0.58 ) )
+            // Natural Aswan black-granite mineral grain & irregular multi-scale quartz/feldspar/mica flecks (zero lattice, zero diagonal weave)
+            vec3 _gP = vBurialWorldPos - vec3( 0.0, -2.15, -110.3 );
+            vec3 _gAN = abs( vBurialWorldNormal );
+            vec2 _gUV = _gAN.y > 0.55 ? _gP.xz : ( _gAN.x > 0.55 ? _gP.zy : _gP.xy );
+            float _gM1 = _bVNoise( _gUV * 11.3 );
+            vec2 _gWarp = vec2( _gM1, _bVNoise( _gUV * 13.7 + vec2( 17.3, 9.1 ) ) ) - 0.5;
+            float _gM2 = _bVNoise( mat2( 0.80, -0.60, 0.60, 0.80 ) * _gUV * 37.0 + _gWarp * 2.4 );
+            float _gM3 = _bVNoise( mat2( -0.53, 0.85, -0.85, -0.53 ) * _gUV * 98.0 + vec2( _gM2 * 2.8, -_gM1 * 2.3 ) );
+            float _gM4 = _bVNoise( mat2( 0.31, 0.95, -0.95, 0.31 ) * _gUV * 215.0 + vec2( _gM3 * 3.1, _gM2 * 2.7 ) );
+            float _gGrain = _gM1 * 0.38 + _gM2 * 0.42 + _gM3 * 0.20;
+            float _bSpark = smoothstep( 0.77, 0.94, _gM3 ) * smoothstep( 0.32, 0.80, _gM2 ) * 0.58
+              + smoothstep( 0.79, 0.96, _gM4 ) * ( 0.35 + 0.65 * _gM3 ) * 0.88;
+            diffuseColor.rgb = diffuseColor.rgb * ( 0.80 + 0.40 * _gGrain )
               * mix( 0.48, 1.0, clamp( ( vBurialWorldPos.y + 3.00 ) * 9.5, 0.0, 1.0 ) )
-              + vec3( 0.068, 0.060, 0.050 ) * _bSpark;
+              + vec3( 0.062, 0.056, 0.048 ) * _bSpark;
             if ( abs( vBurialWorldNormal.y ) < 0.45 && vBurialWorldPos.y < -2.25 && vBurialWorldPos.y > -3.08 && ( vBurialWorldPos.z > -109.10 || abs( vBurialWorldPos.x ) > 0.66 || vBurialWorldPos.z < -111.50 ) ) {
               // Exterior vertical black-granite sarcophagus chest walls (S10): deeper velvety obsidian-diorite stone so inlaid gold trim pops, with crisp quartz/mica flecks (T124)
               float _extLuma = dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) );
@@ -553,13 +560,14 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               if ( vBurialWorldNormal.y > 0.88 && vBurialWorldPos.y > -2.19 && abs( vBurialWorldPos.x ) < 0.78 && vBurialWorldPos.z < -109.02 && vBurialWorldPos.z > -111.65 ) {
                 // Flat honed black-speckled granite top slab & recessed inner cartouche basin of the closed sarcophagus lid (reverse view): macro mineral veining, quartz flecks, settled perimeter tomb-dust & cartouche inset AO (T122/T139)
                 vec2 _topP = vBurialWorldPos.xz;
-                float _tN1 = _bVNoise( _topP * 3.8 );
-                float _tN2 = _bVNoise( mat2( 0.80, -0.60, 0.60, 0.80 ) * _topP * 14.5 + vec2( _tN1 * 1.4, -_tN1 * 1.1 ) );
-                float _tN3 = _bVNoise( _topP * 46.0 );
-                float _tVein = abs( sin( ( _topP.x * 4.2 + _topP.y * 2.7 ) + _tN1 * 4.8 + _tN2 * 1.8 ) );
+                vec2 _topC = _topP - vec2( 0.0, -110.3 );
+                float _tN1 = _bVNoise( _topC * 3.8 );
+                float _tN2 = _bVNoise( mat2( 0.80, -0.60, 0.60, 0.80 ) * _topC * 14.5 + vec2( _tN1 * 1.6, -_tN1 * 1.3 ) );
+                float _tN3 = _bVNoise( mat2( -0.53, 0.85, -0.85, -0.53 ) * _topC * 58.0 + vec2( _tN2 * 2.6, -_tN1 * 2.1 ) );
+                float _tVein = abs( sin( ( _topC.x * 4.2 + _topC.y * 2.7 ) + _tN1 * 4.8 + _tN2 * 1.8 ) );
                 float _tVeinBand = smoothstep( 0.86, 0.99, 1.0 - _tVein );
                 float _tGrain = _tN1 * 0.42 + _tN2 * 0.36 + _tN3 * 0.22;
-                float _tSpark = smoothstep( 0.84, 0.96, _tN3 ) * ( 0.45 + 0.55 * _tN2 );
+                float _tSpark = smoothstep( 0.78, 0.95, _tN3 ) * ( 0.40 + 0.60 * _tN2 );
                 // Organic tomb-ash dust settled along the recessed outer perimeter ledge & corners (lighter on inner recessed basin)
                 float _tEdgeX = smoothstep( 0.34, 0.68, abs( _topP.x ) );
                 float _tEdgeZ = max( smoothstep( -109.55, -109.06, _topP.y ), 1.0 - smoothstep( -111.60, -111.05, _topP.y ) );
@@ -592,12 +600,10 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                   + vec3( 0.145, 0.132, 0.112 ) * _lSmudge
                   + vec3( 0.085, 0.080, 0.070 ) * _lFleck;
               } else {
-                // S10 closed-lid front bevel (zero-trig): pale ash-dust drift & chipped front edge
-                vec2 _lp = vBurialWorldPos.xz;
-                vec2 _lw1 = abs( fract( _lp * 1.9 + vec2( _lp.y * 0.73, -_lp.x * 0.61 ) ) * 2.0 - 1.0 );
-                vec2 _lw2 = abs( fract( _lp * 6.8 + vec2( -_lp.y * 2.4, _lp.x * 2.1 ) ) * 2.0 - 1.0 );
-                float _lN1 = _lw1.x * 0.55 + _lw1.y * 0.45;
-                float _lN2 = _lw2.x * 0.50 + _lw2.y * 0.50;
+                // S10 closed-lid front bevel: pale ash-dust drift & chipped front edge (organic value noise)
+                vec2 _lp = vBurialWorldPos.xz - vec2( 0.0, -110.3 );
+                float _lN1 = _bVNoise( _lp * 3.4 );
+                float _lN2 = _bVNoise( mat2( 0.80, -0.60, 0.60, 0.80 ) * _lp * 12.5 + vec2( _lN1 * 1.5, -_lN1 * 1.2 ) );
                 float _lGrain = _lN1 * 0.54 + _lN2 * 0.46;
                 float _driftBias = clamp( ( vBurialWorldPos.x + 0.35 ) * 0.95, 0.0, 1.0 ) * 0.72 + 0.28;
                 float _shelfRecess = max( 0.0, 1.0 - abs( vBurialWorldPos.y + 2.122 ) * 36.0 ) * clamp( vBurialWorldNormal.y * 1.4, 0.0, 1.0 );
@@ -619,10 +625,11 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _ubGrain = _ubN1 * 0.44 + _ubN2 * 0.34 + _ubN3 * 0.10 + _ubChisel * 0.12;
               diffuseColor.rgb = diffuseColor.rgb * ( 0.48 + 0.68 * _ubGrain );
             } else if ( vBurialWorldPos.y < -2.23 && vBurialWorldNormal.y > 0.45 && vBurialWorldPos.z > -109.15 ) {
-              // Settled tomb dust in upward-facing sarcophagus base recesses (zero-trig low-frequency drift)
-              vec2 _rp = vBurialWorldPos.xz;
-              vec2 _rw = abs( fract( _rp * 1.35 + vec2( _rp.y * 0.52, -_rp.x * 0.47 ) ) * 2.0 - 1.0 );
-              float _recDust = clamp( ( _rw.x * 0.58 + _rw.y * 0.42 - 0.30 ) * 2.1, 0.0, 1.0 ) * 0.42;
+              // Settled tomb dust in upward-facing sarcophagus base recesses (organic value noise)
+              vec2 _rp = vBurialWorldPos.xz - vec2( 0.0, -110.3 );
+              float _rN1 = _bVNoise( _rp * 2.6 );
+              float _rN2 = _bVNoise( mat2( 0.80, -0.60, 0.60, 0.80 ) * _rp * 7.5 + vec2( _rN1 * 1.4, -_rN1 * 1.1 ) );
+              float _recDust = clamp( ( _rN1 * 0.58 + _rN2 * 0.42 - 0.30 ) * 2.1, 0.0, 1.0 ) * 0.42;
               diffuseColor.rgb = mix( diffuseColor.rgb, vec3( 0.24, 0.21, 0.17 ), _recDust );
             }`,
           )
