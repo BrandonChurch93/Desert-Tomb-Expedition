@@ -123,6 +123,11 @@ const SEAM_CLOSURE_OVERRIDES: ReadonlyMap<
   ['3:Brazier on a tripod', { centre: [1.935, -0.136, -5.324], size: [0.67, 1.05, 0.5] }],
   // Area 4 Rank #3: close 0.083 m pocket between left oil trough and left bronze mirror stand.
   ['4:Bronze mirror on a stand, left', { centre: [-1.917, -2.7, -37.996], size: [0.7, 1.6, 0.3] }],
+  // Area 4 Order 253: seal all four behind-trough end pockets (left & right troughs, sun-door z=-53 & entry z=-28 ends)
+  // flush to the end walls along the curb line x=±2.25..±2.85, leaving the aisle and Treasury walkway (z in [-40.45,-39.05]) open.
+  ['4:Oil trough, left', { centre: [-2.55, -3.15, -40.5], size: [0.6, 0.7, 25.0] }],
+  ['4:Oil trough, right, near part', { centre: [2.55, -3.15, -33.525], size: [0.6, 0.7, 11.05], cornerRadius: 0.12 }],
+  ['4:Oil trough, right, far part', { centre: [2.55, -3.15, -46.725], size: [0.6, 0.7, 12.55], cornerRadius: 0.12 }],
   // Area 4a Ranks #13 & #17: close 0.105 m chest-to-chest seam and 0.094 m chest-to-jar seam.
   ['4a:Chest, lower right of the stack', { centre: [9.458, -3.275, -39.243], size: [0.61, 0.45, 0.92] }],
   // Area 4a Rank #15: close 0.050 m back-wall seam behind back chest.
