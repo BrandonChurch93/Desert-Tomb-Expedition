@@ -97,7 +97,7 @@ def _tail(p: Path, n: int = 12, width: int = 400) -> list:
 
 
 @app.function(image=image, gpu="T4", cpu=4, memory=8192, timeout=3600, volumes={"/results": volume}, allow_pickle=False)
-def draw(label: str, tree: str, pieces: str, limit_s: int, back: str, piece_floor_s: int, take_id: str = "939") -> str:
+def draw(label: str, tree: str, pieces: str, limit_s: int, back: str, piece_floor_s: int, take_id: str = "939", clear_first: bool = False) -> str:
     t_start = time.time()
     _profile(take_id)
     out = {"label": label, "mode": "draw", "tree_name": tree, "pieces_asked": pieces, "limit_s": limit_s, "take": TAKE, "volume": "dte-494xa-results"}
@@ -109,6 +109,33 @@ def draw(label: str, tree: str, pieces: str, limit_s: int, back: str, piece_floo
         os.remove("/tmp/gpu-util.csv")
     except OSError:
         pass
+    if clear_first and take_id != "939":
+        # Gallery Hall's piece list 1 of 2 (Dec 29, 12:31 AM): the runner leaves a piece alone when its folder already holds
+        # a record that passes, so a piece that must be drawn again on another commit is first taken out of pieces/ and
+        # status/ of THIS take (never take 939). It is moved aside under <take>/stale/<label>/, not deleted; only where the
+        # volume refuses the move is it removed. The join copies pieces/ and status/ only.
+        import shutil
+        out["cleared"] = []
+        for n in [int(x) for x in pieces.split() if x]:
+            nn = f"{n:02d}"
+            olds = (sorted((Path(TAKE) / "pieces").glob(f"{nn}-*")) if (Path(TAKE) / "pieces").is_dir() else []) + [Path(TAKE) / "status" / f"{nn}.txt"]
+            for q in olds:
+                if not q.exists():
+                    continue
+                to = Path(TAKE) / "stale" / label / q.relative_to(TAKE)
+                os.makedirs(to.parent, exist_ok=True)
+                try:
+                    os.rename(q, to)
+                    how = f"moved to {to}"
+                except OSError as ex:
+                    if q.is_dir():
+                        shutil.rmtree(q)
+                    else:
+                        q.unlink()
+                    how = f"removed (the move was refused: {str(ex)[:120]})"
+                out["cleared"].append([str(q), how])
+        if out["cleared"]:
+            volume.commit()
     smi = subprocess.Popen(["nvidia-smi", "--query-gpu=timestamp,utilization.gpu,utilization.memory,memory.used", "--format=csv,noheader,nounits", "-lms", "1000", "-f", "/tmp/gpu-util.csv"])
     out["pieces"] = []
     for n in [int(x) for x in pieces.split() if x]:
@@ -144,7 +171,7 @@ def draw(label: str, tree: str, pieces: str, limit_s: int, back: str, piece_floo
             if rec.is_file():
                 j = json.loads(rec.read_text())
                 each = j.get("secondsOfEachFrame") or []
-                row["record"] = {k: j.get(k) for k in ("framesAsked", "framesWritten", "fromTick", "firstFrameTick", "lastFrameTick", "tier", "size", "fps", "wallSeconds", "secondsPerFrame", "renderer", "launchFlags", "codeHash", "commit", "seed", "startState", "endState", "kings", "kingsStart", "floatingWords")}
+                row["record"] = {k: j.get(k) for k in ("framesAsked", "framesWritten", "fromTick", "firstFrameTick", "lastFrameTick", "tier", "size", "fps", "wallSeconds", "secondsPerFrame", "renderer", "launchFlags", "codeHash", "commit", "seed", "startState", "endState", "kings", "kingsStart", "floatingWords", "filmFill", "movePart", "eye", "eyes", "onlyTicks")}
                 row["record"]["pageErrors"] = len(j.get("pageErrors") or [])
                 row["record"]["pageErrorsFirst"] = [str(x)[:300] for x in (j.get("pageErrors") or [])[:3]]
                 row["record"]["framesOver2s"] = [(i, x) for i, x in enumerate(each) if x > 2][:20]
@@ -475,18 +502,18 @@ def look(path: str) -> str:
 
 @app.local_entrypoint()
 def main(mode: str, label: str = "", tree: str = "", pieces: str = "", limit_s: int = 3300, back: str = "", piece_floor_s: int = 120, return_mb: int = 60, keep_row: bool = False, path: str = "", out: str = "", part_mb: int = 24, local_disk: bool = False,
-         take_id: str = "939", base_take: str = "", base_skip: str = "", join_flags: str = "", same_check: str = "", cap_big_mb: int = 150, cap_small_mb: int = 50):
+         take_id: str = "939", base_take: str = "", base_skip: str = "", join_flags: str = "", same_check: str = "", cap_big_mb: int = 150, cap_small_mb: int = 50, clear_first: bool = False):
     if take_id not in PROFILES:
         print("take-id must be 939 or 197", flush=True)
         return
     if mode == "draw":
-        call = draw.spawn(label, tree, pieces, min(limit_s, 3400), back, piece_floor_s, take_id)
+        call = draw.spawn(label, tree, pieces, min(limit_s, 3400), back, piece_floor_s, take_id, clear_first)
         print(f"Function call ID: {call.object_id}", flush=True)
     elif mode == "drawmany":  # several draw calls in ONE app, one T4 each: --pieces "1 2;4;5 6" -> labels <label>-p01-02, ...
         for group in [g.strip() for g in pieces.split(";") if g.strip()]:
             ns = [int(x) for x in group.split()]
             name = f"{label}-p{ns[0]:02d}" + (f"-{ns[-1]:02d}" if len(ns) > 1 else "")
-            call = draw.spawn(name, tree, group, min(limit_s, 3400), back, piece_floor_s, take_id)
+            call = draw.spawn(name, tree, group, min(limit_s, 3400), back, piece_floor_s, take_id, clear_first)
             print(f"SPAWNED {name} pieces [{group}] Function call ID: {call.object_id}", flush=True)
     elif mode == "join":
         call = join.spawn(label, tree, min(limit_s, 3400), return_mb, keep_row, local_disk, take_id, base_take, base_skip, join_flags, same_check, cap_big_mb, cap_small_mb)
