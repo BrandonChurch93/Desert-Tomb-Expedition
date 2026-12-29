@@ -1099,7 +1099,7 @@ export function createGalleryEnvCapture(
     const queuedMats = new Set<THREE.Material>();
     const camMask = faceCam.layers.mask;
     const visit = (obj: THREE.Object3D): void => {
-      if (!obj.visible) return;
+      if (!obj.visible || obj.name === 'explorer-hands') return;
       const matProp = (obj as THREE.Mesh).material;
       if (matProp && (obj.layers.mask & camMask) !== 0) {
         const list = Array.isArray(matProp) ? matProp : [matProp];
@@ -1249,7 +1249,7 @@ export function createGalleryEnvCapture(
                 if (gen !== zoneCompileGen) return;
                 markCubeMaterialsCompiled(batch, fogSig);
                 zoneCompileInFlight = false;
-                zoneCompileCooldown = renderer.xr?.isPresenting === true ? 8 : 1;
+                zoneCompileCooldown = renderer.xr?.isPresenting === true ? 24 : 1;
                 if (zoneCompileQueue && zoneCompileQueue.length === 0) {
                   zoneCompileQueue = null;
                   if (zoneFaceStep < 0) zoneFaceStep = 0;
@@ -1283,6 +1283,9 @@ export function createGalleryEnvCapture(
           for (const target of goldTargets.values()) {
             if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 0.0;
           }
+          const handsGroup = scene.getObjectByName('explorer-hands');
+          const handsWereVisible = handsGroup ? handsGroup.visible : false;
+          if (handsGroup && handsWereVisible) handsGroup.visible = false;
           try {
             // Keep all 6 face cameras aimed (+X/-X/+Y/-Y/+Z/-Z) when drawing faces individually
             // without calling CubeCamera.update() (Three 0.185 defaults coordinateSystem to null).
@@ -1296,13 +1299,14 @@ export function createGalleryEnvCapture(
             renderer.render(scene, faceCam);
             firePointProgramMade = true;
           } finally {
+            if (handsGroup && handsWereVisible) handsGroup.visible = true;
             for (const entry of savedIntensity) {
               entry.mat.envMapIntensity = entry.envMapIntensity;
             }
           }
           zoneFaceStep += 1;
           if (renderer.xr?.isPresenting === true) {
-            zoneCompileCooldown = 2;
+            zoneCompileCooldown = 8;
           }
         } else {
           // The blur: a share of three's passes in each drawn frame where the generator allows it, three's own one
@@ -1396,10 +1400,14 @@ export function createGalleryEnvCapture(
         for (const target of goldTargets.values()) {
           if (target.uniforms) target.uniforms.uGalleryLocalCapture.value = 0.0;
         }
+        const handsGroupSync = scene.getObjectByName('explorer-hands');
+        const handsSyncWereVisible = handsGroupSync ? handsGroupSync.visible : false;
+        if (handsGroupSync && handsSyncWereVisible) handsGroupSync.visible = false;
         try {
           zoneCubeCamera.update(renderer, scene);
           firePointProgramMade = true;
         } finally {
+          if (handsGroupSync && handsSyncWereVisible) handsGroupSync.visible = true;
           for (const entry of savedEnv) {
             entry.mat.envMap = entry.envMap;
             entry.mat.envMapIntensity = entry.envMapIntensity;

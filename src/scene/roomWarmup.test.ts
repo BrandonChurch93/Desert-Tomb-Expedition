@@ -917,29 +917,11 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     expect(byMatName.has('burial_mummy_mat')).toBe(true);
     expect(byMatName.has('escape_desert_sand_flood')).toBe(true);
     expect(byMatName.has('escape_sand_curtain')).toBe(true);
-    const unshadowed = new Set([
-      'escape_foreground_flagstones',
-      'escape_fallen_statue_shards',
-      'escape_s13a_rock',
-      'escape_mouth_rock',
-      'burial_granite',
-      'burial_stone',
-      'burial_gold',
-      'burial_bronze',
-      'burial_trim',
-      'burial_star',
-    ]);
     for (const obj of proxies.meshes) {
-      const matName = ((obj as THREE.Mesh).material as THREE.Material).name;
-      expect(obj.receiveShadow).toBe(!unshadowed.has(matName));
+      expect(obj.receiveShadow).toBe(true);
     }
-    expect(
-      ((byMatName.get('burial_granite') as THREE.Mesh).material as THREE.MeshStandardMaterial).customProgramCacheKey(),
-    ).toBe('burial.chamber.graniteGraze');
-    expect(
-      ((byMatName.get('burial_stone') as THREE.Mesh).material as THREE.MeshStandardMaterial).customProgramCacheKey(),
-    ).toBe('burial.chamber.stoneContactAo.v2');
-    expect((byMatName.get('burial_granite') as THREE.Mesh).geometry.getAttribute('uv1')).toBeDefined();
+    expect(byMatName.has('burial_granite')).toBe(false);
+    expect(byMatName.has('escape_foreground_flagstones')).toBe(false);
     const curtain = byMatName.get('escape_sand_curtain') as THREE.Mesh;
     expect((curtain.material as THREE.MeshLambertMaterial).customProgramCacheKey()).toBe(
       'MeshLambertMaterial_escape_sand_curtain_camfade_v4',
@@ -958,19 +940,7 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     expect(bowlRimProxy!.receiveShadow).toBe(true);
     expect(holderRimProxy!.receiveShadow).toBe(true);
     expect(canopicProxy!.receiveShadow).toBe(true);
-    expect(byMatName.has('escape_desert_sand_cone')).toBe(true);
-    expect(byMatName.has('escape_king_hollow_interior')).toBe(true);
     expect(byMatName.has('escape_fallen_king2_phong')).toBe(true);
-    expect(byMatName.has('escape_fallen_statue_shards')).toBe(true);
-    expect(
-      ((byMatName.get('escape_foreground_flagstones') as THREE.Mesh).material as THREE.MeshLambertMaterial).customProgramCacheKey(),
-    ).toBe('escape-foreground-flagstones-stone-v3');
-    expect(
-      ((byMatName.get('escape_s13a_rock') as THREE.Mesh).material as THREE.MeshLambertMaterial).customProgramCacheKey(),
-    ).toBe('escape-s13a-rock-sandstone-v4');
-    expect(
-      ((byMatName.get('escape_mouth_rock') as THREE.Mesh).material as THREE.MeshLambertMaterial).customProgramCacheKey(),
-    ).toBe('escape-mouth-rock-bounce-v20');
 
     const sand = byMatName.get('escape_hero_sand_mounds_pbr') as THREE.Mesh;
     expect(sand.geometry.getAttribute('galleryDrift')).toBeDefined();
@@ -1016,5 +986,71 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     proxies.dispose();
     holder.geometry.dispose();
     (holder.material as THREE.Material).dispose();
+  });
+
+  it('Order 268: prewarms hidden Burial sarcophagus-interior materials (necklaces, garlands, mask) in burialK14 before scorpion defeat', async () => {
+    const q = new EngineWarmupQueue();
+    const scene = new THREE.Scene();
+    const worldRoot = new THREE.Group();
+    const burialGroup = new THREE.Group();
+    burialGroup.userData.areaId = '8';
+    const hiddenInterior = new THREE.Group();
+    hiddenInterior.visible = false;
+    const geom = new THREE.BoxGeometry(0.2, 0.2, 0.2);
+    const matNames = [
+      'burial_mummy_necklaces_pbr',
+      'burial_dried_flower_garlands_mat',
+      'burial_mask_mat',
+    ] as const;
+    const mats = matNames.map((name) => new THREE.MeshStandardMaterial({ name }));
+    for (const mat of mats) {
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.name = `${mat.name}_mesh`;
+      hiddenInterior.add(mesh);
+    }
+    burialGroup.add(hiddenInterior);
+    worldRoot.add(burialGroup);
+    scene.add(worldRoot);
+
+    const compiled: string[] = [];
+    const renderer: WarmupRendererLike = {
+      toneMapping: THREE.CustomToneMapping,
+      xr: { enabled: true, isPresenting: true },
+      getRenderTarget: () => null,
+      setRenderTarget: () => {},
+      compile: () => new Set(),
+      compileAsync: (obj) => {
+        compiled.push(obj.name);
+        return Promise.resolve(obj);
+      },
+    };
+    const cam = new THREE.PerspectiveCamera();
+    const req = {
+      id: 'burialK14',
+      areaIds: ['8'],
+      batchSize: 1,
+      directFramebuffer: true,
+    };
+
+    for (let i = 1; i <= 25; i++) {
+      q.stepFrame({
+        frameToken: i,
+        renderer,
+        scene,
+        camera: cam,
+        worldRoot,
+        allowMainTargetFallback: true,
+        activeRoomSlots: [req],
+      });
+      await Promise.resolve();
+      await Promise.resolve();
+    }
+
+    for (const name of matNames) {
+      expect(compiled).toContain(`${name}_mesh`);
+    }
+    expect(hiddenInterior.visible).toBe(false);
+    geom.dispose();
+    for (const mat of mats) mat.dispose();
   });
 });

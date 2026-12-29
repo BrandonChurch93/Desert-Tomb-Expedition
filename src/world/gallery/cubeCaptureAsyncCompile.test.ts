@@ -320,4 +320,73 @@ describe('gallery cube capture: async shader pre-compile before face draws', () 
       (globalThis as { window?: unknown }).window = prevWindow;
     }
   });
+
+  it('Order 268: excludes explorer-hands from zoneCubeCamera compiles and hides it during face draws', async () => {
+    const prevWindow = (globalThis as { window?: unknown }).window;
+    (globalThis as { window?: unknown }).window = { location: { search: '?tier=rough&scene=blockout&play=1' } };
+    const gallery = createGalleryEnvCapture({
+      ...GALLERY_LIGHTING_CONFIG,
+      mirror: 1,
+      filmPerGoldCapture: false,
+    });
+    gallery.setTier('rough');
+    const scene = new THREE.Scene();
+    const geom = new THREE.BoxGeometry(1, 1, 1);
+    const archMat = new THREE.MeshStandardMaterial({ name: 'gallery_arch_mat' });
+    gallery.registerMaterial(archMat);
+    const archMesh = new THREE.Mesh(geom, archMat);
+    archMesh.name = 'gallery_arch_mesh';
+    scene.add(archMesh);
+
+    const handsGroup = new THREE.Group();
+    handsGroup.name = 'explorer-hands';
+    const cuffMat = new THREE.MeshStandardMaterial({ name: 'explorer_cuff_leather_pbr' });
+    const cuffMesh = new THREE.Mesh(geom, cuffMat);
+    cuffMesh.name = 'explorer_cuff_leather_mesh';
+    handsGroup.add(cuffMesh);
+    scene.add(handsGroup);
+
+    const compiledNames: string[] = [];
+    let handsVisibleDuringFaceDraw: boolean | null = null;
+    let currentTarget: THREE.WebGLRenderTarget | null = null;
+    const renderer = {
+      coordinateSystem: THREE.WebGLCoordinateSystem,
+      xr: { isPresenting: false, enabled: false },
+      shadowMap: { autoUpdate: true },
+      getRenderTarget: () => currentTarget,
+      setRenderTarget: (t: THREE.WebGLRenderTarget | null) => {
+        currentTarget = t;
+      },
+      compileAsync: async (obj: THREE.Object3D) => {
+        compiledNames.push(obj.name);
+        return obj;
+      },
+      render: () => {
+        handsVisibleDuringFaceDraw = handsGroup.visible;
+      },
+    } as unknown as THREE.WebGLRenderer;
+
+    const cam = new THREE.PerspectiveCamera();
+    cam.position.set(0, -3.5, -80);
+    cam.updateMatrixWorld(true);
+
+    try {
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      expect(compiledNames).toEqual(['gallery_arch_mesh']);
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      expect(handsVisibleDuringFaceDraw).toBe(false);
+      expect(handsGroup.visible).toBe(true);
+      expect(compiledNames).not.toContain('explorer_cuff_leather_mesh');
+    } finally {
+      gallery.dispose();
+      geom.dispose();
+      archMat.dispose();
+      cuffMat.dispose();
+      (globalThis as { window?: unknown }).window = prevWindow;
+    }
+  });
 });
