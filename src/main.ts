@@ -45,7 +45,9 @@ import {
 } from './ui/session-report';
 import {
   XR_LIGHTER_PICTURE_LABEL,
+  XrAutoScaler,
   applyXrScaleBeforeSession,
+  applyXrViewportScaleToFrame,
   loadLighterPicturePref,
   resolveXrScale,
   saveLighterPicturePref,
@@ -272,15 +274,24 @@ async function attachWebXRButton(engine: Engine, mode: string): Promise<void> {
       });
       // In a session the ticks follow the session's own frames, in whole ticks, and the world is drawn there, both eyes.
       // What the session tracks becomes the inputs of the tick (src/walk/session-input.ts). `time` is the session frame's own.
+      const autoScaler = new XrAutoScaler({ enabled: resolvedScale.source === 'default' });
       engine.beginSession();
       engine.renderer.setAnimationLoop((time: number, frame?: unknown) => {
-        const sample = readSessionSample(frame, engine.renderer.xr.getReferenceSpace(), session);
+        const refSpace = engine.renderer.xr.getReferenceSpace();
+        const sample = readSessionSample(frame, refSpace, session);
         if (!sample) {
           notifySessionFrame();
           return;
         }
         engine.stepSession(sample, time);
         engine.drawSession(sample);
+        if (autoScaler.enabled) {
+          const rate = typeof session.frameRate === 'number' ? session.frameRate : null;
+          const tick = autoScaler.recordFrame(time, rate);
+          if (tick.scale < 1.0 || tick.changed) {
+            applyXrViewportScaleToFrame(frame, refSpace, tick.scale);
+          }
+        }
         if (reportEnabled && reportRecorder) {
           try {
             const st = engine.walkSim?.state;
