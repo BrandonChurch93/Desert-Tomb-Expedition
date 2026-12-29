@@ -254,6 +254,30 @@ export function loadSessionReport(
   }
 }
 
+export interface PanelBounds {
+  bottomPx: number;
+  maxHeightPx: number;
+}
+
+/**
+ * Compute panel bottom offset and max-height so the opened Session report stays
+ * completely inside the viewport at any window height (e.g. 320x180 as well as 1280x720).
+ */
+export function computeSessionReportPanelBounds(winH: number, needsTop: number | null): PanelBounds {
+  const safeWinH = Number.isFinite(winH) && winH > 0 ? winH : 720;
+  const margin = 8;
+  let bottomPx = 74;
+  if (needsTop !== null && Number.isFinite(needsTop)) {
+    bottomPx = Math.max(74, Math.ceil(safeWinH - needsTop + margin));
+  }
+  const minUsableHeight = Math.min(120, Math.max(48, safeWinH - margin * 2));
+  if (safeWinH - bottomPx - margin < minUsableHeight) {
+    bottomPx = margin;
+  }
+  const maxHeightPx = Math.max(40, Math.floor(safeWinH - bottomPx - margin));
+  return { bottomPx, maxHeightPx };
+}
+
 export interface SessionReportWidget {
   show(report: SessionReport): void;
   setOpen(open: boolean): void;
@@ -372,20 +396,28 @@ export function createSessionReportWidget(doc: Document = document): SessionRepo
   doc.body.appendChild(toggle);
   doc.body.appendChild(panel);
 
+  const positionPanel = (): void => {
+    const winH = doc.defaultView?.innerHeight ?? 720;
+    const needs = doc.getElementById('xr-needs');
+    const needsTop =
+      needs && typeof needs.getBoundingClientRect === 'function'
+        ? needs.getBoundingClientRect().top
+        : null;
+    const { bottomPx, maxHeightPx } = computeSessionReportPanelBounds(winH, needsTop);
+    panel.style.bottom = `${bottomPx}px`;
+    panel.style.maxHeight = `${maxHeightPx}px`;
+  };
+
+  const onResize = (): void => {
+    if (isOpen) positionPanel();
+  };
+  doc.defaultView?.addEventListener?.('resize', onResize);
+
   const setOpen = (open: boolean): void => {
     isOpen = Boolean(open && currentReport);
-    if (isOpen) {
-      const needs = doc.getElementById('xr-needs');
-      if (needs && typeof needs.getBoundingClientRect === 'function') {
-        const rect = needs.getBoundingClientRect();
-        const winH = doc.defaultView?.innerHeight ?? 720;
-        const aboveNeeds = Math.max(74, Math.ceil(winH - rect.top + 8));
-        panel.style.bottom = `${aboveNeeds}px`;
-      } else {
-        panel.style.bottom = '74px';
-      }
-    }
+    if (isOpen) positionPanel();
     panel.style.display = isOpen ? 'block' : 'none';
+    if (isOpen) panel.scrollTop = 0;
     toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   };
 
@@ -432,6 +464,7 @@ export function createSessionReportWidget(doc: Document = document): SessionRepo
     setOpen,
     destroy(): void {
       if (copyTimer) clearTimeout(copyTimer);
+      doc.defaultView?.removeEventListener?.('resize', onResize);
       toggle.remove();
       panel.remove();
     },

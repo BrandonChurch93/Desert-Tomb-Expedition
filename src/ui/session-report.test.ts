@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   SESSION_REPORT_STORAGE_KEY,
   SessionReportRecorder,
+  computeSessionReportPanelBounds,
   formatAreaReportLine,
   formatSessionReportText,
   isSessionReportEnabled,
@@ -116,5 +117,21 @@ describe('localStorage persistence', () => {
       getItem: () => '{not json',
     };
     expect(loadSessionReport(corruptStorage)).toBeNull();
+  });
+});
+
+describe('computeSessionReportPanelBounds', () => {
+  it('keeps the panel strictly inside a tiny 320x180 viewport and above #xr-needs on 1280x720', () => {
+    // At 320x180 where #xr-needs sits near the top (top = 15px), panel anchors near bottom and caps height inside 180px.
+    const small = computeSessionReportPanelBounds(180, 15);
+    expect(small.bottomPx).toBe(8);
+    expect(small.maxHeightPx).toBe(164);
+    expect(180 - small.bottomPx - small.maxHeightPx).toBeGreaterThanOrEqual(8);
+
+    // At 1280x720 where #xr-needs top is ~560px, panel sits cleanly above #xr-needs with plenty of height.
+    const large = computeSessionReportPanelBounds(720, 560);
+    expect(large.bottomPx).toBe(168);
+    expect(large.maxHeightPx).toBe(544);
+    expect(720 - large.bottomPx - large.maxHeightPx).toBeGreaterThanOrEqual(8);
   });
 });
