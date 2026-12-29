@@ -562,14 +562,20 @@ export const ESCAPE_ROCK_NIGHT_VERTEX_GLSL = `{
   float escBroad = escRockNoise(escUv * vec2(0.35, 0.90));
   float escBedY = escWp.y * 0.85 + escBroad * 0.65;
   // High-upper-left raking moon direction matching ESCAPE_NIGHT_SPEC.moonPosition -> moonTarget.
-  float escMoonFace = max(dot(escWn, vec3(-0.715, 0.626, 0.313)), 0.0);
-  // Crisp narrow moonlit rim along protruding inner canyon ridges (SR4 13a).
-  float escRim = pow(1.0 - abs(dot(escWn, escToEye)), 3.8);
+  float escMoonDot = dot(escWn, vec3(-0.715, 0.626, 0.313));
+  float escMoonFace = max(escMoonDot, 0.0);
+  // Half-Lambert moon/sky wrap so shadowed canyon walls separate cleanly around bends (Order 205).
+  float escMoonWrap = max(escMoonDot * 0.5 + 0.5, 0.0);
+  // Moonlit rim along protruding inner canyon ridges and bend corners.
+  float escRim = pow(1.0 - abs(dot(escWn, escToEye)), 2.6);
   float escHeight = smoothstep(-0.8, 9.0, escWp.y);
-  // Keep canyon wall shadows deep near-black; confine lift strictly to moon-grazed faces and inner rims.
-  float escLift = 0.0008 + 0.0024 * escHeight
-    + 0.0240 * escMoonFace * (0.30 + 0.70 * escHeight)
-    + 0.0680 * escRim * (0.35 + 0.65 * escHeight);
+  // Soft moonlit sand-floor bounce along the lower wall so the floor line reads at eye height.
+  float escFloorBounce = 1.0 - smoothstep(-1.4, 2.4, escWp.y);
+  float escLift = 0.0032 + 0.0040 * escHeight
+    + 0.0055 * escMoonWrap * (0.50 + 0.50 * escHeight)
+    + 0.0036 * escFloorBounce
+    + 0.0240 * escMoonFace * (0.35 + 0.65 * escHeight)
+    + 0.0560 * escRim * (0.45 + 0.55 * escHeight);
   vEscRockUv = escUv;
   vEscRockBed = vec3(escBedY, escBroad, escLift);
 }`;
@@ -720,9 +726,9 @@ if (uEscapeUnlitNightBlend > 0.001) {
           '#include <tonemapping_fragment>',
           `if (uEscapeUnlitNightBlend > 0.001) {
   float rockLuma = dot(gl_FragColor.rgb, vec3(0.32, 0.56, 0.12));
-  float moonLuma = max(rockLuma * 0.036 + 0.0010, 0.0008);
+  float moonLuma = max(rockLuma * 0.085 + 0.0042, 0.0038);
 ${ESCAPE_ROCK_NIGHT_RELIEF_GLSL}
-  vec3 moonRock = moonLuma * vec3(0.72, 0.80, 0.98);
+  vec3 moonRock = moonLuma * vec3(0.58, 0.72, 1.00);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, moonRock, uEscapeUnlitNightBlend);
 }
 #include <tonemapping_fragment>`,
