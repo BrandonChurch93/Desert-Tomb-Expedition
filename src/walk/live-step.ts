@@ -1904,6 +1904,8 @@ export function liveInteractionPrompts(
       if (nearest) add('torch', 'E: Light wall torch', nearest.x, nearest.firePoint[1], nearest.z);
     }
   } else if (state.areaId === '8' || state.areaId === '9') {
+    const atDaisFront = Math.abs(w.x) <= 0.9 && w.z > -109.5;
+    const frontPromptZ = Math.min(BURIAL_SARCOPHAGUS.lockCentre[2], w.z - 1.25);
     if (!m.burialOilLit) {
       if (hasCarriedLitTorch(state)) {
         const oilDist = Math.hypot(-0.25 - w.x, -105.375 - w.z);
@@ -1911,7 +1913,7 @@ export function liveInteractionPrompts(
           if (!inSession) {
             addDesktopCentered('torch', 'E: Light oil channel');
           } else if (w.z < -106.5) {
-            add('torch', 'E: Light oil channel', 0, -2.0, BURIAL_SARCOPHAGUS.lockCentre[2], 4.0);
+            add('torch', 'E: Light oil channel', 0, -2.0, frontPromptZ, 4.0);
           } else {
             add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375, 3.8);
           }
@@ -1932,11 +1934,19 @@ export function liveInteractionPrompts(
         }
       }
     } else if (!m.sarcophagusUnlocked) {
-      add('key', 'E: Unlock sarcophagus', 0, -2.0, BURIAL_SARCOPHAGUS.lockCentre[2]);
+      add('key', 'E: Unlock sarcophagus', 0, -2.0, frontPromptZ);
     } else if (m.sarcophagusLidOpenProgress === 0) {
-      add('prybar', 'E: Push sarcophagus lid', -1.312, -2.0, -110.25);
+      if (atDaisFront) {
+        add('prybar', 'E: Push sarcophagus lid', 0, -2.0, Math.min(-110.0, w.z - 1.25));
+      } else {
+        add('prybar', 'E: Push sarcophagus lid', -1.312, -2.0, -110.25);
+      }
     } else if (m.sarcophagusLidOpenProgress >= 0.85 && state.tools.inventory.mask.location === 'sarcophagus') {
-      add('mask', 'E: Lift golden mask', -1.312, -2.0, -111.0);
+      if (atDaisFront) {
+        add('mask', 'E: Lift golden mask', 0, -2.0, Math.min(-110.15, w.z - 1.25));
+      } else {
+        add('mask', 'E: Lift golden mask', -1.312, -2.0, -111.0);
+      }
     }
   }
 

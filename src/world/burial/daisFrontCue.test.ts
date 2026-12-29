@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import showcaseConfig from '../../../config/showcase.json';
 import { WalkSimulation } from '../../walk/simulation';
-import { interactLive, liveInteractionPrompts, liveNumbers } from '../../walk/live-step';
+import { formatSessionInteractionPrompt, interactLive, liveInteractionPrompts, liveNumbers } from '../../walk/live-step';
 
 const NUMS = liveNumbers(showcaseConfig);
 
@@ -60,5 +60,63 @@ describe('Burial Chamber dais-front first cue (Order 278)', () => {
     const res = interactLive(sim, NUMS);
     expect(res.action).toBe('unlock_sarcophagus');
     expect(sim.state.mechanisms.sarcophagusUnlocked).toBe(true);
+  });
+
+  it('Order 286: at dais front [0, -108.63], Unlock, Lid, and Mask each sit centered >= 1.1 m ahead in headset (hands + controllers) and show on desktop', () => {
+    const sim = setupAtDaisFront(true);
+    sim.state.walker.x = 0;
+    sim.state.walker.z = -108.63;
+
+    // 1. Unlock
+    const unlockRaw = liveInteractionPrompts(sim.state, NUMS.eyeHeightM, true, NUMS);
+    expect(unlockRaw).toHaveLength(1);
+    expect(formatSessionInteractionPrompt(unlockRaw[0], true, 'hand').text).toBe('Pinch to unlock sarcophagus');
+    expect(formatSessionInteractionPrompt(unlockRaw[0], true, 'controller').text).toBe('Squeeze to unlock sarcophagus');
+    expect(unlockRaw[0].worldPosition[0]).toBe(0);
+    expect(sim.state.walker.z - unlockRaw[0].worldPosition[2]).toBeGreaterThanOrEqual(1.1);
+    expect(liveInteractionPrompts(sim.state, NUMS.eyeHeightM, false)[0].text).toBe('E: Unlock sarcophagus');
+
+    // 2. Lid
+    sim.state.mechanisms.sarcophagusUnlocked = true;
+    sim.state.mechanisms.sarcophagusLidOpenProgress = 0;
+    const lidRaw = liveInteractionPrompts(sim.state, NUMS.eyeHeightM, true, NUMS);
+    expect(lidRaw).toHaveLength(1);
+    expect(formatSessionInteractionPrompt(lidRaw[0], true, 'hand').text).toBe('Pinch to push sarcophagus lid');
+    expect(formatSessionInteractionPrompt(lidRaw[0], true, 'controller').text).toBe('Squeeze to push sarcophagus lid');
+    expect(lidRaw[0].worldPosition[0]).toBe(0);
+    expect(sim.state.walker.z - lidRaw[0].worldPosition[2]).toBeGreaterThanOrEqual(1.1);
+    expect(liveInteractionPrompts(sim.state, NUMS.eyeHeightM, false)[0].text).toBe('E: Push sarcophagus lid');
+
+    // 3. Mask
+    sim.state.mechanisms.sarcophagusLidOpenProgress = 1;
+    sim.state.tools.inventory.mask.location = 'sarcophagus';
+    const maskRaw = liveInteractionPrompts(sim.state, NUMS.eyeHeightM, true, NUMS);
+    expect(maskRaw).toHaveLength(1);
+    expect(formatSessionInteractionPrompt(maskRaw[0], true, 'hand').text).toBe('Pinch to lift golden mask');
+    expect(formatSessionInteractionPrompt(maskRaw[0], true, 'controller').text).toBe('Squeeze to lift golden mask');
+    expect(maskRaw[0].worldPosition[0]).toBe(0);
+    expect(sim.state.walker.z - maskRaw[0].worldPosition[2]).toBeGreaterThanOrEqual(1.1);
+    expect(liveInteractionPrompts(sim.state, NUMS.eyeHeightM, false)[0].text).toBe('E: Lift golden mask');
+  });
+
+  it('Order 286: usual west side spots keep Lid and Mask prompts at the side of the sarcophagus', () => {
+    const sim = setupAtDaisFront(true);
+    sim.state.walker.x = -1.312;
+    sim.state.walker.z = -110.25;
+    sim.state.mechanisms.sarcophagusUnlocked = true;
+    sim.state.mechanisms.sarcophagusLidOpenProgress = 0;
+
+    const lidSide = liveInteractionPrompts(sim.state, NUMS.eyeHeightM, true, NUMS);
+    expect(formatSessionInteractionPrompt(lidSide[0], true, 'hand').text).toBe('Pinch to push sarcophagus lid');
+    expect(lidSide[0].worldPosition[0]).toBeCloseTo(-1.312, 3);
+    expect(lidSide[0].worldPosition[2]).toBeCloseTo(-110.25, 3);
+
+    sim.state.walker.z = -111.0;
+    sim.state.mechanisms.sarcophagusLidOpenProgress = 1;
+    sim.state.tools.inventory.mask.location = 'sarcophagus';
+    const maskSide = liveInteractionPrompts(sim.state, NUMS.eyeHeightM, true, NUMS);
+    expect(formatSessionInteractionPrompt(maskSide[0], true, 'hand').text).toBe('Pinch to lift golden mask');
+    expect(maskSide[0].worldPosition[0]).toBeCloseTo(-1.312, 3);
+    expect(maskSide[0].worldPosition[2]).toBeCloseTo(-111.0, 3);
   });
 });
