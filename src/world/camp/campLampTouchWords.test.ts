@@ -378,4 +378,4 @@ describe('the camp lamp\'s words for tracked hands (Ruling 538pd item 3)', () =>
  * existed: MEASURED by this file's own run there and written down here, so the same plays show the same after.
  */
 const CONTROLLER_LINES_AS_BUILT: string[] = ['Squeeze to take the torch.', 'Squeeze to take the sun disc.'];
-const KEYS_LINES_AS_BUILT: string[] = ['Take the torch.', 'Take the sun disc.'];
+const KEYS_LINES_AS_BUILT: string[] = ['E: Take torch', 'E: Take sun disc (to satchel)', 'E: Light torch at lantern'];

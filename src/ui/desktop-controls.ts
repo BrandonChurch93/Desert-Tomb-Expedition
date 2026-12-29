@@ -3,6 +3,7 @@ import { RESTART_KEY_CODE } from '../walk/live-restart';
 
 type DesktopActions = {
   dismissNote(): void;
+  toggleHelp?(): void;
   use(): void;
   drop(): void;
   satchelKey?(): void;
@@ -36,6 +37,10 @@ export function bindDesktopControls(
     }
   });
   events.addEventListener('keydown', (e) => {
+    if (e.code === 'KeyH' && !e.repeat) {
+      actions.toggleHelp?.();
+      return;
+    }
     actions.dismissNote();
     held.add(e.code);
     if (e.code === 'KeyE' && !e.repeat) actions.use();

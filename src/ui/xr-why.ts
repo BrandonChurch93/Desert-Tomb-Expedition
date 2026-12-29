@@ -13,7 +13,7 @@ export interface XrFacts {
   embeddedNoVr?: boolean;
 }
 
-export const CABLE_ROUTE_HINT = 'Try the cable route in Quest Try-It Steps.';
+export const CABLE_ROUTE_HINT = 'For VR, open this page in the Quest browser or connect your headset with a USB cable.';
 export const OPEN_IN_OWN_TAB_LABEL = 'Open in its own tab';
 
 /** The line to show, or '' when the button is offered. */
