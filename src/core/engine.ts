@@ -118,11 +118,23 @@ import {
 } from '../walk/live-step';
 import { atWalkEnd, keyHoldAsksRestart, liveRestartPrompts, newRestartHold, sessionAsksRestart, type RestartHold } from '../walk/live-restart';
 import {
+  applyStuckRescue,
+  keyHoldAsksRescue,
+  newStuckRescueState,
+  observeDoorwayCrossing,
+  observeStuckProgress,
+  resetStuckRescueState,
+  sessionAsksRescue,
+  stuckRescueHintPrompts,
+  type StuckRescueState,
+} from '../walk/stuck-rescue';
+import {
   newSessionRigState,
   sessionNumbers,
   sessionRigPose,
   sessionToWorld,
   stepSessionFrame,
+  STICK_DEAD_ZONE,
   type SessionFrameResult,
   type SessionRigState,
   type SessionSample,
@@ -1218,6 +1230,7 @@ export class Engine {
 
   reset(): void {
     this.desktopEncounter.reset();
+    resetStuckRescueState(Engine.rescueOf(this));
     this.clock.tick = 0;
     if (this.sceneKind === 'heavy-test') {
       const arena = heavyArena(this.config, this.place.hall);
@@ -1306,6 +1319,7 @@ export class Engine {
       : this.mode === 'live' && atWalkEnd(s)
         ? liveRestartPrompts(s, promptEyeHeightM, this.inSession, this.sessionInputKind) // Ruling 538ux: at the end the end line outranks every other line
       : [
+          ...(this.mode === 'live' ? stuckRescueHintPrompts(Engine.rescueOf(this), s, promptEyeHeightM, this.inSession, this.sessionInputKind) : []),
           ...(this.mode === 'live' ? rampDartSetBackHintPrompts(s, promptEyeHeightM, this.inSession, this.sessionInputKind) : []),
           ...s.tools.activeMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)),
           ...s.tools.doorSealMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)),
@@ -1415,6 +1429,7 @@ export class Engine {
     const current = this.ordinaryDesktop();
     if (!current && this.desktopEncounter.driving) { this.desktopEncounter.reset(); b.scorpionRig?.resetToRest(); }
     const prevZ = sim.state.walker.z;
+    const prevArea = areaIdAtPosition(sim.state.walker.x, sim.state.walker.z);
     const wasAtEnd = atWalkEnd(sim.state);
     const stepped = stepLiveTicks(sim, b.colliders, liveNumbers(this.config), input, ticks, current ? () => {
       const s = sim.state;
@@ -1437,9 +1452,18 @@ export class Engine {
         sim.state.walker.z = clampedZ;
       }
     }
+    if (this.mode === 'live' && stepped > 0) {
+      const rescue = Engine.rescueOf(this);
+      observeDoorwayCrossing(rescue, prevArea, sim.state);
+      const pushing = (input.forward ?? 0) !== 0 || (input.right ?? 0) !== 0;
+      observeStuckProgress(rescue, sim.state, pushing, stepped);
+    }
     this.clock.advance(stepped);
     this.syncBlockoutVisuals();
     Engine.holdRestartKey(this, wasAtEnd, stepped);
+    if (this.mode === 'live' && keyHoldAsksRescue(Engine.rescueOf(this), wasAtEnd, sim.state, this.restartKeyDown === true, stepped)) {
+      this.rescueToLastDoorway();
+    }
   }
 
   /** Advance blockout autopilot along the full route script by `ticks`. */
@@ -1561,6 +1585,14 @@ export class Engine {
     return holds;
   }
 
+  /** Stuck-player rescue state (Order 255), kept beside the engine so test stand-ins work too. */
+  private static readonly rescueStates = new WeakMap<object, StuckRescueState>();
+  private static rescueOf(engine: object): StuckRescueState {
+    let rescue = Engine.rescueStates.get(engine);
+    if (!rescue) { rescue = newStuckRescueState(); Engine.rescueStates.set(engine, rescue); }
+    return rescue;
+  }
+
   /** A held R at the end, counted in the walk's ticks however they are stepped: by the page's frames, or by a test that holds the clock. */
   private static holdRestartKey(engine: Engine, wasAtEnd: boolean, ticks: number): void {
     if (!engine.walkSim) return;
@@ -1587,6 +1619,25 @@ export class Engine {
       this.sessionPrev = null;
       this.sessionCur = null;
       if (this.clock.stepped) this.sessionTrace.push(JSON.stringify({ restart: true }));
+    } else {
+      this.placeBlockoutCamera();
+    }
+    this.syncBlockoutVisuals();
+    return true;
+  }
+
+  /**
+   * Stuck-player rescue (Order 255): returns the player to the last doorway they came through, facing into the room,
+   * preserving all progress and carried items. Works in every area and both phases (way in and escape), never at the end state.
+   */
+  rescueToLastDoorway(): boolean {
+    if (!this.walkSim || !this.blockout || this.mode !== 'live' || atWalkEnd(this.walkSim.state)) return false;
+    const target = applyStuckRescue(Engine.rescueOf(this), this.walkSim.state);
+    if (!target) return false;
+    if (this.sessionState) {
+      this.sessionState.started = false;
+      this.sessionPrev = null;
+      this.sessionCur = null;
     } else {
       this.placeBlockoutCamera();
     }
@@ -1734,6 +1785,7 @@ export class Engine {
     if (this.sessionBlendDrawn) { this.syncBlockoutVisuals(); this.sessionBlendDrawn = false; }
     const before = this.sessionCur;
     const prevZ = this.walkSim.state.walker.z;
+    const prevArea = areaIdAtPosition(this.walkSim.state.walker.x, this.walkSim.state.walker.z);
     const wasAtEnd = atWalkEnd(this.walkSim.state);
     let mid: SessionDrawn | null = null;
     const r = stepSessionFrame(
@@ -1806,6 +1858,15 @@ export class Engine {
     for (let i = 0; i < r.ticks; i++) {
       this.blockout.stepScorpionTick(this.walkSim.state.mechanisms, isScorpionWardedByTorch(this.walkSim.state));
     }
+    if (this.mode === 'live' && r.ticks > 0) {
+      const rescue = Engine.rescueOf(this);
+      observeDoorwayCrossing(rescue, prevArea, this.walkSim.state);
+      const ctrlPush =
+        sample.left?.kind === 'controller' &&
+        Math.hypot(sample.left.stick[0], sample.left.stick[1]) >= STICK_DEAD_ZONE;
+      const handPush = this.sessionState.handWalk.swingHoldTicks > 0;
+      observeStuckProgress(rescue, this.walkSim.state, Boolean(ctrlPush || handPush), r.ticks);
+    }
     this.syncBlockoutVisuals();
     if (this.clock.stepped) {
       this.sessionTrace.push(JSON.stringify({ ticks: r.ticks, sample }));
@@ -1813,6 +1874,9 @@ export class Engine {
     }
     // The restart at the end (Ruling 538tq): a hand's press that did nothing else, begun at the end state and held.
     if (sessionAsksRestart(Engine.restartHoldsOf(this).session, wasAtEnd, this.walkSim.state, r.actions, this.sessionState, r.ticks)) this.restartAtEnd();
+    if (this.mode === 'live' && sessionAsksRescue(Engine.rescueOf(this), wasAtEnd, this.walkSim.state, sample, r.ticks)) {
+      this.rescueToLastDoorway();
+    }
     return r;
   }
 

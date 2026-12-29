@@ -1,0 +1,355 @@
+// Stuck-player rescue (Order 255): works in every area and both phases (way in and escape).
+// Desktop: hold R; controllers: press and hold the right thumbstick; tracked hands: pinch both middle fingers and hold.
+// Returns the walker to the last doorway they came through, facing into the room, keeping all progress and carried items.
+// Shows a one-line hint after pushing without moving for a few seconds.
+import { MESSAGE_VISUAL_STYLE, type WorldMessagePlacement } from '../hands/tools';
+import { areaIdAtPosition, floorHeightAt } from '../scenes/colliders';
+import { atWalkEnd } from './live-restart';
+import { HAND_TURN_CLOSES_AT, type SessionSample } from './session-input';
+import type { FullWalkState } from './simulation';
+
+export const RESCUE_WORDS_DESKTOP = 'Hold R to step back to the doorway';
+export const RESCUE_WORDS_CONTROLLER = 'Press and hold the right thumbstick to step back to the doorway';
+export const RESCUE_WORDS_HAND = 'Pinch both middle fingers and hold to step back to the doorway';
+
+/** Unbroken hold required to step back to the last doorway (1.5 s at 60 Hz). */
+export const RESCUE_HOLD_TICKS = 90;
+/** Pushing without moving beyond STUCK_ANCHOR_RADIUS_M for 3.0 s (180 ticks at 60 Hz) shows the hint. */
+export const STUCK_TRIGGER_TICKS = 180;
+/** Once shown, keep the hint visible for 4.0 s (240 ticks at 60 Hz) unless the player moves free or rescues. */
+export const STUCK_HINT_HOLD_TICKS = 240;
+/** Radius (m) within which pushing counts as not moving. */
+export const STUCK_ANCHOR_RADIUS_M = 0.25;
+/** Distance (m) from the stuck anchor that immediately clears the hint. */
+export const STUCK_CLEAR_RADIUS_M = 0.45;
+/** Prompt distance ahead of walker (m). */
+export const RESCUE_HINT_AHEAD_M = 2.0;
+
+export interface RescueDoorway {
+  areaId: string;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+}
+
+interface DoorwaySpec {
+  areaId: string;
+  x: number;
+  z: number;
+  yaw: number;
+}
+
+// Forward convention: (-sin(yaw), -cos(yaw)).
+// yaw = 0 faces -Z (way in); yaw = Math.PI faces +Z (escape);
+// yaw = -Math.PI / 2 faces +X (into 4a); yaw = Math.PI / 2 faces -X (out of 4a into 4).
+const CAMP_START_YAW = 0.52; // facing from Dig Camp toward the canyon mouth
+const CANYON_IN_YAW = Math.atan2(4.3, 27.2); // facing down the bent canyon toward the tomb front
+const CANYON_TO_CAMP_YAW = Math.atan2(6.5 - 25.556, 31.0 - 55.011); // facing from canyon mouth into Dig Camp
+
+const DOORWAY_BY_TRANSITION: Readonly<Record<string, DoorwaySpec>> = {
+  '2->1': { areaId: '1', x: 6.5, z: 31.0, yaw: CANYON_TO_CAMP_YAW },
+  '1->2': { areaId: '2', x: 4.3, z: 27.2, yaw: CANYON_IN_YAW },
+  '3->2': { areaId: '2', x: 0, z: 2.2, yaw: Math.PI },
+  '2->3': { areaId: '3', x: 0, z: -1.5, yaw: 0 },
+  '4->3': { areaId: '3', x: 0, z: -26.2, yaw: Math.PI },
+  '3->4': { areaId: '4', x: 0, z: -29.5, yaw: 0 },
+  '4a->4': { areaId: '4', x: 3.5, z: -39.75, yaw: Math.PI / 2 },
+  '5->4': { areaId: '4', x: 0, z: -51.8, yaw: Math.PI },
+  '4->4a': { areaId: '4a', x: 6.0, z: -39.75, yaw: -Math.PI / 2 },
+  '4->5': { areaId: '5', x: 0, z: -55.0, yaw: 0 },
+  '6->5': { areaId: '5', x: 0, z: -64.2, yaw: Math.PI },
+  '5->6': { areaId: '6', x: 0, z: -66.6, yaw: 0 },
+  '7->6': { areaId: '6', x: 0, z: -69.0, yaw: Math.PI },
+  '6->7': { areaId: '7', x: 0, z: -72.0, yaw: 0 },
+  '8->7': { areaId: '7', x: 0, z: -103.0, yaw: Math.PI },
+  '7->8': { areaId: '8', x: 0, z: -106.2, yaw: 0 },
+};
+
+const DEFAULT_WAY_IN_DOORWAY: Readonly<Record<string, DoorwaySpec>> = {
+  '1': { areaId: '1', x: 25.556, z: 55.011, yaw: CAMP_START_YAW },
+  '2': DOORWAY_BY_TRANSITION['1->2']!,
+  '3': DOORWAY_BY_TRANSITION['2->3']!,
+  '4': DOORWAY_BY_TRANSITION['3->4']!,
+  '4a': DOORWAY_BY_TRANSITION['4->4a']!,
+  '5': DOORWAY_BY_TRANSITION['4->5']!,
+  '6': DOORWAY_BY_TRANSITION['5->6']!,
+  '7': DOORWAY_BY_TRANSITION['6->7']!,
+  '8': DOORWAY_BY_TRANSITION['7->8']!,
+  '9': DOORWAY_BY_TRANSITION['3->2']!,
+};
+
+const DEFAULT_ESCAPE_DOORWAY: Readonly<Record<string, DoorwaySpec>> = {
+  '1': DOORWAY_BY_TRANSITION['2->1']!,
+  '2': DOORWAY_BY_TRANSITION['3->2']!,
+  '3': DOORWAY_BY_TRANSITION['4->3']!,
+  '4': DOORWAY_BY_TRANSITION['5->4']!,
+  '4a': DOORWAY_BY_TRANSITION['4->4a']!,
+  '5': DOORWAY_BY_TRANSITION['6->5']!,
+  '6': DOORWAY_BY_TRANSITION['7->6']!,
+  '7': DOORWAY_BY_TRANSITION['8->7']!,
+  '8': DOORWAY_BY_TRANSITION['7->8']!,
+  '9': DOORWAY_BY_TRANSITION['3->2']!,
+};
+
+function materializeDoorway(spec: DoorwaySpec): RescueDoorway {
+  return {
+    areaId: spec.areaId,
+    x: spec.x,
+    y: floorHeightAt(spec.x, spec.z),
+    z: spec.z,
+    yaw: spec.yaw,
+  };
+}
+
+export interface StuckRescueState {
+  lastDoorway: RescueDoorway | null;
+  keyHoldTicks: number;
+  keyStale: boolean;
+  sessionHoldTicks: number;
+  sessionStale: boolean;
+  stuckTicks: number;
+  hintRemainingTicks: number;
+  anchorX: number | null;
+  anchorZ: number | null;
+}
+
+export function newStuckRescueState(): StuckRescueState {
+  return {
+    lastDoorway: null,
+    keyHoldTicks: 0,
+    keyStale: false,
+    sessionHoldTicks: 0,
+    sessionStale: false,
+    stuckTicks: 0,
+    hintRemainingTicks: 0,
+    anchorX: null,
+    anchorZ: null,
+  };
+}
+
+export function resetStuckRescueState(rescue: StuckRescueState): void {
+  rescue.lastDoorway = null;
+  rescue.keyHoldTicks = 0;
+  rescue.keyStale = false;
+  rescue.sessionHoldTicks = 0;
+  rescue.sessionStale = false;
+  rescue.stuckTicks = 0;
+  rescue.hintRemainingTicks = 0;
+  rescue.anchorX = null;
+  rescue.anchorZ = null;
+}
+
+/** Record the doorway crossed when the walker moves from `prevAreaId` into a different area. */
+export function observeDoorwayCrossing(
+  rescue: StuckRescueState,
+  prevAreaId: string,
+  state: Pick<FullWalkState, 'walker'>,
+): void {
+  const currAreaId = areaIdAtPosition(state.walker.x, state.walker.z);
+  if (currAreaId === prevAreaId) return;
+  const spec = DOORWAY_BY_TRANSITION[`${prevAreaId}->${currAreaId}`];
+  if (spec) {
+    rescue.lastDoorway = materializeDoorway(spec);
+  }
+}
+
+/** Return the doorway the player should be rescued to for their current position and phase. */
+export function resolveRescueDoorway(
+  rescue: StuckRescueState,
+  state: Pick<FullWalkState, 'walker' | 'mechanisms'>,
+): RescueDoorway {
+  const currAreaId = areaIdAtPosition(state.walker.x, state.walker.z);
+  if (rescue.lastDoorway && rescue.lastDoorway.areaId === currAreaId) {
+    return rescue.lastDoorway;
+  }
+  const table = state.mechanisms.escapeActive ? DEFAULT_ESCAPE_DOORWAY : DEFAULT_WAY_IN_DOORWAY;
+  const spec = table[currAreaId] ?? DEFAULT_WAY_IN_DOORWAY['1']!;
+  return materializeDoorway(spec);
+}
+
+/**
+ * Track whether the player is pushing against something without moving.
+ * Shows the one-line rescue hint after STUCK_TRIGGER_TICKS of pushing within STUCK_ANCHOR_RADIUS_M,
+ * and clears it promptly once the player moves free (> STUCK_CLEAR_RADIUS_M).
+ */
+export function observeStuckProgress(
+  rescue: StuckRescueState,
+  state: Pick<FullWalkState, 'stateId' | 'walker'>,
+  pushing: boolean,
+  ticks: number,
+): void {
+  if (ticks <= 0) return;
+  if (atWalkEnd(state)) {
+    rescue.stuckTicks = 0;
+    rescue.hintRemainingTicks = 0;
+    rescue.anchorX = null;
+    rescue.anchorZ = null;
+    return;
+  }
+  const { x, z } = state.walker;
+  if (rescue.anchorX === null || rescue.anchorZ === null) {
+    rescue.anchorX = x;
+    rescue.anchorZ = z;
+  }
+  const distFromAnchor = Math.hypot(x - rescue.anchorX, z - rescue.anchorZ);
+  if (distFromAnchor > STUCK_CLEAR_RADIUS_M) {
+    rescue.anchorX = x;
+    rescue.anchorZ = z;
+    rescue.stuckTicks = 0;
+    rescue.hintRemainingTicks = 0;
+    return;
+  }
+  if (pushing) {
+    if (distFromAnchor > STUCK_ANCHOR_RADIUS_M) {
+      rescue.anchorX = x;
+      rescue.anchorZ = z;
+      rescue.stuckTicks = 0;
+    } else {
+      rescue.stuckTicks += ticks;
+      if (rescue.stuckTicks >= STUCK_TRIGGER_TICKS) {
+        rescue.hintRemainingTicks = STUCK_HINT_HOLD_TICKS;
+      }
+    }
+  } else {
+    rescue.stuckTicks = Math.max(0, rescue.stuckTicks - ticks);
+    if (rescue.hintRemainingTicks > 0) {
+      rescue.hintRemainingTicks = Math.max(0, rescue.hintRemainingTicks - ticks);
+    }
+  }
+}
+
+export function isStuckHintActive(rescue: StuckRescueState): boolean {
+  return rescue.hintRemainingTicks > 0;
+}
+
+/** True when a desktop R hold outside the walk's end state reaches RESCUE_HOLD_TICKS. */
+export function keyHoldAsksRescue(
+  rescue: StuckRescueState,
+  wasAtEnd: boolean,
+  state: Pick<FullWalkState, 'stateId'>,
+  keyDown: boolean,
+  ticks: number,
+): boolean {
+  if (!keyDown) {
+    rescue.keyHoldTicks = 0;
+    rescue.keyStale = false;
+    return false;
+  }
+  if (wasAtEnd || atWalkEnd(state)) {
+    rescue.keyHoldTicks = 0;
+    rescue.keyStale = true;
+    return false;
+  }
+  if (rescue.keyStale) return false;
+  rescue.keyHoldTicks += ticks;
+  if (rescue.keyHoldTicks < RESCUE_HOLD_TICKS) return false;
+  rescue.keyHoldTicks = 0;
+  rescue.keyStale = true;
+  return true;
+}
+
+/**
+ * True when the headset rescue input is held outside the walk's end state:
+ * - Controllers: right thumbstick pressed and held (`right.stickPressed`).
+ * - Tracked hands: both hands' middle-finger pinch held (`>= HAND_TURN_CLOSES_AT`).
+ */
+export function isSessionRescueInputHeld(sample: SessionSample): boolean {
+  const { left, right } = sample;
+  if (right && right.kind === 'controller') {
+    return right.stickPressed === true;
+  }
+  if (left && left.kind === 'hand' && right && right.kind === 'hand') {
+    return (left.middlePinch ?? 0) >= HAND_TURN_CLOSES_AT && (right.middlePinch ?? 0) >= HAND_TURN_CLOSES_AT;
+  }
+  return false;
+}
+
+export function sessionAsksRescue(
+  rescue: StuckRescueState,
+  wasAtEnd: boolean,
+  state: Pick<FullWalkState, 'stateId'>,
+  sample: SessionSample,
+  ticks: number,
+): boolean {
+  const held = isSessionRescueInputHeld(sample);
+  if (!held) {
+    rescue.sessionHoldTicks = 0;
+    rescue.sessionStale = false;
+    return false;
+  }
+  if (wasAtEnd || atWalkEnd(state)) {
+    rescue.sessionHoldTicks = 0;
+    rescue.sessionStale = true;
+    return false;
+  }
+  if (rescue.sessionStale) return false;
+  rescue.sessionHoldTicks += ticks;
+  if (rescue.sessionHoldTicks < RESCUE_HOLD_TICKS) return false;
+  rescue.sessionHoldTicks = 0;
+  rescue.sessionStale = true;
+  return true;
+}
+
+/**
+ * Move the walker back to the last doorway they came through, facing into the room,
+ * preserving all progress (mechanisms, visited states, stateId) and all carried items.
+ */
+export function applyStuckRescue(
+  rescue: StuckRescueState,
+  state: FullWalkState,
+): RescueDoorway | null {
+  if (atWalkEnd(state)) return null;
+  const target = resolveRescueDoorway(rescue, state);
+  const w = state.walker;
+  const eyeOffset = Number.isFinite(w.eyeY - w.y) && w.eyeY - w.y > 0.5 ? w.eyeY - w.y : 1.6;
+  w.x = target.x;
+  w.y = target.y;
+  w.eyeY = target.y + eyeOffset;
+  w.z = target.z;
+  w.yaw = target.yaw;
+  w.pitch = 0;
+  state.areaId = target.areaId;
+  rescue.lastDoorway = target;
+  rescue.stuckTicks = 0;
+  rescue.hintRemainingTicks = 0;
+  rescue.anchorX = target.x;
+  rescue.anchorZ = target.z;
+  return target;
+}
+
+/** One-line stuck hint prompt (desktop, controller, or tracked-hands wording). */
+export function stuckRescueHintPrompts(
+  rescue: StuckRescueState,
+  state: FullWalkState,
+  eyeHeightM: number,
+  inSession = false,
+  inputKind: 'controller' | 'hand' = 'controller',
+): WorldMessagePlacement[] {
+  if (atWalkEnd(state) || !isStuckHintActive(rescue)) return [];
+  const w = state.walker;
+  const x = w.x - Math.sin(w.yaw) * RESCUE_HINT_AHEAD_M;
+  const z = w.z - Math.cos(w.yaw) * RESCUE_HINT_AHEAD_M;
+  const text = !inSession
+    ? RESCUE_WORDS_DESKTOP
+    : inputKind === 'hand'
+      ? RESCUE_WORDS_HAND
+      : RESCUE_WORDS_CONTROLLER;
+  return [{
+    thing: 'torch',
+    kind: 'take',
+    text,
+    worldPosition: [x, w.y + eyeHeightM - 0.35, z],
+    atReadingDistance: true,
+    strongShadow: true,
+    style: MESSAGE_VISUAL_STYLE,
+    walkerDistanceM: RESCUE_HINT_AHEAD_M,
+    opacity: 1,
+  }];
+}
+
+/** Exported for tests verifying every doorway spec is clear of colliders. */
+export const ALL_RESCUE_DOORWAY_SPECS: ReadonlyArray<{ label: string; areaId: string; x: number; z: number; yaw: number }> = [
+  { label: 'start->1', ...DEFAULT_WAY_IN_DOORWAY['1']! },
+  ...Object.entries(DOORWAY_BY_TRANSITION).map(([label, spec]) => ({ label, ...spec })),
+];

@@ -1670,7 +1670,9 @@ export function liveInteractionPrompts(
     const torch = state.tools.inventory.torch;
     if (torch.location === 'main_hand' || torch.location === 'other_hand') {
       const h = ironHolderInDesktopReach(w.x, w.z, reach.ironHolderDesktopReachM);
-      if (h) addDesktopCentered('torch', 'Q: Stand torch in holder');
+      if (h && !(m.escapeActive && (h.id === 'holder_door_seal' || state.areaId === '2' || state.areaId === '9'))) {
+        addDesktopCentered('torch', 'Q: Stand torch in holder');
+      }
     } else if (torch.location === 'door_seal_holder' || (torch.location === 'rides_at' && state.tools.torchHolderId !== null)) {
       const tp = state.tools.positions.torch;
       const atShutSeal =
