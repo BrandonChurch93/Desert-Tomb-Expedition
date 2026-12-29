@@ -5,6 +5,7 @@
 import { loadConfigInPage } from './core/config';
 import { Engine, type SceneKind } from './core/engine';
 import { notifySessionFrame, yieldNextFrame } from './core/frameYield';
+import { isPrepared, prepareAllAreas, registerAreaPreparer } from './core/prepare';
 import { realNowMs } from './core/realtime';
 import { frameInterface } from './capture/interface';
 import { PRESETS, TIERS, repair } from './capture/presets';
@@ -291,8 +292,17 @@ async function start() {
   // Shut in live play until the first load is over and the loading screen has gone (Rulings 538ba, 538pa, 538qz).
   let campGateOpen = !(mode === 'live' && engine.blockout);
 
+  let xrAttachDone: Promise<void> = Promise.resolve();
   if (mode === 'live') {
-    void attachWebXRButton(engine);
+    if (engine.blockout) {
+      dte.prepared = false;
+      registerAreaPreparer(async (reportProgress) => {
+        await engine.blockout!.prepareAllAreasForHeadset(reportProgress);
+        engine.blockout?.escapeUnit?.flushMapUploads(engine.renderer);
+        dte.prepared = true;
+      });
+    }
+    xrAttachDone = attachWebXRButton(engine);
     let noteUp = !stats;
     const startNote = 'Desert Tomb Expedition · WASD / Arrows to walk · Mouse drag to look\nShift runs · E or click picks up / uses · K satchel key · Q drops held tool';
     if (noteUp) say(startNote);
@@ -376,9 +386,15 @@ async function start() {
             campGateOpen = true;
             clearLoading();
             void yieldNextFrame().then(() => {
-              setTimeout(() => {
-                engine.blockout?.startPrefetchChain();
-              }, 0);
+              void xrAttachDone.then(() => {
+                if (document.getElementById('xr-enter')) {
+                  void prepareAllAreas();
+                } else {
+                  setTimeout(() => {
+                    engine.blockout?.startPrefetchChain();
+                  }, 0);
+                }
+              });
             });
           });
         });
@@ -424,7 +440,7 @@ async function start() {
   return api;
 }
 
-const dte: any = { ready: null };
+const dte: any = { ready: null, prepared: isPrepared(), prepareAllAreas };
 dte.ready = start().then((api) => { Object.assign(dte, api); return true; }).catch((e) => {
   const text = String((e && e.message) || e);
   console.error(text);
