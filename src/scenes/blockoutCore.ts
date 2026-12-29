@@ -63,6 +63,7 @@ import {
   buildTorchHolderMesh,
   MESSAGE_VISUAL_STYLE,
   createFloatingWordSprite,
+  LIVE_MESSAGE_CANVAS_SCALE,
   ensureHeroToolUpgradedInBrowser,
   isHeroToolDrawn,
   mountWaistGearInBrowser,
@@ -1350,7 +1351,10 @@ export class BlockoutSceneCore {
     if (this.disposed || typeof document === 'undefined' || !isMessageFontLoadedInBrowser()) return false;
     const key = `${msg.thing}|${msg.kind}|${msg.text}|${msg.strongShadow ? 1 : 0}`;
     if (this.prewarmedMessageSprites.has(key) || this.messageSprites.has(key)) return false;
-    const sprite = createFloatingWordSprite(msg);
+    const sprite = createFloatingWordSprite(
+      msg,
+      this.deferInterior ? { canvasScale: LIVE_MESSAGE_CANVAS_SCALE } : undefined,
+    );
     sprite.userData = {
       ...sprite.userData,
       unit: 'hands',
@@ -1970,16 +1974,19 @@ export class BlockoutSceneCore {
     const shudderX = Math.sin(tS * 44.0) * 0.012;
 
     if (!this.doorHoldCueSprite) {
-      const sprite = createFloatingWordSprite({
-        thing: 'torch',
-        kind: 'take',
-        text: 'Stone door grinding — stand clear',
-        worldPosition: [0, floorY + 1.55, cueZ],
-        atReadingDistance: true,
-        strongShadow: true,
-        style: MESSAGE_VISUAL_STYLE,
-        opacity: 1,
-      });
+      const sprite = createFloatingWordSprite(
+        {
+          thing: 'torch',
+          kind: 'take',
+          text: 'Stone door grinding — stand clear',
+          worldPosition: [0, floorY + 1.55, cueZ],
+          atReadingDistance: true,
+          strongShadow: true,
+          style: MESSAGE_VISUAL_STYLE,
+          opacity: 1,
+        },
+        this.deferInterior ? { canvasScale: LIVE_MESSAGE_CANVAS_SCALE } : undefined,
+      );
       sprite.name = 'door_hold_grinding_cue';
       sprite.userData = {
         ...sprite.userData,
@@ -3600,7 +3607,10 @@ export class BlockoutSceneCore {
         } else {
           // Ruling 538mw: create each prompt's SpriteMaterial + CanvasTexture once and cache it for the
           // lifetime of the scene so entering/leaving reach never disposes and recompiles the shader.
-          sprite = createFloatingWordSprite(msg);
+          sprite = createFloatingWordSprite(
+            msg,
+            this.deferInterior ? { canvasScale: LIVE_MESSAGE_CANVAS_SCALE } : undefined,
+          );
           sprite.userData = {
             ...sprite.userData,
             unit: 'hands',

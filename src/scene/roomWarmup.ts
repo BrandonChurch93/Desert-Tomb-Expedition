@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import { realNowMs } from '../core/realtime';
 import { finishDoorwayMasonry } from '../world/escape/doorwayMasonry';
+import { finishGalleryDrifts } from '../world/escape/galleryDrifts';
+import { finishFallingBlocks, finishTopplingColumn } from '../world/escape/heroLoader';
 import { GALLERY_LIGHTING_CONFIG } from '../world/gallery/lighting';
 
 /**
@@ -763,6 +765,118 @@ export function buildBurialDoorwayMasonryWarmupProxy(): { mesh: THREE.Mesh; disp
   return { mesh, dispose: () => { geom.dispose(); mat.dispose(); map.dispose(); normalMap.dispose(); orm.dispose(); } };
 }
 
+/**
+ * Detached 1x1-texture warmup proxies for heavy Escape/Burial/Key Room materials that otherwise
+ * trigger 300-700 ms main-thread shader links mid-session in Gallery/Key Room/Burial (Order 250).
+ */
+export function buildEscapeHeroBootWarmupProxies(): { meshes: THREE.Object3D[]; dispose: () => void } {
+  const disposables: Array<{ dispose(): void }> = [];
+  const mkTex = (rgba: number[], cs: THREE.ColorSpace) => {
+    const t = new THREE.DataTexture(new Uint8Array(rgba), 1, 1);
+    t.colorSpace = cs;
+    t.needsUpdate = true;
+    disposables.push(t);
+    return t;
+  };
+  const map = mkTex([128, 128, 128, 255], THREE.SRGBColorSpace);
+  const normalMap = mkTex([128, 128, 255, 255], THREE.NoColorSpace);
+  const orm = mkTex([255, 255, 0, 255], THREE.NoColorSpace);
+
+  const mkBox = () => {
+    const g = new THREE.BoxGeometry(0.1, 0.1, 0.1);
+    if (g.attributes.uv && !g.attributes.uv1) g.setAttribute('uv1', g.attributes.uv);
+    disposables.push(g);
+    return g;
+  };
+
+  const meshes: THREE.Object3D[] = [];
+
+  // 1. escape_hero_doorway_masonry_pbr (custom finishDoorwayMasonry)
+  const doorwayProxy = buildBurialDoorwayMasonryWarmupProxy();
+  disposables.push({ dispose: doorwayProxy.dispose });
+  meshes.push(doorwayProxy.mesh);
+
+  // 2. escape_hero_sand_mounds_pbr (custom finishGalleryDrifts + 2 morph targets + galleryDrift/Depth attrs)
+  const sandGeom = mkBox();
+  const vCount = sandGeom.attributes.position.count;
+  sandGeom.setAttribute('galleryDrift', new THREE.Float32BufferAttribute(new Float32Array(vCount), 1));
+  sandGeom.setAttribute('galleryDepth', new THREE.Float32BufferAttribute(new Float32Array(vCount), 1));
+  const morphPos0 = new THREE.Float32BufferAttribute(new Float32Array(vCount * 3), 3);
+  const morphPos1 = new THREE.Float32BufferAttribute(new Float32Array(vCount * 3), 3);
+  const morphNorm0 = new THREE.Float32BufferAttribute(new Float32Array(vCount * 3), 3);
+  const morphNorm1 = new THREE.Float32BufferAttribute(new Float32Array(vCount * 3), 3);
+  sandGeom.morphAttributes.position = [morphPos0, morphPos1];
+  sandGeom.morphAttributes.normal = [morphNorm0, morphNorm1];
+  const sandMat = new THREE.MeshStandardMaterial({
+    name: 'escape_hero_sand_mounds_pbr',
+    map, normalMap, normalScale: new THREE.Vector2(1.0, 1.0),
+    aoMap: orm, aoMapIntensity: 0.85, roughnessMap: orm, roughness: 1.0,
+    metalnessMap: orm, metalness: 1.0,
+    emissive: new THREE.Color(0x000000), emissiveIntensity: 0.0,
+  });
+  finishGalleryDrifts(sandMat);
+  disposables.push(sandMat);
+  const sandMesh = new THREE.Mesh(sandGeom, sandMat);
+  sandMesh.name = 'escape_hero_sand_mounds_warmup_proxy';
+  sandMesh.updateMorphTargets();
+  meshes.push(sandMesh);
+
+  // 3. escape_hero_falling_blocks_pbr (InstancedMesh + custom finishFallingBlocks)
+  const fbGeom = mkBox();
+  const fbMat = new THREE.MeshStandardMaterial({
+    name: 'escape_hero_falling_blocks_pbr',
+    map, normalMap, normalScale: new THREE.Vector2(1.0, 1.0),
+    aoMap: orm, aoMapIntensity: 0.85, roughnessMap: orm, roughness: 1.0,
+    metalnessMap: orm, metalness: 1.0,
+    emissive: new THREE.Color(0x000000), emissiveIntensity: 0.0,
+  });
+  finishFallingBlocks(fbMat);
+  disposables.push(fbMat);
+  const fbInst = new THREE.InstancedMesh(fbGeom, fbMat, 1);
+  fbInst.name = 'escape_hero_falling_blocks_warmup_proxy';
+  fbInst.setMatrixAt(0, new THREE.Matrix4());
+  meshes.push(fbInst);
+
+  // 4. escape_hero_toppling_column_pbr (custom finishTopplingColumn) & tomb_prop_offering_bowl_pbr & burial_mummy_mat
+  for (const name of ['escape_hero_toppling_column_pbr', 'tomb_prop_offering_bowl_pbr', 'burial_mummy_mat']) {
+    const g = mkBox();
+    const m = new THREE.MeshStandardMaterial({
+      name,
+      map, normalMap, normalScale: new THREE.Vector2(1.0, 1.0),
+      aoMap: orm, aoMapIntensity: 0.85, roughnessMap: orm, roughness: 1.0,
+      metalnessMap: orm, metalness: 1.0,
+      emissive: new THREE.Color(0x000000), emissiveIntensity: 0.0,
+    });
+    if (name === 'escape_hero_toppling_column_pbr') finishTopplingColumn(m);
+    disposables.push(m);
+    const mesh = new THREE.Mesh(g, m);
+    mesh.name = `${name}_warmup_proxy`;
+    meshes.push(mesh);
+  }
+
+  // 5. escape_fallen_king2_phong (MeshPhongMaterial matching heroLoader.ts)
+  const kingGeom = mkBox();
+  const kingMat = new THREE.MeshPhongMaterial({
+    name: 'escape_fallen_king2_phong',
+    map, aoMap: orm, aoMapIntensity: 0.85,
+    specular: new THREE.Color(0x9a7a38), shininess: 52,
+    emissive: new THREE.Color(0x000000), emissiveIntensity: 0.0,
+  });
+  disposables.push(kingMat);
+  const kingMesh = new THREE.Mesh(kingGeom, kingMat);
+  kingMesh.name = 'escape_fallen_king2_phong_warmup_proxy';
+  meshes.push(kingMesh);
+
+  return {
+    meshes,
+    dispose: () => {
+      for (let i = disposables.length - 1; i >= 0; i--) {
+        try { disposables[i].dispose(); } catch { /* ignore */ }
+      }
+    },
+  };
+}
+
 const CROSSING_OFFSCREEN_MAT_NAMES = new Set([
   'escape_hero_toppling_column_pbr', 'hands_forged_iron_holder_glb',
   'tomb_prop_offering_bowl_pbr', 'escape_fallen_king2_phong',
@@ -1019,6 +1133,72 @@ export class EngineWarmupQueue {
     if (this.pmremPrelinked) return;
     this.pmremPrelinked = true;
     this.pmremPrelinkDispose = prelinkPmremCubeShaders(renderer);
+  }
+
+  /**
+   * Pre-links offscreen (`NoToneMapping`) cube-face variants for boot-present `CROSSING_OFFSCREEN_MAT_NAMES`
+   * (e.g. `hands_forged_iron_holder_glb`) plus optional synthetic proxies behind `#loading` so Key Room
+   * and Gallery never pay synchronous 450 ms `renderer.compile()` stalls mid-session (Order 250).
+   */
+  prelinkBootOffscreenTargets(
+    renderer: WarmupRendererLike,
+    scene: THREE.Scene,
+    camera: THREE.Camera,
+    extraObjects: readonly THREE.Object3D[] = [],
+  ): number {
+    if (
+      typeof renderer.setRenderTarget !== 'function' ||
+      typeof renderer.getRenderTarget !== 'function' ||
+      typeof renderer.compile !== 'function'
+    ) {
+      return 0;
+    }
+    const targets: THREE.Object3D[] = [];
+    const visit = (obj: THREE.Object3D) => {
+      const m = (obj as THREE.Mesh).material;
+      if (!m) return;
+      for (const mat of Array.isArray(m) ? m : [m]) {
+        if (!mat || !CROSSING_OFFSCREEN_MAT_NAMES.has(mat.name)) continue;
+        const key = VARIANT_KEYED_OFFSCREEN_MAT_NAMES.has(mat.name) ? meshVariantKey(obj) : mat.name;
+        if (this.offscreenPrelinked.has(key)) continue;
+        this.offscreenPrelinked.add(key);
+        targets.push(obj);
+      }
+    };
+    scene.traverse(visit);
+    for (const obj of extraObjects) {
+      if (!targets.includes(obj)) targets.push(obj);
+    }
+    if (targets.length === 0) return 0;
+    const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType });
+    rt.texture.colorSpace = THREE.LinearSRGBColorSpace;
+    const prevTarget = renderer.getRenderTarget();
+    const prevTm = renderer.toneMapping;
+    const xr = renderer.xr as { enabled?: boolean } | undefined;
+    const hadXrEnabled = xr !== undefined && typeof xr.enabled === 'boolean';
+    const prevXr = hadXrEnabled ? xr.enabled : undefined;
+    const savedVis = revealHiddenAncestors(scene, targets);
+    const savedMasks: Array<{ obj: THREE.Object3D; mask: number }> = [];
+    try {
+      if (hadXrEnabled) xr.enabled = false;
+      renderer.setRenderTarget(rt);
+      renderer.toneMapping = THREE.NoToneMapping;
+      for (const obj of targets) {
+        if (obj.layers.mask === 0) {
+          savedMasks.push({ obj, mask: obj.layers.mask });
+          obj.layers.mask = camera.layers.mask;
+        }
+        renderer.compile(obj, camera, scene);
+      }
+    } finally {
+      if (hadXrEnabled) xr.enabled = prevXr;
+      renderer.toneMapping = prevTm;
+      renderer.setRenderTarget(prevTarget);
+      for (const e of savedMasks) e.obj.layers.mask = e.mask;
+      for (const e of savedVis) e.obj.visible = e.visible;
+      rt.dispose();
+    }
+    return targets.length;
   }
 
   /** Enqueues a ready texture for budgeted per-frame GPU upload (Order 240). */

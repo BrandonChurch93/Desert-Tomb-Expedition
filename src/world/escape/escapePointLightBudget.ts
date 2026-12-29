@@ -653,6 +653,9 @@ export function createEscapeInPassWarmupDriver(
 
   const tmpCamPos = new THREE.Vector3();
   let lastRenderFrame = -1;
+  let lastXrPhase1Frame = -100;
+  let lastXrPhase2Frame = -100;
+  const XR_COMPILE_COOLDOWN_FRAMES = 6;
   let disposed = false;
 
   driver.onBeforeRender = (renderer, scene, camera) => {
@@ -697,8 +700,12 @@ export function createEscapeInPassWarmupDriver(
         }
       }
 
+      if (xrPresenting && frame >= 0 && frame - lastXrPhase1Frame < XR_COMPILE_COOLDOWN_FRAMES) {
+        return;
+      }
       lastRenderFrame = frame;
-      const count = Math.min(batchSize, queue.length);
+      if (xrPresenting && frame >= 0) lastXrPhase1Frame = frame;
+      const count = Math.min(xrPresenting ? 1 : batchSize, queue.length);
       const batch: THREE.Object3D[] = [];
       for (let i = 0; i < count; i++) {
         const targetMesh = queue.shift()!;
@@ -709,7 +716,9 @@ export function createEscapeInPassWarmupDriver(
           } else {
             renderer.compile(targetMesh, camera, scene);
           }
-          initObjectMaterialTextures(renderer, targetMesh);
+          if (!xrPresenting) {
+            initObjectMaterialTextures(renderer, targetMesh);
+          }
         } catch {
           // Fallback to first-draw compile if a transient mesh cannot compile yet.
         }
@@ -782,10 +791,20 @@ export function createEscapeInPassWarmupDriver(
             }
           }
 
+          if (xrPresenting && frame >= 0 && frame - lastXrPhase2Frame < XR_COMPILE_COOLDOWN_FRAMES) {
+            return;
+          }
+          if (xrPresenting && frame >= 0) lastXrPhase2Frame = frame;
           const targetMesh = lidOpenQueue.shift()!;
           try {
-            renderer.compile(targetMesh, camera, scene);
-            initObjectMaterialTextures(renderer, targetMesh);
+            if (xrPresenting && typeof renderer.compileAsync === 'function') {
+              void renderer.compileAsync(targetMesh, camera, scene).catch(() => {});
+            } else {
+              renderer.compile(targetMesh, camera, scene);
+            }
+            if (!xrPresenting) {
+              initObjectMaterialTextures(renderer, targetMesh);
+            }
           } catch {
             // Fallback to first-draw compile if a transient mesh cannot compile yet.
           }

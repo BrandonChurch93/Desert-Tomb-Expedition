@@ -1249,7 +1249,7 @@ export function createGalleryEnvCapture(
                 if (gen !== zoneCompileGen) return;
                 markCubeMaterialsCompiled(batch, fogSig);
                 zoneCompileInFlight = false;
-                zoneCompileCooldown = 1;
+                zoneCompileCooldown = renderer.xr?.isPresenting === true ? 8 : 1;
                 if (zoneCompileQueue && zoneCompileQueue.length === 0) {
                   zoneCompileQueue = null;
                   if (zoneFaceStep < 0) zoneFaceStep = 0;
