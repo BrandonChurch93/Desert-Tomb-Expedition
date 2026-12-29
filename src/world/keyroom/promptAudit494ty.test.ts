@@ -107,10 +107,10 @@ describe('Job 494ty (Ruling 538ss) — Key Room prompt audit fixes', () => {
     stepLiveTicks(sim, colliders, nums, IDLE, 1);
     expect(sim.state.tools.doorSealMessages).toEqual([]);
     expect(liveInteractionPrompts(sim.state, nums.eyeHeightM, false).map((m) => m.text)).toContain(
-      'E: Pull pry bar free of gears',
+      'E: Take pry bar — doors stay open',
     );
     expect(liveInteractionPrompts(sim.state, nums.eyeHeightM, true).map((m) => m.text)).toContain(
-      'Pull pry bar free of gears',
+      'Squeeze to take pry bar — doors stay open',
     );
   });
 

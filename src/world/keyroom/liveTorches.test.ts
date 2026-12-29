@@ -125,7 +125,7 @@ describe('key room wall torches in ordinary play', () => {
     // While the pry bar stays wedged in the gears (lifting or ready to pull), the wall torch yields to the gears (Job 494tw).
     expect(keyRoomWallTorchInReach(sim.state)).toBe(-1);
     while (m.keyRoomDoorDropProgress > 0) sim.stepOneTick();
-    expect(promptTexts(sim)).toEqual(['E: Pull pry bar free of gears']);
+    expect(promptTexts(sim)).toEqual(['E: Take pry bar — doors stay open']);
     expect(interactLive(sim, nums).action).toBe('pull_prybar_from_gears');
     expect(keyRoomWallTorchInReach(sim.state)).toBe(FAR);
     expect(promptTexts(sim)).toEqual(['E: Light wall torch']);

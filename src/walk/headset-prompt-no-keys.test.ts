@@ -94,7 +94,7 @@ describe('Headset session prompts never name keyboard keys or mouse', () => {
           s.mechanisms.keyRoomDoorDropProgress = 0;
           s.tools.inventory.prybar.location = 'gear_recess';
         },
-        expectSubstring: 'Pull pry bar free of gears',
+        expectSubstring: 'take pry bar — doors stay open',
       },
       {
         label: 'Area 7 Gallery Scorpion cue & strike',
