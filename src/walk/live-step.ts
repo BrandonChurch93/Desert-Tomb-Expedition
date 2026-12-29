@@ -11,7 +11,13 @@ import { BURIAL_FIRE_TROUGHS, BURIAL_MASK, BURIAL_SARCOPHAGUS } from '../world/b
 import { distanceToBurialOilTrough, BURIAL_OIL_TOUCH_M } from '../world/burial/oilTouchLight';
 import { burialMaskHandReach } from '../world/burial/maskGrabReach';
 import { clearPendingMaskLift, rememberPendingMaskLift, tryFirePendingDesktopMaskLift } from '../world/burial/pendingMaskLift';
-import { chooseDesktopGalleryTarget, DESKTOP_SCORPION_STRIKE_REACH_M, isScorpionStrikingWalker } from './desktopEncounter';
+import {
+  canDesktopStrikeScorpion,
+  chooseDesktopGalleryTarget,
+  DESKTOP_SCORPION_STRIKE_REACH_M,
+  isScorpionStrikingWalker,
+  SCORPION_APPROACH_PROMPT_REACH_M,
+} from './desktopEncounter';
 import { TREASURY_AMPHORAE, TREASURY_AREA_ID, TREASURY_CHESTS, TREASURY_GOLD_HEAP } from '../world/treasury/spec';
 import { keepOnCampSand } from '../world/camp/campSandEdge';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
@@ -1374,7 +1380,7 @@ function pressLive(
     return { action: 'pull_prybar_from_gears', detail: 'Pulled pry bar free of gears' };
   }
 
-  // 8. Area 7 (Gallery): pry-bar hits on giant scorpion and wall torches (SP18; Ruling 538tg on desktop)
+  // 8. Area 7 (Gallery): pry-bar hits on giant scorpion and wall torches (SP18; Ruling 538tg & Order 291 on desktop)
   if (s.areaId === '7' && m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive) {
     if (!by) {
       const target = chooseDesktopGalleryTarget(s);
@@ -1385,7 +1391,7 @@ function pressLive(
           detail: `Lit gallery wall torch (${target.torch.side} pillar ${target.torch.pillarNumber})`,
         };
       }
-      if (target.kind === 'scorpion') {
+      if (canDesktopStrikeScorpion(s)) {
         const ok = sim.performAction({ kind: 'action', action: 'strike_scorpion' });
         if (!ok) return { action: 'strike_scorpion_blocked', detail: 'Missing: prybar' };
         if (m.scorpionDefeated) {
@@ -1504,11 +1510,17 @@ function pressLive(
  */
 export const RAMP_STONE_HAND_HINT_TEXT = 'Belt pry bar and pinch to press stone.';
 
-/** Scorpion-in-reach prompts for desktop, VR controllers, and tracked hands (Order 235). */
+/** Scorpion-in-reach prompts for desktop, VR controllers, and tracked hands (Order 235 + Order 291). */
 export const SCORPION_DESKTOP_STRIKE_TEXT = 'E: Strike scorpion with pry bar';
 export const SCORPION_DESKTOP_TORCH_SWITCH_TEXT = 'Torch wards it — switch to pry bar (E)';
 export const SCORPION_DESKTOP_OTHER_SWITCH_TEXT = 'Switch to pry bar to strike scorpion (E)';
 export const SCORPION_DESKTOP_EMPTY_SWITCH_TEXT = 'Get pry bar to strike scorpion (E)';
+/** Order 291: honest location-aware prompts when the pry bar is not on the player, plus middle-range lead-in. */
+export const SCORPION_PRYBAR_IN_GEARS_TEXT = 'Your pry bar is in the Key Room gears. Go back and take it; the doors stay open.';
+export const SCORPION_PRYBAR_DROPPED_TEXT = 'You dropped your pry bar. Go back and pick it up.';
+export const SCORPION_PRYBAR_IN_CAMP_TEXT = 'Your pry bar is back in the camp crate. Go back and take it.';
+export const SCORPION_APPROACH_STRIKE_TEXT = 'Move closer and strike with the pry bar';
+export const KEYROOM_LEAVE_PRYBAR_REMINDER_TEXT = 'Take your pry bar with you';
 
 export const SCORPION_CONTROLLER_STRIKE_TEXT = 'Strike scorpion with pry bar (trigger or swing)';
 export const SCORPION_CONTROLLER_BELT_TEXT = 'Squeeze belt for pry bar to strike scorpion';
@@ -1802,12 +1814,46 @@ export function liveInteractionPrompts(
       }
     }
     if (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && m.keyRoomDoorDropProgress <= 0 && state.tools.inventory.prybar.location === 'gear_recess') {
+      const gearDist = Math.hypot(-1.9 - w.x, -68.8 - w.z);
       if (!inSession) {
-        if (Math.hypot(-1.9 - w.x, -68.8 - w.z) < 3.5) {
+        if (gearDist < 3.5) {
           addDesktopCentered('prybar', KEYROOM_TAKE_PRYBAR_DESKTOP_TEXT, 0.25);
+        } else if (w.z <= -70.0) {
+          // Order 291: short reminder when leaving the Key Room with the pry bar still in the gears.
+          const fx = -Math.sin(w.yaw);
+          const fz = -Math.cos(w.yaw);
+          const y = w.y + eyeHeightM - 0.04;
+          const d = Math.min(1.25, clearReadDistanceM(w.x, y, w.z, fx, fz));
+          out.push({
+            thing: 'prybar',
+            kind: 'leftBehind',
+            text: KEYROOM_LEAVE_PRYBAR_REMINDER_TEXT,
+            worldPosition: [w.x + fx * d, y, w.z + fz * d],
+            atReadingDistance: true,
+            strongShadow,
+            style: MESSAGE_VISUAL_STYLE,
+            walkerDistanceM: d,
+            opacity: 1,
+          });
         }
-      } else {
+      } else if (gearDist <= 3.5) {
         add('prybar', KEYROOM_TAKE_PRYBAR_CONTROLLER_TEXT, -1.9, -2.0, -68.8);
+      } else if (w.z <= -70.0) {
+        const fx = -Math.sin(w.yaw);
+        const fz = -Math.cos(w.yaw);
+        const y = w.y + eyeHeightM - 0.04;
+        const d = Math.min(1.25, clearReadDistanceM(w.x, y, w.z, fx, fz));
+        out.push({
+          thing: 'prybar',
+          kind: 'leftBehind',
+          text: KEYROOM_LEAVE_PRYBAR_REMINDER_TEXT,
+          worldPosition: [w.x + fx * d, y, w.z + fz * d],
+          atReadingDistance: true,
+          strongShadow,
+          style: MESSAGE_VISUAL_STYLE,
+          walkerDistanceM: d,
+          opacity: 1,
+        });
       }
     }
     if (!inSession && keyRoomSide(w.z) === 1 && state.tools.inventory.key.location === 'pedestal') {
@@ -1824,6 +1870,28 @@ export function liveInteractionPrompts(
       add('torch', 'E: Light wall torch', flame[0], flame[1], flame[2]);
     }
   } else if (state.areaId === '7') {
+    if (
+      state.tools.inventory.prybar.location === 'gear_recess' &&
+      !m.scorpionDefeated &&
+      !m.escapeActive &&
+      w.z >= -76.0
+    ) {
+      const fx = -Math.sin(w.yaw);
+      const fz = -Math.cos(w.yaw);
+      const y = w.y + eyeHeightM - 0.04;
+      const d = Math.min(1.25, clearReadDistanceM(w.x, y, w.z, fx, fz));
+      out.push({
+        thing: 'prybar',
+        kind: 'leftBehind',
+        text: KEYROOM_LEAVE_PRYBAR_REMINDER_TEXT,
+        worldPosition: [w.x + fx * d, y, w.z + fz * d],
+        atReadingDistance: true,
+        strongShadow,
+        style: MESSAGE_VISUAL_STYLE,
+        walkerDistanceM: d,
+        opacity: 1,
+      });
+    }
     const showScorpionCue =
       !m.escapeActive &&
       !m.scorpionDefeated &&
@@ -1850,51 +1918,72 @@ export function liveInteractionPrompts(
     }
     if (m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive) {
       const distToScorpion = Math.hypot(m.scorpionPosition[0] - w.x, m.scorpionPosition[2] - w.z);
-      const inStrikeReach = inSession ? distToScorpion <= 3.5 : distToScorpion < DESKTOP_SCORPION_STRIKE_REACH_M;
-      if (inStrikeReach) {
-        const prybarLoc = state.tools.inventory.prybar.location;
-        const prybarInHand = prybarLoc === 'main_hand' || prybarLoc === 'other_hand';
-        const prybarOnBelt = prybarLoc === 'rides_at';
-        const litTorchHeld = hasLitTorchInHand(state);
-        const otherToolHeld =
-          !prybarInHand &&
-          Object.values(state.tools.inventory).some(
-            (item) => item.location === 'main_hand' || item.location === 'other_hand',
-          );
-        if (!inSession) {
-          const text =
-            prybarInHand || prybarOnBelt
-              ? SCORPION_DESKTOP_STRIKE_TEXT
-              : litTorchHeld
-                ? SCORPION_DESKTOP_TORCH_SWITCH_TEXT
-                : otherToolHeld
-                  ? SCORPION_DESKTOP_OTHER_SWITCH_TEXT
-                  : SCORPION_DESKTOP_EMPTY_SWITCH_TEXT;
-          addDesktopCentered('prybar', text);
-        } else {
-          const text = prybarInHand
-            ? SCORPION_CONTROLLER_STRIKE_TEXT
-            : prybarOnBelt
-              ? SCORPION_CONTROLLER_BELT_TEXT
-              : litTorchHeld
-                ? SCORPION_CONTROLLER_TORCH_SWITCH_TEXT
-                : SCORPION_CONTROLLER_GET_PRYBAR_TEXT;
-          const fx = -Math.sin(w.yaw);
-          const fz = -Math.cos(w.yaw);
-          const y = w.y + eyeHeightM - 0.04;
-          const d = Math.min(1.25, clearReadDistanceM(w.x, y, w.z, fx, fz));
-          out.push({
-            thing: 'prybar',
-            kind: 'take',
-            text,
-            worldPosition: [w.x + fx * d, y, w.z + fz * d],
-            atReadingDistance: true,
-            strongShadow,
-            style: MESSAGE_VISUAL_STYLE,
-            walkerDistanceM: d,
-            opacity: 1,
-          });
+      const prybarLoc = state.tools.inventory.prybar.location;
+      const prybarInHand = prybarLoc === 'main_hand' || prybarLoc === 'other_hand';
+      const prybarOnBelt = prybarLoc === 'rides_at';
+      const prybarCarried = prybarInHand || prybarOnBelt;
+      const emitScorpionNote = (text: string) => {
+        const fx = -Math.sin(w.yaw);
+        const fz = -Math.cos(w.yaw);
+        const y = w.y + eyeHeightM - 0.04 - (!inSession ? desktopSlot * 0.16 : 0);
+        const d = Math.min(1.25, clearReadDistanceM(w.x, y, w.z, fx, fz));
+        if (!inSession) desktopSlot += 1;
+        out.push({
+          thing: 'prybar',
+          kind: 'leftBehind',
+          text,
+          worldPosition: [w.x + fx * d, y, w.z + fz * d],
+          atReadingDistance: true,
+          strongShadow,
+          style: MESSAGE_VISUAL_STYLE,
+          walkerDistanceM: d,
+          opacity: 1,
+        });
+      };
+
+      if (!prybarCarried) {
+        // Order 291 A: pry bar is not on the player — never show "switch to pry bar (E)" / squeeze / pinch;
+        // state where the pry bar is and what to do (desktop, controller, and tracked hands).
+        if (distToScorpion < SCORPION_APPROACH_PROMPT_REACH_M) {
+          const missingText =
+            prybarLoc === 'gear_recess'
+              ? SCORPION_PRYBAR_IN_GEARS_TEXT
+              : prybarLoc === 'ground'
+                ? SCORPION_PRYBAR_DROPPED_TEXT
+                : SCORPION_PRYBAR_IN_CAMP_TEXT;
+          emitScorpionNote(missingText);
         }
+      } else if (!inSession) {
+        // Order 291 B: desktop strike line shows from every spot where a swing can land (canDesktopStrikeScorpion),
+        // and middle range shows a lead-in line ("Move closer and strike with the pry bar").
+        if (canDesktopStrikeScorpion(state)) {
+          addDesktopCentered('prybar', SCORPION_DESKTOP_STRIKE_TEXT);
+        } else if (
+          distToScorpion >= DESKTOP_SCORPION_STRIKE_REACH_M &&
+          distToScorpion < SCORPION_APPROACH_PROMPT_REACH_M &&
+          chooseDesktopGalleryTarget(state).kind !== 'torch'
+        ) {
+          emitScorpionNote(SCORPION_APPROACH_STRIKE_TEXT);
+        }
+      } else if (distToScorpion <= 3.5) {
+        const text = prybarInHand ? SCORPION_CONTROLLER_STRIKE_TEXT : SCORPION_CONTROLLER_BELT_TEXT;
+        const fx = -Math.sin(w.yaw);
+        const fz = -Math.cos(w.yaw);
+        const y = w.y + eyeHeightM - 0.04;
+        const d = Math.min(1.25, clearReadDistanceM(w.x, y, w.z, fx, fz));
+        out.push({
+          thing: 'prybar',
+          kind: 'take',
+          text,
+          worldPosition: [w.x + fx * d, y, w.z + fz * d],
+          atReadingDistance: true,
+          strongShadow,
+          style: MESSAGE_VISUAL_STYLE,
+          walkerDistanceM: d,
+          opacity: 1,
+        });
+      } else if (distToScorpion < SCORPION_APPROACH_PROMPT_REACH_M) {
+        emitScorpionNote(SCORPION_APPROACH_STRIKE_TEXT);
       }
     } else if (!m.burialOilLit && hasCarriedLitTorch(state) && Math.abs(w.x) <= 1.25 && w.z <= -102.5) {
       add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);

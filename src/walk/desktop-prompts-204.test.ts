@@ -5,12 +5,12 @@ import {
   LIVE_REACH_AS_BUILT,
   SCORPION_CONTROLLER_STRIKE_TEXT,
   SCORPION_DESKTOP_STRIKE_TEXT,
-  SCORPION_DESKTOP_TORCH_SWITCH_TEXT,
+  SCORPION_PRYBAR_IN_CAMP_TEXT,
 } from './live-step';
 import { bindDesktopControls } from '../ui/desktop-controls';
 
 describe('Order 204 + 210: desktop floating prompts reach, centering, and controls toggle', () => {
-  it('shows E: Strike scorpion on desktop across full 4.2 m strike reach while leaving headset at 3.5 m', () => {
+  it('shows E: Strike scorpion on desktop across full 5.2 m strike reach while leaving headset at 3.5 m', () => {
     const sim = new WalkSimulation();
     const s = sim.state;
     s.areaId = '7';
@@ -24,9 +24,9 @@ describe('Order 204 + 210: desktop floating prompts reach, centering, and contro
     s.tools.inventory.torch.lit = true;
 
     const desktopTorchOnly = liveInteractionPrompts(s, 1.65, false, LIVE_REACH_AS_BUILT);
-    const torchSwitch = desktopTorchOnly.find((p) => p.text === SCORPION_DESKTOP_TORCH_SWITCH_TEXT);
-    expect(torchSwitch).toBeDefined();
-    expect(torchSwitch!.walkerDistanceM).toBeLessThanOrEqual(1.25);
+    const missingBar = desktopTorchOnly.find((p) => p.text === SCORPION_PRYBAR_IN_CAMP_TEXT);
+    expect(missingBar).toBeDefined();
+    expect(missingBar!.walkerDistanceM).toBeLessThanOrEqual(1.25);
 
     s.tools.inventory.prybar.location = 'main_hand';
     const desktop = liveInteractionPrompts(s, 1.65, false, LIVE_REACH_AS_BUILT);

@@ -2,19 +2,17 @@ import { describe, expect, it } from 'vitest';
 import showcaseConfig from '../../config/showcase.json';
 import { WalkSimulation } from './simulation';
 import {
+  KEYROOM_LEAVE_PRYBAR_REMINDER_TEXT,
   LIVE_REACH_AS_BUILT,
+  SCORPION_APPROACH_STRIKE_TEXT,
   SCORPION_CONTROLLER_BELT_TEXT,
-  SCORPION_CONTROLLER_GET_PRYBAR_TEXT,
   SCORPION_CONTROLLER_STRIKE_TEXT,
-  SCORPION_CONTROLLER_TORCH_SWITCH_TEXT,
-  SCORPION_DESKTOP_EMPTY_SWITCH_TEXT,
-  SCORPION_DESKTOP_OTHER_SWITCH_TEXT,
   SCORPION_DESKTOP_STRIKE_TEXT,
-  SCORPION_DESKTOP_TORCH_SWITCH_TEXT,
   SCORPION_HAND_BELT_TEXT,
-  SCORPION_HAND_GET_PRYBAR_TEXT,
   SCORPION_HAND_STRIKE_TEXT,
-  SCORPION_HAND_TORCH_SWITCH_TEXT,
+  SCORPION_PRYBAR_DROPPED_TEXT,
+  SCORPION_PRYBAR_IN_CAMP_TEXT,
+  SCORPION_PRYBAR_IN_GEARS_TEXT,
   formatSessionInteractionPrompt,
   liveInteractionPrompts,
 } from './live-step';
@@ -48,39 +46,62 @@ function promptTexts(
     .map((m) => formatSessionInteractionPrompt(m, inSession, kind).text);
 }
 
-describe('Order 235: Gallery scorpion prompts for desktop, controllers, and tracked hands', () => {
-  it('shows tool-aware strike and switch prompts on desktop across full 4.2 m reach', () => {
-    // 1. Lit torch in hand, no pry bar carried -> tells player torch only wards it and to switch to pry bar (E)
-    const simTorchOnly = makeReachScorpionSim(3.8);
-    simTorchOnly.state.tools.inventory.torch.location = 'other_hand';
-    simTorchOnly.state.tools.inventory.torch.lit = true;
-    simTorchOnly.state.tools.inventory.prybar.location = 'ground';
-    expect(promptTexts(simTorchOnly, 'desktop')).toContain(SCORPION_DESKTOP_TORCH_SWITCH_TEXT);
+describe('Order 235 + Order 291: Gallery scorpion prompts for desktop, controllers, and tracked hands', () => {
+  it('shows honest missing-prybar location lines, full 5.2 m desktop strike reach, and middle-range lead-in', () => {
+    // 1. Pry bar left in Key Room gears -> tells player to go back and take it (never "switch to pry bar (E)")
+    const simGears = makeReachScorpionSim(3.8);
+    simGears.state.tools.inventory.torch.location = 'other_hand';
+    simGears.state.tools.inventory.torch.lit = true;
+    simGears.state.tools.inventory.prybar.location = 'gear_recess';
+    const gearTexts = promptTexts(simGears, 'desktop');
+    expect(gearTexts).toContain(SCORPION_PRYBAR_IN_GEARS_TEXT);
+    expect(gearTexts.some((t) => /switch to pry bar/i.test(t))).toBe(false);
 
-    // 2. Non-damaging tool (brush) in hand, no pry bar -> tells player to switch to pry bar (E)
-    const simBrush = makeReachScorpionSim(3.2);
-    simBrush.state.tools.inventory.brush.location = 'main_hand';
-    simBrush.state.tools.inventory.prybar.location = 'ground';
-    expect(promptTexts(simBrush, 'desktop')).toContain(SCORPION_DESKTOP_OTHER_SWITCH_TEXT);
+    // 2. Pry bar dropped on ground -> tells player to go back and pick it up (never "switch to pry bar (E)")
+    const simDropped = makeReachScorpionSim(3.2);
+    simDropped.state.tools.inventory.brush.location = 'main_hand';
+    simDropped.state.tools.inventory.prybar.location = 'ground';
+    expect(promptTexts(simDropped, 'desktop')).toContain(SCORPION_PRYBAR_DROPPED_TEXT);
 
-    // 3. Empty hands, no pry bar -> tells player to get pry bar (E)
-    const simEmpty = makeReachScorpionSim(3.2);
-    simEmpty.state.tools.inventory.prybar.location = 'ground';
-    expect(promptTexts(simEmpty, 'desktop')).toContain(SCORPION_DESKTOP_EMPTY_SWITCH_TEXT);
+    // 3. Pry bar never taken from camp crate -> tells player where it is
+    const simCamp = makeReachScorpionSim(3.2);
+    simCamp.state.tools.inventory.prybar.location = 'camp_crate';
+    expect(promptTexts(simCamp, 'desktop')).toContain(SCORPION_PRYBAR_IN_CAMP_TEXT);
 
-    // 4. Pry bar on belt with lit torch in hand -> E strikes with pry bar
-    const simBelt = makeReachScorpionSim(3.8);
+    // 4. Pry bar on belt or in hand at normal standing distance (4.8 m) -> E strikes with pry bar
+    const simBelt = makeReachScorpionSim(4.8);
     simBelt.state.tools.inventory.torch.location = 'other_hand';
     simBelt.state.tools.inventory.torch.lit = true;
     simBelt.state.tools.inventory.prybar.location = 'rides_at';
     expect(promptTexts(simBelt, 'desktop')).toContain(SCORPION_DESKTOP_STRIKE_TEXT);
 
-    // 5. Pry bar in hand with lit torch in other hand -> E strikes with pry bar
-    const simInHand = makeReachScorpionSim(3.8);
+    const simInHand = makeReachScorpionSim(4.8);
     simInHand.state.tools.inventory.torch.location = 'other_hand';
     simInHand.state.tools.inventory.torch.lit = true;
     simInHand.state.tools.inventory.prybar.location = 'main_hand';
     expect(promptTexts(simInHand, 'desktop')).toContain(SCORPION_DESKTOP_STRIKE_TEXT);
+
+    // 5. Middle range (6.5 m) with pry bar in hand -> shows lead-in line ("Move closer and strike with the pry bar")
+    const simMid = makeReachScorpionSim(6.5);
+    simMid.state.tools.inventory.prybar.location = 'main_hand';
+    const midTexts = promptTexts(simMid, 'desktop');
+    expect(midTexts).toContain(SCORPION_APPROACH_STRIKE_TEXT);
+    expect(midTexts).not.toContain(SCORPION_DESKTOP_STRIKE_TEXT);
+
+    // 6. Leaving Key Room with pry bar still in the gears -> short reminder
+    const simLeave = new WalkSimulation(showcaseConfig.seed);
+    simLeave.state.areaId = '6';
+    simLeave.state.walker.x = 0;
+    simLeave.state.walker.y = -3.5;
+    simLeave.state.walker.z = -72.5;
+    simLeave.state.walker.yaw = 0;
+    simLeave.state.mechanisms.keyRoomGearsJammed = true;
+    simLeave.state.mechanisms.keyRoomDoorsLockedOpen = true;
+    simLeave.state.mechanisms.keyRoomDoorDropProgress = 0;
+    simLeave.state.tools.inventory.prybar.location = 'gear_recess';
+    expect(promptTexts(simLeave, 'desktop')).toContain(KEYROOM_LEAVE_PRYBAR_REMINDER_TEXT);
+    expect(promptTexts(simLeave, 'controller')).toContain(KEYROOM_LEAVE_PRYBAR_REMINDER_TEXT);
+    expect(promptTexts(simLeave, 'hand')).toContain(KEYROOM_LEAVE_PRYBAR_REMINDER_TEXT);
   });
 
   it('uses controller-specific wording with zero desktop keys or tracked-hand verbs', () => {
@@ -105,15 +126,15 @@ describe('Order 235: Gallery scorpion prompts for desktop, controllers, and trac
         setup: (sim) => {
           sim.state.tools.inventory.torch.location = 'other_hand';
           sim.state.tools.inventory.torch.lit = true;
-          sim.state.tools.inventory.prybar.location = 'ground';
+          sim.state.tools.inventory.prybar.location = 'gear_recess';
         },
-        expected: SCORPION_CONTROLLER_TORCH_SWITCH_TEXT,
+        expected: SCORPION_PRYBAR_IN_GEARS_TEXT,
       },
       {
         setup: (sim) => {
           sim.state.tools.inventory.prybar.location = 'ground';
         },
-        expected: SCORPION_CONTROLLER_GET_PRYBAR_TEXT,
+        expected: SCORPION_PRYBAR_DROPPED_TEXT,
       },
     ];
 
@@ -149,15 +170,15 @@ describe('Order 235: Gallery scorpion prompts for desktop, controllers, and trac
         setup: (sim) => {
           sim.state.tools.inventory.torch.location = 'other_hand';
           sim.state.tools.inventory.torch.lit = true;
-          sim.state.tools.inventory.prybar.location = 'ground';
+          sim.state.tools.inventory.prybar.location = 'gear_recess';
         },
-        expected: SCORPION_HAND_TORCH_SWITCH_TEXT,
+        expected: SCORPION_PRYBAR_IN_GEARS_TEXT,
       },
       {
         setup: (sim) => {
           sim.state.tools.inventory.prybar.location = 'ground';
         },
-        expected: SCORPION_HAND_GET_PRYBAR_TEXT,
+        expected: SCORPION_PRYBAR_DROPPED_TEXT,
       },
     ];
 

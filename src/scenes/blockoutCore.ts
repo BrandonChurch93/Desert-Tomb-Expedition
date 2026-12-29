@@ -1402,17 +1402,15 @@ export class BlockoutSceneCore {
       { thing: 'torch', text: 'E: Light oil channel' },
       { thing: 'torch', text: 'Light oil channel' },
       { thing: 'prybar', text: 'E: Strike scorpion with pry bar' },
-      { thing: 'prybar', text: 'Torch wards it — switch to pry bar (E)' },
-      { thing: 'prybar', text: 'Switch to pry bar to strike scorpion (E)' },
-      { thing: 'prybar', text: 'Get pry bar to strike scorpion (E)' },
+      { thing: 'prybar', text: 'Move closer and strike with the pry bar' },
+      { thing: 'prybar', text: 'Your pry bar is in the Key Room gears. Go back and take it; the doors stay open.' },
+      { thing: 'prybar', text: 'You dropped your pry bar. Go back and pick it up.' },
+      { thing: 'prybar', text: 'Your pry bar is back in the camp crate. Go back and take it.' },
+      { thing: 'prybar', text: 'Take your pry bar with you' },
       { thing: 'prybar', text: 'Strike scorpion with pry bar (trigger or swing)' },
       { thing: 'prybar', text: 'Squeeze belt for pry bar to strike scorpion' },
-      { thing: 'prybar', text: 'Torch wards it — squeeze to take pry bar' },
-      { thing: 'prybar', text: 'Squeeze to take pry bar to strike scorpion' },
       { thing: 'prybar', text: 'Strike scorpion with pry bar (pinch or swing)' },
       { thing: 'prybar', text: 'Pinch belt for pry bar to strike scorpion' },
-      { thing: 'prybar', text: 'Torch wards it — pinch to take pry bar' },
-      { thing: 'prybar', text: 'Pinch to take pry bar to strike scorpion' },
     ];
     let warmed = false;
     for (const entry of galleryPrompts) {
