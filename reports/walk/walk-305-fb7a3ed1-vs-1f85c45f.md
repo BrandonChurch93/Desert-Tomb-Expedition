@@ -73,7 +73,7 @@ The frames over 250 ms, one by one (page clock, length, page work, phase, place,
 
 - A frame over 1 s on A: no, in neither walk. The escape cluster (Blade Bridge, Entry Ramp, Tomb Front) on A: no; the worst escape frames there are 161.7, 78.1 and 86.1 ms (controllers) and 169.4, 113.6 and 132.5 ms (hands). On B: no either (163.1, 79.4, 92.7 ms; 168.6, 114.1, 129.1 ms). The 1,839.9 ms frame and the cluster were seen only in the controllers walk on 6c7a265c (one call).
 - On B, any king dark with its torches lit: no, seen by eye in both walks with 16 of 16 wall torches lit. Four of the five far-wall kings in view read gold; one reads duller, olive-gold with a dark headpiece, still lit; that is the same on 6c7a265c. Whether the olive is the meant design: UNKNOWN to me.
-- Picture of B against the 6c7a265c stills: unchanged. Hall of Pillars stills 0.00 % mean pixel change (three views). The kings and wall part of the Gallery still: 0.52 % in both walks, mean light 61.0 -> 60.8 and 60.6 -> 60.5 of 255. The whole Gallery stills differ by 1.8 to 3.4 % because the dead scorpion lies a little differently in front and the flames move.
+- Picture of B against the 6c7a265c stills: unchanged. Hall of Pillars stills 0.00 % mean pixel change (every view, both walks). The kings and wall part of the Gallery still: 0.52 % in both walks, mean light 61.0 -> 60.8 and 60.6 -> 60.5 of 255. The whole Gallery stills differ by 1.8 to 3.4 % because the dead scorpion lies a little differently in front and the flames move.
 - Verdict, way in: controllers B worse than A by one frame, 800.4 ms in the Hall of Pillars just after the mirrors align; the counts over 250 ms are equal (2 and 2). Hands: the same (1 and 1, 255.7 and 257.1 ms).
 - Verdict, escape: the same in both pairs (1 frame each, the last frame of the session at the Dig Camp, almost none of it page work).
 - Machines: the median frame of A and B differs by 1.2 % in both pairs (16.8 and 17.0 ms; 16.0 and 16.2 ms), under the 10 % line, so no rerun was made. Host memory differs for the B controllers call (352 GB against 172 GB).
@@ -84,7 +84,7 @@ The long Hall of Pillars frame of the controllers walk comes and goes between ca
 
 | Head | Call of | Worst Hall of Pillars frame, way in, controllers |
 |---|---|---|
-| 8e0b7a3f (Order 296) | 1:5x PM | 843.5 ms |
+| 8e0b7a3f (Order 296) | 1:51 PM | 843.5 ms |
 | fb7a3ed1 = A | 3:50 PM | 245.8 ms |
 | 6c7a265c (Order 301) | 3:15 PM | 276.5 ms |
 | 1f85c45f = B | 3:39 PM | 800.4 ms |
