@@ -27,7 +27,7 @@ Do not compare these figures with those of another call.
 | Hall of Pillars: light the oil | PASS, first standing pinch, out of touch reach | light_pillars_oil: "Lit Hall of Pillars oil troughs" | "Pinch to light oil trough" (read from the still; whole in both eyes) |
 | Burial: unlock | PASS, first standing pinch | unlock_sarcophagus: "Unlocked sarcophagus with tomb key" | "Pinch to unlock sarcophagus" (read from the still; cut at the side of each eye's picture) |
 | Burial: lid | PASS, first standing pinch | push_sarcophagus_lid: "Pushed open sarcophagus lid" | One line of words stood at the usual side spot, 2.09 m away; its text was not read (no still of it). STATED from the code: "Pinch to push sarcophagus lid" |
-| Burial: mask | PASS, first standing pinch, kept closed | lift_mask: "Lifted golden burial mask, escape begins" | None. No words stood in the scene before the pinch |
+| Burial: mask | PASS, first standing pinch, kept closed | lift_mask: "Lifted golden burial mask — escape begins" | None. No words stood in the scene before the pinch |
 
 No pinch failed where the trigger worked in Order 284. The touch tries and the usual way were not needed at either place.
 
