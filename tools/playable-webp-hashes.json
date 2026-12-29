@@ -400,10 +400,10 @@
       "twinBytes": 26694
     },
     "escape/night_sky_dome.png": {
-      "sourceSha256": "02f75157e6daf0fe16e2b7b42adeb6c587c19fce189e8e15ba3f406945d0fce8",
-      "twinSha256": "1ebf51b835c28526846167f522835518504c6731be5ed5f922023b3fa7305a92",
-      "sourceBytes": 153541,
-      "twinBytes": 2564
+      "sourceSha256": "6241765b2352f56669fd05876d16a079dd55114ec27ceae4280b8c4b52e3f18f",
+      "twinSha256": "c627db9001fbf13a613b762d4e3a8b72304845f9353a3a41808336fe01d6d506",
+      "sourceBytes": 211636,
+      "twinBytes": 3208
     },
     "exterior/maps/desert_horizon_albedo.png": {
       "sourceSha256": "d1a977d6aef6e644b49f4ecbc402dcf1add5fbf4f864e766541b160119169fc5",
