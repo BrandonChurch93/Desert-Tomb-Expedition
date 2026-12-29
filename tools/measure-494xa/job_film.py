@@ -36,6 +36,16 @@ ADD = "--use-angle=gl-egl --enable-gpu"
 WRAPPER = "/mnt/overlays/film-preview-939.sh"
 WRAPPER_SHA = "77b672e0f0b891f8e916ae449cec915d150116d7a6b33b422f99a38b0a2f77b3"
 TAKE = "/results/film-preview-939"
+# Gallery Hall's mail of Dec 28, 11:48 PM (Order 197): a second take with its own wrapper; take 939 is never written to.
+PROFILES = {
+    "939": ("/mnt/overlays/film-preview-939.sh", "77b672e0f0b891f8e916ae449cec915d150116d7a6b33b422f99a38b0a2f77b3", "/results/film-preview-939"),
+    "197": ("/mnt/overlays/film-preview-197.sh", "42891f8b93279e109aa0db5bb8bd9858b129dfe1f490e06a58f0628cc0d1eb6c", "/results/film-preview-197"),
+}
+
+
+def _profile(take_id: str) -> None:
+    global WRAPPER, WRAPPER_SHA, TAKE
+    WRAPPER, WRAPPER_SHA, TAKE = PROFILES[take_id]
 
 
 def _prepare(out: dict, tree: str) -> bool:
@@ -87,8 +97,9 @@ def _tail(p: Path, n: int = 12, width: int = 400) -> list:
 
 
 @app.function(image=image, gpu="T4", cpu=4, memory=8192, timeout=3600, volumes={"/results": volume}, allow_pickle=False)
-def draw(label: str, tree: str, pieces: str, limit_s: int, back: str, piece_floor_s: int) -> str:
+def draw(label: str, tree: str, pieces: str, limit_s: int, back: str, piece_floor_s: int, take_id: str = "939") -> str:
     t_start = time.time()
+    _profile(take_id)
     out = {"label": label, "mode": "draw", "tree_name": tree, "pieces_asked": pieces, "limit_s": limit_s, "take": TAKE, "volume": "dte-494xa-results"}
     if not _prepare(out, tree):
         return json.dumps(out)
@@ -133,7 +144,7 @@ def draw(label: str, tree: str, pieces: str, limit_s: int, back: str, piece_floo
             if rec.is_file():
                 j = json.loads(rec.read_text())
                 each = j.get("secondsOfEachFrame") or []
-                row["record"] = {k: j.get(k) for k in ("framesAsked", "framesWritten", "fromTick", "firstFrameTick", "lastFrameTick", "tier", "size", "fps", "wallSeconds", "secondsPerFrame", "renderer", "launchFlags", "codeHash", "commit", "seed", "startState", "endState", "kings", "kingsStart")}
+                row["record"] = {k: j.get(k) for k in ("framesAsked", "framesWritten", "fromTick", "firstFrameTick", "lastFrameTick", "tier", "size", "fps", "wallSeconds", "secondsPerFrame", "renderer", "launchFlags", "codeHash", "commit", "seed", "startState", "endState", "kings", "kingsStart", "floatingWords")}
                 row["record"]["pageErrors"] = len(j.get("pageErrors") or [])
                 row["record"]["pageErrorsFirst"] = [str(x)[:300] for x in (j.get("pageErrors") or [])[:3]]
                 row["record"]["framesOver2s"] = [(i, x) for i, x in enumerate(each) if x > 2][:20]
@@ -193,14 +204,54 @@ def _put_back(take: Path, vtake: Path, out: dict) -> None:
 
 
 @app.function(image=image, cpu=8, memory=16384, timeout=3600, volumes={"/results": volume}, allow_pickle=False)
-def join(label: str, tree: str, limit_s: int, return_mb: int, keep_row: bool, local_disk: bool = False) -> str:
+def join(label: str, tree: str, limit_s: int, return_mb: int, keep_row: bool, local_disk: bool = False, take_id: str = "939",
+         base_take: str = "", base_skip: str = "", join_flags: str = "", same_check: str = "", cap_big_mb: int = 150, cap_small_mb: int = 50) -> str:
     t_start = time.time()
+    _profile(take_id)
     out = {"label": label, "mode": "join", "tree_name": tree, "limit_s": limit_s, "take": TAKE, "volume": "dte-494xa-results", "local_disk": local_disk}
     if not _prepare(out, tree):
         return json.dumps(out)
     vtake = Path(TAKE)
     take = vtake
     out["status_before"] = {p.stem: p.read_text().strip() for p in sorted((take / "status").glob("*.txt"))} if (take / "status").is_dir() else {}
+    # Order 197: the pieces not drawn again come from another take of the volume (read only), onto the container's own disk.
+    skip = {f"{int(x):02d}" for x in base_skip.replace(",", " ").split()}
+    btake = Path(base_take) if base_take else None
+    out["base"] = {"take": base_take, "skip": sorted(skip), "join_flags": join_flags}
+    if btake is not None:
+        if not local_disk or os.path.normpath(base_take) == os.path.normpath(TAKE) or not os.path.normpath(base_take).startswith("/results/") or not (btake / "pieces").is_dir():
+            out["exit"] = "NOT RUN: a base take is read only with --local-disk, from another take of the volume"
+            return json.dumps(out)
+        notok = [nn for nn in sorted(skip) if not out["status_before"].get(nn, "").startswith("ok")]
+        if notok:
+            out["exit"] = f"NOT RUN: the pieces drawn again are not all ok in {TAKE}: {notok}"
+            return json.dumps(out)
+    if same_check:
+        # How many frames of a piece have the same sha256 in the base take and in this take: "1:0-55;4:81-119".
+        from concurrent.futures import ThreadPoolExecutor as _TP
+        def _h(q):
+            try:
+                return hashlib.sha256(q.read_bytes()).hexdigest()
+            except OSError:
+                return None
+        out["same_frames"] = {}
+        for part in [x for x in same_check.split(";") if x.strip()]:
+            n, rng = part.split(":")
+            nn = f"{int(n):02d}"
+            lo, hi = [int(x) for x in rng.split("-")]
+            da = sorted((btake / "pieces").glob(f"{nn}-*")) if btake is not None else []
+            db = sorted((vtake / "pieces").glob(f"{nn}-*"))
+            row = {"frames": [lo, hi], "asked": hi - lo + 1, "base_folder": da[0].name if da else None, "folder": db[0].name if db else None}
+            if da and db:
+                names = [f"frame-{k:06d}.png" for k in range(lo, hi + 1)]
+                with _TP(max_workers=16) as tp:
+                    ha = list(tp.map(_h, [da[0] / x for x in names]))
+                    hb = list(tp.map(_h, [db[0] / x for x in names]))
+                row["read_base"] = sum(1 for x in ha if x)
+                row["read_here"] = sum(1 for x in hb if x)
+                row["same"] = sum(1 for x, y in zip(ha, hb) if x and x == y)
+                row["different_first"] = [names[i] for i, (x, y) in enumerate(zip(ha, hb)) if not (x and x == y)][:8]
+            out["same_frames"][nn] = row
     if local_disk:
         # Dec 28, 11:07 PM: the first join hit its 2,400 s limit while the runner was still numbering the frames into its
         # row ON THE VOLUME (5,645 of 9,840; every frame read and copied over the network volume, one after the other).
@@ -228,6 +279,17 @@ def join(label: str, tree: str, limit_s: int, return_mb: int, keep_row: bool, lo
             for f in sorted((vtake / sub).rglob("*")):
                 if f.is_file():
                     jobs.append((f, take / f.relative_to(vtake)))
+        if btake is not None:
+            have = {str(b) for _, b in jobs}
+            for sub in ("pieces", "status"):
+                for f in sorted((btake / sub).rglob("*")):
+                    rel = f.relative_to(btake)
+                    nn = rel.parts[1][:2]
+                    if f.is_file() and nn not in skip and str(take / rel) not in have:
+                        jobs.append((f, take / rel))
+            lc["from_base_files"] = sum(1 for a, _ in jobs if str(a).startswith(str(btake)))
+            lc["from_here_files"] = len(jobs) - lc["from_base_files"]
+            lc["piece_folders"] = sorted({b.parent.name for _, b in jobs if b.parent.parent.name == "pieces"})
         for d in sorted({str(b.parent) for _, b in jobs}):
             os.makedirs(d, exist_ok=True)
         os.makedirs(take / "logs", exist_ok=True)
@@ -258,7 +320,10 @@ def join(label: str, tree: str, limit_s: int, return_mb: int, keep_row: bool, lo
     out["command"] = " ".join(cmd)
     t0 = time.time()
     try:
-        r = subprocess.run(cmd, cwd="/app", capture_output=True, text=True, timeout=limit_s, env=_env())
+        env = _env()
+        if join_flags:
+            env["JOIN_FLAGS"] = join_flags
+        r = subprocess.run(cmd, cwd="/app", capture_output=True, text=True, timeout=limit_s, env=env)
         out["exit"] = r.returncode
         out["wrapper_says"] = (r.stdout + r.stderr).strip()[-6000:]
     except subprocess.TimeoutExpired as ex:
@@ -294,7 +359,7 @@ def join(label: str, tree: str, limit_s: int, return_mb: int, keep_row: bool, lo
         full = next((f for f in clips if "1920x1080" in f.name), None)
         for f in clips:
             big = "1920x1080" in f.name
-            cap = (150 if big else 50) * 1000 * 1000
+            cap = (cap_big_mb if big else cap_small_mb) * 1000 * 1000  # orders file 102 (Dec 28, 11:55 PM): the 720p check copy under 45 MB
             size = f.stat().st_size
             row = {"from": f.name, "bytes": size, "cap_bytes": cap}
             q = f
@@ -409,18 +474,22 @@ def look(path: str) -> str:
 
 
 @app.local_entrypoint()
-def main(mode: str, label: str = "", tree: str = "", pieces: str = "", limit_s: int = 3300, back: str = "", piece_floor_s: int = 120, return_mb: int = 60, keep_row: bool = False, path: str = "", out: str = "", part_mb: int = 24, local_disk: bool = False):
+def main(mode: str, label: str = "", tree: str = "", pieces: str = "", limit_s: int = 3300, back: str = "", piece_floor_s: int = 120, return_mb: int = 60, keep_row: bool = False, path: str = "", out: str = "", part_mb: int = 24, local_disk: bool = False,
+         take_id: str = "939", base_take: str = "", base_skip: str = "", join_flags: str = "", same_check: str = "", cap_big_mb: int = 150, cap_small_mb: int = 50):
+    if take_id not in PROFILES:
+        print("take-id must be 939 or 197", flush=True)
+        return
     if mode == "draw":
-        call = draw.spawn(label, tree, pieces, min(limit_s, 3400), back, piece_floor_s)
+        call = draw.spawn(label, tree, pieces, min(limit_s, 3400), back, piece_floor_s, take_id)
         print(f"Function call ID: {call.object_id}", flush=True)
     elif mode == "drawmany":  # several draw calls in ONE app, one T4 each: --pieces "1 2;4;5 6" -> labels <label>-p01-02, ...
         for group in [g.strip() for g in pieces.split(";") if g.strip()]:
             ns = [int(x) for x in group.split()]
             name = f"{label}-p{ns[0]:02d}" + (f"-{ns[-1]:02d}" if len(ns) > 1 else "")
-            call = draw.spawn(name, tree, group, min(limit_s, 3400), back, piece_floor_s)
+            call = draw.spawn(name, tree, group, min(limit_s, 3400), back, piece_floor_s, take_id)
             print(f"SPAWNED {name} pieces [{group}] Function call ID: {call.object_id}", flush=True)
     elif mode == "join":
-        call = join.spawn(label, tree, min(limit_s, 3400), return_mb, keep_row, local_disk)
+        call = join.spawn(label, tree, min(limit_s, 3400), return_mb, keep_row, local_disk, take_id, base_take, base_skip, join_flags, same_check, cap_big_mb, cap_small_mb)
         print(f"Function call ID: {call.object_id}", flush=True)
     elif mode == "look":
         print(look.remote(path or TAKE), flush=True)
