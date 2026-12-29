@@ -860,20 +860,8 @@ def add_torso_and_collar(mb, cx):
         rings.append(ring)
     add_loft_smooth(mb, rings, uv_scale=0.68)
 
-    # Carved 3-tier Egyptian usekh broad collar hugging the collarbone & upper chest flush shoulder-to-shoulder
-    for tier_y, tier_w, tier_z, tier_r in [
-        (1.278, 0.34, 1.095, 0.017),
-        (1.224, 0.41, 1.136, 0.018),
-        (1.168, 0.47, 1.174, 0.018),
-    ]:
-        c_pts = []
-        for k in range(9):
-            u = -1.0 + 2.0 * (k / 8.0)
-            cx_p = cx + u * tier_w
-            cy_p = tier_y - 0.044 * (1.0 - u * u)
-            cz_p = tier_z + 0.056 * (1.0 - u * u)
-            c_pts.append([cx_p, cy_p, cz_p])
-        add_loft_smooth(mb, build_tube_rings(c_pts, [tier_r] * len(c_pts), n_seg=6, squareness=0.55), uv_scale=0.50)
+    # Detached 3-tier collar tubes removed (Order 212): the continuous sculpted clavicle/collarbone
+    # chisel ridge above reads as monolithic carved sandstone from 1-2.5 m with zero floating bars.
 
     # Carved stepped shendyt waist belt + royal central belt buckle boss
     mb.add_beveled_solid(*build_beveled_box(cx, 0.335, 1.02, 0.78, 0.092, 0.42, bevel=0.014), uv_scale=0.45)
@@ -908,9 +896,8 @@ def add_continuous_arms(mb, cx):
         ap, ar = catmull_rom_resample(pts, radii, 12)
         add_loft_smooth(mb, build_tube_rings(ap, ar, n_seg=12, oval_x=1.08, oval_y=0.92, squareness=0.64), uv_scale=0.68)
 
-        # Carved stone royal wrist cuff / bracer right behind each hand
-        wx_c = cx + side * 0.268
-        mb.add_beveled_solid(*build_beveled_box(wx_c, 0.352, 1.545, 0.185, 0.165, 0.072, bevel=0.012), uv_scale=0.48)
+        # Detached axis-aligned wrist cuff box removed (Order 212): the continuous lofted stone
+        # forearm flows directly into the sculpted palm and fingers with zero floating pieces.
 
         # Crisp beveled sculpted palm + 5 chiseled stone fingers resting squarely atop the knee
         hx = cx + side * 0.230
