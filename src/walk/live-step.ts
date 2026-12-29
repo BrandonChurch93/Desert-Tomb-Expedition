@@ -1463,8 +1463,31 @@ function pressLive(
  */
 export const RAMP_STONE_HAND_HINT_TEXT = 'Belt pry bar and pinch to press stone.';
 
+/** Scorpion-in-reach prompts for desktop, VR controllers, and tracked hands (Order 235). */
+export const SCORPION_DESKTOP_STRIKE_TEXT = 'E: Strike scorpion with pry bar';
+export const SCORPION_DESKTOP_TORCH_SWITCH_TEXT = 'Torch wards it — switch to pry bar (E)';
+export const SCORPION_DESKTOP_OTHER_SWITCH_TEXT = 'Switch to pry bar to strike scorpion (E)';
+export const SCORPION_DESKTOP_EMPTY_SWITCH_TEXT = 'Get pry bar to strike scorpion (E)';
+
+export const SCORPION_CONTROLLER_STRIKE_TEXT = 'Strike scorpion with pry bar (trigger or swing)';
+export const SCORPION_CONTROLLER_BELT_TEXT = 'Squeeze belt for pry bar to strike scorpion';
+export const SCORPION_CONTROLLER_TORCH_SWITCH_TEXT = 'Torch wards it — squeeze to take pry bar';
+export const SCORPION_CONTROLLER_GET_PRYBAR_TEXT = 'Squeeze to take pry bar to strike scorpion';
+
+export const SCORPION_HAND_STRIKE_TEXT = 'Strike scorpion with pry bar (pinch or swing)';
+export const SCORPION_HAND_BELT_TEXT = 'Pinch belt for pry bar to strike scorpion';
+export const SCORPION_HAND_TORCH_SWITCH_TEXT = 'Torch wards it — pinch to take pry bar';
+export const SCORPION_HAND_GET_PRYBAR_TEXT = 'Pinch to take pry bar to strike scorpion';
+
+const SCORPION_CONTROLLER_TO_HAND: Readonly<Record<string, string>> = {
+  [SCORPION_CONTROLLER_STRIKE_TEXT]: SCORPION_HAND_STRIKE_TEXT,
+  [SCORPION_CONTROLLER_BELT_TEXT]: SCORPION_HAND_BELT_TEXT,
+  [SCORPION_CONTROLLER_TORCH_SWITCH_TEXT]: SCORPION_HAND_TORCH_SWITCH_TEXT,
+  [SCORPION_CONTROLLER_GET_PRYBAR_TEXT]: SCORPION_HAND_GET_PRYBAR_TEXT,
+};
+
 /**
- * Rewrites live interaction prompts that have a tracked-hands-specific hint (Ruling 538rx),
+ * Rewrites live interaction prompts that have a tracked-hands-specific hint (Ruling 538rx, Order 235),
  * leaving desktop, controller, and all other interaction prompts untouched.
  */
 export function formatSessionInteractionPrompt(
@@ -1472,8 +1495,14 @@ export function formatSessionInteractionPrompt(
   inSession: boolean,
   inputKind: 'controller' | 'hand' = 'controller',
 ): WorldMessagePlacement {
-  if (inSession && inputKind === 'hand' && msg.thing === 'prybar' && msg.text === 'Press stone with pry bar') {
-    return { ...msg, text: RAMP_STONE_HAND_HINT_TEXT };
+  if (inSession && inputKind === 'hand' && msg.thing === 'prybar') {
+    if (msg.text === 'Press stone with pry bar') {
+      return { ...msg, text: RAMP_STONE_HAND_HINT_TEXT };
+    }
+    const handScorpion = SCORPION_CONTROLLER_TO_HAND[msg.text];
+    if (handScorpion) {
+      return { ...msg, text: handScorpion };
+    }
   }
   return msg;
 }
@@ -1718,9 +1747,33 @@ export function liveInteractionPrompts(
       const distToScorpion = Math.hypot(m.scorpionPosition[0] - w.x, m.scorpionPosition[2] - w.z);
       const inStrikeReach = inSession ? distToScorpion <= 3.5 : distToScorpion < DESKTOP_SCORPION_STRIKE_REACH_M;
       if (inStrikeReach) {
+        const prybarLoc = state.tools.inventory.prybar.location;
+        const prybarInHand = prybarLoc === 'main_hand' || prybarLoc === 'other_hand';
+        const prybarOnBelt = prybarLoc === 'rides_at';
+        const litTorchHeld = hasLitTorchInHand(state);
+        const otherToolHeld =
+          !prybarInHand &&
+          Object.values(state.tools.inventory).some(
+            (item) => item.location === 'main_hand' || item.location === 'other_hand',
+          );
         if (!inSession) {
-          addDesktopCentered('prybar', 'E: Strike scorpion');
+          const text =
+            prybarInHand || prybarOnBelt
+              ? SCORPION_DESKTOP_STRIKE_TEXT
+              : litTorchHeld
+                ? SCORPION_DESKTOP_TORCH_SWITCH_TEXT
+                : otherToolHeld
+                  ? SCORPION_DESKTOP_OTHER_SWITCH_TEXT
+                  : SCORPION_DESKTOP_EMPTY_SWITCH_TEXT;
+          addDesktopCentered('prybar', text);
         } else {
+          const text = prybarInHand
+            ? SCORPION_CONTROLLER_STRIKE_TEXT
+            : prybarOnBelt
+              ? SCORPION_CONTROLLER_BELT_TEXT
+              : litTorchHeld
+                ? SCORPION_CONTROLLER_TORCH_SWITCH_TEXT
+                : SCORPION_CONTROLLER_GET_PRYBAR_TEXT;
           const fx = -Math.sin(w.yaw);
           const fz = -Math.cos(w.yaw);
           const y = w.y + eyeHeightM - 0.04;
@@ -1728,7 +1781,7 @@ export function liveInteractionPrompts(
           out.push({
             thing: 'prybar',
             kind: 'take',
-            text: 'Strike scorpion',
+            text,
             worldPosition: [w.x + fx * d, y, w.z + fz * d],
             atReadingDistance: true,
             strongShadow,

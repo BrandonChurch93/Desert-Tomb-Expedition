@@ -1395,8 +1395,18 @@ export class BlockoutSceneCore {
       { thing: 'torch', text: 'Light wall torch' },
       { thing: 'torch', text: 'E: Light oil channel' },
       { thing: 'torch', text: 'Light oil channel' },
-      { thing: 'prybar', text: 'E: Strike scorpion' },
-      { thing: 'prybar', text: 'Strike scorpion' },
+      { thing: 'prybar', text: 'E: Strike scorpion with pry bar' },
+      { thing: 'prybar', text: 'Torch wards it — switch to pry bar (E)' },
+      { thing: 'prybar', text: 'Switch to pry bar to strike scorpion (E)' },
+      { thing: 'prybar', text: 'Get pry bar to strike scorpion (E)' },
+      { thing: 'prybar', text: 'Strike scorpion with pry bar (trigger or swing)' },
+      { thing: 'prybar', text: 'Squeeze belt for pry bar to strike scorpion' },
+      { thing: 'prybar', text: 'Torch wards it — squeeze to take pry bar' },
+      { thing: 'prybar', text: 'Squeeze to take pry bar to strike scorpion' },
+      { thing: 'prybar', text: 'Strike scorpion with pry bar (pinch or swing)' },
+      { thing: 'prybar', text: 'Pinch belt for pry bar to strike scorpion' },
+      { thing: 'prybar', text: 'Torch wards it — pinch to take pry bar' },
+      { thing: 'prybar', text: 'Pinch to take pry bar to strike scorpion' },
     ];
     let warmed = false;
     for (const entry of galleryPrompts) {

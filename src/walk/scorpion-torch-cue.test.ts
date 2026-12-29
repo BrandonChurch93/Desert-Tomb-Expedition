@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import showcaseConfig from '../../config/showcase.json';
 import { WalkSimulation } from './simulation';
 import {
+  SCORPION_CONTROLLER_STRIKE_TEXT,
   SCORPION_TORCH_CUE_TEXT,
   formatSessionInteractionPrompt,
   liveInteractionPrompts,
@@ -111,7 +112,7 @@ describe('Gallery Scorpion torch/pry-bar cue', () => {
     syncScorpionTorchCue(s);
 
     const prompts = liveInteractionPrompts(s, 1.6, true);
-    const strike = prompts.find((p) => p.text === 'Strike scorpion');
+    const strike = prompts.find((p) => p.text === SCORPION_CONTROLLER_STRIKE_TEXT);
     expect(strike).toBeDefined();
     expect(strike!.walkerDistanceM).toBeLessThanOrEqual(1.25);
     expect(strike!.worldPosition[1]).toBeCloseTo(s.walker.y + 1.6 - 0.04, 3);
