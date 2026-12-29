@@ -1301,6 +1301,9 @@ export function createGalleryEnvCapture(
             }
           }
           zoneFaceStep += 1;
+          if (renderer.xr?.isPresenting === true) {
+            zoneCompileCooldown = 2;
+          }
         } else {
           // The blur: a share of three's passes in each drawn frame where the generator allows it, three's own one
           // call where it does not. The old room light stays on every material until the last share is drawn.

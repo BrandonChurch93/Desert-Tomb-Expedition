@@ -707,10 +707,14 @@ export class Engine {
       // Order 240: pre-compile PMREMGenerator shaders behind #loading so entering Hall of Pillars
       // after an early Enter VR never triggers a synchronous multi-shader PMREM compile mid-session.
       this.engineWarmup.prelinkPmrem(r);
-      // Order 250/251: pre-compile heavy Escape/Burial/Key Room hero proxies (including burial_mummy_mat
+      // Order 250/251/252: pre-compile heavy Escape/Burial/Key Room hero proxies (including burial_mummy_mat
       // linen-weave shader) and boot-present offscreen cube-face materials behind #loading at K=14.
+      // Keep bootWarmupProxies alive on Engine (instead of disposing immediately) so Three.js keeps
+      // their compiled WebGLPrograms in its program cache and never calls gl.deleteProgram mid-boot.
       const prevBootFog = this.scene.fog;
+      this.bootWarmupProxies?.dispose();
       const bootProxies = buildEscapeHeroBootWarmupProxies();
+      this.bootWarmupProxies = bootProxies;
       try {
         this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
         // Main XR direct-framebuffer variants (current linear fog + null interior fog)
@@ -729,7 +733,6 @@ export class Engine {
         this.scene.fog = prevBootFog;
         r.setRenderTarget(null);
         r.toneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
-        bootProxies.dispose();
         this.pointLightPool?.restore();
       }
       // One hidden direct-framebuffer draw behind #loading warms BackgroundCubeMaterial and
@@ -788,6 +791,7 @@ export class Engine {
   private headsetPrewarmActive = false;
   private headsetWarmedObjects = new WeakSet<THREE.Object3D>();
   private builtDuringPrewarm: THREE.Object3D[] = [];
+  private bootWarmupProxies: { meshes: THREE.Object3D[]; dispose: () => void } | null = null;
   private roomCullStackRef: { depth(): number } | null = null;
 
   private enqueueDeferredWarmup(
@@ -3287,11 +3291,11 @@ export class Engine {
       activeRoomSlots: slots,
       allowMainTargetFallback,
       allowXrDoorHoldBatch: doorHeld,
-      // Order 240: never chain Phase B->A or burst 16 shaders in XR; pace compileAsync launches
+      // Order 240/252: never chain Phase B->A or burst 16 shaders in XR; pace compileAsync launches
       // with an inter-compile cooldown so GPU driver queues never stall XR submitFrame.
       xrDoorHoldChainPhaseB: false,
       xrDoorHoldBatchSize: doorHeld ? 1 : undefined,
-      xrCompileCooldownFrames: inXr ? (doorHeld ? 3 : 4) : 0,
+      xrCompileCooldownFrames: inXr ? (doorHeld ? 6 : 8) : 0,
     });
     // Order 240: if early Enter VR skipped warmupHeadsetAllAreas(), pre-compile Gallery's light-sum
     // shader on an idle post-render warmup frame while in Pillars/Bridge/Key Room before Gallery.
