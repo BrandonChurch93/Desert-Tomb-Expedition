@@ -947,10 +947,10 @@ export class ScorpionRig {
             float grainRing = smoothstep( 0.22, 0.52, r2 ) * ( 1.0 - smoothstep( 0.62, 0.94, r2 ) ) * smoothstep( -0.70, 0.45, p.y );
             float grain = step( 0.86, gh ) * smoothstep( 0.26, 0.06, length( gf ) ) * grainRing * s09Boost;
             float crestShade = clamp( 0.42 + 0.34 * smoothstep( -0.55, 0.45, p.y ) + 0.24 * t1 + 0.14 * t2, 0.18, 1.0 );
-            vec3 sandLit = mix( vec3( 0.24, 0.155, 0.068 ), vec3( 0.54, 0.36, 0.145 ), s09Boost );
-            vec3 sandShd = mix( vec3( 0.09, 0.052, 0.020 ), vec3( 0.14, 0.082, 0.030 ), s09Boost );
+            vec3 sandLit = mix( vec3( 0.38, 0.165, 0.032 ), vec3( 0.62, 0.285, 0.058 ), s09Boost );
+            vec3 sandShd = mix( vec3( 0.14, 0.052, 0.010 ), vec3( 0.21, 0.082, 0.016 ), s09Boost );
             vec3 sandCol = mix( sandShd, sandLit, crestShade );
-            sandCol = mix( sandCol, vec3( 0.06, 0.035, 0.014 ), grain * 0.85 );
+            sandCol = mix( sandCol, vec3( 0.09, 0.032, 0.006 ), grain * 0.85 );
             float plumeA = clamp( max( billow * mix( 0.20, 0.62, s09Boost ), grain * 0.55 ), 0.0, 0.68 );
             diffuseColor *= vec4( sandCol, plumeA );
           } else {
@@ -963,15 +963,15 @@ export class ScorpionRig {
             env = env2 * env2;
             float drift = 0.80 + 0.20 * sin( p.x * 2.7 + p.y * 1.3 ) * cos( p.y * 2.3 - p.x * 1.1 );
             float haze = clamp( env * drift, 0.0, 1.0 );
-            vec3 mistTop = mix( vec3( 0.26, 0.155, 0.048 ), vec3( 0.52, 0.30, 0.086 ), s09Boost );
-            vec3 mistBot = mix( vec3( 0.11, 0.058, 0.016 ), vec3( 0.26, 0.140, 0.038 ), s09Boost );
+            vec3 mistTop = mix( vec3( 0.34, 0.145, 0.028 ), vec3( 0.56, 0.255, 0.050 ), s09Boost );
+            vec3 mistBot = mix( vec3( 0.14, 0.052, 0.010 ), vec3( 0.28, 0.115, 0.022 ), s09Boost );
             vec3 mistCol = mix( mistTop, mistBot, smoothstep( -0.5, 0.7, p.y ) );
             diffuseColor *= vec4( mistCol, clamp( haze * mix( 0.20, 0.54, s09Boost ), 0.0, 0.56 ) );
           }
         #endif`,
       );
     };
-    shadowMat.customProgramCacheKey = () => 'scorpion-fx-haze-v7';
+    shadowMat.customProgramCacheKey = () => 'scorpion-fx-haze-v8';
     this.contactShadow = new THREE.Mesh(shadowGeo, shadowMat);
     markHeroPart(this.contactShadow, 'scorpion_contact_shadow');
     this.contactShadow.castShadow = false;
