@@ -372,7 +372,7 @@ export function applyEscapeHeroAsset(
 function finishFallingBlocks(m: THREE.MeshStandardMaterial): void {
   m.normalScale.set(1.85, 1.85);
   m.aoMapIntensity = 1.25;
-  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v8';
+  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v9';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
@@ -449,8 +449,8 @@ if (fbBlueFace > 0.01) {
   float fbMottle = 0.84 + 0.30 * (0.5 + 0.5 * sin(fbP.x * 8.4 - fbP.y * 5.7) * cos(fbP.x * 3.9 + fbP.y * 9.1));
   float fbExposedStone = clamp(max(fbCrackLine * 0.94, fbChipPatch * 0.72), 0.0, 1.0) * fbBlueFace;
 
-  vec3 fbLapis = vec3(0.022, 0.046, 0.132) * fbMottle;
-  fbLapis = mix(fbLapis, vec3(0.24, 0.19, 0.14), fbDust * 0.14);
+  vec3 fbLapis = vec3(0.052, 0.088, 0.205) * fbMottle;
+  fbLapis = mix(fbLapis, vec3(0.32, 0.25, 0.17), fbDust * 0.18);
   vec3 fbGoldStar = vec3(0.92, 0.68, 0.20);
   vec3 fbPaleStone = vec3(0.68, 0.57, 0.42) * (0.86 + 0.22 * fbDust);
   vec3 fbCrackDark = vec3(0.14, 0.10, 0.06);
@@ -488,13 +488,16 @@ if (fbSideFace > 0.01) {
 float fbMidAir = smoothstep(-1.45, 0.35, vFbWorldY);
 if (fbMidAir > 0.001) {
   float fbDown = smoothstep(-0.14, -0.78, vFbWorldNormal.y);
-  float fbFresnel = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 3.4);
-  float fbRimCatch = fbMidAir * (fbDown * 0.58 + fbFresnel * (0.30 + 0.70 * fbDown));
-  vec3 fbWarmTorch = vec3(0.175, 0.092, 0.028);
-  totalEmissiveRadiance += fbWarmTorch * (vec3(0.35) + diffuseColor.rgb * 0.65) * fbRimCatch;
+  float fbSide = 0.45 + 0.55 * abs(vFbWorldNormal.x);
+  float fbFresnel = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 2.8);
+  // Warm hall-torchlight wrap across every tumble face so falling stone blocks read as lit,
+  // textured hall sandstone rather than flat near-black squares when turned away from floor torches (Order 202).
+  float fbRimCatch = fbMidAir * (0.28 * fbSide + fbDown * 0.52 + fbFresnel * (0.28 + 0.55 * fbDown));
+  vec3 fbWarmTorch = vec3(0.22, 0.128, 0.048);
+  totalEmissiveRadiance += fbWarmTorch * (vec3(0.18) + diffuseColor.rgb * 0.92) * fbRimCatch;
   // Subtle ambient lapis ceiling-plaster lift on mid-air blue faces so they match the deep indigo starry vault
   if (fbBlueFace > 0.01) {
-    totalEmissiveRadiance += vec3(0.004, 0.009, 0.028) * fbBlueFace * fbMidAir;
+    totalEmissiveRadiance += vec3(0.016, 0.028, 0.068) * fbBlueFace * fbMidAir;
   }
 }
 if (vFbFloorBounce > 0.001) {

@@ -873,6 +873,9 @@ function buildFallingKing(
     ESCAPE_FALLING_KING.pivotBase[2],
   );
   mesh.rotation.order = 'YXZ';
+  // Order 202: yaw topple direction along the west flank beside the walk path so the falling
+  // column drum/capital lands beside the aisle (x <= -0.88 m) instead of passing through the walker's head.
+  mesh.rotation.y = -Math.PI * 0.42;
   mesh.rotation.z = -ESCAPE_FALLING_KING.midTiltZDeg * DEG2RAD;
   tagMesh(mesh, 'falling_king', { solidName: ESCAPE_FALLING_KING.name });
   return { mesh, geometry: geo };
@@ -937,8 +940,8 @@ function buildFallingCeilingChunks(
     rotY: number;
     rotZ: number;
   }> = [
-    { x: -1.15, z: -98.2, scale: 1.14, phase: 0.38, speed: 0.36, rotX: -1.595, rotY: -1.53, rotZ: -0.02 },
-    { x: 0.95, z: -96.2, scale: 1.08, phase: 0.22, speed: 0.34, rotX: -1.535, rotY: -2.23, rotZ: 0.65 },
+    { x: -1.45, z: -98.2, scale: 1.14, phase: 0.38, speed: 0.36, rotX: -1.595, rotY: -1.53, rotZ: -0.02 },
+    { x: 1.45, z: -96.2, scale: 1.08, phase: 0.22, speed: 0.34, rotX: -1.535, rotY: -2.23, rotZ: 0.65 },
     { x: -1.75, z: -96.8, scale: 0.98, phase: 0.56, speed: 0.32, rotX: -1.665, rotY: -1.43, rotZ: -0.12 },
   ];
 
@@ -1007,6 +1010,12 @@ function buildFallingCeilingChunks(
       sx *= 0.68;
       sy *= 0.68;
       sz *= 0.68;
+    } else if (Math.abs(x) < 1.35) {
+      // Order 202: keep falling ceiling chunks clear of the central player walk line (|x| >= 1.35 m)
+      // so slabs fall along the flanks rather than through the player's head, without shifting RNG streams.
+      const side = rawX < 0 ? -1 : 1;
+      const flankMax = Math.max(1.45, Math.abs(z.maxX));
+      x = side * Math.min(flankMax, 1.35 + (Math.abs(rawX) / 1.35) * Math.max(0.15, flankMax - 1.35));
     }
     seeds.push({
       x,
@@ -1115,8 +1124,9 @@ function buildFallingRubbleBlocks(
     // Keep Gallery (Area 7, z in [-106, -70]) falling rubble inside the central aisle with
     // bounded block size so no tumbling sandstone slab intersects the flanking King statues (|x| >= 2.4 m).
     const inGallery = z <= -70.0 && z >= -106.0;
-    let x = inGallery ? Math.sign(rawX) * Math.min(Math.abs(rawX), 1.15) : rawX;
-    // Keep Hall of Pillars (Area 4, z in [-53, -28]) rubble clear of bronze mirror stands and braziers.
+    let x = inGallery ? Math.sign(rawX || 1) * Math.max(1.35, Math.min(Math.abs(rawX), 1.65)) : rawX;
+    // Keep Hall of Pillars (Area 4, z in [-53, -28]) rubble clear of bronze mirror stands and braziers
+    // by nudging outward onto the aisle flank (never inward onto the central walk line; Order 202).
     if (z > -53.0 && z <= -28.0) {
       const pillarsProps: ReadonlyArray<readonly [number, number]> = [
         [2.0, -32.337],
@@ -1128,10 +1138,13 @@ function buildFallingRubbleBlocks(
       ];
       for (const [px, pz] of pillarsProps) {
         if (Math.hypot(x - px, z - pz) < 1.55) {
-          x = Math.sign(x) * 0.45;
+          x = Math.sign(x || 1) * 3.15;
           break;
         }
       }
+    }
+    if (!inGallery && Math.abs(x) < 1.35) {
+      x = Math.sign(x || 1) * Math.min(Math.max(1.35, maxAbsX), 1.35 + Math.abs(x) * 0.25);
     }
     const sx = inGallery ? Math.min(rawSx, 0.90) : rawSx;
     const sy = inGallery ? Math.min(rawSy, 0.85) : rawSy;
