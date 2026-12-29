@@ -106,6 +106,7 @@ import {
   interactLive,
   liveInteractionPrompts,
   liveNumbers,
+  rampDartSetBackHintPrompts,
   type LiveReach,
   sessionPickupPrompts,
   stepLiveTicks,
@@ -1257,6 +1258,7 @@ export class Engine {
       : this.mode === 'live' && atWalkEnd(s)
         ? liveRestartPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.sessionInputKind) // Ruling 538ux: at the end the end line outranks every other line
       : [
+          ...(this.mode === 'live' ? rampDartSetBackHintPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.sessionInputKind) : []),
           ...s.tools.activeMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)),
           ...s.tools.doorSealMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)),
           ...(this.mode === 'live' ? liveInteractionPrompts(s, this.config.walk.eyeHeightM, this.inSession, this.liveReach).map((msg) => formatSessionInteractionPrompt(msg, this.inSession, this.sessionInputKind)) : []),

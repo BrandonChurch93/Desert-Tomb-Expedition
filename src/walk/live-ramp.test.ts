@@ -5,7 +5,19 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { WalkSimulation } from './simulation';
-import { dropHeldLive, interactLive, liveInteractionPrompts, liveNumbers, stepLiveTicks } from './live-step';
+import {
+  dropHeldLive,
+  interactLive,
+  liveInteractionPrompts,
+  liveNumbers,
+  RAMP_DART_HINT_FADE_SECONDS,
+  RAMP_DART_HINT_HOLD_SECONDS,
+  RAMP_DART_SETBACK_HINT_CONTROLLER,
+  RAMP_DART_SETBACK_HINT_DESKTOP,
+  RAMP_DART_SETBACK_HINT_HAND,
+  rampDartSetBackHintPrompts,
+  stepLiveTicks,
+} from './live-step';
 import { buildLayoutColliders, type BoxCollider } from '../scenes/colliders';
 import {
   RAMP_BRAZIER,
@@ -347,5 +359,53 @@ describe('the entry ramp, by hand', () => {
     expect(s.mechanisms.dartStonePressed).toBe(false);
     expect(press(w)).not.toBe('press_dart_stone_prybar');
     expect(prompts(w)).toEqual([]);
+  });
+
+  it('dart set-back hint: shows mode-specific wording (desktop, controllers, tracked hands) on sb_ramp_dart and fades out on its own', () => {
+    const w = enterTomb();
+    const s = w.sim.state;
+    // Before stepping on the stone: no set-back hint in any mode.
+    expect(rampDartSetBackHintPrompts(s, nums.eyeHeightM, false)).toEqual([]);
+    expect(rampDartSetBackHintPrompts(s, nums.eyeHeightM, true, 'controller')).toEqual([]);
+    expect(rampDartSetBackHintPrompts(s, nums.eyeHeightM, true, 'hand')).toEqual([]);
+
+    // Step on the raised stone -> set back to ramp top; hint appears immediately at full opacity.
+    expect(walkTo(w, ...STONE)).toBe(false);
+    expect(s.danger.lastSetBack?.id).toBe('sb_ramp_dart');
+
+    const desk = rampDartSetBackHintPrompts(s, nums.eyeHeightM, false);
+    const ctrl = rampDartSetBackHintPrompts(s, nums.eyeHeightM, true, 'controller');
+    const hand = rampDartSetBackHintPrompts(s, nums.eyeHeightM, true, 'hand');
+    expect(desk).toHaveLength(1);
+    expect(ctrl).toHaveLength(1);
+    expect(hand).toHaveLength(1);
+    expect(desk[0].text).toBe(RAMP_DART_SETBACK_HINT_DESKTOP);
+    expect(ctrl[0].text).toBe(RAMP_DART_SETBACK_HINT_CONTROLLER);
+    expect(hand[0].text).toBe(RAMP_DART_SETBACK_HINT_HAND);
+    expect(desk[0].opacity).toBe(1);
+    expect(ctrl[0].opacity).toBe(1);
+    expect(hand[0].opacity).toBe(1);
+
+    // Still at full opacity just before hold ends.
+    idle(w, RAMP_DART_HINT_HOLD_SECONDS - 0.5);
+    expect(rampDartSetBackHintPrompts(s, nums.eyeHeightM, false)[0].opacity).toBe(1);
+
+    // Mid-fade: strictly between 0 and 1.
+    idle(w, 0.5 + RAMP_DART_HINT_FADE_SECONDS * 0.5);
+    const mid = rampDartSetBackHintPrompts(s, nums.eyeHeightM, false);
+    expect(mid).toHaveLength(1);
+    expect(mid[0].opacity).toBeGreaterThan(0);
+    expect(mid[0].opacity).toBeLessThan(1);
+
+    // Past hold + fade: gone by itself.
+    idle(w, RAMP_DART_HINT_FADE_SECONDS * 0.6);
+    expect(rampDartSetBackHintPrompts(s, nums.eyeHeightM, false)).toEqual([]);
+    expect(rampDartSetBackHintPrompts(s, nums.eyeHeightM, true, 'controller')).toEqual([]);
+    expect(rampDartSetBackHintPrompts(s, nums.eyeHeightM, true, 'hand')).toEqual([]);
+
+    // Second set-back shows the hint again at full opacity.
+    expect(walkTo(w, ...STONE)).toBe(false);
+    expect(s.danger.setBackCount).toBe(2);
+    expect(rampDartSetBackHintPrompts(s, nums.eyeHeightM, false)[0].opacity).toBe(1);
   });
 });
