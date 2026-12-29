@@ -42,6 +42,8 @@ PROFILES = {
     "197": ("/mnt/overlays/film-preview-197.sh", "42891f8b93279e109aa0db5bb8bd9858b129dfe1f490e06a58f0628cc0d1eb6c", "/results/film-preview-197"),
     # Gallery Hall's list of Dec 29, 3:06 AM (Order 216): a third take, same wrapper as take 197; take 197 is only read.
     "216": ("/mnt/overlays/film-preview-197.sh", "42891f8b93279e109aa0db5bb8bd9858b129dfe1f490e06a58f0628cc0d1eb6c", "/results/film-preview-216"),
+    # Gallery Hall's LIST 249 of Dec 29, 4:42 AM: a fourth take, same wrapper as take 197; takes 197 and 216 are only read.
+    "249": ("/mnt/overlays/film-preview-197.sh", "42891f8b93279e109aa0db5bb8bd9858b129dfe1f490e06a58f0628cc0d1eb6c", "/results/film-preview-249"),
 }
 
 
@@ -526,7 +528,7 @@ def look(path: str) -> str:
 def main(mode: str, label: str = "", tree: str = "", pieces: str = "", limit_s: int = 3300, back: str = "", piece_floor_s: int = 120, return_mb: int = 60, keep_row: bool = False, path: str = "", out: str = "", part_mb: int = 24, local_disk: bool = False,
          take_id: str = "939", base_take: str = "", base_skip: str = "", join_flags: str = "", same_check: str = "", cap_big_mb: int = 150, cap_small_mb: int = 50, clear_first: bool = False):
     if take_id not in PROFILES:
-        print("take-id must be 939, 197 or 216", flush=True)
+        print("take-id must be one of " + ", ".join(PROFILES), flush=True)
         return
     if mode == "draw":
         call = draw.spawn(label, tree, pieces, min(limit_s, 3400), back, piece_floor_s, take_id, clear_first)
