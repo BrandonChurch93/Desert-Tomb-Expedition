@@ -106,10 +106,11 @@ describe('live E actions across the whole expedition', () => {
 
     s.walker.x = s.mechanisms.scorpionPosition[0];
     s.walker.z = s.mechanisms.scorpionPosition[2] + 1.5;
-    expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text.toLowerCase().includes('strike scorpion'))).toBe(true);
+    expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text.includes('pry bar is back in the camp crate'))).toBe(true);
     expect(interactLive(sim, nums).action).toBe('strike_scorpion_blocked');
 
     s.tools.inventory.prybar.location = 'main_hand';
+    expect(liveInteractionPrompts(s, nums.eyeHeightM).some((p) => p.text.toLowerCase().includes('strike scorpion'))).toBe(true);
     for (let i = 0; i < 6 && !s.mechanisms.scorpionDefeated; i++) {
       expect(interactLive(sim, nums).action).toBe('strike_scorpion');
     }
