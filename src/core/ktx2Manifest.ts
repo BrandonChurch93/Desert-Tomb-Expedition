@@ -40,6 +40,20 @@ export const PLAYABLE_KTX2_STEMS: ReadonlySet<string> = new Set([
   'bridge_keyroom/slab_albedo',
   'bridge_keyroom/slab_normal',
   'bridge_keyroom/slab_orm',
+  // 13 Dig Camp maps (Order 225: 6x 1024 front/ramp + 7x 512/384 camp albedos)
+  'camp/camp_canvas_tent_albedo',
+  'camp/camp_closed_crates_albedo',
+  'camp/camp_flat_map_albedo',
+  'camp/camp_map_table_albedo',
+  'camp/camp_open_crate_albedo',
+  'camp/camp_red_rock_cliffs_albedo',
+  'camp/camp_sand_dunes_albedo',
+  'camp/front_albedo',
+  'camp/front_normal',
+  'camp/front_orm',
+  'camp/ramp_albedo',
+  'camp/ramp_normal',
+  'camp/ramp_orm',
 ]);
 
 /**
