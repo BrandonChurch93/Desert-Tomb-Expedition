@@ -58,7 +58,8 @@ export async function loadHallTroughFlamesAsset(
   flamePlume.anisotropy = 4;
   flamePlume.needsUpdate = true;
 
-  // The same material as the Blade Bridge's baked flames.
+  // The same material as the Blade Bridge's baked flames, with soft edge feathering and
+  // incandescent core / warm amber outer shaping so trough flames never read as hard-edged cards (Order 192).
   const material = new THREE.MeshBasicMaterial({
     name: 'pillars_flame_plume_baked',
     map: flamePlume,
@@ -70,6 +71,34 @@ export async function loadHallTroughFlamesAsset(
     side: THREE.DoubleSide,
     toneMapped: false,
   });
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <map_fragment>',
+      `#include <map_fragment>
+      #ifdef USE_MAP
+        // Map vMapUv back into local card [0,1]x[0,1] inside left (core) or right (outer) half
+        float _isOuter = step(0.5, vMapUv.x);
+        float _lu = clamp(fract(vMapUv.x * 2.0), 0.0, 1.0);
+        float _lv = clamp(vMapUv.y, 0.0, 1.0);
+        float _cx = (_lu - 0.5) * 2.0;
+        // Soft tapered flame envelope: dissolves left/right card seams, softens base seat, feathers tips
+        float _taper = mix(0.86, 0.24, pow(_lv, 0.85));
+        float _sideSoft = 1.0 - smoothstep(_taper * 0.32, _taper, abs(_cx));
+        float _baseSoft = smoothstep(0.0, 0.16, _lv);
+        float _tipSoft = 1.0 - smoothstep(0.58, 0.98, _lv);
+        float _edgeMask = _sideSoft * _baseSoft * _tipSoft;
+        // Incandescent white-gold lower core vs rich warm amber-orange outer halo
+        float _coreHot = exp(-(_cx * _cx * 4.2 + (_lv - 0.26) * (_lv - 0.26) * 9.0));
+        vec3 _coreTint = mix(vec3(1.05, 0.52, 0.10), vec3(1.32, 1.18, 0.86), clamp(_coreHot * 1.15, 0.0, 1.0));
+        vec3 _outerTint = mix(vec3(0.95, 0.36, 0.05), vec3(1.08, 0.62, 0.14), clamp(_coreHot * 0.75, 0.0, 1.0));
+        vec3 _flameTint = mix(_coreTint, _outerTint, _isOuter);
+        float _layerAlpha = mix(1.0, 0.70, _isOuter);
+        diffuseColor.rgb *= _flameTint * _edgeMask * _layerAlpha;
+        diffuseColor.a *= _edgeMask * _layerAlpha;
+      #endif`,
+    );
+  };
+  material.customProgramCacheKey = () => 'pillars-trough-flame-soft-core-v1';
 
   const codeDrawn = [flameCoreMesh.material, flameOuterMesh.material] as const;
   const uvBefore = [

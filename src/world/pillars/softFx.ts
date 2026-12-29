@@ -299,12 +299,12 @@ const SHAFT_FRAGMENT = /* glsl */ `
         spanDip = mix(0.60, 1.0, endBias * endBias);
       }
     } else {
-      // Airy, luminous descending ceiling sunbeam pouring strongly down onto the near-right mirror (Order 495hj)
+      // Warm golden descending ceiling sunbeam: translucent enough to keep columns, wall relief & far door readable (Order 192)
       float effRimPower = mix(uRimPower * 1.38, uRimPower, sunFwd);
       float outerRim = pow(ndv, effRimPower);
       float oculusHot = 1.0 - smoothstep(0.0, 0.54, vUv.y);
-      float coreRim = outerRim * outerRim * mix(0.50, 1.08 + 0.85 * oculusHot, sunFwd);
-      rim = (outerRim * 1.10 + coreRim) * mix(1.0, 1.18, sunFwd) * smoothstep(0.0, mix(0.78, 0.56, sunFwd), ndv);
+      float coreRim = outerRim * outerRim * mix(0.26, 0.50 + 0.36 * oculusHot, sunFwd);
+      rim = (outerRim * 0.46 + coreRim) * mix(0.84, 0.94, sunFwd) * smoothstep(0.0, mix(0.82, 0.62, sunFwd), ndv);
     }
     // Soft warm golden scatter bloom at the beam endpoints where horizontal rays strike each mirror face
     float flare = 0.0;
@@ -324,7 +324,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
     // Delicate reverse-view attenuation: keep descending sunbeam airy and soften mirror beams in both walk directions
     float revProximity = smoothstep(5.5, 18.5, vCamDistSq);
     float revSide = smoothstep(-0.5, 0.5, cameraPosition.z - vWorld.z);
-    float sunNearFade = mix(0.78, 1.0, smoothstep(4.0, 18.0, vCamDistSq));
+    float sunNearFade = mix(0.38, 1.0, smoothstep(6.0, 32.0, vCamDistSq));
     float backAtten = isMirrorBeam
       ? mix(revProximity * revProximity * 0.68, mix(0.42, 1.0, nearTight), revSide)
       : mix(0.26, 1.0, sunFwd) * sunNearFade;
@@ -352,6 +352,10 @@ const SHAFT_FRAGMENT = /* glsl */ `
       baseAlpha *= mix(1.0, alphaSample.r * 1.24, 0.58);
       shaftTexTint = mix(vec3(1.0), alphaSample / max(alphaSample.r, 0.001), 0.45);
     }
+    if (!isMirrorBeam) {
+      // Soft-knee peak roll-off on the skylight shaft so close-up views never bleach out columns or wall relief (Order 192)
+      baseAlpha = baseAlpha / (1.0 + baseAlpha * 1.45);
+    }
     float flareAlpha = flare * uOpacity * 0.94 * mix(revProximity * revProximity * 0.72, 1.0, revSide);
     float alpha = baseAlpha + flareAlpha + sparkle * vAlongFactor * endSoft * uOpacity * backAtten;
     if (alpha < 0.0015) discard;
@@ -360,9 +364,9 @@ const SHAFT_FRAGMENT = /* glsl */ `
     vec3 col = isMirrorBeam
       ? mix(uColor * vec3(1.12, 0.94, 0.66), vec3(1.18, 1.13, 0.98), smoothstep(0.06, 0.62, tightCore))
       : mix(
-          mix(uColor * vec3(1.06, 0.84, 0.54), mix(uColor * vec3(1.05, 0.86, 0.56), uColor, sunFwd), smoothstep(0.15, 0.85, rim)),
-          vec3(1.0, 0.985, 0.935),
-          oculusCoreTint * 0.58
+          mix(uColor * vec3(1.04, 0.80, 0.48), mix(uColor * vec3(1.02, 0.82, 0.50), uColor, sunFwd), smoothstep(0.15, 0.85, rim)),
+          vec3(1.0, 0.91, 0.72),
+          oculusCoreTint * 0.36
         );
     if (sparkle > 0.001) {
       col = mix(col, vec3(1.0, 0.96, 0.84), clamp(sparkle * 1.4, 0.0, 0.75));
