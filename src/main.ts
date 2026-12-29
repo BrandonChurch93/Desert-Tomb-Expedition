@@ -15,6 +15,14 @@ import type { Input } from './walk/state';
 import { readSessionSample } from './walk/session-read';
 import { bindDesktopControls } from './ui/desktop-controls';
 import { VR_BELT_HINT, VR_NEEDS_CONTROLLERS, VR_TURN_HINT, whyNoEnterVr } from './ui/xr-why';
+import {
+  SessionReportRecorder,
+  createSessionReportWidget,
+  isSessionReportEnabled,
+  loadSessionReport,
+  saveSessionReport,
+  type SessionReportWidget,
+} from './ui/session-report';
 
 const MODES = ['live', 'autopilot', 'capture', 'probe'] as const;
 const SCENES = ['blockout', 'heavy-test'] as const;
@@ -63,7 +71,7 @@ function dismissWhyNoEnterVr(): void {
   if (line && line.parentNode) line.remove();
 }
 
-async function attachWebXRButton(engine: Engine): Promise<void> {
+async function attachWebXRButton(engine: Engine, mode: string): Promise<void> {
   const nav = navigator as Navigator & {
     xr?: {
       isSessionSupported?: (mode: string) => Promise<boolean>;
@@ -76,6 +84,24 @@ async function attachWebXRButton(engine: Engine): Promise<void> {
   // No button: the page says why, in one line at its top right, clear of the note at the bottom (src/ui/xr-why.ts).
   const why = whyNoEnterVr({ secure: typeof isSecureContext === 'boolean' ? isSecureContext : true, hasXr, supported });
   if (why) { showWhyNoEnterVr(why); return; }
+
+  const reportEnabled = isSessionReportEnabled({
+    mode,
+    search: location.search,
+    webdriver: Boolean((navigator as Navigator & { webdriver?: boolean }).webdriver),
+  });
+  let reportWidget: SessionReportWidget | null = null;
+  let reportRecorder: SessionReportRecorder | null = null;
+  let escapeReported = false;
+  if (reportEnabled) {
+    try {
+      reportWidget = createSessionReportWidget(document);
+      const saved = loadSessionReport();
+      if (saved) reportWidget.show(saved);
+    } catch {
+      reportWidget = null;
+    }
+  }
 
   const btn = document.createElement('button');
   btn.id = 'xr-enter';
@@ -104,6 +130,17 @@ async function attachWebXRButton(engine: Engine): Promise<void> {
     try {
       const session = await nav.xr!.requestSession!('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
       activeSession = session;
+      if (reportEnabled) {
+        try {
+          reportRecorder = new SessionReportRecorder(
+            navigator.userAgent,
+            typeof session.frameRate === 'number' ? session.frameRate : null,
+          );
+          escapeReported = false;
+        } catch {
+          reportRecorder = null;
+        }
+      }
       engine.renderer.xr.enabled = true;
       await engine.renderer.xr.setSession(session);
       btn.textContent = 'Exit VR';
@@ -113,6 +150,16 @@ async function attachWebXRButton(engine: Engine): Promise<void> {
         engine.renderer.setAnimationLoop(null);
         engine.endSession();
         btn.textContent = 'Enter VR';
+        if (reportEnabled && reportRecorder) {
+          try {
+            const snap = reportRecorder.snapshot(escapeReported ? 'escape_finished' : 'session_end');
+            saveSessionReport(snap);
+            reportWidget?.show(snap);
+          } catch {
+            // Never let report code break session teardown.
+          }
+          reportRecorder = null;
+        }
       });
       // In a session the ticks follow the session's own frames, in whole ticks, and the world is drawn there, both eyes.
       // What the session tracks becomes the inputs of the tick (src/walk/session-input.ts). `time` is the session frame's own.
@@ -125,6 +172,22 @@ async function attachWebXRButton(engine: Engine): Promise<void> {
         }
         engine.stepSession(sample, time);
         engine.drawSession(sample);
+        if (reportEnabled && reportRecorder) {
+          try {
+            const st = engine.walkSim?.state;
+            const areaId = st?.areaId ?? '1';
+            const rate = typeof session.frameRate === 'number' ? session.frameRate : null;
+            reportRecorder.recordFrame(time, areaId, rate);
+            if (!escapeReported && st?.stateId === 'escape_canyon_mouth' && reportRecorder.hasFrames()) {
+              escapeReported = true;
+              const snap = reportRecorder.snapshot('escape_finished');
+              saveSessionReport(snap);
+              reportWidget?.show(snap);
+            }
+          } catch {
+            // Never let report code stop the game loop.
+          }
+        }
         notifySessionFrame();
       });
     } catch (err) {
@@ -292,7 +355,7 @@ async function start() {
   let campGateOpen = !(mode === 'live' && engine.blockout);
 
   if (mode === 'live') {
-    void attachWebXRButton(engine);
+    void attachWebXRButton(engine, mode);
     let noteUp = !stats;
     const startNote = 'Desert Tomb Expedition · WASD / Arrows to walk · Mouse drag to look\nShift runs · E or click picks up / uses · K satchel key · Q drops held tool';
     if (noteUp) say(startNote);
