@@ -242,7 +242,17 @@ chromium.launch = async (opts) => {
     return context;
   };
   const close0 = browser.close.bind(browser);
-  browser.close = () => own.run('probe', close1);
+  // The drive closes the browser with a 15 s limit and then ends the process. The read of a large trace takes longer
+  // than that (it was cut off in the run gpu-fx-hand-stepb, Dec 28: no trace kept). The end of the process is therefore
+  // held until this close has written its summary, at most DTE_CLOSE_HOLD_S seconds (300).
+  let closing = null; let closeDone = false;
+  const exit0 = process.exit.bind(process);
+  process.exit = (code) => {
+    if (!closing || closeDone) return exit0(code);
+    meta.exitHeld = true; const t = setTimeout(() => exit0(code), Number(process.env.DTE_CLOSE_HOLD_S || 300) * 1000);
+    const go = () => { clearTimeout(t); exit0(code); }; closing.then(go, go);
+  };
+  browser.close = () => { if (!closing) closing = own.run('probe', close1).finally(() => { closeDone = true; }); return closing; };
   const close1 = async () => {
     await pull1();
     if (!meta.gl) { try { meta.engineGl = (await page.evaluate(() => window.__DTE__.info())).gl; meta.gl = await glProbe(page); } catch (e) { meta.glError = String(e.message || e).slice(0, 200); } }
