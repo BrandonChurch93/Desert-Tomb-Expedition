@@ -1649,7 +1649,7 @@ export class EngineWarmupQueue {
         const step =
           ctx.renderer.xr?.isPresenting === true
             ? (ctx.allowXrDoorHoldBatch
-                ? Math.max(ctx.xrDoorHoldBatchSize ?? 1, pass.batchSize ?? 1)
+                ? Math.max(1, ctx.xrDoorHoldBatchSize ?? pass.batchSize ?? 1)
                 : 1)
             : Math.max(1, pass.batchSize ?? 1);
         const end = Math.min(job.meshes.length, job.cursor + step);
