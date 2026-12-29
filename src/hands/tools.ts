@@ -134,6 +134,8 @@ export interface MessageVisualStyle {
   fallbackShadowColor: string;
   shadowBlurPx: number;
   fallbackShadowBlurPx: number;
+  edgeColor: string;
+  edgeWidthPx: number;
   hasPanel: false;
   hasBox: false;
   hasCard: false;
@@ -152,6 +154,8 @@ export const MESSAGE_VISUAL_STYLE: MessageVisualStyle = {
   fallbackShadowColor: 'rgba(8, 6, 4, 0.96)',
   shadowBlurPx: 10,
   fallbackShadowBlurPx: 16,
+  edgeColor: 'rgba(8, 6, 4, 0.92)',
+  edgeWidthPx: 32,
   hasPanel: false,
   hasBox: false,
   hasCard: false,
@@ -724,28 +728,28 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
       aspect = w / h;
 
       // Clear transparent canvas — NO panel, box, or card.
+      // Order 234: two-pass dark outline + soft shadow so letters read over bright sand, mirrors, and gold.
       ctx.clearRect(0, 0, w, h);
       ctx.font = fontSpec;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.shadowColor = placement.strongShadow
-        ? placement.style.fallbackShadowColor
-        : placement.style.shadowColor;
-      ctx.shadowBlur =
-        (placement.strongShadow
-          ? placement.style.fallbackShadowBlurPx
-          : placement.style.shadowBlurPx) * shadowScale;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = placement.style.edgeWidthPx;
+      ctx.strokeStyle = placement.style.edgeColor;
+      ctx.shadowColor = placement.style.fallbackShadowColor;
+      ctx.shadowBlur = placement.style.fallbackShadowBlurPx * shadowScale;
       ctx.shadowOffsetX = 0;
       ctx.shadowOffsetY = shadowOffsetYPx;
-      ctx.fillStyle = placement.style.color;
       const startY = h / 2 - ((lines.length - 1) * lineStepPx) / 2;
       for (let i = 0; i < lines.length; i++) {
-        const ly = startY + i * lineStepPx;
-        if (placement.strongShadow) {
-          // Fallback stronger soft shadow over bright sunlit sand/sky — still plain floating letters, never a card.
-          ctx.fillText(lines[i], w / 2, ly);
-        }
-        ctx.fillText(lines[i], w / 2, ly);
+        ctx.strokeText(lines[i], w / 2, startY + i * lineStepPx);
+      }
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.fillStyle = placement.style.color;
+      for (let i = 0; i < lines.length; i++) {
+        ctx.fillText(lines[i], w / 2, startY + i * lineStepPx);
       }
 
       texture = new THREE.CanvasTexture(canvas);
@@ -788,6 +792,7 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
     canvasHeightPx,
     fixedToScreen: false,
     hasPanel: false,
+    hasEdge: true,
     sound: 'none',
     strongShadow: placement.strongShadow,
   };

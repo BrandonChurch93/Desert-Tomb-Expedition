@@ -212,4 +212,119 @@ describe('src/hands/tools.ts', () => {
       'strike with the pry bar.',
     ]);
   });
+
+  it('Order 234: draws two-pass dark rounded edge before fill with >= 7:1 contrast on white, gold, and sand', () => {
+    const calls: Array<{
+      op: 'strokeText' | 'fillText';
+      text: string;
+      strokeStyle: string;
+      fillStyle: string;
+      lineWidth: number;
+      lineJoin: string;
+      shadowBlur: number;
+    }> = [];
+    const ctx = {
+      font: '',
+      textAlign: '',
+      textBaseline: '',
+      lineJoin: '',
+      lineWidth: 0,
+      strokeStyle: '',
+      fillStyle: '',
+      shadowColor: '',
+      shadowBlur: 0,
+      shadowOffsetX: 0,
+      shadowOffsetY: 0,
+      measureText: (t: string) => ({ width: t.length * 110 }),
+      clearRect: () => {},
+      strokeText: (text: string) => {
+        calls.push({
+          op: 'strokeText',
+          text,
+          strokeStyle: ctx.strokeStyle,
+          fillStyle: ctx.fillStyle,
+          lineWidth: ctx.lineWidth,
+          lineJoin: ctx.lineJoin,
+          shadowBlur: ctx.shadowBlur,
+        });
+      },
+      fillText: (text: string) => {
+        calls.push({
+          op: 'fillText',
+          text,
+          strokeStyle: ctx.strokeStyle,
+          fillStyle: ctx.fillStyle,
+          lineWidth: ctx.lineWidth,
+          lineJoin: ctx.lineJoin,
+          shadowBlur: ctx.shadowBlur,
+        });
+      },
+    };
+    const origDoc = globalThis.document;
+    (globalThis as unknown as { document: unknown }).document = {
+      createElement: () => ({ width: 0, height: 0, getContext: () => ctx }),
+    };
+    try {
+      const sprite = createFloatingWordSprite({
+        thing: 'torch',
+        kind: 'leftBehind',
+        text: 'Hold your lit torch in hand to drive it back; strike with the pry bar.',
+        worldPosition: [0, 0, 0],
+        atReadingDistance: true,
+        strongShadow: false,
+        style: MESSAGE_VISUAL_STYLE,
+      });
+      expect(sprite.userData.hasEdge).toBe(true);
+      expect(sprite.userData.hasPanel).toBe(false);
+    } finally {
+      (globalThis as unknown as { document: unknown }).document = origDoc;
+    }
+
+    const strokes = calls.filter((c) => c.op === 'strokeText');
+    const fills = calls.filter((c) => c.op === 'fillText');
+    expect(strokes).toHaveLength(2);
+    expect(fills).toHaveLength(2);
+    const lastStrokeIdx = calls.map((c) => c.op).lastIndexOf('strokeText');
+    const firstFillIdx = calls.findIndex((c) => c.op === 'fillText');
+    expect(lastStrokeIdx).toBeLessThan(firstFillIdx);
+    for (const s of strokes) {
+      expect(s.strokeStyle).toBe(MESSAGE_VISUAL_STYLE.edgeColor);
+      expect(s.lineWidth).toBe(MESSAGE_VISUAL_STYLE.edgeWidthPx);
+      expect(s.lineJoin).toBe('round');
+      expect(s.shadowBlur).toBeGreaterThan(0);
+    }
+    for (const f of fills) {
+      expect(f.shadowBlur).toBe(0);
+      expect(f.fillStyle).toBe(MESSAGE_VISUAL_STYLE.color);
+    }
+
+    // WCAG contrast of letter color (#F6EFE0) against edgeColor composited over white, gold, and camp sand
+    const parseHex = (hex: string): [number, number, number] => [
+      parseInt(hex.slice(1, 3), 16),
+      parseInt(hex.slice(3, 5), 16),
+      parseInt(hex.slice(5, 7), 16),
+    ];
+    const m = MESSAGE_VISUAL_STYLE.edgeColor.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+    expect(m).not.toBeNull();
+    const edgeRgb: [number, number, number] = [Number(m![1]), Number(m![2]), Number(m![3])];
+    const edgeA = m![4] !== undefined ? Number(m![4]) : 1;
+    const relLum = ([r, g, b]: [number, number, number]): number => {
+      const lin = (v: number) => {
+        const s = v / 255;
+        return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+    };
+    const fgLum = relLum(parseHex(MESSAGE_VISUAL_STYLE.color));
+    for (const bg of [[255, 255, 255], [255, 214, 90], [200, 148, 60]] as [number, number, number][]) {
+      const comp: [number, number, number] = [
+        edgeRgb[0] * edgeA + bg[0] * (1 - edgeA),
+        edgeRgb[1] * edgeA + bg[1] * (1 - edgeA),
+        edgeRgb[2] * edgeA + bg[2] * (1 - edgeA),
+      ];
+      const bgLum = relLum(comp);
+      const ratio = (Math.max(fgLum, bgLum) + 0.05) / (Math.min(fgLum, bgLum) + 0.05);
+      expect(ratio).toBeGreaterThanOrEqual(7);
+    }
+  });
 });
