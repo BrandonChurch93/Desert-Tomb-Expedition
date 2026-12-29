@@ -155,10 +155,15 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
           float _pebble = smoothstep(0.81, 0.94, pFloorHash(floor(_fxz * 28.0 + vec2(4.1, 7.3))));
           float _edgeSand = smoothstep(1.05, 2.25, abs(_fxz.x)) * 0.54;
           float _sandMask = clamp((smoothstep(0.36, 0.76, _sandWave) * 0.46 + _edgeSand) * (0.45 + 0.55 * cAo), 0.0, 0.76);
-          vec3 _dustSandCol = vec3(0.64, 0.56, 0.44) * (0.86 + 0.28 * _fineGrit);
+          vec3 _dustSandCol = vec3(0.68, 0.61, 0.50) * (0.86 + 0.28 * _fineGrit);
           diffuseColor.rgb = mix(diffuseColor.rgb * (0.84 + 0.32 * _fineGrit), _dustSandCol, _sandMask) * mix(1.0, 0.36, _pebble * 0.78);
+          if (uSunPoolIntensity > 0.001) {
+            // Soft dusty sandstone taupe balance on the central aisle floor matching SR1 04
+            float _flLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
+            diffuseColor.rgb = mix(diffuseColor.rgb, vec3(_flLuma) * vec3(1.06, 1.00, 0.90), 0.15);
+          }
           float farSealZone = step(vContactWorldPos.z, -48.0);
-          vec3 poolDiffTint = mix(vec3(1.38, 1.26, 1.04), vec3(1.34, 1.12, 0.76), farSealZone);
+          vec3 poolDiffTint = mix(vec3(1.48, 1.38, 1.16), vec3(1.42, 1.22, 0.86), farSealZone);
           diffuseColor.rgb *= cAo * (vec3(1.0) + sPool * poolDiffTint);
           `,
         )
@@ -166,7 +171,7 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
           '#include <emissivemap_fragment>',
           `
           #include <emissivemap_fragment>
-          vec3 poolEmTint = mix(vec3(0.76, 0.68, 0.50), vec3(0.74, 0.58, 0.34), farSealZone);
+          vec3 poolEmTint = mix(vec3(0.88, 0.79, 0.60), vec3(0.84, 0.68, 0.42), farSealZone);
           totalEmissiveRadiance += diffuseColor.rgb * sPool * poolEmTint;
           // Warm torchlight bounce spilling from both oil-trough curbs onto the outer aisle flagstones (strictly zero when unlit)
           if (uTroughFireGlow > 0.001) {
@@ -343,6 +348,34 @@ float pWallNoise(vec2 p) {
     emissive: new THREE.Color(0xf6e6c4),
     emissiveIntensity: 0.0,
   });
+  farDoorSurround.onBeforeCompile = (shader) => {
+    shader.uniforms.uSunPoolIntensity = sunPoolUniform;
+    shader.uniforms.uBeamActive = beamActiveUniform;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vFdsWorldPos;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvFdsWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uSunPoolIntensity;\nuniform float uBeamActive;\nvarying vec3 vFdsWorldPos;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        if (uSunPoolIntensity > 0.001) {
+          // Soft dusty sunlit sandstone atmospheric haze across the monumental far door lintel & jambs (SR1 04; 0 in escape night)
+          float _lintelH = mix(1.0, 0.72, smoothstep(1.8, 3.6, vFdsWorldPos.y));
+          vec3 _fdsBase = max(diffuseColor.rgb, vec3(0.050, 0.042, 0.032));
+          totalEmissiveRadiance += (_fdsBase * vec3(0.42, 0.36, 0.28) + vec3(0.016, 0.013, 0.009)) * _lintelH * uSunPoolIntensity;
+          if (uBeamActive > 0.001) {
+            float _dSeal = length(vFdsWorldPos.xy - vec2(0.0, -0.50));
+            float _sealBounce = 1.0 / (1.0 + _dSeal * _dSeal * 0.50);
+            totalEmissiveRadiance += vec3(0.24, 0.18, 0.09) * _sealBounce * uBeamActive;
+          }
+        }`,
+      );
+  };
+  farDoorSurround.customProgramCacheKey = () => 'pillars-far-door-surround-haze-v1';
 
   // Ceiling material bound at load to existing image-file stone maps (bridge_keyroom/slab_{albedo,normal,orm}.png)
   // plus offline-script-made second-UV mask (hall_ceiling_mask.png). Only roof-hole daylight bounce stays in code.
@@ -498,6 +531,18 @@ float pCeilNoise(vec2 p) {
             vec3 _reliefFire = vec3(0.68, 0.30, 0.07) * (_lowBand * _fireWrap) * (1.0 - _goldMask * 0.60);
             totalEmissiveRadiance += _shaftBase * (_goldFire + _reliefFire) * _foreBoost * uTroughFireGlow;
           }
+          // Luminous hammered-gold vertical mid-shaft specular sheen catching overhead oculus daylight (SR1 04; 0 in escape night)
+          if (uSunPoolIntensity > 0.001 && vColWorldPos.y > -1.45 && vColWorldPos.y < 3.05) {
+            float _midGoldBand = smoothstep(-1.45, -0.35, vColWorldPos.y) * (1.0 - smoothstep(2.10, 3.05, vColWorldPos.y));
+            float _goldMaskS = smoothstep(1.16, 1.52, diffuseColor.r / max(diffuseColor.b, 0.015)) * smoothstep(0.08, 0.22, diffuseColor.g);
+            vec3 _sunKeyDir = normalize(vec3(-sign(vColWorldPos.x) * 0.62, 0.56, 0.55));
+            vec3 _halfGold = normalize(_vDir + _sunKeyDir);
+            float _goldSpec = pow(clamp(dot(_n, _halfGold), 0.0, 1.0), 18.0) * 0.72;
+            float _goldBroad = pow(clamp(dot(_n, _sunKeyDir), 0.0, 1.0), 2.4) * 0.13;
+            float _foreGold = mix(0.55, 1.10, smoothstep(-47.0, -31.0, vColWorldPos.z));
+            totalEmissiveRadiance += diffuseColor.rgb * vec3(1.00, 0.74, 0.26)
+              * (_goldSpec + _goldBroad) * _midGoldBand * _goldMaskS * _foreGold * uSunPoolIntensity;
+          }
           if (uUnlitCue > 0.001) {
             // Unlit arrival foreground lift so near columns stay readable instead of dark silhouettes (0 when lit or night)
             float _nearCol = smoothstep(-40.5, -28.5, vColWorldPos.z);
@@ -507,7 +552,7 @@ float pCeilNoise(vec2 p) {
         }`,
       );
   };
-  gildedColumn.customProgramCacheKey = () => 'pillars-gilded-column-sheen-v4';
+  gildedColumn.customProgramCacheKey = () => 'pillars-gilded-column-sheen-v5';
 
   // Sun seal gold: baked hammered-gold albedo map bound at load (hall_sun_seal_albedo.png), beam-driven solar glint
   const sunSealGold = new THREE.MeshStandardMaterial({
@@ -518,6 +563,29 @@ float pCeilNoise(vec2 p) {
     emissive: new THREE.Color(0xffe89e),
     emissiveIntensity: 0.0,
   });
+  sunSealGold.onBeforeCompile = (shader) => {
+    shader.uniforms.uBeamActive = beamActiveUniform;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSealWorldPos;')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvSealWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform float uBeamActive;\nvarying vec3 vSealWorldPos;')
+      .replace(
+        '#include <emissivemap_fragment>',
+        `#include <emissivemap_fragment>
+        if (uBeamActive > 0.001) {
+          // Incandescent sunlit cream-gold central dome bloom + sculpted burnished-gold rays (SR1 04)
+          float _rSeal = length(vSealWorldPos.xy - vec2(0.0, -0.50));
+          float _domeCore = 1.0 - smoothstep(0.06, 0.38, _rSeal);
+          float _raySheen = (1.0 - smoothstep(0.28, 0.92, _rSeal)) * 0.45;
+          totalEmissiveRadiance += (vec3(2.20, 1.88, 1.12) * _domeCore + vec3(0.82, 0.60, 0.20) * _raySheen) * uBeamActive;
+        }`,
+      );
+  };
+  sunSealGold.customProgramCacheKey = () => 'pillars-sun-seal-bloom-v1';
 
   // Patinated bronze: baked offline maps (hall_bronze_{albedo,roughness,bump}.png) + baked vertex colors
   // Directional sunlit/firelight Fresnel rim catch keeps stands 3D-sculpted verdigris bronze (never flat cutout or black silhouette; SR1 04)
@@ -732,15 +800,15 @@ float pCeilNoise(vec2 p) {
 
   const mirrorBeam = createShaftMaterial({
     name: 'pillars_mirror_beam',
-    color: 0xfff8e6,
-    opacity: 0.72,
-    rimPower: 2.35,
+    color: 0xfff4d6,
+    opacity: 0.56,
+    rimPower: 2.85,
     fadeLowY: -10,
     fadeHighY: -9,
     lowLevel: 1.0,
     lengthFalloff: 0.14,
     endFeather: 0.16,
-    streakStrength: 0.76,
+    streakStrength: 0.80,
     endFlare: 5.4,
   });
 

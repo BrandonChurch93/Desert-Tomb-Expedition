@@ -836,6 +836,36 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         roughness: 0.86,
         metalness: 0.02,
       });
+      slabMat.onBeforeCompile = (shader) => {
+        shader.uniforms.uSunPoolIntensity = materials.sunPoolUniform;
+        shader.uniforms.uBeamActive = materials.beamActiveUniform;
+        shader.vertexShader = shader.vertexShader
+          .replace('#include <common>', '#include <common>\nvarying vec3 vSlabWorldPos;')
+          .replace(
+            '#include <worldpos_vertex>',
+            '#include <worldpos_vertex>\nvSlabWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+          );
+        shader.fragmentShader = shader.fragmentShader
+          .replace('#include <common>', '#include <common>\nuniform float uSunPoolIntensity;\nuniform float uBeamActive;\nvarying vec3 vSlabWorldPos;')
+          .replace(
+            '#include <emissivemap_fragment>',
+            `#include <emissivemap_fragment>
+            if (uSunPoolIntensity > 0.001) {
+              // Dusty warm-sandstone daylight atmospheric lift on the far door leaves (SR1 04; 0 in escape night)
+              float _slabVign = mix(0.76, 1.05, smoothstep(-3.4, -0.6, vSlabWorldPos.y)) * (1.0 - smoothstep(1.2, 2.5, vSlabWorldPos.y) * 0.24);
+              vec3 _slabBase = max(diffuseColor.rgb, vec3(0.055, 0.046, 0.035));
+              totalEmissiveRadiance += (_slabBase * vec3(0.34, 0.28, 0.21) + vec3(0.014, 0.011, 0.008)) * _slabVign * uSunPoolIntensity;
+              if (uBeamActive > 0.001) {
+                // Warm radial golden solar bloom radiating from the Sun Seal onto the dusty stone door leaves (SR1 04)
+                float _rSeal = length(vSlabWorldPos.xy - vec2(0.0, -0.50));
+                float _nearGlow = 1.0 / (1.0 + _rSeal * _rSeal * 2.40);
+                float _broadGlow = 1.0 / (1.0 + _rSeal * _rSeal * 0.45);
+                totalEmissiveRadiance += (vec3(0.42, 0.30, 0.12) * _nearGlow + _slabBase * vec3(0.32, 0.23, 0.11) * _broadGlow) * uBeamActive;
+              }
+            }`,
+          );
+      };
+      slabMat.customProgramCacheKey = () => 'pillars-far-door-slab-haze-v1';
 
       const byName = new Map<string, THREE.Mesh>();
       const geoms: THREE.BufferGeometry[] = [];
@@ -1384,6 +1414,20 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
                 vec3 _reliefFire = vec3(0.68, 0.30, 0.07) * (_lowBand * _fireWrap) * (1.0 - _goldMask * 0.60);
                 totalEmissiveRadiance += _shaftBase * (_goldFire + _reliefFire) * _shaftMask * _foreBoost * uTroughFireGlow;
               }
+              if (uSunPoolIntensity > 0.001 && abs(vHpWorldPos.x) > 2.55 && vHpWorldPos.y > -1.45 && vHpWorldPos.y < 3.05) {
+                // Luminous hammered-gold vertical mid-shaft specular sheen catching overhead oculus daylight (SR1 04; 0 in escape night)
+                float _midGoldBand = smoothstep(-1.45, -0.35, vHpWorldPos.y) * (1.0 - smoothstep(2.10, 3.05, vHpWorldPos.y));
+                float _goldMaskS = smoothstep(1.16, 1.52, diffuseColor.r / max(diffuseColor.b, 0.015)) * smoothstep(0.08, 0.22, diffuseColor.g);
+                vec3 _nS = normalize(vHpWorldNorm);
+                vec3 _vDirS = normalize(cameraPosition - vHpWorldPos);
+                vec3 _sunKeyDir = normalize(vec3(-sign(vHpWorldPos.x) * 0.62, 0.56, 0.55));
+                vec3 _halfGold = normalize(_vDirS + _sunKeyDir);
+                float _goldSpec = pow(clamp(dot(_nS, _halfGold), 0.0, 1.0), 18.0) * 0.72;
+                float _goldBroad = pow(clamp(dot(_nS, _sunKeyDir), 0.0, 1.0), 2.4) * 0.13;
+                float _foreGold = mix(0.55, 1.10, smoothstep(-47.0, -31.0, vHpWorldPos.z));
+                totalEmissiveRadiance += diffuseColor.rgb * vec3(1.00, 0.74, 0.26)
+                  * (_goldSpec + _goldBroad) * _midGoldBand * _goldMaskS * _foreGold * uSunPoolIntensity;
+              }
               if (uUnlitCue > 0.001 && abs(vHpWorldPos.x) > 2.45) {
                 // Unlit arrival foreground lift so near columns stay readable instead of dark silhouettes (0 when lit or night)
                 float _nearCol = smoothstep(-40.5, -28.5, vHpWorldPos.z);
@@ -1393,7 +1437,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
               }`,
             );
         };
-        asset.material.customProgramCacheKey = () => 'pillars-glb-trough-fire-bounce-v4';
+        asset.material.customProgramCacheKey = () => 'pillars-glb-trough-fire-bounce-v5';
         asset.material.needsUpdate = true;
       }
       blenderAsset = asset;
