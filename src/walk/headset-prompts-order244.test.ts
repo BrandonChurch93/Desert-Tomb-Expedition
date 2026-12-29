@@ -69,6 +69,7 @@ describe('Order 244: headset session prompt fixes', () => {
     sim.state.mechanisms.scorpionApproachCueActive = true;
     sim.state.mechanisms.scorpionPosition = [0, -3.5, -92.5];
     sim.state.tools.inventory.torch.lit = false;
+    sim.state.tools.inventory.prybar.location = 'main_hand';
 
     const stand = liveInteractionPrompts(sim.state, 1.65, true);
     const seat = liveInteractionPrompts(sim.state, 1.2, true);

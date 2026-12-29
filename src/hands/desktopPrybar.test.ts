@@ -213,6 +213,7 @@ describe('Ruling 538ni: desktop pry-bar close swing real MeshBVH contact', () =>
       ['looking up 1.45m', 0,     scorpPos[2] + 1.45, 0, 0.25],
       ['mid reach 3.0m',   0,     scorpPos[2] + 3.0,  0, 0],
       ['outer reach 4.1m', 0,     scorpPos[2] + 4.1,  0, 0],
+      ['normal stand 4.9m', 0,    scorpPos[2] + 4.9,  0, 0],
     ];
     for (const [label, wx, wz, yaw, pitch] of spots) {
       const r = runAt(wx, wz, yaw, pitch);

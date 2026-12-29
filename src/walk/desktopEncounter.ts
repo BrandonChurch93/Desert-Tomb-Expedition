@@ -13,8 +13,10 @@ export const SCORPION_TORCH_WARD_DIST_M = 3.8;
 const SCORPION_FIGHT_READY_TOL_M = 0.35;
 /** Desktop E-key reach (m) for lighting a Gallery wall torch (matches GALLERY_TORCH_REACH_M in live-step.ts). */
 const DESKTOP_GALLERY_TORCH_REACH_M = 3.2;
-/** Desktop E-key reach (m) for striking the Gallery scorpion (matches interactLive). */
-export const DESKTOP_SCORPION_STRIKE_REACH_M = 4.2;
+/** Desktop E-key reach (m) for striking the Gallery scorpion (covers normal standing distance in front of the claws). */
+export const DESKTOP_SCORPION_STRIKE_REACH_M = 5.2;
+/** Distance (m) within which a middle-range lead-in line or missing-prybar location reminder shows in the Gallery. */
+export const SCORPION_APPROACH_PROMPT_REACH_M = 9.5;
 /** Desktop E-key horizontal half-angle (rad, 45 deg) within which the player is aiming at the scorpion. */
 export const DESKTOP_SCORPION_AIM_CONE_RAD = Math.PI / 4;
 /** Desktop E-key horizontal half-angle (rad, 90 deg) for an unlit wall torch in the forward hemisphere. */
@@ -79,6 +81,21 @@ export function chooseDesktopGalleryTarget(s: FullWalkState): DesktopGalleryTarg
     return { kind: 'scorpion', angleRad: scorpionAngle, distM: scorpionDist };
   }
   return { kind: 'none' };
+}
+
+/**
+ * Order 291: single source of truth for desktop scorpion strike reach & facing.
+ * Shared by both the on-screen strike prompt and desktop strike resolution so the strike line
+ * shows from every spot where a swing can land and a swing lands from every spot where it shows.
+ */
+export function canDesktopStrikeScorpion(s: FullWalkState): boolean {
+  const m = s.mechanisms;
+  if (s.areaId !== '7' || !m.scorpionEmerged || m.scorpionDefeated || m.escapeActive) return false;
+  const target = chooseDesktopGalleryTarget(s);
+  if (target.kind === 'torch') return false;
+  if (target.kind === 'scorpion') return true;
+  const dist = Math.hypot(s.walker.x - m.scorpionPosition[0], s.walker.z - m.scorpionPosition[2]);
+  return dist <= 1.8;
 }
 
 /** True when the walker is actively holding a lit torch in either hand within warding range of the live scorpion. */
@@ -238,11 +255,9 @@ export class DesktopEncounter {
       // drive swing counts even if the visual arc passes slightly over/short of the low carapace.
       const atDrivePeak = forward && age >= SWING_DRIVE - 1 / s.tickHz - 1e-6;
       if (!atDrivePeak) return;
-      const target = chooseDesktopGalleryTarget(s);
+      if (!canDesktopStrikeScorpion(s)) return;
       const m = s.mechanisms;
       const dist = Math.hypot(s.walker.x - m.scorpionPosition[0], s.walker.z - m.scorpionPosition[2]);
-      const inPromptHit = target.kind === 'scorpion' || (target.kind !== 'torch' && dist <= 1.8);
-      if (!inPromptHit) return;
       hitLabel = `struck scorpion_carapace (prompt reach ${dist.toFixed(2)}m)`;
     }
     const result = resolveScorpionStrike(s);
