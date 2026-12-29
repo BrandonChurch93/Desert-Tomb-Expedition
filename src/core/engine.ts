@@ -56,6 +56,7 @@ import {
   PILLARS_FAR_DOOR_WARMUP_AREAS,
   TREASURY_APPROACH_HIDDEN_WARMUP_NAMES,
   TREASURY_APPROACH_WARMUP_AREAS,
+  buildEscapeHeroBootWarmupProxies,
   type EngineRoomWarmupSlotRequest,
   type EngineWarmupStats,
 } from '../scene/roomWarmup';
@@ -699,6 +700,38 @@ export class Engine {
       // Order 240: pre-compile PMREMGenerator shaders behind #loading so entering Hall of Pillars
       // after an early Enter VR never triggers a synchronous multi-shader PMREM compile mid-session.
       this.engineWarmup.prelinkPmrem(r);
+      // Order 250: pre-compile heavy Escape/Burial/Key Room hero proxies, boot-present offscreen
+      // cube-face materials (hands_forged_iron_holder_glb, explorer_hands/cuff), and Night Escape
+      // FogExp2 exterior variants (front_canyon_rock, front_sand_drifts_lambert,
+      // front_tomb_facade_lambert, mat_desert_horizon_baked) behind #loading at K=14.
+      const prevBootFog = this.scene.fog;
+      const bootProxies = buildEscapeHeroBootWarmupProxies();
+      try {
+        this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
+        // Main XR direct-framebuffer variants (current fog + null interior fog)
+        for (const proxy of bootProxies.meshes) {
+          r.compile(proxy, this.camera, this.scene);
+        }
+        this.scene.fog = null;
+        for (const proxy of bootProxies.meshes) {
+          r.compile(proxy, this.camera, this.scene);
+        }
+        // Offscreen NoToneMapping cube-face variants (Gallery zoneCubeTarget)
+        this.engineWarmup.prelinkBootOffscreenTargets(r, this.scene, this.camera, bootProxies.meshes);
+        // Night Escape FogExp2 exterior variants for Camp & Tomb Front (eliminates Bridge/Pillars escape hitches)
+        this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
+        r.setRenderTarget(null);
+        r.toneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
+        r.compile(this.scene, this.camera);
+      } catch {
+        // Non-fatal: Three.js falls back to first-draw compile.
+      } finally {
+        this.scene.fog = prevBootFog;
+        r.setRenderTarget(null);
+        r.toneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
+        bootProxies.dispose();
+        this.pointLightPool?.restore();
+      }
       // One hidden direct-framebuffer draw behind #loading warms BackgroundCubeMaterial and
       // forces driver PSO/JIT specialization before Enter VR is enabled; drawDesktopLivePaced()
       // immediately overwrites the canvas before clearLoading().
@@ -3239,7 +3272,7 @@ export class Engine {
       // with an inter-compile cooldown so GPU driver queues never stall XR submitFrame.
       xrDoorHoldChainPhaseB: false,
       xrDoorHoldBatchSize: doorHeld ? 1 : undefined,
-      xrCompileCooldownFrames: inXr ? (doorHeld ? 4 : 10) : 0,
+      xrCompileCooldownFrames: inXr ? (doorHeld ? 3 : 4) : 0,
     });
     // Order 240: if early Enter VR skipped warmupHeadsetAllAreas(), pre-compile Gallery's light-sum
     // shader on an idle post-render warmup frame while in Pillars/Bridge/Key Room before Gallery.

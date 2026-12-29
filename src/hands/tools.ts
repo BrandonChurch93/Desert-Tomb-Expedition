@@ -180,6 +180,18 @@ export const MESSAGE_CANVAS_SPEC = {
   minAnisotropy: 4,
 } as const;
 
+/**
+ * Live/headset canvas scale relative to 4K film-tier `MESSAGE_CANVAS_SPEC` (Order 250).
+ * 0.375 -> 96 px font / 219 px tall (still >2.3x supersampled on Quest 3 at readDistanceM)
+ * without mipmaps: cuts uncompressed sRGB prompt strip VRAM by ~9.5x (~185 MiB saved).
+ */
+export const LIVE_MESSAGE_CANVAS_SCALE = 0.375;
+
+export interface FloatingWordSpriteOptions {
+  /** Scale factor relative to 4K `MESSAGE_CANVAS_SPEC` (default 1.0 for 4K film capture). */
+  canvasScale?: number;
+}
+
 export interface WorldMessagePlacement {
   thing: ToolId;
   kind: ActiveMessage['kind'];
@@ -701,10 +713,17 @@ export function wrapFloatingMessageLines(text: string, maxCharsPerLine = 46): st
  * Drawn last with depthTest: false so scene geometry, held tools, and headset hands never cover the text.
  * Safe in headless/Node environments (falls back to a minimal transparent sprite without DOM canvas).
  */
-export function createFloatingWordSprite(placement: WorldMessagePlacement): THREE.Sprite {
+export function createFloatingWordSprite(
+  placement: WorldMessagePlacement,
+  options?: FloatingWordSpriteOptions,
+): THREE.Sprite {
   let texture: THREE.Texture | null = null;
+  const scale =
+    options?.canvasScale !== undefined && Number.isFinite(options.canvasScale) && options.canvasScale > 0
+      ? Math.min(1, options.canvasScale)
+      : 1;
   const lines = wrapFloatingMessageLines(placement.text);
-  const specH = MESSAGE_CANVAS_SPEC.canvasHeightPx;
+  const specH = Math.max(16, Math.round(MESSAGE_CANVAS_SPEC.canvasHeightPx * scale));
   const lineStepPx = Math.round(specH * 0.68);
   let canvasHeightPx: number = lines.length > 1 ? specH + (lines.length - 1) * lineStepPx : specH;
   let aspect = 4;
@@ -717,13 +736,18 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
     }
 
     const canvas = document.createElement('canvas');
-    const { fontPx, padX, shadowScale, shadowOffsetYPx, minAnisotropy } = MESSAGE_CANVAS_SPEC;
+    const fontPx = Math.max(12, Math.round(MESSAGE_CANVAS_SPEC.fontPx * scale));
+    const padX = Math.max(8, Math.round(MESSAGE_CANVAS_SPEC.padX * scale));
+    const shadowScale = MESSAGE_CANVAS_SPEC.shadowScale * scale;
+    const shadowOffsetYPx = Math.max(1, Math.round(MESSAGE_CANVAS_SPEC.shadowOffsetYPx * scale));
+    const minAnisotropy = MESSAGE_CANVAS_SPEC.minAnisotropy;
     const fontSpec = `${MESSAGE_FONT_WEIGHT} ${fontPx}px ${placement.style.fontFamily}`;
     const ctx = canvas.getContext('2d');
     if (ctx) {
       ctx.font = fontSpec;
       const maxLineW = Math.max(...lines.map((ln) => ctx.measureText(ln).width));
-      const w = Math.max(256, Math.ceil(maxLineW + padX * 2));
+      const minW = Math.max(64, Math.round(256 * scale));
+      const w = Math.max(minW, Math.ceil(maxLineW + padX * 2));
       const h = canvasHeightPx;
       canvas.width = w;
       canvas.height = h;
@@ -736,7 +760,7 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.lineJoin = 'round';
-      ctx.lineWidth = placement.style.edgeWidthPx;
+      ctx.lineWidth = Math.max(1, placement.style.edgeWidthPx * scale);
       ctx.strokeStyle = placement.style.edgeColor;
       ctx.shadowColor = placement.style.fallbackShadowColor;
       ctx.shadowBlur = placement.style.fallbackShadowBlurPx * shadowScale;
@@ -756,10 +780,11 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
 
       texture = new THREE.CanvasTexture(canvas);
       texture.colorSpace = THREE.SRGBColorSpace;
-      texture.generateMipmaps = true;
-      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      const useMipmaps = scale >= 1;
+      texture.generateMipmaps = useMipmaps;
+      texture.minFilter = useMipmaps ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
       texture.magFilter = THREE.LinearFilter;
-      texture.anisotropy = minAnisotropy;
+      if (useMipmaps) texture.anisotropy = minAnisotropy;
       texture.needsUpdate = true;
     }
   }

@@ -341,35 +341,12 @@ export async function loadEscapeHeroAsset(
 }
 
 /**
- * Applies a loaded Blender escape hero asset onto its target runtime mesh(es), preserving
- * all existing setEscapeProgress(0..1) and update(t) animations.
- */
-export function applyEscapeHeroAsset(
-  targets: EscapeHeroTargets,
-  loaded: LoadedEscapeHeroAsset,
-): void {
-  const tagHero = (mesh: THREE.Object3D) => {
-    const resolved = resolveObjectPartId(mesh);
-    const standin = isPartStandIn(resolved);
-    mesh.userData = {
-      ...mesh.userData,
-      unit: ESCAPE_UNIT,
-      areaId: ESCAPE_AREA_ID,
-      builtBy: 'blender',
-      heroAsset: loaded.spec.id,
-      ...(resolved ? { partId: resolved } : {}),
-      isStandIn: standin,
-      standin,
-    };
-  };
-
-/**
  * Adds subtle upward-bounced warm torchlight rim catches on the lower edges and
  * grazing silhouettes of mid-air falling stone chunks (s12) so they integrate
  * into the torchlit collapse instead of reading stark against the ceiling void.
  * Leaves floor-resting chunks (`y < -1.55`) untouched; 0 extra draw calls/textures.
  */
-function finishFallingBlocks(m: THREE.MeshStandardMaterial): void {
+export function finishFallingBlocks(m: THREE.MeshStandardMaterial): void {
   m.normalScale.set(1.85, 1.85);
   m.aoMapIntensity = 1.25;
   m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v9';
@@ -518,7 +495,7 @@ if (fbStarMask > 0.01) {
  * matching the flanking Gallery of Kings columns (SR3 12 Escape Inside B).
  * 0 extra draw calls, triangles, or textures.
  */
-function finishTopplingColumn(m: THREE.MeshStandardMaterial): void {
+export function finishTopplingColumn(m: THREE.MeshStandardMaterial): void {
   m.customProgramCacheKey = () => 'escape-toppling-column-polychrome-v9';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
@@ -669,6 +646,29 @@ function stripInteriorDoorwayFrame(geometry: THREE.BufferGeometry): void {
     }
   }
 }
+
+/**
+ * Applies a loaded Blender escape hero asset onto its target runtime mesh(es), preserving
+ * all existing setEscapeProgress(0..1) and update(t) animations.
+ */
+export function applyEscapeHeroAsset(
+  targets: EscapeHeroTargets,
+  loaded: LoadedEscapeHeroAsset,
+): void {
+  const tagHero = (mesh: THREE.Object3D) => {
+    const resolved = resolveObjectPartId(mesh);
+    const standin = isPartStandIn(resolved);
+    mesh.userData = {
+      ...mesh.userData,
+      unit: ESCAPE_UNIT,
+      areaId: ESCAPE_AREA_ID,
+      builtBy: 'blender',
+      heroAsset: loaded.spec.id,
+      ...(resolved ? { partId: resolved } : {}),
+      isStandIn: standin,
+      standin,
+    };
+  };
 
   switch (loaded.spec.id) {
     case 'fractured_lintels':

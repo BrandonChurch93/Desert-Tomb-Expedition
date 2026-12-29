@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import {
+  buildEscapeHeroBootWarmupProxies,
   collectWarmupMeshesForAreas,
   EngineWarmupQueue,
   ESCAPE_K14_WARMUP_AREAS,
@@ -890,5 +891,66 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
       m.geometry.dispose();
       (m.material as THREE.Material).dispose();
     }
+  });
+
+  it('Order 250: buildEscapeHeroBootWarmupProxies builds exact custom shader proxies and prelinkBootOffscreenTargets compiles them once', () => {
+    const proxies = buildEscapeHeroBootWarmupProxies();
+    const byMatName = new Map<string, THREE.Object3D>();
+    for (const obj of proxies.meshes) {
+      const mat = (obj as THREE.Mesh).material as THREE.Material;
+      byMatName.set(mat.name, obj);
+    }
+    expect(byMatName.has('escape_hero_sand_mounds_pbr')).toBe(true);
+    expect(byMatName.has('escape_hero_falling_blocks_pbr')).toBe(true);
+    expect(byMatName.has('escape_hero_toppling_column_pbr')).toBe(true);
+    expect(byMatName.has('escape_hero_doorway_masonry_pbr')).toBe(true);
+    expect(byMatName.has('escape_fallen_king2_phong')).toBe(true);
+    expect(byMatName.has('tomb_prop_offering_bowl_pbr')).toBe(true);
+    expect(byMatName.has('burial_mummy_mat')).toBe(true);
+
+    const sand = byMatName.get('escape_hero_sand_mounds_pbr') as THREE.Mesh;
+    expect(sand.geometry.getAttribute('galleryDrift')).toBeDefined();
+    expect(sand.geometry.morphAttributes.position?.length).toBe(2);
+    expect((sand.material as THREE.MeshStandardMaterial).customProgramCacheKey()).toBe('escape-interior-drift-v12');
+
+    const fb = byMatName.get('escape_hero_falling_blocks_pbr') as THREE.InstancedMesh;
+    expect(fb.isInstancedMesh).toBe(true);
+    expect((fb.material as THREE.MeshStandardMaterial).customProgramCacheKey()).toBe('escape-falling-blocks-rim-v9');
+
+    const q = new EngineWarmupQueue();
+    const scene = new THREE.Scene();
+    const holder = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshStandardMaterial({ name: 'hands_forged_iron_holder_glb' }),
+    );
+    scene.add(holder);
+    const compiledNames: string[] = [];
+    let currentRt: THREE.WebGLRenderTarget | null = null;
+    const renderer: WarmupRendererLike = {
+      toneMapping: THREE.CustomToneMapping,
+      getRenderTarget: () => currentRt,
+      setRenderTarget: (rt) => { currentRt = rt; },
+      compile: (obj) => {
+        const m = (obj as THREE.Mesh).material as THREE.Material | undefined;
+        if (m) compiledNames.push(m.name);
+        return new Set();
+      },
+      compileAsync: (obj) => Promise.resolve(obj),
+    };
+    const count = q.prelinkBootOffscreenTargets(renderer, scene, new THREE.PerspectiveCamera(), proxies.meshes);
+    expect(count).toBe(proxies.meshes.length + 1);
+    expect(compiledNames).toContain('hands_forged_iron_holder_glb');
+    expect(compiledNames).toContain('escape_hero_sand_mounds_pbr');
+    expect(compiledNames).toContain('escape_hero_falling_blocks_pbr');
+    expect(renderer.toneMapping).toBe(THREE.CustomToneMapping);
+    expect(currentRt).toBeNull();
+
+    // Second call skips already-prelinked scene targets.
+    const count2 = q.prelinkBootOffscreenTargets(renderer, scene, new THREE.PerspectiveCamera());
+    expect(count2).toBe(0);
+
+    proxies.dispose();
+    holder.geometry.dispose();
+    (holder.material as THREE.Material).dispose();
   });
 });

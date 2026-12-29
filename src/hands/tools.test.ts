@@ -5,6 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import {
   IRON_TORCH_HOLDERS,
+  LIVE_MESSAGE_CANVAS_SCALE,
   MESSAGE_CANVAS_SPEC,
   MESSAGE_FONT_FAMILY,
   MESSAGE_FONT_LICENSE,
@@ -326,5 +327,40 @@ describe('src/hands/tools.ts', () => {
       const ratio = (Math.max(fgLum, bgLum) + 0.05) / (Math.min(fgLum, bgLum) + 0.05);
       expect(ratio).toBeGreaterThanOrEqual(7);
     }
+  });
+
+  it('Order 250: live canvasScale keeps identical world line height while slashing canvas height below 250 px', () => {
+    const liveH = Math.round(MESSAGE_CANVAS_SPEC.canvasHeightPx * LIVE_MESSAGE_CANVAS_SCALE);
+    expect(liveH).toBeLessThan(250);
+    expect(liveH).toBeGreaterThanOrEqual(140);
+    const singleLine = createFloatingWordSprite(
+      {
+        thing: 'torch',
+        kind: 'take',
+        text: 'Light the wall torch',
+        worldPosition: [0, 1.5, -10],
+        atReadingDistance: true,
+        strongShadow: true,
+        style: MESSAGE_VISUAL_STYLE,
+        walkerDistanceM: 1.25,
+        opacity: 1,
+      },
+      { canvasScale: LIVE_MESSAGE_CANVAS_SCALE },
+    );
+    expect(singleLine.scale.y).toBeCloseTo(MESSAGE_VISUAL_STYLE.worldLineHeightM, 6);
+    const twoLineMsg = {
+      thing: 'torch' as const,
+      kind: 'take' as const,
+      text: 'Use left grip or trigger to light the wall torch',
+      worldPosition: [0, 1.5, -10] as [number, number, number],
+      atReadingDistance: true,
+      strongShadow: true,
+      style: MESSAGE_VISUAL_STYLE,
+      walkerDistanceM: 1.25,
+      opacity: 1,
+    };
+    const twoLine4k = createFloatingWordSprite(twoLineMsg);
+    const twoLineLive = createFloatingWordSprite(twoLineMsg, { canvasScale: LIVE_MESSAGE_CANVAS_SCALE });
+    expect(twoLineLive.scale.y).toBeCloseTo(twoLine4k.scale.y, 3);
   });
 });
