@@ -12,6 +12,8 @@ export interface PrepareApi {
   prepareAllAreas: () => Promise<void>;
   onPrepareProgress: (cb: (fraction: number) => void) => () => void;
   isPrepared: () => boolean;
+  isEnterVrAllowed?: () => boolean;
+  onEnterVrAllowed?: (cb: (allowed: boolean) => void) => () => void;
 }
 
 export interface PrepareCardUiState {
@@ -48,10 +50,12 @@ export function createPrepareCardController(opts: {
   let loadingUp = opts.loadingUp;
   let inSession = false;
   let prepared = false;
+  let allowed = false;
   let timedOut = false;
   let failed = false;
   let fraction = 0;
   let unsub: (() => void) | null = null;
+  let unsubAllowed: (() => void) | null = null;
   let timer: ReturnType<typeof setTimeout> | null = null;
   let disposed = false;
 
@@ -65,9 +69,9 @@ export function createPrepareCardController(opts: {
         timedOut,
       };
     }
-    const readyToEnter = prepared || timedOut || failed || opts.webdriver;
+    const readyToEnter = prepared || allowed || timedOut || failed || opts.webdriver;
     const disabled = loadingUp || !readyToEnter;
-    const buttonLabel = !prepared && timedOut ? XR_ENTER_STILL_PREPARING_LABEL : XR_ENTER_LABEL;
+    const buttonLabel = !prepared && !failed && (timedOut || allowed) ? XR_ENTER_STILL_PREPARING_LABEL : XR_ENTER_LABEL;
     const statusText = prepared || failed ? '' : formatPrepareStatus(fraction);
     return { disabled, buttonLabel, statusText, prepared, timedOut };
   };
@@ -90,6 +94,7 @@ export function createPrepareCardController(opts: {
 
   const markPrepared = () => {
     prepared = true;
+    allowed = true;
     fraction = 1;
     clearTimer();
     emit();
@@ -100,7 +105,12 @@ export function createPrepareCardController(opts: {
       if (disposed) return;
       try {
         prepared = Boolean(opts.prepare.isPrepared());
-        if (prepared) fraction = 1;
+        if (prepared) {
+          allowed = true;
+          fraction = 1;
+        } else if (opts.prepare.isEnterVrAllowed) {
+          allowed = Boolean(opts.prepare.isEnterVrAllowed());
+        }
       } catch {
         failed = true;
       }
@@ -111,7 +121,22 @@ export function createPrepareCardController(opts: {
             if (typeof f === 'number' && Number.isFinite(f)) {
               fraction = Math.min(1, Math.max(0, f));
             }
-            if (fraction >= 1 || safeIsPrepared(opts.prepare)) {
+            if (safeIsPrepared(opts.prepare) || (!opts.prepare.onEnterVrAllowed && fraction >= 1)) {
+              markPrepared();
+            } else {
+              emit();
+            }
+          });
+        } catch {
+          failed = true;
+        }
+      }
+
+      if (!prepared && !failed && opts.prepare.onEnterVrAllowed) {
+        try {
+          unsubAllowed = opts.prepare.onEnterVrAllowed((ok) => {
+            allowed = Boolean(ok);
+            if (safeIsPrepared(opts.prepare)) {
               markPrepared();
             } else {
               emit();
@@ -171,6 +196,12 @@ export function createPrepareCardController(opts: {
         // ignore
       }
       unsub = null;
+      try {
+        unsubAllowed?.();
+      } catch {
+        // ignore
+      }
+      unsubAllowed = null;
     },
   };
 }

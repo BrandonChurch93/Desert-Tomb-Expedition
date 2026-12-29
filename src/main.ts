@@ -5,7 +5,14 @@
 import { loadConfigInPage } from './core/config';
 import { Engine, type SceneKind } from './core/engine';
 import { notifySessionFrame, yieldNextFrame } from './core/frameYield';
-import { isPrepared, onPrepareProgress, prepareAllAreas, registerAreaPreparer } from './core/prepare';
+import {
+  isEnterVrAllowed,
+  isPrepared,
+  onEnterVrAllowed,
+  onPrepareProgress,
+  prepareAllAreas,
+  registerAreaPreparer,
+} from './core/prepare';
 import { realNowMs } from './core/realtime';
 import { frameInterface } from './capture/interface';
 import { PRESETS, TIERS, repair } from './capture/presets';
@@ -149,7 +156,7 @@ async function attachWebXRButton(engine: Engine, mode: string): Promise<void> {
   });
   let prepareStatusEl: HTMLElement | null = null;
   const prepareCtrl = createPrepareCardController({
-    prepare: { prepareAllAreas, onPrepareProgress, isPrepared },
+    prepare: { prepareAllAreas, onPrepareProgress, isPrepared, isEnterVrAllowed, onEnterVrAllowed },
     loadingUp: loadingIsUp(),
     webdriver: isWebdriver,
     onUpdate: (state) => {

@@ -7,6 +7,15 @@ import {
   formatPrepareStatus,
   type PrepareCardUiState,
 } from './xr-prepare-card';
+import {
+  isEnterVrAllowed,
+  isPrepared,
+  onEnterVrAllowed,
+  onPrepareProgress,
+  prepareAllAreas,
+  registerAreaPreparer,
+  resetAreaPreparerForTests,
+} from '../core/prepare';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -148,5 +157,62 @@ describe('createPrepareCardController', () => {
     expect(latest.statusText).toBe('');
     expect(formatPrepareStatus(0.996)).toBe('Preparing the tomb, 100%');
     ctrl.dispose();
+  });
+
+  it('unlocks Enter VR via onEnterVrAllowed on forced prepare error while keeping isPrepared false', async () => {
+    resetAreaPreparerForTests();
+    registerAreaPreparer(async (report) => {
+      report(0.35);
+      throw new Error('forced prepare failure');
+    });
+    let latest!: PrepareCardUiState;
+    const ctrl = createPrepareCardController({
+      prepare: { prepareAllAreas, onPrepareProgress, isPrepared, isEnterVrAllowed, onEnterVrAllowed },
+      loadingUp: false,
+      webdriver: false,
+      onUpdate: (s) => { latest = s; },
+    });
+
+    ctrl.start();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(isPrepared()).toBe(false);
+    expect(isEnterVrAllowed()).toBe(true);
+    expect(latest.disabled).toBe(false);
+    expect(latest.prepared).toBe(false);
+    ctrl.dispose();
+    resetAreaPreparerForTests();
+  });
+
+  it('unlocks Enter VR (still preparing) via prepare stall watchdog while keeping isPrepared false and progress truthful', () => {
+    vi.useFakeTimers();
+    resetAreaPreparerForTests();
+    let reportFn!: (f: number) => void;
+    registerAreaPreparer((report) => {
+      reportFn = report;
+      return new Promise<void>(() => {});
+    });
+    let latest!: PrepareCardUiState;
+    const ctrl = createPrepareCardController({
+      prepare: { prepareAllAreas, onPrepareProgress, isPrepared, isEnterVrAllowed, onEnterVrAllowed },
+      loadingUp: false,
+      webdriver: false,
+      timeoutMs: 999_999,
+      onUpdate: (s) => { latest = s; },
+    });
+
+    ctrl.start();
+    reportFn(0.72);
+    expect(latest.disabled).toBe(true);
+    expect(latest.statusText).toBe('Preparing the tomb, 72%');
+
+    vi.advanceTimersByTime(90_000);
+    expect(isPrepared()).toBe(false);
+    expect(isEnterVrAllowed()).toBe(true);
+    expect(latest.disabled).toBe(false);
+    expect(latest.buttonLabel).toBe(XR_ENTER_STILL_PREPARING_LABEL);
+    expect(latest.statusText).toBe('Preparing the tomb, 72%');
+    ctrl.dispose();
+    resetAreaPreparerForTests();
   });
 });
