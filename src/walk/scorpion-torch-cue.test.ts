@@ -99,4 +99,21 @@ describe('Gallery Scorpion torch/pry-bar cue', () => {
     syncScorpionTorchCue(s);
     expect(liveInteractionPrompts(s, 1.6, false).some((p) => p.text === SCORPION_TORCH_CUE_TEXT)).toBe(false);
   });
+
+  it('places Strike scorpion at comfortable reading distance (<= 1.25 m) and eye height even at 2.5–3.5 m fighting range', () => {
+    const sim = makeGallerySim();
+    const s = sim.state;
+    s.mechanisms.scorpionEmerged = true;
+    s.mechanisms.scorpionPosition = [0, -2.9, -103.0];
+    s.walker.x = 0;
+    s.walker.z = -100.1; // 2.9 m from scorpion (> 2.5 m TAKE_PROMPT_REACH_M, <= 3.5 m fight range)
+    s.tools.inventory.torch.location = 'other_hand';
+    syncScorpionTorchCue(s);
+
+    const prompts = liveInteractionPrompts(s, 1.6, true);
+    const strike = prompts.find((p) => p.text === 'Strike scorpion');
+    expect(strike).toBeDefined();
+    expect(strike!.walkerDistanceM).toBeLessThanOrEqual(1.25);
+    expect(strike!.worldPosition[1]).toBeCloseTo(s.walker.y + 1.6 - 0.04, 3);
+  });
 });

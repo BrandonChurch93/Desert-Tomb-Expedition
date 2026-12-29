@@ -674,8 +674,8 @@ export function makeScorpionChitin(
         specPart *= mix(1.0, specTarget / max(specMax, 1e-5), step(_specThresh, specMax));
 
         // Warm amber-orange firelight Fresnel rim along curved obsidian carapace, tail, legs, stinger & pincer palms (SR3 09)
-        vec3 rimTint = ${telson ? 'mix(vec3(1.00, 0.56, 0.16), vec3(1.00, 0.84, 0.44), sharpRim + telsonTip * 0.28)' : chelicera ? 'mix(vec3(0.90, 0.64, 0.34), vec3(0.96, 0.78, 0.52), clamp(sharpRim + chelTip * 0.25, 0.0, 1.0))' : claw ? 'mix(vec3(1.00, 0.42, 0.06), vec3(1.00, 0.72, 0.28), clamp(sharpRim * 0.70, 0.0, 0.85))' : 'mix(vec3(1.00, 0.44, 0.08), vec3(1.00, 0.72, 0.26), sharpRim)'};
-        vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * nearCamDamp * ${rimScale} * (${telson ? '(mix(0.32, 0.18, telsonClose) * rim + 2.35 * sharpRim * (1.0 + 0.50 * telsonNeedle + 0.38 * telsonBaseLip)) * mix(1.0, 0.10, telsonBase)' : chelicera ? 'mix((mix(0.18, 0.08, chelCloseMask) * rim + 1.05 * sharpRim * (1.0 + 0.25 * chelMid + 0.30 * chelTip)) * mix(1.0, 0.10, chelBase), 0.14 * rim + 1.55 * sharpRim, isEyeMesh)' : leg ? '(mix(0.20, 0.10, legCloseMask) * rim + 1.76 * sharpRim * (1.0 + 0.48 * legRidge)) * mix(1.0, 0.22, legSocket) * mix(1.0, 0.18, legMidGroove * legCloseMask) * (1.0 - legClawTip * 0.95)' : tail ? '(mix(0.20, 0.09, tailCloseMask) * rim + mix(1.42, 1.98, tailCloseMask) * sharpRim * (1.0 + 0.54 * tailKeel + 0.50 * tailLip)) * mix(1.0, 0.08, tailSocket)' : !claw ? '(mix(0.12, 0.04, bodyCloseMask) * rim + mix(1.55, 1.45, bodyCloseMask) * sharpRim * (1.0 + 0.55 * ridgeGloss + 0.65 * plateLip)) * mix(1.0, 0.03, deepSeam * bodyCloseMask) * mix(1.0, 0.10, ocularFurrow * bodyCloseMask) * mix(1.0, 0.12, prosomaLatGroove * bodyCloseMask) * mix(1.0, 0.10, browCrease * bodyCloseMask)' : '(mix(0.02, 0.05, clawFar) * rim * (1.0 + 0.30 * clawKeel) + mix(0.95, 1.95, clawFar) * sharpRim * sharpRim * (1.0 + 0.44 * clawKeel + 0.36 * clawTip)) * mix(1.0, 0.20, clawSocket)'});${telson ? `
+        vec3 rimTint = ${telson ? 'mix(vec3(1.00, 0.56, 0.16), vec3(1.00, 0.84, 0.44), sharpRim + telsonTip * 0.28)' : chelicera ? 'mix(vec3(0.90, 0.64, 0.34), vec3(0.96, 0.78, 0.52), clamp(sharpRim + chelTip * 0.25, 0.0, 1.0))' : leg ? 'mix(vec3(0.62, 0.26, 0.05), vec3(0.78, 0.38, 0.09), sharpRim)' : claw ? 'mix(vec3(1.00, 0.42, 0.06), vec3(1.00, 0.72, 0.28), clamp(sharpRim * 0.70, 0.0, 0.85))' : 'mix(vec3(1.00, 0.44, 0.08), vec3(1.00, 0.72, 0.26), sharpRim)'};
+        vec3 warmRim = rimTint * upMask * rimDrive * closeDamp * nearCamDamp * ${rimScale} * (${telson ? '(mix(0.32, 0.18, telsonClose) * rim + 2.35 * sharpRim * (1.0 + 0.50 * telsonNeedle + 0.38 * telsonBaseLip)) * mix(1.0, 0.10, telsonBase)' : chelicera ? 'mix((mix(0.18, 0.08, chelCloseMask) * rim + 1.05 * sharpRim * (1.0 + 0.25 * chelMid + 0.30 * chelTip)) * mix(1.0, 0.10, chelBase), 0.14 * rim + 1.55 * sharpRim, isEyeMesh)' : leg ? '(mix(0.06, 0.03, legCloseMask) * rim + 0.38 * sharpRim * (1.0 + 0.24 * legRidge)) * mix(1.0, 0.22, legSocket) * mix(1.0, 0.18, legMidGroove * legCloseMask) * (1.0 - legClawTip * 0.95)' : tail ? '(mix(0.20, 0.09, tailCloseMask) * rim + mix(1.42, 1.98, tailCloseMask) * sharpRim * (1.0 + 0.54 * tailKeel + 0.50 * tailLip)) * mix(1.0, 0.08, tailSocket)' : !claw ? '(mix(0.12, 0.04, bodyCloseMask) * rim + mix(1.55, 1.45, bodyCloseMask) * sharpRim * (1.0 + 0.55 * ridgeGloss + 0.65 * plateLip)) * mix(1.0, 0.03, deepSeam * bodyCloseMask) * mix(1.0, 0.10, ocularFurrow * bodyCloseMask) * mix(1.0, 0.12, prosomaLatGroove * bodyCloseMask) * mix(1.0, 0.10, browCrease * bodyCloseMask)' : '(mix(0.02, 0.05, clawFar) * rim * (1.0 + 0.30 * clawKeel) + mix(0.95, 1.95, clawFar) * sharpRim * sharpRim * (1.0 + 0.44 * clawKeel + 0.36 * clawTip)) * mix(1.0, 0.20, clawSocket)'});${telson ? `
         // Razor-thin warm torchlight specular catch along the curved outer arc of the aculeus stinger needle
         float needleR2 = rim * rim;
         float needleGrazing = needleR2 * needleR2;
@@ -701,8 +701,8 @@ export function makeScorpionChitin(
           float palmBelly = (1.0 - smoothstep(-0.78, -0.08, nView.y)) * (1.0 - clawSocket) * (1.0 - smoothstep(0.55, 0.85, axJaw));
           warmRim += vec3(0.84, 0.70, 0.50) * palmBelly * (0.25 + 0.75 * rim) * (0.55 + 0.45 * glossMask) * (0.48 + 0.52 * rimDrive) * closeDamp * nearCamDamp * 0.022 * clawFar;
         }` : leg ? `
-        // Thin grazing amber firelight rim separating obsidian leg arches & joints cleanly against dust & mist
-        warmRim += vec3(1.00, 0.56, 0.16) * sharpRim * (1.0 - legSocket * 0.78) * (1.0 - legClawTip * 0.95) * (0.36 + 0.64 * legKnuckleLip + 0.52 * legProximalCrest) * (0.45 + 0.55 * rimDrive) * closeDamp * nearCamDamp * legCloseMask;` : chelicera ? `
+        // Subtle warm dark-bronze grazing rim on obsidian leg arches (no pale outline)
+        warmRim += vec3(0.76, 0.34, 0.08) * sharpRim * 0.18 * (1.0 - legSocket * 0.78) * (1.0 - legClawTip * 0.95) * (0.36 + 0.64 * legKnuckleLip + 0.52 * legProximalCrest) * (0.45 + 0.55 * rimDrive) * closeDamp * nearCamDamp * legCloseMask;` : chelicera ? `
         // Pinpoint warm torchlight catchlights on glassy black scorpion ocelli + forward bevel catchlight on mouthpart fangs
         float c1 = max(0.0, dot(nView, normalize(vec3(-0.34, 0.52, 0.78))));
         float c2 = max(0.0, dot(nView, normalize(vec3(0.34, 0.52, 0.78))));
@@ -733,7 +733,7 @@ export function makeScorpionChitin(
     : telson
       ? 'scorpion-telson-venom-v13'
       : leg
-        ? 'scorpion-leg-joint-v22'
+        ? 'scorpion-leg-joint-v23'
         : tail
           ? 'scorpion-tail-ring-v10'
           : chelicera

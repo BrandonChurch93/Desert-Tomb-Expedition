@@ -1615,7 +1615,24 @@ export function liveInteractionPrompts(
       });
     }
     if (m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive) {
-      add('prybar', 'E: Strike scorpion', m.scorpionPosition[0], -2.0, m.scorpionPosition[2]);
+      const distToScorpion = Math.hypot(m.scorpionPosition[0] - w.x, m.scorpionPosition[2] - w.z);
+      if (distToScorpion <= 3.5) {
+        const fx = -Math.sin(w.yaw);
+        const fz = -Math.cos(w.yaw);
+        const y = w.y + eyeHeightM - 0.04;
+        const d = Math.min(1.25, clearReadDistanceM(w.x, y, w.z, fx, fz));
+        out.push({
+          thing: 'prybar',
+          kind: 'take',
+          text: inSession ? 'Strike scorpion' : 'E: Strike scorpion',
+          worldPosition: [w.x + fx * d, y, w.z + fz * d],
+          atReadingDistance: true,
+          strongShadow,
+          style: MESSAGE_VISUAL_STYLE,
+          walkerDistanceM: d,
+          opacity: 1,
+        });
+      }
     } else if (!m.burialOilLit && hasCarriedLitTorch(state) && Math.abs(w.x) <= 1.25 && w.z <= -102.5) {
       add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
     }

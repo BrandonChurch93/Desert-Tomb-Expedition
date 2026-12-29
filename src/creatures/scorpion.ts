@@ -862,29 +862,16 @@ export class ScorpionRig {
     pushContouredShadowStrip(-wingX, flatY, uForX(-wingX), wingX, flatY, uForX(wingX));
     pushContouredShadowStrip(wingX, flatY, uForX(wingX), shadowHalfW, outerY, uMax);
 
-    // 7b. Soft billowing kicked-up sand-dust plumes anchored around the planted tarsus tips (SR3 09 Scorpion A)
-    // + backlit golden-amber gallery mist veils behind the silhouette (same batched mesh: 0 extra draws, 0 extra textures).
-    // UV lanes: u in [0, 0.5] samples the baked foot-contact shadow; u in [1, 2] renders procedural soft leg dust plumes;
-    // u in [2, 3] renders procedural soft backlit gallery mist veils (zero texel magnification / blocky tiles at any distance).
+    // 7b. Subtle ground-hugging sand wisps tucked behind the rear legs + one soft backlit mist veil
+    // (same batched mesh: 0 extra draws, 0 extra textures, fewer quads than before, never occluding any leg).
     for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
       const s = sideIdx === 0 ? -1 : 1;
-      // Front-foot kicked-up sand cloud hugging F0 ankle/floor just behind the obsidian femur (SR3 09)
-      pushFxQuad(s * 1.94, 0.50, 1.04, 3.15, 1.50, -0.18, s * -0.16, 1.0, 2.0, 1.0, 0.96, 0.84, 1.0);
-      // Mid-foot kicked-up sand cloud hugging F1 ankle/floor (|x|=2.16, z=+0.34)
-      pushFxQuad(s * 2.18, 0.52, 0.34, 2.95, 1.52, -0.18, s * -0.12, 1.0, 2.0, 1.0, 0.94, 0.82, 0.98);
-      // Rear-foot sand plume hugging F2/F3 (|x|=1.95, z=-0.78)
-      pushFxQuad(s * 1.96, 0.50, -0.78, 2.75, 1.44, -0.20, 0, 1.0, 2.0, 0.98, 0.90, 0.78, 0.94);
-      // Low inner-flank kicked-up sand drift (pulled slightly outward so dark under-prosoma shadow stays bold)
-      pushFxQuad(s * 1.44, 0.38, 0.68, 2.25, 1.12, -0.22, s * -0.10, 1.0, 2.0, 1.0, 0.93, 0.80, 0.64);
-      // Under-claw backlit golden floor-dust billow tucked cleanly behind the front obsidian legs
-      pushFxQuad(s * 1.62, 0.58, 0.84, 2.75, 1.44, -0.16, s * -0.14, 1.0, 2.0, 1.0, 0.95, 0.82, 0.86);
+      // Low outer-flank sand wisp strictly behind F0-F3 so all 8 obsidian legs stay 100% solid in front
+      pushFxQuad(s * 1.95, 0.34, -1.25, 2.25, 0.90, -0.18, s * -0.10, 1.0, 2.0, 1.0, 0.92, 0.78, 0.44);
+      pushFxQuad(s * 1.45, 0.30, -1.65, 2.05, 0.82, -0.18, 0, 1.0, 2.0, 0.98, 0.88, 0.74, 0.38);
     }
-    // Backlit warm golden-amber gallery mist veils behind the scorpion carapace, claws & curved stinger silhouette
-    pushFxQuad(0, 0.94, -1.34, 7.60, 2.18, -0.06, 0, 2.0, 3.0, 1.0, 0.90, 0.56, 0.56);
-    pushFxQuad(0, 1.64, -1.42, 7.50, 3.25, -0.06, 0, 2.0, 3.0, 1.0, 0.86, 0.54, 0.60);
-    pushFxQuad(0, 2.18, -2.18, 8.20, 4.00, -0.04, 0, 2.0, 3.0, 1.0, 0.80, 0.46, 0.46);
-    // Upper backlit torch-haze halo framing the raised metasoma & curved stinger silhouette (S09 separation)
-    pushFxQuad(0, 2.74, -1.74, 5.30, 2.65, -0.03, 0, 2.0, 3.0, 1.0, 0.88, 0.56, 0.62);
+    // Single ultra-soft backlit mist veil behind the raised tail (no stacked rectangular bands)
+    pushFxQuad(0, 1.68, -1.95, 5.40, 2.60, -0.04, 0, 2.0, 3.0, 1.0, 0.86, 0.54, 0.28);
 
     const shadowGeo = new THREE.BufferGeometry();
     shadowGeo.setAttribute('position', new THREE.Float32BufferAttribute(fxPositions, 3));
@@ -920,58 +907,35 @@ export class ScorpionRig {
             vec4 sampledDiffuseColor = texture2D( map, vMapUv );
             diffuseColor *= sampledDiffuseColor;
           } else if ( vMapUv.x < 2.0 ) {
-            // Sculpted 3D billowing sand-dust puffs + kicked-up sand flecks in linear RGB (zero texel magnification, silky up close)
-            float s09Boost = smoothstep( 2.2, 3.7, vFxCamDist );
+            // Band-free smooth radial warm floor-sand wisp behind the legs (zero periodic banding, zero flat yellow box)
+            float s09Boost = smoothstep( 2.6, 4.4, vFxCamDist );
             vec2 p = vec2( vMapUv.x - 1.5, vMapUv.y - 0.5 ) * 2.0;
-            float r2 = dot( p * vec2( 1.06, 1.20 ), p * vec2( 1.06, 1.20 ) );
+            float r2 = dot( p * vec2( 1.04, 1.16 ), p * vec2( 1.04, 1.16 ) );
             float env = max( 0.0, 1.0 - r2 );
-            env = env * env * env;
-            vec2 dC = ( p - vec2( 0.0, -0.10 ) ) * vec2( 1.42, 1.65 );
-            vec2 dL = ( p - vec2( -0.44, -0.16 ) ) * vec2( 1.85, 1.80 );
-            vec2 dR = ( p - vec2( 0.44, -0.14 ) ) * vec2( 1.85, 1.80 );
-            vec2 dU = ( p - vec2( 0.08, 0.24 ) ) * vec2( 1.95, 2.05 );
-            float cLobe = max( 0.0, 1.0 - dot( dC, dC ) );
-            float lLobe = max( 0.0, 1.0 - dot( dL, dL ) );
-            float rLobe = max( 0.0, 1.0 - dot( dR, dR ) );
-            float uLobe = max( 0.0, 1.0 - dot( dU, dU ) );
-            float lobe = cLobe * cLobe * 0.92 + lLobe * lLobe * 0.68 + rLobe * rLobe * 0.68 + uLobe * uLobe * 0.54;
-            float t1 = sin( p.x * 5.2 + sin( p.y * 4.1 ) * 1.4 ) * cos( p.y * 4.6 - cos( p.x * 3.7 ) * 1.3 );
-            float t2 = sin( p.x * 11.4 - p.y * 9.8 + t1 * 1.8 ) * cos( p.y * 10.6 + p.x * 8.2 );
-            float turb = clamp( 0.54 + 0.30 * t1 + 0.18 * t2, 0.10, 1.0 );
-            float floorContactEdge = smoothstep( -0.98, -0.68, p.y );
-            float billow = smoothstep( 0.04, 0.56, env * ( 0.26 + lobe * 1.15 ) * turb ) * floorContactEdge;
-            // Fine procedural kicked-up sand flecks spraying outward around the outer cloud rim (SR3 09)
-            vec2 gc = floor( p * 26.0 );
-            vec2 gf = fract( p * 26.0 ) - 0.5;
-            float gh = fract( sin( dot( gc, vec2( 127.1, 311.7 ) ) ) * 43758.5453 );
-            float grainRing = smoothstep( 0.22, 0.52, r2 ) * ( 1.0 - smoothstep( 0.62, 0.94, r2 ) ) * smoothstep( -0.70, 0.45, p.y );
-            float grain = step( 0.86, gh ) * smoothstep( 0.26, 0.06, length( gf ) ) * grainRing * s09Boost;
-            float crestShade = clamp( 0.42 + 0.34 * smoothstep( -0.55, 0.45, p.y ) + 0.24 * t1 + 0.14 * t2, 0.18, 1.0 );
-            vec3 sandLit = mix( vec3( 0.38, 0.165, 0.032 ), vec3( 0.62, 0.285, 0.058 ), s09Boost );
-            vec3 sandShd = mix( vec3( 0.14, 0.052, 0.010 ), vec3( 0.21, 0.082, 0.016 ), s09Boost );
-            vec3 sandCol = mix( sandShd, sandLit, crestShade );
-            sandCol = mix( sandCol, vec3( 0.09, 0.032, 0.006 ), grain * 0.85 );
-            float plumeA = clamp( max( billow * mix( 0.20, 0.62, s09Boost ), grain * 0.55 ), 0.0, 0.68 );
+            float env2 = env * env;
+            float wisp = env2 * env2;
+            vec3 sandLit = mix( vec3( 0.24, 0.105, 0.020 ), vec3( 0.36, 0.165, 0.034 ), s09Boost );
+            vec3 sandShd = mix( vec3( 0.10, 0.038, 0.007 ), vec3( 0.15, 0.060, 0.012 ), s09Boost );
+            vec3 sandCol = mix( sandShd, sandLit, smoothstep( -0.6, 0.5, p.y ) );
+            float plumeA = clamp( wisp * mix( 0.14, 0.28, s09Boost ), 0.0, 0.28 );
             diffuseColor *= vec4( sandCol, plumeA );
           } else {
-            // Smooth procedural backlit golden-amber gallery mist veil in linear RGB (rich S09 silhouette halo, silky at ticks 18,600-19,300)
-            float s09Boost = smoothstep( 2.4, 4.0, vFxCamDist );
+            // Band-free ultra-soft radial warm mist veil behind the raised tail
+            float s09Boost = smoothstep( 2.8, 4.6, vFxCamDist );
             vec2 p = vec2( vMapUv.x - 2.5, vMapUv.y - 0.5 ) * 2.0;
             float r2 = dot( p * vec2( 1.06, 1.14 ), p * vec2( 1.06, 1.14 ) );
             float env = max( 0.0, 1.0 - r2 );
             float env2 = env * env;
-            env = env2 * env2;
-            float drift = 0.80 + 0.20 * sin( p.x * 2.7 + p.y * 1.3 ) * cos( p.y * 2.3 - p.x * 1.1 );
-            float haze = clamp( env * drift, 0.0, 1.0 );
-            vec3 mistTop = mix( vec3( 0.34, 0.145, 0.028 ), vec3( 0.56, 0.255, 0.050 ), s09Boost );
-            vec3 mistBot = mix( vec3( 0.14, 0.052, 0.010 ), vec3( 0.28, 0.115, 0.022 ), s09Boost );
+            float haze = env2 * env2;
+            vec3 mistTop = mix( vec3( 0.24, 0.105, 0.020 ), vec3( 0.34, 0.155, 0.032 ), s09Boost );
+            vec3 mistBot = mix( vec3( 0.10, 0.038, 0.007 ), vec3( 0.16, 0.065, 0.014 ), s09Boost );
             vec3 mistCol = mix( mistTop, mistBot, smoothstep( -0.5, 0.7, p.y ) );
-            diffuseColor *= vec4( mistCol, clamp( haze * mix( 0.20, 0.54, s09Boost ), 0.0, 0.56 ) );
+            diffuseColor *= vec4( mistCol, clamp( haze * mix( 0.08, 0.18, s09Boost ), 0.0, 0.18 ) );
           }
         #endif`,
       );
     };
-    shadowMat.customProgramCacheKey = () => 'scorpion-fx-haze-v8';
+    shadowMat.customProgramCacheKey = () => 'scorpion-fx-haze-v9';
     this.contactShadow = new THREE.Mesh(shadowGeo, shadowMat);
     markHeroPart(this.contactShadow, 'scorpion_contact_shadow');
     this.contactShadow.castShadow = false;

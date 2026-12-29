@@ -202,15 +202,17 @@ export function buildAngularBoulderGeometry(
     y += (Math.sin(x * 7.2 + z * 6.4 + phaseC) * 0.028 + Math.cos(x * 13.0 - z * 11.5 + phaseA) * 0.014) * wobble;
 
     if (chipped) {
-      // Crisp chipped sandstone spall ledges & angular rim fractures along upper shoulder
-      const rimMask = Math.max(0, Math.min(1, 1.0 - Math.abs(y - 0.14) / 0.28));
+      // Smooth wind-carved sandstone ribs & weathered shoulder relief (no stair-step kinks)
+      const rimMask = Math.max(0, Math.min(1, 1.0 - Math.abs(y - 0.14) / 0.30));
       const chipWave =
-        Math.sin(x * 14.5 - z * 11.0 + phaseB) * Math.cos(z * 16.0 + x * 9.5 + phaseA);
-      const spallNotch = chipWave > 0.28 ? -(chipWave - 0.28) * 0.11 * rimMask : 0;
-      const beddingStep = Math.floor((y + 0.5) * 9.0) / 9.0 - (y + 0.5);
-      x *= 1 + spallNotch + beddingStep * 0.12;
-      z *= 1 + spallNotch + beddingStep * 0.12;
-      y += spallNotch * 0.45 + Math.sin(x * 19.0 + z * 17.5 + phaseC) * 0.008;
+        Math.sin(x * 11.5 - z * 9.0 + phaseB) * Math.cos(z * 12.5 + x * 8.5 + phaseA);
+      const spallNotch = chipWave > 0.25 ? -(chipWave - 0.25) * 0.065 * rimMask : 0;
+      const beddingWave =
+        Math.sin((y + 0.5) * 14.0 + x * 2.4 + phaseA) * 0.028 +
+        Math.cos((y + 0.5) * 7.5 - z * 2.1 + phaseB) * 0.022;
+      x *= 1 + spallNotch + beddingWave;
+      z *= 1 + spallNotch + beddingWave;
+      y += spallNotch * 0.35 + Math.sin(x * 13.0 + z * 11.5 + phaseC) * 0.010;
     }
 
     // Flatten underside so boulder seats solidly into the sand
@@ -299,10 +301,10 @@ export function buildAngularBoulderGeometry(
     const py = pos.getY(i);
     const pz = pos.getZ(i);
     if (chipped) {
-      // Triplanar-style continuous UV so horizontal boulder tops never stretch rockTex
+      // Triplanar-style continuous UV at crisp sandstone scale so close-up boulders hold grain at 1.5 m
       const upWeight = Math.abs(normals[i * 3 + 1]);
-      uvs[i * 2] = (px * 0.72 + pz * 0.36) * (1.0 - 0.15 * upWeight);
-      uvs[i * 2 + 1] = py * 0.72 + (pz * 0.62 - px * 0.28) * upWeight;
+      uvs[i * 2] = (px * 1.15 + pz * 0.58) * (1.0 - 0.12 * upWeight);
+      uvs[i * 2 + 1] = py * 1.15 + (pz * 0.96 - px * 0.44) * upWeight;
     } else {
       uvs[i * 2] = (px + pz) * 0.45;
       uvs[i * 2 + 1] = py * 0.52;
@@ -1181,12 +1183,12 @@ varying vec3 vMrEmisAdd;`,
   // Deepen foreground bottom-left rock & flanking silhouettes so the lit camp & Milky Way pop (SR4 13b)
   float fgRockDepth = mix(0.84, 0.62, lowRockMask);
   vMrTint = mix(vec3(0.68, 0.70, 0.78), tint, 0.48 + 0.52 * lowRockMask) * mix(0.46, 1.0, baseCrease) * fgRockDepth * strata;
-  // Subtle wind-blown moonlit sand drift settling into the foreground left rock shelf crevice
-  // and boulder bases without washing out the dark textured sandstone cobbles (SR4 13b)
+  // Subtle wind-blown moonlit sand drift strictly at the sand-floor contact base
+  // so foreground boulders keep crisp textured sandstone relief at 1.5 m instead of grey clay wash
   float driftWave = 0.72 + 0.28 * sin(wp.x * 2.1 + wp.z * 1.7);
-  float baseSand = (1.0 - smoothstep(-1.20, -1.02, wp.y)) * smoothstep(0.05, 0.65, wn.y) * lowRockMask * 0.26 * driftWave;
-  float shelfSand = smoothstep(-0.92, -0.62, wp.y) * (1.0 - smoothstep(-0.55, -0.25, wp.y)) * smoothstep(0.32, 0.84, wn.y) * lowRockMask * 0.28 * driftWave;
-  vMrSandDust = clamp(baseSand + shelfSand, 0.0, 0.42);
+  float baseSand = (1.0 - smoothstep(-1.20, -1.04, wp.y)) * smoothstep(0.08, 0.68, wn.y) * lowRockMask * 0.20 * driftWave;
+  float shelfSand = 0.0;
+  vMrSandDust = clamp(baseSand, 0.0, 0.24);
 
   // Hoist smooth geometric bounce/rim/sky-fill lighting to vertex shader (200x fewer ALU ops on software renderer)
   float coolNdotL = clamp(dot(wn, vec3(0.7618, 0.3408, -0.5513)) * 0.72 + 0.28, 0.0, 1.0);
@@ -1206,11 +1208,11 @@ varying vec3 vMrEmisAdd;`,
   // Refined silvery-blue moonlight rim tracing the exterior canyon mouth silhouette & foreground rock crests (SR4 13b)
   float cliffSilhouetteRim = pow(clamp(ndv, 0.0, 1.0), 1.85) * smoothstep(-1.1, 0.4, wp.y) * cliffMask;
   float framingCliffEdge = rimFresnel * (0.48 + 0.52 * smoothstep(-0.22, 0.68, wn.y)) * smoothstep(-0.95, 1.2, wp.y) * cliffMask;
-  float framingBoulderEdge = rimFresnel * smoothstep(0.06, 0.72, wn.y) * smoothstep(-1.18, -0.78, wp.y) * lowRockMask;
+  float framingBoulderEdge = rimFresnel * smoothstep(0.12, 0.78, wn.y) * smoothstep(-1.18, -0.78, wp.y) * lowRockMask;
   vec3 cliffMoonRim = vec3(0.20, 0.27, 0.44) * cliffRimMask * cliffMask
     + vec3(0.32, 0.46, 0.68) * cliffSilhouetteRim
     + vec3(0.22, 0.32, 0.50) * framingCliffEdge
-    + vec3(0.14, 0.21, 0.34) * framingBoulderEdge;
+    + vec3(0.05, 0.08, 0.13) * framingBoulderEdge;
 
   // Cool moonlit bounce along the far-right canyon wall's lower stepped limestone strata
   // (mouthRightGeo sits at world x ≈ 1..5.5 vs mouthLeftGeo at x ≈ 10..14; both inward and camera-facing
@@ -1233,12 +1235,10 @@ varying vec3 vMrEmisAdd;`,
   vec3 leftWallFill = vec3(0.16, 0.21, 0.34) * leftWallFace * leftLowerBand * (0.55 + 0.45 * rightStrataRidge);
 
   float mrDot = clamp(dot(wn, vec3(0.2804, 0.8211, 0.5007)), 0.0, 1.0);
-  vec3 chippedCatch = vec3(0.095, 0.13, 0.20) * (mrDot * mrDot) * lowRockMask;
-  // Subtle moonlit upper-shoulder catchlight on foreground canyon-mouth boulders & path cobbles
-  // (including low sand-path stones at y ≈ -1.16..-0.96) so they read as weathered desert sandstone
-  // rather than flat dark silhouettes against the rippled moonlit sand
-  float lowBoulderRim = smoothstep(0.14, 0.78, wn.y) * smoothstep(-1.21, -0.96, wp.y) * (0.48 + 0.52 * edgeFresnel) * lowRockMask;
-  vec3 lowBoulderMoonCatch = vec3(0.115, 0.148, 0.215) * lowBoulderRim;
+  vec3 chippedCatch = vec3(0.22, 0.29, 0.44) * (mrDot * mrDot) * lowRockMask;
+  // Route moonlit upper-shoulder catchlight through diffuse rock texture so crevices stay deep
+  float lowBoulderRim = smoothstep(0.16, 0.80, wn.y) * smoothstep(-1.21, -0.96, wp.y) * (0.45 + 0.55 * edgeFresnel) * lowRockMask;
+  vec3 lowBoulderMoonCatch = vec3(0.032, 0.044, 0.068) * lowBoulderRim;
 
   vec3 toLamp = vec3(13.8, 0.55, 51.0) - wp;
   float lampDist = length(toLamp);
@@ -1844,9 +1844,86 @@ varying vec3 vMrEmisAdd;`,
     b.translate(px, py, pz);
     s13bCliffParts.push(b);
   }
-  // Scatter chipped sandstone spalls & fractured cobbles around the visible s13b
+  // Scatter weathered sandstone spalls & smooth-shaded desert cobbles around the visible s13b
   // foreground boulder feet and canyon-mouth sand contact (merged: 0 extra draw calls).
   {
+    const buildWeatheredCobble = (
+      csx: number,
+      csy: number,
+      csz: number,
+      rand: () => number,
+    ): THREE.BufferGeometry => {
+      const geo = new THREE.IcosahedronGeometry(0.5, 1);
+      const cp = geo.attributes.position as THREE.BufferAttribute;
+      const phA = rand() * Math.PI * 2;
+      const phB = rand() * Math.PI * 2;
+      for (let vi = 0; vi < cp.count; vi++) {
+        let vx = cp.getX(vi);
+        let vy = cp.getY(vi);
+        let vz = cp.getZ(vi);
+        // Smooth organic sandstone rounding + gentle directional erosion (no sharp D20 facets)
+        const wave = 1.0 + Math.sin(vx * 5.2 + phA) * 0.14 + Math.cos(vz * 4.8 - vy * 3.5 + phB) * 0.11;
+        vx *= csx * wave;
+        vy *= csy * (0.94 + Math.sin((vx + vz) * 4.0 + phB) * 0.08);
+        vz *= csz * wave;
+        if (vy < 0) vy *= 0.34;
+        cp.setXYZ(vi, vx, vy, vz);
+      }
+      // Position-welded area-weighted smooth normals so cobbles shade as weathered stone, not D20 dice
+      const vertCount = cp.count;
+      const keyToBucket = new Map<string, number>();
+      const vertBucket = new Int32Array(vertCount);
+      const nxAcc: number[] = [];
+      const nyAcc: number[] = [];
+      const nzAcc: number[] = [];
+      for (let i = 0; i < vertCount; i++) {
+        const key = `${Math.round(cp.getX(i) * 1000)},${Math.round(cp.getY(i) * 1000)},${Math.round(cp.getZ(i) * 1000)}`;
+        let b = keyToBucket.get(key);
+        if (b === undefined) {
+          b = nxAcc.length;
+          keyToBucket.set(key, b);
+          nxAcc.push(0);
+          nyAcc.push(0);
+          nzAcc.push(0);
+        }
+        vertBucket[i] = b;
+      }
+      const v0 = new THREE.Vector3();
+      const v1 = new THREE.Vector3();
+      const v2 = new THREE.Vector3();
+      const e1 = new THREE.Vector3();
+      const e2 = new THREE.Vector3();
+      const fn = new THREE.Vector3();
+      for (let t = 0; t < vertCount; t += 3) {
+        v0.fromBufferAttribute(cp, t);
+        v1.fromBufferAttribute(cp, t + 1);
+        v2.fromBufferAttribute(cp, t + 2);
+        e1.subVectors(v1, v0);
+        e2.subVectors(v2, v0);
+        fn.crossVectors(e1, e2);
+        for (let k = 0; k < 3; k++) {
+          const b = vertBucket[t + k];
+          nxAcc[b] += fn.x;
+          nyAcc[b] += fn.y;
+          nzAcc[b] += fn.z;
+        }
+      }
+      const norms = new Float32Array(vertCount * 3);
+      const uvs = new Float32Array(vertCount * 2);
+      for (let i = 0; i < vertCount; i++) {
+        const b = vertBucket[i];
+        const len = Math.hypot(nxAcc[b], nyAcc[b], nzAcc[b]) || 1;
+        norms[i * 3] = nxAcc[b] / len;
+        norms[i * 3 + 1] = nyAcc[b] / len;
+        norms[i * 3 + 2] = nzAcc[b] / len;
+        uvs[i * 2] = (cp.getX(i) + cp.getZ(i)) * 1.4;
+        uvs[i * 2 + 1] = (cp.getY(i) + cp.getZ(i) * 0.6) * 1.4;
+      }
+      geo.setAttribute('normal', new THREE.BufferAttribute(norms, 3));
+      geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+      return geo;
+    };
+
     const spallRand = mulberry32((seed ^ 0x83b1d) >>> 0);
     const spallAnchors: Array<[number, number, number, number]> = [
       // [centerX, centerZ, minR, maxR] around foreground boulders [0], [1], and right foot
@@ -1856,7 +1933,7 @@ varying vec3 vMrEmisAdd;`,
     ];
     for (let ai = 0; ai < spallAnchors.length; ai++) {
       const [ax, az, rMin, rMax] = spallAnchors[ai];
-      const count = ai === 0 ? 9 : 5;
+      const count = ai === 0 ? 6 : 3;
       for (let ci = 0; ci < count; ci++) {
         const ang = (ci / count) * Math.PI * 2 + (spallRand() - 0.5) * 0.65;
         const rad = rMin + spallRand() * (rMax - rMin);
@@ -1865,19 +1942,7 @@ varying vec3 vMrEmisAdd;`,
         const csx = 0.16 + spallRand() * 0.28;
         const csy = 0.065 + spallRand() * 0.11;
         const csz = 0.14 + spallRand() * 0.25;
-        const chip = new THREE.IcosahedronGeometry(0.5, 0);
-        const cp = chip.attributes.position as THREE.BufferAttribute;
-        for (let vi = 0; vi < cp.count; vi++) {
-          let vx = cp.getX(vi) * csx;
-          let vy = cp.getY(vi) * csy;
-          let vz = cp.getZ(vi) * csz;
-          if (vy < 0) vy *= 0.32;
-          const jitter = 0.82 + spallRand() * 0.36;
-          vx *= jitter;
-          vz *= jitter;
-          cp.setXYZ(vi, vx, vy, vz);
-        }
-        chip.computeVertexNormals();
+        const chip = buildWeatheredCobble(csx, csy, csz, spallRand);
         chip.rotateY(spallRand() * Math.PI * 2);
         chip.translate(cx, -1.175 + csy * 0.16, cz);
         s13bCliffParts.push(chip);
@@ -1907,27 +1972,15 @@ varying vec3 vMrEmisAdd;`,
     }
 
     const rubbleRand = mulberry32((seed ^ 0x4e71a) >>> 0);
-    for (let ri = 0; ri < 20; ri++) {
-      // Fan fractured sandstone cobbles across the threshold from right foot toward center-left
-      const t = ri / 19;
+    for (let ri = 0; ri < 14; ri++) {
+      // Fan smooth-shaded weathered sandstone cobbles across the threshold from right foot toward center-left
+      const t = ri / 13;
       const lx = -3.05 + t * 4.45 + (rubbleRand() - 0.5) * 1.15;
       const lz = 9.4 + rubbleRand() * 9.8;
       const csx = 0.14 + rubbleRand() * 0.28;
       const csy = 0.06 + rubbleRand() * 0.11;
       const csz = 0.12 + rubbleRand() * 0.24;
-      const cobble = new THREE.IcosahedronGeometry(0.5, 0);
-      const cp = cobble.attributes.position as THREE.BufferAttribute;
-      for (let vi = 0; vi < cp.count; vi++) {
-        let vx = cp.getX(vi) * csx;
-        let vy = cp.getY(vi) * csy;
-        let vz = cp.getZ(vi) * csz;
-        if (vy < 0) vy *= 0.35;
-        const jitter = 0.80 + rubbleRand() * 0.40;
-        vx *= jitter;
-        vz *= jitter;
-        cp.setXYZ(vi, vx, vy, vz);
-      }
-      cobble.computeVertexNormals();
+      const cobble = buildWeatheredCobble(csx, csy, csz, rubbleRand);
       cobble.rotateY(rubbleRand() * Math.PI * 2);
       cobble.translate(lx, -1.135 + csy * 0.22, lz);
       cobble.rotateY(s13bYaw);

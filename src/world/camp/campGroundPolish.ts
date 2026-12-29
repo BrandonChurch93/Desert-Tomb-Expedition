@@ -377,12 +377,14 @@ export function buildCampGravelScatterMesh(material: THREE.Material): THREE.Inst
   const rng = mulberry32(495172);
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
+  // Neutral sun-bleached stone multipliers (the shared pebble albedo already carries
+  // warm desert sandstone color, so near-white tints avoid double-darkening into orange chips).
   const palette = [
-    0xdcc29e, // sun-bleached buff limestone
-    0xc8a378, // warm ochre sandstone
-    0xb3835a, // dusty terracotta scree
-    0x9c7250, // weathered desert ironstone
-    0xd2b38c, // pale desert quartz/sandstone
+    0xf5efe6, // sun-bleached buff limestone
+    0xede4d6, // warm pale sandstone
+    0xe4d9c9, // dusty desert tan
+    0xdad0c2, // weathered light grey-tan stone
+    0xf0e8dc, // pale wind-dusted quartz
   ];
 
   let idx = 0;
