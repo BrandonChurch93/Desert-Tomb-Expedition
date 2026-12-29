@@ -144,8 +144,13 @@ export const PROBE_SCRIPT = `(() => {
     try {
       if (sessT < 0) { for (const m of marks) if (m.label === 'session_start') sessT = m.t; }
       const key = rec.a + '|' + rec.s; if (key !== swKey) { swKey = key; swT = t; }
-      if (rec.esc) return;
       const dwell = t - swT;
+      // Lead order file 96 (Dec 28, ~9:47 PM), names pillars+fight+escape: pillars: Area 4, 1 s after the mirrors stand aligned.
+      // fight: Area 7, 1.5 s into the scorpion fight. escape: outside in the escape, 1.5 s into the Tomb Front run (or 0.7 s at the canyon mouth).
+      if (rec.esc) {
+        if (!stillDone.escape && STILLW.includes('escape') && ((rec.a === '2' && rec.s === 'escape_tomb_front' && dwell >= 1500) || (rec.a === '1' && rec.s === 'escape_canyon_mouth' && dwell >= 700))) { stillDone.escape = 1; marks.push({ t: Math.round(t), label: 'still_wanted_escape', tick: rec.tick, s: rec.s }); if (typeof window.__p494still === 'function') window.__p494still('escape', Math.round(t)); }
+        return;
+      }
       const fire = (name) => { stillDone[name] = 1; marks.push({ t: Math.round(t), label: 'still_wanted_' + name, tick: rec.tick, s: rec.s }); if (typeof window.__p494still === 'function') window.__p494still(name, Math.round(t)); };
       if (!stillDone.camp && STILLW.includes('camp') && rec.a === '1' && sessT >= 0 && t - sessT >= 1000) fire('camp');
       if (!stillDone.gallery && STILLW.includes('gallery') && rec.a === '7' && (rec.gt >= 1 || (rec.s === 'gallery_scorpion_fight' && dwell >= 1500))) fire('gallery');
@@ -154,6 +159,8 @@ export const PROBE_SCRIPT = `(() => {
       if (rec.gt >= 16 && gtT16 < 0) gtT16 = t;
       if (!stillDone.torchfirst && STILLW.includes('torchfirst') && gtT1 >= 0 && t - gtT1 >= 1500) fire('torchfirst');
       if (!stillDone.torchall && STILLW.includes('torchall') && gtT16 >= 0 && t - gtT16 >= 1500) fire('torchall');
+      if (!stillDone.pillars && STILLW.includes('pillars') && rec.a === '4' && rec.s === 'pillars_mirrors_aligned' && dwell >= 1000) fire('pillars');
+      if (!stillDone.fight && STILLW.includes('fight') && rec.a === '7' && rec.s === 'gallery_scorpion_fight' && dwell >= 1500) fire('fight');
       if (!stillDone.burial && STILLW.includes('burial') && rec.a === '8' && rec.s === 'burial_lid_open' && dwell >= 1000) fire('burial');
     } catch (e) { /* listening only */ }
   };
