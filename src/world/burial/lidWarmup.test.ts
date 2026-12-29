@@ -18,7 +18,7 @@ function findHookedBurialMesh(group: THREE.Group): THREE.Mesh {
 }
 
 describe('Ruling 538aw Task B: Burial sarcophagus interior time-sliced warm-up', () => {
-  it('warms at most 1 hidden sarcophagus interior mesh per frame for z < -108.8 and restores visibility in finally', async () => {
+  it('warms at most 1 hidden sarcophagus interior mesh per frame for z <= -104.0 and restores visibility in finally', async () => {
     const unit = buildBurialUnit({ seed: 1, tier: 'rough' });
     const scene = new THREE.Scene();
     scene.add(unit.group);
@@ -50,8 +50,8 @@ describe('Ruling 538aw Task B: Burial sarcophagus interior time-sliced warm-up',
 
     const cam = new THREE.PerspectiveCamera();
 
-    // Before warm-up window (z > -108.8): no-op.
-    cam.position.set(0, 1.6, -108.2);
+    // Before warm-up window (z > -104.0): no-op.
+    cam.position.set(0, 1.6, -103.5);
     cam.updateMatrixWorld(true);
     hooked.onBeforeRender(fakeRenderer, scene, cam, hooked.geometry, hooked.material as THREE.Material, unit.group);
     expect(compiled.length).toBe(0);

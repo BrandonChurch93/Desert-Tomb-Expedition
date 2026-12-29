@@ -584,7 +584,7 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     q.reset(); mesh.geometry.dispose(); mat.dispose();
   });
 
-  it('Order 495dq: prelinkCrossingOffscreenK14 disables xr.enabled, prelinks distinct material variants, and restores xr.enabled in finally', () => {
+  it('Order 495dq/251: prelinkCrossingOffscreenK14 disables xr.enabled, prelinks distinct material variants via compileAsync in XR, and restores xr.enabled in finally', async () => {
     const q = new EngineWarmupQueue();
     const scene = new THREE.Scene();
     const g2 = new THREE.Group(); g2.userData.areaId = '2';
@@ -601,30 +601,37 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
 
     let curTarget: THREE.WebGLRenderTarget | null = null;
     const xr = { enabled: true, isPresenting: true };
+    let syncCompileCalls = 0;
     const seen: Array<{ objName: string; xrEnabled: boolean; colorSpace: string | undefined }> = [];
     const renderer: WarmupRendererLike = {
       toneMapping: THREE.ACESFilmicToneMapping,
       xr,
       getRenderTarget: () => curTarget,
       setRenderTarget: (t) => { curTarget = t; },
-      compile: (obj) => {
-        seen.push({ objName: obj.name, xrEnabled: xr.enabled, colorSpace: curTarget?.texture.colorSpace });
+      compile: () => {
+        syncCompileCalls += 1;
         return new Set();
       },
-      compileAsync: (obj) => Promise.resolve(obj),
+      compileAsync: (obj) => {
+        seen.push({ objName: obj.name, xrEnabled: xr.enabled, colorSpace: curTarget?.texture.colorSpace });
+        return Promise.resolve(obj);
+      },
     };
-    // Order 240: in XR (isPresenting === true), prelinkCrossingOffscreenK14 drains at most
-    // 1 target per frame so entering Pillars never bursts 15-20 synchronous offscreen compiles.
-    for (let frameToken = 1; frameToken <= 3; frameToken++) {
+    // Order 240/251: in XR (isPresenting === true), prelinkCrossingOffscreenK14 drains at most
+    // 1 target per frame using compileAsync (0 synchronous compile() calls) on a persistent RT.
+    for (let frameToken = 1; frameToken <= 8 && seen.length < 3; frameToken++) {
       const before = seen.length;
       q.stepFrame({
         frameToken, renderer, scene, camera: new THREE.PerspectiveCamera(), worldRoot: new THREE.Group(),
         allowMainTargetFallback: true, activeRoomSlots: [{ id: 'pillarsBridgeK14', areaIds: ['5'], batchSize: 1 }],
       });
+      await Promise.resolve();
+      await Promise.resolve();
       expect(seen.length - before).toBeLessThanOrEqual(1);
       expect(xr.enabled).toBe(true);
       expect(curTarget).toBeNull();
     }
+    expect(syncCompileCalls).toBe(0);
     expect(seen).toContainEqual({ objName: 'holder_early', xrEnabled: false, colorSpace: THREE.LinearSRGBColorSpace });
     expect(seen).toContainEqual({ objName: 'holder_gallery', xrEnabled: false, colorSpace: THREE.LinearSRGBColorSpace });
     expect(seen).toContainEqual({ objName: 'hands_mesh', xrEnabled: false, colorSpace: THREE.LinearSRGBColorSpace });

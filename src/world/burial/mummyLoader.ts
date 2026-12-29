@@ -255,6 +255,17 @@ uniform float uBurialPileFireLit;`,
   }
 
   if (isMummy) {
+    finishBurialMummyLinenWeave(mat);
+  }
+
+  return mat;
+}
+
+/**
+ * Installs the custom Egyptian flax linen weave shader hook (`burial.mummy.linenWeave.v6`)
+ * on `burial_mummy_mat` (also used by boot warmup proxies so `burial_lid_open` hits the cache).
+ */
+export function finishBurialMummyLinenWeave(mat: THREE.MeshStandardMaterial): void {
     mat.customProgramCacheKey = () => 'burial.mummy.linenWeave.v6';
     mat.onBeforeCompile = (shader) => {
       shader.vertexShader = shader.vertexShader
@@ -370,9 +381,6 @@ uniform float uBurialPileFireLit;`,
           }`,
         );
     };
-  }
-
-  return mat;
 }
 
 /**

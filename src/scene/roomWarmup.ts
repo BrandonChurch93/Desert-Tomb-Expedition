@@ -3,6 +3,7 @@ import { realNowMs } from '../core/realtime';
 import { finishDoorwayMasonry } from '../world/escape/doorwayMasonry';
 import { finishGalleryDrifts } from '../world/escape/galleryDrifts';
 import { finishFallingBlocks, finishTopplingColumn } from '../world/escape/heroLoader';
+import { finishBurialMummyLinenWeave } from '../world/burial/mummyLoader';
 import { GALLERY_LIGHTING_CONFIG } from '../world/gallery/lighting';
 
 /**
@@ -848,6 +849,7 @@ export function buildEscapeHeroBootWarmupProxies(): { meshes: THREE.Object3D[]; 
       emissive: new THREE.Color(0x000000), emissiveIntensity: 0.0,
     });
     if (name === 'escape_hero_toppling_column_pbr') finishTopplingColumn(m);
+    if (name === 'burial_mummy_mat') finishBurialMummyLinenWeave(m);
     disposables.push(m);
     const mesh = new THREE.Mesh(g, m);
     mesh.name = `${name}_warmup_proxy`;
@@ -952,12 +954,14 @@ const VARIANT_KEYED_OFFSCREEN_MAT_NAMES = new Set([
   'tomb_prop_offering_bowl_pbr',
 ]);
 
-/** Pre-links offscreen (`tm0:k14`/`tm0:k0`) cube-face materials matching Gallery's `zoneCubeCamera` state (Orders 495dj, 495dq, 240). */
+/** Pre-links offscreen (`tm0:k14`/`tm0:k0`) cube-face materials matching Gallery's `zoneCubeCamera` state (Orders 495dj, 495dq, 240, 251). */
 function prelinkCrossingOffscreenK14(
   ctx: EngineWarmupStepContext,
   req: EngineRoomWarmupSlotRequest,
   alreadyPrelinked?: Set<string>,
   maxTargets = Infinity,
+  persistentRt?: THREE.WebGLRenderTarget,
+  onAsyncPromise?: (p: Promise<unknown>) => void,
 ): number {
   if (typeof ctx.renderer.setRenderTarget !== 'function' || typeof ctx.renderer.getRenderTarget !== 'function') return 0;
   const seen = alreadyPrelinked ?? new Set<string>();
@@ -982,8 +986,11 @@ function prelinkCrossingOffscreenK14(
     }
   });
   if (targets.length === 0) return 0;
-  const rt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType });
-  rt.texture.colorSpace = THREE.LinearSRGBColorSpace;
+  const inXr = ctx.renderer.xr?.isPresenting === true;
+  const useAsync = inXr && typeof ctx.renderer.compileAsync === 'function';
+  const ownsRt = !persistentRt;
+  const rt = persistentRt ?? new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType });
+  if (ownsRt) rt.texture.colorSpace = THREE.LinearSRGBColorSpace;
   const prevTarget = ctx.renderer.getRenderTarget();
   const prevTm = ctx.renderer.toneMapping;
   const xr = ctx.renderer.xr as { enabled?: boolean } | undefined;
@@ -991,6 +998,7 @@ function prelinkCrossingOffscreenK14(
   const prevXr = hadXrEnabled ? xr.enabled : undefined;
   const savedVis = revealHiddenAncestors(ctx.scene, targets);
   const savedMasks: Array<{ obj: THREE.Object3D; mask: number }> = [];
+  const asyncPromises: Array<Promise<unknown>> = [];
   try {
     req.onBeforeSlice?.();
     if (hadXrEnabled) xr.enabled = false;
@@ -998,7 +1006,12 @@ function prelinkCrossingOffscreenK14(
     ctx.renderer.toneMapping = THREE.NoToneMapping;
     for (const obj of targets) {
       if (obj.layers.mask === 0) { savedMasks.push({ obj, mask: obj.layers.mask }); obj.layers.mask = ctx.camera.layers.mask; }
-      ctx.renderer.compile(obj, ctx.camera, ctx.scene);
+      if (useAsync && typeof ctx.renderer.compileAsync === 'function') {
+        const p = ctx.renderer.compileAsync(obj, ctx.camera, ctx.scene);
+        if (p && typeof (p as Promise<unknown>).then === 'function') asyncPromises.push(p);
+      } else {
+        ctx.renderer.compile(obj, ctx.camera, ctx.scene);
+      }
     }
   } finally {
     req.onAfterSlice?.();
@@ -1007,7 +1020,10 @@ function prelinkCrossingOffscreenK14(
     ctx.renderer.setRenderTarget(prevTarget);
     for (const e of savedMasks) e.obj.layers.mask = e.mask;
     for (const e of savedVis) e.obj.visible = e.visible;
-    rt.dispose();
+    if (ownsRt && asyncPromises.length === 0) rt.dispose();
+  }
+  if (asyncPromises.length > 0 && onAsyncPromise) {
+    onAsyncPromise(Promise.all(asyncPromises));
   }
   return targets.length;
 }
@@ -1125,8 +1141,33 @@ export class EngineWarmupQueue {
   private pmremPrelinkDispose: (() => void) | null = null;
   private pmremPrelinked = false;
   private offscreenPrelinked = new Set<string>();
+  private offscreenRt: THREE.WebGLRenderTarget | null = null;
   private pendingTextureUploads: THREE.Texture[] = [];
   private queuedTextures = new WeakSet<THREE.Texture>();
+
+  private getOffscreenRt(): THREE.WebGLRenderTarget {
+    if (!this.offscreenRt) {
+      this.offscreenRt = new THREE.WebGLRenderTarget(2, 2, { type: THREE.HalfFloatType });
+      this.offscreenRt.texture.colorSpace = THREE.LinearSRGBColorSpace;
+    }
+    return this.offscreenRt;
+  }
+
+  private trackAsyncOffscreenCompile(p: Promise<unknown>): void {
+    const pending: PendingCompileSlice = {
+      slice: [],
+      done: false,
+      requiresMainTarget: false,
+      revealRoot: null,
+      allowHiddenAncestors: false,
+      onComplete: () => {},
+    };
+    this.pendingCompile = pending;
+    void p.then(
+      () => { pending.done = true; },
+      () => { pending.done = true; },
+    );
+  }
 
   /** Pre-compiles PMREMGenerator shaders once (ideally behind #loading in warmupHeadsetBoot, Order 240). */
   prelinkPmrem(renderer: WarmupRendererLike): void {
@@ -1299,6 +1340,8 @@ export class EngineWarmupQueue {
     this.pmremPrelinkDispose = null;
     this.pmremPrelinked = false;
     this.offscreenPrelinked.clear();
+    this.offscreenRt?.dispose();
+    this.offscreenRt = null;
     this.pendingTextureUploads = [];
     this.queuedTextures = new WeakSet<THREE.Texture>();
     this.pendingCompile = null;
@@ -1717,6 +1760,8 @@ export class EngineWarmupQueue {
           req,
           this.offscreenPrelinked,
           inXr ? 1 : Infinity,
+          inXr ? this.getOffscreenRt() : undefined,
+          inXr ? (p) => this.trackAsyncOffscreenCompile(p) : undefined,
         );
         const queued = new Set(state.queue);
         const hiddenToPrepend: THREE.Object3D[] = [];
@@ -1749,8 +1794,15 @@ export class EngineWarmupQueue {
         (req.id === 'burialK14' || req.id === 'pillarsBridgeK14') &&
         ctx.renderer.xr?.isPresenting === true
       ) {
-        // Order 240: in XR, drain remaining offscreen cube-face targets at most 1 per frame.
-        const offscreenCompiled = prelinkCrossingOffscreenK14(ctx, req, this.offscreenPrelinked, 1);
+        // Order 240/251: in XR, drain remaining offscreen cube-face targets at most 1 per frame via compileAsync.
+        const offscreenCompiled = prelinkCrossingOffscreenK14(
+          ctx,
+          req,
+          this.offscreenPrelinked,
+          1,
+          this.getOffscreenRt(),
+          (p) => this.trackAsyncOffscreenCompile(p),
+        );
         if (offscreenCompiled > 0) return offscreenCompiled;
       }
       if (state.cursor >= state.queue.length) {

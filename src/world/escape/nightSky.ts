@@ -2031,3 +2031,88 @@ export class EscapeNightAtmosphereController {
     this.nightFog = null;
   }
 }
+
+/**
+ * Idempotently installs the reversible `blend = 0` night-escape shader hooks on
+ * exterior Camp & Tomb Front materials ahead of time (behind `#loading` and before
+ * `escapeK14` warmup slices) so activating Night Escape at mask lift never invalidates
+ * compiled shaders on `front_canyon_rock`, `front_sand_drifts_lambert`, or
+ * `mat_desert_horizon_baked` (Order 251). All hooks are byte-identical at `blend = 0`.
+ */
+export function preinstallEscapeNightShaderHooks(scene: THREE.Scene): void {
+  const seenBasicRockMats = new Set<THREE.MeshBasicMaterial>();
+  for (const rockName of ['front_slot_canyon_walls', 'front_cliff_tie_ins']) {
+    const obj = scene.getObjectByName(rockName);
+    if (!obj) continue;
+    obj.traverse((node) => {
+      if (!(node instanceof THREE.Mesh)) return;
+      const mats = Array.isArray(node.material) ? node.material : [node.material];
+      for (const m of mats) {
+        if (m instanceof THREE.MeshBasicMaterial && !seenBasicRockMats.has(m)) {
+          seenBasicRockMats.add(m);
+          ensureUnlitNightMoonlight(m, 'rock');
+        }
+      }
+    });
+  }
+  for (const groundName of ['front_canyon_court_ground', 'camp_sand_ground']) {
+    const obj = scene.getObjectByName(groundName);
+    if (!obj) continue;
+    obj.traverse((node) => {
+      if (!(node instanceof THREE.Mesh)) return;
+      const mats = Array.isArray(node.material) ? node.material : [node.material];
+      for (const m of mats) {
+        if (m instanceof THREE.MeshBasicMaterial && !seenBasicRockMats.has(m)) {
+          ensureUnlitNightMoonlight(m, 'sand');
+        }
+      }
+    });
+  }
+  const farSand = scene.getObjectByName('exterior_desert_far_sand');
+  if (farSand) {
+    farSand.traverse((node) => {
+      if (!(node instanceof THREE.Mesh)) return;
+      const mats = Array.isArray(node.material) ? node.material : [node.material];
+      for (const m of mats) {
+        if (m instanceof THREE.MeshLambertMaterial) {
+          ensureUnlitNightMoonlight(m, 'farSand');
+        }
+      }
+    });
+  }
+  const campCliff = scene.getObjectByName('camp_cliff_ridge');
+  if (campCliff) {
+    campCliff.traverse((node) => {
+      if (!(node instanceof THREE.Mesh)) return;
+      const mats = Array.isArray(node.material) ? node.material : [node.material];
+      for (const m of mats) {
+        if (m instanceof THREE.MeshStandardMaterial || m instanceof THREE.MeshLambertMaterial) {
+          ensureUnlitNightMoonlight(m, 'campCliff');
+        }
+      }
+    });
+  }
+  for (const lateName of ['front_canyon_court_ground', 'front_sand_drifts_hero']) {
+    const lateObj = scene.getObjectByName(lateName);
+    if (!(lateObj instanceof THREE.Mesh)) continue;
+    const mats = Array.isArray(lateObj.material) ? lateObj.material : [lateObj.material];
+    for (const m of mats) {
+      if (m instanceof THREE.MeshLambertMaterial) {
+        ensureLitSandNightMoonlight(m);
+      }
+    }
+  }
+  const horizonObj = scene.getObjectByName('exterior_desert_horizon');
+  if (horizonObj) {
+    horizonObj.traverse((node) => {
+      if (!(node instanceof THREE.Mesh)) return;
+      const mats = Array.isArray(node.material) ? node.material : [node.material];
+      for (const m of mats) {
+        if (m instanceof THREE.MeshStandardMaterial) {
+          ensureHorizonStrataBreakup(m);
+        }
+      }
+    });
+  }
+}
+

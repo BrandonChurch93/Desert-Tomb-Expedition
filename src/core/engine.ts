@@ -17,6 +17,7 @@ import { installPlayableWebpResolver } from './playableWebp';
 import { initKtx2Runtime, setOnKtx2TextureReady } from './ktx2Runtime';
 import { installImageFetchRetry } from './imageFetchRetry';
 import { isVfxStillView, VFX_STILL_VIEWS } from '../world/shared/vfxStillViews';
+import { preinstallEscapeNightShaderHooks } from '../world/escape/nightSky';
 import { Sampler, jitterTable, EXTENSIONS_USED, type SampleJitter } from './sampler';
 import { applyClayOverrides, createClayMaterials, type ClayMaterials } from './clayMode';
 import { sha256Bytes } from './sha256';
@@ -420,6 +421,8 @@ export function installSessionLinearFogChunks(): void {
   }
 }
 
+const ESCAPE_LINEAR_WARMUP_FOG = new THREE.Fog(0x07090f, 12, 120);
+
 export class Engine {
   config: any; seed: number; preset: string; mode: string; sceneKind: SceneKind;
   tier: TierName = 'rough';
@@ -694,6 +697,9 @@ export class Engine {
       typeof window !== 'undefined' &&
       new URLSearchParams(window.location.search).get('sessionGrade') === '0';
     try {
+      // Order 251: install byte-identical blend=0 night-escape shader hooks on exterior materials
+      // before initial boot compile so Night Escape activation never invalidates compiled shaders.
+      preinstallEscapeNightShaderHooks(this.scene);
       r.setRenderTarget(null);
       r.toneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
       r.toneMappingExposure = this.sampler.exposure;
@@ -701,15 +707,13 @@ export class Engine {
       // Order 240: pre-compile PMREMGenerator shaders behind #loading so entering Hall of Pillars
       // after an early Enter VR never triggers a synchronous multi-shader PMREM compile mid-session.
       this.engineWarmup.prelinkPmrem(r);
-      // Order 250: pre-compile heavy Escape/Burial/Key Room hero proxies, boot-present offscreen
-      // cube-face materials (hands_forged_iron_holder_glb, explorer_hands/cuff), and Night Escape
-      // FogExp2 exterior variants (front_canyon_rock, front_sand_drifts_lambert,
-      // front_tomb_facade_lambert, mat_desert_horizon_baked) behind #loading at K=14.
+      // Order 250/251: pre-compile heavy Escape/Burial/Key Room hero proxies (including burial_mummy_mat
+      // linen-weave shader) and boot-present offscreen cube-face materials behind #loading at K=14.
       const prevBootFog = this.scene.fog;
       const bootProxies = buildEscapeHeroBootWarmupProxies();
       try {
         this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
-        // Main XR direct-framebuffer variants (current fog + null interior fog)
+        // Main XR direct-framebuffer variants (current linear fog + null interior fog)
         for (const proxy of bootProxies.meshes) {
           r.compile(proxy, this.camera, this.scene);
         }
@@ -719,11 +723,6 @@ export class Engine {
         }
         // Offscreen NoToneMapping cube-face variants (Gallery zoneCubeTarget)
         this.engineWarmup.prelinkBootOffscreenTargets(r, this.scene, this.camera, bootProxies.meshes);
-        // Night Escape FogExp2 exterior variants for Camp & Tomb Front (eliminates Bridge/Pillars escape hitches)
-        this.scene.fog = new THREE.FogExp2(0x07090f, 0.016);
-        r.setRenderTarget(null);
-        r.toneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
-        r.compile(this.scene, this.camera);
       } catch {
         // Non-fatal: Three.js falls back to first-draw compile.
       } finally {
@@ -3258,13 +3257,22 @@ export class Engine {
           onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
           onAfterSlice: () => this.pointLightPool?.restore(),
         });
+        let prevEscapeSliceFog: THREE.Fog | THREE.FogExp2 | null = null;
         slots.push({
           id: 'escapeK14',
           areaIds: ESCAPE_K14_WARMUP_AREAS,
           batchSize: roomBatch,
           includeHidden: true,
-          onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
-          onAfterSlice: () => this.pointLightPool?.restore(),
+          onBeforeSlice: () => {
+            preinstallEscapeNightShaderHooks(this.scene);
+            prevEscapeSliceFog = this.scene.fog;
+            this.scene.fog = ESCAPE_LINEAR_WARMUP_FOG;
+            this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true);
+          },
+          onAfterSlice: () => {
+            this.scene.fog = prevEscapeSliceFog;
+            this.pointLightPool?.restore();
+          },
         });
       }
     }
