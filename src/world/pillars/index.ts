@@ -40,6 +40,67 @@ import {
 
 const FLICKER_STREAM = hashString('pillars.oilTrough.flicker');
 
+/**
+ * Order 246: strip the three obsolete pre-Portal-1 doorway components baked into `hall_stonework.glb`
+ * (`pillars_carved_stonework`) at the Entry Ramp -> Hall of Pillars threshold (`z in [-28.52, -28.00]`):
+ *   - legacy threshold sill slab (`|x| <= 2.23`, `y in [-3.50, -3.445]`, `z in [-28.52, -28.00]`, 336 tris)
+ *   - legacy left/right inner jamb posts (`|x| in [1.825, 1.935]`, `y in [-3.50, 0.16]`, `z in [-28.39, -28.13]`, 208 tris)
+ * These superseded doorway pieces sat inside Portal 1 (`corridors_portals_major`) and caught the pale
+ * stonework albedo + `uUnlitCue` emissive lift, reading as bright inner-jamb and sill light-leak seams
+ * from both sides. All remaining Hall stonework (oil-trough curbs, column plinths, abaci, far door, oculus)
+ * lies strictly at `z <= -28.99` and is untouched.
+ */
+export function stripObsoleteRampEntryStonework(geometry: THREE.BufferGeometry): number {
+  const pos = geometry.getAttribute('position');
+  if (!pos || pos.count === 0) return 0;
+  const inObsoleteDoorway = (vi: number): boolean => {
+    const ax = Math.abs(pos.getX(vi));
+    const vy = pos.getY(vi);
+    const vz = pos.getZ(vi);
+    return ax <= 2.25 && vy >= -3.52 && vy <= 0.25 && vz >= -28.60 && vz <= -27.95;
+  };
+  const idx = geometry.getIndex();
+  if (idx) {
+    const src = idx.array;
+    const kept: number[] = [];
+    let stripped = 0;
+    for (let t = 0; t + 2 < src.length; t += 3) {
+      const a = src[t];
+      const b = src[t + 1];
+      const c = src[t + 2];
+      if (inObsoleteDoorway(a) && inObsoleteDoorway(b) && inObsoleteDoorway(c)) {
+        stripped++;
+      } else {
+        kept.push(a, b, c);
+      }
+    }
+    if (stripped > 0) {
+      const Arr = src instanceof Uint32Array ? Uint32Array : Uint16Array;
+      geometry.setIndex(new THREE.BufferAttribute(new Arr(kept), 1));
+      geometry.computeBoundingBox();
+      geometry.computeBoundingSphere();
+    }
+    return stripped;
+  }
+  let stripped = 0;
+  for (let t = 0; t + 2 < pos.count; t += 3) {
+    if (inObsoleteDoorway(t) && inObsoleteDoorway(t + 1) && inObsoleteDoorway(t + 2)) {
+      const x = pos.getX(t);
+      const y = pos.getY(t);
+      const z = pos.getZ(t);
+      pos.setXYZ(t + 1, x, y, z);
+      pos.setXYZ(t + 2, x, y, z);
+      stripped++;
+    }
+  }
+  if (stripped > 0) {
+    pos.needsUpdate = true;
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+  }
+  return stripped;
+}
+
 export interface PillarsBuildOptions {
   readonly seed?: number;
   readonly tier?: PillarsTier;
@@ -775,6 +836,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         m.material = mat;
         m.castShadow = false;
         m.receiveShadow = true;
+        stripObsoleteRampEntryStonework(m.geometry);
         geoms.push(m.geometry);
       });
       group.add(sceneObj);
