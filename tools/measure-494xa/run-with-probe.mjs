@@ -63,6 +63,10 @@ const PAGE_QUERY = process.env.DTE_PAGE_QUERY || ''; meta.pageQuery = PAGE_QUERY
 // DTE_PROMPTS=1 (Lead order file 91, Dec 28 8:37 PM): the floating world messages that stand in the scene while the headset
 // session presents are noted with their text (probe.mjs, readPrompts). It needs the scene hook, so that is put in too.
 const PROMPTS = process.env.DTE_PROMPTS === '1'; meta.promptRun = PROMPTS;
+// DTE_STILLWANT=camp+gallery+burial (Lead order file 92, Dec 28 9:01 PM): one unmarked still of the page (the window's own
+// size) at each wanted moment of the headset session; the probe says when (probe.mjs, wantStill). Each still is listed
+// in stillsWanted with the page clock at the call and the ms it took, so a long frame beside it can be told apart.
+const STILLWANT = (process.env.DTE_STILLWANT || '').split(/[;+]/).filter(Boolean); if (STILLWANT.length) meta.stillsWanted = [];
 // Lead order file 77 (Dec 28, 5:11 PM): when the address carries sessionReport=1, the game's own "Session report" (the
 // link under the Enter VR card; off by default under webdriver) is read at the end: first as it stands with the session
 // still on, then after the session is ended by the page's own button (as tools/lib/emulator.mjs exit() does), then
@@ -226,7 +230,8 @@ chromium.launch = async (opts) => {
         };
       }
       if (PAGE_QUERY) { const goto0 = p.goto.bind(p); p.goto = (url, o) => goto0(String(url) + (String(url).includes('?') ? '&' : '?') + PAGE_QUERY, o); }
-      await p.addInitScript({ content: ((HOOK || PROMPTS) ? SCENE_HOOK : '') + (PROMPTS ? 'window.__P494_PROMPTS__ = true;\n' : '') + (CAUSE ? 'window.__P494_CAUSE__ = true;\n' : '') + (SPLIT ? `window.__P494_SPLIT__ = ${JSON.stringify(SPLIT)};\n` : '') + (NOCLEAR ? "(() => { const t = setInterval(() => { if (window.__EMU__) { window.__EMU__.frameClearEnabled = false; window.__P494_NOCLEAR_SET__ = true; clearInterval(t); } }, 5); })();\n" : '') + PROBE_SCRIPT });
+      if (STILLWANT.length) { try { await p.exposeFunction('__p494still', (name, t) => { own.run('probe', async () => { const t0 = Date.now(); const file = `still-${String(name).replace(/[^a-z0-9]/gi, '')}.png`; try { await p.screenshot({ path: join(OUT, file), timeout: 15000 }); meta.stillsWanted.push({ file, name, pageMs: t, tookMs: Date.now() - t0 }); } catch (e) { meta.stillsWanted.push({ name, pageMs: t, error: String(e.message || e).slice(0, 200) }); } }); }); } catch (e) { meta.stillWantError = String(e.message || e).slice(0, 200); } }
+      await p.addInitScript({ content: (STILLWANT.length ? `window.__P494_STILLWANT__ = ${JSON.stringify(STILLWANT)};\n` : '') + ((HOOK || PROMPTS) ? SCENE_HOOK : '') + (PROMPTS ? 'window.__P494_PROMPTS__ = true;\n' : '') + (CAUSE ? 'window.__P494_CAUSE__ = true;\n' : '') + (SPLIT ? `window.__P494_SPLIT__ = ${JSON.stringify(SPLIT)};\n` : '') + (NOCLEAR ? "(() => { const t = setInterval(() => { if (window.__EMU__) { window.__EMU__.frameClearEnabled = false; window.__P494_NOCLEAR_SET__ = true; clearInterval(t); } }, 5); })();\n" : '') + PROBE_SCRIPT });
       if (CAUSE && !tracing) { try { await browser.startTracing(p, { categories: LT ? ['-*', 'devtools.timeline', 'disabled-by-default-v8.cpu_profiler', 'blink.user_timing'] : ['-*', 'v8', 'disabled-by-default-v8.gc', 'disabled-by-default-v8.compile', 'blink.user_timing'] }); tracing = true; } catch (e) { meta.traceError = String(e.message || e).slice(0, 200); } }
       if (LT) {
         const wrap = (obj, name, tag) => { const f0 = obj && obj[name]; if (typeof f0 !== 'function') return; obj[name] = function (...a) {

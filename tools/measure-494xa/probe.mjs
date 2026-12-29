@@ -132,6 +132,25 @@ export const PROBE_SCRIPT = `(() => {
       };
     } catch (e) { promptErr = String(e && e.message || e).slice(0, 120); }
   }
+  // Still run only (window.__P494_STILLWANT__ set by the test, env DTE_STILLWANT=camp+gallery+burial; Lead order file 92):
+  // the probe says when a wanted moment of the headset session is reached, and the test then takes one unmarked still of
+  // the page. camp: 1 s after the session began, in Area 1. gallery: in Area 7, when a wall torch is lit, or 1.5 s into
+  // the scorpion fight. burial: in Area 8, 1 s after the lid stands open (the mask lies in sight). Never in the escape.
+  const STILLW = Array.isArray(window.__P494_STILLWANT__) ? window.__P494_STILLWANT__ : null; const stillDone = {};
+  let swKey = '', swT = 0, sessT = -1;
+  const wantStill = (t, rec) => {
+    if (!STILLW || !presenting) return;
+    try {
+      if (sessT < 0) { for (const m of marks) if (m.label === 'session_start') sessT = m.t; }
+      const key = rec.a + '|' + rec.s; if (key !== swKey) { swKey = key; swT = t; }
+      if (rec.esc) return;
+      const dwell = t - swT;
+      const fire = (name) => { stillDone[name] = 1; marks.push({ t: Math.round(t), label: 'still_wanted_' + name, tick: rec.tick, s: rec.s }); if (typeof window.__p494still === 'function') window.__p494still(name, Math.round(t)); };
+      if (!stillDone.camp && STILLW.includes('camp') && rec.a === '1' && sessT >= 0 && t - sessT >= 1000) fire('camp');
+      if (!stillDone.gallery && STILLW.includes('gallery') && rec.a === '7' && (rec.gt >= 1 || (rec.s === 'gallery_scorpion_fight' && dwell >= 1500))) fire('gallery');
+      if (!stillDone.burial && STILLW.includes('burial') && rec.a === '8' && rec.s === 'burial_lid_open' && dwell >= 1000) fire('burial');
+    } catch (e) { /* listening only */ }
+  };
   const readPrompts = (t, rec) => {
     if (!PROMPTS || !presenting) return;
     try {
@@ -274,6 +293,7 @@ export const PROBE_SCRIPT = `(() => {
       }
       rec.p = presenting;
       readPrompts(t, rec);
+      wantStill(t, rec);
     } catch (e) { rec.err = String(e && e.message || e).slice(0, 80); }
     const prev = samples[cur];
     if (prev && prev.a === rec.a && prev.s === rec.s && prev.p === rec.p && prev.esc === rec.esc && prev.mask === rec.mask && prev.mw === rec.mw && prev.gt === rec.gt && prev.sc === rec.sc && prev.sh === rec.sh) { prev.z = rec.z; prev.x = rec.x; prev.tick = rec.tick; return; }
