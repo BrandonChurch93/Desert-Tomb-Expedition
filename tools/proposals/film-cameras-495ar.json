@@ -313,11 +313,78 @@
       "ticks": 240,
       "stillTick": 20980,
       "basis": "Mask at 0, -2.475, -111.188 (world/layout.json); lid fully aside at tick 20,951, mask lifted at 20,997, the walker at -1.312, -110.25 to -111.125 (MEASURED)."
+    },
+    {
+      "id": "T-I",
+      "shot": "m2-s2",
+      "room": "Tomb Front (area 2)",
+      "shows": "The door seal close, from the walker's right shoulder, the lit torch in its holder at the right edge: the bronze sun disc is seated and turned (tick 4,751) and the slab starts down with it (4,760).",
+      "startPos": [
+        1.05,
+        1.15,
+        2.9
+      ],
+      "endPos": [
+        0.75,
+        1.05,
+        2.2
+      ],
+      "startLookAt": [
+        0.0,
+        0.9,
+        0.32
+      ],
+      "endLookAt": [
+        0.0,
+        0.9,
+        0.32
+      ],
+      "vfovDeg": 40.0,
+      "move": "one straight move from start to end, eased in and out (the rule of sampleFilmShotCamera)",
+      "moveLengthM": 0.77,
+      "firstTick": 4500,
+      "lastTick": 4859,
+      "ticks": 360,
+      "basis": "The seal socket rests at [0, 0.9, 0.32] (src/world/front/geometry.ts); the walker stands at [0, -0.1, 1.1] and is not drawn under a set camera. Order 200(b)."
+    },
+    {
+      "id": "S12",
+      "shot": "m9-s1",
+      "room": "Gallery of Kings in collapse (area 9)",
+      "shows": "The film camera S12 with a shorter move: from the same start down the aisle, stopping about 4 m short of where a column comes to lean across the aisle, so the fall is seen ahead and nothing crosses the lens.",
+      "startPos": [
+        0.45,
+        -1.65,
+        -103.5
+      ],
+      "endPos": [
+        0.45,
+        -1.65,
+        -99.5
+      ],
+      "startLookAt": [
+        0.0,
+        -1.75,
+        -90.0
+      ],
+      "endLookAt": [
+        0.0,
+        -1.75,
+        -86.0
+      ],
+      "vfovDeg": 57.59,
+      "move": "one straight move from start to end, eased in and out (the rule of sampleFilmShotCamera)",
+      "moveLengthM": 4.0,
+      "firstTick": 21216,
+      "lastTick": 21575,
+      "ticks": 360,
+      "basis": "Through filmShots.ts S12 (end z -95.0) the leaning column filled the lens at ticks 21,437 to 21,449 and 21,484 to 21,491 (film frames at 143.8, 144.5 s of take 939). Order 200(a)."
     }
   ],
   "findings": [
     "The hand, the carried tools and the performer are not drawn under a set camera: a tool simply leaves the crate on its tick (seen on the stills of T-B and T-C).",
     "Shots m7-s2, m7-s3 and m7-s4 fall before the walk lights any wall torch of the Gallery; see the 'light' line of T-D, T-E and LOOK.",
     "No two proposals share a tick. Each first tick is later than the last tick of the shot before it in the cut list."
-  ]
+  ],
+  "order200": "Order 200 (lead, Dec 29): two cameras added for the film preview. T-I gives shot m2-s2 its own picture (the cut list's S02 showed the same front for shots m2-s1 and m2-s2). S12 here stands in for the film camera S12 of src/capture/filmShots.ts in a film take (a name found in this file wins): the same start, a shorter move, so the camera stops before the fallen column it used to pass through. Places CHOSEN by Gallery Hall; the clear path MEASURED at 90 ticks of the shot (every 4th, 320x180, rough tier, this box)."
 }

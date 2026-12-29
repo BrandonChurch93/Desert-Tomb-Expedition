@@ -39,6 +39,13 @@
 //                are not drawn; the page is told so each time it opens (window.__DTE__.setWorldWords(false)), the
 //                run stops if the page does not answer that they are off, and the record says so. Without this flag
 //                the words are drawn as the game draws them
+//   --film-fill  a film take (Order 200): the film's fill light at this strength (a number above 0), for a shot the
+//                walk shows before it lights the room; the page is told so each time it opens
+//                (window.__DTE__.setFilmFill), the run stops if the page does not answer that strength, and the
+//                record says so. Without this flag no light is added: the room is as dark as the game has it
+//   --move-part  a:b (Order 200): the piece shows the part a to b of its camera's move (0 its start, 1 its end)
+//                instead of the whole move, so the shots of one camera can share one move and not each start it
+//                again. With one camera only (--camera, not --cuts)
 //   --camera-file a JSON file of proposed cameras ({ "cameras": [{ "id", "startPos", "endPos", "startLookAt",
 //                "endLookAt", "vfovDeg" }] }), sampled by the same rule as the film cameras; a name found there wins
 //
@@ -215,6 +222,19 @@ export function moveT(cut, tick) {
   return t < 0 ? 0 : t > 1 ? 1 : t;
 }
 
+/** Order 200: --move-part a:b, the part of a camera's move one piece shows; 0 <= a < b <= 1. */
+export function parseMovePart(text) {
+  const m = /^(0|1|0?\.\d+):(0|1|0?\.\d+)$/.exec(String(text).trim());
+  const a = m ? Number(m[1]) : NaN; const b = m ? Number(m[2]) : NaN;
+  if (!m || !(a >= 0 && b <= 1 && a < b)) throw new Error(`record-walk: --move-part wants a:b with 0 <= a < b <= 1, for example 0:0.5 (got "${text}")`);
+  return [a, b];
+}
+
+/** Order 200: where along the whole move a piece stands that shows only a part of it; without a part, t itself (bit for bit). */
+export function partT(part, t) {
+  return part ? part[0] + (part[1] - part[0]) * t : t;
+}
+
 /** The ticks a camera's move is laid over: the frames of the same ticks drawn at moveFps (at least one). */
 export function planMoveTicks({ ticks, moveFps, tickHz, fromTick = 0 }) {
   if (!Number.isFinite(moveFps) || moveFps <= 0) throw new Error(`record-walk: --move-fps must be a number above 0 (got ${moveFps})`);
@@ -315,6 +335,10 @@ export async function main(argv = process.argv.slice(2)) {
   const kingsSchedule = a['kings-schedule'] ? readKingsSchedule(resolve(String(a['kings-schedule']))) : null;
   const noWords = a['no-words'] === true;
   if (a['no-words'] !== undefined && !noWords) throw new Error(`record-walk: --no-words takes no value (got "${a['no-words']}")`);
+  const filmFill = a['film-fill'] !== undefined ? Number(a['film-fill']) : null;
+  if (filmFill !== null && !(Number.isFinite(filmFill) && filmFill > 0)) throw new Error(`record-walk: --film-fill must be a number above 0 (got "${a['film-fill']}")`);
+  const movePart = a['move-part'] !== undefined ? parseMovePart(a['move-part']) : null;
+  if (movePart && (a.cuts !== undefined || !anyCamera)) throw new Error('record-walk: --move-part goes with one film camera (--camera <name>), not with --cuts or the walker\'s eye');
   const minDrawSeconds = a['min-draw-seconds'] !== undefined ? Number(a['min-draw-seconds']) : null;
   if (minDrawSeconds !== null && (!Number.isFinite(minDrawSeconds) || minDrawSeconds <= 0)) {
     throw new Error(`record-walk: --min-draw-seconds must be a positive number (got ${a['min-draw-seconds']})`);
@@ -351,6 +375,10 @@ export async function main(argv = process.argv.slice(2)) {
       await page.goto(`${server.url}?mode=capture&tier=${tier}&scene=blockout${seed === null ? '' : `&seed=${seed}`}`);
       await page.evaluate(() => window.__DTE__.ready);
       await call('setFormat', size.width, size.height, fps);
+      if (filmFill !== null) {
+        const held = await page.evaluate((v) => (typeof window.__DTE__.setFilmFill === 'function' ? window.__DTE__.setFilmFill(v) : 'no setFilmFill in this page'), filmFill);
+        if (held !== filmFill) throw new Error(`record-walk: --film-fill: the page did not set the fill light to ${filmFill} (it answered ${JSON.stringify(held)})`);
+      }
       if (noWords) {
         const shown = await page.evaluate(() => (typeof window.__DTE__.setWorldWords === 'function' ? window.__DTE__.setWorldWords(false) : 'no setWorldWords in this page'));
         if (shown !== false) throw new Error(`record-walk: --no-words: the page did not turn the floating words off (it answered ${JSON.stringify(shown)})`);
@@ -386,7 +414,8 @@ export async function main(argv = process.argv.slice(2)) {
     // The one place a film camera is set for frame k of the piece: for a frame that is kept and for the lead-in alike.
     const setEye = async (cut, k) => {
       const t = moveT(cut, plan[k]);
-      const cam = fileCameras.has(cut.name) ? sampleFileCamera(fileCameras.get(cut.name), t) : await call('filmCamera', cut.name, t);
+      const at = partT(movePart, t); // Order 200: the part of the move this piece shows; without --move-part, t itself
+      const cam = fileCameras.has(cut.name) ? sampleFileCamera(fileCameras.get(cut.name), at) : await call('filmCamera', cut.name, at);
       if (!cam) throw new Error(`record-walk: no camera is named "${cut.name}" (frame ${k}, tick ${plan[k]})`);
       await call('setCamera', cam.pos, cam.lookAt, cam.vfovDeg);
       cameraSet = true;
@@ -488,6 +517,10 @@ export async function main(argv = process.argv.slice(2)) {
     }
     if (!guardFail) {
       endState = await snap();
+      if (filmFill !== null) {
+        const held = await page.evaluate(() => (typeof window.__DTE__.filmFill === 'function' ? window.__DTE__.filmFill() : null));
+        if (held !== filmFill) throw new Error(`record-walk: --film-fill: at the end of the run the page's fill light is ${JSON.stringify(held)}, not ${filmFill}`);
+      }
       if (noWords) {
         const w = await page.evaluate(() => (typeof window.__DTE__.worldWords === 'function' ? window.__DTE__.worldWords() : null));
         if (!w || w.groupShown !== false) throw new Error(`record-walk: --no-words: at the end of the run the page's floating words are ${w ? 'drawn again' : 'not readable'}`);
@@ -510,6 +543,8 @@ export async function main(argv = process.argv.slice(2)) {
     codeHash: code,
     tier, seed, size: `${size.width}x${size.height}`, fps, tickHz, fromTick, ticks,
     cameraPlacedBy: 'tick', moveFps,
+    filmFill: filmFill !== null ? { strength: filmFill, note: 'a film-only fill light (--film-fill, Order 200); the game has none' } : 'none: lit as the game lights it',
+    movePart: movePart ? { from: movePart[0], to: movePart[1], note: 'the part of the camera\'s move this piece shows (--move-part, Order 200)' } : 'the whole move',
     floatingWords: noWords ? 'not drawn (--no-words, Order 197)' : 'drawn as the game draws them',
     framesAsked: drawn.length,
     framesWritten: written,

@@ -89,7 +89,7 @@ describe('the film plan, from the cut list, the config and the shot map', () => 
 
 describe('a drawn piece against the plan', () => {
   const p = plan(); const piece = p.pieces[17];
-  const good = () => ({ framesAsked: piece.frames, framesWritten: piece.frames, pageErrors: [], firstFrameTick: piece.firstTick, lastFrameTick: piece.lastFrameTick, eyes: [{ name: piece.eye }], fps: p.fps, tickHz: p.tickHz, size: p.size, tier: p.tier, fromTick: piece.firstTick, codeHash: 'c', seed: null, renderer: 'r', pieceStart: { starts: [{ tick: piece.firstTick, wrong: [] }] } });
+  const good = () => ({ framesAsked: piece.frames, framesWritten: piece.frames, pageErrors: [], firstFrameTick: piece.firstTick, lastFrameTick: piece.lastFrameTick, eyes: [{ name: piece.eye }], fps: p.fps, tickHz: p.tickHz, size: p.size, tier: p.tier, fromTick: piece.firstTick, codeHash: 'c', seed: null, renderer: 'r', pieceStart: { starts: [{ tick: piece.firstTick, wrong: [] }] }, ...(piece.fill === null ? {} : { filmFill: { strength: piece.fill } }), ...(piece.movePart === null ? {} : { movePart: { from: piece.movePart[0], to: piece.movePart[1] } }) }); // Order 200: the row's fill and part of the move
   it('passes a record that matches and names what is wrong in one that does not', () => {
     expect(checkPieceRecord(piece, good(), p, { kingsExpected: true })).toEqual([]);
     expect(checkPieceRecord(piece, { ...good(), framesWritten: piece.frames - 1 }, p).length).toBe(1);
