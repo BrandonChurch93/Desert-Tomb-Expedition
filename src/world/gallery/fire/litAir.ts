@@ -9,6 +9,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { GALLERY_AREA_ID, GALLERY_BOUNDS, GALLERY_TORCHES, GALLERY_UNIT } from '../spec';
 import { type TorchFireState } from './flicker';
 import { arrivalFade, readOnTheSide } from '../sideReads';
+import { getSubpixelGrid } from '../../../core/subpixelGrid';
 
 const LIT_AIR_MOTES_URL = '/assets/gallery/air/lit_air_mote_cards.glb';
 
@@ -1039,11 +1040,9 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   let moteGridRead = false;
   motePoints.onBeforeRender = (renderer) => {
     if (!moteGridRead) {
-      // the rasterizer's own sub-pixel grid, read once
+      // the rasterizer's own sub-pixel grid, cached once before Enter VR
       moteGridRead = true;
-      const gl = renderer.getContext();
-      const bits = gl.getParameter(gl.SUBPIXEL_BITS) as number | null;
-      if (typeof bits === 'number' && bits >= 1 && bits <= 12) moteMat.uniforms.uGrid!.value = 2 ** bits;
+      moteMat.uniforms.uGrid!.value = getSubpixelGrid(renderer);
     }
     renderer.getCurrentViewport(moteViewport);
     (moteMat.uniforms.uViewport!.value as THREE.Vector4).copy(moteViewport);
@@ -1335,11 +1334,9 @@ export function createGalleryLitAir(seed: number): GalleryLitAirRig {
   let emberGridRead = false;
   emberPoints.onBeforeRender = (renderer) => {
     if (!emberGridRead) {
-      // the rasterizer's own sub-pixel grid, read once
+      // the rasterizer's own sub-pixel grid, cached once before Enter VR
       emberGridRead = true;
-      const gl = renderer.getContext();
-      const bits = gl.getParameter(gl.SUBPIXEL_BITS) as number | null;
-      if (typeof bits === 'number' && bits >= 1 && bits <= 12) emberMat.uniforms.uGrid!.value = 2 ** bits;
+      emberMat.uniforms.uGrid!.value = getSubpixelGrid(renderer);
     }
     renderer.getCurrentViewport(emberViewport);
     (emberMat.uniforms.uViewport!.value as THREE.Vector4).copy(emberViewport);

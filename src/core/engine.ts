@@ -12,6 +12,7 @@ import { World } from '@iwsdk/core';
 import * as THREE from 'three';
 import { PILLARS_TREASURY_STILL_CAMERAS } from '../world/pillarsTreasury/blenderAssets';
 import { FixedClock } from './clock';
+import { readSubpixelGrid } from './subpixelGrid';
 import { installPlayableWebpResolver } from './playableWebp';
 import { installImageFetchRetry } from './imageFetchRetry';
 import { isVfxStillView, VFX_STILL_VIEWS } from '../world/shared/vfxStillViews';
@@ -524,6 +525,7 @@ export class Engine {
     const gl = r.getContext() as WebGL2RenderingContext;
     const dbg = gl.getExtension('WEBGL_debug_renderer_info'); // read for info() only; nothing is drawn with it
     this.gl = { renderer: dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : String(gl.getParameter(gl.RENDERER)), maxTextureSize: gl.getParameter(gl.MAX_TEXTURE_SIZE) };
+    readSubpixelGrid(gl);
     this.sampler = new Sampler(r);
 
     if (this.sceneKind === 'heavy-test') {

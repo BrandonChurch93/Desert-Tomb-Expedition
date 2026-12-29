@@ -14,6 +14,7 @@
 
 import * as THREE from 'three';
 import { getSharedFlameMaps } from '../../../hands/flameMaps';
+import { getSubpixelGrid } from '../../../core/subpixelGrid';
 import { GALLERY_LIGHTING_CONFIG } from '../lighting';
 import { GALLERY_AREA_ID, GALLERY_TORCHES, GALLERY_UNIT } from '../spec';
 import { evaluateGalleryTorchFire, hash01, TORCH_CATCH_TICKS, type TorchFireState } from './flicker';
@@ -999,11 +1000,9 @@ export function createGalleryTorchFires(
   let sparkGridRead = false;
   sparkCards.onBeforeRender = (renderer) => {
     if (!sparkGridRead) {
-      // the rasterizer's own sub-pixel grid, read once
+      // the rasterizer's own sub-pixel grid, cached once before Enter VR
       sparkGridRead = true;
-      const gl = renderer.getContext();
-      const bits = gl.getParameter(gl.SUBPIXEL_BITS) as number | null;
-      if (typeof bits === 'number' && bits >= 1 && bits <= 12) sparkMat.uniforms.uGrid.value = 2 ** bits;
+      sparkMat.uniforms.uGrid.value = getSubpixelGrid(renderer);
     }
     renderer.getCurrentViewport(sparkViewport);
     (sparkMat.uniforms.uViewport.value as THREE.Vector4).copy(sparkViewport);
