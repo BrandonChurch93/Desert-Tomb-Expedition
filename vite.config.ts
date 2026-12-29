@@ -71,6 +71,11 @@ function shippedNotices() {
           }
         }
       }
+      for (const rel of ['basis/basis_transcoder.js', 'basis/basis_transcoder.wasm']) {
+        if (existsSync(join(fileURLToPath(new URL('./public', import.meta.url)), rel))) {
+          assetNames.push(rel);
+        }
+      }
       const records = collectShippedNotices([...dirs], { assetNames });
       this.emitFile({
         type: 'asset',
