@@ -663,14 +663,45 @@ export function evaluateDoorSealGate(
 }
 
 /**
+ * Wrap long floating world-space messages into at most two balanced centered lines so wide cues
+ * (like the Gallery Scorpion cue) stay well inside each Quest 3 eye's stereo FOV at 1.0–1.5 m.
+ */
+export function wrapFloatingMessageLines(text: string, maxCharsPerLine = 46): string[] {
+  const trimmed = text.trim();
+  if (trimmed.length <= maxCharsPerLine) return [trimmed];
+  const semi = trimmed.indexOf('; ');
+  if (semi > 0 && semi + 1 < trimmed.length - 1) {
+    return [trimmed.slice(0, semi + 1).trim(), trimmed.slice(semi + 2).trim()];
+  }
+  const mid = Math.floor(trimmed.length / 2);
+  let split = -1;
+  let bestDist = Infinity;
+  for (let i = 1; i < trimmed.length - 1; i++) {
+    if (trimmed[i] === ' ') {
+      const dist = Math.abs(i - mid);
+      if (dist < bestDist) {
+        bestDist = dist;
+        split = i;
+      }
+    }
+  }
+  if (split <= 0) return [trimmed];
+  return [trimmed.slice(0, split).trim(), trimmed.slice(split + 1).trim()];
+}
+
+/**
  * Create a Three.js world-space floating words sprite for a message.
  * Plain serif letters in warm white with a soft dark shadow; NO panel, box, or card; zero sound.
+ * Drawn last with depthTest: false so scene geometry, held tools, and headset hands never cover the text.
  * Safe in headless/Node environments (falls back to a minimal transparent sprite without DOM canvas).
  */
 export function createFloatingWordSprite(placement: WorldMessagePlacement): THREE.Sprite {
   let texture: THREE.Texture | null = null;
+  const lines = wrapFloatingMessageLines(placement.text);
+  const specH = MESSAGE_CANVAS_SPEC.canvasHeightPx;
+  const lineStepPx = Math.round(specH * 0.68);
+  let canvasHeightPx: number = lines.length > 1 ? specH + (lines.length - 1) * lineStepPx : specH;
   let aspect = 4;
-  let canvasHeightPx: number = MESSAGE_CANVAS_SPEC.canvasHeightPx;
 
   if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
     if (document.fonts && !isMessageFontLoadedInBrowser()) {
@@ -680,18 +711,16 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
     }
 
     const canvas = document.createElement('canvas');
-    const { fontPx, padX, canvasHeightPx: specH, shadowScale, shadowOffsetYPx, minAnisotropy } =
-      MESSAGE_CANVAS_SPEC;
+    const { fontPx, padX, shadowScale, shadowOffsetYPx, minAnisotropy } = MESSAGE_CANVAS_SPEC;
     const fontSpec = `${MESSAGE_FONT_WEIGHT} ${fontPx}px ${placement.style.fontFamily}`;
     const ctx = canvas.getContext('2d');
     if (ctx) {
       ctx.font = fontSpec;
-      const metrics = ctx.measureText(placement.text);
-      const w = Math.max(256, Math.ceil(metrics.width + padX * 2));
-      const h = specH;
+      const maxLineW = Math.max(...lines.map((ln) => ctx.measureText(ln).width));
+      const w = Math.max(256, Math.ceil(maxLineW + padX * 2));
+      const h = canvasHeightPx;
       canvas.width = w;
       canvas.height = h;
-      canvasHeightPx = h;
       aspect = w / h;
 
       // Clear transparent canvas — NO panel, box, or card.
@@ -709,11 +738,15 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
       ctx.shadowOffsetX = 0;
       ctx.shadowOffsetY = shadowOffsetYPx;
       ctx.fillStyle = placement.style.color;
-      if (placement.strongShadow) {
-        // Fallback stronger soft shadow over bright sunlit sand/sky — still plain floating letters, never a card.
-        ctx.fillText(placement.text, w / 2, h / 2);
+      const startY = h / 2 - ((lines.length - 1) * lineStepPx) / 2;
+      for (let i = 0; i < lines.length; i++) {
+        const ly = startY + i * lineStepPx;
+        if (placement.strongShadow) {
+          // Fallback stronger soft shadow over bright sunlit sand/sky — still plain floating letters, never a card.
+          ctx.fillText(lines[i], w / 2, ly);
+        }
+        ctx.fillText(lines[i], w / 2, ly);
       }
-      ctx.fillText(placement.text, w / 2, h / 2);
 
       texture = new THREE.CanvasTexture(canvas);
       texture.colorSpace = THREE.SRGBColorSpace;
@@ -728,12 +761,14 @@ export function createFloatingWordSprite(placement: WorldMessagePlacement): THRE
   const material = new THREE.SpriteMaterial({
     map: texture,
     transparent: true,
-    depthTest: true,
+    depthTest: false,
     depthWrite: false,
   });
   const sprite = new THREE.Sprite(material);
+  sprite.renderOrder = 999;
   const lineH = placement.style.worldLineHeightM;
-  sprite.scale.set(lineH * aspect, lineH, 1);
+  const worldH = lineH * (canvasHeightPx / specH);
+  sprite.scale.set(worldH * aspect, worldH, 1);
   sprite.position.set(
     placement.worldPosition[0],
     placement.worldPosition[1],

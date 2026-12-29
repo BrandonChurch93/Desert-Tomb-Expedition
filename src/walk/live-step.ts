@@ -1600,8 +1600,8 @@ export function liveInteractionPrompts(
     if (showScorpionCue) {
       const fx = -Math.sin(w.yaw);
       const fz = -Math.cos(w.yaw);
-      const y = w.y + eyeHeightM - 0.15;
-      const d = clearReadDistanceM(w.x, y, w.z, fx, fz);
+      const y = w.y + eyeHeightM - 0.04;
+      const d = Math.min(1.25, clearReadDistanceM(w.x, y, w.z, fx, fz));
       out.push({
         thing: 'torch',
         kind: 'leftBehind',

@@ -12,6 +12,7 @@ import {
   MESSAGE_VISUAL_STYLE,
   PRIMARY_TOOL_IDS,
   createFloatingWordSprite,
+  wrapFloatingMessageLines,
   DROPPED_THING_REACH,
   DROPPED_WORDS_ABOVE_M,
   createToolSystemState,
@@ -187,5 +188,28 @@ describe('src/hands/tools.ts', () => {
     const phase2CapRatio = (64 * 0.7) / Math.ceil(64 * 1.4 + 28 * 2);
     const currentCapRatio = (MESSAGE_CANVAS_SPEC.fontPx * 0.7) / MESSAGE_CANVAS_SPEC.canvasHeightPx;
     expect(currentCapRatio).toBeCloseTo(phase2CapRatio, 6);
+  });
+
+  it('draws floating word sprites last with depthTest disabled and wraps wide cues into two centered lines', () => {
+    const sprite = createFloatingWordSprite({
+      thing: 'torch',
+      kind: 'leftBehind',
+      text: 'Hold your lit torch in hand to drive it back; strike with the pry bar.',
+      worldPosition: [0, -1.9, -96.25],
+      atReadingDistance: true,
+      strongShadow: true,
+      style: MESSAGE_VISUAL_STYLE,
+      walkerDistanceM: 1.25,
+      opacity: 1,
+    });
+    expect(sprite.material.depthTest).toBe(false);
+    expect(sprite.material.depthWrite).toBe(false);
+    expect(sprite.renderOrder).toBe(999);
+
+    expect(wrapFloatingMessageLines('Jam gears with pry bar')).toEqual(['Jam gears with pry bar']);
+    expect(wrapFloatingMessageLines('Hold your lit torch in hand to drive it back; strike with the pry bar.')).toEqual([
+      'Hold your lit torch in hand to drive it back;',
+      'strike with the pry bar.',
+    ]);
   });
 });

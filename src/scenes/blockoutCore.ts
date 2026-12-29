@@ -1447,7 +1447,7 @@ export class BlockoutSceneCore {
       map: dummyTex,
       transparent: true,
       opacity: 0,
-      depthTest: true,
+      depthTest: false,
       depthWrite: false,
     });
     const dummySprite = new THREE.Sprite(dummyMat);
