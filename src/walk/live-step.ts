@@ -1724,10 +1724,30 @@ export function liveInteractionPrompts(
       add('prybar', 'E: Press stone with pry bar', sx, sy, sz);
     }
   }
-  // The same rule as the action in interactLive (Ruling 538mm + Order 275): the prompt and the E key never disagree.
-  if (!m.pillarsOilLit && state.tools.inventory.torch.lit && withinPillarsTroughReach(w.x, w.z)) {
-    const pt = nearestPillarsTroughPoint(w.x, w.z);
-    add('torch', 'E: Light oil trough', pt.x, -2.5, pt.z);
+  // The same rule as the action in interactLive (Ruling 538mm + Order 275 + Order 293): the prompt and the E key
+  // never disagree. Desktop centers the prompt in front of the view so it shows from every spot and view where E
+  // lights the oil; headset keeps its world-space trough prompt.
+  if (!m.pillarsOilLit && withinPillarsTroughReach(w.x, w.z)) {
+    if (hasHeldLitTorch(state)) {
+      if (!inSession) {
+        addDesktopCentered('torch', 'E: Light oil trough');
+      } else {
+        const pt = nearestPillarsTroughPoint(w.x, w.z);
+        add('torch', 'E: Light oil trough', pt.x, -2.5, pt.z);
+      }
+    } else if (!inSession) {
+      if (!state.tools.inventory.torch.lit) {
+        const alreadyReminded =
+          !m.escapeActive &&
+          isToolWithWalker(state.tools.inventory.torch, true) &&
+          (state.areaId === '3' || state.areaId === '4');
+        if (!alreadyReminded) {
+          addDesktopCentered('torch', 'Need a lit torch in hand to light oil');
+        }
+      } else {
+        addDesktopCentered('torch', 'Hold lit torch in hand to light oil');
+      }
+    }
   }
   // Desktop keys and the iron torch holders: standing the torch (let-go key) and taking it back (use key).
   // Not in a headset session: there the hands do both at arm's length, and no control is named (Ruling 538lz).
