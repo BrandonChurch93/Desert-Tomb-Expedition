@@ -221,19 +221,19 @@ def compute_vertex_ao(v, n):
     )
     ao *= 1.0 - 0.30 * throat_t
 
-    # Subtle upper-eyelid fold shadow (aligned precisely to y=1.734, zero under-eye smudge)
+    # Subtle upper-eyelid fold shadow (aligned precisely to eye crease y=1.772)
     sock_t = (
-        np.exp(-((y - 1.734) / 0.011) ** 2)
-        * np.exp(-((dx - 0.058) / 0.032) ** 2)
-        * np.clip((z - 1.15) / 0.04, 0.0, 1.0)
+        np.exp(-((y - 1.772) / 0.011) ** 2)
+        * np.exp(-((dx - 0.064) / 0.036) ** 2)
+        * np.clip((z - 1.18) / 0.04, 0.0, 1.0)
     )
-    ao *= 1.0 - 0.14 * sock_t
+    ao *= 1.0 - 0.12 * sock_t
 
-    # Under-nose (y=1.643) & mouth parting line (y=1.608) — precisely aligned to facial landmarks
-    under_nose = np.exp(-((y - 1.643) / 0.010) ** 2 - (dx / 0.038) ** 2) * np.clip((z - 1.16) / 0.04, 0.0, 1.0)
-    ao *= 1.0 - 0.13 * under_nose
-    mouth_c = np.exp(-((y - 1.608) / 0.008) ** 2 - (dx / 0.052) ** 2) * np.clip((z - 1.16) / 0.04, 0.0, 1.0)
-    ao *= 1.0 - 0.13 * mouth_c
+    # Under-nose (y=1.678) & mouth parting line (y=1.628) — aligned to sculpted facial landmarks
+    under_nose = np.exp(-((y - 1.678) / 0.009) ** 2 - (dx / 0.034) ** 2) * np.clip((z - 1.19) / 0.04, 0.0, 1.0)
+    ao *= 1.0 - 0.14 * under_nose
+    mouth_c = np.exp(-((y - 1.628) / 0.007) ** 2 - (dx / 0.056) ** 2) * np.clip((z - 1.19) / 0.04, 0.0, 1.0)
+    ao *= 1.0 - 0.16 * mouth_c
 
     # Smooth, subtle sternum furrow & under-pectoral shelf (no blotchy torso shading)
     stern = np.exp(-((y - 1.00) / 0.16) ** 2 - (dx / 0.065) ** 2) * np.clip((z - 1.14) / 0.05, 0.0, 1.0)
@@ -546,158 +546,166 @@ def build_beveled_box(cx, cy, cz, sx, sy, sz, bevel=0.028):
 
 def add_sculpted_head(mb, cx):
     """
-    Deeply chiseled monumental royal sandstone head at (cx, 1.69, 1.02), facing +Z:
-    44x32 seamless UV-sphere with duplicated back seam column (zero UV contour bands),
-    broader squared pharaonic jawline, domed stone helmet cap, horizontal brow diadem,
-    and smooth cheek/ear lappets.
+    Deeply chiseled monumental royal sandstone head at (cx, 1.72, 1.03), facing +Z:
+    52x40 front-concentrated seamless UV-sphere (resolves brow, orbital plane,
+    straight Egyptian nose bridge, sculpted lips & chiseled jawline cleanly at 1-2.5 m),
+    smooth 36-seg brow diadem with sculpted royal uraeus hood, and sleek nemes lappets.
     """
     head_cy = 1.72
     head_cz = 1.03
-    rx, ry, rz = 0.226, 0.272, 0.242
+    rx, ry, rz = 0.224, 0.272, 0.240
 
-    u_seg, v_seg = 32, 24
+    u_seg, v_seg = 52, 40
     rings = []
     for iv in range(1, v_seg):
         # Monotonic vertical concentration across chin-to-brow facial plane
         v_s = 2.0 * (iv / v_seg) - 1.0
-        phi = 0.5 * math.pi * (0.64 * v_s + 0.36 * (v_s ** 3))
+        phi = 0.5 * math.pi * (0.56 * v_s + 0.44 * (v_s ** 3))
         cp, sp = math.cos(phi), math.sin(phi)
         ring = []
         for iu in range(u_seg):
-            # Seam at theta = +-pi (back of head, -Z); monotonic front-face concentration at theta = 0 (+Z)
+            # Seam at theta = +-pi (back of head, -Z); strong front-face concentration at theta = 0 (+Z)
             u_s = 2.0 * (iu / u_seg) - 1.0
-            theta = math.pi * (0.58 * u_s + 0.42 * (u_s ** 3))
+            theta = math.pi * (0.52 * u_s + 0.48 * (u_s ** 3))
             nx = cp * math.sin(theta)
             ny = sp
             nz = cp * math.cos(theta)
 
-            # Crisp chiseled planar squaring of the monumental stone cranium & jaw (architectural Egyptian planes)
-            sx = math.copysign(abs(nx) ** 0.80, nx)
-            sz = math.copysign(abs(nz) ** 0.82, nz)
+            # Noble carved sandstone cranium & tapered monumental pharaonic jawline
+            sx = math.copysign(abs(nx) ** 0.86, nx)
+            sz = math.copysign(abs(nz) ** 0.86, nz)
             x = sx * rx
             y = ny * ry
             z = sz * rz
 
             if ny < 0.0:
                 jaw_t = min(1.0, abs(ny))
-                # Broader, squared monumental pharaonic jawline (chiseled corner break)
-                x *= 1.0 - 0.055 * (jaw_t ** 1.95)
+                # Clean tapered royal Egyptian jawline (noble, not bulbous)
+                x *= 1.0 - 0.145 * (jaw_t ** 1.55)
                 if nz > 0.0:
-                    z *= 1.0 - 0.032 * (jaw_t ** 1.65)
+                    z *= 1.0 - 0.045 * (jaw_t ** 1.50)
             elif ny > 0.35:
                 dome_t = (ny - 0.35) / 0.65
                 y += 0.062 * (dome_t ** 1.15)
-                x *= 1.0 + 0.04 * math.sin(dome_t * math.pi)
-                z *= 1.0 + 0.02 * math.sin(dome_t * math.pi)
+                x *= 1.0 + 0.035 * math.sin(dome_t * math.pi)
+                z *= 1.0 + 0.018 * math.sin(dome_t * math.pi)
 
-            if nz > 0.52 and abs(nx) > 0.26 and ny < 0.32:
-                z -= 0.019 * (nz - 0.52)
+            # Subtle temple flattening framing the upper face
+            if nz > 0.48 and abs(nx) > 0.30 and -0.05 < ny < 0.34:
+                z -= 0.014 * (nz - 0.48)
 
-            if nz > 0.18:
-                front = min(1.0, (nz - 0.18) / 0.46)
+            if nz > 0.16:
+                front = min(1.0, (nz - 0.16) / 0.44)
                 ax = abs(nx)
 
-                # 1. Strong architectural chiseled royal brow ridge (flat monumental overhanging shelf)
-                brow_y = 0.298 - 0.014 * min(1.0, (ax / 0.62) ** 2.8)
-                brow = math.exp(-((ny - brow_y) / 0.038) ** 2) * math.exp(-((ax / 0.68) ** 3.2))
-                z += 0.052 * brow * front
+                # 1. Clean arched-horizontal pharaonic brow ridge & glabella plane
+                brow_y = 0.285 - 0.020 * min(1.0, (ax / 0.60) ** 2.4)
+                brow = math.exp(-((ny - brow_y) / 0.034) ** 2) * math.exp(-((ax / 0.64) ** 3.6))
+                z += 0.036 * brow * front
 
-                # 2. Deeply carved orbital socket cradling sculpted stone eyes
+                # 2. Smoothly recessed orbital socket framing the sculpted almond eyes
                 eye_cx = 0.295
                 eye_cy = 0.135
-                dx_e = (ax - eye_cx) / 0.145
-                dy_e = (ny - eye_cy) / 0.058
-                eye_sock = math.exp(-(dy_e ** 2) * 0.96 - (dx_e ** 2) * 0.94)
-                z -= 0.045 * eye_sock * front
+                dx_e = (ax - eye_cx) / 0.155
+                dy_e = (ny - eye_cy) / 0.068
+                eye_sock = math.exp(-(dy_e ** 2) * 1.05 - (dx_e ** 2) * 1.00)
+                z -= 0.030 * eye_sock * front
 
-                # 3. Broad planar Egyptian cheekbones + crisp cheek-to-jaw architectural plane break
-                cheek = math.exp(-((ny - 0.022) / 0.082) ** 2) * math.exp(-((ax - 0.50) / 0.145) ** 2)
-                cheek_hollow = math.exp(-((ny + 0.25) / 0.118) ** 2) * math.exp(-((ax - 0.47) / 0.150) ** 2)
-                jaw_ridge = math.exp(-((ny + 0.52) / 0.075) ** 2) * math.exp(-((ax - 0.42) / 0.15) ** 2)
-                z += (0.032 * cheek - 0.022 * cheek_hollow + 0.014 * jaw_ridge) * front
-                x += math.copysign((0.018 * cheek + 0.010 * jaw_ridge) * front, nx)
+                # 3. Smooth broad planar cheekbones & subtle jaw angle (no lumpy cheek craters)
+                cheek = math.exp(-((ny - 0.015) / 0.095) ** 2) * math.exp(-((ax - 0.48) / 0.165) ** 2)
+                cheek_hollow = math.exp(-((ny + 0.28) / 0.135) ** 2) * math.exp(-((ax - 0.46) / 0.170) ** 2)
+                jaw_ridge = math.exp(-((ny + 0.50) / 0.085) ** 2) * math.exp(-((ax - 0.38) / 0.16) ** 2)
+                z += (0.018 * cheek - 0.010 * cheek_hollow + 0.010 * jaw_ridge) * front
+                x += math.copysign((0.010 * cheek + 0.006 * jaw_ridge) * front, nx)
 
-                # 4. Crisp architectural straight nose bridge & sculpted nostril alae
+                # 4. Crisp, straight chiseled Egyptian nose bridge, flat underside & sculpted nostril alae
                 if -0.22 < ny < 0.30:
-                    nose_w = 0.078 + 0.036 * max(0.0, (-ny + 0.04) / 0.24)
-                    nose_h = math.exp(-((ax / nose_w) ** 4.2))
-                    if ny >= -0.135:
-                        t_n = (0.28 - ny) / 0.415
-                        nose_prof = max(0.0, min(1.0, t_n)) ** 0.56
+                    nose_w = 0.056 + 0.022 * max(0.0, (-ny + 0.06) / 0.24)
+                    # Super-Gaussian flat-topped bridge with crisp angled side planes
+                    nose_h = math.exp(-((ax / nose_w) ** 4.8))
+                    if ny >= -0.115:
+                        t_n = (0.285 - ny) / 0.400
+                        nose_prof = (0.25 + 0.75 * max(0.0, min(1.0, t_n)) ** 0.72)
                     else:
-                        nose_prof = max(0.0, 1.0 - ((-0.135 - ny) / 0.055) ** 2.2)
-                    z += 0.080 * nose_h * nose_prof * front
+                        # Crisp flat stone cut under the nose tip
+                        nose_prof = max(0.0, 1.0 - ((-0.115 - ny) / 0.042) ** 2.4)
+                    z += 0.054 * nose_h * nose_prof * front
 
-                    nostril = math.exp(-((ny + 0.145) / 0.034) ** 2) * math.exp(-((ax - 0.122) / 0.048) ** 2)
-                    z += 0.025 * nostril * front
+                    # Defined nostril wings flanking the nose tip
+                    nostril = math.exp(-((ny + 0.110) / 0.030) ** 2) * math.exp(-((ax - 0.098) / 0.038) ** 2)
+                    z += 0.020 * nostril * front
 
-                # 5. Crisp philtrum hollow & nasolabial bevel
-                phil = math.exp(-((ny + 0.225) / 0.034) ** 2) * math.exp(-(ax / 0.058) ** 2)
-                z -= 0.012 * phil * front
+                # 5. Subtle philtrum groove between nose base and Cupid's bow
+                phil = math.exp(-((ny + 0.215) / 0.036) ** 2) * math.exp(-(ax / 0.044) ** 2)
+                z -= 0.009 * phil * front
 
-                # 6. Solemn, stern horizontal royal lips + crisp flat mouth parting cleft
-                lip_w = math.exp(-((ax / 0.285) ** 3.8))
-                corner_droop = 0.022 * min(1.0, (ax / 0.28) ** 2)
-                upper_lip = math.exp(-((ny + 0.295 + corner_droop * 0.5) / 0.026) ** 2) * lip_w
-                mouth_line = math.exp(-((ny + 0.348 + corner_droop) / 0.013) ** 2) * lip_w
-                lower_lip = math.exp(-((ny + 0.402 + corner_droop * 0.6) / 0.032) ** 2) * lip_w
-                z += (0.038 * upper_lip - 0.035 * mouth_line + 0.040 * lower_lip) * front
+                # 6. Sculpted solemn pharaonic lips (Cupid's bow upper lip, crisp parting line, full lower lip)
+                lip_w = math.exp(-((ax / 0.265) ** 4.0))
+                cupid = 0.008 * math.exp(-((ax / 0.055) ** 2))
+                corner_taper = 0.014 * min(1.0, (ax / 0.26) ** 2.2)
+                upper_lip = math.exp(-((ny + 0.282 + cupid + corner_taper * 0.4) / 0.026) ** 2) * lip_w
+                mouth_line = math.exp(-((ny + 0.340 + corner_taper * 0.6) / 0.013) ** 2) * lip_w
+                lower_lip = math.exp(-((ny + 0.398 + corner_taper * 0.4) / 0.032) ** 2) * lip_w
+                # Subtle mouth-corner dimples for solemn carved expression
+                corner_dimp = math.exp(-((ny + 0.348) / 0.024) ** 2) * math.exp(-((ax - 0.270) / 0.036) ** 2)
+                z += (0.028 * upper_lip - 0.024 * mouth_line + 0.030 * lower_lip - 0.010 * corner_dimp) * front
 
-                # 7. Under-lip hollow & heavy squared pharaonic chin
-                chin_hollow = math.exp(-((ny + 0.505) / 0.042) ** 2) * math.exp(-(ax / 0.22) ** 2)
-                chin_boss = math.exp(-((ny + 0.65) / 0.095) ** 2) * math.exp(-((ax / 0.33) ** 3.2))
-                z += (-0.020 * chin_hollow + 0.048 * chin_boss) * front
+                # 7. Clean mentolabial hollow & strong chiseled pharaonic chin
+                chin_hollow = math.exp(-((ny + 0.495) / 0.042) ** 2) * math.exp(-(ax / 0.20) ** 2)
+                chin_boss = math.exp(-((ny + 0.635) / 0.095) ** 2) * math.exp(-((ax / 0.28) ** 3.0))
+                z += (-0.016 * chin_hollow + 0.032 * chin_boss) * front
 
             ring.append([cx + x, head_cy + y, head_cz + z])
         rings.append(ring)
 
     add_loft_smooth(mb, rings, uv_scale=0.68)
 
-    # Smooth sculpted pharaonic almond stone eyeballs + crisp upper & lower carved stone eyelids
+    # Properly seated monumental almond pharaonic eyes + crisp sculpted Egyptian cosmetic eyelids
     for side in (-1.0, 1.0):
         ex = cx + side * 0.064
-        ey = head_cy + 0.036
-        ez = head_cz + 0.198
+        ey = head_cy + 0.037
+        ez = head_cz + 0.214
         eye_rings = []
-        for iv in range(1, 7):
-            phi = -0.5 * math.pi + math.pi * iv / 7.0
+        for iv in range(1, 9):
+            phi = -0.5 * math.pi + math.pi * iv / 9.0
             cp, sp = math.cos(phi), math.sin(phi)
             er = []
-            for iu in range(10):
-                th = math.pi + 2.0 * math.pi * iu / 10.0
-                er.append([ex + cp * math.sin(th) * 0.031, ey + sp * 0.017, ez + cp * math.cos(th) * 0.015])
+            for iu in range(14):
+                th = math.pi + 2.0 * math.pi * iu / 14.0
+                er.append([ex + cp * math.sin(th) * 0.036, ey + sp * 0.019, ez + cp * math.cos(th) * 0.017])
             eye_rings.append(er)
         add_loft_smooth(mb, eye_rings, uv_scale=0.68)
 
-        # Arched upper stone eyelid rim (Egyptian cosmetic line)
+        # Arched upper stone eyelid rim with subtle Egyptian cosmetic tail sweep
         up_pts = [
-            [ex - side * 0.035, ey + 0.002, ez - 0.002],
-            [ex - side * 0.012, ey + 0.018, ez + 0.012],
-            [ex + side * 0.014, ey + 0.017, ez + 0.011],
-            [ex + side * 0.039, ey + 0.004, ez - 0.005],
+            [ex - side * 0.038, ey + 0.001, ez - 0.003],
+            [ex - side * 0.014, ey + 0.020, ez + 0.014],
+            [ex + side * 0.016, ey + 0.019, ez + 0.012],
+            [ex + side * 0.044, ey + 0.005, ez - 0.006],
+            [ex + side * 0.056, ey + 0.004, ez - 0.014],
         ]
-        lp, lr = catmull_rom_resample(up_pts, [0.0055, 0.0095, 0.0095, 0.0050], 6)
-        add_loft_smooth(mb, build_tube_rings(lp, lr, n_seg=6), uv_scale=0.68)
+        lp, lr = catmull_rom_resample(up_pts, [0.0048, 0.0085, 0.0085, 0.0055, 0.0032], 10)
+        add_loft_smooth(mb, build_tube_rings(lp, lr, n_seg=8), uv_scale=0.68)
 
         # Clean lower stone eyelid rim
         lo_pts = [
-            [ex - side * 0.033, ey - 0.001, ez - 0.002],
-            [ex - side * 0.009, ey - 0.013, ez + 0.010],
-            [ex + side * 0.013, ey - 0.012, ez + 0.009],
-            [ex + side * 0.035, ey - 0.001, ez - 0.004],
+            [ex - side * 0.036, ey - 0.002, ez - 0.003],
+            [ex - side * 0.011, ey - 0.014, ez + 0.011],
+            [ex + side * 0.015, ey - 0.013, ez + 0.010],
+            [ex + side * 0.041, ey - 0.001, ez - 0.006],
         ]
-        lp2, lr2 = catmull_rom_resample(lo_pts, [0.0045, 0.0065, 0.0065, 0.0045], 5)
-        add_loft_smooth(mb, build_tube_rings(lp2, lr2, n_seg=6), uv_scale=0.68)
+        lp2, lr2 = catmull_rom_resample(lo_pts, [0.0040, 0.0060, 0.0060, 0.0040], 8)
+        add_loft_smooth(mb, build_tube_rings(lp2, lr2, n_seg=8), uv_scale=0.68)
 
-    # Crisp stepped horizontal stone helmet brow diadem rim with carved central ridge (22 segs)
+    # Smooth stepped horizontal stone helmet brow diadem rim (36 segs)
     band_rings = []
-    n_b = 22
+    n_b = 36
     for dy, dr in [
-        (-0.026, 0.0),
-        (-0.018, 0.022),
-        (0.000, 0.019),
-        (0.018, 0.022),
-        (0.026, 0.0),
+        (-0.025, 0.0),
+        (-0.017, 0.020),
+        (0.000, 0.018),
+        (0.017, 0.020),
+        (0.025, 0.0),
     ]:
         ring = []
         for s in range(n_b):
@@ -709,28 +717,32 @@ def add_sculpted_head(mb, cx):
         band_rings.append(ring)
     add_loft_smooth(mb, band_rings, uv_scale=0.45)
 
-    # Carved royal brow uraeus / central diadem medallion boss
-    mb.add_beveled_solid(
-        *build_beveled_box(cx, head_cy + 0.132, head_cz + rz * 1.03 + 0.012, 0.056, 0.072, 0.034, bevel=0.008),
-        uv_scale=0.50,
-    )
+    # Sculpted royal cobra uraeus hood crest at center of brow diadem (smooth lofted cobra profile)
+    ur_pts = [
+        [cx, head_cy + 0.095, head_cz + rz * 1.03 + 0.006],
+        [cx, head_cy + 0.120, head_cz + rz * 1.03 + 0.022],
+        [cx, head_cy + 0.155, head_cz + rz * 1.03 + 0.025],
+        [cx, head_cy + 0.184, head_cz + rz * 1.03 + 0.014],
+        [cx, head_cy + 0.194, head_cz + rz * 1.03 + 0.024],
+    ]
+    up_u, ur_u = catmull_rom_resample(ur_pts, [0.014, 0.026, 0.032, 0.018, 0.011], 9)
+    add_loft_smooth(mb, build_tube_rings(up_u, ur_u, n_seg=10, oval_x=1.15, oval_y=0.62, squareness=0.25), uv_scale=0.50)
 
-    # Broad carved stone nemes cheek/ear lappets with crisp horizontal carved pleat ridges
+    # Sleek, monumental carved stone nemes cheek/ear lappets (subtle architectural taper & gentle pleat grooves)
     for side in (-1.0, 1.0):
         lap_pts = [
-            [cx + side * 0.198, head_cy + 0.135, head_cz - 0.01],
-            [cx + side * 0.238, head_cy + 0.045, head_cz - 0.01],
-            [cx + side * 0.242, head_cy - 0.085, head_cz + 0.005],
-            [cx + side * 0.234, head_cy - 0.215, head_cz + 0.020],
-            [cx + side * 0.224, head_cy - 0.315, head_cz + 0.035],
+            [cx + side * 0.196, head_cy + 0.135, head_cz - 0.010],
+            [cx + side * 0.232, head_cy + 0.045, head_cz - 0.008],
+            [cx + side * 0.238, head_cy - 0.085, head_cz + 0.006],
+            [cx + side * 0.232, head_cy - 0.215, head_cz + 0.020],
+            [cx + side * 0.222, head_cy - 0.315, head_cz + 0.034],
         ]
-        lp, lr = catmull_rom_resample(lap_pts, [0.052, 0.074, 0.082, 0.078, 0.064], 15)
-        # Modulate radius across stations to carve 6 crisp horizontal Egyptian nemes pleat folds
+        lp, lr = catmull_rom_resample(lap_pts, [0.050, 0.072, 0.080, 0.076, 0.062], 19)
         lr_pleated = [
-            r * (1.0 + (0.095 if (idx % 2 == 1) else -0.075) * (1.0 if 1 <= idx <= 13 else 0.0))
+            r * (1.0 + 0.020 * math.sin(idx * math.pi) * (1.0 if 2 <= idx <= 16 else 0.0))
             for idx, r in enumerate(lr)
         ]
-        add_loft_smooth(mb, build_tube_rings(lp, lr_pleated, n_seg=8, oval_x=0.70, oval_y=1.34, squareness=0.58), uv_scale=0.45)
+        add_loft_smooth(mb, build_tube_rings(lp, lr_pleated, n_seg=12, oval_x=0.70, oval_y=1.34, squareness=0.55), uv_scale=0.45)
 
 
 def add_sunburst_crown(mb, cx):
