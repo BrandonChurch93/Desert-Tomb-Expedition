@@ -1908,6 +1908,66 @@ export function handTurnPrompt(
 /** One-time prompt shown at Dig Camp when the first belt-storable tool is held in a headset session. */
 export const HAND_BELT_PROMPT_TEXT = 'Bring hand to waist and release to belt tool.';
 
+/** Seconds the Entry Ramp dart-trap set-back hint holds at full opacity before fading out. */
+export const RAMP_DART_HINT_HOLD_SECONDS = 4;
+/** Seconds the Entry Ramp dart-trap set-back hint fades evenly from 1 to 0. */
+export const RAMP_DART_HINT_FADE_SECONDS = 1.5;
+
+export const RAMP_DART_SETBACK_HINT_DESKTOP =
+  'A pressure stone fired the darts. Step around the raised stone, or press E with the pry bar.';
+export const RAMP_DART_SETBACK_HINT_CONTROLLER =
+  'A pressure stone fired the darts. Steer around the raised stone, or press trigger with the pry bar.';
+export const RAMP_DART_SETBACK_HINT_HAND =
+  'A pressure stone fired the darts. Walk around the raised stone, or belt the pry bar and pinch.';
+
+/** Opacity (1 -> 0) for the Entry Ramp dart-trap set-back hint `elapsedS` seconds after `sb_ramp_dart`. */
+export function rampDartSetBackHintOpacity(elapsedS: number): number {
+  if (elapsedS < 0) return 0;
+  if (elapsedS <= RAMP_DART_HINT_HOLD_SECONDS) return 1;
+  return Math.max(0, 1 - (elapsedS - RAMP_DART_HINT_HOLD_SECONDS) / RAMP_DART_HINT_FADE_SECONDS);
+}
+
+/**
+ * Floating world-space hint shown right after the Entry Ramp dart pressure stone sets the player
+ * back to the top of the ramp (`sb_ramp_dart`), in each input mode's own wording, fading by itself.
+ */
+export function rampDartSetBackHintPrompts(
+  state: FullWalkState,
+  eyeHeightM: number,
+  inSession = false,
+  inputKind: 'controller' | 'hand' = 'controller',
+): WorldMessagePlacement[] {
+  const m = state.mechanisms;
+  if (state.areaId !== RAMP_AREA_ID || m.escapeActive) return [];
+  if (m.dartStonePressed && m.rampTrapRearmAtS === null) return [];
+  const sb = state.danger.lastSetBack;
+  if (!sb || sb.id !== 'sb_ramp_dart') return [];
+  const elapsedS = (state.tick - sb.tick) / (state.tickHz || 60);
+  const opacity = rampDartSetBackHintOpacity(elapsedS);
+  if (opacity <= 0) return [];
+  const w = state.walker;
+  const fx = -Math.sin(w.yaw);
+  const fz = -Math.cos(w.yaw);
+  const y = w.y + eyeHeightM - 0.12;
+  const d = Math.min(1.6, clearReadDistanceM(w.x, y, w.z, fx, fz));
+  const text = !inSession
+    ? RAMP_DART_SETBACK_HINT_DESKTOP
+    : inputKind === 'hand'
+      ? RAMP_DART_SETBACK_HINT_HAND
+      : RAMP_DART_SETBACK_HINT_CONTROLLER;
+  return [{
+    thing: 'prybar',
+    kind: 'dropped_far_once',
+    text,
+    worldPosition: [w.x + fx * d, y, w.z + fz * d],
+    atReadingDistance: true,
+    strongShadow: true,
+    style: MESSAGE_VISUAL_STYLE,
+    walkerDistanceM: d,
+    opacity,
+  }];
+}
+
 /** True when a tool that can ride on the walker's belt/satchel is currently held in either hand. */
 export function hasHeldBeltTool(state: FullWalkState): boolean {
   const inv = state.tools.inventory;
