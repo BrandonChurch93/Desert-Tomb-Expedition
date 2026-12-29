@@ -92,6 +92,7 @@ export interface GalleryBuildResult {
   readonly loadFarKings: () => Promise<void>;
   readonly preloadAllLightLayers: () => Promise<void>;
   readonly markEnvDirty: () => void;
+  readonly warmupLightSum: (renderer: THREE.WebGLRenderer) => void;
   readonly prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => void;
   readonly dispose: () => void;
 }
@@ -654,6 +655,9 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
       await builtArch?.preloadAllLayers();
     },
     markEnvDirty: () => envCapture?.markDirty(),
+    warmupLightSum: (renderer: THREE.WebGLRenderer) => {
+      envCapture?.flushSums(renderer);
+    },
     prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
       updateKingLods(camera);
       // Ruling 538pg item 1: full files that came late go onto a far king while the viewer is far from him.
