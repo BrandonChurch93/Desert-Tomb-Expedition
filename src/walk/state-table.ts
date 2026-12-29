@@ -258,6 +258,10 @@ export interface ToolState {
   farReminderElapsedS: number;
   lit: boolean;
   lastHand: HandSlot;
+  /** Seconds remaining to display the one-time auto-return world cue after returning from `'unreachable'`. */
+  returnedCueRemainingS?: number;
+  /** Location the tool returned to (`'rides_at'`, `'main_hand'`, or `'other_hand'`); leaving it clears the cue. */
+  returnedCueLocation?: ToolLocation;
 }
 
 export type ToolInventory = Record<ToolId, ToolState>;
@@ -557,6 +561,8 @@ function returnToHand(tool: ToolState, inv: ToolInventory, table: WalkStateTable
  */
 export const FAR_WORDS_HOLD_SECONDS = 2;
 export const FAR_WORDS_FADE_SECONDS = 1;
+/** Seconds a one-time tool auto-return cue stays visible before fading out if the tool is not taken first. */
+export const TOOL_RETURN_CUE_HOLD_SECONDS = 4;
 
 /** How strongly the far words are drawn after they have stood for `elapsedS`: 1 while held, then evenly down to 0. */
 export function farWordsOpacity(elapsedS: number): number {
@@ -590,11 +596,14 @@ export function stepToolsAndMessages(
       continue;
     }
 
-    // Unreachable tool: never shows dropped words; auto-returns after returnSeconds with no message
+    // Unreachable tool: never shows dropped words; auto-returns after returnSeconds with no activeMessages entry,
+    // and arms the one-time live return cue for `liveInteractionPrompts`.
     if (tool.location === 'unreachable') {
       tool.droppedElapsedS = 0;
       tool.farReminderShown = false;
       tool.farReminderElapsedS = 0;
+      tool.returnedCueRemainingS = 0;
+      tool.returnedCueLocation = undefined;
       tool.unreachableElapsedS += dtSeconds;
       if (tool.unreachableElapsedS >= returnSeconds) {
         tool.unreachableElapsedS = 0;
@@ -603,6 +612,8 @@ export function stepToolsAndMessages(
         } else {
           tool.location = 'rides_at';
         }
+        tool.returnedCueRemainingS = TOOL_RETURN_CUE_HOLD_SECONDS;
+        tool.returnedCueLocation = tool.location;
       }
       continue;
     }
@@ -610,6 +621,8 @@ export function stepToolsAndMessages(
     // Reachable dropped tool on the ground
     if (tool.location === 'ground') {
       tool.unreachableElapsedS = 0;
+      tool.returnedCueRemainingS = 0;
+      tool.returnedCueLocation = undefined;
       tool.droppedElapsedS += dtSeconds;
       if (tool.droppedElapsedS >= dropSeconds) {
         if (tool.distanceM > dropFarM) {
@@ -644,11 +657,22 @@ export function stepToolsAndMessages(
       continue;
     }
 
-    // Held or riding or embedded: reset drop/unreachable timers
+    // Held or riding or embedded: reset drop/unreachable timers and tick/clear any armed return cue
     tool.droppedElapsedS = 0;
     tool.unreachableElapsedS = 0;
     tool.farReminderShown = false;
     tool.farReminderElapsedS = 0;
+    if (tool.returnedCueRemainingS && tool.returnedCueRemainingS > 0) {
+      if (tool.returnedCueLocation && tool.location !== tool.returnedCueLocation) {
+        tool.returnedCueRemainingS = 0;
+        tool.returnedCueLocation = undefined;
+      } else {
+        tool.returnedCueRemainingS = Math.max(0, tool.returnedCueRemainingS - dtSeconds);
+        if (tool.returnedCueRemainingS <= 0) {
+          tool.returnedCueLocation = undefined;
+        }
+      }
+    }
   }
 
   return active;

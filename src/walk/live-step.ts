@@ -732,6 +732,23 @@ export function stepLiveTicks(
 /** Plain-language Gallery Scorpion cue (no key names: works for desktop, controllers, and tracked hands). */
 export const SCORPION_TORCH_CUE_TEXT = 'Hold your lit torch in hand to drive it back; strike with the pry bar.';
 
+/**
+ * Plain-language auto-return cue for each tool when it returns from `'unreachable'` after `messages.returnSeconds`,
+ * matching each tool's real `returnsTo` carry spot in `state-table.json` (no key names: desktop/controller/hand safe).
+ */
+export const TOOL_RETURN_CUE_TEXT: Record<ToolId, string> = {
+  torch: 'Your torch is back in your hand.',
+  prybar: 'Your pry bar is back on your belt.',
+  disc: 'Your sun disc is back in your satchel.',
+  key: 'The key is back in your satchel.',
+  mask: 'The mask is back in your hand.',
+  brush: 'Your brush is back on your belt.',
+};
+
+export function toolReturnCueText(id: ToolId): string {
+  return TOOL_RETURN_CUE_TEXT[id];
+}
+
 /** True when the lit torch is actively held in either hand (the condition in `isScorpionWardedByTorch`). */
 export function hasLitTorchInHand(state: FullWalkState): boolean {
   const torch = state.tools.inventory.torch;
@@ -1615,6 +1632,37 @@ export function liveInteractionPrompts(
       add('prybar', 'E: Push sarcophagus lid', -1.312, -2.0, -110.25);
     } else if (m.sarcophagusLidOpenProgress >= 0.85 && state.tools.inventory.mask.location === 'sarcophagus') {
       add('mask', 'E: Lift golden mask', -1.312, -2.0, -111.0);
+    }
+  }
+
+  // One-time auto-return world cue when an unreachable tool returns to its carry spot (belt, satchel, or hand).
+  // Never shown during Escape if it would cover an escape prompt or any active world message.
+  const suppressReturnForEscape =
+    m.escapeActive &&
+    (out.length > 0 || state.tools.activeMessages.length > 0 || state.tools.doorSealMessages.length > 0);
+  if (!suppressReturnForEscape) {
+    const fx = -Math.sin(w.yaw);
+    const fz = -Math.cos(w.yaw);
+    const baseY = w.y + eyeHeightM - (out.length > 0 ? 0.3 : 0.15);
+    let shown = 0;
+    for (const id of ALL_TOOL_IDS) {
+      const tool = state.tools.inventory[id];
+      if ((tool.returnedCueRemainingS ?? 0) > 0 && tool.location === tool.returnedCueLocation) {
+        const y = baseY - shown * 0.18;
+        const d = clearReadDistanceM(w.x, y, w.z, fx, fz);
+        out.push({
+          thing: id,
+          kind: 'leftBehind',
+          text: TOOL_RETURN_CUE_TEXT[id],
+          worldPosition: [w.x + fx * d, y, w.z + fz * d],
+          atReadingDistance: true,
+          strongShadow,
+          style: MESSAGE_VISUAL_STYLE,
+          walkerDistanceM: d,
+          opacity: 1,
+        });
+        shown += 1;
+      }
     }
   }
   return out;
