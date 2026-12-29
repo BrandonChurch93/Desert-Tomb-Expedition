@@ -2,6 +2,7 @@
 // Deterministic seeded PRNG, staging-in-code Three.js geometry + PBR textures (stand-in), zero external URLs, zero bpy.
 
 import * as THREE from 'three';
+import { isTextureReadyForUpload } from '../../scene/roomWarmup';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import { loadSection } from '../../core/sectionLoadRetry';
 import { buildBurialGeometry, countGeometryTriangles, makeTransform } from './geometry';
@@ -599,7 +600,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
               if (!m) continue;
               const std = m as THREE.MeshStandardMaterial;
               for (const tex of [std.map, std.normalMap, std.roughnessMap, std.metalnessMap, std.aoMap, std.emissiveMap]) {
-                if (tex && tex.image) renderer.initTexture(tex);
+                if (tex && isTextureReadyForUpload(tex)) renderer.initTexture(tex);
               }
             }
           }

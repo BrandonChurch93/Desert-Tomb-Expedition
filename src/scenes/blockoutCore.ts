@@ -1802,7 +1802,24 @@ export class BlockoutSceneCore {
     let nextIdx = 0;
     onProgress?.(0);
 
-    const workerCount = Math.min(4, total);
+    // Order 240: finish camp_extras (Dig Camp + Tomb Front extras) first before launching any
+    // second worker, and cap pre-session concurrency to 2 (strictly 1 once inSession) so early
+    // Enter VR never inherits 3 mid-flight middle-room workers colliding with the first 60 s of VR.
+    if (total > 0 && !this.disposed) {
+      const firstId = groups[nextIdx++];
+      try {
+        await this.triggerGroupById(firstId, null);
+      } catch (err) {
+        console.warn(`[prepare] group "${firstId}" failed during pre-headset prep:`, err);
+      }
+      completed += 1;
+      onProgress?.(completed / total);
+      if (isInSession?.()) {
+        await yieldAnimationFrame();
+      }
+    }
+
+    const workerCount = isInSession?.() ? 1 : Math.min(2, Math.max(1, total - nextIdx));
     const worker = async (workerId: number): Promise<void> => {
       while (!this.disposed) {
         if (workerId > 0 && isInSession?.()) return;

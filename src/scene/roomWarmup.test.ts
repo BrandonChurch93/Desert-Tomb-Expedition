@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   collectWarmupMeshesForAreas,
   EngineWarmupQueue,
+  initializeObjectTextures,
+  isTextureReadyForUpload,
   PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
   RoomWarmupQueue,
   visibleLightSignature,
@@ -609,10 +611,18 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
       },
       compileAsync: (obj) => Promise.resolve(obj),
     };
-    q.stepFrame({
-      frameToken: 1, renderer, scene, camera: new THREE.PerspectiveCamera(), worldRoot: new THREE.Group(),
-      allowMainTargetFallback: true, activeRoomSlots: [{ id: 'pillarsBridgeK14', areaIds: ['5'], batchSize: 1 }],
-    });
+    // Order 240: in XR (isPresenting === true), prelinkCrossingOffscreenK14 drains at most
+    // 1 target per frame so entering Pillars never bursts 15-20 synchronous offscreen compiles.
+    for (let frameToken = 1; frameToken <= 3; frameToken++) {
+      const before = seen.length;
+      q.stepFrame({
+        frameToken, renderer, scene, camera: new THREE.PerspectiveCamera(), worldRoot: new THREE.Group(),
+        allowMainTargetFallback: true, activeRoomSlots: [{ id: 'pillarsBridgeK14', areaIds: ['5'], batchSize: 1 }],
+      });
+      expect(seen.length - before).toBeLessThanOrEqual(1);
+      expect(xr.enabled).toBe(true);
+      expect(curTarget).toBeNull();
+    }
     expect(seen).toContainEqual({ objName: 'holder_early', xrEnabled: false, colorSpace: THREE.LinearSRGBColorSpace });
     expect(seen).toContainEqual({ objName: 'holder_gallery', xrEnabled: false, colorSpace: THREE.LinearSRGBColorSpace });
     expect(seen).toContainEqual({ objName: 'hands_mesh', xrEnabled: false, colorSpace: THREE.LinearSRGBColorSpace });
@@ -620,6 +630,106 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     expect(curTarget).toBeNull();
     q.reset();
     for (const m of [holderEarly, holderGallery, handsMesh]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
+  });
+
+  it('Order 240: isTextureReadyForUpload rejects empty KTX2 CompressedTexture placeholders and accepts transcoded mipmaps', () => {
+    const emptyKtx2 = new THREE.CompressedTexture([], 1, 1);
+    expect(isTextureReadyForUpload(emptyKtx2)).toBe(false);
+
+    const mesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1, 1, 1),
+      new THREE.MeshStandardMaterial({ map: emptyKtx2 }),
+    );
+    const uploaded: THREE.Texture[] = [];
+    const renderer: WarmupRendererLike = {
+      compile: () => new Set(),
+      initTexture: (t) => uploaded.push(t),
+    };
+    // Empty KTX2 placeholder must not be marked initialized or uploaded yet.
+    expect(initializeObjectTextures(renderer, mesh)).toBe(0);
+    expect(uploaded).toHaveLength(0);
+
+    // Once worker transcoding populates mipmaps, it uploads cleanly once.
+    emptyKtx2.mipmaps = [{ data: new Uint8Array(16), width: 4, height: 4 }];
+    expect(isTextureReadyForUpload(emptyKtx2)).toBe(true);
+    expect(initializeObjectTextures(renderer, mesh)).toBe(1);
+    expect(uploaded).toEqual([emptyKtx2]);
+    // Second call is a no-op (already uploaded).
+    expect(initializeObjectTextures(renderer, mesh)).toBe(0);
+
+    mesh.geometry.dispose();
+    (mesh.material as THREE.Material).dispose();
+    emptyKtx2.dispose();
+  });
+
+  it('Order 240: EngineWarmupQueue spreads XR texture uploads across frames with per-frame cap', async () => {
+    const q = new EngineWarmupQueue();
+    const scene = new THREE.Scene();
+    const worldRoot = new THREE.Group();
+    const group = new THREE.Group();
+    group.userData.areaId = '6';
+    const textures = Array.from({ length: 5 }, (_, i) => {
+      const t = new THREE.DataTexture(new Uint8Array(16), 2, 2);
+      t.name = `tex_${i}`;
+      return t;
+    });
+    const mat = new THREE.MeshStandardMaterial({
+      map: textures[0],
+      normalMap: textures[1],
+      roughnessMap: textures[2],
+      metalnessMap: textures[3],
+      aoMap: textures[4],
+    });
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat);
+    group.add(mesh);
+    worldRoot.add(group);
+    scene.add(worldRoot);
+
+    const uploadedPerFrame: number[] = [];
+    let currentFrameCount = 0;
+    const renderer: WarmupRendererLike = {
+      xr: { isPresenting: true },
+      compile: () => new Set(),
+      compileAsync: (obj) => Promise.resolve(obj),
+      initTexture: () => { currentFrameCount += 1; },
+    };
+    const cam = new THREE.PerspectiveCamera();
+
+    // Frame 1: Phase A compileAsync.
+    currentFrameCount = 0;
+    q.stepFrame({
+      frameToken: 1, renderer, scene, camera: cam, worldRoot,
+      activeRoomSlots: [{ id: 'pillarsFarDoor', areaIds: ['6'], batchSize: 1 }],
+    });
+    uploadedPerFrame.push(currentFrameCount);
+    await new Promise((r) => setTimeout(r, 0));
+
+    // Frame 2: Phase B in XR enqueues the 5 textures and pumps at most 1 on a jit frame.
+    currentFrameCount = 0;
+    q.stepFrame({
+      frameToken: 2, renderer, scene, camera: cam, worldRoot,
+      activeRoomSlots: [{ id: 'pillarsFarDoor', areaIds: ['6'], batchSize: 1 }],
+    });
+    uploadedPerFrame.push(currentFrameCount);
+    expect(currentFrameCount).toBeLessThanOrEqual(1);
+
+    // Frames 3-5: idle frames pump at most 2 textures per frame until all 5 are uploaded.
+    for (let f = 3; f <= 5; f++) {
+      currentFrameCount = 0;
+      q.stepFrame({
+        frameToken: f, renderer, scene, camera: cam, worldRoot,
+        activeRoomSlots: [{ id: 'pillarsFarDoor', areaIds: ['6'], batchSize: 1 }],
+      });
+      uploadedPerFrame.push(currentFrameCount);
+      expect(currentFrameCount).toBeLessThanOrEqual(2);
+    }
+    const totalUploaded = uploadedPerFrame.reduce((a, b) => a + b, 0);
+    expect(totalUploaded).toBe(5);
+
+    q.reset();
+    mesh.geometry.dispose();
+    mat.dispose();
+    for (const t of textures) t.dispose();
   });
 
   it('escapeK14 with includeHidden compiles all hidden Area 9 escape meshes in XR and restores visibility in finally', async () => {
