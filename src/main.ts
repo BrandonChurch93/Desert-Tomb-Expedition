@@ -539,10 +539,16 @@ async function start() {
     }
     xrAttachDone = attachWebXRButton(engine, mode);
     let noteUp = !stats;
-    const startNote = 'Desert Tomb Expedition · WASD / Arrows to walk · Mouse drag to look\nShift runs · E or click picks up / uses · K satchel key · Q drops held tool';
+    const startNote = 'Desert Tomb Expedition · WASD walk · Arrow keys walk & turn · Mouse drag looks\nShift runs · E or click takes / uses · K opens satchel · Q drops tool · H hides';
+    const quietHint = 'H: controls';
     if (noteUp) say(startNote);
     bindDesktopControls(engine.renderer.domElement, window, held, {
-      dismissNote: () => { if (!campGateOpen) return; if (noteUp) { noteUp = false; say(''); } dismissWhyNoEnterVr(); },
+      dismissNote: () => { if (!campGateOpen) return; if (noteUp) { noteUp = false; say(quietHint); } dismissWhyNoEnterVr(); },
+      toggleHelp: () => {
+        if (!campGateOpen || stats) return;
+        noteUp = !noteUp;
+        say(noteUp ? startNote : quietHint);
+      },
       use: () => {
         if (!campGateOpen) return;
         engine.blockout?.startPostFirstFrameAssets(engine.walkSim?.state.walker.z ?? null);

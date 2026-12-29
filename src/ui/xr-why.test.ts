@@ -29,7 +29,8 @@ describe('the line that says why there is no Enter VR button', () => {
   it('names embedded frame permission when embedded without xr-spatial-tracking', () => {
     const line = whyNoEnterVr({ secure: true, hasXr: true, supported: false, embeddedNoVr: true });
     expect(line).toMatch(/embedded without VR permission/);
-    expect(line).toMatch(/cable route in Quest Try-It Steps/);
+    expect(line).toMatch(/open this page in the Quest browser or connect your headset with a USB cable/);
+    expect(line).not.toMatch(/Quest Try-It Steps/);
   });
   it('detects embedded frame without VR permission safely', () => {
     const topWin = {};
@@ -61,7 +62,8 @@ describe('the line that says why there is no Enter VR button', () => {
     for (const l of lines) {
       expect(l.startsWith('No Enter VR button: ')).toBe(true);
       expect(l.includes('\n')).toBe(false);
-      expect(l).toMatch(/cable route in Quest Try-It Steps/);
+      expect(l).toMatch(/open this page in the Quest browser or connect your headset with a USB cable/);
+      expect(l).not.toMatch(/Quest Try-It Steps/);
     }
   });
   it('offers Open in its own tab when framed or when isSessionSupported fails with a security error, never top-level without error', () => {

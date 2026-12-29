@@ -11,7 +11,7 @@ import { BURIAL_FIRE_TROUGHS, BURIAL_MASK, BURIAL_SARCOPHAGUS } from '../world/b
 import { distanceToBurialOilTrough, BURIAL_OIL_TOUCH_M } from '../world/burial/oilTouchLight';
 import { burialMaskHandReach } from '../world/burial/maskGrabReach';
 import { clearPendingMaskLift, rememberPendingMaskLift, tryFirePendingDesktopMaskLift } from '../world/burial/pendingMaskLift';
-import { chooseDesktopGalleryTarget, isScorpionStrikingWalker } from './desktopEncounter';
+import { chooseDesktopGalleryTarget, DESKTOP_SCORPION_STRIKE_REACH_M, isScorpionStrikingWalker } from './desktopEncounter';
 import { TREASURY_AMPHORAE, TREASURY_AREA_ID, TREASURY_CHESTS, TREASURY_GOLD_HEAP } from '../world/treasury/spec';
 import { keepOnCampSand } from '../world/camp/campSandEdge';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
@@ -1484,6 +1484,25 @@ export function liveInteractionPrompts(
   const w = state.walker;
   const m = state.mechanisms;
   const strongShadow = !isBrightArea(state.areaId);
+  let desktopSlot = 0;
+  const addDesktopCentered = (thing: ToolId, text: string) => {
+    const fx = -Math.sin(w.yaw);
+    const fz = -Math.cos(w.yaw);
+    const y = w.y + eyeHeightM - 0.04 - desktopSlot * 0.16;
+    const d = Math.min(1.25, clearReadDistanceM(w.x, y, w.z, fx, fz));
+    desktopSlot += 1;
+    out.push({
+      thing,
+      kind: 'take',
+      text,
+      worldPosition: [w.x + fx * d, y, w.z + fz * d],
+      atReadingDistance: true,
+      strongShadow,
+      style: MESSAGE_VISUAL_STYLE,
+      walkerDistanceM: 0.4,
+      opacity: 1,
+    });
+  };
   const add = (thing: ToolId, text: string, x: number, y: number, z: number, maxDist = 3.5) => {
     const d = Math.hypot(x - w.x, z - w.z);
     if (d <= maxDist) {
@@ -1500,6 +1519,38 @@ export function liveInteractionPrompts(
       });
     }
   };
+
+  if (!inSession && state.areaId === '1' && !m.escapeActive) {
+    if (campLampPressLights(state.tools, w)) {
+      addDesktopCentered('torch', 'E: Light torch at lantern');
+    } else if (campCrateContestDistance(m, state.tools.inventory, w) < Number.POSITIVE_INFINITY) {
+      addDesktopCentered('prybar', 'E: Pry open supply crate');
+    } else {
+      let bestCrateTool: ToolId | null = null;
+      let bestCrateDist = 3.2;
+      for (const id of ['torch', 'prybar', 'disc'] as const) {
+        if (state.tools.inventory[id].location !== 'camp_crate') continue;
+        const tp = state.tools.positions[id];
+        const d = Math.hypot(tp[0] - w.x, tp[2] - w.z);
+        if (d < bestCrateDist) {
+          bestCrateDist = d;
+          bestCrateTool = id;
+        }
+      }
+      if (bestCrateTool === 'torch') addDesktopCentered('torch', 'E: Take torch');
+      else if (bestCrateTool === 'prybar') addDesktopCentered('prybar', 'E: Take pry bar');
+      else if (bestCrateTool === 'disc') addDesktopCentered('disc', 'E: Take sun disc (to satchel)');
+    }
+  }
+  if (
+    !inSession &&
+    !m.doorSunDiscTurned &&
+    !m.escapeActive &&
+    Math.hypot(DOOR_SEAL_AT[0] - w.x, DOOR_SEAL_AT[1] - w.z) < reach.doorSealReachM &&
+    state.tools.inventory.disc.location !== 'camp_crate'
+  ) {
+    addDesktopCentered('disc', 'E: Fit sun disc in door');
+  }
 
   if (state.areaId === RAMP_AREA_ID && !m.escapeActive) {
     const near = (x: number, z: number, reach: number) => Math.hypot(x - w.x, z - w.z) <= reach;
@@ -1534,25 +1585,33 @@ export function liveInteractionPrompts(
     const torch = state.tools.inventory.torch;
     if (torch.location === 'main_hand' || torch.location === 'other_hand') {
       const h = ironHolderInDesktopReach(w.x, w.z, reach.ironHolderDesktopReachM);
-      if (h) add('torch', 'Q: Stand torch in holder', h.position[0], h.position[1], h.position[2]);
+      if (h) addDesktopCentered('torch', 'Q: Stand torch in holder');
     } else if (torch.location === 'door_seal_holder' || (torch.location === 'rides_at' && state.tools.torchHolderId !== null)) {
       const tp = state.tools.positions.torch;
       const atShutSeal =
         !m.doorSunDiscTurned && Math.hypot(DOOR_SEAL_AT[0] - w.x, DOOR_SEAL_AT[1] - w.z) < reach.doorSealReachM;
       if (!(torch.location === 'door_seal_holder' && atShutSeal) && Math.hypot(tp[0] - w.x, tp[2] - w.z) < 3.2) {
-        add('torch', 'E: Take torch', tp[0], tp[1], tp[2]);
+        addDesktopCentered('torch', 'E: Take torch');
       }
     }
   }
 
   if (state.areaId === '4') {
     if (m.pillarsOilLit && !m.sunBeamHitsSeal) {
-      PILLARS_MIRRORS.forEach((mirror, i) => {
-        const [mx, , mz] = mirror.centre;
-        if (!m.mirrorsAligned[i] && Math.hypot(mx - w.x, mz - w.z) <= PILLARS_MIRROR_REACH_M) {
-          add('disc', 'E: Turn mirror', mx, -2.0, mz);
-        }
-      });
+      if (!inSession) {
+        const hasMirrorInReach = PILLARS_MIRRORS.some((mirror, i) => {
+          const [mx, , mz] = mirror.centre;
+          return !m.mirrorsAligned[i] && Math.hypot(mx - w.x, mz - w.z) <= PILLARS_MIRROR_REACH_M;
+        });
+        if (hasMirrorInReach) addDesktopCentered('disc', 'E: Turn mirror');
+      } else {
+        PILLARS_MIRRORS.forEach((mirror, i) => {
+          const [mx, , mz] = mirror.centre;
+          if (!m.mirrorsAligned[i] && Math.hypot(mx - w.x, mz - w.z) <= PILLARS_MIRROR_REACH_M) {
+            add('disc', 'E: Turn mirror', mx, -2.0, mz);
+          }
+        });
+      }
     }
   } else if (state.areaId === '4a') {
     const chestDist3d = Math.hypot(
@@ -1573,8 +1632,17 @@ export function liveInteractionPrompts(
     }
     treasuryPropPrompts(state, add);
   } else if (state.areaId === '5') {
-    if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil basin', -1.75, -2.5, -55.2);
-    if (!m.bridgeChainPulled) add('prybar', 'E: Pull bridge chain', 1.8, -2.0, -55.4);
+    if (!inSession) {
+      if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit && Math.hypot(-1.75 - w.x, -55.2 - w.z) < 3.5) {
+        addDesktopCentered('torch', 'E: Light oil basin');
+      }
+      if (!m.bridgeChainPulled && Math.hypot(1.8 - w.x, -55.4 - w.z) < 3.5) {
+        addDesktopCentered('prybar', 'E: Pull bridge chain');
+      }
+    } else {
+      if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil basin', -1.75, -2.5, -55.2);
+      if (!m.bridgeChainPulled) add('prybar', 'E: Pull bridge chain', 1.8, -2.0, -55.4);
+    }
   } else if (state.areaId === '6') {
     if (m.keyRoomTrapActive && !m.keyRoomGearsJammed) add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8, 5.0);
     if (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && m.keyRoomDoorDropProgress <= 0 && state.tools.inventory.prybar.location === 'gear_recess') {
@@ -1616,22 +1684,27 @@ export function liveInteractionPrompts(
     }
     if (m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive) {
       const distToScorpion = Math.hypot(m.scorpionPosition[0] - w.x, m.scorpionPosition[2] - w.z);
-      if (distToScorpion <= 3.5) {
-        const fx = -Math.sin(w.yaw);
-        const fz = -Math.cos(w.yaw);
-        const y = w.y + eyeHeightM - 0.04;
-        const d = Math.min(1.25, clearReadDistanceM(w.x, y, w.z, fx, fz));
-        out.push({
-          thing: 'prybar',
-          kind: 'take',
-          text: inSession ? 'Strike scorpion' : 'E: Strike scorpion',
-          worldPosition: [w.x + fx * d, y, w.z + fz * d],
-          atReadingDistance: true,
-          strongShadow,
-          style: MESSAGE_VISUAL_STYLE,
-          walkerDistanceM: d,
-          opacity: 1,
-        });
+      const inStrikeReach = inSession ? distToScorpion <= 3.5 : distToScorpion < DESKTOP_SCORPION_STRIKE_REACH_M;
+      if (inStrikeReach) {
+        if (!inSession) {
+          addDesktopCentered('prybar', 'E: Strike scorpion');
+        } else {
+          const fx = -Math.sin(w.yaw);
+          const fz = -Math.cos(w.yaw);
+          const y = w.y + eyeHeightM - 0.04;
+          const d = Math.min(1.25, clearReadDistanceM(w.x, y, w.z, fx, fz));
+          out.push({
+            thing: 'prybar',
+            kind: 'take',
+            text: 'Strike scorpion',
+            worldPosition: [w.x + fx * d, y, w.z + fz * d],
+            atReadingDistance: true,
+            strongShadow,
+            style: MESSAGE_VISUAL_STYLE,
+            walkerDistanceM: d,
+            opacity: 1,
+          });
+        }
       }
     } else if (!m.burialOilLit && hasCarriedLitTorch(state) && Math.abs(w.x) <= 1.25 && w.z <= -102.5) {
       add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
@@ -1643,6 +1716,17 @@ export function liveInteractionPrompts(
   } else if (state.areaId === '8' || state.areaId === '9') {
     if (!m.burialOilLit) {
       if (hasCarriedLitTorch(state)) add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
+    } else if (!inSession) {
+      const nearSarcophagus = Math.hypot(0 - w.x, -109.6 - w.z) < 3.8 || Math.hypot(-1.312 - w.x, -110.5 - w.z) < 3.5;
+      if (nearSarcophagus) {
+        if (!m.sarcophagusUnlocked) {
+          addDesktopCentered('key', 'E: Unlock sarcophagus');
+        } else if (m.sarcophagusLidOpenProgress === 0) {
+          addDesktopCentered('prybar', 'E: Push sarcophagus lid');
+        } else if (m.sarcophagusLidOpenProgress >= 0.85 && state.tools.inventory.mask.location === 'sarcophagus') {
+          addDesktopCentered('mask', 'E: Lift golden mask');
+        }
+      }
     } else if (!m.sarcophagusUnlocked) {
       add('key', 'E: Unlock sarcophagus', 0, -2.0, -108.5);
     } else if (m.sarcophagusLidOpenProgress === 0) {
