@@ -1404,7 +1404,7 @@ function pressLive(
     atBurialEntrance &&
     !m.burialOilLit &&
     hasHeldLitTorch(s) &&
-    (dist2d(-0.25, -105.375) < 3.2 || (by != null && distanceToBurialOilTrough(by.at) <= BURIAL_OIL_TOUCH_M))
+    (dist2d(-0.25, -105.375) < 3.8 || (by != null && distanceToBurialOilTrough(by.at) <= BURIAL_OIL_TOUCH_M))
   ) {
     if (!s.visitedStates.includes('burial_entry')) {
       sim.recordTargetState('burial_entry');
@@ -1868,9 +1868,23 @@ export function liveInteractionPrompts(
     }
   } else if (state.areaId === '8' || state.areaId === '9') {
     if (!m.burialOilLit) {
-      if (hasCarriedLitTorch(state)) add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
+      if (hasCarriedLitTorch(state)) {
+        const oilDist = Math.hypot(-0.25 - w.x, -105.375 - w.z);
+        if (oilDist < 3.8) {
+          if (!inSession) {
+            addDesktopCentered('torch', 'E: Light oil channel');
+          } else if (w.z < -106.5) {
+            add('torch', 'E: Light oil channel', 0, -2.0, BURIAL_SARCOPHAGUS.lockCentre[2], 4.0);
+          } else {
+            add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375, 3.8);
+          }
+        }
+      }
     } else if (!inSession) {
-      const nearSarcophagus = Math.hypot(0 - w.x, -109.6 - w.z) < 3.8 || Math.hypot(-1.312 - w.x, -110.5 - w.z) < 3.5;
+      const nearSarcophagus =
+        Math.hypot(0 - w.x, -109.6 - w.z) < 3.8 ||
+        Math.hypot(-1.312 - w.x, -110.5 - w.z) < 3.5 ||
+        (!m.sarcophagusUnlocked && Math.hypot(0 - w.x, -108.5 - w.z) <= 3.5);
       if (nearSarcophagus) {
         if (!m.sarcophagusUnlocked) {
           addDesktopCentered('key', 'E: Unlock sarcophagus');
@@ -1881,7 +1895,7 @@ export function liveInteractionPrompts(
         }
       }
     } else if (!m.sarcophagusUnlocked) {
-      add('key', 'E: Unlock sarcophagus', 0, -2.0, -108.5);
+      add('key', 'E: Unlock sarcophagus', 0, -2.0, BURIAL_SARCOPHAGUS.lockCentre[2]);
     } else if (m.sarcophagusLidOpenProgress === 0) {
       add('prybar', 'E: Push sarcophagus lid', -1.312, -2.0, -110.25);
     } else if (m.sarcophagusLidOpenProgress >= 0.85 && state.tools.inventory.mask.location === 'sarcophagus') {
