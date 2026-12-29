@@ -40,6 +40,17 @@ export const PLAYABLE_KTX2_STEMS: ReadonlySet<string> = new Set([
   'bridge_keyroom/slab_albedo',
   'bridge_keyroom/slab_normal',
   'bridge_keyroom/slab_orm',
+  // 10 Hall of Pillars & Treasury maps (Order 219)
+  'pillars_treasury/hall_pillars_albedo',
+  'pillars_treasury/hall_pillars_normal',
+  'pillars_treasury/hall_pillars_orm',
+  'pillars_treasury/hall_sand_drift_albedo',
+  'pillars_treasury/hall_stonework_albedo',
+  'pillars_treasury/treasury_albedo',
+  'pillars_treasury/treasury_normal',
+  'pillars_treasury/treasury_orm',
+  'pillars_treasury/treasury_rough_albedo',
+  'pillars_treasury/treasury_rough_normal',
 ]);
 
 /**
