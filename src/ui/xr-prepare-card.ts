@@ -147,7 +147,7 @@ export function createPrepareCardController(opts: {
         }
       }
 
-      if (!prepared && !failed && !opts.webdriver) {
+      if (!prepared && !failed && !opts.webdriver && !opts.prepare.onEnterVrAllowed) {
         timer = setTimeout(() => {
           timer = null;
           if (!prepared) {

@@ -197,16 +197,23 @@ describe('createPrepareCardController', () => {
       prepare: { prepareAllAreas, onPrepareProgress, isPrepared, isEnterVrAllowed, onEnterVrAllowed },
       loadingUp: false,
       webdriver: false,
-      timeoutMs: 999_999,
       onUpdate: (s) => { latest = s; },
     });
 
     ctrl.start();
+    reportFn(0.40);
+    vi.advanceTimersByTime(50_000);
+    expect(latest.disabled).toBe(true);
     reportFn(0.72);
+    // 100 s elapsed total, but progress advanced 50 s ago -> must stay inactive
+    vi.advanceTimersByTime(50_000);
+    expect(isPrepared()).toBe(false);
+    expect(isEnterVrAllowed()).toBe(false);
     expect(latest.disabled).toBe(true);
     expect(latest.statusText).toBe('Preparing the tomb, 72%');
 
-    vi.advanceTimersByTime(90_000);
+    // 40 s more without progress (90 s total since last progress) -> true stall unlocks
+    vi.advanceTimersByTime(40_000);
     expect(isPrepared()).toBe(false);
     expect(isEnterVrAllowed()).toBe(true);
     expect(latest.disabled).toBe(false);
