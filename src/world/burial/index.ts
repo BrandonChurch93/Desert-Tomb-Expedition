@@ -6,7 +6,12 @@ import { isTextureReadyForUpload } from '../../scene/roomWarmup';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import { loadSection } from '../../core/sectionLoadRetry';
 import { buildBurialGeometry, countGeometryTriangles, makeTransform } from './geometry';
-import { createBurialMaterials } from './materials';
+import {
+  createBurialMaterials,
+  finishBurialCanopicAlabasterVeins,
+  finishBurialTorchStandRim,
+  finishBurialVesselFireRim,
+} from './materials';
 import {
   BURIAL_AREA_ID,
   BURIAL_BOUNDS,
@@ -295,27 +300,7 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
         torchStandRefined = true;
         const applyTorchStandRimShader = (mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
           const cloned = mat.clone();
-          cloned.customProgramCacheKey = () => 'burial.dais.torchStandRim.v2';
-          cloned.onBeforeCompile = (shader) => {
-            shader.uniforms.uBurialVesselFireLit = vesselFireLitUniform;
-            shader.fragmentShader = shader.fragmentShader
-              .replace('#include <common>', '#include <common>\nuniform float uBurialVesselFireLit;')
-              .replace(
-                '#include <lights_fragment_end>',
-                `#include <lights_fragment_end>
-                if ( uBurialVesselFireLit > 0.001 ) {
-                  // Hairline warm rear-trough firelight cylindrical specular rim on the dais standing torch pole (Re-Judge 156 Gap #2 / T86; zero when unlit)
-                  float _tsNdv = clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
-                  float _tsF1 = 1.0 - _tsNdv;
-                  float _tsVert = 1.0 - smoothstep( 0.42, 0.82, abs( normal.y ) );
-                  float _tsRim = _tsF1 * _tsF1 * sqrt( _tsF1 ) * ( 0.22 + 0.78 * _tsVert );
-                  float _tsHair = _tsRim * _tsF1 * _tsF1;
-                  reflectedLight.indirectSpecular += ( vec3( 0.56, 0.23, 0.042 ) * _tsHair
-                    + vec3( 0.16, 0.068, 0.015 ) * _tsRim ) * uBurialVesselFireLit;
-                  reflectedLight.indirectDiffuse += vec3( 0.048, 0.019, 0.005 ) * _tsRim * uBurialVesselFireLit;
-                }`,
-              );
-          };
+          finishBurialTorchStandRim(cloned, vesselFireLitUniform);
           refinedPropMats.push(cloned);
           return cloned;
         };
@@ -343,79 +328,13 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     canopicJarsRefined = true;
     const applyAlabasterShader = (mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
       const cloned = mat.clone();
-      cloned.roughness = 0.56;
-      cloned.customProgramCacheKey = () => 'burial.canopic.alabasterVeins.v3';
-      cloned.onBeforeCompile = (shader) => {
-        shader.uniforms.uBurialVesselFireLit = vesselFireLitUniform;
-        shader.vertexShader = shader.vertexShader
-          .replace('#include <common>', '#include <common>\nvarying vec3 vAlabPos;')
-          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAlabPos = position;');
-        shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\nvarying vec3 vAlabPos;\nuniform float uBurialVesselFireLit;')
-          .replace(
-            '#include <map_fragment>',
-            `#include <map_fragment>
-            {
-              // Banded Egyptian calcite/alabaster horizontal strata veining + warm honey depth + dark base contact skirt
-              float _y = vAlabPos.y;
-              float _w = abs( fract( _y * 13.0 + ( vAlabPos.x - vAlabPos.z ) * 2.6 ) * 2.0 - 1.0 );
-              float _v = abs( fract( _y * 29.0 - ( vAlabPos.x + vAlabPos.z ) * 4.0 ) * 2.0 - 1.0 );
-              vec3 _vein = mix( vec3( 0.48, 0.37, 0.25 ), vec3( 0.86, 0.76, 0.58 ), _w * 0.65 + _v * 0.35 );
-              float _baseAo = mix( 0.24, 1.0, smoothstep( 0.0, 0.16, _y ) );
-              diffuseColor.rgb *= _vein * _baseAo;
-            }`,
-          )
-          .replace(
-            '#include <lights_fragment_end>',
-            `#include <lights_fragment_end>
-            if ( uBurialVesselFireLit > 0.001 ) {
-              // Warm oil-flame rim catch on the sculpted dark animal-head canopic lid & gilded collar trim (zero when fires are out, polish 174)
-              float _lidMask = smoothstep( 0.22, 0.30, vAlabPos.y );
-              if ( _lidMask > 0.001 ) {
-                float _jf1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
-                float _jRim = _jf1 * _jf1 * _jf1;
-                reflectedLight.indirectSpecular += ( vec3( 0.26, 0.125, 0.032 ) * _jRim
-                  + vec3( 0.028, 0.014, 0.004 ) * _jf1 ) * _lidMask * uBurialVesselFireLit;
-              }
-            }`,
-          );
-      };
+      finishBurialCanopicAlabasterVeins(cloned, vesselFireLitUniform);
       refinedPropMats.push(cloned);
       return cloned;
     };
     const applyVesselFireRimShader = (mat: THREE.MeshStandardMaterial): THREE.MeshStandardMaterial => {
       const cloned = mat.clone();
-      cloned.customProgramCacheKey = () => 'burial.dais.vesselFireRim.v2';
-      cloned.onBeforeCompile = (shader) => {
-        shader.uniforms.uBurialVesselFireLit = vesselFireLitUniform;
-        shader.vertexShader = shader.vertexShader
-          .replace('#include <common>', '#include <common>\nvarying vec3 vVesselPos;')
-          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvVesselPos = position;');
-        shader.fragmentShader = shader.fragmentShader
-          .replace('#include <common>', '#include <common>\nvarying vec3 vVesselPos;\nuniform float uBurialVesselFireLit;')
-          .replace(
-            '#include <color_fragment>',
-            `#include <color_fragment>
-            // Wheel-thrown terracotta lathe rings, shoulder patina band, and base-to-dais contact shadow (T82)
-            float _vLathe = 0.94 + 0.06 * sin( vVesselPos.y * 92.0 );
-            float _vBaseAo = mix( 0.34, 1.0, smoothstep( 0.0, 0.085, vVesselPos.y ) );
-            float _vBand = 1.0 - 0.18 * exp( -pow( ( vVesselPos.y - 0.34 ) * 22.0, 2.0 ) );
-            diffuseColor.rgb *= _vLathe * _vBaseAo * _vBand;`,
-          )
-          .replace(
-            '#include <lights_fragment_end>',
-            `#include <lights_fragment_end>
-            if ( uBurialVesselFireLit > 0.001 ) {
-              // Crisp warm rear-trough firelight Fresnel rim wrap + glazed terracotta/bronze specular edge catch (zero when fires are out, T82)
-              float _vf1 = 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
-              float _vRim = _vf1 * _vf1 * _vf1;
-              float _vShoulder = smoothstep( 0.06, 0.24, vVesselPos.y );
-              reflectedLight.indirectDiffuse += ( vec3( 0.56, 0.22, 0.040 ) * _vRim * ( 0.30 + 1.45 * diffuseColor.rgb )
-                + vec3( 0.070, 0.028, 0.007 ) * diffuseColor.rgb * _vShoulder ) * uBurialVesselFireLit;
-              reflectedLight.indirectSpecular += vec3( 0.34, 0.155, 0.036 ) * _vRim * _vShoulder * uBurialVesselFireLit;
-            }`,
-          );
-      };
+      finishBurialVesselFireRim(cloned, vesselFireLitUniform);
       refinedPropMats.push(cloned);
       return cloned;
     };

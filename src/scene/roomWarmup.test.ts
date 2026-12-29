@@ -944,12 +944,20 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     expect((curtain.material as THREE.MeshLambertMaterial).customProgramCacheKey()).toBe(
       'MeshLambertMaterial_escape_sand_curtain_camfade_v4',
     );
-    const bowlEnvProxy = proxies.meshes.find((o) => o.name === 'tomb_prop_offering_bowl_pbr_envmap_warmup_proxy') as THREE.Mesh | undefined;
-    const holderEnvProxy = proxies.meshes.find((o) => o.name === 'hands_forged_iron_holder_glb_envmap_warmup_proxy') as THREE.Mesh | undefined;
-    expect(bowlEnvProxy).toBeDefined();
-    expect(holderEnvProxy).toBeDefined();
-    expect((bowlEnvProxy!.material as THREE.MeshStandardMaterial).envMap?.mapping).toBe(THREE.CubeUVReflectionMapping);
-    expect((holderEnvProxy!.material as THREE.MeshStandardMaterial).envMap?.mapping).toBe(THREE.CubeUVReflectionMapping);
+    const bowlRimProxy = proxies.meshes.find((o) => o.name === 'tomb_prop_offering_bowl_pbr_vessel_rim_warmup_proxy') as THREE.Mesh | undefined;
+    const holderRimProxy = proxies.meshes.find((o) => o.name === 'hands_forged_iron_holder_glb_torch_rim_warmup_proxy') as THREE.Mesh | undefined;
+    const canopicProxy = proxies.meshes.find((o) => o.name === 'tomb_prop_canopic_jar_pbr_alabaster_warmup_proxy') as THREE.Mesh | undefined;
+    expect(bowlRimProxy).toBeDefined();
+    expect(holderRimProxy).toBeDefined();
+    expect(canopicProxy).toBeDefined();
+    expect((bowlRimProxy!.material as THREE.MeshStandardMaterial).customProgramCacheKey()).toBe('burial.dais.vesselFireRim.v2');
+    expect((holderRimProxy!.material as THREE.MeshStandardMaterial).customProgramCacheKey()).toBe('burial.dais.torchStandRim.v2');
+    expect((canopicProxy!.material as THREE.MeshStandardMaterial).customProgramCacheKey()).toBe('burial.canopic.alabasterVeins.v3');
+    expect((bowlRimProxy!.material as THREE.MeshStandardMaterial).envMap).toBeNull();
+    expect((holderRimProxy!.material as THREE.MeshStandardMaterial).envMap).toBeNull();
+    expect(bowlRimProxy!.receiveShadow).toBe(true);
+    expect(holderRimProxy!.receiveShadow).toBe(true);
+    expect(canopicProxy!.receiveShadow).toBe(true);
     expect(byMatName.has('escape_desert_sand_cone')).toBe(true);
     expect(byMatName.has('escape_king_hollow_interior')).toBe(true);
     expect(byMatName.has('escape_fallen_king2_phong')).toBe(true);
