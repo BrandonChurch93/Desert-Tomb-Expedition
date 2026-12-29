@@ -38,7 +38,7 @@ Frames over 250 ms on d72bf346, per place:
 
 ## Why the hands call is not a fair pair
 
-The hands call landed on a cloud machine with 104 GiB of host memory. The only other call of today on such a machine, the hands walk of 6c7a265c, shows the same slow shape; the two hands calls on 164 GiB machines do not.
+The hands call landed on a cloud machine with 104 GiB of host memory. The only other walk of Orders 296 to 312 on such a machine, the hands walk of 6c7a265c, shows the same slow shape; the two hands calls on 164 GiB machines do not.
 
 | Hands walk | Host memory | Total s | Seconds of game time | Median page work per frame | Frames over 100 ms | over 200 ms | over 250 ms |
 |---|---|---|---|---|---|---|---|
