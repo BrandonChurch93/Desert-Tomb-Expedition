@@ -13,6 +13,7 @@ export interface PrepareApi {
   onPrepareProgress: (cb: (fraction: number) => void) => () => void;
   isPrepared: () => boolean;
   isEnterVrAllowed?: () => boolean;
+  isEarlyEnterVrAllowed?: () => boolean;
   onEnterVrAllowed?: (cb: (allowed: boolean) => void) => () => void;
 }
 
@@ -69,9 +70,10 @@ export function createPrepareCardController(opts: {
         timedOut,
       };
     }
-    const readyToEnter = prepared || allowed || timedOut || failed || opts.webdriver;
+    const earlyAllowed = Boolean(opts.prepare.isEarlyEnterVrAllowed?.());
+    const readyToEnter = prepared || allowed || earlyAllowed || timedOut || failed || opts.webdriver;
     const disabled = loadingUp || !readyToEnter;
-    const buttonLabel = !prepared && !failed && (timedOut || allowed) ? XR_ENTER_STILL_PREPARING_LABEL : XR_ENTER_LABEL;
+    const buttonLabel = !prepared && !failed && !earlyAllowed && (timedOut || allowed) ? XR_ENTER_STILL_PREPARING_LABEL : XR_ENTER_LABEL;
     const statusText = prepared || failed ? '' : formatPrepareStatus(fraction);
     return { disabled, buttonLabel, statusText, prepared, timedOut };
   };

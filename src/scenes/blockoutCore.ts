@@ -1779,9 +1779,15 @@ export class BlockoutSceneCore {
   /**
    * Pre-headset full-speed preparation: downloads and builds every deferred area
    * behind the Enter VR card without the desktop walk-order hold timers.
+   * When the player enters VR early (`isInSession()` returns true), extra workers
+   * wind down gracefully so only worker 0 loads one group at a time in walk order
+   * with a frame yield between groups (Order 215).
    * Safe to call multiple times; `triggerGroupById` deduplicates each group.
    */
-  async prepareAllAreasForHeadset(onProgress?: (fraction: number) => void): Promise<void> {
+  async prepareAllAreasForHeadset(
+    onProgress?: (fraction: number) => void,
+    isInSession?: () => boolean,
+  ): Promise<void> {
     if (!this.deferInterior || this.disposed) {
       onProgress?.(1);
       return;
@@ -1797,8 +1803,9 @@ export class BlockoutSceneCore {
     onProgress?.(0);
 
     const workerCount = Math.min(4, total);
-    const worker = async (): Promise<void> => {
+    const worker = async (workerId: number): Promise<void> => {
       while (!this.disposed) {
+        if (workerId > 0 && isInSession?.()) return;
         const idx = nextIdx++;
         if (idx >= total) return;
         const id = groups[idx];
@@ -1809,10 +1816,13 @@ export class BlockoutSceneCore {
         }
         completed += 1;
         onProgress?.(completed / total);
+        if (isInSession?.()) {
+          await yieldAnimationFrame();
+        }
       }
     };
 
-    await Promise.all(Array.from({ length: workerCount }, () => worker()));
+    await Promise.all(Array.from({ length: workerCount }, (_, i) => worker(i)));
     if (!this.disposed) {
       onProgress?.(1);
     }

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   PREPARE_STALL_TIMEOUT_MS,
+  allowEarlyEnterVr,
+  isEarlyEnterVrAllowed,
   isEnterVrAllowed,
   isPrepared,
   onEnterVrAllowed,
@@ -96,5 +98,28 @@ describe('src/core/prepare', () => {
     await expect(prepareAllAreas()).rejects.toThrow('network down');
     expect(isEnterVrAllowed()).toBe(true);
     expect(isPrepared()).toBe(false);
+  });
+
+  it('Order 215: allowEarlyEnterVr enables Enter VR before later rooms finish while keeping isPrepared() truthful', async () => {
+    let release!: () => void;
+    registerAreaPreparer(() => new Promise<void>((res) => { release = res; }));
+    const allowedStates: boolean[] = [];
+    const unsub = onEnterVrAllowed((ok) => allowedStates.push(ok));
+    expect(isEnterVrAllowed()).toBe(false);
+    expect(isEarlyEnterVrAllowed()).toBe(false);
+    expect(isPrepared()).toBe(false);
+
+    allowEarlyEnterVr();
+    expect(isEarlyEnterVrAllowed()).toBe(true);
+    expect(isEnterVrAllowed()).toBe(true);
+    expect(isPrepared()).toBe(false);
+    expect(allowedStates).toEqual([false, true]);
+
+    const p = prepareAllAreas();
+    release();
+    await p;
+    expect(isPrepared()).toBe(true);
+    expect(isEnterVrAllowed()).toBe(true);
+    unsub();
   });
 });
