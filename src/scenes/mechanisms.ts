@@ -102,6 +102,12 @@ export interface MechanismState {
   scorpionStrikeCooldownS: number;
   /** After a strike set-back, lit pillar-7 torch stays lit and re-emergence waits until walker next passes z <= -94.85. */
   scorpionReemergeOnPass?: boolean;
+  /** First-time torch/prybar cue active on current scorpion approach (cleared once lit torch is in hand or scorpion down). */
+  scorpionApproachCueActive?: boolean;
+  /** True once the approach cue has fired for this approach (at most once per approach; reset on strike set-back). */
+  scorpionApproachCueShown?: boolean;
+  /** Cue shown at the gallery_entry restart point after a scorpion strike set-back. */
+  scorpionSetBackCueActive?: boolean;
 
   // Area 8: Burial chamber
   burialOilLit: boolean;
@@ -468,6 +474,9 @@ export function createInitialMechanismState(seed: number): MechanismState {
     scorpionPosition: [...SCORPION_REST_POS],
     scorpionTailRaised: false,
     scorpionStrikeCooldownS: 0,
+    scorpionApproachCueActive: false,
+    scorpionApproachCueShown: false,
+    scorpionSetBackCueActive: false,
 
     burialOilLit: false,
     burialOilFireProgress: 0,
@@ -730,6 +739,9 @@ export function resetScorpionAfterSetBack(m: MechanismState): void {
   m.scorpionTailRaised = false;
   m.scorpionStrikeCooldownS = 0;
   m.scorpionReemergeOnPass = true;
+  m.scorpionApproachCueActive = false;
+  m.scorpionApproachCueShown = false;
+  m.scorpionSetBackCueActive = true;
 }
 
 /** Reset an escape room to how it stood when the walker entered it on the way out. */

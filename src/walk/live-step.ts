@@ -17,7 +17,7 @@ import { keepOnCampSand } from '../world/camp/campSandEdge';
 import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
 import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
 import { CAMP_CRATE_BAR_TOUCH_M, CAMP_LAMP_KEY_REACH_M, CAMP_LAMP_TOUCH_M, campLampPressLights } from '../world/camp/campTouchUse';
-import { showBlockedPressWords, showWrongToolWords, tidyPressWords } from './press-words';
+import { clearReadDistanceM, showBlockedPressWords, showWrongToolWords, tidyPressWords } from './press-words';
 import { treasuryChestTouchDistanceM } from '../world/treasury/spec';
 import {
   RAMP_AREA_ID,
@@ -714,6 +714,7 @@ export function stepLiveTicks(
       sim.performAction({ kind: 'action', action: 'take_scorpion_hit' });
       s.areaId = areaIdAtPosition(s.walker.x, s.walker.z);
     }
+    syncScorpionTorchCue(s);
     syncScorpionCollider(
       colliders,
       m.scorpionEmerged,
@@ -726,6 +727,38 @@ export function stepLiveTicks(
     if (s.danger.setBackCount === setbacks) followLiveStates(sim);
   }
   return steps;
+}
+
+/** Plain-language Gallery Scorpion cue (no key names: works for desktop, controllers, and tracked hands). */
+export const SCORPION_TORCH_CUE_TEXT = 'Hold your lit torch in hand to drive it back; strike with the pry bar.';
+
+/** True when the lit torch is actively held in either hand (the condition in `isScorpionWardedByTorch`). */
+export function hasLitTorchInHand(state: FullWalkState): boolean {
+  const torch = state.tools.inventory.torch;
+  return torch.lit && (torch.location === 'main_hand' || torch.location === 'other_hand');
+}
+
+/**
+ * Tracks the Gallery Scorpion torch/pry-bar cue lifecycle:
+ * - fires once per approach when the scorpion emerges without a lit torch in hand;
+ * - fires at the gallery_entry restart point after a strike set-back (via `resetScorpionAfterSetBack`);
+ * - clears when the lit torch is held in hand, when the scorpion is defeated, or during Escape.
+ */
+export function syncScorpionTorchCue(state: FullWalkState): void {
+  const m = state.mechanisms;
+  if (m.escapeActive || m.scorpionDefeated || hasLitTorchInHand(state) || state.areaId !== '7') {
+    m.scorpionApproachCueActive = false;
+    m.scorpionSetBackCueActive = false;
+    return;
+  }
+  if (m.scorpionSetBackCueActive && state.walker.z < -74.5) {
+    m.scorpionSetBackCueActive = false;
+  }
+  if (m.scorpionEmerged && !m.scorpionApproachCueShown) {
+    m.scorpionApproachCueShown = true;
+    m.scorpionApproachCueActive = true;
+    m.scorpionSetBackCueActive = false;
+  }
 }
 
 /** The walker's torch is lit and with him (in a hand or where it rides), not left in an iron holder. */
@@ -1540,6 +1573,30 @@ export function liveInteractionPrompts(
       add('torch', 'E: Light wall torch', flame[0], flame[1], flame[2]);
     }
   } else if (state.areaId === '7') {
+    const showScorpionCue =
+      !m.escapeActive &&
+      !m.scorpionDefeated &&
+      !hasLitTorchInHand(state) &&
+      (m.scorpionSetBackCueActive === true ||
+        m.scorpionApproachCueActive === true ||
+        (m.scorpionEmerged && !m.scorpionApproachCueShown));
+    if (showScorpionCue) {
+      const fx = -Math.sin(w.yaw);
+      const fz = -Math.cos(w.yaw);
+      const y = w.y + eyeHeightM - 0.15;
+      const d = clearReadDistanceM(w.x, y, w.z, fx, fz);
+      out.push({
+        thing: 'torch',
+        kind: 'leftBehind',
+        text: SCORPION_TORCH_CUE_TEXT,
+        worldPosition: [w.x + fx * d, y, w.z + fz * d],
+        atReadingDistance: true,
+        strongShadow,
+        style: MESSAGE_VISUAL_STYLE,
+        walkerDistanceM: d,
+        opacity: 1,
+      });
+    }
     if (m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive) {
       add('prybar', 'E: Strike scorpion', m.scorpionPosition[0], -2.0, m.scorpionPosition[2]);
     } else if (!m.burialOilLit && hasCarriedLitTorch(state) && Math.abs(w.x) <= 1.25 && w.z <= -102.5) {
