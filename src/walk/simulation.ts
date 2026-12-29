@@ -532,7 +532,11 @@ export class WalkSimulation {
         });
       }
       if (pieceHits.some((id) => id.startsWith('column_'))) {
-        this.triggerSetBack('sb_escape_pillars');
+        const sbId =
+          m.escapeFurthestRoom !== 'outside'
+            ? ESCAPE_ROOM_SETBACK_ID[m.escapeFurthestRoom]
+            : 'sb_escape_pillars';
+        this.triggerSetBack(sbId);
         return true;
       }
       const hitChunkId = pieceHits.find((id) => id.startsWith('chunk_'));
@@ -604,6 +608,11 @@ export class WalkSimulation {
     s.walker.y = ry;
     s.walker.z = rz;
     s.walker.eyeY = ry + this.eyeHeightM;
+    if (setBackId.startsWith('sb_escape_')) {
+      // Order 206: every escape set-back returns the walker facing the way out (+z).
+      s.walker.yaw = Math.PI;
+      s.walker.pitch = 0;
+    }
     s.walker.moving = false;
     s.walker.running = false;
     s.walker.movingTowardExit = false;

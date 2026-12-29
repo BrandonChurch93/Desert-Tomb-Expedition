@@ -346,9 +346,13 @@ export function findFallingPieceWalkerHits(
   const hits: string[] = [];
   const [wx, , wz] = walkerPos;
   const checkPiece = (p: EscapeFallingPieceSpec): void => {
-    const cx = Math.max(p.landingPos[0] - p.halfExtentsXZ[0], Math.min(wx, p.landingPos[0] + p.halfExtentsXZ[0]));
-    const cz = Math.max(p.landingPos[2] - p.halfExtentsXZ[1], Math.min(wz, p.landingPos[2] + p.halfExtentsXZ[1]));
-    if (Math.hypot(wx - cx, wz - cz) < walkerRadiusM) {
+    // Order 206: match rounded horizontal collider (circle / stadium) so sliding around a corner never false-hits.
+    const r = Math.min(p.halfExtentsXZ[0], p.halfExtentsXZ[1]);
+    const ihx = p.halfExtentsXZ[0] - r;
+    const ihz = p.halfExtentsXZ[1] - r;
+    const cx = Math.max(p.landingPos[0] - ihx, Math.min(wx, p.landingPos[0] + ihx));
+    const cz = Math.max(p.landingPos[2] - ihz, Math.min(wz, p.landingPos[2] + ihz));
+    if (Math.hypot(wx - cx, wz - cz) < walkerRadiusM + r) {
       hits.push(p.id);
     }
   };
