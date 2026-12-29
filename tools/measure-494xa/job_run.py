@@ -43,6 +43,67 @@ def _util(path: str) -> list:
     return util
 
 
+def _walk_json() -> dict:
+    """The drive's own record of the walk it has just made (steps, set-backs, page errors), as it lies in the container."""
+    f = Path("/app/out/work/494tc/run-controller.json")
+    try:
+        return {"work/494tc/run-controller.json": f.read_text()} if f.is_file() and f.stat().st_size < 1500000 else {}
+    except Exception as ex:  # noqa: BLE001
+        return {"error": str(ex)}
+
+
+def _again(e: dict, label: str, tool: str, args: str, left: int, smi_path: str) -> dict:
+    """The same drive once more on the same machine (Lead Order 228): a new browser profile as every run has, an empty
+    folder for the graphics driver's own shader cache, and the GPU's memory logged four times a second if DTE_GPU_UTIL=1."""
+    t = {"label": label}
+    cache = f"/tmp/glcache-{label}"
+    os.makedirs(cache, exist_ok=True)
+    e2 = dict(e)
+    e2["__GL_SHADER_DISK_CACHE_PATH"] = cache
+    smi = None
+    if e.get("DTE_GPU_UTIL") == "1":
+        try:
+            if os.path.exists(smi_path):
+                os.remove(smi_path)
+            smi = subprocess.Popen(["nvidia-smi", "--query-gpu=timestamp,utilization.gpu,utilization.memory,memory.used", "--format=csv,noheader,nounits", "-lms", "250", "-f", smi_path])
+        except Exception as ex:  # noqa: BLE001
+            t["gpu_util_error"] = str(ex)
+    cmd = ["node", "tools/measure-494xa/run-with-probe.mjs", label, tool] + [a for a in args.split(" ") if a]
+    t1 = time.time()
+    try:
+        r = subprocess.run(cmd, cwd="/app", capture_output=True, text=True, timeout=left, env=e2)
+        t["exit"] = r.returncode
+        t["log"] = (r.stdout + "\n--- stderr ---\n" + r.stderr[-3000:])[-60000:]
+    except subprocess.TimeoutExpired as ex:
+        t["exit"] = "TIME LIMIT"
+        so = ex.stdout.decode("utf8", "replace") if isinstance(ex.stdout, bytes) else (ex.stdout or "")
+        t["log"] = so[-60000:] + "\n--- time limit reached ---"
+        subprocess.run("pkill -9 -f chrome; pkill -9 node", shell=True)
+    t["wall_s"] = round(time.time() - t1, 1)
+    if smi is not None:
+        try:
+            smi.terminate()
+            smi.wait(timeout=10)
+        except Exception:  # noqa: BLE001
+            smi.kill()
+        try:
+            t["gpu_util"] = _util(smi_path)
+        except Exception as ex:  # noqa: BLE001
+            t["gpu_util_error"] = str(ex)
+    base = Path("/tmp/out") / label
+    try:
+        t["summary"] = json.loads((base / "summary.json").read_text())
+    except Exception as ex:  # noqa: BLE001
+        t["summary"] = f"UNREADABLE {ex}"
+    try:
+        t["frames_gz_b64"] = base64.b64encode(gzip.compress((base / "frames.ndjson").read_bytes(), 9)).decode()
+    except Exception as ex:  # noqa: BLE001
+        t["frames_gz_b64"] = ""
+        t["frames_error"] = str(ex)
+    t["tool_json"] = _walk_json()
+    return t
+
+
 def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
     out = {"label": label, "tool": tool, "args": args, "env": env, "limit_s": limit_s}
     d = gpu_diagnostics()
@@ -89,6 +150,12 @@ def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
     # DTE_TREE=<name> (ruling 538xi item 3): dist/ is made equal, file for file, to the dist/ of a real checkout of the
     # measured commit (modal_common.lay_tree: the files the image lacks are laid, every other file is put aside, and
     # all files are then hashed against the checkout's own list). The result of that check is returned as "tree".
+    # DTE_THIRD_TREE (Order 228): the image's own dist/ is copied aside before any tree is laid, so that a second
+    # commit's tree can later be laid on exactly what the first was laid on.
+    if e.get("DTE_THIRD_TREE"):
+        import shutil as _sh
+        if not Path("/tmp/dist-image").exists():
+            _sh.copytree("/app/dist", "/tmp/dist-image")
     tree = e.get("DTE_TREE", "")
     if tree:
         try:
@@ -246,9 +313,44 @@ def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
                     t["frames_gz_b64"] = base64.b64encode(gzip.compress((base2 / "frames.ndjson").read_bytes(), 9)).decode()
                 except Exception as ex:  # noqa: BLE001
                     t["frames_gz_b64"] = ""
+                t["tool_json"] = _walk_json()
         except Exception as ex:  # noqa: BLE001
             t["error"] = str(ex)
         out["then"] = t
+    # DTE_THIRD_TREE=<name> (Lead Order 228: "one run of the older fa3d0b2a on that same host tells us host from code"):
+    # after the first tool and its DTE_THEN repeat, the SAME drive with the SAME switches runs once more on the SAME
+    # machine with another commit's dist/ laid (on the image's own dist/, as the first tree was). Inside the same limit.
+    third = e.get("DTE_THIRD_TREE", "")
+    if third:
+        t3 = {"tree_name": third}
+        try:
+            import shutil as _sh
+            left = int(limit_s - (time.time() - t0))
+            # DTE_THIRD_IF_SLOW=<seconds>: the third run is made only if BOTH walks before it took at least that long by
+            # the drive's own SUMMARY line (a walk whose line cannot be read counts as slow, so the older tree is tried).
+            walls = []
+            for lg in (log, (out.get("then") or {}).get("log", "")):
+                m = re.findall(r"SUMMARY \|.*?wallS=([0-9.]+)", lg or "")
+                walls.append(float(m[-1]) if m else None)
+            t3["walls_before"] = walls
+            slow = float(e.get("DTE_THIRD_IF_SLOW", "0") or 0)
+            if slow and any(w is not None and w < slow for w in walls):
+                t3["skipped"] = f"not both walks took {slow} s or more: {walls}"
+            elif left < 420:
+                t3["error"] = f"not started: {left} s left of the limit"
+            else:
+                _sh.rmtree("/app/dist")
+                _sh.copytree("/tmp/dist-image", "/app/dist")
+                _sh.rmtree("/app/.put-aside", ignore_errors=True)
+                t3["tree"] = lay_tree("/app", "/mnt/overlays", third)
+                t3["page_code"] = re.findall(r"assets/index-[\w-]+\.js", (Path("/app/dist") / "index.html").read_text())
+                t3["stamp"] = subprocess.run(
+                    ["node", "-e", "import('./tools/lib/record.mjs').then(m=>{const fs=require('fs');const p='dist/build-record.json';const j=JSON.parse(fs.readFileSync(p,'utf8'));const was=j.codeHash;j.codeHash=m.codeHash();fs.writeFileSync(p,JSON.stringify(j,null,2));console.log(JSON.stringify({builtCodeHash:was,containerStamp:j.codeHash}))})"],
+                    cwd="/app", capture_output=True, text=True, timeout=120).stdout.strip()[-400:]
+                t3.update(_again(e, label + "-third", tool, args, left - 60, "/tmp/gpu-util-third.csv"))
+        except Exception as ex:  # noqa: BLE001
+            t3["error"] = str(ex)
+        out["third"] = t3
     text = json.dumps(out)
     os.makedirs(f"/results/{label}", exist_ok=True)
     Path(f"/results/{label}/result.json").write_text(text)
