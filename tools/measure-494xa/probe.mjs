@@ -210,6 +210,46 @@ export const PROBE_SCRIPT = `(() => {
     }
     if (CAUSE) { try { performance.mark('p494sync:' + performance.now()); } catch (e) { /* no mark, no trace match */ } }
   }
+  // Cause run only (Lead Order 242 item 2, Dec 29): an ESTIMATE of the bytes of every texture alive, kept at the WebGL
+  // calls that give a texture its size (texStorage2D/3D, texImage2D/3D, compressedTexImage2D/3D, copyTexImage2D,
+  // generateMipmap, deleteTexture). Every call is passed on unchanged; the bookkeeping is inside try/catch. Sized by
+  // the internal format (compressed: bytes of the data handed over, or blocks of 4x4), a mipmap chain made by the card
+  // counted as one third more. Render buffers are not textures and are not counted. What the driver really holds is
+  // not known to a page, so this is an estimate.
+  const TX = { live: new Map(), bytes: 0, peak: { t: 0, n: 0, bytes: 0 }, peakParts: null, series: [], lastT: -1e9, unknown: {}, err: 0, calls: 0, ctx: new WeakMap() };
+  const txOf = (r) => (r.st != null ? r.st : (() => { let sum = 0, base = 0; for (const [k, v] of r.lv) { sum += v; if (k.endsWith(':0')) base += v; } return r.mip ? Math.max(sum, base * 4 / 3) : sum; })());
+  const txParts = () => { const by = {}; const top = []; for (const r of TX.live.values()) { const b = txOf(r); const k = Number(r.fmt || 0).toString(16); const e = (by[k] ||= [0, 0]); e[0]++; e[1] += b; top.push([Math.round(b / 10485.76) / 100, r.w || 0, r.h || 0, k, r.levels || (r.mip ? 'mip' : r.lv.size), r.cube ? 6 : (r.d || 1)]); } top.sort((x, y) => y[0] - x[0]); for (const k of Object.keys(by)) by[k][1] = Math.round(by[k][1] / 10485.76) / 100; return { byFormat: by, top: top.slice(0, 16) }; };
+  // The split at the peak is taken at the last moment the peak still stands: just before a texture is deleted, or at the read-out.
+  const txPeakSnap = () => { if (!TX.dirty) return; TX.dirty = false; try { TX.peakParts = txParts(); TX.peakParts.t = TX.peak.t; TX.peakParts.bytes = TX.bytes; } catch (e) { TX.err++; } };
+  if (CAUSE) {
+    const BLOCK = { 0x83f0: 8, 0x83f1: 8, 0x83f2: 16, 0x83f3: 16, 0x8c4c: 8, 0x8c4d: 8, 0x8c4e: 16, 0x8c4f: 16, 0x8dbb: 8, 0x8dbc: 8, 0x8dbd: 16, 0x8dbe: 16, 0x8e8c: 16, 0x8e8d: 16, 0x8e8e: 16, 0x8e8f: 16, 0x9270: 8, 0x9271: 8, 0x9272: 16, 0x9273: 16, 0x9274: 8, 0x9275: 8, 0x9276: 8, 0x9277: 8, 0x9278: 16, 0x9279: 16, 0x8d64: 8, 0x93b0: 16, 0x93d0: 16 };
+    const BPP = { 0x8058: 4, 0x8c43: 4, 0x8051: 4, 0x8c41: 4, 0x8229: 1, 0x822b: 2, 0x881a: 8, 0x881b: 8, 0x8814: 16, 0x8815: 16, 0x822d: 2, 0x822e: 4, 0x822f: 4, 0x8230: 8, 0x81a5: 2, 0x81a6: 4, 0x8cac: 4, 0x88f0: 4, 0x8cad: 8, 0x8c3a: 4, 0x8c3d: 4, 0x8d62: 2, 0x8056: 2, 0x8057: 2, 0x8059: 4, 0x822a: 2, 0x822c: 4, 0x805b: 8, 0x8231: 1, 0x8232: 1, 0x8233: 2, 0x8234: 2, 0x8235: 4, 0x8236: 4, 0x8d7c: 4, 0x8d8e: 4, 0x8d76: 8, 0x8d88: 8, 0x8d70: 16, 0x8d82: 16 };
+    const COMP = { 0x1908: 4, 0x1907: 4, 0x1909: 1, 0x1906: 1, 0x190a: 2, 0x1902: 1, 0x84f9: 1 };
+    const bpp = (f, type) => { if (BPP[f]) return BPP[f]; if (COMP[f]) { const per = type === 0x1406 || type === 0x1405 || type === 0x84fa ? 4 : (type === 0x140b || type === 0x8d61 || type === 0x1403 ? 2 : 1); return type === 0x8033 || type === 0x8034 || type === 0x8363 ? 2 : COMP[f] * per; } TX.unknown[Number(f).toString(16)] = (TX.unknown[Number(f).toString(16)] || 0) + 1; return 4; };
+    const lvl = (f, type, w, h) => (BLOCK[f] ? Math.ceil(w / 4) * Math.ceil(h / 4) * BLOCK[f] : w * h * bpp(f, type));
+    const note = () => { const t = performance.now(); if (TX.bytes > TX.peak.bytes) { TX.peak = { t: Math.round(t), n: TX.live.size, bytes: TX.bytes }; TX.dirty = true; } if (t - TX.lastT >= 250) { TX.lastT = t; if (TX.series.length < 6000) TX.series.push([Math.round(t), TX.live.size, Math.round(TX.bytes / 104857.6) / 10]); } };
+    const st = (gl) => { let c = TX.ctx.get(gl); if (!c) { c = { unit: 0x84c0, b: {} }; TX.ctx.set(gl, c); } return c; };
+    const cur = (gl, target) => { const c = st(gl); const tg = target >= 0x8515 && target <= 0x851a ? 0x8513 : target; const tex = c.b[c.unit + ':' + tg]; return tex ? TX.live.get(tex) : null; };
+    const upd = (gl, target, f) => { try { TX.calls++; const r = cur(gl, target); if (!r) return; const b0 = txOf(r); f(r); TX.bytes += txOf(r) - b0; note(); } catch (e) { TX.err++; } };
+    for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) {
+      if (!C || !C.prototype) continue;
+      const P = C.prototype;
+      const hook = (name, before, after) => { const f0 = P[name]; if (typeof f0 !== 'function') return; P[name] = function (...a) { if (before) { try { before(this, a); } catch (e) { TX.err++; } } const r = f0.apply(this, a); if (after) { try { after(this, a, r); } catch (e) { TX.err++; } } return r; }; };
+      hook('createTexture', null, (gl, a, r) => { if (r) TX.live.set(r, { st: null, lv: new Map(), mip: false, fmt: 0, w: 0, h: 0 }); });
+      hook('deleteTexture', (gl, a) => { const r = a[0] && TX.live.get(a[0]); if (r) { txPeakSnap(); TX.bytes -= txOf(r); TX.live.delete(a[0]); note(); } });
+      hook('activeTexture', null, (gl, a) => { st(gl).unit = a[0]; });
+      hook('bindTexture', null, (gl, a) => { const c = st(gl); c.b[c.unit + ':' + a[0]] = a[1] || null; });
+      hook('texStorage2D', null, (gl, a) => upd(gl, a[0], (r) => { let sum = 0; for (let i = 0; i < a[1]; i++) sum += lvl(a[2], 0x1401, Math.max(1, a[3] >> i), Math.max(1, a[4] >> i)); r.cube = a[0] === 0x8513; r.st = sum * (r.cube ? 6 : 1); r.fmt = a[2]; r.w = a[3]; r.h = a[4]; r.levels = a[1]; }));
+      hook('texStorage3D', null, (gl, a) => upd(gl, a[0], (r) => { let sum = 0; for (let i = 0; i < a[1]; i++) sum += lvl(a[2], 0x1401, Math.max(1, a[3] >> i), Math.max(1, a[4] >> i)) * (a[0] === 0x806f ? Math.max(1, a[5] >> i) : a[5]); r.st = sum; r.fmt = a[2]; r.w = a[3]; r.h = a[4]; r.d = a[5]; r.levels = a[1]; }));
+      hook('texImage2D', null, (gl, a) => upd(gl, a[0], (r) => { let w, h, type; if (a.length >= 9) { w = a[3]; h = a[4]; type = a[7]; } else { const src = a[5] || {}; w = src.videoWidth || src.naturalWidth || src.displayWidth || src.width || 0; h = src.videoHeight || src.naturalHeight || src.displayHeight || src.height || 0; type = a[4]; } r.lv.set(a[0] + ':' + a[1], lvl(a[2], type, w, h)); if (a[1] === 0) { r.fmt = a[2]; r.w = w; r.h = h; r.cube = a[0] >= 0x8515 && a[0] <= 0x851a; } }));
+      hook('texImage3D', null, (gl, a) => upd(gl, a[0], (r) => { r.lv.set(a[0] + ':' + a[1], lvl(a[2], a[8], a[3], a[4]) * a[5]); if (a[1] === 0) { r.fmt = a[2]; r.w = a[3]; r.h = a[4]; r.d = a[5]; } }));
+      hook('compressedTexImage2D', null, (gl, a) => upd(gl, a[0], (r) => { const d = a[6]; const n = typeof d === 'number' ? d : (d && d.byteLength != null ? (a[8] ? a[8] * (d.BYTES_PER_ELEMENT || 1) : d.byteLength) : lvl(a[2], 0x1401, a[3], a[4])); r.lv.set(a[0] + ':' + a[1], n); if (a[1] === 0) { r.fmt = a[2]; r.w = a[3]; r.h = a[4]; r.cube = a[0] >= 0x8515 && a[0] <= 0x851a; } }));
+      hook('compressedTexImage3D', null, (gl, a) => upd(gl, a[0], (r) => { const d = a[7]; const n = typeof d === 'number' ? d : (d && d.byteLength != null ? d.byteLength : lvl(a[2], 0x1401, a[3], a[4]) * a[5]); r.lv.set(a[0] + ':' + a[1], n); if (a[1] === 0) { r.fmt = a[2]; r.w = a[3]; r.h = a[4]; r.d = a[5]; } }));
+      hook('copyTexImage2D', null, (gl, a) => upd(gl, a[0], (r) => { r.lv.set(a[0] + ':' + a[1], lvl(a[2], 0x1401, a[5], a[6])); if (a[1] === 0) { r.fmt = a[2]; r.w = a[5]; r.h = a[6]; } }));
+      hook('generateMipmap', null, (gl, a) => upd(gl, a[0], (r) => { r.mip = true; }));
+    }
+    try { performance.setResourceTimingBufferSize(8000); } catch (e) { /* the default buffer of 250 stays */ }
+  }
   // Cause run only (Lead order file 74, Dec 28): for every frame of 500 ms or more the JS heap in use at the end of the
   // frame before and at its own end (performance.memory; exact only with --enable-precise-memory-info, env DTE_HEAP=1),
   // the browser's own long-task entries of 500 ms or more, and the page time and cost of every read the test makes
@@ -392,6 +432,10 @@ export const PROBE_SCRIPT = `(() => {
     /** Hands over what was recorded since the last call (frames are removed, samples and marks are kept by index). */
     /** Cause run: the use record of every program built (see useAll above). */
     uses() { return useAll; },
+    /** Cause run (Order 242): the estimate of the bytes of all textures alive: now, at its peak (with the split by internal format and the 16 largest), and its course [page ms, textures alive, MiB] at most four times a second. */
+    tex() { txPeakSnap(); let now = null; try { now = txParts(); } catch (e) { now = { error: String(e.message || e) }; } const mib = (b) => Math.round(b / 10485.76) / 100; return { on: CAUSE, aliveByCount: G.tex, alive: TX.live.size, MiB: mib(TX.bytes), now, peak: { tMs: TX.peak.t, alive: TX.peak.n, MiB: mib(TX.peak.bytes) }, peakParts: TX.peakParts ? { tMs: TX.peakParts.t, MiB: mib(TX.peakParts.bytes), byFormat: TX.peakParts.byFormat, top: TX.peakParts.top } : null, series: TX.series, unknownFormats: TX.unknown, errors: TX.err, sizeCalls: TX.calls }; },
+    /** Cause run (Order 242): every file the page fetched, by the browser's own resource timing: [page ms when its response ended, ms it took, bytes, last two parts of its path]. */
+    res() { try { return performance.getEntriesByType('resource').map((e) => [Math.round(e.responseEnd), Math.round(e.duration), e.encodedBodySize || e.transferSize || 0, String(e.name).split('?')[0].split('/').slice(-2).join('/').slice(0, 80)]); } catch (e) { return [['error', String(e.message || e)]]; } },
     /** Prompt run: the world messages that stood in the scene while presenting, and every text the page drew to a canvas. */
     prompts() { return { on: PROMPTS, reads: promptReads, group: !!promptGroup, err: promptErr, seen: promptSeen, drawn: promptDrawn }; },
     take() { const tk0 = performance.now(); if (CAUSE && pulls.length < 4000) pulls.push(Math.round(tk0)); const r = rows.splice(0); return { gcq: CAUSE ? { longF, longT, longA, pulls } : null, now: performance.now(), origin: performance.timeOrigin, frames, rows: r, samples: samples.slice(), marks: marks.slice(), inv: inv.slice(), gpu: gpu.splice(0), split: splitInfo, links: linkList.splice(0), calls: SPLIT === 'calls' ? { by: callsBy, frames: callsFrames, slow: callsSlow } : null, draws: DR ? { kept: DR.kept, tot: DR.tot } : null }; },

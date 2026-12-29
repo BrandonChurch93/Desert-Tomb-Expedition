@@ -245,6 +245,9 @@ chromium.launch = async (opts) => {
         for (const n of ['press', 'down', 'up', 'type', 'insertText']) wrap(p.keyboard, n, 'keyboard.' + n);
         for (const n of ['move', 'down', 'up', 'click', 'wheel']) wrap(p.mouse, n, 'mouse.' + n);
       }
+      // Order 242 item 3 (listening only): every console line of the page of type warning or error, and any line that names GL, each distinct text once with its count and the second it was first seen.
+      { const t0c = Date.now(); const seen = new Map(); meta.console = { byType: {}, lines: [] };
+        p.on('console', (m) => { try { const ty = m.type(); const tx = String(m.text()).slice(0, 400); meta.console.byType[ty] = (meta.console.byType[ty] || 0) + 1; if (ty !== 'warning' && ty !== 'error' && !/GL_|WebGL|glGenerate|mipmap/i.test(tx)) return; const k = ty + '|' + tx.replace(/0x[0-9a-f]+/gi, '0x').replace(/\d+/g, 'N'); let e = seen.get(k); if (!e) { if (seen.size >= 200) return; e = { type: ty, text: tx, n: 0, firstS: Math.round((Date.now() - t0c) / 100) / 10 }; seen.set(k, e); meta.console.lines.push(e); } e.n++; e.lastS = Math.round((Date.now() - t0c) / 100) / 10; } catch { /* listening only */ } }); }
       const cdp = await context.newCDPSession(p);
       await cdp.send('Network.enable');
       await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
@@ -288,6 +291,7 @@ chromium.launch = async (opts) => {
     if (CAUSE) { try { meta.progUse = await page.evaluate(() => window.__P494__.uses()); } catch (e) { meta.progUseError = String(e.message || e).slice(0, 200); } }
     try { meta.viewportScale = await page.evaluate(() => (window.__P494__.vps ? window.__P494__.vps() : null)); } catch (e) { meta.viewportScaleError = String(e.message || e).slice(0, 200); }
     try { meta.harnessCost = await page.evaluate(() => window.__P494__.harnessCost()); } catch (e) { meta.harnessCostError = String(e.message || e).slice(0, 200); }
+    if (CAUSE) { try { meta.texBytes = await page.evaluate(() => (window.__P494__.tex ? window.__P494__.tex() : null)); meta.resources = await page.evaluate(() => (window.__P494__.res ? window.__P494__.res() : null)); } catch (e) { meta.texBytesError = String(e.message || e).slice(0, 200); } }
     // Read only (Camp owner's mail of Dec 28, 5:56 PM): the game's own figures of its background-build slices while presenting, and its prepared flags.
     try { meta.liveSchedulerStats = await page.evaluate(() => { try { return window.__liveSchedulerStats === undefined ? null : JSON.parse(JSON.stringify(window.__liveSchedulerStats)); } catch (e) { return 'UNREADABLE ' + e.message; } }); meta.preparedAtEnd = await page.evaluate(() => ({ areasPrepared: String(window.__areasPrepared), dtePrepared: String(window.__DTE__ ? window.__DTE__.prepared : undefined) })); } catch (e) { meta.liveSchedulerStatsError = String(e.message || e).slice(0, 200); }
     if (SREP && !FLAG_ONLY) { for (let i = 0; i < 100 && pulling; i++) await new Promise((ok) => setTimeout(ok, 100)); await pull1(); ending = true; meta.sessionReport = await sessionReportRead(page); }

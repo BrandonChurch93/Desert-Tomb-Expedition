@@ -46,7 +46,8 @@ if modal.is_local():
     image = (
         image
     # The repository's own drive scripts (tools/*.mjs at the measured commit), one small archive, unpacked at start.
-    .add_local_file(str(WORK / "app-tools.tar"), "/mnt/app-tools.tar")
+    # DTE_APP_TOOLS in the SENDER's environment names another carry for this one call (so a film join can be sent while a walk's swap is open); unset = as before.
+    .add_local_file(os.environ.get("DTE_APP_TOOLS") or str(WORK / "app-tools.tar"), "/mnt/app-tools.tar")
     # The measuring scripts of this job only: few files, mounted at start, so a change needs no new image.
         .add_local_dir(str(ROOT / "tools" / "measure-494xa"), "/app/tools/measure-494xa", ignore=["**/__pycache__/**", "*.py"])
         # Candidate builds to measure AFTER against the 121st: only the files of dist/ that differ from the 121st's dist/
