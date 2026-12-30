@@ -24,14 +24,17 @@
 //           only): the Hall of Pillars just after the oil lights (still pillars-oil-lit), and the Gallery of Kings with
 //           all wall torches lit, from where the last torch was lit: looking back up the hall (the drive's own look,
 //           still gallery-torches-lit) and across to the kings of the other wall (still gallery-kings-across).
+//   pill310 : Pillars builder's Order 310 request (short walk): exactly as "main301" from the Dig Camp up to the step
+//           enter_bridge (through the open far door of the Hall of Pillars, to z -55), then 2 s more of frames there,
+//           and the run ENDS (planned). Nothing after the Hall of Pillars is walked.
 // No probe: the report is the game's own (sessionReport=1). The words themselves are read by eye from the stills.
 // No state is patched and the walker is not placed. Every marker must be found exactly once, or this stops.
-// Usage: node tools/measure-494xa/make-torch-drive.mjs && node tools/measure-494xa/make-places-296.mjs <main|main301|bar|nokey|close|dropkey>
+// Usage: node tools/measure-494xa/make-torch-drive.mjs && node tools/measure-494xa/make-places-296.mjs <main|main301|bar|nokey|close|dropkey|pill310>
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const MODE = process.argv[2];
-if (!['main', 'main301', 'bar', 'nokey', 'close', 'dropkey'].includes(MODE)) { console.error('mode must be main, main301, bar, nokey, close or dropkey'); process.exit(2); }
+if (!['main', 'main301', 'bar', 'nokey', 'close', 'dropkey', 'pill310'].includes(MODE)) { console.error('mode must be main, main301, bar, nokey, close, dropkey or pill310'); process.exit(2); }
 const TOOLS = join(dirname(fileURLToPath(import.meta.url)), '..');
 const path = join(TOOLS, 'emulator-full-playthrough-494tc-touch-walltorches.generated.mjs');
 let t = readFileSync(path, 'utf8');
@@ -146,7 +149,7 @@ const quickScorpion296 = async (X, name) => {
 `);
 
 // ---- spot 1: Hall of Pillars, the right trough (whole walks only) ----
-if (MODE === 'main' || MODE === 'main301') {
+if (MODE === 'main' || MODE === 'main301' || MODE === 'pill310') {
   swap("    await go(PILLARS_TROUGH_STAND, { stop: 0.15 });\n    await reach('left', PILLARS_TROUGH_POS);\n    s = await state();\n", `    {
       const P = N296.pillars;
       const TN = { c: [2.55, -3.15, -34.025], h: [0.3, 0.35, 5.025] }; // the right trough, near part: centre and half sizes
@@ -234,7 +237,7 @@ if (MODE === 'nokey') {
 }
 
 // ---- Order 301: three stills, head turns only ----
-if (MODE === 'main301') {
+if (MODE === 'main301' || MODE === 'pill310') {
   swap("    if (!ok) throw new Error('STOP at Area 4 pillars_oil_lit');\n", `    if (!ok) throw new Error('STOP at Area 4 pillars_oil_lit');
     {
       await upright();
@@ -281,6 +284,17 @@ if (MODE === 'dropkey') {
     N296.keyDropped = { answers: ans296(let296), keyLoc: s.inv.key.location, keyAt: (r.tools.key.position || []).map(r3), walker: [r3(s.walker.x), r3(s.walker.z)], trap: s.m.keyRoomTrapActive === true };
     console.log('494XA296 | key let go ' + JSON.stringify(N296.keyDropped));
     const keyOk = s.m.keyRoomTrapActive === true && s.inv.key.location === 'ground';
+`);
+}
+
+// ---- short walk "pill310": the run ends past the open far door of the Hall of Pillars ----
+if (MODE === 'pill310') {
+  swap("  if (s.areaId !== '5') throw new Error('STOP at Area 4 enter_bridge');\n", `  if (s.areaId !== '5') throw new Error('STOP at Area 4 enter_bridge');
+  await e.step(120, 15);
+  s = await state();
+  out.sideTest296 = 'ended as planned: short walk 310, through the open far door of the Hall of Pillars';
+  console.log('494XA296 | short walk 310 ended at ' + JSON.stringify([r3(s.walker.x), r3(s.walker.z)]) + ' area=' + s.areaId + ' setBacks=' + s.d.setBackCount);
+  throw new Error('END of side test 296 (planned): short walk 310, through the open far door of the Hall of Pillars');
 `);
 }
 
