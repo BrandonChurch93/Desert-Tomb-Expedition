@@ -28,9 +28,9 @@ export function createEscapeMaterials(atlas: EscapeTextureAtlas): EscapeMaterial
     roughnessMap: atlas.desertSand.roughnessMap,
     bumpMap: atlas.desertSand.bumpMap,
     bumpScale: 0.045,
-    color: 0xd9ba8a,
+    color: 0xf4f5f6,
     vertexColors: true,
-    roughness: 0.92,
+    roughness: 0.94,
     metalness: 0.0,
   });
   guardFloodBumpNormal(desertSandFlood);
@@ -253,13 +253,21 @@ const FLOOD_SAND_MICRO_DETAIL = [
   '  float escWarp = sin( escSp.x * 1.45 + escSp.y * 0.65 ) * 0.65 + cos( escSp.x * 2.7 - escSp.y * 1.1 ) * 0.35;',
   '  float escRipple = sin( escSp.y * 9.5 + escWarp * 2.1 ) * 0.5 + 0.5;',
   '  float escCross = sin( escSp.x * 7.2 - escSp.y * 4.4 + escWarp ) * 0.5 + 0.5;',
-  '  vec2 escCell = floor( escSp * 34.0 );',
-  '  float escGrain = fract( sin( dot( escCell, vec2( 127.1, 311.7 ) ) ) * 43758.5453 );',
-  '  float escGlint = smoothstep( 0.86, 0.99, escGrain );',
-  '  float escShade = mix( 0.76, 1.14, escRipple * 0.72 + escCross * 0.28 );',
-  '  diffuseColor.rgb *= escShade * ( 0.90 + 0.20 * escGrain );',
-  '  diffuseColor.rgb += vec3( 0.14, 0.10, 0.045 ) * escGlint * ( 0.45 + 0.55 * escRipple );',
+  '  float escFine = sin( escSp.x * 23.0 + escSp.y * 19.0 + escWarp * 1.3 ) * cos( escSp.x * 17.0 - escSp.y * 29.0 ) * 0.5 + 0.5;',
+  '  float escShade = mix( 0.90, 1.08, escRipple * 0.64 + escCross * 0.24 + escFine * 0.12 );',
+  '  float escLum = dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) );',
+  '  vec3 escPale = mix( diffuseColor.rgb, vec3( escLum ), 0.60 ) * vec3( 1.28, 1.40, 1.62 );',
+  '  diffuseColor.rgb = min( escPale * escShade, vec3( 0.92 ) );',
   '}',
+].join('\n\t');
+
+const FLOOD_SAND_FIRELIGHT_BALANCE = [
+  '{',
+  '  float escOutLum = dot( outgoingLight, vec3( 0.2126, 0.7152, 0.0722 ) );',
+  '  vec3 escPaleSandLit = vec3( 1.35, 0.96, 0.56 ) * escOutLum;',
+  '  outgoingLight = mix( outgoingLight, escPaleSandLit, 0.75 ) * 2.25;',
+  '}',
+  '#include <opaque_fragment>',
 ].join('\n\t');
 
 /** Injects smooth per-room doorway sand-height deltas into the interior flood vertex shader. */
@@ -299,7 +307,7 @@ varying vec2 vEscapeCurtainUv;`,
         `#include <map_fragment>
 float escapeCurtainEyeDist = length(cameraPosition - vEscapeCurtainWorldPos);
 diffuseColor.a *= smoothstep(0.45, 2.20, escapeCurtainEyeDist);
-float escVertFade = smoothstep(0.03, 0.30, vEscapeCurtainUv.y) * smoothstep(0.99, 0.85, vEscapeCurtainUv.y);
+float escVertFade = smoothstep(0.03, 0.30, vEscapeCurtainUv.y) * (1.0 - smoothstep(0.85, 0.99, vEscapeCurtainUv.y));
 float escEdgeDist = 1.0 - abs(vEscapeCurtainUv.x * 2.0 - 1.0);
 float escBandRnd = fract(sin(floor(vEscapeCurtainUv.x * 24.0) * 12.9898 + floor(vEscapeCurtainWorldPos.z * 2.0) * 78.233) * 43758.5453);
 float escEdgeTear = smoothstep(0.02 + escBandRnd * 0.26, 0.52, escEdgeDist);
@@ -334,6 +342,9 @@ export function guardFloodBumpNormal(material: THREE.MeshStandardMaterial): void
       frag = frag
         .replace('#include <common>', '#include <common>\nvarying vec3 vEscFloodWorldPos;')
         .replace('#include <map_fragment>', FLOOD_SAND_MICRO_DETAIL);
+    }
+    if (frag.includes('#include <opaque_fragment>')) {
+      frag = frag.replace('#include <opaque_fragment>', FLOOD_SAND_FIRELIGHT_BALANCE);
     }
     shader.fragmentShader = frag;
   };

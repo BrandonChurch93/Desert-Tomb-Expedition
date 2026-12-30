@@ -324,16 +324,16 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${needsWorldNormal ?
           // Hieroglyph & star-frieze band above the door (y = 3.12..3.78):
           // Crisp, tight under-cornice shadow tucked above the stars, weathered cornice drip-streaks,
           // warm lower-torus dust shelf, and sun-raked star-facet patina so the 11 carved stars read crisp (SR2 02)
-          float bandMask = smoothstep(3.12, 3.20, wy) * smoothstep(3.79, 3.71, wy) * smoothstep(2.24, 2.08, abs(wx));
+          float bandMask = smoothstep(3.12, 3.20, wy) * (1.0 - smoothstep(3.71, 3.79, wy)) * (1.0 - smoothstep(2.08, 2.24, abs(wx)));
           float underCorniceShadow = smoothstep(3.63, 3.77, wy) * 0.56;
-          float regGroove = smoothstep(0.022, 0.0, abs(wy - 3.65)) * 0.48
-                          + smoothstep(0.022, 0.0, abs(wy - 3.25)) * 0.46;
+          float regGroove = (1.0 - smoothstep(0.0, 0.022, abs(wy - 3.65))) * 0.48
+                          + (1.0 - smoothstep(0.0, 0.022, abs(wy - 3.25))) * 0.46;
           // Cheap fract-based cartouche dividers, incised glyph rows, cord-lashing & ashlar seams
           float panelDiv = smoothstep(0.435, 0.495, abs(fract(wx * 2.78) - 0.5)) * 0.21
-                         * smoothstep(3.26, 3.31, wy) * smoothstep(3.64, 3.59, wy);
-          float glyphRow = (smoothstep(0.028, 0.0, abs(wy - 3.34)) * 0.18 + smoothstep(0.024, 0.0, abs(wy - 3.59)) * 0.16)
+                         * smoothstep(3.26, 3.31, wy) * (1.0 - smoothstep(3.59, 3.64, wy));
+          float glyphRow = ((1.0 - smoothstep(0.0, 0.028, abs(wy - 3.34))) * 0.18 + (1.0 - smoothstep(0.0, 0.024, abs(wy - 3.59))) * 0.16)
                          * smoothstep(0.18, 0.42, abs(fract(wx * 4.8 + grainA * 0.25) - 0.5));
-          float torusBand = clamp(smoothstep(0.062, 0.01, abs(wy - 3.21)) + smoothstep(0.080, 0.01, abs(wy - 3.73)), 0.0, 1.0);
+          float torusBand = clamp((1.0 - smoothstep(0.01, 0.062, abs(wy - 3.21))) + (1.0 - smoothstep(0.01, 0.080, abs(wy - 3.73))), 0.0, 1.0);
           float cordLash = smoothstep(0.30, 0.48, abs(fract(wx * 5.4 + wy * 2.8) - 0.5)) * 0.32 * torusBand;
           float blockSeam = smoothstep(0.455, 0.498, abs(fract(wx * 0.69) - 0.5)) * 0.34 * bandMask;
           float blockTone = frontFastSin(floor(wx * 0.69) * 4.3 + 0.8) * 0.115 * bandMask;
@@ -341,26 +341,26 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${needsWorldNormal ?
           float dripStreak = smoothstep(0.35, 0.92, frontFastSin(wx * 5.8 + grainA * 1.3))
                            * smoothstep(3.24, 3.74, wy) * 0.14 * bandMask;
           // Stronger upper-left raking bevel highlight vs lower-right cast shadow on the carved 3D star facets
-          float starZone = smoothstep(3.27, 3.35, wy) * smoothstep(3.63, 3.55, wy) * smoothstep(0.49, 0.57, wz);
+          float starZone = smoothstep(3.27, 3.35, wy) * (1.0 - smoothstep(3.55, 3.63, wy)) * smoothstep(0.49, 0.57, wz);
           float rakingLit = clamp(cnCrown.y * 0.82 - cnCrown.x * 0.72 + cnCrown.z * 0.16, -0.78, 0.78) * (0.50 + starZone * 0.70);
-          float starUndercut = smoothstep(0.12, -0.56, cnCrown.y - cnCrown.x * 0.48) * starZone * 0.40;
+          float starUndercut = (1.0 - smoothstep(-0.56, 0.12, cnCrown.y - cnCrown.x * 0.48)) * starZone * 0.40;
           float starSunFacet = clamp(rakingLit, 0.0, 1.0) * starZone;
-          float beadLipCatch = (smoothstep(0.036, 0.0, abs(wy - 3.235)) * 0.21 + smoothstep(0.030, 0.0, abs(wy - 3.675)) * 0.17)
+          float beadLipCatch = ((1.0 - smoothstep(0.0, 0.036, abs(wy - 3.235))) * 0.21 + (1.0 - smoothstep(0.0, 0.030, abs(wy - 3.675))) * 0.17)
                              * smoothstep(0.20, 0.75, cnCrown.y + 0.35);
-          float lowerShelfDust = smoothstep(0.055, 0.0, abs(wy - 3.24)) * clamp(cnCrown.y * 0.8 + 0.45, 0.0, 1.0) * bandMask;
+          float lowerShelfDust = (1.0 - smoothstep(0.0, 0.055, abs(wy - 3.24))) * clamp(cnCrown.y * 0.8 + 0.45, 0.0, 1.0) * bandMask;
           float friezeShade = (1.07 - underCorniceShadow - regGroove - panelDiv - glyphRow - cordLash - blockSeam - starUndercut - dripStreak - edgeWear * 0.95)
                             * (1.0 + rakingLit + beadLipCatch + blockTone + chiselDress + grainA * 0.11);
           gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.16, 1.05, 0.86) + vec3(0.032, 0.024, 0.011), clamp(lowerShelfDust * 0.55 + starSunFacet * 0.36, 0.0, 0.65));
           stoneMod *= mix(1.0, clamp(friezeShade, 0.18, 1.48), clamp(bandMask + torusBand * 0.8, 0.0, 1.0));
         } else if (wy >= 3.75) {
           // Overhanging Egyptian cavetto cornice & weathered crown brow (y = 3.75..4.35)
-          float corniceMask = smoothstep(3.75, 3.82, wy) * smoothstep(4.35, 4.22, wy) * smoothstep(2.52, 2.34, abs(wx));
-          float soffitAO = smoothstep(0.14, -0.64, cnCrown.y) * 0.56;
-          float fluteZone = smoothstep(3.84, 3.92, wy) * smoothstep(4.22, 4.14, wy) * smoothstep(0.88, 1.15, wz);
+          float corniceMask = smoothstep(3.75, 3.82, wy) * (1.0 - smoothstep(4.22, 4.35, wy)) * (1.0 - smoothstep(2.34, 2.52, abs(wx)));
+          float soffitAO = (1.0 - smoothstep(-0.64, 0.14, cnCrown.y)) * 0.56;
+          float fluteZone = smoothstep(3.84, 3.92, wy) * (1.0 - smoothstep(4.14, 4.22, wy)) * smoothstep(0.88, 1.15, wz);
           float fCell = fract(wx * 4.14 + grainA * 0.08) - 0.5;
           float fluteDark = smoothstep(0.16, 0.43, abs(fCell)) * 0.38 * fluteZone;
           float fluteLit = smoothstep(-0.06, 0.28, -fCell) * 0.34 * fluteZone;
-          float lowerBead = smoothstep(0.075, 0.01, abs(wy - 3.81)) * smoothstep(0.95, 1.22, wz);
+          float lowerBead = (1.0 - smoothstep(0.01, 0.075, abs(wy - 3.81))) * smoothstep(0.95, 1.22, wz);
           float beadLash = smoothstep(0.30, 0.47, abs(fract(wx * 4.8 + wy * 2.5) - 0.5)) * 0.36 * lowerBead;
           float corniceJoint = smoothstep(0.465, 0.498, abs(fract(wx * 0.56 + 0.18 + grainA * 0.03) - 0.5)) * 0.36 * corniceMask;
           float corniceBlockTone = frontFastSin(floor(wx * 0.56 + 0.18) * 3.7 + 1.1) * 0.10 * corniceMask;
@@ -410,56 +410,56 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${needsWorldNormal ?
     vec2 sd = vec2(wx, wy - 0.96);
     float sunDist = length(sd);
     // Crisp chiseled inner hub ring & clean undercut outer rim groove of the carved sandstone solar wheel (SR2 02)
-    float innerGroove = smoothstep(0.036, 0.0, abs(sunDist - 0.145));
-    float outerGroove = smoothstep(0.042, 0.0, abs(sunDist - 0.378));
+    float innerGroove = (1.0 - smoothstep(0.0, 0.036, abs(sunDist - 0.145)));
+    float outerGroove = (1.0 - smoothstep(0.0, 0.042, abs(sunDist - 0.378)));
     // Soft directional lower-right bezel cast shadow onto the stone door slab (warm carved relief, not black outline)
     float castDist = length(sd - vec2(0.026, -0.032));
-    float rimCastShadow = smoothstep(0.418, 0.382, castDist) * smoothstep(0.358, 0.388, sunDist) * 0.26;
-    float hubBowl = smoothstep(0.14, 0.045, sunDist) * 0.28;
+    float rimCastShadow = (1.0 - smoothstep(0.382, 0.418, castDist)) * smoothstep(0.358, 0.388, sunDist) * 0.26;
+    float hubBowl = (1.0 - smoothstep(0.045, 0.14, sunDist)) * 0.28;
     // 16 carved triangular radial sun-rays recessed between inner & outer rings
-    float rayBand = smoothstep(0.15, 0.19, sunDist) * smoothstep(0.38, 0.34, sunDist);
+    float rayBand = smoothstep(0.15, 0.19, sunDist) * (1.0 - smoothstep(0.34, 0.38, sunDist));
     float ang = atan(sd.y, sd.x);
     float cosRay = cos(ang * 16.0);
     float rayNotch = smoothstep(0.18, 0.86, cosRay) * rayBand;
     // Crisp sun-lit upper-left bevel catchlight vs warm lower-right carved undercut shadow
     float sunAlign = clamp((-sd.x * 0.65 + sd.y * 0.75) * 2.1, -1.0, 1.0);
     float bevelLit = sunAlign * 0.40 * (innerGroove + outerGroove * 1.18);
-    float rimCrestLit = smoothstep(0.036, 0.0, abs(sunDist - 0.342)) * max(0.0, sunAlign) * 0.38;
+    float rimCrestLit = (1.0 - smoothstep(0.0, 0.036, abs(sunDist - 0.342))) * max(0.0, sunAlign) * 0.38;
     // Warm raking-sun highlight rim along the upper-right beveled ring + faint desert dust in lower spoke valleys
-    float urBevel = clamp((sd.x * 0.72 + sd.y * 0.69) * 2.4, 0.0, 1.0) * smoothstep(0.036, 0.0, abs(sunDist - 0.348));
-    float lowerSpokeDust = rayNotch * smoothstep(0.06, -0.32, sd.y);
+    float urBevel = clamp((sd.x * 0.72 + sd.y * 0.69) * 2.4, 0.0, 1.0) * (1.0 - smoothstep(0.0, 0.036, abs(sunDist - 0.348)));
+    float lowerSpokeDust = rayNotch * (1.0 - smoothstep(-0.32, 0.06, sd.y));
     float sunRelief = innerGroove * 0.56 + outerGroove * 0.58 + rimCastShadow + rayNotch * (0.50 - 0.14 * lowerSpokeDust) + hubBowl;
     // Weathered ancient-gold inlay patina along the raised solar hub ring, central boss & raised sun-ray crests
-    float hubBossGold = smoothstep(0.115, 0.055, sunDist);
-    float ringCrestGold = smoothstep(0.034, 0.0, abs(sunDist - 0.335)) + smoothstep(0.028, 0.0, abs(sunDist - 0.182));
-    float rayCrestGold = smoothstep(0.35, -0.45, cosRay) * rayBand * 0.82;
+    float hubBossGold = (1.0 - smoothstep(0.055, 0.115, sunDist));
+    float ringCrestGold = (1.0 - smoothstep(0.0, 0.034, abs(sunDist - 0.335))) + (1.0 - smoothstep(0.0, 0.028, abs(sunDist - 0.182)));
+    float rayCrestGold = (1.0 - smoothstep(-0.45, 0.35, cosRay)) * rayBand * 0.82;
     float goldInlay = clamp((hubBossGold * 0.88 + ringCrestGold * 0.84 + rayCrestGold) * (0.68 + 0.32 * max(0.0, sunAlign)), 0.0, 1.0);
     gl_FragColor.rgb *= mix(vec3(1.0), vec3(1.34, 1.05, 0.50), goldInlay * 0.70);
     gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.16, 1.03, 0.82) + vec3(0.045, 0.034, 0.018), lowerSpokeDust * 0.42);
     gl_FragColor.rgb += vec3(0.22, 0.15, 0.05) * urBevel;
     // Carved sunken rectangular upper-door relief panel (breaks plain slab above medallion at walking distance)
-    float pMaskX = smoothstep(0.40, 0.35, abs(wx));
-    float pMaskY = smoothstep(1.48, 1.53, wy) * smoothstep(2.20, 2.15, wy);
+    float pMaskX = (1.0 - smoothstep(0.35, 0.40, abs(wx)));
+    float pMaskY = smoothstep(1.48, 1.53, wy) * (1.0 - smoothstep(2.15, 2.20, wy));
     float pTopShadow = smoothstep(2.05, 2.18, wy) * pMaskX * pMaskY * 0.42;
-    float pLeftShadow = smoothstep(-0.22, -0.37, wx) * pMaskX * pMaskY * 0.32;
-    float pBotLit = smoothstep(1.61, 1.51, wy) * pMaskX * pMaskY * 0.28;
+    float pLeftShadow = (1.0 - smoothstep(-0.37, -0.22, wx)) * pMaskX * pMaskY * 0.32;
+    float pBotLit = (1.0 - smoothstep(1.51, 1.61, wy)) * pMaskX * pMaskY * 0.28;
     float pRightLit = smoothstep(0.24, 0.37, wx) * pMaskX * pMaskY * 0.23;
-    float pBorder = (smoothstep(0.028, 0.0, abs(abs(wx) - 0.36)) * pMaskY + smoothstep(0.028, 0.0, abs(wy - 1.51)) * pMaskX + smoothstep(0.028, 0.0, abs(wy - 2.17)) * pMaskX) * 0.26;
+    float pBorder = ((1.0 - smoothstep(0.0, 0.028, abs(abs(wx) - 0.36))) * pMaskY + (1.0 - smoothstep(0.0, 0.028, abs(wy - 1.51))) * pMaskX + (1.0 - smoothstep(0.0, 0.028, abs(wy - 2.17))) * pMaskX) * 0.26;
     // Pale wind-blown sand dust settled on the horizontal lower step of the recessed upper panel
-    float pSillDust = smoothstep(0.038, 0.0, abs(wy - 1.525)) * pMaskX;
+    float pSillDust = (1.0 - smoothstep(0.0, 0.038, abs(wy - 1.525))) * pMaskX;
     // Deep recessed portal shadows: vertical jamb seams + bold raking left-jamb shadow + deep under-lintel cast shadow
     // + central vertical door-slab joint with sun-raked right-leaf bevel catchlight + recessed threshold shadow slot
     float sideSeam = smoothstep(0.45, 0.65, abs(wx)) * 0.54;
-    float leftJambCast = smoothstep(-0.26, -0.58, wx) * 0.25;
+    float leftJambCast = (1.0 - smoothstep(-0.58, -0.26, wx)) * 0.25;
     float topShadow = smoothstep(2.08, 2.46, wy) * 0.56;
     // Subtle vertical desert-rain drip stains descending from the shadowed door lintel onto the upper stone slab
     float dripWave = max(0.0, 0.5 + 0.5 * sin(wx * 23.0 + 0.9) * sin(wx * 9.5 - 0.4));
     float lintelDrip = smoothstep(1.68, 2.38, wy) * dripWave * dripWave * 0.13;
-    float centerSeam = smoothstep(0.024, 0.0, abs(wx)) * smoothstep(0.38, 0.44, sunDist) * 0.38;
-    float centerSeamLit = smoothstep(0.026, 0.0, abs(wx - 0.026)) * smoothstep(0.38, 0.45, sunDist) * 0.15;
-    float thresholdSlot = smoothstep(0.16, 0.015, wy) * 0.68;
+    float centerSeam = (1.0 - smoothstep(0.0, 0.024, abs(wx))) * smoothstep(0.38, 0.44, sunDist) * 0.38;
+    float centerSeamLit = (1.0 - smoothstep(0.0, 0.026, abs(wx - 0.026))) * smoothstep(0.38, 0.45, sunDist) * 0.15;
+    float thresholdSlot = (1.0 - smoothstep(0.015, 0.16, wy)) * 0.68;
     // Subtle warm golden-ochre wind-drifted sand wedge tucked low against both lower door jamb corners
-    float cornerSand = smoothstep(0.18, 0.01, wy + (0.66 - abs(wx)) * 0.46) * smoothstep(0.32, 0.64, abs(wx));
+    float cornerSand = (1.0 - smoothstep(0.01, 0.18, wy + (0.66 - abs(wx)) * 0.46)) * smoothstep(0.32, 0.64, abs(wx));
     // Continuous upper-left canyon-rim diagonal shadow across lower-left door & solar wheel vs sunlit upper-right slab (SR2 02)
     float doorDiagShadow = clamp((1.46 - wx * 0.86 - wy) * 3.4, 0.0, 1.0);
     float doorSunWedge = (1.0 - doorDiagShadow) * clamp((wy - 0.72) * 2.2, 0.0, 1.0);
@@ -476,18 +476,18 @@ vFrontWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;${needsWorldNormal ?
     float driftH = 0.26 + 0.11 * smoothstep(-0.2, 0.8, wx) + sin(wx * 9.5 + wz * 7.2) * 0.045;
     float sandCollar = smoothstep(driftH + 0.14, driftH - 0.05, wy);
     float shinDust = smoothstep(0.84, driftH + 0.02, wy) * (0.55 + 0.45 * sin(wx * 13.0 - wy * 7.5 + wz * 5.0));
-    float plinthAO = smoothstep(0.48, 0.16, wy) * (1.0 - sandCollar * 0.78) * 0.22;
-    float lapCrease = smoothstep(0.11, 0.0, abs(wy - 0.76)) * smoothstep(0.50, 0.14, abs(sx)) * 0.22;
-    float underArmAO = smoothstep(0.20, 0.0, abs(wy - 1.08)) * smoothstep(0.10, 0.30, abs(sx)) * smoothstep(0.48, 0.34, abs(sx)) * 0.20;
-    float chinShadow = smoothstep(0.08, 0.0, abs(wy - 1.68)) * smoothstep(0.26, 0.06, abs(sx)) * 0.24;
-    float browAO = smoothstep(0.048, 0.0, abs(wy - 1.79)) * smoothstep(0.17, 0.05, abs(sx)) * 0.18;
-    float collarAO = smoothstep(0.065, 0.0, abs(wy - 1.33)) * smoothstep(0.32, 0.08, abs(sx)) * 0.16;
+    float plinthAO = (1.0 - smoothstep(0.16, 0.48, wy)) * (1.0 - sandCollar * 0.78) * 0.22;
+    float lapCrease = (1.0 - smoothstep(0.0, 0.11, abs(wy - 0.76))) * (1.0 - smoothstep(0.14, 0.50, abs(sx))) * 0.22;
+    float underArmAO = (1.0 - smoothstep(0.0, 0.20, abs(wy - 1.08))) * smoothstep(0.10, 0.30, abs(sx)) * (1.0 - smoothstep(0.34, 0.48, abs(sx))) * 0.20;
+    float chinShadow = (1.0 - smoothstep(0.0, 0.08, abs(wy - 1.68))) * (1.0 - smoothstep(0.06, 0.26, abs(sx))) * 0.24;
+    float browAO = (1.0 - smoothstep(0.0, 0.048, abs(wy - 1.79))) * (1.0 - smoothstep(0.05, 0.17, abs(sx))) * 0.18;
+    float collarAO = (1.0 - smoothstep(0.0, 0.065, abs(wy - 1.33))) * (1.0 - smoothstep(0.08, 0.32, abs(sx))) * 0.16;
     vec2 hVec = vec2(sx, wy - 1.86);
     float hDistSq = dot(hVec, hVec);
-    float rayRootAO = smoothstep(0.055, 0.095, hDistSq) * smoothstep(0.165, 0.095, hDistSq) * smoothstep(1.74, 1.92, wy) * 0.24;
+    float rayRootAO = smoothstep(0.055, 0.095, hDistSq) * (1.0 - smoothstep(0.095, 0.165, hDistSq)) * smoothstep(1.74, 1.92, wy) * 0.24;
     float rayTipGlow = smoothstep(0.18, 0.38, hDistSq) * smoothstep(1.78, 2.02, wy);
-    float shoulderDust = smoothstep(0.075, 0.0, abs(wy - 1.54)) * smoothstep(0.10, 0.22, abs(sx)) * smoothstep(0.48, 0.34, abs(sx));
-    float lapDust = smoothstep(0.065, 0.0, abs(wy - 0.84)) * smoothstep(0.38, 0.10, abs(sx));
+    float shoulderDust = (1.0 - smoothstep(0.0, 0.075, abs(wy - 1.54))) * smoothstep(0.10, 0.22, abs(sx)) * (1.0 - smoothstep(0.34, 0.48, abs(sx)));
+    float lapDust = (1.0 - smoothstep(0.0, 0.065, abs(wy - 0.84))) * (1.0 - smoothstep(0.10, 0.38, abs(sx)));
     float ledgeDust = clamp(shoulderDust * 0.68 + lapDust * 0.56, 0.0, 0.80);
     float crownRim = smoothstep(1.92, 2.38, wy) * 0.14 + rayTipGlow * 0.11;
     float chiselGrain = sin(wy * 34.0 + sin(wx * 8.0 + wz * 6.0) * 1.3) * 0.045 + sin(wx * 19.0 - wy * 15.0 + wz * 11.0) * 0.032;
@@ -591,8 +591,8 @@ float frontFastSin(float x) {
       : '';
 
     const zFadeExpr = isUnified
-      ? 'vFrontSand > 0.5 ? smoothstep(1.90, 0.90, wz) : smoothstep(2.55, 1.55, wz)'
-      : 'smoothstep(2.55, 1.55, wz)';
+      ? 'vFrontSand > 0.5 ? (1.0 - smoothstep(0.90, 1.90, wz)) : (1.0 - smoothstep(1.55, 2.55, wz))'
+      : '(1.0 - smoothstep(1.55, 2.55, wz))';
     const bandWeightExpr = isUnified ? '(vFrontSand > 0.5 ? 0.58 : 0.84)' : '0.84';
 
     shader.fragmentShader = shader.fragmentShader
@@ -617,7 +617,7 @@ ${surfaceDetailGlsl}
   if (wz < 2.75) {
     float upperDiag = (wy - 0.86) + (wx - 0.04) * 1.24;
     float zFade = ${zFadeExpr};
-    facadeBand = smoothstep(0.15, -0.15, upperDiag)
+    facadeBand = (1.0 - smoothstep(-0.15, 0.15, upperDiag))
                * zFade
                * smoothstep(-2.65, -2.10, wx);
   }
@@ -642,15 +642,15 @@ ${hasFacadeNight ? `  vec3 wN = normalize(vFrontWorldNormal);
   vec3 coolTurn = mix(vec3(0.88, 0.91, 1.00), vec3(1.03, 1.01, 0.98), smoothstep(-0.20, 0.65, ndl));
   sunKeyTint *= mix(vec3(1.0), coolTurn, 1.0 - uFrontNightBlend);
   float dayOn=1.-uFrontNightBlend,ax=abs(wx);
-  float df=dayOn*smoothstep(.95,.52,wz);
-  if(df>.001){float r=length(vec2(wx,wy-.9)),jY=smoothstep(.1,.45,wy)*smoothstep(3.35,3.05,wy),lAO=smoothstep(2.75,3.16,wy)*smoothstep(.76,.52,ax)*.30+smoothstep(.34,.02,wy)*smoothstep(.74,.48,ax)*.26,ao=smoothstep(.3,.14,r)*.28+exp(-pow((r-.44)/.045,2.))*.28+exp(-pow((ax-.6)/.042,2.))*jY*.24+lAO;stoneMod*=1.-ao*df;float pat=.78+.22*sin(wx*31.+wy*27.)*sin(wx*13.-wy*19.),sp=pow(max(dot(wN,normalize(sD+normalize(cameraPosition-vFrontWorldPos))),0.),16.),uPan=smoothstep(.46,.32,ax)*smoothstep(1.42,1.62,wy)*smoothstep(2.85,2.60,wy)*smoothstep(.35,.85,ndl)*.18,gm=(exp(-pow((r-.34)/.11,2.))*(.34+.78*sp)+exp(-pow((ax-.72)/.11,2.))*jY*(.16+.40*smoothstep(.25,.85,ndl))+uPan)*pat*df*mix(.42,1.,sunFactor);sunKeyTint*=mix(vec3(1.),vec3(1.30,1.12,.80),clamp(gm,0.,1.));}
-  float colZ=dayOn*smoothstep(.58,.74,wz)*smoothstep(2.35,2.05,wz)*smoothstep(.66,.86,ax)*smoothstep(2.35,2.05,ax)*smoothstep(2.65,2.30,wy);
-  if(colZ>.001){float uAO=smoothstep(.16,-.52,wN.y)*.28+smoothstep(.24,-.32,ndl)*.18,cEdge=pow(max(ndl,0.),3.)*.22;stoneMod*=mix(1.,clamp(1.-uAO+cEdge,.58,1.22),colZ);sunKeyTint*=mix(vec3(1.),vec3(1.06,1.02,.94),cEdge*colZ);}
-  float frZ=dayOn*smoothstep(3.05,3.20,wy)*smoothstep(4.38,4.18,wy)*smoothstep(2.58,2.35,ax);
-  if(frZ>.001){float cAO=(smoothstep(3.60,3.82,wy)*smoothstep(4.02,3.82,wy)*.34+smoothstep(.12,-.52,wN.y)*.26),sLit=smoothstep(.28,.86,ndl)*.20;stoneMod*=mix(1.,clamp(1.-cAO+sLit,.56,1.20),frZ);}\n` : ''}${isSandFloor ? `  float dayS=1.-uFrontNightBlend,axS=abs(wx);
-  float ds=smoothstep(.55,1.15,wz)*(1.-smoothstep(2.65,3.85,wz))*smoothstep(2.45,1.55,axS)*(1.-smoothstep(.18,.65,wy))*pow(.5+.5*sin(wx*2.4+wz*6.8+sin(wx*4.8-wz*1.9)*.75),2.2)*(.65+.35*sin(wx*9.5+wz*14.))*sunFactor*sunFactor*dayS;
+  float df=dayOn*(1.0 - smoothstep(.52, .95,wz));
+  if(df>.001){float r=length(vec2(wx,wy-.9)),jY=smoothstep(.1,.45,wy)*(1.0 - smoothstep(3.05, 3.35,wy)),lAO=smoothstep(2.75,3.16,wy)*(1.0 - smoothstep(.52, .76,ax))*.30+(1.0 - smoothstep(.02, .34,wy))*(1.0 - smoothstep(.48, .74,ax))*.26,rA=(r-.44)/.045,aA=(ax-.6)/.042,ao=(1.0 - smoothstep(.14, .3,r))*.28+exp(-(rA*rA))*.28+exp(-(aA*aA))*jY*.24+lAO;stoneMod*=1.-ao*df;float pat=.78+.22*sin(wx*31.+wy*27.)*sin(wx*13.-wy*19.),sp=pow(max(dot(wN,normalize(sD+normalize(cameraPosition-vFrontWorldPos))),0.),16.),uPan=(1.0 - smoothstep(.32, .46,ax))*smoothstep(1.42,1.62,wy)*(1.0 - smoothstep(2.60, 2.85,wy))*smoothstep(.35,.85,ndl)*.18,rG=(r-.34)/.11,aG=(ax-.72)/.11,gm=(exp(-(rG*rG))*(.34+.78*sp)+exp(-(aG*aG))*jY*(.16+.40*smoothstep(.25,.85,ndl))+uPan)*pat*df*mix(.42,1.,sunFactor);sunKeyTint*=mix(vec3(1.),vec3(1.30,1.12,.80),clamp(gm,0.,1.));}
+  float colZ=dayOn*smoothstep(.58,.74,wz)*(1.0 - smoothstep(2.05, 2.35,wz))*smoothstep(.66,.86,ax)*(1.0 - smoothstep(2.05, 2.35,ax))*(1.0 - smoothstep(2.30, 2.65,wy));
+  if(colZ>.001){float uAO=(1.0 - smoothstep(-.52, .16,wN.y))*.28+(1.0 - smoothstep(-.32, .24,ndl))*.18,cEdge=pow(max(ndl,0.),3.)*.22;stoneMod*=mix(1.,clamp(1.-uAO+cEdge,.58,1.22),colZ);sunKeyTint*=mix(vec3(1.),vec3(1.06,1.02,.94),cEdge*colZ);}
+  float frZ=dayOn*smoothstep(3.05,3.20,wy)*(1.0 - smoothstep(4.18, 4.38,wy))*(1.0 - smoothstep(2.35, 2.58,ax));
+  if(frZ>.001){float cAO=(smoothstep(3.60,3.82,wy)*(1.0 - smoothstep(3.82, 4.02,wy))*.34+(1.0 - smoothstep(-.52, .12,wN.y))*.26),sLit=smoothstep(.28,.86,ndl)*.20;stoneMod*=mix(1.,clamp(1.-cAO+sLit,.56,1.20),frZ);}\n` : ''}${isSandFloor ? `  float dayS=1.-uFrontNightBlend,axS=abs(wx);
+  float ds=smoothstep(.55,1.15,wz)*(1.-smoothstep(2.65,3.85,wz))*(1.0 - smoothstep(1.55, 2.45,axS))*(1.-smoothstep(.18,.65,wy))*pow(.5+.5*sin(wx*2.4+wz*6.8+sin(wx*4.8-wz*1.9)*.75),2.2)*(.65+.35*sin(wx*9.5+wz*14.))*sunFactor*sunFactor*dayS;
   float wCove=smoothstep(1.48,2.32,axS)*smoothstep(1.15,2.65,wz)*(1.-smoothstep(11.5,14.5,wz))*.36*dayS;
-  float eBank=exp(-pow(fgEdge/.48,2.))*smoothstep(2.4,1.1,axS)*.14*dayS;
+  float fgEn=fgEdge/.48,eBank=exp(-(fgEn*fgEn))*(1.0 - smoothstep(1.1, 2.4,axS))*.14*dayS;
   stoneMod*=1.-wCove;
   sunKeyTint*=mix(vec3(1.),vec3(1.20,1.13,.98),clamp(ds*.62+eBank,0.,1.));\n` : ''}  vec3 canyonTint = mix(deepShadow, sunKeyTint, sunFactor);
 ${hasFacadeNight ? '  canyonTint = mix(canyonTint, vec3(1.0), uFrontNightBlend);\n' : ''}  gl_FragColor.rgb *= canyonTint * stoneMod;
@@ -834,10 +834,10 @@ float cgN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
         `{
   // Stratified desert sandstone ledges, fine mineral pitting, and golden wind-blown sand dust on boulder tops
   float bStrata = 0.5 + 0.5 * sin(vBldPos.y * 26.0 + sin(vBldPos.x * 5.2 + vBldPos.z * 4.7) * 1.4);
-  float bSeam = smoothstep(0.24, 0.04, bStrata) * 0.34;
+  float bSeam = (1.0 - smoothstep(0.04, 0.24, bStrata)) * 0.34;
   float bPit = 0.5 + 0.5 * sin(vBldPos.x * 19.0 - vBldPos.z * 17.0 + vBldPos.y * 34.0);
   float bUpDust = smoothstep(0.42, 0.88, vBldNorm.y) * (0.45 + 0.55 * bPit);
-  float bUnderAO = smoothstep(0.10, -0.45, vBldNorm.y) * 0.42;
+  float bUnderAO = (1.0 - smoothstep(-0.45, 0.10, vBldNorm.y)) * 0.42;
   gl_FragColor.rgb *= (1.0 - bSeam - bUnderAO) * (0.90 + 0.22 * bStrata + (bPit - 0.5) * 0.14);
   gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(1.38, 1.24, 0.94), bUpDust * 0.44);
 }
@@ -890,11 +890,14 @@ float cgN(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(
 float wxW = vWispWorldPos.x;
 float wyW = vWispWorldPos.y;
 float diagX = wxW + (wyW - 3.85) * 0.28;
-float lobeCenterRight = exp(-pow((diagX - 0.55) / 0.85, 2.0));
-float lobeUpperLeft = exp(-pow((diagX + 1.15) / 0.72, 2.0)) * smoothstep(3.15, 4.15, wyW);
-float lobeMidRight = exp(-pow((diagX - 1.55) / 0.55, 2.0)) * 0.45;
+float lCrD = (diagX - 0.55) / 0.85;
+float lUlD = (diagX + 1.15) / 0.72;
+float lMrD = (diagX - 1.55) / 0.55;
+float lobeCenterRight = exp(-(lCrD * lCrD));
+float lobeUpperLeft = exp(-(lUlD * lUlD)) * smoothstep(3.15, 4.15, wyW);
+float lobeMidRight = exp(-(lMrD * lMrD)) * 0.45;
 float organicVeil = clamp(0.16 + 0.88 * lobeCenterRight + 0.62 * lobeUpperLeft + lobeMidRight, 0.0, 1.0);
-float topFeather = smoothstep(5.05, 4.05, wyW);
+float topFeather = (1.0 - smoothstep(4.05, 5.05, wyW));
 float botFeather = smoothstep(2.05, 3.35, wyW);
 float windRipple = 0.78 + 0.22 * sin(diagX * 3.7 + wyW * 2.1);
 diffuseColor.a *= organicVeil * topFeather * botFeather * windRipple;`,
@@ -956,7 +959,7 @@ float hazeFastSin(float x) {
   // Subtle deep-cerulean desert zenith richness at the top of the canyon aperture
   col = mix(col, vec3(0.08, 0.24, 0.56), smoothstep(1.35, 2.85, hy) * 0.42);
   // Directional late-afternoon solar-scatter aureole from the upper-left desert sun vs deeper cobalt-blue right zenith
-  float skySunAureole = smoothstep(0.55, -0.75, hx) * smoothstep(-0.10, 0.95, hy) * (1.0 - smoothstep(1.65, 3.10, hy));
+  float skySunAureole = (1.0 - smoothstep(-0.75, 0.55, hx)) * smoothstep(-0.10, 0.95, hy) * (1.0 - smoothstep(1.65, 3.10, hy));
   col = mix(col, vec3(1.00, 0.88, 0.64), skySunAureole * 0.20);
   float rightCobalt = smoothstep(-0.20, 0.72, hx) * smoothstep(0.95, 2.60, hy);
   col = mix(col, vec3(0.07, 0.21, 0.52), rightCobalt * 0.22);
@@ -968,7 +971,7 @@ float hazeFastSin(float x) {
   float cirrusBreak = smoothstep(0.24, 0.88, hazeFastSin(hx * 3.7 + hy * 4.1 + cWarp * 0.85) * 0.5 + 0.5);
   float cirrusMask = cirrusBand * cirrusA * (0.36 + 0.64 * cirrusB) * (0.35 + 0.65 * cirrusBreak);
   vec3 cirrusTint = mix(vec3(1.00, 0.84, 0.58), vec3(1.00, 0.97, 0.92), smoothstep(0.95, 2.25, hy));
-  cirrusTint = mix(cirrusTint, vec3(1.00, 0.90, 0.66), smoothstep(0.30, -0.55, hx) * 0.35);
+  cirrusTint = mix(cirrusTint, vec3(1.00, 0.90, 0.66), (1.0 - smoothstep(-0.55, 0.30, hx)) * 0.35);
   col = mix(col, cirrusTint, cirrusMask * 0.24);
   // Distant asymmetric tabular desert escarpment & lone butte with crisp sandstone caprock ledges and aerial perspective haze
   float farRidgeY = 0.26 + 0.24 * (1.0 - smoothstep(-0.34, 0.14, hx))
@@ -976,12 +979,12 @@ float hazeFastSin(float x) {
                   + hazeFastSin(hx * 6.8 - 0.9) * 0.018 + hazeFastSin(hx * 14.5 + 1.3) * 0.007;
   float farRidgeMask = smoothstep(farRidgeY + 0.011, farRidgeY - 0.005, hy) * smoothstep(-0.84, -0.22, hy);
   float farDepth = max(farRidgeY - hy, 0.0);
-  float farSunRim = smoothstep(0.034, 0.0, farDepth) * farRidgeMask;
-  float farBackGlow = smoothstep(0.12, 0.0, max(hy - farRidgeY, 0.0)) * (1.0 - farRidgeMask) * smoothstep(-0.35, 0.12, hy);
+  float farSunRim = (1.0 - smoothstep(0.0, 0.034, farDepth)) * farRidgeMask;
+  float farBackGlow = (1.0 - smoothstep(0.0, 0.12, max(hy - farRidgeY, 0.0))) * (1.0 - farRidgeMask) * smoothstep(-0.35, 0.12, hy);
   float farUndercut = smoothstep(0.018, 0.052, farDepth) * (1.0 - smoothstep(0.095, 0.170, farDepth)) * farRidgeMask;
   float farStrata = smoothstep(0.16, 0.86, 0.5 + 0.5 * hazeFastSin(hy * 42.0 + hazeFastSin(hy * 16.0) * 1.1 + hx * 0.9));
   // Upper-left sun grazes the left-facing escarpment facets while leeward flanks fall into hazy mauve-terracotta aerial shadow
-  float farSunFace = clamp(smoothstep(0.28, -0.26, hx) * 0.82 + smoothstep(0.68, 0.36, hx) * smoothstep(0.22, 0.44, hx) * 0.72, 0.0, 1.0);
+  float farSunFace = clamp((1.0 - smoothstep(-0.26, 0.28, hx)) * 0.82 + (1.0 - smoothstep(0.36, 0.68, hx)) * smoothstep(0.22, 0.44, hx) * 0.72, 0.0, 1.0);
   float farBaseMist = smoothstep(0.16, 0.56, farDepth) * farRidgeMask;
   vec3 farShadow = mix(vec3(0.46, 0.30, 0.27), vec3(0.68, 0.48, 0.36), farStrata * 0.65);
   vec3 farLit = mix(vec3(0.78, 0.54, 0.36), vec3(0.97, 0.78, 0.52), farStrata * 0.60);
@@ -996,10 +999,10 @@ float hazeFastSin(float x) {
               + 0.13 * (1.0 - smoothstep(-0.60, -0.32, hx))
               + hazeFastSin(hx * 9.2 + 0.7) * 0.014 + hazeFastSin(hx * 19.0 - 0.5) * 0.006;
   float mesaMask = smoothstep(mesaY + 0.005, mesaY - 0.004, hy) * smoothstep(-0.88, -0.34, hy);
-  float mesaBackGlow = smoothstep(0.22, 0.0, max(hy - mesaY, 0.0)) * (1.0 - mesaMask) * smoothstep(-0.60, 0.08, hy);
+  float mesaBackGlow = (1.0 - smoothstep(0.0, 0.22, max(hy - mesaY, 0.0))) * (1.0 - mesaMask) * smoothstep(-0.60, 0.08, hy);
   float mesaDepth = max(mesaY - hy, 0.0);
   // Stratified sandstone caprock rim, shadowed cliff undercut, crisp horizontal sedimentary beds, vertical erosional flutes, and fluted talus scree fans
-  float capRim = smoothstep(0.026, 0.0, mesaDepth) * mesaMask;
+  float capRim = (1.0 - smoothstep(0.0, 0.026, mesaDepth)) * mesaMask;
   float cliffUndercut = smoothstep(0.014, 0.040, mesaDepth) * (1.0 - smoothstep(0.072, 0.130, mesaDepth)) * mesaMask;
   float mesaBedA = 0.5 + 0.5 * hazeFastSin(hy * 46.0 + hazeFastSin(hy * 16.0 + hx * 0.8) * 1.1 + hx * 0.9);
   float mesaBedB = 0.5 + 0.5 * hazeFastSin(hy * 96.0 - hx * 1.8);
@@ -1008,21 +1011,21 @@ float hazeFastSin(float x) {
   float midBenchY = -0.055 + 0.008 * hazeFastSin(hx * 3.8 + 0.4);
   float midBenchDrop = midBenchY - hy;
   float midBenchGate = mesaMask * smoothstep(0.032, 0.075, mesaDepth);
-  float midBenchRim = smoothstep(0.014, 0.0, abs(midBenchDrop)) * midBenchGate;
+  float midBenchRim = (1.0 - smoothstep(0.0, 0.014, abs(midBenchDrop))) * midBenchGate;
   float midBenchUnder = smoothstep(0.006, 0.024, midBenchDrop) * (1.0 - smoothstep(0.038, 0.068, midBenchDrop)) * midBenchGate;
   // Irregular multi-scale sandstone buttress flutes (breaking uniform vertical striping)
   float mesaFlute = 0.5 + 0.5 * hazeFastSin(hx * 15.5 + hazeFastSin(hx * 5.8 - hy * 2.8) * 1.95 + hazeFastSin(hx * 29.0 + hy * 9.0) * 0.38);
   float fluteEnvelope = smoothstep(0.014, 0.055, mesaDepth) * (1.0 - smoothstep(0.16, 0.28, mesaDepth)) * mesaMask * (0.40 + 0.60 * smoothstep(0.18, 0.82, hazeFastSin(hx * 6.8 + 1.4) * 0.5 + 0.5));
-  float fluteCrevice = smoothstep(0.32, 0.05, mesaFlute) * fluteEnvelope;
+  float fluteCrevice = (1.0 - smoothstep(0.05, 0.32, mesaFlute)) * fluteEnvelope;
   float fluteRib = smoothstep(0.64, 0.94, mesaFlute) * fluteEnvelope;
   float talusApron = smoothstep(0.14, 0.35, mesaDepth) * mesaMask;
   float talusGully = 0.5 + 0.5 * hazeFastSin(hx * 24.0 + hy * 9.0 + hazeFastSin(hx * 7.8) * 1.25);
   float talusRidge = smoothstep(0.55, 0.92, talusGully) * talusApron;
-  float talusShadow = smoothstep(0.42, 0.08, talusGully) * talusApron;
+  float talusShadow = (1.0 - smoothstep(0.08, 0.42, talusGully)) * talusApron;
   // Sunward left-facing buttresses (including secondary right-shoulder front face) vs leeward desert cliff shadow
-  float mesaSunFace = clamp(smoothstep(0.16, -0.08, hx) * smoothstep(-0.34, -0.02, hx)
-                          + smoothstep(0.34, 0.18, hx) * smoothstep(0.10, 0.22, hx) * 0.72
-                          + smoothstep(-0.26, -0.58, hx) * 0.74, 0.0, 1.0);
+  float mesaSunFace = clamp((1.0 - smoothstep(-0.08, 0.16, hx)) * smoothstep(-0.34, -0.02, hx)
+                          + (1.0 - smoothstep(0.18, 0.34, hx)) * smoothstep(0.10, 0.22, hx) * 0.72
+                          + (1.0 - smoothstep(-0.58, -0.26, hx)) * 0.74, 0.0, 1.0);
   // Crisp leeward escarpment shadow & cool atmospheric desert-violet cliff bounce on shaded mesa facets
   float mesaLeeCliff = clamp(smoothstep(0.02, 0.18, hx) * (1.0 - smoothstep(0.20, 0.32, hx))
                            + smoothstep(0.36, 0.54, hx) * 0.75, 0.0, 1.0) * smoothstep(0.008, 0.085, mesaDepth);
@@ -1040,23 +1043,23 @@ float hazeFastSin(float x) {
   float duneFarMask = smoothstep(duneFarY + 0.008, duneFarY - 0.004, hy) * smoothstep(-1.08, -0.58, hy);
   // Subtle warm atmospheric dust haze drifting along the far dune horizon base / mesa valley floor (Re-Judge 169 Gap 3)
   float horizonDrift = 0.78 + 0.22 * hazeFastSin(hx * 3.1 - hy * 4.5 + 0.6);
-  float horizonBaseHaze = smoothstep(0.26, 0.0, max(hy - duneFarY, 0.0)) * (1.0 - duneFarMask) * smoothstep(-0.68, -0.24, hy);
+  float horizonBaseHaze = (1.0 - smoothstep(0.0, 0.26, max(hy - duneFarY, 0.0))) * (1.0 - duneFarMask) * smoothstep(-0.68, -0.24, hy);
   col = mix(col, vec3(0.98, 0.85, 0.62), horizonBaseHaze * horizonDrift * 0.26);
   float duneFarDrop = max(duneFarY - hy, 0.0);
   float duneFarSx = hx - duneFarDrop * 1.45;
   float duneFarSlope = 0.125 * hazeFastSin(duneFarSx * 1.85 + 1.1708) + 0.075 * hazeFastSin(duneFarSx * 4.3 + 2.6708);
-  float duneFarCrest = smoothstep(0.019, 0.0, duneFarDrop) * duneFarMask;
-  float duneFarLee = smoothstep(0.004, 0.090, duneFarDrop) * clamp(smoothstep(0.14, -0.18, duneFarSlope) * 0.62 + smoothstep(-0.30, 0.30, hx) * 0.48, 0.0, 1.0);
+  float duneFarCrest = (1.0 - smoothstep(0.0, 0.019, duneFarDrop)) * duneFarMask;
+  float duneFarLee = smoothstep(0.004, 0.090, duneFarDrop) * clamp((1.0 - smoothstep(-0.18, 0.14, duneFarSlope)) * 0.62 + smoothstep(-0.30, 0.30, hx) * 0.48, 0.0, 1.0);
   float duneFarWave = hazeFastSin(hy * 68.0 - hx * 5.4 + hazeFastSin(hx * 3.4 + hy * 8.0) * 0.95);
   float duneFarRipCrest = max(duneFarWave, 0.0);
   duneFarRipCrest = duneFarRipCrest * duneFarRipCrest;
   float duneFarRipTrough = max(-duneFarWave, 0.0);
-  float duneFarShoulder = smoothstep(0.20, 0.015, duneFarDrop) * (1.0 - duneFarLee * 0.65);
+  float duneFarShoulder = (1.0 - smoothstep(0.015, 0.20, duneFarDrop)) * (1.0 - duneFarLee * 0.65);
   vec3 duneFarCol = mix(vec3(0.84, 0.51, 0.21), vec3(0.24, 0.10, 0.065), duneFarLee * 0.88);
   duneFarCol *= (0.89 + 0.26 * duneFarRipCrest - 0.22 * duneFarRipTrough * (0.55 + 0.45 * duneFarShoulder));
   duneFarCol = mix(duneFarCol, vec3(1.00, 0.92, 0.60), duneFarCrest * (0.80 + 0.20 * duneFarRipCrest));
   // Soft distance veil on the far dune itself so foreground dune crest pops forward with desert depth
-  float duneFarVeil = smoothstep(0.18, 0.0, duneFarDrop) * 0.16 + smoothstep(-0.64, -0.34, hy) * 0.10;
+  float duneFarVeil = (1.0 - smoothstep(0.0, 0.18, duneFarDrop)) * 0.16 + smoothstep(-0.64, -0.34, hy) * 0.10;
   duneFarCol = mix(duneFarCol, vec3(0.96, 0.83, 0.60), clamp(duneFarVeil, 0.0, 0.24));
   col = mix(col, duneFarCol, duneFarMask * 0.95);
   float duneNearY = -0.58 + 0.058 * hazeFastSin(hx * 2.1 + 1.35) + 0.020 * hazeFastSin(hx * 5.2 - 0.6);
@@ -1064,9 +1067,9 @@ float hazeFastSin(float x) {
   float duneNearDrop = max(duneNearY - hy, 0.0);
   float duneNearSx = hx - duneNearDrop * 1.65;
   float duneNearSlope = 0.122 * hazeFastSin(duneNearSx * 2.1 + 2.9208) + 0.072 * hazeFastSin(duneNearSx * 5.2 + 0.9708);
-  float duneNearCrest = smoothstep(0.018, 0.0, duneNearDrop) * duneNearMask;
+  float duneNearCrest = (1.0 - smoothstep(0.0, 0.018, duneNearDrop)) * duneNearMask;
   // Upper-left sun casts a sweeping slanted terracotta-umber leeward slip-face shadow beneath the near dune crest
-  float duneNearLee = smoothstep(0.003, 0.068, duneNearDrop) * clamp(smoothstep(0.16, -0.18, duneNearSlope) * 0.65 + smoothstep(-0.32, 0.24, hx) * 0.45, 0.0, 1.0);
+  float duneNearLee = smoothstep(0.003, 0.068, duneNearDrop) * clamp((1.0 - smoothstep(-0.18, 0.16, duneNearSlope)) * 0.65 + smoothstep(-0.32, 0.24, hx) * 0.45, 0.0, 1.0);
   float duneNearPhase = hy * 62.0 + hx * 5.8 + hazeFastSin(hx * 3.6 - hy * 6.5) * 1.15;
   float duneNearWaveA = hazeFastSin(duneNearPhase);
   float duneNearWaveB = hazeFastSin(duneNearPhase * 2.05 - 0.7 + hazeFastSin(hx * 7.2) * 0.55);
@@ -1075,16 +1078,16 @@ float hazeFastSin(float x) {
   duneNearRipCrest = duneNearRipCrest * duneNearRipCrest;
   float duneNearRipTrough = max(-duneNearComb, 0.0);
   float duneNearDrift = 0.62 + 0.38 * hazeFastSin(hx * 4.8 + hy * 9.0 + 0.8);
-  float duneNearShoulder = smoothstep(0.28, 0.012, duneNearDrop) * (1.0 - duneNearLee * 0.58) * duneNearDrift;
+  float duneNearShoulder = (1.0 - smoothstep(0.012, 0.28, duneNearDrop)) * (1.0 - duneNearLee * 0.58) * duneNearDrift;
   vec3 duneNearCol = mix(vec3(0.83, 0.48, 0.17), vec3(0.16, 0.065, 0.04), duneNearLee * 0.96);
   duneNearCol *= (0.84 + 0.42 * duneNearRipCrest * (0.45 + 0.55 * duneNearShoulder) - 0.34 * duneNearRipTrough * (0.40 + 0.60 * duneNearShoulder));
   duneNearCol = mix(duneNearCol, vec3(1.00, 0.95, 0.66), clamp(duneNearCrest * (0.86 + 0.14 * duneNearRipCrest) + duneNearRipCrest * duneNearShoulder * 0.30, 0.0, 0.96));
   // Subtle sunlit desert valley haze directly behind the near dune ridge separating near & far dunes
-  float duneValleyMist = smoothstep(0.15, 0.0, max(hy - duneNearY, 0.0)) * (1.0 - duneNearMask) * smoothstep(-0.72, -0.44, hy);
+  float duneValleyMist = (1.0 - smoothstep(0.0, 0.15, max(hy - duneNearY, 0.0))) * (1.0 - duneNearMask) * smoothstep(-0.72, -0.44, hy);
   col = mix(col, vec3(1.00, 0.88, 0.62), duneValleyMist * 0.24);
   col = mix(col, duneNearCol, duneNearMask * 0.97);
   // Wind-sheared golden sand streamer blowing gently off the sunlit near dune crest
-  float crestStreamerBand = smoothstep(0.052, 0.002, max(hy - duneNearY, 0.0)) * (1.0 - duneNearMask) * smoothstep(-0.55, 0.35, hx);
+  float crestStreamerBand = (1.0 - smoothstep(0.002, 0.052, max(hy - duneNearY, 0.0))) * (1.0 - duneNearMask) * smoothstep(-0.55, 0.35, hx);
   float crestStreamerWisp = smoothstep(0.30, 0.92, hazeFastSin(hx * 9.5 - hy * 22.0 + 0.5) * 0.5 + 0.5);
   col = mix(col, vec3(1.00, 0.89, 0.60), crestStreamerBand * crestStreamerWisp * 0.34);
   // Sunlit drifting desert dust veil skimming low across the canyon exit floor (attenuated over shaded dune lee)
@@ -1092,7 +1095,7 @@ float hazeFastSin(float x) {
   float dustWaveB = hazeFastSin(hx * 5.2 - hy * 3.0 + 1.4) * 0.5 + 0.5;
   float dustPlume = smoothstep(0.42, 0.92, dustWaveA * 0.62 + dustWaveB * 0.38)
                   * smoothstep(-1.14, -0.76, hy) * (1.0 - smoothstep(0.08, 0.38, hNorm));
-  float mouthSunPool = smoothstep(-0.62, -0.98, hy) * smoothstep(1.02, 0.08, abs(hx)) * (1.0 - duneNearLee * 0.45);
+  float mouthSunPool = (1.0 - smoothstep(-0.98, -0.62, hy)) * (1.0 - smoothstep(0.08, 1.02, abs(hx))) * (1.0 - duneNearLee * 0.45);
   col = mix(col, vec3(1.00, 0.80, 0.44), clamp(dustPlume * 0.18 + mouthSunPool * 0.14, 0.0, 0.28));
   // Delicate sun-ward upper-left atmospheric scatter (softened over foreground mesa silhouette so rock mass reads solid)
   float sunScatter = smoothstep(-0.95, 0.95, -hx * 0.55 + hy * 0.32) * smoothstep(0.24, 0.92, hNorm);
@@ -1107,8 +1110,8 @@ float hazeFastSin(float x) {
   float xFade = smoothstep(1.28 + edgeRipple, 0.96 + edgeRipple, abs(hx));
   float mistFloorY = -1.16 + hx * hx * 0.08 + hazeFastSin(hx * 3.8) * 0.035;
   float floorFade = smoothstep(mistFloorY, mistFloorY + 0.44, hy);
-  float groundMist = smoothstep(mistFloorY, mistFloorY + 0.34, hy) * smoothstep(-0.18, -0.84, hy) * 0.24;
-  float topFade = smoothstep(12.3, 10.8, hy);
+  float groundMist = smoothstep(mistFloorY, mistFloorY + 0.34, hy) * (1.0 - smoothstep(-0.84, -0.18, hy)) * 0.24;
+  float topFade = (1.0 - smoothstep(10.8, 12.3, hy));
   float baseAlpha = 0.74 + hNorm * 0.22 + shaftSoft * 0.06 + dustPlume * 0.14 + groundMist;
   if (vHazeCamFade <= 0.001) discard;
   float alpha = clamp(baseAlpha * xFade * floorFade * topFade, 0.0, 0.96) * opacity * vHazeCamFade;

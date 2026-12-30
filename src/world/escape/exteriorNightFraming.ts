@@ -67,7 +67,7 @@ varying float vRkLeftFill;`,
   vRkCliffRim = clamp(moonGrazing * heightFade * cliffMask, 0.0, 1.0);
   // Re-Judge 211 Gap 1: crisp textured moonlit silhouette rim & rock-rib separation on the
   // shadowed left canyon wall (wp.x < -2.2) where it frames the tomb facade shoulder
-  float leftWall = smoothstep(-1.8, -3.0, wp.x) * cliffMask;
+  float leftWall = (1.0 - smoothstep(-3.0, -1.8, wp.x)) * cliffMask;
   float leftEdgeRim = pow(clamp(ndv, 0.0, 1.0), 3.4) * smoothstep(-0.15, 0.68, wn.x) * smoothstep(-0.4, 1.6, wp.y);
   float shoulderZone = 1.0 - smoothstep(9.5, 13.8, wp.z);
   vRkLeftSep = clamp(leftWall * leftEdgeRim * (0.30 + 0.85 * shoulderZone), 0.0, 1.0);
@@ -293,6 +293,80 @@ function mulberry32(seed: number): () => number {
 }
 
 /**
+ * Computes position-welded, area-weighted smooth vertex normals for indexed or
+ * non-indexed geometries so BoxGeometry seam edges and sculpted cliff faces
+ * shade smoothly without hard polygon creases or flat triangular facets.
+ */
+function applyWeldedSmoothNormals(geo: THREE.BufferGeometry): void {
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const vertCount = pos.count;
+  const keyToBucket = new Map<string, number>();
+  const vertBucket = new Int32Array(vertCount);
+  const nxAcc: number[] = [];
+  const nyAcc: number[] = [];
+  const nzAcc: number[] = [];
+
+  for (let i = 0; i < vertCount; i++) {
+    const key = `${Math.round(pos.getX(i) * 1000)},${Math.round(pos.getY(i) * 1000)},${Math.round(pos.getZ(i) * 1000)}`;
+    let b = keyToBucket.get(key);
+    if (b === undefined) {
+      b = nxAcc.length;
+      keyToBucket.set(key, b);
+      nxAcc.push(0);
+      nyAcc.push(0);
+      nzAcc.push(0);
+    }
+    vertBucket[i] = b;
+  }
+
+  const v0 = new THREE.Vector3();
+  const v1 = new THREE.Vector3();
+  const v2 = new THREE.Vector3();
+  const e1 = new THREE.Vector3();
+  const e2 = new THREE.Vector3();
+  const fn = new THREE.Vector3();
+
+  const index = geo.index;
+  const triCount = index ? index.count : vertCount;
+  for (let t = 0; t + 2 < triCount; t += 3) {
+    const ia = index ? index.getX(t) : t;
+    const ib = index ? index.getX(t + 1) : t + 1;
+    const ic = index ? index.getX(t + 2) : t + 2;
+    v0.fromBufferAttribute(pos, ia);
+    v1.fromBufferAttribute(pos, ib);
+    v2.fromBufferAttribute(pos, ic);
+    e1.subVectors(v1, v0);
+    e2.subVectors(v2, v0);
+    fn.crossVectors(e1, e2);
+    const ba = vertBucket[ia]!;
+    const bb = vertBucket[ib]!;
+    const bc = vertBucket[ic]!;
+    nxAcc[ba] = nxAcc[ba]! + fn.x;
+    nyAcc[ba] = nyAcc[ba]! + fn.y;
+    nzAcc[ba] = nzAcc[ba]! + fn.z;
+    nxAcc[bb] = nxAcc[bb]! + fn.x;
+    nyAcc[bb] = nyAcc[bb]! + fn.y;
+    nzAcc[bb] = nzAcc[bb]! + fn.z;
+    nxAcc[bc] = nxAcc[bc]! + fn.x;
+    nyAcc[bc] = nyAcc[bc]! + fn.y;
+    nzAcc[bc] = nzAcc[bc]! + fn.z;
+  }
+
+  const normals = new Float32Array(vertCount * 3);
+  for (let i = 0; i < vertCount; i++) {
+    const b = vertBucket[i]!;
+    const nx = nxAcc[b]!;
+    const ny = nyAcc[b]!;
+    const nz = nzAcc[b]!;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    normals[i * 3] = nx / len;
+    normals[i * 3 + 1] = ny / len;
+    normals[i * 3 + 2] = nz / len;
+  }
+  geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
+}
+
+/**
  * Builds an organically sculpted sandstone cliff block with stratified horizontal
  * ledges and craggy rock relief facing inward toward the canyon aisle.
  */
@@ -358,7 +432,7 @@ function buildSculptedCliffGeometry(
     uv.setXY(i, uCoord, vCoord);
   }
 
-  geo.computeVertexNormals();
+  applyWeldedSmoothNormals(geo);
   return geo;
 }
 
@@ -1803,14 +1877,14 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   // while both cliffs cleanly frame the outer ~18% edges of escape.s13b.
   // Merged with cleaved angular canyon-mouth foreground boulders into one mesh (-1 draw call on s13b).
   const s13bCliffParts: THREE.BufferGeometry[] = [];
-  const mouthLeftGeo = buildSculptedCliffGeometry(3.0, 8.2, 4.6, -1, (seed ^ 505) >>> 0, 1, 10, 6);
+  const mouthLeftGeo = buildSculptedCliffGeometry(3.0, 8.2, 4.6, -1, (seed ^ 505) >>> 0, 4, 28, 16);
   mouthLeftGeo.rotateY(-0.20);
   mouthLeftGeo.translate(5.45, 2.2, 10.6);
   mouthLeftGeo.rotateY(s13bYaw);
   mouthLeftGeo.translate(1.147, 0.0, 23.638);
   s13bCliffParts.push(mouthLeftGeo);
 
-  const mouthRightGeo = buildSculptedCliffGeometry(3.0, 8.2, 4.6, +1, (seed ^ 606) >>> 0, 1, 10, 6);
+  const mouthRightGeo = buildSculptedCliffGeometry(3.0, 8.2, 4.6, +1, (seed ^ 606) >>> 0, 4, 28, 16);
   // Carve deeper sedimentary bedding ledges and vertical fracture crevices on the
   // right canyon wall's inward face so grazing bounced fill catches crisp 3D rock relief.
   {
@@ -1832,7 +1906,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
         rp.setX(i, x);
       }
     }
-    mouthRightGeo.computeVertexNormals();
+    applyWeldedSmoothNormals(mouthRightGeo);
   }
   mouthRightGeo.rotateY(0.20);
   mouthRightGeo.translate(-5.45, 2.2, 10.6);

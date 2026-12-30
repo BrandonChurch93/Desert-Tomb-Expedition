@@ -187,7 +187,7 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
           '#include <color_fragment>\n' +
             'vec3 _hsBase=vec3(.28,.145,.082);\n' +
             'float _hsLum=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));\n' +
-            'float _hsLift=smoothstep(.18,.02,_hsLum);\n' +
+            'float _hsLift=(1.0 - smoothstep(.02, .18,_hsLum));\n' +
             'diffuseColor.rgb=mix(diffuseColor.rgb,_hsBase,.42+.46*_hsLift);',
         );
         shader.fragmentShader = shader.fragmentShader.replace(

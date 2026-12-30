@@ -214,7 +214,7 @@ void main() {
   gl_Position = vec4( position.xy, 0.0, 1.0 );
 }`;
 
-const SUM_FRAGMENT = `
+export const SUM_FRAGMENT = `
 uniform sampler2D tLayer;
 uniform float uScale;
 uniform vec4 uChan;
@@ -222,14 +222,22 @@ uniform vec3 uColor;
 varying vec2 vUv;
 void main() {
   vec4 t = texture2D( tLayer, vUv );
+  float safeScale = max( uScale, 0.0 );
+  vec3 col;
   if ( dot( uChan, uChan ) > 0.5 ) {
-    float c = dot( t, uChan );
+    float c = clamp( dot( t, uChan ), 0.0, 1.0 );
     float c2 = c * c;
-    gl_FragColor = vec4( uColor * ( c2 * c2 * uScale ), 1.0 );
+    col = uColor * ( c2 * c2 * safeScale );
   } else {
     float a2 = t.a * t.a;
-    gl_FragColor = vec4( t.rgb * a2 * a2 * uScale, 1.0 );
+    col = max( t.rgb, vec3( 0.0 ) ) * ( a2 * a2 * safeScale );
   }
+  // Keep each additive layer safely inside RGBA16F (16 * 2048 < 65504) and scrub NaN.
+  col = clamp( col, vec3( 0.0 ), vec3( 2048.0 ) );
+  if ( !( col.r >= 0.0 ) ) col.r = 0.0;
+  if ( !( col.g >= 0.0 ) ) col.g = 0.0;
+  if ( !( col.b >= 0.0 ) ) col.b = 0.0;
+  gl_FragColor = vec4( col, 1.0 );
 }`;
 
 const PACKED_CHANNELS: readonly [number, number, number, number][] = [
@@ -372,7 +380,7 @@ vSandLocalPos = position;
 // Slide the thin inner sand lip (y < 0.048m) smoothly inward over the unoccluded lit flagstones
 // and float it slightly above y=0 so the feathered alpha apron blends over bright stone
 // while thicker drifts (y >= 0.048m) stay 100% opaque over the dark baked floor shadow.
-float sandLipT = smoothstep(0.048, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
+float sandLipT = (1.0 - smoothstep(0.0, 0.048, position.y)) * smoothstep(0.30, 0.85, abs(position.x));
 transformed.x -= sign(position.x) * 0.54 * sandLipT;
 transformed.y = max(transformed.y, 0.005 * sandLipT);`,
       );
@@ -1064,6 +1072,7 @@ export async function loadGalleryArchitecture(
   };
   let sumDirty = true;
   const sumStandingViewport = new THREE.Vector4();
+  const sumPrevScissor = new THREE.Vector4();
   // Mail 672 point 3: the sum's program is made by the first sum, not in the frame a torch is lit.
   const sumProgramAhead = createSumProgramAhead(layerMaterials);
   const sumLayers = (renderer: THREE.WebGLRenderer): void => {
@@ -1073,35 +1082,47 @@ export async function loadGalleryArchitecture(
     // Drawn from inside the visitor's picture, for a headset from inside one eye: that eye's viewport is kept and
     // put back with the target (standingViewport.ts, Ruling 538ev).
     const heldViewport = readStandingViewport(renderer, sumStandingViewport);
+    const hasScissor =
+      typeof renderer.getScissorTest === 'function' &&
+      typeof renderer.getScissor === 'function' &&
+      typeof renderer.setScissorTest === 'function' &&
+      typeof renderer.setScissor === 'function';
+    const prevScissorTest = hasScissor ? renderer.getScissorTest() : false;
+    if (hasScissor) renderer.getScissor(sumPrevScissor);
     const prevXr = renderer.xr.enabled;
     const prevShadow = renderer.shadowMap.autoUpdate;
     const prevAutoClear = renderer.autoClear;
     const prevClear = new THREE.Color();
     renderer.getClearColor(prevClear);
     const prevAlpha = renderer.getClearAlpha();
-    renderer.xr.enabled = false;
-    renderer.shadowMap.autoUpdate = false;
-    renderer.autoClear = true;
-    renderer.setRenderTarget(sumTarget);
-    if (unlitShare <= 0) {
-      renderer.setClearColor(0x000000, 1);
-    } else {
-      clearScratch.copy(unlitGalleryClear).multiplyScalar(unlitShare);
-      renderer.setClearColor(clearScratch, 1);
-    }
-    renderer.clear();
     const giveBackQuad = sumProgramAhead.lend();
     try {
+      renderer.xr.enabled = false;
+      renderer.shadowMap.autoUpdate = false;
+      renderer.autoClear = true;
+      if (hasScissor) renderer.setScissorTest(false);
+      renderer.setRenderTarget(sumTarget);
+      if (unlitShare <= 0) {
+        renderer.setClearColor(0x000000, 1);
+      } else {
+        clearScratch.copy(unlitGalleryClear).multiplyScalar(unlitShare);
+        renderer.setClearColor(clearScratch, 1);
+      }
+      renderer.clear();
       renderer.render(sumScene, sumCamera);
     } finally {
       giveBackQuad();
+      renderer.setRenderTarget(prevTarget);
+      if (heldViewport) restoreStandingViewport(renderer, sumStandingViewport);
+      if (hasScissor) {
+        renderer.setScissor(sumPrevScissor);
+        renderer.setScissorTest(prevScissorTest);
+      }
+      renderer.setClearColor(prevClear, prevAlpha);
+      renderer.autoClear = prevAutoClear;
+      renderer.shadowMap.autoUpdate = prevShadow;
+      renderer.xr.enabled = prevXr;
     }
-    renderer.setRenderTarget(prevTarget);
-    if (heldViewport) restoreStandingViewport(renderer, sumStandingViewport);
-    renderer.setClearColor(prevClear, prevAlpha);
-    renderer.autoClear = prevAutoClear;
-    renderer.shadowMap.autoUpdate = prevShadow;
-    renderer.xr.enabled = prevXr;
   };
 
   const ownsEnvCapture = !options.envCapture;

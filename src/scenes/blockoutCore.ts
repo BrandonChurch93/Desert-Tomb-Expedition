@@ -1413,10 +1413,8 @@ export class BlockoutSceneCore {
       { thing: 'prybar', text: 'Squeeze belt for pry bar to strike scorpion' },
       { thing: 'prybar', text: 'Strike scorpion with pry bar (pinch or swing)' },
       { thing: 'prybar', text: 'Pinch belt for pry bar to strike scorpion' },
-      // Order 353: Pre-warm Front Door, Pillars, Bridge, and Key Room event-moment prompts
+      // Order 353: Pre-warm Pillars, Bridge, and Key Room event-moment prompts
       // so the first frame of each mechanism transition never builds/uploads a large CanvasTexture.
-      { thing: 'disc', text: 'E: Fit sun disc in door' },
-      { thing: 'disc', text: 'Fit sun disc in door' },
       { thing: 'torch', text: 'E: Light oil trough' },
       { thing: 'torch', text: 'Light oil trough' },
       { thing: 'disc', text: 'E: Turn mirror' },

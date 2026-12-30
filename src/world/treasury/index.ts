@@ -536,7 +536,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
           float _sootPlume = (clamp((_twp.y + 1.66) * 1.35, 0.0, 1.0) * _onW + step(0.5, -_twn.y) * (1.0 - clamp((_twp.x - 5.75) * 0.62, 0.0, 1.0))) * (1.0 - clamp(abs(_twp.z + 38.60) * 0.85, 0.0, 1.0));
           float _corniceJoint = (1.0 - clamp((_twp.x - 5.75) * 1.35, 0.0, 1.0)) * smoothstep(-1.42, -0.95, _twp.y);
           float _ceilDark = (1.0 - 0.36 * clamp((_twp.y + 1.48) * 1.75, 0.0, 1.0)) * (1.0 - 0.16 * _brCorner) * (1.0 - 0.22 * _westArchCeil) * (1.0 - 0.62 * _sootPlume) * (1.0 - 0.24 * _corniceJoint);
-          float _doorFrame = smoothstep(6.24, 5.72, _twp.x) * smoothstep(2.45, 0.75, abs(_twp.z + 39.75));
+          float _doorFrame = (1.0 - smoothstep(5.72, 6.24, _twp.x)) * (1.0 - smoothstep(0.75, 2.45, abs(_twp.z + 39.75)));
           float _ceilBounce = step(0.5, -_twn.y) * (1.0 - clamp((_twp.x - 6.60) * 0.14, 0.0, 0.65)) * (1.0 - _doorFrame);
           vec3 _hd = (_twp - vec3(10.62, -2.58, -39.96)) * vec3(0.82, 0.76, 0.82);
           float _hero = (1.0 - clamp((dot(_hd, _hd) - 0.14) * 0.38, 0.0, 1.0)) * (1.0 - _onE);
@@ -732,7 +732,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 if (_lMask > 0.01) {
                   // Use raw albedo luminance so ONLY the recessed carved scorpion glyph receives lapis pigment
                   float _aLuma = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-                  float _inGroove = smoothstep(0.24, 0.09, _aLuma);
+                  float _inGroove = (1.0 - smoothstep(0.09, 0.24, _aLuma));
                   float _flake = 0.65 + 0.35 * tVNoise(vec2(vTExtra.z, _wy) * 42.0);
                   float _lit = max(luma * 1.85, 0.075);
                   vec3 _grooveLapis = vec3(_lit * 0.16, _lit * 0.86, _lit * 2.55) * _flake;
@@ -819,7 +819,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                   float _grit = tVNoise(_fp * 38.0) * 0.55 + tHash21(floor(_fp * 155.0)) * 0.45;
                   float _pit = smoothstep(0.68, 0.88, tVNoise(_fp * 24.0 + vec2(1.3, 4.9)));
                   // Organic hairline fracture cracks & chipped wear pockets breaking up smooth tile faces
-                  float _crack = smoothstep(0.036, 0.0, abs(tVNoise(_fp * 3.6 + vec2(tVNoise(_fp * 7.2) * 0.35)) - 0.5)) * smoothstep(0.30, 0.75, _patchWarm);
+                  float _crack = (1.0 - smoothstep(0.0, 0.036, abs(tVNoise(_fp * 3.6 + vec2(tVNoise(_fp * 7.2) * 0.35)) - 0.5))) * smoothstep(0.30, 0.75, _patchWarm);
                   float _stoneRelief = (0.68 + 0.56 * _mWear) * (0.82 + 0.36 * _grit) * (1.0 - 0.34 * _pit) * (1.0 - 0.36 * _crack);
                   // Derivative micro-relief catches raking warm torchlight along worn stone edges and pits
                   float _flBevel = clamp((-dFdx(luma) * 1.8 - dFdy(luma) * 1.4) * 5.2, -0.24, 0.28);
@@ -916,7 +916,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 float _gPatina = tVNoise(vec2(vTExtra.z, vTExtra.w) * 14.0) * 0.6 + tVNoise(vec2(vTExtra.z, vTExtra.w) * 34.0) * 0.4;
                 float _gS = clamp(luma * 3.2, 0.0, 1.0);
                 float _gHi = clamp((luma - 0.095) * 6.8, 0.0, 1.0);
-                float _gShadow = smoothstep(0.14, 0.02, luma);
+                float _gShadow = (1.0 - smoothstep(0.02, 0.14, luma));
                 float _gFres = 1.0 - abs(dot(normal, normalize(vViewPosition)));
                 float _gRim = pow(_gFres, 2.5) * (0.42 + 0.58 * _gS);
                 float _under = clamp(-vTMasks.w, 0.0, 1.0);
@@ -933,7 +933,7 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
               // Chiseled limestone ashlar block-course relief on flanking doorway jamb pillars & carved architrave lintel above (04-player-back-rough; 0 cost on forward views)
               if (onOuterWall > 0.5 && vTExtra.z < 6.18 && abs(vTExtra.w + 39.75) < 1.38 && vTMasks.w > 0.02 && vTMasks.w < 0.98) {
                 // Feather doorway pilaster/architrave shading smoothly into adjacent sandstone wall (Re-Judge 209 Gap 1: removes rectangular edge)
-                float _pMask = smoothstep(1.38, 1.06, abs(vTExtra.w + 39.75)) * smoothstep(6.18, 5.96, vTExtra.z) * smoothstep(0.02, 0.08, vTMasks.w) * smoothstep(0.98, 0.92, vTMasks.w);
+                float _pMask = (1.0 - smoothstep(1.06, 1.38, abs(vTExtra.w + 39.75))) * (1.0 - smoothstep(5.96, 6.18, vTExtra.z)) * smoothstep(0.02, 0.08, vTMasks.w) * (1.0 - smoothstep(0.92, 0.98, vTMasks.w));
                 float _dLuma = dot(outgoingLight, vec3(0.299, 0.587, 0.114));
                 vec3 _pilBase = mix(outgoingLight, vec3(_dLuma * 1.02, _dLuma * 0.96, _dLuma * 0.87), 0.38);
                 float _jC = vTMasks.w * 7.0;
@@ -943,7 +943,9 @@ export function buildTreasuryUnit(options: TreasuryBuildOptions = {}): TreasuryU
                 float _lC = (vTExtra.w + 41.2) * 1.72;
                 float _lIdx = floor(_lC);
                 float _lf = fract(_lC);
-                float _lMul = (1.0 - 0.50 * smoothstep(0.43, 0.495, abs(_lf - 0.5))) * (1.0 - 0.38 * exp(-pow((vTMasks.w - 0.755) * 52.0, 2.0)) + 0.24 * exp(-pow((vTMasks.w - 0.778) * 48.0, 2.0))) * (0.86 + 0.26 * fract(_lIdx * 0.4173 + 0.23)) * (0.92 + 0.16 * abs(fract((vTExtra.w * 16.0 - vTMasks.w * 22.0) + _lIdx * 0.29) * 2.0 - 1.0)) * 1.18;
+                float _lD1 = (vTMasks.w - 0.755) * 52.0;
+                float _lD2 = (vTMasks.w - 0.778) * 48.0;
+                float _lMul = (1.0 - 0.50 * smoothstep(0.43, 0.495, abs(_lf - 0.5))) * (1.0 - 0.38 * exp(-(_lD1 * _lD1)) + 0.24 * exp(-(_lD2 * _lD2))) * (0.86 + 0.26 * fract(_lIdx * 0.4173 + 0.23)) * (0.92 + 0.16 * abs(fract((vTExtra.w * 16.0 - vTMasks.w * 22.0) + _lIdx * 0.29) * 2.0 - 1.0)) * 1.18;
                 vec3 _pilLit = _pilBase * mix(_jMul, _lMul, smoothstep(0.69, 0.75, vTMasks.w));
                 outgoingLight = mix(outgoingLight, _pilLit, _pMask);
               }

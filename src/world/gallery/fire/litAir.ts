@@ -214,7 +214,7 @@ const FAN_FRAG = /* glsl */ `
     // no soft bright patch stands on the floor beside the sand mound
     // the tail's own falling away is in the made map; that it is gone above the floor is the hall's, kept here
     float tailFade = smoothstep(-2.9, -1.7, vWorldPos.y);
-    float border = smoothstep(0.0, 0.32, vUv.x) * smoothstep(1.0, 0.68, vUv.x);
+    float border = smoothstep(0.0, 0.32, vUv.x) * (1.0 - smoothstep(0.68, 1.0, vUv.x));
 
     // Soft multi-ray atmospheric glow inside a golden V-shaft wedge (matches LOOK's mid-hall diagonal beams)
     float rayAngle = (vUv.x - 0.5) / max(0.18 + down * 0.82, 0.18);
@@ -384,7 +384,9 @@ const ROLLING_DUST_FRAG = /* glsl */ `
     vec2 at = vec2(fract(uAlong.x + dot(vUv, uAlong.yz) + uAlong.w * uTimeS), uAcross.x + dot(vUv, uAcross.yz));
     float density = texture2D(uMap, uDensityAt.xy + at * uDensityAt.zw).r;
 
-    float ndv = abs(dot(normalize(vNormalView), normalize(vViewDir)));
+    vec3 nView = vNormalView / max(length(vNormalView), 1e-6);
+    vec3 vDir = vViewDir / max(length(vViewDir), 1e-6);
+    float ndv = abs(dot(nView, vDir));
     float camDist = length(cameraPosition - vWorldPos);
     float proxFade = (uMode < 0.5) ? 1.0 : smoothstep(${AIR_DUST_NEAR_FADE_M.toFixed(1)}, 3.8, camDist);
 
@@ -393,14 +395,15 @@ const ROLLING_DUST_FRAG = /* glsl */ `
     if (uMode < 0.5) {
       seen = smoothstep(0.01, 0.10, ndv);
     } else if (uMode < 1.5) {
-      seen = pow(clamp(ndv, 0.0, 1.0), 0.78) * proxFade;
+      seen = pow(max(clamp(ndv, 0.0, 1.0), 1e-6), 0.78) * proxFade;
     } else {
-      seen = pow(clamp(ndv, 0.0, 1.0), 1.05) * proxFade;
+      seen = pow(max(clamp(ndv, 0.0, 1.0), 1e-6), 1.05) * proxFade;
     }
 
     float lightGain = (uMode > 1.5) ? clamp(lightSum * 1.85, 0.0, 0.55) : clamp(lightSum * 1.55, 0.0, 0.92);
     float alpha = density * shape * seen * lightGain * uOpacity;
-    if (alpha < 0.002) discard;
+    if (!(alpha >= 0.002)) discard;
+    alpha = min(alpha, 1.0);
 
     // Warm golden-amber firelit desert dust in linear space (sRGB G/R ~ 0.62 matching LOOK)
     vec3 col = mix(vec3(0.84, 0.34, 0.07), vec3(0.98, 0.46, 0.11), clamp(lightSum * 1.05, 0.0, 1.0));
