@@ -2081,7 +2081,7 @@ export function liveInteractionPrompts(
         add('key', 'E: Take the tomb key', kp[0], kp[1] + 0.35, kp[2]);
       }
     }
-    const wallTorch = keyRoomWallTorchInReach(state, inSession);
+    const wallTorch = !m.escapeActive ? keyRoomWallTorchInReach(state, inSession) : -1;
     if (wallTorch >= 0) {
       const flame = KEYROOM_TORCHES[wallTorch].flamePos;
       add('torch', 'E: Light wall torch', flame[0], flame[1], flame[2]);
@@ -2228,7 +2228,7 @@ export function liveInteractionPrompts(
             Math.hypot(m.scorpionPosition[0] - w.x, m.scorpionPosition[2] - w.z) <= 3.5 &&
             Math.hypot(w.x - nearest.x, w.z - nearest.z) >=
               Math.hypot(m.scorpionPosition[0] - w.x, m.scorpionPosition[2] - w.z));
-      if (nearest && !suppressWallTorchForStrike) {
+      if (!m.escapeActive && nearest && !suppressWallTorchForStrike) {
         if (!inSession) {
           addDesktopCentered('torch', 'E: Light wall torch');
         } else {

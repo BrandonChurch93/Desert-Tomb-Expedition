@@ -119,6 +119,8 @@ export interface SessionRigState {
   using: { main: boolean; other: boolean };
   /** Ruling 538ri 2c / 538rj 4a (494rl): tracks a tracked-hand gear-jam pinch so opening the hand returns the pry bar to the belt. */
   jamPinchHolster?: { main: boolean; other: boolean };
+  /** Order 391: tracks a tracked-hand tap-pinch Burial action (oil, unlock, lid, mask) so opening the fingers does not drop the held tool or lifted golden mask. */
+  keepHeldOnRelease?: { main: boolean; other: boolean };
   /** Ruling 538se (494th): rig-local held-prybar swing tracker (never triggered by walking, running, turning, or set-backs). */
   prybarSwing?: { slot: HandSlot | null; prevLocal: Vec3 | null; cooldownTicks: number };
   handWalk: HandWalkState;
@@ -130,6 +132,7 @@ export function newSessionRigState(): SessionRigState {
     started: false, rigYaw: 0, headX: 0, headZ: 0, turnArmed: true,
     closed: { main: false, other: false }, using: { main: false, other: false },
     jamPinchHolster: { main: false, other: false },
+    keepHeldOnRelease: { main: false, other: false },
     handWalk: {
       prevOffset: { left: null, right: null },
       swingHoldTicks: 0,
@@ -696,10 +699,15 @@ export function stepSessionFrame(
       const holdingPrybar = prybarLoc === (e.hand === 'main' ? 'main_hand' : 'other_hand');
       const returnJamPrybar = Boolean(st.jamPinchHolster?.[e.hand]);
       if (st.jamPinchHolster) st.jamPinchHolster[e.hand] = false;
+      const keepAfterTap = Boolean(st.keepHeldOnRelease?.[e.hand]);
+      if (st.keepHeldOnRelease) st.keepHeldOnRelease[e.hand] = false;
       if ((handKind === 'hand' || handKind === 'controller') && returnJamPrybar && holdingPrybar) {
         // Ruling 538ri 2c / 538rj 4a (494rl) / 538ru (494sr): opening the hand or controller squeeze after a gear-jam returns the pry bar to the belt.
         holsterTool(sim.state.tools, 'prybar');
         r = { action: 'holster', detail: 'Returned prybar to belt after jamming gears' };
+      } else if (handKind === 'hand' && keepAfterTap) {
+        // Order 391: opening the fingers after a tap-pinch Burial action keeps the held tool or lifted golden mask in hand.
+        r = { action: 'none', detail: 'Kept held tool after pinch action' };
       } else {
         r = dropHeldLive(sim, colliders, live, { hand: e.hand, at, handKind, headHeightM: sample.head.position[1] });
       }
@@ -707,6 +715,20 @@ export function stepSessionFrame(
       if (e.kind === 'use' && touchLitHands.has(e.hand)) continue;
       const forward = handSample ? sessionForwardToWorld(st, sample, w, handSample.quaternion) : undefined;
       r = interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use', handKind, forward, headHeightM: sample.head.position[1] }, interactOpts);
+      if (
+        handKind === 'hand' &&
+        e.kind === 'grab' &&
+        (r.action === 'lift_mask' ||
+          r.action === 'lift_mask_waiting' ||
+          r.action === 'unlock_sarcophagus' ||
+          r.action === 'unlock_sarcophagus_blocked' ||
+          r.action === 'push_sarcophagus_lid' ||
+          r.action === 'sarcophagus_lid_sliding' ||
+          r.action === 'light_burial_oil')
+      ) {
+        if (!st.keepHeldOnRelease) st.keepHeldOnRelease = { main: false, other: false };
+        st.keepHeldOnRelease[e.hand] = true;
+      }
       if (r.action === 'jam_gears') {
         if (st.jamPinchHolster) st.jamPinchHolster[e.hand] = false;
         // Clear any pre-jam wrong-tool prybar prompt on the jam frame so it never lingers with the bar in hand.
