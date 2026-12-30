@@ -1237,6 +1237,20 @@ export class EngineWarmupQueue {
   private offscreenRt: THREE.WebGLRenderTarget | null = null;
   private pendingTextureUploads: THREE.Texture[] = [];
   private queuedTextures = new WeakSet<THREE.Texture>();
+  private prewarmed = false;
+
+  /**
+   * Order 326: marks that pre-VR full-area shader linking completed during
+   * "Preparing the tomb", so immersive XR walking frames skip redundant
+   * room-slot `compileAsync` links and traversals.
+   */
+  markPrewarmed(done = true): void {
+    this.prewarmed = done;
+  }
+
+  isPrewarmed(): boolean {
+    return this.prewarmed;
+  }
 
   private getOffscreenRt(): THREE.WebGLRenderTarget {
     if (!this.offscreenRt) {
@@ -1540,7 +1554,9 @@ export class EngineWarmupQueue {
     }
 
     // Phase A (priority 2): active behind-the-door room-warmup slots.
-    const slots = ctx.activeRoomSlots;
+    // Order 326: once pre-VR full-area shader linking finished during "Preparing the tomb",
+    // never dispatch room-slot `compileAsync` links during immersive XR walking frames.
+    const slots = inXr && this.prewarmed ? undefined : ctx.activeRoomSlots;
     if (slots && slots.length > 0) {
       for (const req of slots) {
         if (Boolean(req.requiresMainTarget) !== hasMainTarget) continue;

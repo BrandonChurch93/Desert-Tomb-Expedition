@@ -6,7 +6,6 @@ import { loadConfigInPage } from './core/config';
 import { Engine, type SceneKind } from './core/engine';
 import { notifySessionFrame, yieldNextFrame } from './core/frameYield';
 import {
-  allowEarlyEnterVr,
   isEarlyEnterVrAllowed,
   isEnterVrAllowed,
   isPrepared,
@@ -644,7 +643,9 @@ async function start() {
           }).then(() => {
             campGateOpen = true;
             clearLoading();
-            allowEarlyEnterVr();
+            // Order 326: keep Enter VR gated behind "Preparing the tomb" until
+            // prepareAllAreas() finishes building rooms and linking headset shaders
+            // so shading-program links stay off walking frames.
             void yieldNextFrame().then(() => {
               void xrAttachDone.then(() => {
                 if (document.getElementById('xr-enter')) {

@@ -1053,4 +1053,72 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
     geom.dispose();
     for (const mat of mats) mat.dispose();
   });
+
+  it('Order 326: EngineWarmupQueue skips XR room-slot compileAsync links once markPrewarmed(true) is set', async () => {
+    const q = new EngineWarmupQueue();
+    const scene = new THREE.Scene();
+    const worldRoot = new THREE.Group();
+    const areaGroup = new THREE.Group();
+    areaGroup.name = 'area_6_keyroom';
+    areaGroup.userData.areaId = '6';
+    const geom = new THREE.BoxGeometry(1, 1, 1);
+    const mat = new THREE.MeshStandardMaterial({ name: 'keyroom_stone_mat' });
+    const mesh = new THREE.Mesh(geom, mat);
+    mesh.name = 'keyroom_stone_mesh';
+    areaGroup.add(mesh);
+    worldRoot.add(areaGroup);
+    scene.add(worldRoot);
+
+    const compiled: string[] = [];
+    const renderer: WarmupRendererLike = {
+      toneMapping: THREE.CustomToneMapping,
+      xr: { enabled: true, isPresenting: true },
+      getRenderTarget: () => null,
+      setRenderTarget: () => {},
+      compile: () => new Set(),
+      compileAsync: (obj) => {
+        compiled.push(obj.name);
+        return Promise.resolve(obj);
+      },
+    };
+    const cam = new THREE.PerspectiveCamera();
+    const req = {
+      id: 'pillarsFarDoor',
+      areaIds: ['6'],
+      batchSize: 1,
+    };
+
+    q.markPrewarmed(true);
+    expect(q.isPrewarmed()).toBe(true);
+    const res = q.stepFrame({
+      frameToken: 1,
+      renderer,
+      scene,
+      camera: cam,
+      worldRoot,
+      allowMainTargetFallback: true,
+      activeRoomSlots: [req],
+    });
+    await Promise.resolve();
+    expect(res.phase).toBe('idle');
+    expect(compiled).toEqual([]);
+
+    // Non-XR desktop play still warms slots normally.
+    renderer.xr = { enabled: false, isPresenting: false };
+    const desktopRes = q.stepFrame({
+      frameToken: 2,
+      renderer,
+      scene,
+      camera: cam,
+      worldRoot,
+      allowMainTargetFallback: true,
+      activeRoomSlots: [req],
+    });
+    await Promise.resolve();
+    expect(desktopRes.phase).toBe('compile');
+    expect(compiled).toEqual(['keyroom_stone_mesh']);
+
+    geom.dispose();
+    mat.dispose();
+  });
 });
