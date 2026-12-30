@@ -1773,13 +1773,27 @@ export function liveInteractionPrompts(
     if (rampWalkerHasFlame(state)) {
       const [bx, , bz] = RAMP_BRAZIER.centre;
       if (!m.rampBrazierLit && near(bx, bz, RAMP_FIRE_LIGHT_REACH_M)) {
-        add('torch', 'E: Light brazier', bx, RAMP_BRAZIER.firePoint[1], bz);
-      }
-      RAMP_WALL_TORCHES.forEach((t, i) => {
-        if (!m.rampWallTorchesLit[i] && near(t.centre[0], t.centre[2], RAMP_FIRE_LIGHT_REACH_M)) {
-          add('torch', 'E: Light wall torch', t.centre[0], t.firePoint[1], t.centre[2]);
+        if (!inSession) {
+          addDesktopCentered('torch', 'E: Light brazier');
+        } else {
+          add('torch', 'E: Light brazier', bx, RAMP_BRAZIER.firePoint[1], bz);
         }
-      });
+      }
+      if (!inSession) {
+        if (
+          RAMP_WALL_TORCHES.some(
+            (t, i) => !m.rampWallTorchesLit[i] && near(t.centre[0], t.centre[2], RAMP_FIRE_LIGHT_REACH_M),
+          )
+        ) {
+          addDesktopCentered('torch', 'E: Light wall torch');
+        }
+      } else {
+        RAMP_WALL_TORCHES.forEach((t, i) => {
+          if (!m.rampWallTorchesLit[i] && near(t.centre[0], t.centre[2], RAMP_FIRE_LIGHT_REACH_M)) {
+            add('torch', 'E: Light wall torch', t.centre[0], t.firePoint[1], t.centre[2]);
+          }
+        });
+      }
     }
     const [sx, sy, sz] = RAMP_TRAP_STONE.centre;
     if (
@@ -1788,7 +1802,11 @@ export function liveInteractionPrompts(
       !isOnRampTrapStone(w.x, w.z) &&
       near(sx, sz, RAMP_TRAP_PRYBAR_REACH_M)
     ) {
-      add('prybar', 'E: Press stone with pry bar', sx, sy, sz);
+      if (!inSession) {
+        addDesktopCentered('prybar', 'E: Press stone with pry bar');
+      } else {
+        add('prybar', 'E: Press stone with pry bar', sx, sy, sz);
+      }
     }
   }
   // The same rule as the action in interactLive (Ruling 538mm + Order 275 + Order 293): the prompt and the E key
