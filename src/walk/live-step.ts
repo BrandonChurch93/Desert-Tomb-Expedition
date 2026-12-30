@@ -2269,15 +2269,16 @@ export function liveInteractionPrompts(
         emitScorpionNote(SCORPION_APPROACH_STRIKE_TEXT);
       }
     } else if (!m.burialOilLit && Math.abs(w.x) <= 1.25 && w.z <= -102.5) {
+      const doorwayOilZ = Math.min(-105.375, w.z - 1.25);
       if (hasHeldLitTorch(state)) {
-        add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
+        add('torch', 'E: Light oil channel', 0, -2.0, doorwayOilZ, 4.0);
       } else if (
         state.tools.inventory.torch.lit &&
         state.tools.inventory.torch.location === 'rides_at' &&
         state.tools.torchHolderId === null
       ) {
         if (inSession) {
-          add('torch', 'Squeeze belt for torch to light oil channel', -0.25, -2.5, -105.375, 4.0);
+          add('torch', 'Squeeze belt for torch to light oil channel', 0, -2.0, doorwayOilZ, 4.0);
         } else {
           addDesktopCentered('torch', 'Hold your lit torch to light the oil channel', 0.4, 'leftBehind');
         }
@@ -2361,10 +2362,11 @@ export function liveInteractionPrompts(
           if (isNearBurialOilChannel(w.x, w.z)) {
             if (!inSession) {
               addDesktopCentered('torch', 'E: Light oil channel');
-            } else if (w.z < -106.5) {
-              add('torch', 'E: Light oil channel', 0, -2.0, frontPromptZ, 4.0);
             } else {
-              add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375, 3.8);
+              // Order 404: keep the oil-channel prompt centered >= 1.25 m ahead across the entire doorway-to-dais walk
+              // (previously pinned at z = -105.375 for z >= -106.5, putting it 55 deg off-view at z=-105.2 and 158 deg behind at z=-106).
+              const oilPromptZ = w.z < -106.5 ? frontPromptZ : Math.min(-105.375, w.z - 1.25);
+              add('torch', 'E: Light oil channel', 0, -2.0, oilPromptZ, 4.0);
             }
           } else {
             emitBurialNote('Light the oil channel by the doorway first');
