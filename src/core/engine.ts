@@ -508,6 +508,19 @@ export class Engine {
   private performerClip: CampMotionClipBundle | null = null;
   private performerTick = 0;
   private jitters: SampleJitter[] = [];
+  // Order 368 + 369: Post-Enter-VR sliced pre-upload queue for culled interior rooms (Areas 3–6, 8),
+  // Gallery initial 6-face envCapture, queued Gallery arch light-layer pictures, and post-envCapture
+  // Area 7 Gallery PSO/near-LOD pre-upload so Enter VR stays fast (~177 timing) while all 5 Order 353
+  // event moments and keyroom_unlocked stay at 0 uploads and 0 PSO/shader recompiles.
+  private deferredEventMeshQueue: Array<{ root: THREE.Object3D; mesh: THREE.Object3D }> = [];
+  private deferredEventMeshIndex = 0;
+  private deferredGalleryEnvPending = false;
+  private deferredGalleryLightSumPending = false;
+  private deferredGalleryPostEnvPending = false;
+  private deferredGalleryPostEnvQueue: THREE.Object3D[] = [];
+  private deferredGalleryPostEnvIndex = 0;
+  private deferredEventCooldown = 0;
+  private deferredGalleryWarmupCam: THREE.Camera | null = null;
 
   constructor(config: any, opts: { seed: number; preset: string; mode: string; tier: TierName; scene?: SceneKind }) {
     this.config = config;
@@ -930,7 +943,7 @@ export class Engine {
           }
         }
       };
-      root.traverse((obj) => {
+      root.traverseVisible((obj) => {
         const mesh = obj as THREE.Mesh;
         if (!mesh.material) return;
         if (Array.isArray(mesh.material)) {
@@ -1021,30 +1034,8 @@ export class Engine {
         }
         cur = parent === this.scene ? null : parent;
       }
-      const savedVisLocal: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
-      const savedLayers: Array<{ obj: THREE.Object3D; mask: number }> = [];
       const savedCull: Array<{ obj: THREE.Object3D; frustumCulled: boolean }> = [];
-      // Order 353 + 362: re-show target + ancestors right after async compileLightFree()
-      // and temporarily restore layers.mask = 1 on nodes hidden by applyRoomVisibility()
-      // (setSubtreeDrawn sets layers.mask = 0) so every culled room's VBOs/IBOs upload.
-      let ancNow: THREE.Object3D | null = target.parent;
-      while (ancNow && ancNow !== this.scene) {
-        if (!ancNow.visible) {
-          savedVisLocal.push({ obj: ancNow, visible: false });
-          ancNow.visible = true;
-        }
-        ancNow = ancNow.parent;
-      }
-      target.traverse((obj) => {
-        if ((obj as THREE.Light).isLight) return;
-        if (!obj.visible) {
-          savedVisLocal.push({ obj, visible: false });
-          obj.visible = true;
-        }
-        if (obj.layers.mask === 0) {
-          savedLayers.push({ obj, mask: 0 });
-          obj.layers.mask = 1;
-        }
+      target.traverseVisible((obj) => {
         if (obj.frustumCulled) {
           savedCull.push({ obj, frustumCulled: true });
           obj.frustumCulled = false;
@@ -1084,12 +1075,6 @@ export class Engine {
         r.setViewport(prevViewport);
         for (let i = savedCull.length - 1; i >= 0; i--) {
           savedCull[i]!.obj.frustumCulled = savedCull[i]!.frustumCulled;
-        }
-        for (let i = savedLayers.length - 1; i >= 0; i--) {
-          savedLayers[i]!.obj.layers.mask = savedLayers[i]!.mask;
-        }
-        for (let i = savedVisLocal.length - 1; i >= 0; i--) {
-          savedVisLocal[i]!.obj.visible = savedVisLocal[i]!.visible;
         }
         for (let i = hiddenSiblings.length - 1; i >= 0; i--) {
           hiddenSiblings[i]!.visible = true;
@@ -1220,7 +1205,11 @@ export class Engine {
     // Pillars/Gallery never links its shader mid-session.
     if (!this.inSession && this.blockout && !this.galleryLightSumWarmed) {
       try {
-        this.blockout.galleryUnit?.warmupLightSum(r);
+        if (this.blockout.galleryUnit?.stepWarmupLightSum) {
+          this.blockout.galleryUnit.stepWarmupLightSum(r);
+        } else {
+          this.blockout.galleryUnit?.warmupLightSum(r);
+        }
         this.galleryLightSumWarmed = true;
       } catch {
         // Non-fatal: falls back to first sum draw.
@@ -1342,68 +1331,35 @@ export class Engine {
       }
     }
 
-    // Run Gallery's initial CubeCamera reflection capture + king fire sums before session
-    // entry so the first sightline at Bridge far ledge (tick 8796) never pays the initial
-    // 6-face capture, PMREM convolution, or GPU buffer/texture upload spike mid-session.
-    if (!this.inSession && this.blockout?.galleryUnit) {
-      const galleryArea = this.blockout.areas.get('7');
-      const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
-      const showNode = (n: THREE.Object3D) => {
-        if (!n.visible) {
-          savedVis.push({ obj: n, visible: false });
-          n.visible = true;
-        }
-      };
-      if (galleryArea) {
-        let anc: THREE.Object3D | null = galleryArea.group;
-        while (anc && anc !== this.scene) {
-          showNode(anc);
-          anc = anc.parent;
-        }
-      }
-      const prevToneMapping = r.toneMapping;
-      const prevTarget = r.getRenderTarget();
-      const galleryWarmupCam = this.camera.clone();
-      galleryWarmupCam.position.set(0, -2.0, -80.0);
-      galleryWarmupCam.lookAt(0, -2.0, -95.0);
-      galleryWarmupCam.updateMatrixWorld(true);
-      try {
-        this.applyPointLightCullingFor(galleryWarmupCam, CONSTANT_POINT_LIGHT_TARGET, true);
-        r.setRenderTarget(null);
-        r.toneMapping = headsetToneMapping;
-        // Order 353: Pass a camera inside the Gallery z-window (-105..-63.5) instead of
-        // this.camera at Dig Camp (z = +25) so envCapture.update() does not early-return on
-        // camPos.z > -63.5, and step until the initial 6-face capture + PMREM finishes.
-        for (let step = 0; step < 64 && !this.inSession; step++) {
-          this.blockout.galleryUnit.prepareEnvCapture(r, this.scene, galleryWarmupCam);
-          if ((this.blockout.galleryUnit.getEnvCaptureStats()?.zoneCaptureCount ?? 0) > 0) break;
-          await yieldNextFrame();
-        }
-        if (!this.inSession) {
-          // Drain all queued Gallery arch light-layer pictures and king fire sums behind
-          // #loading so keyroom_unlocked never uploads them mid-session.
-          this.blockout.galleryUnit.warmupLightSum(r);
-          // Order 369: prepareEnvCapture() above switches king LODs and assigns the real
-          // PMREM envMap onto Gallery materials after the initial room loop ran. Re-compile
-          // and 1x1-draw Gallery from galleryWarmupCam (with real color/depth write masks)
-          // so its post-envCapture PSOs and near-LOD meshes are hot before keyroom_unlocked.
-          if (galleryArea) {
-            r.toneMappingExposure = this.sampler.exposure;
-            await compileLightFree(galleryArea.group);
-            uploadTexturesIn(galleryArea.group);
-            preuploadTargetBuffers(galleryArea.group, galleryWarmupCam);
+    // Order 368 + 369: Defer culled interior-room VBO/texture pre-uploads (Areas 3–6, 8),
+    // the 6-face Gallery initial prepareEnvCapture(), remaining Gallery light-layer picture
+    // uploads, and post-envCapture Area 7 Gallery PSO/near-LOD pre-uploads until after Enter VR,
+    // running them in tiny budgeted slices while the player is in Dig Camp / Front / Ramp.
+    if (!this.inSession && this.blockout) {
+      const deferredOrder = ['3', '4', '4a', '5', '6', '8'];
+      const queue: Array<{ root: THREE.Object3D; mesh: THREE.Object3D }> = [];
+      for (const areaId of deferredOrder) {
+        const area = this.blockout.areas.get(areaId);
+        if (!area) continue;
+        area.group.traverse((obj) => {
+          if ((obj as THREE.Light).isLight) return;
+          const m = obj as THREE.Mesh;
+          if (!m.geometry || !m.material) return;
+          if (obj.layers.mask === 0 || !obj.visible) {
+            queue.push({ root: area.group, mesh: obj });
           }
-        }
-      } catch {
-        // Non-fatal: falls back to first Bridge far ledge capture.
-      } finally {
-        this.pointLightPool?.restore();
-        r.toneMapping = prevToneMapping;
-        r.setRenderTarget(prevTarget);
-        for (let i = savedVis.length - 1; i >= 0; i--) {
-          savedVis[i].obj.visible = savedVis[i].visible;
-        }
+        });
       }
+      this.deferredEventMeshQueue = queue;
+      this.deferredEventMeshIndex = 0;
+      const hasGallery = Boolean(this.blockout.galleryUnit);
+      this.deferredGalleryEnvPending = hasGallery;
+      this.deferredGalleryLightSumPending = hasGallery;
+      this.deferredGalleryPostEnvPending = hasGallery;
+      this.deferredGalleryPostEnvQueue = [];
+      this.deferredGalleryPostEnvIndex = 0;
+      this.deferredEventCooldown = 0;
+      this.deferredGalleryWarmupCam = null;
     }
     if (!this.inSession) {
       // Order 326: every object built during pre-headset prep is now compiled under the
@@ -3585,7 +3541,282 @@ export class Engine {
         }
       }
     }
+    if (res.phase === 'idle' && !warmupTarget && this.inSession && livePlayerCam) {
+      this.stepDeferredEventWarmup(cam);
+    }
     return res.phase === 'compile' || res.phase === 'jit';
+  }
+
+  /**
+   * Order 368 + 369: Post-Enter-VR sliced pre-upload of culled interior-room VBOs/textures
+   * (Areas 3–6, 8), Gallery's initial 6-face CubeCamera reflection capture, queued Gallery
+   * light-layer pictures, and post-envCapture Area 7 Gallery PSO/near-LOD meshes. Runs at most
+   * one tiny slice every 2nd idle frame while the player is in Dig Camp / Front / Ramp so Enter
+   * VR stays fast (~177 timing), all 5 Order 353 event moments stay at 0 first-frame uploads,
+   * and keyroom_unlocked stays at 0 PSO/shader recompiles with no new mid-walk hitches.
+   */
+  private stepDeferredEventWarmup(cam: THREE.Camera): void {
+    const blockout = this.blockout;
+    if (!blockout) return;
+    if (this.deferredEventCooldown > 0) {
+      this.deferredEventCooldown -= 1;
+      return;
+    }
+    const r = this.renderer;
+    const SLICE_SIZE = 8;
+
+    // Phase 1: pre-upload up to 8 culled/hidden interior meshes (Areas 3–6, 8) via 1x1-scissor draw.
+    if (this.deferredEventMeshIndex < this.deferredEventMeshQueue.length) {
+      const batch: THREE.Object3D[] = [];
+      let batchRoot: THREE.Object3D | null = null;
+      while (
+        this.deferredEventMeshIndex < this.deferredEventMeshQueue.length &&
+        batch.length < SLICE_SIZE
+      ) {
+        const entry = this.deferredEventMeshQueue[this.deferredEventMeshIndex]!;
+        if (batchRoot && entry.root !== batchRoot) break;
+        this.deferredEventMeshIndex += 1;
+        if (entry.mesh.visible && entry.mesh.layers.mask !== 0) continue;
+        batchRoot = entry.root;
+        batch.push(entry.mesh);
+      }
+      if (batch.length > 0 && batchRoot && typeof r.getViewport === 'function') {
+        this.preuploadMeshSlice(batchRoot, batch, cam);
+        this.deferredEventCooldown = 1;
+        return;
+      }
+      return;
+    }
+
+    // Phase 2: step Gallery initial 6-face CubeCamera envCapture 1 step per slice.
+    if (this.deferredGalleryEnvPending && blockout.galleryUnit) {
+      if ((blockout.galleryUnit.getEnvCaptureStats()?.zoneCaptureCount ?? 0) > 0) {
+        this.deferredGalleryEnvPending = false;
+      } else {
+        if (!this.deferredGalleryWarmupCam) {
+          const gCam = this.camera.clone();
+          gCam.position.set(0, -2.0, -80.0);
+          gCam.lookAt(0, -2.0, -95.0);
+          gCam.updateMatrixWorld(true);
+          this.deferredGalleryWarmupCam = gCam;
+        }
+        const prevXrEnabled = r.xr ? r.xr.enabled : false;
+        const prevToneMapping = r.toneMapping;
+        const prevTarget = r.getRenderTarget();
+        const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+        const galleryArea = blockout.areas.get('7');
+        if (galleryArea) {
+          let anc: THREE.Object3D | null = galleryArea.group;
+          while (anc && anc !== this.scene) {
+            if (!anc.visible) {
+              savedVis.push({ obj: anc, visible: false });
+              anc.visible = true;
+            }
+            anc = anc.parent;
+          }
+        }
+        try {
+          if (r.xr) r.xr.enabled = false;
+          this.applyPointLightCullingFor(this.deferredGalleryWarmupCam, CONSTANT_POINT_LIGHT_TARGET, true);
+          r.setRenderTarget(null);
+          r.toneMapping = THREE.CustomToneMapping;
+          blockout.galleryUnit.prepareEnvCapture(r, this.scene, this.deferredGalleryWarmupCam);
+          if ((blockout.galleryUnit.getEnvCaptureStats()?.zoneCaptureCount ?? 0) > 0) {
+            this.deferredGalleryEnvPending = false;
+          }
+        } catch {
+          this.deferredGalleryEnvPending = false;
+        } finally {
+          this.pointLightPool?.restore();
+          r.toneMapping = prevToneMapping;
+          r.setRenderTarget(prevTarget);
+          if (r.xr) r.xr.enabled = prevXrEnabled;
+          for (let i = savedVis.length - 1; i >= 0; i--) {
+            savedVis[i]!.obj.visible = savedVis[i]!.visible;
+          }
+        }
+        this.deferredEventCooldown = 1;
+        return;
+      }
+    }
+
+    // Phase 3: drain remaining Gallery arch light-layer pictures 1 per slice.
+    if (this.deferredGalleryLightSumPending && blockout.galleryUnit) {
+      const prevXrEnabled = r.xr ? r.xr.enabled : false;
+      const prevTarget = r.getRenderTarget();
+      try {
+        if (r.xr) r.xr.enabled = false;
+        if (blockout.galleryUnit.stepWarmupLightSum) {
+          const more = blockout.galleryUnit.stepWarmupLightSum(r);
+          if (!more) this.deferredGalleryLightSumPending = false;
+        } else {
+          blockout.galleryUnit.warmupLightSum(r);
+          this.deferredGalleryLightSumPending = false;
+        }
+      } catch {
+        this.deferredGalleryLightSumPending = false;
+      } finally {
+        r.setRenderTarget(prevTarget);
+        if (r.xr) r.xr.enabled = prevXrEnabled;
+      }
+      this.deferredEventCooldown = 1;
+      return;
+    }
+
+    // Phase 4 (Order 369): after prepareEnvCapture() assigns the real PMREM envMap and switches
+    // king LODs, slice-draw Area 7 Gallery meshes from deferredGalleryWarmupCam with real
+    // color/depth write masks so post-envCapture PSOs and near-LOD meshes are hot before keyroom_unlocked.
+    if (this.deferredGalleryPostEnvPending) {
+      const galleryArea = blockout.areas.get('7');
+      if (!galleryArea || typeof r.getViewport !== 'function') {
+        this.deferredGalleryPostEnvPending = false;
+        return;
+      }
+      if (this.deferredGalleryPostEnvQueue.length === 0 && this.deferredGalleryPostEnvIndex === 0) {
+        const meshes: THREE.Object3D[] = [];
+        galleryArea.group.traverse((obj) => {
+          if ((obj as THREE.Light).isLight) return;
+          const m = obj as THREE.Mesh;
+          if (!m.geometry || !m.material) return;
+          meshes.push(obj);
+        });
+        this.deferredGalleryPostEnvQueue = meshes;
+        if (meshes.length === 0) {
+          this.deferredGalleryPostEnvPending = false;
+          return;
+        }
+      }
+      if (this.deferredGalleryPostEnvIndex < this.deferredGalleryPostEnvQueue.length) {
+        const end = Math.min(
+          this.deferredGalleryPostEnvIndex + SLICE_SIZE,
+          this.deferredGalleryPostEnvQueue.length,
+        );
+        const batch = this.deferredGalleryPostEnvQueue.slice(this.deferredGalleryPostEnvIndex, end);
+        this.deferredGalleryPostEnvIndex = end;
+        const gCam = this.deferredGalleryWarmupCam ?? cam;
+        this.preuploadMeshSlice(galleryArea.group, batch, gCam);
+        if (this.deferredGalleryPostEnvIndex >= this.deferredGalleryPostEnvQueue.length) {
+          this.deferredGalleryPostEnvPending = false;
+          this.deferredGalleryPostEnvQueue = [];
+        }
+        this.deferredEventCooldown = 1;
+      } else {
+        this.deferredGalleryPostEnvPending = false;
+        this.deferredGalleryPostEnvQueue = [];
+      }
+    }
+  }
+
+  private preuploadMeshSlice(
+    root: THREE.Object3D,
+    meshes: readonly THREE.Object3D[],
+    cam: THREE.Camera,
+  ): void {
+    const r = this.renderer;
+    const hiddenSiblings: THREE.Object3D[] = [];
+    let cur: THREE.Object3D | null = root;
+    while (cur && cur.parent) {
+      const parent: THREE.Object3D = cur.parent;
+      for (const sib of parent.children) {
+        if (sib === cur || !sib.visible || (sib as THREE.Light).isLight) continue;
+        let hasLight = false;
+        sib.traverse((n: THREE.Object3D) => {
+          if ((n as THREE.Light).isLight) hasLight = true;
+        });
+        if (hasLight) continue;
+        sib.visible = false;
+        hiddenSiblings.push(sib);
+      }
+      cur = parent === this.scene ? null : parent;
+    }
+
+    const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+    const savedLayers: Array<{ obj: THREE.Object3D; mask: number }> = [];
+    const savedCull: Array<{ obj: THREE.Object3D; frustumCulled: boolean }> = [];
+    const showAncestors = (obj: THREE.Object3D) => {
+      let a: THREE.Object3D | null = obj.parent;
+      while (a && a !== this.scene) {
+        if (!a.visible) {
+          savedVis.push({ obj: a, visible: false });
+          a.visible = true;
+        }
+        a = a.parent;
+      }
+    };
+    for (const mesh of meshes) {
+      showAncestors(mesh);
+      if (!mesh.visible) {
+        savedVis.push({ obj: mesh, visible: false });
+        mesh.visible = true;
+      }
+      if (mesh.layers.mask === 0) {
+        savedLayers.push({ obj: mesh, mask: 0 });
+        mesh.layers.mask = 1;
+      }
+      if (mesh.frustumCulled) {
+        savedCull.push({ obj: mesh, frustumCulled: true });
+        mesh.frustumCulled = false;
+      }
+    }
+
+    const prevXrEnabled = r.xr ? r.xr.enabled : false;
+    const prevTarget = r.getRenderTarget();
+    const prevToneMapping = r.toneMapping;
+    const prevExposure = r.toneMappingExposure;
+    const prevViewport = new THREE.Vector4();
+    const prevScissor = new THREE.Vector4();
+    r.getViewport(prevViewport);
+    if (typeof r.getScissor === 'function') r.getScissor(prevScissor);
+    const prevScissorTest = typeof r.getScissorTest === 'function' ? r.getScissorTest() : false;
+    const prevAutoClear = r.autoClear;
+    const prevShadowAuto = r.shadowMap ? r.shadowMap.autoUpdate : false;
+    const prevSkipEnv = this.scene.userData.skipEnvCapture;
+    const prevSceneOnBeforeRender = this.scene.onBeforeRender;
+    try {
+      if (r.xr) r.xr.enabled = false;
+      this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true);
+      r.setRenderTarget(null);
+      r.toneMapping = THREE.CustomToneMapping;
+      r.toneMappingExposure = this.sampler.exposure;
+      r.autoClear = false;
+      if (r.shadowMap) r.shadowMap.autoUpdate = false;
+      this.scene.userData.skipEnvCapture = true;
+      this.scene.onBeforeRender = () => {};
+      // Order 369: Keep real color/depth write masks inside the 1x1 scissor-clipped draw so
+      // real full-color GPU PSOs are built while r.xr.enabled = false keeps XR stereo eyes untouched.
+      r.setViewport(0, 0, 1, 1);
+      r.setScissor(0, 0, 1, 1);
+      r.setScissorTest(true);
+      if (typeof r.clearDepth === 'function') r.clearDepth();
+      r.render(this.scene, cam);
+    } catch {
+      // Non-fatal: falls back to first draw.
+    } finally {
+      this.scene.onBeforeRender = prevSceneOnBeforeRender;
+      this.pointLightPool?.restore();
+      r.autoClear = prevAutoClear;
+      if (r.shadowMap) r.shadowMap.autoUpdate = prevShadowAuto;
+      this.scene.userData.skipEnvCapture = prevSkipEnv;
+      r.setScissorTest(prevScissorTest);
+      r.setScissor(prevScissor);
+      r.setViewport(prevViewport);
+      r.toneMapping = prevToneMapping;
+      r.toneMappingExposure = prevExposure;
+      r.setRenderTarget(prevTarget);
+      if (r.xr) r.xr.enabled = prevXrEnabled;
+      for (let i = savedCull.length - 1; i >= 0; i--) {
+        savedCull[i]!.obj.frustumCulled = savedCull[i]!.frustumCulled;
+      }
+      for (let i = savedLayers.length - 1; i >= 0; i--) {
+        savedLayers[i]!.obj.layers.mask = savedLayers[i]!.mask;
+      }
+      for (let i = savedVis.length - 1; i >= 0; i--) {
+        savedVis[i]!.obj.visible = savedVis[i]!.visible;
+      }
+      for (let i = hiddenSiblings.length - 1; i >= 0; i--) {
+        hiddenSiblings[i]!.visible = true;
+      }
+    }
   }
 
   private applyPointLightCullingFor(camera: THREE.Camera, targetOverride?: number, capToTarget = false): void {

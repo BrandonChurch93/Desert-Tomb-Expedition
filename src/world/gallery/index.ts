@@ -94,6 +94,8 @@ export interface GalleryBuildResult {
   readonly preloadAllLightLayers: () => Promise<void>;
   readonly markEnvDirty: () => void;
   readonly warmupLightSum: (renderer: THREE.WebGLRenderer) => void;
+  /** Order 368: upload at most one queued arch light-layer picture; returns true while more remain. */
+  readonly stepWarmupLightSum?: (renderer: THREE.WebGLRenderer) => boolean;
   readonly prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => void;
   readonly markCubeMaterialsWarmed?: (roots: readonly THREE.Object3D[], scene: THREE.Scene) => void;
   readonly warmupFirePointProgram?: (
@@ -670,6 +672,14 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
         }
       }
       envCapture?.flushSums(renderer);
+    },
+    stepWarmupLightSum: (renderer: THREE.WebGLRenderer): boolean => {
+      allowOneFireUploadThisFrame();
+      if (builtArch && builtArch.uploadPictureAhead(renderer)) {
+        return true;
+      }
+      envCapture?.flushSums(renderer);
+      return false;
     },
     prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
       updateKingLods(camera);
