@@ -120,6 +120,7 @@ import {
 import { atWalkEnd, keyHoldAsksRestart, liveRestartPrompts, newRestartHold, sessionAsksRestart, type RestartHold } from '../walk/live-restart';
 import {
   applyStuckRescue,
+  isSessionRescueInputHeld,
   keyHoldAsksRescue,
   newStuckRescueState,
   observeDoorwayCrossing,
@@ -1443,7 +1444,7 @@ export class Engine {
   }
 
   /** Apply whole deterministic live ticks of one input in blockout mode: the keys and mouse, or a session's frame. */
-  stepBlockoutLive(input: LiveMoveInput, ticks = 1): void {
+  stepBlockoutLive(input: LiveMoveInput, ticks = 1, frameElapsedMs = 0): void {
     if (!this.walkSim || !this.blockout) return;
     const sim = this.walkSim, b = this.blockout;
     const current = this.ordinaryDesktop();
@@ -1476,12 +1477,13 @@ export class Engine {
       const rescue = Engine.rescueOf(this);
       observeDoorwayCrossing(rescue, prevArea, sim.state);
       const pushing = (input.forward ?? 0) !== 0 || (input.right ?? 0) !== 0;
-      observeStuckProgress(rescue, sim.state, pushing, stepped);
+      observeStuckProgress(rescue, sim.state, pushing, stepped, this.restartKeyDown === true);
     }
     this.clock.advance(stepped);
     this.syncBlockoutVisuals();
     Engine.holdRestartKey(this, wasAtEnd, stepped);
-    if (this.mode === 'live' && keyHoldAsksRescue(Engine.rescueOf(this), wasAtEnd, sim.state, this.restartKeyDown === true, stepped)) {
+    const rescueElapsedMs = !this.clock.stepped ? frameElapsedMs : 0;
+    if (this.mode === 'live' && keyHoldAsksRescue(Engine.rescueOf(this), wasAtEnd, sim.state, this.restartKeyDown === true, stepped, rescueElapsedMs)) {
       this.rescueToLastDoorway();
     }
   }
@@ -1885,7 +1887,7 @@ export class Engine {
         sample.left?.kind === 'controller' &&
         Math.hypot(sample.left.stick[0], sample.left.stick[1]) >= STICK_DEAD_ZONE;
       const handPush = this.sessionState.handWalk.swingHoldTicks > 0;
-      observeStuckProgress(rescue, this.walkSim.state, Boolean(ctrlPush || handPush), r.ticks);
+      observeStuckProgress(rescue, this.walkSim.state, Boolean(ctrlPush || handPush), r.ticks, isSessionRescueInputHeld(sample));
     }
     this.syncBlockoutVisuals();
     if (this.clock.stepped) {

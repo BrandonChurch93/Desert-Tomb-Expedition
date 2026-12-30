@@ -15,16 +15,22 @@ import type { SessionHandSample, SessionSample } from './session-input';
 import {
   ALL_RESCUE_DOORWAY_SPECS,
   applyStuckRescue,
+  isOutdoorRescueArea,
   isStuckHintActive,
   keyHoldAsksRescue,
   newStuckRescueState,
   observeDoorwayCrossing,
   observeStuckProgress,
+  RESCUE_HOLD_MS,
   RESCUE_HOLD_TICKS,
   RESCUE_WORDS_CONTROLLER,
   RESCUE_WORDS_DESKTOP,
   RESCUE_WORDS_HAND,
+  RESCUE_WORDS_OUTDOOR_CONTROLLER,
+  RESCUE_WORDS_OUTDOOR_DESKTOP,
+  RESCUE_WORDS_OUTDOOR_HAND,
   sessionAsksRescue,
+  STUCK_HINT_HOLD_TICKS,
   STUCK_TRIGGER_TICKS,
   stuckRescueHintPrompts,
 } from './stuck-rescue';
@@ -279,6 +285,85 @@ describe('Order 255 Item 1: stuck-player rescue anywhere in the tomb', () => {
     observeStuckProgress(rescue, sim.state, true, STUCK_TRIGGER_TICKS);
     expect(isStuckHintActive(rescue)).toBe(true);
     applyStuckRescue(rescue, sim.state);
+    expect(isStuckHintActive(rescue)).toBe(false);
+  });
+
+  it('Order 335: uses outdoor "to the path" wording at Dig Camp and Tomb Front, and indoor "to the doorway" inside, matching across desktop, controllers, and hands', () => {
+    expect(isOutdoorRescueArea('1')).toBe(true);
+    expect(isOutdoorRescueArea('2')).toBe(true);
+    for (const id of ['3', '4', '4a', '5', '6', '7', '8']) {
+      expect(isOutdoorRescueArea(id), `indoor area ${id}`).toBe(false);
+    }
+
+    const outdoorSpots = [
+      { label: 'Dig Camp tent/crates', x: 25.0, z: 55.0 },
+      { label: 'Tomb Front right statue pocket', x: 3.3, z: 1.3 },
+    ];
+    for (const spot of outdoorSpots) {
+      const sim = new WalkSimulation();
+      const rescue = newStuckRescueState();
+      sim.state.walker.x = spot.x;
+      sim.state.walker.y = floorHeightAt(spot.x, spot.z);
+      sim.state.walker.z = spot.z;
+      sim.state.areaId = areaIdAtPosition(spot.x, spot.z);
+      observeStuckProgress(rescue, sim.state, true, STUCK_TRIGGER_TICKS);
+
+      const desktop = stuckRescueHintPrompts(rescue, sim.state, 1.6, false, 'controller');
+      const ctrl = stuckRescueHintPrompts(rescue, sim.state, 1.5, true, 'controller');
+      const hand = stuckRescueHintPrompts(rescue, sim.state, 1.5, true, 'hand');
+
+      expect(desktop[0]!.text, `${spot.label} desktop`).toBe(RESCUE_WORDS_OUTDOOR_DESKTOP);
+      expect(ctrl[0]!.text, `${spot.label} controller`).toBe(RESCUE_WORDS_OUTDOOR_CONTROLLER);
+      expect(hand[0]!.text, `${spot.label} hand`).toBe(RESCUE_WORDS_OUTDOOR_HAND);
+      expect(ctrl[0]!.text).not.toMatch(KEY_OR_MOUSE_RE);
+      expect(hand[0]!.text).not.toMatch(KEY_OR_MOUSE_RE);
+      expect(desktop[0]!.text).not.toMatch(/doorway/i);
+      expect(ctrl[0]!.text).not.toMatch(/doorway/i);
+      expect(hand[0]!.text).not.toMatch(/doorway/i);
+    }
+  });
+
+  it('Order 335: holding R in the Tomb Front right-statue pocket keeps the hint up until rescue fires and moves the player onto the clear court path', () => {
+    const sim = new WalkSimulation();
+    const rescue = newStuckRescueState();
+    const s = sim.state;
+    const cols = buildLayoutColliders();
+    s.walker.x = 3.3;
+    s.walker.y = floorHeightAt(3.3, 1.3);
+    s.walker.z = 1.3;
+    s.areaId = areaIdAtPosition(s.walker.x, s.walker.z);
+
+    observeStuckProgress(rescue, s, true, STUCK_TRIGGER_TICKS);
+    expect(isStuckHintActive(rescue)).toBe(true);
+
+    // Holding R (even on slow software-rendered frames with few ticks/s) must NOT expire the hint early
+    // and must trigger rescue once RESCUE_HOLD_MS wall time elapses.
+    let triggered = false;
+    for (let frame = 0; frame < 6; frame++) {
+      observeStuckProgress(rescue, s, false, 4, true);
+      expect(isStuckHintActive(rescue)).toBe(true);
+      if (keyHoldAsksRescue(rescue, false, s, true, 4, 250)) {
+        triggered = true;
+        break;
+      }
+    }
+    expect(triggered).toBe(true);
+    expect(RESCUE_HOLD_MS).toBeLessThanOrEqual(1000);
+
+    const beforeX = s.walker.x;
+    const beforeZ = s.walker.z;
+    const target = applyStuckRescue(rescue, s);
+    expect(target).not.toBeNull();
+    expect(Math.hypot(s.walker.x - beforeX, s.walker.z - beforeZ)).toBeGreaterThan(2.0);
+    expect(isStuckHintActive(rescue)).toBe(false);
+
+    // Target spot on the Tomb Front court path is clear of colliders
+    const r = resolveHorizontalCollision(s.walker.x, s.walker.y, s.walker.z, 0.35, 1.75, cols);
+    expect(Math.hypot(r.x - s.walker.x, r.z - s.walker.z)).toBeLessThan(1e-4);
+    expect(s.areaId).toBe('2');
+    // Also verify hint would have expired if NOT holding rescue
+    observeStuckProgress(rescue, s, true, STUCK_TRIGGER_TICKS);
+    observeStuckProgress(rescue, s, false, STUCK_HINT_HOLD_TICKS, false);
     expect(isStuckHintActive(rescue)).toBe(false);
   });
 });
