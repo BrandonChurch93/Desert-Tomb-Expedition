@@ -994,7 +994,7 @@ export class Engine {
       }
     };
 
-    const preuploadTargetBuffers = (target: THREE.Object3D): void => {
+    const preuploadTargetBuffers = (target: THREE.Object3D, camOverride?: THREE.Camera): void => {
       if (
         typeof r.getViewport !== 'function' ||
         typeof r.setViewport !== 'function' ||
@@ -1059,33 +1059,23 @@ export class Engine {
       const prevShadowAuto = r.shadowMap ? r.shadowMap.autoUpdate : false;
       const prevSkipEnv = this.scene.userData.skipEnvCapture;
       const prevSceneOnBeforeRender = this.scene.onBeforeRender;
-      const gl = typeof r.getContext === 'function' ? r.getContext() : null;
-      const prevColorMask = gl ? (gl.getParameter(gl.COLOR_WRITEMASK) as boolean[] | null) : null;
-      const prevDepthMask = gl ? Boolean(gl.getParameter(gl.DEPTH_WRITEMASK)) : true;
       try {
         r.autoClear = false;
         if (r.shadowMap) r.shadowMap.autoUpdate = false;
         this.scene.userData.skipEnvCapture = true;
         // Suppress scene.onBeforeRender (applyRoomCulling) so it does not re-hide `target`.
         this.scene.onBeforeRender = () => {};
+        // Order 369: Keep real color/depth write masks inside the 1x1 scissor-clipped warmup
+        // draw (behind #loading). Calling gl.colorMask(false)/gl.depthMask(false) behind
+        // Three.js WebGLState only built dead null-write GPU PSOs, forcing a full-color PSO
+        // cache-miss hitch on the first live draw of Area 7 Gallery at keyroom_unlocked.
         r.setViewport(0, 0, 1, 1);
         r.setScissor(0, 0, 1, 1);
         r.setScissorTest(true);
-        if (gl) {
-          gl.colorMask(false, false, false, false);
-          gl.depthMask(false);
-        }
-        r.render(this.scene, this.camera);
+        if (typeof r.clearDepth === 'function') r.clearDepth();
+        r.render(this.scene, camOverride ?? this.camera);
       } finally {
         this.scene.onBeforeRender = prevSceneOnBeforeRender;
-        if (gl) {
-          if (prevColorMask && prevColorMask.length === 4) {
-            gl.colorMask(prevColorMask[0]!, prevColorMask[1]!, prevColorMask[2]!, prevColorMask[3]!);
-          } else {
-            gl.colorMask(true, true, true, true);
-          }
-          gl.depthMask(prevDepthMask);
-        }
         r.autoClear = prevAutoClear;
         if (r.shadowMap) r.shadowMap.autoUpdate = prevShadowAuto;
         this.scene.userData.skipEnvCapture = prevSkipEnv;
@@ -1393,6 +1383,16 @@ export class Engine {
           // Drain all queued Gallery arch light-layer pictures and king fire sums behind
           // #loading so keyroom_unlocked never uploads them mid-session.
           this.blockout.galleryUnit.warmupLightSum(r);
+          // Order 369: prepareEnvCapture() above switches king LODs and assigns the real
+          // PMREM envMap onto Gallery materials after the initial room loop ran. Re-compile
+          // and 1x1-draw Gallery from galleryWarmupCam (with real color/depth write masks)
+          // so its post-envCapture PSOs and near-LOD meshes are hot before keyroom_unlocked.
+          if (galleryArea) {
+            r.toneMappingExposure = this.sampler.exposure;
+            await compileLightFree(galleryArea.group);
+            uploadTexturesIn(galleryArea.group);
+            preuploadTargetBuffers(galleryArea.group, galleryWarmupCam);
+          }
         }
       } catch {
         // Non-fatal: falls back to first Bridge far ledge capture.
