@@ -602,6 +602,16 @@ export class Engine {
   private escapeNightCanyonMeshIndex = 0;
   private escapeNightCanyonWarmupCam: THREE.Camera | null = null;
   private escapeNightCanyonWarmupFog: THREE.Fog | null = null;
+  // Order 401: Dedicated Tomb Front seal / open doorway / Entry Ramp / through-doorway Pillars
+  // pre-approach warm-up that runs while approaching the Tomb Front (z <= 26 or standing in 'front'/'ramp')
+  // so everything revealed when the seal opens is hot before tombDoorOpenProgress > 0.
+  private tombSealWarmupQueued = false;
+  private tombSealWarmupDone = false;
+  private tombSealWarmupTexQueue: THREE.Texture[] = [];
+  private tombSealWarmupTexIndex = 0;
+  private tombSealWarmupMeshQueue: Array<{ root: THREE.Object3D; mesh: THREE.Object3D }> = [];
+  private tombSealWarmupMeshIndex = 0;
+  private tombSealWarmupCam: THREE.Camera | null = null;
   // Order 386: Compact 1x1 4x-MSAA XR warmup render target shared between
   // pre-Enter-VR non-deferred target warm-ups and post-Enter-VR sliced deferred warm-ups so
   // every material compiles its 4x-MSAA GPU PSO on a cold shader cache without the 135 s wait.
@@ -2357,6 +2367,13 @@ export class Engine {
     this.escapeNightCanyonMeshIndex = 0;
     this.escapeNightCanyonWarmupCam = null;
     this.escapeNightCanyonWarmupFog = null;
+    this.tombSealWarmupQueued = false;
+    this.tombSealWarmupDone = false;
+    this.tombSealWarmupTexQueue = [];
+    this.tombSealWarmupTexIndex = 0;
+    this.tombSealWarmupMeshQueue = [];
+    this.tombSealWarmupMeshIndex = 0;
+    this.tombSealWarmupCam = null;
     this.renderer.toneMapping = THREE.NoToneMapping;
     setSchedulerPresenting(false);
     this.sessionState = null;
@@ -4062,6 +4079,13 @@ export class Engine {
     this.deferredWarmedMeshes ??= new WeakSet<THREE.Object3D>();
     this.escapeNightCanyonWarmedMeshes ??= new WeakSet<THREE.Object3D>();
 
+    // Order 401: Prioritize open Tomb Front door, doorway, Entry Ramp (Area 3), and
+    // through-doorway Pillars (Area 4) textures, VBOs, lights, and 4x-MSAA PSOs while
+    // approaching the Tomb Front (z <= 26 or standing in 'front'/'ramp') before the seal opens.
+    if (typeof this.stepTombSealWarmup === 'function' && this.stepTombSealWarmup(cam, SLICE_SIZE)) {
+      return;
+    }
+
     // Order 400: Prioritize night-escape pre-warming in tiny 1-texture / 1-mesh 4x-MSAA
     // slices before escape starts and again during the run back out before reaching the night canyon mouth.
     if (
@@ -4767,6 +4791,180 @@ export class Engine {
     this.escapeNightCanyonMeshQueue = [];
     this.escapeNightCanyonWarmupCam = null;
     this.escapeNightCanyonWarmupFog = null;
+    return false;
+  }
+
+  /**
+   * Order 401: Warm open Tomb Front door/doorway (Area 2 hidden meshes), Entry Ramp (Area 3),
+   * and through-doorway Hall of Pillars (Area 4 sightline meshes kept by Order 394's
+   * doorwayPortalCull) while approaching the Tomb Front (z <= 26 or standing in 'front'/'ramp')
+   * before the seal opens. Uploads textures 1/slice and draws meshes 2/slice into the 1x1
+   * 4x-MSAA isXRRenderTarget target using a doorway/ramp warmup camera (0, 0.2, 4.5).
+   */
+  private stepTombSealWarmup(cam: THREE.Camera, sliceSize: number): boolean {
+    if (this.tombSealWarmupDone) return false;
+    const blockout = this.blockout;
+    if (!blockout) return false;
+    const standing = this.lastRoomVisibility?.standingIn ?? [];
+    const walkerZ = this.walkSim?.state.walker.z ?? cam.position.z;
+    const nearFront =
+      standing.includes('front') ||
+      standing.includes('ramp') ||
+      walkerZ <= 26 ||
+      cam.position.z <= 26;
+    if (!nearFront) return false;
+
+    const rampArea = blockout.areas.get('3');
+    if (!rampArea) return false;
+
+    if (!this.tombSealWarmupQueued) {
+      this.tombSealWarmupQueued = true;
+      const queuedTex = new Set<THREE.Texture>();
+      const collectTex = (tex: unknown) => {
+        if (!tex || typeof tex !== 'object' || !(tex as THREE.Texture).isTexture) return;
+        const t = tex as THREE.Texture;
+        if (!t.image || this.deferredUploadedTextures.has(t) || queuedTex.has(t)) return;
+        queuedTex.add(t);
+        this.tombSealWarmupTexQueue.push(t);
+      };
+      const collectMatTex = (mat: THREE.Material | null | undefined) => {
+        if (!mat) return;
+        for (const val of Object.values(mat as unknown as Record<string, unknown>)) {
+          collectTex(val);
+        }
+        const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+        if (uniforms && typeof uniforms === 'object') {
+          for (const u of Object.values(uniforms)) {
+            collectTex(u?.value);
+          }
+        }
+      };
+      const enqueueArea = (
+        areaGroup: THREE.Object3D,
+        predicate: (obj: THREE.Object3D) => boolean,
+      ) => {
+        areaGroup.traverse((obj) => {
+          if ((obj as THREE.Light).isLight) return;
+          const m = obj as THREE.Mesh;
+          if (!m.geometry || !m.material) return;
+          if (!predicate(obj)) return;
+          if (Array.isArray(m.material)) {
+            for (const mat of m.material) collectMatTex(mat);
+          } else {
+            collectMatTex(m.material);
+          }
+          if (!this.deferredWarmedMeshes.has(obj)) {
+            this.tombSealWarmupMeshQueue.push({ root: areaGroup, mesh: obj });
+          }
+        });
+      };
+
+      // 1. Area 2 (Tomb Front): hidden/masked open-door & seal meshes not already drawn
+      const frontArea = blockout.areas.get('2');
+      if (frontArea) {
+        enqueueArea(frontArea.group, (obj) => !obj.visible || obj.layers.mask === 0);
+      }
+
+      // 2. Area 3 (Entry Ramp): ALL visible & hidden meshes (never skip layers.mask !== 0)
+      enqueueArea(rampArea.group, () => true);
+
+      // 3. Area 4 (Hall of Pillars): meshes intersecting the open-doorway / entry-ramp sightline
+      //    (|x| <= 10.5) that Order 394's doorwayPortalCull keeps visible at seal open and ramp entry
+      const pillarsArea = blockout.areas.get('4');
+      if (pillarsArea) {
+        const tmpBox = new THREE.Box3();
+        enqueueArea(pillarsArea.group, (obj) => {
+          if (obj instanceof THREE.InstancedMesh) {
+            if (!obj.boundingBox) return true;
+            tmpBox.copy(obj.boundingBox).applyMatrix4(obj.matrixWorld);
+            if (tmpBox.isEmpty()) return true;
+            return tmpBox.min.x <= 10.5 && tmpBox.max.x >= -10.5;
+          }
+          const geom = (obj as THREE.Mesh).geometry;
+          if (!geom) return false;
+          if (!geom.boundingBox) geom.computeBoundingBox();
+          if (!geom.boundingBox || geom.boundingBox.isEmpty()) return true;
+          tmpBox.copy(geom.boundingBox).applyMatrix4(obj.matrixWorld);
+          if (tmpBox.isEmpty()) return true;
+          return tmpBox.min.x <= 10.5 && tmpBox.max.x >= -10.5;
+        });
+      }
+
+      if (this.tombSealWarmupTexQueue.length === 0 && this.tombSealWarmupMeshQueue.length === 0) {
+        this.tombSealWarmupDone = true;
+        return false;
+      }
+      if (!this.tombSealWarmupCam) {
+        const sealCam = this.camera.clone();
+        sealCam.position.set(0, 0.2, 4.5);
+        sealCam.lookAt(0, -1.5, -18.0);
+        sealCam.updateMatrixWorld(true);
+        this.tombSealWarmupCam = sealCam;
+      }
+    }
+
+    const r = this.renderer;
+    if (this.tombSealWarmupTexIndex < this.tombSealWarmupTexQueue.length) {
+      let uploadedCount = 0;
+      while (
+        this.tombSealWarmupTexIndex < this.tombSealWarmupTexQueue.length &&
+        uploadedCount < 2
+      ) {
+        const tex = this.tombSealWarmupTexQueue[this.tombSealWarmupTexIndex]!;
+        this.tombSealWarmupTexIndex += 1;
+        if (!this.deferredUploadedTextures.has(tex) && typeof r.initTexture === 'function' && tex.image) {
+          if ((tex as THREE.CompressedTexture).isCompressedTexture && tex.generateMipmaps) {
+            tex.generateMipmaps = false;
+          }
+          try {
+            r.initTexture(tex);
+            this.deferredUploadedTextures.add(tex);
+            uploadedCount += 1;
+          } catch {
+            // Non-fatal: falls back to first draw upload.
+          }
+        }
+      }
+      if (this.tombSealWarmupTexIndex >= this.tombSealWarmupTexQueue.length) {
+        this.tombSealWarmupTexQueue = [];
+        this.tombSealWarmupTexIndex = 0;
+      }
+      this.deferredEventCooldown = 0;
+      return true;
+    }
+
+    const sealMeshSlice = Math.max(sliceSize, 4);
+    if (this.tombSealWarmupMeshIndex < this.tombSealWarmupMeshQueue.length) {
+      const batch: THREE.Object3D[] = [];
+      let batchRoot: THREE.Object3D | null = null;
+      while (
+        this.tombSealWarmupMeshIndex < this.tombSealWarmupMeshQueue.length &&
+        batch.length < sealMeshSlice
+      ) {
+        const entry = this.tombSealWarmupMeshQueue[this.tombSealWarmupMeshIndex]!;
+        if (batchRoot && entry.root !== batchRoot) break;
+        this.tombSealWarmupMeshIndex += 1;
+        if (this.deferredWarmedMeshes.has(entry.mesh)) continue;
+        batchRoot = entry.root;
+        batch.push(entry.mesh);
+      }
+      if (this.tombSealWarmupMeshIndex >= this.tombSealWarmupMeshQueue.length) {
+        this.tombSealWarmupMeshQueue = [];
+        this.tombSealWarmupMeshIndex = 0;
+      }
+      if (batch.length > 0 && batchRoot && typeof r.getViewport === 'function') {
+        this.preuploadMeshSlice(batchRoot, batch, this.tombSealWarmupCam ?? cam);
+        this.deferredEventCooldown = 0;
+        return true;
+      }
+    }
+
+    this.tombSealWarmupDone = true;
+    this.tombSealWarmupTexQueue = [];
+    this.tombSealWarmupTexIndex = 0;
+    this.tombSealWarmupMeshQueue = [];
+    this.tombSealWarmupMeshIndex = 0;
+    this.tombSealWarmupCam = null;
     return false;
   }
 
