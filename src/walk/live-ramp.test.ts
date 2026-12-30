@@ -169,6 +169,8 @@ describe('the entry ramp, by hand', () => {
     const seen: boolean[][] = [];
     for (let i = 0; i < 3; i++) {
       expect(walkTo(w, ...torchSpot(i))).toBe(true);
+      const tc = RAMP_WALL_TORCHES[i].centre;
+      w.sim.state.walker.yaw = Math.atan2(-(tc[0] - w.sim.state.walker.x), -(tc[2] - w.sim.state.walker.z));
       expect(prompts(w)).toEqual(['E: Light wall torch']);
       expect(press(w)).toBe('light_ramp_wall_torch');
       seen.push([...m.rampWallTorchesLit]);
@@ -191,6 +193,9 @@ describe('the entry ramp, by hand', () => {
     expect(walkTo(w, -0.9, -9.2)).toBe(true);
     expect(walkTo(w, -1.2, -27.0)).toBe(true);
     expect(w.sim.state.areaId).toBe('3');
+    // Order 420 (F04): face the last wall torch so it is in view at the ramp's foot
+    const lastTorch = RAMP_WALL_TORCHES[2]!;
+    w.sim.state.walker.yaw = Math.atan2(-(lastTorch.centre[0] - w.sim.state.walker.x), -(lastTorch.centre[2] - w.sim.state.walker.z));
     expect(prompts(w)).toEqual(['E: Light wall torch', 'E: Light oil trough']);
     expect(press(w)).toBe('light_ramp_wall_torch');
     expect(m.rampWallTorchesLit).toEqual([false, false, true]);

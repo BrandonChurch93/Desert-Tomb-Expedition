@@ -289,8 +289,10 @@ describe('the dart trap of the entry ramp, by hand', () => {
     walkTo(k, 0.0, -2.0);
     walkTo(k, 0.45, -6.7, { run: false, tolM: 0.12 });
     expect(s.stateId).toBe('ramp_dart_trap');
-    // the stone and the brazier are both in reach here; a press does the nearer thing, and that is the stone
-    const presses = [press(k), press(k)];
+    // Order 420 (F04): facing the stone presses it first; turning to face the brazier lights it second.
+    const firstPress = press(k);
+    s.walker.yaw = Math.atan2(-(1.85 - s.walker.x), -(-5.324 - s.walker.z));
+    const presses = [firstPress, press(k)];
     expect(presses).toEqual(['press_dart_stone_prybar', 'light_ramp_brazier']);
     expect(m.dartStonePressed).toBe(true);
     walkTo(k, 0.45, -9.2, { run: false, tolM: 0.12 });

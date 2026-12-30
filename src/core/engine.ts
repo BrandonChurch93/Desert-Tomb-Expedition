@@ -111,6 +111,7 @@ import {
   handTurnPrompt,
   hasHeldBeltTool,
   interactLive,
+  isTargetInWalkerView,
   liveInteractionPrompts,
   liveNumbers,
   rampDartSetBackHintPrompts,
@@ -2145,6 +2146,10 @@ export class Engine {
     const otherLivePrompts = frontDoorMissingDiscPrompts.length > 0
       ? livePrompts.filter((msg) => msg.text !== FRONT_DOOR_MISSING_DISC_TEXT)
       : livePrompts;
+    const visibleToolMessages =
+      this.mode === 'live' && !this.inSession
+        ? s.tools.activeMessages.filter((msg) => msg.kind !== 'take' || isTargetInWalkerView(s.walker, msg.worldPosition))
+        : s.tools.activeMessages;
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : this.mode === 'live' && atWalkEnd(s)
@@ -2153,7 +2158,7 @@ export class Engine {
           ...(this.mode === 'live' ? stuckRescueHintPrompts(Engine.rescueOf(this), s, promptEyeHeightM, this.inSession, this.sessionInputKind) : []),
           ...(this.mode === 'live' ? rampDartSetBackHintPrompts(s, promptEyeHeightM, this.inSession, this.sessionInputKind) : []),
           ...frontDoorMissingDiscPrompts,
-          ...s.tools.activeMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)),
+          ...visibleToolMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)),
           ...s.tools.doorSealMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)),
           ...otherLivePrompts,
           ...(this.mode === 'live' ? sessionPickupPrompts(s, promptEyeHeightM, this.inSession).map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)) : []),

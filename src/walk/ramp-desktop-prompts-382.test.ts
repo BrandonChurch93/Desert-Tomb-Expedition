@@ -13,9 +13,9 @@ describe('Order 382: Entry Ramp desktop prompts are centered in forward view whi
     s.tools.inventory.torch.lit = true;
     s.tools.inventory.prybar.location = 'other_hand';
 
-    // 1) Brazier: standing on centerline facing -Z
+    // 1) Brazier: standing on centerline approaching the brazier (in view, Order 420 F04)
     s.walker.x = 0;
-    s.walker.z = RAMP_BRAZIER.centre[2] - 0.5;
+    s.walker.z = RAMP_BRAZIER.centre[2] + 1.2;
     const brazierDesk = liveInteractionPrompts(s, 1.65, false).find((p) => p.text === 'E: Light brazier');
     const brazierXr = liveInteractionPrompts(s, 1.65, true).find((p) => p.text === 'Light brazier');
     expect(brazierDesk).toBeDefined();
@@ -24,11 +24,11 @@ describe('Order 382: Entry Ramp desktop prompts are centered in forward view whi
     expect(brazierXr).toBeDefined();
     expect(brazierXr!.worldPosition[0]).toBeCloseTo(RAMP_BRAZIER.centre[0], 3);
 
-    // 2) Wall torch: standing on centerline facing -Z
+    // 2) Wall torch: standing on centerline approaching wall torch (in view, Order 420 F04)
     s.mechanisms.rampBrazierLit = true;
     const wt = RAMP_WALL_TORCHES[0]!;
     s.walker.x = 0;
-    s.walker.z = wt.centre[2] + 0.5;
+    s.walker.z = wt.centre[2] + 1.2;
     const torchDesk = liveInteractionPrompts(s, 1.65, false).find((p) => p.text === 'E: Light wall torch');
     const torchXr = liveInteractionPrompts(s, 1.65, true).find((p) => p.text === 'Light wall torch');
     expect(torchDesk).toBeDefined();
