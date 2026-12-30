@@ -95,6 +95,27 @@ export function findNearestUnlitGalleryTorch(
   return best;
 }
 
+export function isWithinGalleryTorchTouch(
+  handWorldPos: Vec3,
+  t: GalleryTorchSpec,
+  touchRadiusM = GALLERY_TORCH_TOUCH_RADIUS_M,
+): boolean {
+  const d3 = Math.hypot(
+    handWorldPos[0] - t.firePoint[0],
+    handWorldPos[1] - t.firePoint[1],
+    handWorldPos[2] - t.firePoint[2],
+  );
+  if (d3 <= touchRadiusM) return true;
+  // Order 391: Gallery wall torches sit 2.5 m above the floor (y = -1.0, bracket y = -1.5) beside plinths.
+  // Allow a raised lit torch (shoulder/head height, y >= -2.15, never waist-height walk-by at y = -2.6)
+  // within 0.95 m horizontally of the torch bracket to light it naturally in tracked-hands VR.
+  return (
+    Math.hypot(handWorldPos[0] - t.x, handWorldPos[2] - t.z) <= 0.95 &&
+    handWorldPos[1] >= t.y - 0.65 &&
+    handWorldPos[1] <= t.firePoint[1] + 0.65
+  );
+}
+
 /**
  * SP18: in XR, touching a Gallery wall torch's flame point with a hand holding the lit torch lights it directly.
  */
@@ -107,15 +128,16 @@ export function tryTouchLightGalleryTorch(
   if (s.areaId !== '7' || !s.tools.inventory.torch.lit) return null;
   const m = s.mechanisms;
   let best: GalleryTorchSpec | null = null;
-  let bestDist = touchRadiusM;
+  let bestDist = Infinity;
   for (const t of GALLERY_TORCHES) {
     if (m.galleryTorchesLit[t.index]) continue;
+    if (!isWithinGalleryTorchTouch(handWorldPos, t, touchRadiusM)) continue;
     const d = Math.hypot(
       handWorldPos[0] - t.firePoint[0],
       handWorldPos[1] - t.firePoint[1],
       handWorldPos[2] - t.firePoint[2],
     );
-    if (d <= bestDist) {
+    if (d < bestDist) {
       bestDist = d;
       best = t;
     }
@@ -991,7 +1013,17 @@ function handInWorldActionTouchRadius(s: FullWalkState, by: LiveHand): boolean {
   if (s.areaId === '4' && m.pillarsOilLit && !m.sunBeamHitsSeal && PILLARS_MIRRORS.some((mr, i) => !m.mirrorsAligned[i] && (distToBox3d(mr.centre, mr.size, at) <= HAND_REACH_M || dist3d(at, mr.centre) <= 0.7))) return true;
   if (s.areaId === '5' && !m.bridgeChainPulled && distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, at) <= HAND_REACH_M) return true;
   if (s.areaId === '6' && ((hasHeldLitTorch(s) && KEYROOM_TORCHES.some((t, i) => !m.keyRoomWallTorchesLit[i] && dist3d(at, t.flamePos) <= KEYROOM_WALL_TORCH_TOUCH_M)) || (m.keyRoomTrapActive && !m.keyRoomGearsJammed && s.tools.inventory.prybar.location === (by.hand === 'main' ? 'main_hand' : 'other_hand') && (dist3d(at, KEYROOM_GEAR_RECESS.largeGearCenter) <= KEYROOM_GEAR_RECESS.largeGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15 || dist3d(at, KEYROOM_GEAR_RECESS.smallGearCenter) <= KEYROOM_GEAR_RECESS.smallGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15)) || (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && s.tools.inventory.prybar.location === 'gear_recess' && dist3d(at, s.tools.positions.prybar) <= KEYROOM_PRYBAR_PULL_HAND_REACH_M))) return true;
-  if (s.areaId === '7' && hasCarriedLitTorch(s) && GALLERY_TORCHES.some((t, i) => !m.galleryTorchesLit[i] && dist3d(at, [t.x, t.y, t.z]) <= GALLERY_TORCH_TOUCH_RADIUS_M)) return true;
+  if (
+    s.areaId === '7' &&
+    ((hasCarriedLitTorch(s) && GALLERY_TORCHES.some((t, i) => !m.galleryTorchesLit[i] && isWithinGalleryTorchTouch(at, t))) ||
+      (m.scorpionEmerged &&
+        !m.scorpionDefeated &&
+        !m.escapeActive &&
+        (s.tools.inventory.prybar.location === 'main_hand' || s.tools.inventory.prybar.location === 'other_hand') &&
+        Math.hypot(m.scorpionPosition[0] - pos[0], m.scorpionPosition[2] - pos[2]) <= 3.5))
+  ) {
+    return true;
+  }
   return s.areaId === '8' && m.burialOilLit && ((!m.sarcophagusUnlocked && dist3d(at, BURIAL_SARCOPHAGUS.lockCentre) <= SARCOPHAGUS_LOCK_TOUCH_M) || (m.sarcophagusUnlocked && m.sarcophagusLidOpenProgress === 0 && distToBox3d(BURIAL_SARCOPHAGUS.boxCentre, BURIAL_SARCOPHAGUS.boxSize, at) <= HAND_REACH_M));
 }
 
@@ -1468,9 +1500,8 @@ function pressLive(
       }
     } else if (dist2d(m.scorpionPosition[0], m.scorpionPosition[2]) < 4.2) {
       const scorpionDist = dist2d(m.scorpionPosition[0], m.scorpionPosition[2]);
-      const torchReach = 2.2;
       const nearTorch = hasCarriedLitTorch(s)
-        ? findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, torchReach)
+        ? findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, GALLERY_TORCH_REACH_M)
         : null;
       const torchCloser = nearTorch !== null && Math.hypot(pos[0] - nearTorch.x, pos[2] - nearTorch.z) < scorpionDist;
       const prybarLoc = s.tools.inventory.prybar.location;
@@ -1491,8 +1522,7 @@ function pressLive(
     }
   }
   if (s.areaId === '7' && hasCarriedLitTorch(s)) {
-    const reach = by ? 2.2 : GALLERY_TORCH_REACH_M;
-    const nearest = findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, reach);
+    const nearest = findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, GALLERY_TORCH_REACH_M);
     if (nearest) {
       sim.performAction({ kind: 'action', action: 'light_gallery_torches', torchIndices: [nearest.index] });
       return {
