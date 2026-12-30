@@ -57,7 +57,7 @@ describe('Order 400: Night escape warms start-of-escape and night canyon mouth b
       new THREE.BoxGeometry(4, 4, 1),
       new THREE.MeshStandardMaterial({ map: canyonWallTex }),
     );
-    frontCanyonWall.name = 'front_canyon_wall';
+    frontCanyonWall.name = 'front_slot_canyon_walls';
     area2Group.add(frontCanyonWall);
 
     const area1Group = new THREE.Group();
@@ -66,7 +66,7 @@ describe('Order 400: Night escape warms start-of-escape and night canyon mouth b
       new THREE.BoxGeometry(4, 4, 1),
       new THREE.MeshStandardMaterial(),
     );
-    campCanyonWall.name = 'camp_canyon_wall';
+    campCanyonWall.name = 'camp_cliff_ridge';
     area1Group.add(campCanyonWall);
 
     const root = new THREE.Group();
@@ -188,10 +188,10 @@ describe('Order 400: Night escape warms start-of-escape and night canyon mouth b
     }
 
     expect(initTexCalls).toEqual([rubbleTex, dustTex, skyTex]);
-    expect(renderCalls).toHaveLength(2); // 4 meshes in 2-mesh slices
+    expect(renderCalls).toHaveLength(4); // 4 meshes, 1 mesh per slice (never stacking 2 program links)
     expect(renderCalls[0]!.camZ).toBeCloseTo(-104.0, 3);
     expect(renderCalls[0]!.rubbleVisAtDraw).toBe(true);
-    expect(renderCalls[1]!.skyVisAtDraw).toBe(true);
+    expect(renderCalls[2]!.skyVisAtDraw).toBe(true);
     expect(renderCalls[0]!.rt).not.toBeNull();
     expect(renderCalls[0]!.rt!.samples).toBe(4);
     expect((renderCalls[0]!.rt as { isXRRenderTarget?: boolean }).isXRRenderTarget).toBe(true);
@@ -203,25 +203,25 @@ describe('Order 400: Night escape warms start-of-escape and night canyon mouth b
     expect(engine.escapeStartWarmupDone).toBe(true);
     expect(engine.escapeNightCanyonWarmupQueued).toBe(false);
 
-    // 3. During escape run-out (escapeActive = true, approaching Bridge/Pillars at z = -60):
-    //    Phase B must upload canyonWallTex and draw escape + Area 2 + Area 1 canyon walls under
+    // 3. During escape run-out (escapeActive = true, approaching Key Room / Bridge at z = -75):
+    //    Phase B must upload canyonWallTex and draw escape + named night-hooked canyon walls under
     //    night fog (0x091120) with the canyon-mouth camera (z = 16.98), restoring scene.fog after.
     const lateNightTex = new THREE.DataTexture(new Uint8Array([20, 30, 60, 255]), 1, 1);
     (nightSkyDome.material as THREE.MeshBasicMaterial).map = lateNightTex;
 
     engine.walkSim.state.mechanisms.escapeActive = true;
-    engine.walkSim.state.walker.z = -60.0;
-    camera.position.set(0, -1.5, -60.0);
-    engine.lastRoomVisibility = { zone: 'rooms', standingIn: ['bridge'], visible: ['bridge', 'pillars'] };
+    engine.walkSim.state.walker.z = -75.0;
+    camera.position.set(0, -1.5, -75.0);
+    engine.lastRoomVisibility = { zone: 'rooms', standingIn: ['keyroom'], visible: ['keyroom', 'bridge'] };
 
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 32; i++) {
       engine.stepDeferredEventWarmup(camera);
     }
 
     expect(initTexCalls).toEqual([rubbleTex, dustTex, skyTex, lateNightTex, canyonWallTex]);
-    // 2 slices for escapeGroup (4 meshes) + 1 slice for area2Group (1 mesh) + 1 slice for area1Group (1 mesh)
-    expect(renderCalls).toHaveLength(6);
-    for (const call of renderCalls.slice(2)) {
+    // 4 slices for escapeGroup + 1 slice for front_slot_canyon_walls + 1 slice for camp_cliff_ridge = 6
+    expect(renderCalls).toHaveLength(10);
+    for (const call of renderCalls.slice(4)) {
       expect(call.camZ).toBeCloseTo(16.98, 2);
       expect(call.fogHex).toBe(0x091120);
     }

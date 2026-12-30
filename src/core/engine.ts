@@ -4028,13 +4028,13 @@ export class Engine {
     // starfield, exterior framing, doorway masonry, and Area 1/2 canyon walls under night fog).
     if (
       typeof this.stepEscapeNightCanyonWarmup === 'function' &&
-      this.stepEscapeNightCanyonWarmup(cam, SLICE_SIZE)
+      this.stepEscapeNightCanyonWarmup(cam, 1)
     ) {
       return;
     }
     if (
       typeof this.stepEscapeStartWarmup === 'function' &&
-      this.stepEscapeStartWarmup(cam, SLICE_SIZE)
+      this.stepEscapeStartWarmup(cam, 1)
     ) {
       return;
     }
@@ -4223,10 +4223,10 @@ export class Engine {
   /**
    * Order 400 (Phase A): Warm Area 9 (`escapeUnit.group`) collapse rubble, falling blocks,
    * dust sheets, debris sparks, sand cones/curtains/flood, king, night sky, starfield, and
-   * exterior night framing in 1-texture / 2-mesh 4x-MSAA slices once `escapeUnit` is built
-   * and the player passes the Gallery scorpion fight (`z <= -97.5` or standing in Burial) —
-   * well before `lift_mask` starts the escape. Compatible with Order 394 `instanceFrustumCull`
-   * (never mutates `InstancedMesh.count`).
+   * exterior night framing in 1-texture / 1-mesh 4x-MSAA slices once `escapeUnit` is built
+   * (`z <= -72`, pausing through the scorpion fight zone `z in [-97, -92]`, and never running
+   * once `escapeActive` is true so `escape_gallery_start` has zero stacked program links).
+   * Compatible with Order 394 `instanceFrustumCull` (never mutates `InstancedMesh.count`).
    */
   private stepEscapeStartWarmup(cam: THREE.Camera, sliceSize: number): boolean {
     if (this.escapeStartWarmupDone) return false;
@@ -4235,13 +4235,15 @@ export class Engine {
     if (!blockout || !escapeUnit) return false;
 
     const escapeActive = this.walkSim?.state.mechanisms.escapeActive === true;
+    if (escapeActive) return false;
     const standing = this.lastRoomVisibility?.standingIn ?? [];
     const walkerZ = this.walkSim?.state.walker.z ?? cam.position.z;
+    const inScorpionFightZone = walkerZ <= -92.0 && walkerZ >= -97.0;
+    if (inScorpionFightZone) return false;
     const readyForEscapeStart =
-      escapeActive ||
       standing.includes('burial') ||
-      walkerZ <= -97.5 ||
-      cam.position.z <= -97.5;
+      walkerZ <= -72.0 ||
+      cam.position.z <= -72.0;
     if (!readyForEscapeStart) return false;
 
     if (!this.escapeStartWarmupQueued) {
@@ -4362,8 +4364,9 @@ export class Engine {
     const standing = this.lastRoomVisibility?.standingIn ?? [];
     const walkerZ = this.walkSim?.state.walker.z ?? cam.position.z;
     const approachingCanyonMouth =
-      walkerZ >= -75 ||
-      cam.position.z >= -75 ||
+      walkerZ >= -85 ||
+      cam.position.z >= -85 ||
+      standing.includes('keyroom') ||
       standing.includes('bridge') ||
       standing.includes('pillars') ||
       standing.includes('ramp') ||
@@ -4394,11 +4397,24 @@ export class Engine {
           }
         }
       };
+      // Warm only Area 9 night-escape meshes plus the 8 named exterior canyon/sand/horizon
+      // groups that receive night-escape shader hooks (never re-drawing ~170 already-warmed
+      // daytime Area 1/2 props), so Phase B finishes in ~40 slices back in Key Room / Bridge.
+      const NIGHT_CANYON_OBJECT_NAMES = [
+        'front_slot_canyon_walls',
+        'front_cliff_tie_ins',
+        'front_canyon_court_ground',
+        'front_sand_drifts_hero',
+        'camp_sand_ground',
+        'camp_cliff_ridge',
+        'exterior_desert_far_sand',
+        'exterior_desert_horizon',
+      ] as const;
       const roots: THREE.Object3D[] = [escapeUnit.group];
-      const frontArea = blockout.areas.get('2');
-      if (frontArea) roots.push(frontArea.group);
-      const campArea = blockout.areas.get('1');
-      if (campArea) roots.push(campArea.group);
+      for (const name of NIGHT_CANYON_OBJECT_NAMES) {
+        const obj = this.scene.getObjectByName(name);
+        if (obj) roots.push(obj);
+      }
 
       for (const root of roots) {
         root.traverse((obj) => {
