@@ -727,9 +727,7 @@ export function stepSessionFrame(
           r.action === 'light_burial_oil' ||
           r.action === 'pull_bridge_chain' ||
           r.action === 'light_bridge_oil' ||
-          r.action === 'light_keyroom_torch' ||
-          r.action === 'light_gallery_torch' ||
-          r.action === 'strike_scorpion')
+          r.action === 'light_keyroom_torch')
       ) {
         if (!st.keepHeldOnRelease) st.keepHeldOnRelease = { main: false, other: false };
         st.keepHeldOnRelease[e.hand] = true;

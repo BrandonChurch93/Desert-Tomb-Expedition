@@ -55,8 +55,74 @@ interface DoorwaySpec {
 // yaw = 0 faces -Z (way in); yaw = Math.PI faces +Z (escape);
 // yaw = -Math.PI / 2 faces +X (into 4a); yaw = Math.PI / 2 faces -X (out of 4a into 4).
 const CAMP_START_YAW = 0.52; // facing from Dig Camp toward the canyon mouth
-const CANYON_IN_YAW = Math.atan2(4.3, 27.2); // facing down the bent canyon toward the tomb front
+const CANYON_IN_YAW = Math.atan2(4.3, 27.2 - 22.0); // facing down the bent canyon toward the bend at (0, 22)
 const CANYON_TO_CAMP_YAW = Math.atan2(6.5 - 25.556, 31.0 - 55.011); // facing from canyon mouth into Dig Camp
+
+type XZ = readonly [number, number];
+
+// Order 407: clear outdoor path polylines (Dig Camp & Slot Canyon / Tomb Front) so "Hold R to step back to the path"
+// returns the player to the nearest point on the path facing the direction of travel, never 16 m back facing a wall.
+const OUTDOOR_PATH_AREA1_WAY_IN: readonly XZ[] = [
+  [25.556, 55.011],
+  [26.3, 50.5],
+  [6.5, 31.0],
+];
+const OUTDOOR_PATH_AREA1_ESCAPE: readonly XZ[] = [
+  [6.5, 31.0],
+  [26.3, 50.5],
+  [25.556, 55.011],
+];
+const OUTDOOR_PATH_AREA2_WAY_IN: readonly XZ[] = [
+  [4.3, 27.2],
+  [0, 22.0],
+  [0, 2.5],
+];
+const OUTDOOR_PATH_AREA2_ESCAPE: readonly XZ[] = [
+  [0, 3.8],
+  [0, 22.0],
+  [4.3, 27.2],
+];
+
+/** Exported for tests verifying every outdoor rescue path stays clear of colliders. */
+export const OUTDOOR_RESCUE_PATHS: ReadonlyArray<{ label: string; areaId: string; escape: boolean; points: readonly XZ[] }> = [
+  { label: 'area1-way-in', areaId: '1', escape: false, points: OUTDOOR_PATH_AREA1_WAY_IN },
+  { label: 'area1-escape', areaId: '1', escape: true, points: OUTDOOR_PATH_AREA1_ESCAPE },
+  { label: 'area2-way-in', areaId: '2', escape: false, points: OUTDOOR_PATH_AREA2_WAY_IN },
+  { label: 'area2-escape', areaId: '2', escape: true, points: OUTDOOR_PATH_AREA2_ESCAPE },
+];
+
+function nearestPointOnPath(areaId: string, points: readonly XZ[], px: number, pz: number): RescueDoorway {
+  let bestDistSq = Infinity;
+  let bestX = points[0]![0];
+  let bestZ = points[0]![1];
+  let bestYaw = 0;
+
+  for (let i = 0; i < points.length - 1; i++) {
+    const [ax, az] = points[i]!;
+    const [bx, bz] = points[i + 1]!;
+    const dx = bx - ax;
+    const dz = bz - az;
+    const lenSq = dx * dx + dz * dz;
+    const t = lenSq > 1e-9 ? Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / lenSq)) : 0;
+    const cx = ax + dx * t;
+    const cz = az + dz * t;
+    const distSq = (px - cx) * (px - cx) + (pz - cz) * (pz - cz);
+    if (distSq < bestDistSq) {
+      bestDistSq = distSq;
+      bestX = cx;
+      bestZ = cz;
+      bestYaw = Math.atan2(-dx, -dz);
+    }
+  }
+
+  return {
+    areaId,
+    x: bestX,
+    y: floorHeightAt(bestX, bestZ),
+    z: bestZ,
+    yaw: bestYaw,
+  };
+}
 
 const DOORWAY_BY_TRANSITION: Readonly<Record<string, DoorwaySpec>> = {
   '2->1': { areaId: '1', x: 6.5, z: 31.0, yaw: CANYON_TO_CAMP_YAW },
@@ -180,9 +246,14 @@ export function resolveRescueDoorway(
   state: Pick<FullWalkState, 'walker' | 'mechanisms'>,
 ): RescueDoorway {
   const currAreaId = areaIdAtPosition(state.walker.x, state.walker.z);
-  // In the Tomb Front court (z <= 10 on the way in), step back onto the open court path rather than 26 m back at the canyon mouth.
-  if (currAreaId === '2' && !state.mechanisms.escapeActive && state.walker.z <= 10) {
-    return materializeDoorway(TOMB_FRONT_COURT_PATH);
+  // Order 407: in outdoor areas ("Hold R to step back to the path"), return to the nearest point on the path facing the direction of travel.
+  if (currAreaId === '1') {
+    const path = state.mechanisms.escapeActive ? OUTDOOR_PATH_AREA1_ESCAPE : OUTDOOR_PATH_AREA1_WAY_IN;
+    return nearestPointOnPath('1', path, state.walker.x, state.walker.z);
+  }
+  if (currAreaId === '2') {
+    const path = state.mechanisms.escapeActive ? OUTDOOR_PATH_AREA2_ESCAPE : OUTDOOR_PATH_AREA2_WAY_IN;
+    return nearestPointOnPath('2', path, state.walker.x, state.walker.z);
   }
   if (rescue.lastDoorway && rescue.lastDoorway.areaId === currAreaId) {
     return rescue.lastDoorway;

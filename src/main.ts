@@ -551,18 +551,19 @@ async function start() {
           engine.setHeadsetPrewarmActive(true);
         }
         try {
+          // Order 390 + 402: Warm Dig Camp + Tomb Front + hands/tools right after camp_extras
+          // finishes, then unlock Enter VR immediately so the Enter VR wait stays sub-second;
+          // interior rooms load 1-worker in walk order after entry, pausing during active events.
           await engine.blockout!.prepareAllAreasForHeadset(
             (f) => reportProgress(f * 0.65),
             () => engine.inSession,
             async () => {
-              // Order 390: warm Dig Camp + Tomb Front + hands/tools right after camp_extras
-              // finishes, then unlock Enter VR immediately so the player doesn't wait for all
-              // 9 interior rooms; remaining rooms warm in small slices after entry.
               if (!engine.inSession) {
                 await engine.warmupHeadsetCamp?.();
                 allowEarlyEnterVr();
               }
             },
+            () => engine.isWarmupPausedForEvent?.() ?? false,
           );
         } finally {
           engine.setHeadsetPrewarmActive(false);

@@ -585,6 +585,47 @@ export class Engine {
   private keyroomWarmupMeshQueue: THREE.Object3D[] = [];
   private keyroomWarmupMeshIndex = 0;
   private keyroomWarmupCam: THREE.Camera | null = null;
+  // Order 400: Sliced pre-warmers for the night escape (escape start + night canyon mouth).
+  private escapeStartWarmupQueued = false;
+  private escapeStartWarmupDone = false;
+  private escapeStartWarmupTexQueue: THREE.Texture[] = [];
+  private escapeStartWarmupTexIndex = 0;
+  private escapeStartWarmupMeshQueue: THREE.Object3D[] = [];
+  private escapeStartWarmupMeshIndex = 0;
+  private escapeStartWarmupCam: THREE.Camera | null = null;
+  private escapeStartWarmedKeys = new Set<string>();
+  private escapeNightCanyonWarmedMeshes = new WeakSet<THREE.Object3D>();
+  private escapeNightCanyonWarmupQueued = false;
+  private escapeNightCanyonWarmupDone = false;
+  private escapeNightCanyonTexQueue: THREE.Texture[] = [];
+  private escapeNightCanyonTexIndex = 0;
+  private escapeNightCanyonMeshQueue: Array<{ root: THREE.Object3D; mesh: THREE.Object3D }> = [];
+  private escapeNightCanyonMeshIndex = 0;
+  private escapeNightCanyonWarmupCam: THREE.Camera | null = null;
+  private escapeNightCanyonWarmupFog: THREE.Fog | null = null;
+  // Order 401: Dedicated Tomb Front seal / open doorway / Entry Ramp / through-doorway Pillars
+  // pre-approach warm-up that runs while approaching the Tomb Front (z <= 26 or standing in 'front'/'ramp')
+  // so everything revealed when the seal opens is hot before tombDoorOpenProgress > 0.
+  private tombSealWarmupQueued = false;
+  private tombSealWarmupDone = false;
+  private tombSealWarmupTexQueue: THREE.Texture[] = [];
+  private tombSealWarmupTexIndex = 0;
+  private tombSealWarmupMeshQueue: Array<{ root: THREE.Object3D; mesh: THREE.Object3D }> = [];
+  private tombSealWarmupMeshIndex = 0;
+  private tombSealWarmupCam: THREE.Camera | null = null;
+  // Order 398: Dedicated Scorpion fight & defeat warm-up during the Gallery approach
+  // (z <= -62 or standing in keyroom/gallery) so scorpion hero meshes, scorpion_contact_shadow
+  // (dust/haze shader + atlas), fight cue sprites, Gallery far-bay dust/lights, and Burial
+  // Door-5 defeat meshes are all hot in 4x-MSAA before emergence, strikes, and defeat.
+  private scorpionWarmupStage: 0 | 1 | 2 | 3 = 0;
+  private scorpionStageQueued = false;
+  private scorpionPromptsWarmed = false;
+  private scorpionWarmupTexQueue: THREE.Texture[] = [];
+  private scorpionWarmupTexIndex = 0;
+  private scorpionWarmupMeshQueue: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; camKind: 'fight' | 'defeat' }> = [];
+  private scorpionWarmupMeshIndex = 0;
+  private scorpionFightWarmupCam: THREE.Camera | null = null;
+  private burialDefeatWarmupCam: THREE.Camera | null = null;
   // Order 386: Compact 1x1 4x-MSAA XR warmup render target shared between
   // pre-Enter-VR non-deferred target warm-ups and post-Enter-VR sliced deferred warm-ups so
   // every material compiles its 4x-MSAA GPU PSO on a cold shader cache without the 135 s wait.
@@ -595,6 +636,25 @@ export class Engine {
   private order393WarmedTex = new WeakSet<THREE.Texture>();
   private order393PillarsCam: THREE.Camera | null = null;
   private order393BurialCam: THREE.Camera | null = null;
+  // Order 402: Event-pause gate & frame-budget guard so post-entry warm-up slices never land
+  // on active gameplay events or overlap with engineWarmup compileAsync slices.
+  private lastWarmupEventSig = '';
+  private warmupEventHoldFrames = 0;
+  private lastEngineWarmupActiveToken = -100;
+  private lastSessionRenderMs = 0;
+  // Order 402: Non-blocking 2-stage compileAsync -> 4x-MSAA draw gate for in-play preuploadMeshSlice
+  // so no deferred warm-up slice ever blocks the main thread in synchronous gl.getProgramParameter.
+  private pendingSliceCompile: {
+    root: THREE.Object3D;
+    meshes: THREE.Object3D[];
+    cam: THREE.Camera;
+    overrideFog?: THREE.Fog | null;
+    ready: boolean;
+  } | null = null;
+  // Order 395: Scratch objects for zero-allocation out-of-view hand culling in placeSessionHands.
+  private readonly handCullHeadFwd = new THREE.Vector3();
+  private readonly handCullDelta = new THREE.Vector3();
+  private readonly handCullHeadQuat = new THREE.Quaternion();
 
   constructor(config: any, opts: { seed: number; preset: string; mode: string; tier: TierName; scene?: SceneKind }) {
     this.config = config;
@@ -912,7 +972,7 @@ export class Engine {
       ? CONSTANT_POINT_LIGHT_TARGET
       : arrivalPointLightCountForObject(obj) ??
         (isDeepInteriorWarmupObject(obj) ? CONSTANT_POINT_LIGHT_TARGET : null);
-    const baseBatch = 4;
+    const baseBatch = this.inSession ? 1 : 4;
     const passes =
       arrivalLights !== null
         ? [
@@ -938,18 +998,19 @@ export class Engine {
   }
 
   /**
-   * Order 390: After an early Enter VR, enqueue each newly shader-warmed interior object's
-   * textures and meshes into `stepDeferredEventWarmup` (Phase 0: 1 texture/slice, Phase 1:
-   * 2 meshes/slice via 4x-MSAA stereo `preuploadMeshSlice`, Phases 2-4: Gallery envCapture,
-   * light-sum pictures, and post-env PSOs) so rooms ahead of the player pre-upload in tiny
-   * post-entry slices without bringing back walk freezes.
+   * Order 390 + 395 + 402: Enqueue each newly shader-warmed interior object's textures and
+   * meshes into `stepDeferredEventWarmup` (sharing Order 392's `deferredWarmedMeshes` /
+   * `deferredUploadedTextures`), placing hidden/event-triggered meshes ahead of static stone
+   * so event shaders/PSOs warm first in quiet stretches of the walk.
    */
   private enqueuePostEntryEventWarmup(obj: THREE.Object3D): void {
     if (!this.blockout) return;
+    this.deferredUploadedTextures ??= new WeakSet<THREE.Texture>();
+    this.deferredWarmedMeshes ??= new WeakSet<THREE.Object3D>();
     const collectTex = (val: unknown) => {
       if (!val || typeof val !== 'object' || !(val as THREE.Texture).isTexture) return;
       const t = val as THREE.Texture;
-      if (!t.image || this.postEntryEnqueuedTextures.has(t)) return;
+      if (!t.image || this.postEntryEnqueuedTextures.has(t) || this.deferredUploadedTextures.has(t)) return;
       this.postEntryEnqueuedTextures.add(t);
       this.deferredEventTexQueue.push(t);
     };
@@ -965,33 +1026,153 @@ export class Engine {
         }
       }
     };
+    const priorityEntries: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; force: boolean }> = [];
+    const regularEntries: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; force: boolean }> = [];
+    const EVENT_MESH_RE = /flame|fire|oil|ember|spark|beam|glow|trough|basin|torch|door|blade|scorpion|sand|rubble/i;
     obj.traverse((node) => {
       if ((node as THREE.Light).isLight) return;
       const m = node as THREE.Mesh;
       if (!m.geometry || !m.material) return;
-      if (this.postEntryEnqueuedMeshes.has(node)) return;
+      if (this.postEntryEnqueuedMeshes.has(node) || this.deferredWarmedMeshes.has(node)) return;
       this.postEntryEnqueuedMeshes.add(node);
       if (Array.isArray(m.material)) {
         for (const mat of m.material) collectMatTextures(mat);
       } else {
         collectMatTextures(m.material);
       }
-      this.deferredEventMeshQueue.push({ root: obj, mesh: node, force: true });
+      const entry = { root: obj, mesh: node, force: true };
+      if (!node.visible || EVENT_MESH_RE.test(node.name)) {
+        priorityEntries.push(entry);
+      } else {
+        regularEntries.push(entry);
+      }
     });
+    for (const e of priorityEntries) this.deferredEventMeshQueue.push(e);
+    for (const e of regularEntries) this.deferredEventMeshQueue.push(e);
 
     if (!this.deferredGalleryScheduled && this.blockout.galleryUnit) {
       const galleryArea = this.blockout.areas.get('7');
-      if (
-        galleryArea &&
-        (obj === galleryArea.group ||
-          obj === this.blockout.galleryUnit.group ||
-          obj.name.includes('gallery'))
-      ) {
+      let isGalleryDescendant = false;
+      if (galleryArea) {
+        let cur: THREE.Object3D | null = obj;
+        while (cur) {
+          if (cur === galleryArea.group || cur === this.blockout.galleryUnit.group) {
+            isGalleryDescendant = true;
+            break;
+          }
+          cur = cur.parent;
+        }
+      }
+      if (isGalleryDescendant || obj.name.includes('gallery')) {
         this.deferredGalleryScheduled = true;
         this.deferredGalleryEnvPending = true;
         this.deferredGalleryLightSumPending = true;
         this.deferredGalleryPostEnvPending = true;
       }
+    }
+  }
+
+  /**
+   * Order 395: Warm everything hand tracking uses for the first time before play:
+   * MPFB hand meshes & skinning (`skeleton.update()`), grab/pinch/touch prompt sprites,
+   * and torch-in-hand + pry-bar-in-hand 4x-MSAA stereo states, then restore original state.
+   */
+  private async warmupHandsAndToolsInHand(r: THREE.WebGLRenderer): Promise<void> {
+    if (!this.blockout || this.inSession) return;
+    const handsPair = this.blockout.handsPair;
+    if (handsPair?.startMpfbLoad) {
+      try {
+        await handsPair.startMpfbLoad();
+      } catch {
+        // Non-fatal: fallback procedural hands still warm below.
+      }
+    } else if (handsPair?.handsReady) {
+      try {
+        await handsPair.handsReady;
+      } catch {
+        // Non-fatal: fallback procedural hands still warm below.
+      }
+    }
+    if (!this.blockout || this.inSession) return;
+    this.blockout.prewarmHandTrackingPromptSprites?.(r);
+
+    const left = handsPair?.left;
+    const right = handsPair?.right;
+    if (!left || !right || !handsPair?.root) return;
+
+    const toolMeshes = this.blockout.toolMeshes;
+    const torchObj = toolMeshes?.get?.('torch') ?? null;
+    const prybarObj = toolMeshes?.get?.('prybar') ?? null;
+
+    const prevLeftGrip = left.grip ?? 'relaxed';
+    const prevRightGrip = right.grip ?? 'relaxed';
+    const prevRootVis = handsPair.root.visible;
+    const prevLeftVis = left.root.visible;
+    const prevRightVis = right.root.visible;
+    const prevTorchParent = torchObj?.parent ?? null;
+    const prevTorchPos = torchObj ? torchObj.position.clone() : null;
+    const prevTorchRot = torchObj ? torchObj.rotation.clone() : null;
+    const prevTorchVis = torchObj?.visible ?? false;
+    const prevPryParent = prybarObj?.parent ?? null;
+    const prevPryPos = prybarObj ? prybarObj.position.clone() : null;
+    const prevPryRot = prybarObj ? prybarObj.rotation.clone() : null;
+    const prevPryVis = prybarObj?.visible ?? false;
+
+    try {
+      handsPair.root.visible = true;
+      left.root.visible = true;
+      right.root.visible = true;
+      left.setGrip?.('torch');
+      right.setGrip?.('prybar');
+      if (torchObj && left.toolMount) {
+        left.toolMount.add(torchObj);
+        torchObj.position.set(0, -0.08, 0);
+        torchObj.rotation.set(-0.2, 0, 0.08);
+        torchObj.visible = true;
+      }
+      if (prybarObj && right.toolMount) {
+        right.toolMount.add(prybarObj);
+        prybarObj.position.set(0, -0.06, 0);
+        prybarObj.rotation.set(-0.24, -0.35, -0.1);
+        prybarObj.visible = true;
+      }
+      handsPair.root.updateMatrixWorld(true);
+      const meshes: THREE.Object3D[] = [];
+      handsPair.root.traverse((obj) => {
+        if ((obj as THREE.Light).isLight || obj.layers.mask === 0) return;
+        const sm = obj as THREE.SkinnedMesh;
+        if (sm.isSkinnedMesh && sm.skeleton) {
+          sm.skeleton.update();
+        }
+        const m = obj as THREE.Mesh;
+        if (m.geometry && m.material) {
+          meshes.push(obj);
+        }
+      });
+      if (meshes.length > 0 && typeof r.getViewport === 'function') {
+        this.preuploadMeshSlice(handsPair.root, meshes, this.camera);
+      }
+    } catch {
+      // Non-fatal: falls back to first-frame draw.
+    } finally {
+      if (torchObj && prevTorchParent) {
+        prevTorchParent.add(torchObj);
+        if (prevTorchPos) torchObj.position.copy(prevTorchPos);
+        if (prevTorchRot) torchObj.rotation.copy(prevTorchRot);
+        torchObj.visible = prevTorchVis;
+      }
+      if (prybarObj && prevPryParent) {
+        prevPryParent.add(prybarObj);
+        if (prevPryPos) prybarObj.position.copy(prevPryPos);
+        if (prevPryRot) prybarObj.rotation.copy(prevPryRot);
+        prybarObj.visible = prevPryVis;
+      }
+      left.setGrip?.(prevLeftGrip);
+      right.setGrip?.(prevRightGrip);
+      left.root.visible = prevLeftVis;
+      right.root.visible = prevRightVis;
+      handsPair.root.visible = prevRootVis;
+      handsPair.root.updateMatrixWorld(true);
     }
   }
 
@@ -1165,6 +1346,11 @@ export class Engine {
       this.headsetWarmedObjects.add(target);
     }
 
+    // Order 395: Warm MPFB hand skinning, hand-tracking prompt sprites, and torch/prybar-in-hand states.
+    if (typeof this.warmupHandsAndToolsInHand === 'function') {
+      await this.warmupHandsAndToolsInHand(r);
+    }
+
     // Remove camp objects already warmed above from builtDuringPrewarm so beginSession() skips them.
     if (this.builtDuringPrewarm.length > 0) {
       this.builtDuringPrewarm = this.builtDuringPrewarm.filter(
@@ -1197,6 +1383,26 @@ export class Engine {
       return;
     }
     const r = this.renderer;
+    // Order 395: Await MPFB hand models + prewarm hand-tracking prompt sprites before compiling
+    // so handsPair.root shaders, skinning, and prompt textures are hot before Enter VR.
+    if (this.blockout.handsPair?.startMpfbLoad) {
+      try {
+        await this.blockout.handsPair.startMpfbLoad();
+      } catch {
+        // Non-fatal: fallback procedural hands still warm below.
+      }
+    } else if (this.blockout.handsPair?.handsReady) {
+      try {
+        await this.blockout.handsPair.handsReady;
+      } catch {
+        // Non-fatal: fallback procedural hands still warm below.
+      }
+    }
+    if (!this.blockout || this.inSession) {
+      onProgress?.(1);
+      return;
+    }
+    this.blockout.prewarmHandTrackingPromptSprites?.(r);
     const gradeOff =
       typeof window !== 'undefined' &&
       new URLSearchParams(window.location.search).get('sessionGrade') === '0';
@@ -1342,6 +1548,7 @@ export class Engine {
       target: THREE.Object3D,
       camOverride?: THREE.Camera,
       includeHidden = false,
+      forceCulled = false,
     ): void => {
       if (
         typeof r.getViewport !== 'function' ||
@@ -1352,37 +1559,33 @@ export class Engine {
       ) {
         return;
       }
-      const hiddenSiblings: THREE.Object3D[] = [];
-      let cur: THREE.Object3D | null = target;
-      while (cur && cur.parent) {
-        const parent: THREE.Object3D = cur.parent;
-        for (const sib of parent.children) {
-          if (sib === cur || !sib.visible || (sib as THREE.Light).isLight) continue;
-          // Keep any sibling subtree that contains a Light so scene light count stays identical.
-          let hasLight = false;
-          sib.traverse((n: THREE.Object3D) => {
-            if ((n as THREE.Light).isLight) hasLight = true;
-          });
-          if (hasLight) continue;
-          sib.visible = false;
-          hiddenSiblings.push(sib);
-        }
-        cur = parent === this.scene ? null : parent;
-      }
+      const WARMUP_LAYER = 30;
       const savedVisLocal: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
       const savedMatVisLocal: Array<{ mat: THREE.Material; visible: boolean }> = [];
       const savedCull: Array<{ obj: THREE.Object3D; frustumCulled: boolean }> = [];
+      const savedMeshLayers: Array<{ obj: THREE.Object3D; mask: number }> = [];
+      const savedLightLayers: Array<{ obj: THREE.Object3D; mask: number }> = [];
       const revealMatLocal = (mat: THREE.Material | null | undefined) => {
         if (mat && !mat.visible) {
           savedMatVisLocal.push({ mat, visible: false });
           mat.visible = true;
         }
       };
+      const savedDrawRanges: Array<{ geom: THREE.BufferGeometry; start: number; count: number }> = [];
+      const markMeshForWarmup = (obj: THREE.Object3D) => {
+        const m = obj as THREE.Mesh;
+        if (!m.geometry || !m.material) return;
+        savedMeshLayers.push({ obj, mask: obj.layers.mask });
+        obj.layers.enable(WARMUP_LAYER);
+        if (obj.frustumCulled) {
+          savedCull.push({ obj, frustumCulled: true });
+          obj.frustumCulled = false;
+        }
+      };
       if (includeHidden) {
-        // Order 377 + 386: Re-show non-culled hidden meshes AND hidden materials (e.g., unlit camp
-        // torch flame/smoke/sparks, seal dust) re-hidden by live syncTools() during async
-        // compileLightFree() so their VBOs and 4x-MSAA stereo PSOs pre-upload before Enter VR
-        // without touching culled interior rooms (layers.mask === 0).
+        // Order 377 + 386 + 402: Re-show non-culled hidden meshes AND hidden materials (e.g., unlit camp
+        // torch flame/smoke/sparks, seal dust) and isolate ONLY `target` via WARMUP_LAYER so
+        // preuploadTargetBuffers never re-renders sibling rooms that contain lights.
         let ancNow: THREE.Object3D | null = target.parent;
         while (ancNow && ancNow !== this.scene) {
           if (!ancNow.visible) {
@@ -1392,14 +1595,16 @@ export class Engine {
           ancNow = ancNow.parent;
         }
         target.traverse((obj) => {
-          if ((obj as THREE.Light).isLight || obj.layers.mask === 0) return;
+          if ((obj as THREE.Light).isLight || (!forceCulled && obj.layers.mask === 0)) return;
           if (!obj.visible) {
             savedVisLocal.push({ obj, visible: false });
             obj.visible = true;
           }
-          if (obj.frustumCulled) {
-            savedCull.push({ obj, frustumCulled: true });
-            obj.frustumCulled = false;
+          markMeshForWarmup(obj);
+          const geom = (obj as THREE.Mesh).geometry;
+          if (geom && geom.drawRange && geom.drawRange.count === 0) {
+            savedDrawRanges.push({ geom, start: geom.drawRange.start, count: geom.drawRange.count });
+            geom.setDrawRange(0, Infinity);
           }
           const mat = (obj as THREE.Mesh).material;
           if (mat) {
@@ -1412,12 +1617,26 @@ export class Engine {
         });
       } else {
         target.traverseVisible((obj) => {
-          if (obj.frustumCulled) {
-            savedCull.push({ obj, frustumCulled: true });
-            obj.frustumCulled = false;
-          }
+          if ((obj as THREE.Light).isLight || (!forceCulled && obj.layers.mask === 0)) return;
+          markMeshForWarmup(obj);
         });
       }
+      if (savedMeshLayers.length === 0) {
+        for (let i = savedMatVisLocal.length - 1; i >= 0; i--) {
+          savedMatVisLocal[i]!.mat.visible = savedMatVisLocal[i]!.visible;
+        }
+        for (let i = savedVisLocal.length - 1; i >= 0; i--) {
+          savedVisLocal[i]!.obj.visible = savedVisLocal[i]!.visible;
+        }
+        return;
+      }
+      // Enable WARMUP_LAYER on active visible lights so K=14 light state matches XR exactly.
+      this.scene.traverseVisible((obj) => {
+        if ((obj as THREE.Light).isLight) {
+          savedLightLayers.push({ obj, mask: obj.layers.mask });
+          obj.layers.enable(WARMUP_LAYER);
+        }
+      });
       const prevRenderTarget = typeof r.getRenderTarget === 'function' ? r.getRenderTarget() : null;
       const prevViewport = new THREE.Vector4();
       const prevScissor = new THREE.Vector4();
@@ -1436,15 +1655,16 @@ export class Engine {
         }
       }
       const baseCam = camOverride ?? this.camera;
+      const prevCamLayerMask = baseCam.layers.mask;
       try {
+        baseCam.layers.set(WARMUP_LAYER);
         r.autoClear = false;
         if (r.shadowMap) r.shadowMap.autoUpdate = false;
         this.scene.userData.skipEnvCapture = true;
         // Suppress scene.onBeforeRender (applyRoomCulling) so it does not re-hide `target`.
         this.scene.onBeforeRender = () => {};
-        // Order 369 + 386: Keep real color/depth write masks and draw once into a 1x1 4x-MSAA
-        // RGBA8+depth render target (matching Quest 3 / T4 XRWebGLLayer sample count and format)
-        // so cold-cache 4x-MSAA GPU PSOs and VBOs warm in a single pass without doubling wait time.
+        // Order 369 + 386 + 402: Keep real color/depth write masks and draw ONLY `target`'s meshes
+        // once into the 1x1 4x-MSAA RGBA8+depth render target (matching Quest 3 / T4 XRWebGLLayer).
         if (this.stereoWarmupRt && typeof r.setRenderTarget === 'function') {
           r.setRenderTarget(this.stereoWarmupRt);
           r.setViewport(0, 0, STEREO_WARMUP_W, STEREO_WARMUP_H);
@@ -1459,7 +1679,15 @@ export class Engine {
           if (typeof r.clearDepth === 'function') r.clearDepth();
           r.render(this.scene, baseCam);
         }
+        // Order 402: Mark every mesh drawn into the 4x-MSAA stereo target as already warmed so
+        // post-entry `stepDeferredEventWarmup` skips redundant in-play re-draws.
+        if (this.deferredWarmedMeshes) {
+          for (let i = 0; i < savedMeshLayers.length; i += 1) {
+            this.deferredWarmedMeshes.add(savedMeshLayers[i]!.obj);
+          }
+        }
       } finally {
+        baseCam.layers.mask = prevCamLayerMask;
         if (typeof r.setRenderTarget === 'function') r.setRenderTarget(prevRenderTarget);
         this.scene.onBeforeRender = prevSceneOnBeforeRender;
         r.autoClear = prevAutoClear;
@@ -1468,17 +1696,24 @@ export class Engine {
         r.setScissorTest(prevScissorTest);
         r.setScissor(prevScissor);
         r.setViewport(prevViewport);
+        for (let i = savedLightLayers.length - 1; i >= 0; i--) {
+          savedLightLayers[i]!.obj.layers.mask = savedLightLayers[i]!.mask;
+        }
+        for (let i = savedMeshLayers.length - 1; i >= 0; i--) {
+          savedMeshLayers[i]!.obj.layers.mask = savedMeshLayers[i]!.mask;
+        }
         for (let i = savedMatVisLocal.length - 1; i >= 0; i--) {
           savedMatVisLocal[i]!.mat.visible = savedMatVisLocal[i]!.visible;
+        }
+        for (let i = savedDrawRanges.length - 1; i >= 0; i--) {
+          const dr = savedDrawRanges[i]!;
+          dr.geom.setDrawRange(dr.start, dr.count);
         }
         for (let i = savedCull.length - 1; i >= 0; i--) {
           savedCull[i]!.obj.frustumCulled = savedCull[i]!.frustumCulled;
         }
         for (let i = savedVisLocal.length - 1; i >= 0; i--) {
           savedVisLocal[i]!.obj.visible = savedVisLocal[i]!.visible;
-        }
-        for (let i = hiddenSiblings.length - 1; i >= 0; i--) {
-          hiddenSiblings[i]!.visible = true;
         }
       }
     };
@@ -1639,6 +1874,11 @@ export class Engine {
         }
         this.scene.fog = prevPassFog;
       }
+    }
+
+    // Order 395: Exercise MPFB hand skinning + torch-in-hand + pry-bar-in-hand in 4x-MSAA stereo.
+    if (!this.inSession && this.blockout && typeof this.warmupHandsAndToolsInHand === 'function') {
+      await this.warmupHandsAndToolsInHand(r);
     }
 
     // Pre-compile the Gallery's private light-sum scene (`arch_light_*` and king fire sums,
@@ -2314,6 +2554,7 @@ export class Engine {
     this.sessionRig.remove(this.camera);
     this.scene.remove(this.sessionRig);
     this.sessionRig = null;
+    this.pendingSliceCompile = null;
     if (this.stereoWarmupRt) {
       this.stereoWarmupRt.dispose();
       this.stereoWarmupRt = null;
@@ -2325,6 +2566,38 @@ export class Engine {
     this.keyroomWarmupMeshQueue = [];
     this.keyroomWarmupMeshIndex = 0;
     this.keyroomWarmupCam = null;
+    this.escapeStartWarmupQueued = false;
+    this.escapeStartWarmupDone = false;
+    this.escapeStartWarmupTexQueue = [];
+    this.escapeStartWarmupTexIndex = 0;
+    this.escapeStartWarmupMeshQueue = [];
+    this.escapeStartWarmupMeshIndex = 0;
+    this.escapeStartWarmupCam = null;
+    this.escapeStartWarmedKeys.clear();
+    this.escapeNightCanyonWarmupQueued = false;
+    this.escapeNightCanyonWarmupDone = false;
+    this.escapeNightCanyonTexQueue = [];
+    this.escapeNightCanyonTexIndex = 0;
+    this.escapeNightCanyonMeshQueue = [];
+    this.escapeNightCanyonMeshIndex = 0;
+    this.scorpionWarmupStage = 0;
+    this.scorpionStageQueued = false;
+    this.scorpionPromptsWarmed = false;
+    this.scorpionWarmupTexQueue = [];
+    this.scorpionWarmupTexIndex = 0;
+    this.scorpionWarmupMeshQueue = [];
+    this.scorpionWarmupMeshIndex = 0;
+    this.scorpionFightWarmupCam = null;
+    this.burialDefeatWarmupCam = null;
+    this.escapeNightCanyonWarmupCam = null;
+    this.escapeNightCanyonWarmupFog = null;
+    this.tombSealWarmupQueued = false;
+    this.tombSealWarmupDone = false;
+    this.tombSealWarmupTexQueue = [];
+    this.tombSealWarmupTexIndex = 0;
+    this.tombSealWarmupMeshQueue = [];
+    this.tombSealWarmupMeshIndex = 0;
+    this.tombSealWarmupCam = null;
     this.renderer.toneMapping = THREE.NoToneMapping;
     setSchedulerPresenting(false);
     this.sessionState = null;
@@ -2493,12 +2766,15 @@ export class Engine {
     const jewelTaken = this.walkSim.state.mechanisms.treasuryJewelTaken;
     handsPair.root.position.set(pose.x, pose.y, pose.z);
     handsPair.root.rotation.set(0, pose.yaw, 0);
-    const sides = [
-      { model: handsPair.right, hand: sample.right, location: 'main_hand' },
-      { model: handsPair.left, hand: sample.left, location: 'other_hand' },
-    ] as const;
-    const rightHeldId = ALL_TOOL_IDS.find((id) => inv[id].location === 'main_hand');
-    const leftHeldId = ALL_TOOL_IDS.find((id) => inv[id].location === 'other_hand');
+    // Order 395: Avoid per-frame array/closure allocations (`sides` + `ALL_TOOL_IDS.find`).
+    let rightHeldId: (typeof ALL_TOOL_IDS)[number] | undefined;
+    let leftHeldId: (typeof ALL_TOOL_IDS)[number] | undefined;
+    for (let i = 0; i < ALL_TOOL_IDS.length; i += 1) {
+      const id = ALL_TOOL_IDS[i]!;
+      const loc = inv[id].location;
+      if (loc === 'main_hand') rightHeldId = id;
+      else if (loc === 'other_hand') leftHeldId = id;
+    }
     const jewelSideLoc: 'main_hand' | 'other_hand' | null = !jewelTaken
       ? null
       : sample.right && !rightHeldId
@@ -2514,28 +2790,67 @@ export class Engine {
       const blockout = this.blockout;
       ensureHeroToolUpgradedInBrowser('jewel', jewelMesh, () => this.blockout !== blockout);
     }
+
+    // Order 395: Pre-compute head forward direction in session-rig local space to skip drawing
+    // forearm/skin meshes for hands well behind the head while keeping toolMount active so a
+    // held lit torch's PointLight stays lit.
+    const headPos = sample.head?.position ?? null;
+    const headQuat = sample.head?.quaternion ?? null;
+    let hasHeadView = false;
+    if (headPos && headQuat) {
+      this.handCullHeadQuat.set(headQuat[0], headQuat[1], headQuat[2], headQuat[3]);
+      this.handCullHeadFwd.set(0, 0, -1).applyQuaternion(this.handCullHeadQuat);
+      hasHeadView = true;
+    }
+
     let anyHand = false;
-    for (const side of sides) {
-      side.model.root.visible = side.hand !== null;
-      if (side.hand) {
+    for (let s = 0; s < 2; s += 1) {
+      const isRight = s === 0;
+      const model = isRight ? handsPair.right : handsPair.left;
+      const hand = isRight ? sample.right : sample.left;
+      const location = isRight ? 'main_hand' : 'other_hand';
+      const visible = hand !== null;
+      const heldId = isRight ? rightHeldId : leftHeldId;
+      const holdsJewel = jewelSideLoc === location;
+      model.root.visible = visible;
+      let forearmInView = visible;
+      if (hand) {
         anyHand = true;
-        side.model.root.position.set(side.hand.position[0], side.hand.position[1], side.hand.position[2]);
-        side.model.root.quaternion.set(side.hand.quaternion[0], side.hand.quaternion[1], side.hand.quaternion[2], side.hand.quaternion[3]);
+        model.root.position.set(hand.position[0], hand.position[1], hand.position[2]);
+        model.root.quaternion.set(hand.quaternion[0], hand.quaternion[1], hand.quaternion[2], hand.quaternion[3]);
+        // Only cull empty off-screen hands; toolMount is a child of palm->forearm, so a hand
+        // holding a tool (especially the lit torch and its PointLight) must stay visible.
+        if (!heldId && !holdsJewel && hasHeadView && headPos) {
+          this.handCullDelta.set(
+            hand.position[0] - headPos[0],
+            hand.position[1] - headPos[1],
+            hand.position[2] - headPos[2],
+          );
+          const distSq = this.handCullDelta.lengthSq();
+          if (distSq > 0.10) {
+            const dot = this.handCullDelta.dot(this.handCullHeadFwd) / Math.sqrt(distSq);
+            if (dot < -0.25) forearmInView = false;
+          }
+        }
       }
-      const heldId = side.location === 'main_hand' ? rightHeldId : leftHeldId;
-      const holdsJewel = jewelSideLoc === side.location;
-      side.model.setGrip(heldId ?? (holdsJewel ? 'key' : 'relaxed'));
-      for (const id of ALL_TOOL_IDS) {
+      if (model.forearm) {
+        model.forearm.visible = forearmInView;
+      }
+      if (forearmInView) {
+        model.setGrip(heldId ?? (holdsJewel ? 'key' : 'relaxed'));
+      }
+      for (let i = 0; i < ALL_TOOL_IDS.length; i += 1) {
+        const id = ALL_TOOL_IDS[i]!;
         const obj = toolMeshes.get(id);
         if (!obj) continue;
         if (id === heldId) {
-          if (obj.parent !== side.model.toolMount) side.model.toolMount.add(obj);
+          if (obj.parent !== model.toolMount) model.toolMount.add(obj);
           obj.position.set(0, id === 'torch' ? -0.08 : id === 'prybar' ? -0.06 : 0, 0);
           if (id === 'torch') obj.rotation.set(-0.2, 0, 0.08);
           else if (id === 'prybar') obj.rotation.set(-0.24, -0.35, -0.1);
           else obj.rotation.set(0, 0, 0);
-          obj.visible = side.hand !== null;
-        } else if (obj.parent === side.model.toolMount) {
+          obj.visible = visible;
+        } else if (obj.parent === model.toolMount) {
           toolsGroup.add(obj);
           obj.rotation.set(0, 0, 0);
           const p = this.walkSim.state.tools.positions[id];
@@ -2543,10 +2858,10 @@ export class Engine {
         }
       }
       if (jewelMesh && holdsJewel) {
-        if (jewelMesh.parent !== side.model.toolMount) side.model.toolMount.add(jewelMesh);
+        if (jewelMesh.parent !== model.toolMount) model.toolMount.add(jewelMesh);
         jewelMesh.position.set(0, 0, 0);
         jewelMesh.rotation.set(0, 0, 0);
-        jewelMesh.visible = side.hand !== null;
+        jewelMesh.visible = visible;
       }
     }
     if (jewelMesh && jewelSideLoc === null) {
@@ -2613,13 +2928,23 @@ export class Engine {
     if (skipEscapeEnvRecapture) {
       this.scene.userData.skipEnvCapture = true;
     }
+    const sessionRenderStartMs = realNowMs();
     try {
       const cullCam = sessionEyes ?? this.camera;
       const pillarsFarDoorShut = (this.walkSim?.state.mechanisms.pillarsFarDoorOpenProgress ?? 0) <= 0;
+      const krGroup = this.blockout.areas.get('6')?.group;
+      const krEntry = krGroup?.getObjectByName('keyroom_door_entry');
+      const krExit = krGroup?.getObjectByName('keyroom_door_exit');
+      const keyRoomEntryShut = krEntry ? krEntry.position.y <= KEYROOM_DOORS.entry.shutCenterY + 1e-3 : false;
+      const keyRoomExitShut = krExit ? krExit.position.y <= KEYROOM_DOORS.exit.shutCenterY + 1e-3 : false;
       this.galleryNorthScissor.scanIfNeeded(this.scene);
       this.galleryNorthScissor.cullOutsideDoorway(this.scene, cullCam);
       this.doorwayPortalCuller.scanIfNeeded(this.scene);
-      this.doorwayPortalCuller.cull(this.scene, cullCam, { pillarsFarDoorShut });
+      this.doorwayPortalCuller.cull(this.scene, cullCam, {
+        pillarsFarDoorShut,
+        keyRoomEntryShut,
+        keyRoomExitShut,
+      });
       this.instanceFrustumCuller.scanIfNeeded(this.scene);
       this.instanceFrustumCuller.cull(cullCam, this.tier === 'rough');
       this.renderer.render(this.scene, this.camera);
@@ -2629,6 +2954,7 @@ export class Engine {
       this.galleryNorthScissor.settle(this.renderer);
       this.scene.userData.skipEnvCapture = prevSkipEnvCapture;
     }
+    this.lastSessionRenderMs = realNowMs() - sessionRenderStartMs;
     this.warmupFrameToken += 1;
     this.stepEngineWarmup(this.camera, null, true);
     if (this.sessionPace) {
@@ -3832,6 +4158,67 @@ export class Engine {
     return this.engineWarmup.getStats();
   }
 
+  /**
+   * Order 402: Returns true while any gameplay event is playing, for a short quiet hold (~1 s)
+   * after any discrete event transition, or when this XR frame's main render already exceeded
+   * the 16 ms frame budget — so post-entry warm-up slices never stack onto active event frames.
+   */
+  isWarmupPausedForEvent(): boolean {
+    const sim = this.walkSim;
+    const m = sim?.state.mechanisms;
+    if (!m) return false;
+
+    const mirrorsCount =
+      (m.mirrorsAligned[0] ? 1 : 0) +
+      (m.mirrorsAligned[1] ? 1 : 0) +
+      (m.mirrorsAligned[2] ? 1 : 0) +
+      (m.mirrorsAligned[3] ? 1 : 0);
+    const sig =
+      `${m.doorSunDiscTurned ? 1 : 0}|${m.pillarsOilLit ? 1 : 0}|${mirrorsCount}|` +
+      `${m.sunBeamHitsSeal ? 1 : 0}|${m.bridgeOilBasinLit ? 1 : 0}|${m.bridgeFarBowlsLit ? 1 : 0}|` +
+      `${m.bridgeChainPulled ? 1 : 0}|${m.keyTaken ? 1 : 0}|${m.keyRoomDoorsLockedOpen ? 1 : 0}|` +
+      `${m.keyRoomGearsJammed ? 1 : 0}|${m.scorpionEmerged ? 1 : 0}|${m.scorpionDefeated ? 1 : 0}|` +
+      `${m.scorpionHitsTaken}|${m.burialOilLit ? 1 : 0}|${m.sarcophagusUnlocked ? 1 : 0}|` +
+      `${m.maskLifted ? 1 : 0}|${m.escapeActive ? 1 : 0}`;
+    if (this.lastWarmupEventSig && this.lastWarmupEventSig !== sig) {
+      this.warmupEventHoldFrames = 72;
+    }
+    this.lastWarmupEventSig = sig;
+
+    const elapsedS = sim.state.elapsedSeconds ?? 0;
+    const dartsActive = m.rampDartsFiredAtS !== null && elapsedS - m.rampDartsFiredAtS < 2.5;
+    const walkerZ = sim.state.walker.z;
+    const crossingBlades = walkerZ <= -55.8 && walkerZ >= -63.2;
+
+    const activeEvent =
+      (m.tombDoorOpenProgress > 0 && m.tombDoorOpenProgress < 1) ||
+      dartsActive ||
+      (m.pillarsOilFireProgress > 0 && m.pillarsOilFireProgress < 1) ||
+      (m.pillarsFarDoorOpenProgress > 0 && m.pillarsFarDoorOpenProgress < 1) ||
+      (m.bridgeGutterFireProgress > 0 && m.bridgeGutterFireProgress < 1) ||
+      (m.bridgeSwingProgress > 0 && m.bridgeSwingProgress < 1) ||
+      crossingBlades ||
+      m.keyRoomTrapActive ||
+      (m.keyRoomDoorDropProgress > 0 && m.keyRoomDoorDropProgress < 1) ||
+      (m.scorpionEmerged && !m.scorpionDefeated) ||
+      (m.burialOilFireProgress > 0 && m.burialOilFireProgress < 1) ||
+      (m.sarcophagusLidOpenProgress > 0 && m.sarcophagusLidOpenProgress < 1) ||
+      m.escapeActive;
+
+    if (activeEvent) {
+      this.warmupEventHoldFrames = Math.max(this.warmupEventHoldFrames, 24);
+      return true;
+    }
+    if (this.warmupEventHoldFrames > 0) {
+      this.warmupEventHoldFrames -= 1;
+      return true;
+    }
+    if (this.lastSessionRenderMs > 16) {
+      return true;
+    }
+    return false;
+  }
+
   private stepEngineWarmup(
     cam: THREE.Camera,
     warmupTarget: THREE.WebGLRenderTarget | null,
@@ -3839,6 +4226,9 @@ export class Engine {
   ): boolean {
     const blockout = this.blockout;
     if (!blockout) return false;
+    if (this.inSession && this.isWarmupPausedForEvent()) {
+      return false;
+    }
     const m = this.walkSim?.state.mechanisms;
     const livePlayerCam =
       m !== undefined &&
@@ -3891,7 +4281,7 @@ export class Engine {
             onAfterSlice: () => this.pointLightPool?.restore(),
           });
         }
-        if (m.pillarsOilLit && m.pillarsFarDoorOpenProgress <= 0 && cam.position.z > -30) {
+        if (m.pillarsOilLit && m.pillarsFarDoorOpenProgress <= 0 && (inXr || cam.position.z > -30)) {
           slots.push({
             id: 'pillarsFarDoor',
             areaIds: PILLARS_FAR_DOOR_WARMUP_AREAS,
@@ -3914,7 +4304,9 @@ export class Engine {
             id: 'pillarsBridgeK14',
             areaIds: PILLARS_BRIDGE_K14_WARMUP_AREAS,
             batchSize: roomBatch,
-            hiddenNames: this.fixedLights ? TREASURY_APPROACH_HIDDEN_WARMUP_NAMES : undefined,
+            hiddenNames: this.fixedLights
+              ? [...TREASURY_APPROACH_HIDDEN_WARMUP_NAMES, ...PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES]
+              : PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
             includeUntagged: this.fixedLights ? true : undefined,
             onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
             onAfterSlice: () => this.pointLightPool?.restore(),
@@ -3980,8 +4372,13 @@ export class Engine {
       xrDoorHoldBatchSize: doorHeld ? 1 : undefined,
       xrCompileCooldownFrames: inXr ? (doorHeld ? 2 : 3) : 0,
     });
-    // Order 240: if early Enter VR skipped warmupHeadsetAllAreas(), pre-compile Gallery's light-sum
-    // shader on an idle post-render warmup frame while in Pillars/Bridge/Key Room before Gallery.
+    const warmupStats = this.engineWarmup.getStats();
+    if (res.phase !== 'idle' || !warmupStats.idle) {
+      this.lastEngineWarmupActiveToken = this.warmupFrameToken;
+    }
+    // Order 240 + 402: Never run synchronous full `warmupLightSum` in a single XR frame
+    // (caused 894 ms stall at pillars_lit); route it through Phase 3 of `stepDeferredEventWarmup`
+    // (1 light-layer picture per slice) instead.
     if (
       res.phase === 'idle' &&
       !warmupTarget &&
@@ -3995,39 +4392,77 @@ export class Engine {
         standingNow.includes('bridge') ||
         standingNow.includes('keyroom')
       ) {
-        try {
-          blockout.galleryUnit.warmupLightSum(this.renderer);
+        if (this.inSession) {
+          this.deferredGalleryLightSumPending = true;
           this.galleryLightSumWarmed = true;
-        } catch {
-          // Non-fatal: falls back to first sum draw.
+        } else {
+          try {
+            blockout.galleryUnit.warmupLightSum(this.renderer);
+            this.galleryLightSumWarmed = true;
+          } catch {
+            // Non-fatal: falls back to first sum draw.
+          }
         }
       }
     }
-    if (res.phase === 'idle' && !warmupTarget && this.inSession && livePlayerCam) {
+    if (
+      res.phase === 'idle' &&
+      warmupStats.idle &&
+      this.warmupFrameToken - this.lastEngineWarmupActiveToken > 4 &&
+      !warmupTarget &&
+      this.inSession &&
+      livePlayerCam
+    ) {
       this.stepDeferredEventWarmup(cam);
     }
     return res.phase === 'compile' || res.phase === 'jit';
   }
 
   /**
-   * Order 368 + 369: Post-Enter-VR sliced pre-upload of culled interior-room VBOs/textures
+   * Order 368 + 369 + 402: Post-Enter-VR sliced pre-upload of culled interior-room VBOs/textures
    * (Areas 3–6, 8), Gallery's initial 6-face CubeCamera reflection capture, queued Gallery
    * light-layer pictures, and post-envCapture Area 7 Gallery PSO/near-LOD meshes. Runs at most
-   * one tiny slice every 2nd idle frame while the player is in Dig Camp / Front / Ramp so Enter
-   * VR stays fast (~177 timing), all 5 Order 353 event moments stay at 0 first-frame uploads,
-   * and keyroom_unlocked stays at 0 PSO/shader recompiles with no new mid-walk hitches.
+   * 1 isolated mesh per slice every 3rd quiet idle frame (paused during and around gameplay events).
    */
   private stepDeferredEventWarmup(cam: THREE.Camera): void {
     const blockout = this.blockout;
     if (!blockout) return;
+    if (this.pendingSliceCompile) {
+      if (!this.pendingSliceCompile.ready) {
+        return;
+      }
+      const pending = this.pendingSliceCompile;
+      this.pendingSliceCompile = null;
+      this.preuploadMeshSlice(pending.root, pending.meshes, pending.cam, pending.overrideFog, true);
+      this.deferredEventCooldown = 2;
+      return;
+    }
     if (this.deferredEventCooldown > 0) {
       this.deferredEventCooldown -= 1;
       return;
     }
     const r = this.renderer;
-    const SLICE_SIZE = 2;
+    const SLICE_SIZE = 1;
+    const COOLDOWN_FRAMES = 2;
     this.deferredUploadedTextures ??= new WeakSet<THREE.Texture>();
     this.deferredWarmedMeshes ??= new WeakSet<THREE.Object3D>();
+    this.escapeNightCanyonWarmedMeshes ??= new WeakSet<THREE.Object3D>();
+
+    // Order 401: Prioritize open Tomb Front door, doorway, Entry Ramp (Area 3), and
+    // through-doorway Pillars (Area 4) textures, VBOs, lights, and 4x-MSAA PSOs while
+    // approaching the Tomb Front (z <= 26 or standing in 'front'/'ramp') before the seal opens.
+    if (typeof this.stepTombSealWarmup === 'function' && this.stepTombSealWarmup(cam, SLICE_SIZE)) {
+      return;
+    }
+
+    // Order 400: Prioritize night canyon mouth pre-warming in tiny 1-texture / 1-mesh 4x-MSAA
+    // slices during the run back out before reaching the night canyon mouth.
+    if (
+      typeof this.stepEscapeNightCanyonWarmup === 'function' &&
+      this.stepEscapeNightCanyonWarmup(cam, 1)
+    ) {
+      return;
+    }
 
     // Order 392: Prioritize Key Room (Area 6) textures, VBOs, lights, and 4x-MSAA PSOs
     // while approaching or crossing the Blade Bridge (z <= -50 or standing in 'bridge')
@@ -4037,8 +4472,17 @@ export class Engine {
       return;
     }
 
+    // Order 398: Prioritize Scorpion fight & defeat warm-up (scorpion hero meshes,
+    // scorpion_contact_shadow dust/haze shader + atlas, fight cue sprites, Gallery far-bay
+    // dust/lights, and Burial Door-5 defeat meshes) while approaching or walking the Gallery
+    // (z <= -62 or standing in 'keyroom'/'gallery') so emergence, strikes, and defeat compile
+    // 0 new programs and upload 0 textures.
+    if (typeof this.stepScorpionGalleryWarmup === 'function' && this.stepScorpionGalleryWarmup(cam, SLICE_SIZE)) {
+      return;
+    }
+
     // Phase 0 (Order 386): upload 1 deduplicated deferred interior texture per slice via
-    // initTexture() so Phase 1's 2-mesh slices never stall on multi-texture texSubImage2D bursts.
+    // initTexture() so Phase 1's 1-mesh slices never stall on multi-texture texSubImage2D bursts.
     if (this.deferredEventTexIndex < this.deferredEventTexQueue.length) {
       const tex = this.deferredEventTexQueue[this.deferredEventTexIndex]!;
       this.deferredEventTexIndex += 1;
@@ -4057,11 +4501,11 @@ export class Engine {
           // Non-fatal: falls back to first draw upload.
         }
       }
-      this.deferredEventCooldown = 1;
+      this.deferredEventCooldown = COOLDOWN_FRAMES;
       return;
     }
 
-    // Phase 1: pre-upload up to 2 culled/hidden interior meshes (Areas 3–6, 8) via 4x-MSAA stereo + 1x1-scissor draw.
+    // Phase 1: pre-upload 1 isolated culled/hidden interior mesh (Areas 3–6, 8) via 4x-MSAA stereo draw.
     if (this.deferredEventMeshIndex < this.deferredEventMeshQueue.length) {
       const batch: THREE.Object3D[] = [];
       let batchRoot: THREE.Object3D | null = null;
@@ -4083,7 +4527,7 @@ export class Engine {
       }
       if (batch.length > 0 && batchRoot && typeof r.getViewport === 'function') {
         this.preuploadMeshSlice(batchRoot, batch, cam);
-        this.deferredEventCooldown = 1;
+        this.deferredEventCooldown = COOLDOWN_FRAMES;
         return;
       }
       return;
@@ -4216,10 +4660,280 @@ export class Engine {
       return;
     }
 
-    if (this.headsetAllAreasWarmed && this.stereoWarmupRt) {
+    // Phase 6 (Order 411 / Order 400 Phase A): after escapeReady + staged PBR map uploads finish,
+    // drain 1 staged map / 1 texture / 1 mesh per slice into the 4x-MSAA XR target BEFORE mask lift
+    // so escape_gallery_start has zero map flushes and zero post-map shader recompiles.
+    if (
+      typeof this.stepEscapeStartWarmup === 'function' &&
+      this.stepEscapeStartWarmup(cam, 1)
+    ) {
+      return;
+    }
+
+    if (
+      this.headsetAllAreasWarmed &&
+      this.escapeStartWarmupDone &&
+      this.escapeNightCanyonWarmupDone &&
+      this.scorpionWarmupStage === 3 &&
+      this.stereoWarmupRt
+    ) {
       this.stereoWarmupRt.dispose();
       this.stereoWarmupRt = null;
     }
+  }
+
+  /**
+   * Order 398: Warm everything the Scorpion fight and defeat need during the Gallery approach
+   * (z <= -62 or standing in 'keyroom'/'gallery'): scorpion hero GLB meshes/materials/textures,
+   * scorpion_contact_shadow (custom dust/haze shader + scorpion_dust_atlas.png, rendered with
+   * WARMUP_LAYER_BIT so bodyGroup.updateMatrix() keeps it visible), scorpion fight cue sprites,
+   * Area 7 Gallery far-bay dust/embers/lights, and Area 8 Burial Chamber Door-5 defeat meshes.
+   * Mirrors Order 392's stepKeyroomBridgeWarmup pattern so emergence, strikes, and defeat do
+   * not stall on cold compiles or texture/buffer uploads.
+   */
+  private stepScorpionGalleryWarmup(cam: THREE.Camera, sliceSize: number): boolean {
+    const blockout = this.blockout;
+    if (!blockout) return false;
+    const standing = this.lastRoomVisibility?.standingIn ?? [];
+    const walkerZ = this.walkSim?.state.walker.z ?? cam.position.z;
+    const approachingGallery =
+      standing.includes('keyroom') ||
+      standing.includes('gallery') ||
+      walkerZ <= -62 ||
+      cam.position.z <= -62;
+    if (!approachingGallery) return false;
+    // Never run background warm-up slices during the active scorpion fight or defeat fall.
+    if (this.walkSim?.state.mechanisms?.scorpionEmerged) return false;
+
+    const galleryArea = blockout.areas.get('7');
+    const burialArea = blockout.areas.get('8');
+    const scorpionRoot = blockout.scorpionRig?.root ?? null;
+    if (!galleryArea && !scorpionRoot) return false;
+
+    // Warm the missing scorpion fight cue sprites once at Gallery approach so the first fight
+    // frame never builds/uploads a ~1 MB CanvasTexture + SpriteMaterial mid-encounter.
+    if (!this.scorpionPromptsWarmed) {
+      this.scorpionPromptsWarmed = true;
+      const prewarmFn = (
+        blockout as unknown as {
+          prewarmMessageSprite?: (msg: {
+            thing: string;
+            kind: string;
+            text: string;
+            worldPosition: readonly [number, number, number];
+            atReadingDistance: boolean;
+            strongShadow: boolean;
+            style: unknown;
+            opacity: number;
+          }) => boolean;
+        }
+      ).prewarmMessageSprite;
+      if (typeof prewarmFn === 'function') {
+        const fightCuePrompts: ReadonlyArray<{ thing: string; kind: string; text: string }> = [
+          {
+            thing: 'torch',
+            kind: 'leftBehind',
+            text: 'Hold your lit torch in hand to drive it back; strike with the pry bar.',
+          },
+          { thing: 'prybar', kind: 'take', text: 'Torch wards it — squeeze to take pry bar' },
+          { thing: 'prybar', kind: 'take', text: 'Squeeze to take pry bar to strike scorpion' },
+          { thing: 'prybar', kind: 'take', text: 'Torch wards it — pinch to take pry bar' },
+          { thing: 'prybar', kind: 'take', text: 'Pinch to take pry bar to strike scorpion' },
+          { thing: 'prybar', kind: 'take', text: 'Torch wards it — switch to pry bar (E)' },
+          { thing: 'prybar', kind: 'take', text: 'Switch to pry bar to strike scorpion (E)' },
+          { thing: 'prybar', kind: 'take', text: 'Get pry bar to strike scorpion (E)' },
+        ];
+        for (const prompt of fightCuePrompts) {
+          try {
+            prewarmFn.call(blockout, {
+              thing: prompt.thing,
+              kind: prompt.kind,
+              text: prompt.text,
+              worldPosition: [0, -1.9, -95.0],
+              atReadingDistance: true,
+              strongShadow: true,
+              style: MESSAGE_VISUAL_STYLE,
+              opacity: 1,
+            });
+          } catch {
+            // Non-fatal in headless/Node tests.
+          }
+        }
+      }
+    }
+
+    // Re-check if scorpion hero GLB or Burial meshes arrived after initial 3-stage completion.
+    if (this.scorpionWarmupStage === 3) {
+      let hasNewScorpion = false;
+      let hasNewBurial = false;
+      const checkRoot = (root: THREE.Object3D | null | undefined): boolean => {
+        if (!root) return false;
+        let found = false;
+        root.traverse((obj) => {
+          if (found || (obj as THREE.Light).isLight) return;
+          const m = obj as THREE.Mesh;
+          if (!m.geometry || !m.material) return;
+          if (!this.deferredWarmedMeshes.has(obj)) found = true;
+        });
+        return found;
+      };
+      hasNewScorpion = checkRoot(scorpionRoot);
+      if (!hasNewScorpion) hasNewBurial = checkRoot(burialArea?.group);
+      if (!hasNewScorpion && !hasNewBurial) return false;
+      this.scorpionWarmupStage = hasNewScorpion ? 0 : 1;
+      this.scorpionStageQueued = false;
+    }
+
+    if (!this.scorpionFightWarmupCam) {
+      const fCam = this.camera.clone();
+      fCam.position.set(0, -1.85, -96.0);
+      fCam.lookAt(0, -2.5, -99.5);
+      fCam.updateMatrixWorld(true);
+      this.scorpionFightWarmupCam = fCam;
+    }
+    if (!this.burialDefeatWarmupCam) {
+      const dCam = this.camera.clone();
+      dCam.position.set(0, -1.85, -102.5);
+      dCam.lookAt(0, -2.1, -110.0);
+      dCam.updateMatrixWorld(true);
+      this.burialDefeatWarmupCam = dCam;
+    }
+
+    // Staged priority queue:
+    // Stage 0: Scorpion contact shadow (dust/haze shader + atlas) FIRST, then scorpion hero rig.
+    // Stage 1: Area 8 Burial Chamber (Door 5 opening sightline on scorpion defeat).
+    // Stage 2: Area 7 Gallery (far-bay dust, embers, haze, torches, kings).
+    while (!this.scorpionStageQueued && this.scorpionWarmupStage < 3) {
+      this.scorpionStageQueued = true;
+      this.scorpionWarmupTexQueue = [];
+      this.scorpionWarmupTexIndex = 0;
+      this.scorpionWarmupMeshQueue = [];
+      this.scorpionWarmupMeshIndex = 0;
+
+      const queuedTex = new Set<THREE.Texture>();
+      const queuedMeshes = new Set<THREE.Object3D>();
+      const collectTex = (tex: unknown) => {
+        if (!tex || typeof tex !== 'object' || !(tex as THREE.Texture).isTexture) return;
+        const t = tex as THREE.Texture;
+        if (!t.image || this.deferredUploadedTextures.has(t) || queuedTex.has(t)) return;
+        queuedTex.add(t);
+        this.scorpionWarmupTexQueue.push(t);
+      };
+      const collectMatTex = (mat: THREE.Material | null | undefined) => {
+        if (!mat) return;
+        for (const val of Object.values(mat as unknown as Record<string, unknown>)) {
+          collectTex(val);
+        }
+        const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+        if (uniforms && typeof uniforms === 'object') {
+          for (const u of Object.values(uniforms)) {
+            collectTex(u?.value);
+          }
+        }
+      };
+      const enqueueObj = (
+        obj: THREE.Object3D,
+        sliceRoot: THREE.Object3D,
+        camKind: 'fight' | 'defeat',
+      ) => {
+        if ((obj as THREE.Light).isLight) return;
+        const m = obj as THREE.Mesh;
+        if (!m.geometry || !m.material) return;
+        if (Array.isArray(m.material)) {
+          for (const mat of m.material) collectMatTex(mat);
+        } else {
+          collectMatTex(m.material);
+        }
+        if (!this.deferredWarmedMeshes.has(obj) && !queuedMeshes.has(obj)) {
+          queuedMeshes.add(obj);
+          this.scorpionWarmupMeshQueue.push({ root: sliceRoot, mesh: obj, camKind });
+        }
+      };
+
+      if (this.scorpionWarmupStage === 0) {
+        const sSliceRoot = galleryArea?.group ?? scorpionRoot;
+        if (scorpionRoot && sSliceRoot) {
+          // Put scorpion_contact_shadow first so its custom dust/haze shader compiles on frame 1–2.
+          const shadow = scorpionRoot.getObjectByName('scorpion_contact_shadow');
+          if (shadow) enqueueObj(shadow, sSliceRoot, 'fight');
+          scorpionRoot.traverse((obj) => enqueueObj(obj, sSliceRoot, 'fight'));
+        }
+      } else if (this.scorpionWarmupStage === 1) {
+        if (burialArea?.group) {
+          burialArea.group.traverse((obj) => enqueueObj(obj, burialArea.group, 'defeat'));
+        }
+      } else if (this.scorpionWarmupStage === 2) {
+        if (galleryArea?.group) {
+          galleryArea.group.traverse((obj) => enqueueObj(obj, galleryArea.group, 'fight'));
+        }
+      }
+
+      if (this.scorpionWarmupTexQueue.length === 0 && this.scorpionWarmupMeshQueue.length === 0) {
+        this.scorpionWarmupStage = (this.scorpionWarmupStage + 1) as 0 | 1 | 2 | 3;
+        this.scorpionStageQueued = false;
+      }
+    }
+
+    if (this.scorpionWarmupStage === 3) {
+      return false;
+    }
+
+    const r = this.renderer;
+    if (this.scorpionWarmupTexIndex < this.scorpionWarmupTexQueue.length) {
+      const tex = this.scorpionWarmupTexQueue[this.scorpionWarmupTexIndex]!;
+      this.scorpionWarmupTexIndex += 1;
+      if (this.scorpionWarmupTexIndex >= this.scorpionWarmupTexQueue.length) {
+        this.scorpionWarmupTexQueue = [];
+      }
+      if (!this.deferredUploadedTextures.has(tex) && typeof r.initTexture === 'function' && tex.image) {
+        if ((tex as THREE.CompressedTexture).isCompressedTexture && tex.generateMipmaps) {
+          tex.generateMipmaps = false;
+        }
+        try {
+          r.initTexture(tex);
+          this.deferredUploadedTextures.add(tex);
+        } catch {
+          // Non-fatal: falls back to first draw upload.
+        }
+      }
+      this.deferredEventCooldown = 0;
+      return true;
+    }
+
+    const stageSliceSize = Math.max(sliceSize, 4);
+    if (this.scorpionWarmupMeshIndex < this.scorpionWarmupMeshQueue.length) {
+      const batch: THREE.Object3D[] = [];
+      let batchRoot: THREE.Object3D | null = null;
+      let batchCamKind: 'fight' | 'defeat' = 'fight';
+      while (
+        this.scorpionWarmupMeshIndex < this.scorpionWarmupMeshQueue.length &&
+        batch.length < stageSliceSize
+      ) {
+        const entry = this.scorpionWarmupMeshQueue[this.scorpionWarmupMeshIndex]!;
+        if (batchRoot && (entry.root !== batchRoot || entry.camKind !== batchCamKind)) break;
+        this.scorpionWarmupMeshIndex += 1;
+        if (this.deferredWarmedMeshes.has(entry.mesh)) continue;
+        batchRoot = entry.root;
+        batchCamKind = entry.camKind;
+        batch.push(entry.mesh);
+      }
+      if (batch.length > 0 && batchRoot && typeof r.getViewport === 'function') {
+        const targetCam =
+          batchCamKind === 'defeat'
+            ? (this.burialDefeatWarmupCam ?? cam)
+            : (this.scorpionFightWarmupCam ?? cam);
+        this.preuploadMeshSlice(batchRoot, batch, targetCam);
+        this.deferredEventCooldown = 0;
+        return true;
+      }
+    }
+
+    // Current stage finished; advance to next stage on next frame.
+    this.scorpionWarmupStage = (this.scorpionWarmupStage + 1) as 0 | 1 | 2 | 3;
+    this.scorpionStageQueued = false;
+    this.scorpionWarmupTexQueue = [];
+    this.scorpionWarmupMeshQueue = [];
+    return this.scorpionWarmupStage < 3;
   }
 
   /**
@@ -4436,32 +5150,519 @@ export class Engine {
     return false;
   }
 
+  /**
+   * Order 411 / Order 400 (Phase A): Warm Area 9 (`escapeUnit.group`) collapse rubble, falling blocks,
+   * dust sheets, debris sparks, sand cones/curtains/flood, king, night sky, starfield, and
+   * exterior night framing in 1-map / 1-texture / 1-mesh 4x-MSAA slices once `escapeUnit` is ready
+   * (`z <= -72`, pausing through the scorpion fight zone `z in [-97, -92]`, and never running
+   * once `escapeActive` is true so `escape_gallery_start` has zero map flushes and zero post-map
+   * shader recompiles).
+   * Waits for `isEscapeReady()`, drains staged PBR map uploads 1-per-slice BEFORE compiling meshes,
+   * and keys warmed meshes by `${obj.uuid}:${mat.uuid}:${mat.version}` so any post-map
+   * `material.needsUpdate = true` is always compiled in its final state.
+   * Compatible with Order 394 `instanceFrustumCull` (never mutates `InstancedMesh.count`).
+   */
+  private stepEscapeStartWarmup(cam: THREE.Camera, sliceSize: number): boolean {
+    if (this.escapeStartWarmupDone) return false;
+    const blockout = this.blockout;
+    const escapeUnit = blockout?.escapeUnit ?? null;
+    if (!blockout || !escapeUnit) return false;
+
+    const escapeActive = this.walkSim?.state.mechanisms.escapeActive === true;
+    if (escapeActive) return false;
+    const standing = this.lastRoomVisibility?.standingIn ?? [];
+    const walkerZ = this.walkSim?.state.walker.z ?? cam.position.z;
+    const inScorpionFightZone = walkerZ <= -92.0 && walkerZ >= -97.0;
+    if (inScorpionFightZone) return false;
+    const readyForEscapeStart =
+      standing.includes('burial') ||
+      walkerZ <= -72.0 ||
+      cam.position.z <= -72.0;
+    if (!readyForEscapeStart) return false;
+
+    // Order 411: Wait until async hero GLBs (falling_blocks, broken_pillar_drums, doorway_frame,
+    // fractured_lintels, fallen_king_waist_break, sand_flood maps) and prebuilt collapse/night FX
+    // are attached before snapshotting escapeUnit.group.
+    if (typeof escapeUnit.isEscapeReady === 'function' && !escapeUnit.isEscapeReady()) {
+      return false;
+    }
+
+    const r = this.renderer;
+    this.escapeStartWarmedKeys ??= new Set<string>();
+
+    // Order 411: Drain staged PBR map uploads 1 map per slice BEFORE queueing/compiling meshes so
+    // setActive(true) at lift_mask never flushes maps synchronously AND every material is compiled
+    // with its final post-map shader program.
+    if (
+      typeof escapeUnit.stepMapUpload === 'function' &&
+      typeof escapeUnit.isMapUploadQueueEmpty === 'function' &&
+      !escapeUnit.isMapUploadQueueEmpty()
+    ) {
+      if (escapeUnit.stepMapUpload(r)) {
+        this.deferredEventCooldown = 1;
+        return true;
+      }
+    }
+
+    const makeEscapeMeshKey = (obj: THREE.Object3D): string => {
+      const m = obj as THREE.Mesh;
+      const mat = m.material;
+      const matKey = Array.isArray(mat)
+        ? mat.map((item) => `${item?.uuid ?? 'none'}:${item?.version ?? 0}`).join('|')
+        : `${mat?.uuid ?? 'none'}:${mat?.version ?? 0}`;
+      return `${obj.uuid}:${matKey}`;
+    };
+
+    if (!this.escapeStartWarmupQueued) {
+      this.escapeStartWarmupQueued = true;
+      const queuedTex = new Set<THREE.Texture>();
+      const collectTex = (tex: unknown) => {
+        if (!tex || typeof tex !== 'object' || !(tex as THREE.Texture).isTexture) return;
+        const t = tex as THREE.Texture;
+        if (!t.image || this.deferredUploadedTextures.has(t) || queuedTex.has(t)) return;
+        queuedTex.add(t);
+        this.escapeStartWarmupTexQueue.push(t);
+      };
+      const collectMatTex = (mat: THREE.Material | null | undefined) => {
+        if (!mat) return;
+        for (const val of Object.values(mat as unknown as Record<string, unknown>)) {
+          collectTex(val);
+        }
+        const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+        if (uniforms && typeof uniforms === 'object') {
+          for (const u of Object.values(uniforms)) {
+            collectTex(u?.value);
+          }
+        }
+      };
+      escapeUnit.group.traverse((obj) => {
+        if ((obj as THREE.Light).isLight) return;
+        const m = obj as THREE.Mesh;
+        if (!m.geometry || !m.material) return;
+        if (Array.isArray(m.material)) {
+          for (const mat of m.material) collectMatTex(mat);
+        } else {
+          collectMatTex(m.material);
+        }
+        if (!this.escapeStartWarmedKeys.has(makeEscapeMeshKey(obj))) {
+          this.escapeStartWarmupMeshQueue.push(obj);
+        }
+      });
+      if (
+        this.escapeStartWarmupTexQueue.length === 0 &&
+        this.escapeStartWarmupMeshQueue.length === 0
+      ) {
+        this.escapeStartWarmupDone = true;
+        return false;
+      }
+      if (!this.escapeStartWarmupCam) {
+        const eCam = this.camera.clone();
+        eCam.position.set(0, -1.5, -104.0);
+        eCam.lookAt(0, -1.5, -94.0);
+        eCam.updateMatrixWorld(true);
+        this.escapeStartWarmupCam = eCam;
+      }
+    }
+
+    if (this.escapeStartWarmupTexIndex < this.escapeStartWarmupTexQueue.length) {
+      const tex = this.escapeStartWarmupTexQueue[this.escapeStartWarmupTexIndex]!;
+      this.escapeStartWarmupTexIndex += 1;
+      if (this.escapeStartWarmupTexIndex >= this.escapeStartWarmupTexQueue.length) {
+        this.escapeStartWarmupTexQueue = [];
+      }
+      if (!this.deferredUploadedTextures.has(tex) && typeof r.initTexture === 'function' && tex.image) {
+        if ((tex as THREE.CompressedTexture).isCompressedTexture && tex.generateMipmaps) {
+          tex.generateMipmaps = false;
+        }
+        try {
+          r.initTexture(tex);
+          this.deferredUploadedTextures.add(tex);
+        } catch {
+          // Non-fatal: falls back to first draw upload.
+        }
+      }
+      this.deferredEventCooldown = 1;
+      return true;
+    }
+
+    if (this.escapeStartWarmupMeshIndex < this.escapeStartWarmupMeshQueue.length) {
+      const batch: THREE.Object3D[] = [];
+      const batchKeys: string[] = [];
+      while (
+        this.escapeStartWarmupMeshIndex < this.escapeStartWarmupMeshQueue.length &&
+        batch.length < sliceSize
+      ) {
+        const mesh = this.escapeStartWarmupMeshQueue[this.escapeStartWarmupMeshIndex]!;
+        this.escapeStartWarmupMeshIndex += 1;
+        const key = makeEscapeMeshKey(mesh);
+        if (this.escapeStartWarmedKeys.has(key)) continue;
+        batch.push(mesh);
+        batchKeys.push(key);
+      }
+      if (batch.length > 0 && typeof r.getViewport === 'function') {
+        this.preuploadMeshSlice(escapeUnit.group, batch, this.escapeStartWarmupCam ?? cam);
+        for (const key of batchKeys) this.escapeStartWarmedKeys.add(key);
+        this.deferredEventCooldown = 1;
+        return true;
+      }
+    }
+
+    this.escapeStartWarmupDone = true;
+    this.escapeStartWarmupTexQueue = [];
+    this.escapeStartWarmupMeshQueue = [];
+    this.escapeStartWarmupCam = null;
+    return false;
+  }
+
+  /**
+   * Order 400 (Phase B): Warm the night canyon mouth before the player emerges from the tomb
+   * during the escape run (`escapeActive` and approaching Key Room / Bridge / Pillars / Ramp / Front,
+   * `z >= -85`). Uploads any remaining escape/night textures 1-per-slice and draws Area 9 plus
+   * the 8 named exterior night-hooked canyon/sand/horizon groups in 1-mesh 4x-MSAA slices under
+   * night `THREE.Fog(0x091120, 58, 196)` and a canyon-mouth camera pose.
+   */
+  private stepEscapeNightCanyonWarmup(cam: THREE.Camera, sliceSize: number): boolean {
+    if (this.escapeNightCanyonWarmupDone) return false;
+    const blockout = this.blockout;
+    const escapeUnit = blockout?.escapeUnit ?? null;
+    if (!blockout || !escapeUnit) return false;
+
+    const escapeActive = this.walkSim?.state.mechanisms.escapeActive === true;
+    if (!escapeActive) return false;
+
+    const standing = this.lastRoomVisibility?.standingIn ?? [];
+    const walkerZ = this.walkSim?.state.walker.z ?? cam.position.z;
+    const approachingCanyonMouth =
+      walkerZ >= -85 ||
+      cam.position.z >= -85 ||
+      standing.includes('keyroom') ||
+      standing.includes('bridge') ||
+      standing.includes('pillars') ||
+      standing.includes('ramp') ||
+      standing.includes('front') ||
+      standing.includes('camp');
+    if (!approachingCanyonMouth) return false;
+
+    if (!this.escapeNightCanyonWarmupQueued) {
+      this.escapeNightCanyonWarmupQueued = true;
+      preinstallEscapeNightShaderHooks(this.scene);
+      const queuedTex = new Set<THREE.Texture>();
+      const collectTex = (tex: unknown) => {
+        if (!tex || typeof tex !== 'object' || !(tex as THREE.Texture).isTexture) return;
+        const t = tex as THREE.Texture;
+        if (!t.image || this.deferredUploadedTextures.has(t) || queuedTex.has(t)) return;
+        queuedTex.add(t);
+        this.escapeNightCanyonTexQueue.push(t);
+      };
+      const collectMatTex = (mat: THREE.Material | null | undefined) => {
+        if (!mat) return;
+        for (const val of Object.values(mat as unknown as Record<string, unknown>)) {
+          collectTex(val);
+        }
+        const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+        if (uniforms && typeof uniforms === 'object') {
+          for (const u of Object.values(uniforms)) {
+            collectTex(u?.value);
+          }
+        }
+      };
+      const NIGHT_CANYON_OBJECT_NAMES = [
+        'front_slot_canyon_walls',
+        'front_cliff_tie_ins',
+        'front_canyon_court_ground',
+        'front_sand_drifts_hero',
+        'camp_sand_ground',
+        'camp_cliff_ridge',
+        'exterior_desert_far_sand',
+        'exterior_desert_horizon',
+      ] as const;
+      const roots: THREE.Object3D[] = [escapeUnit.group];
+      for (const name of NIGHT_CANYON_OBJECT_NAMES) {
+        const obj = this.scene.getObjectByName(name);
+        if (obj) roots.push(obj);
+      }
+
+      for (const root of roots) {
+        root.traverse((obj) => {
+          if ((obj as THREE.Light).isLight) return;
+          const m = obj as THREE.Mesh;
+          if (!m.geometry || !m.material) return;
+          if (Array.isArray(m.material)) {
+            for (const mat of m.material) collectMatTex(mat);
+          } else {
+            collectMatTex(m.material);
+          }
+          if (!this.escapeNightCanyonWarmedMeshes.has(obj)) {
+            this.escapeNightCanyonMeshQueue.push({ root, mesh: obj });
+          }
+        });
+      }
+
+      if (
+        this.escapeNightCanyonTexQueue.length === 0 &&
+        this.escapeNightCanyonMeshQueue.length === 0
+      ) {
+        this.escapeNightCanyonWarmupDone = true;
+        return false;
+      }
+      if (!this.escapeNightCanyonWarmupCam) {
+        const cCam = this.camera.clone();
+        cCam.position.set(0.05, 0.45, 16.98);
+        cCam.lookAt(2.0, 1.5, 28.0);
+        cCam.updateMatrixWorld(true);
+        this.escapeNightCanyonWarmupCam = cCam;
+      }
+      if (!this.escapeNightCanyonWarmupFog) {
+        this.escapeNightCanyonWarmupFog = new THREE.Fog(0x091120, 58, 196);
+      }
+    }
+
+    const r = this.renderer;
+    if (this.escapeNightCanyonTexIndex < this.escapeNightCanyonTexQueue.length) {
+      const tex = this.escapeNightCanyonTexQueue[this.escapeNightCanyonTexIndex]!;
+      this.escapeNightCanyonTexIndex += 1;
+      if (this.escapeNightCanyonTexIndex >= this.escapeNightCanyonTexQueue.length) {
+        this.escapeNightCanyonTexQueue = [];
+      }
+      if (!this.deferredUploadedTextures.has(tex) && typeof r.initTexture === 'function' && tex.image) {
+        if ((tex as THREE.CompressedTexture).isCompressedTexture && tex.generateMipmaps) {
+          tex.generateMipmaps = false;
+        }
+        try {
+          r.initTexture(tex);
+          this.deferredUploadedTextures.add(tex);
+        } catch {
+          // Non-fatal: falls back to first draw upload.
+        }
+      }
+      this.deferredEventCooldown = 1;
+      return true;
+    }
+
+    if (this.escapeNightCanyonMeshIndex < this.escapeNightCanyonMeshQueue.length) {
+      const batch: THREE.Object3D[] = [];
+      let batchRoot: THREE.Object3D | null = null;
+      while (
+        this.escapeNightCanyonMeshIndex < this.escapeNightCanyonMeshQueue.length &&
+        batch.length < sliceSize
+      ) {
+        const entry = this.escapeNightCanyonMeshQueue[this.escapeNightCanyonMeshIndex]!;
+        if (batchRoot && entry.root !== batchRoot) break;
+        this.escapeNightCanyonMeshIndex += 1;
+        if (this.escapeNightCanyonWarmedMeshes.has(entry.mesh)) continue;
+        batchRoot = entry.root;
+        batch.push(entry.mesh);
+      }
+      if (batch.length > 0 && batchRoot && typeof r.getViewport === 'function') {
+        this.preuploadMeshSlice(
+          batchRoot,
+          batch,
+          this.escapeNightCanyonWarmupCam ?? cam,
+          this.escapeNightCanyonWarmupFog ?? undefined,
+        );
+        for (const mesh of batch) {
+          this.escapeNightCanyonWarmedMeshes.add(mesh);
+        }
+        this.deferredEventCooldown = 1;
+        return true;
+      }
+    }
+
+    this.escapeNightCanyonWarmupDone = true;
+    this.escapeNightCanyonTexQueue = [];
+    this.escapeNightCanyonMeshQueue = [];
+    this.escapeNightCanyonWarmupCam = null;
+    this.escapeNightCanyonWarmupFog = null;
+    return false;
+  }
+
+  /**
+   * Order 401: Warm open Tomb Front door/doorway (Area 2 hidden meshes), Entry Ramp (Area 3),
+   * and through-doorway Hall of Pillars (Area 4 sightline meshes kept by Order 394's
+   * doorwayPortalCull) while approaching the Tomb Front (z <= 26 or standing in 'front'/'ramp')
+   * before the seal opens. Uploads textures 1/slice and draws meshes 2/slice into the 1x1
+   * 4x-MSAA isXRRenderTarget target using a doorway/ramp warmup camera (0, 0.2, 4.5).
+   */
+  private stepTombSealWarmup(cam: THREE.Camera, sliceSize: number): boolean {
+    if (this.tombSealWarmupDone) return false;
+    const blockout = this.blockout;
+    if (!blockout) return false;
+    const standing = this.lastRoomVisibility?.standingIn ?? [];
+    const walkerZ = this.walkSim?.state.walker.z ?? cam.position.z;
+    const nearFront =
+      standing.includes('front') ||
+      standing.includes('ramp') ||
+      walkerZ <= 26 ||
+      cam.position.z <= 26;
+    if (!nearFront) return false;
+
+    const rampArea = blockout.areas.get('3');
+    if (!rampArea) return false;
+
+    if (!this.tombSealWarmupQueued) {
+      this.tombSealWarmupQueued = true;
+      const queuedTex = new Set<THREE.Texture>();
+      const collectTex = (tex: unknown) => {
+        if (!tex || typeof tex !== 'object' || !(tex as THREE.Texture).isTexture) return;
+        const t = tex as THREE.Texture;
+        if (!t.image || this.deferredUploadedTextures.has(t) || queuedTex.has(t)) return;
+        queuedTex.add(t);
+        this.tombSealWarmupTexQueue.push(t);
+      };
+      const collectMatTex = (mat: THREE.Material | null | undefined) => {
+        if (!mat) return;
+        for (const val of Object.values(mat as unknown as Record<string, unknown>)) {
+          collectTex(val);
+        }
+        const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+        if (uniforms && typeof uniforms === 'object') {
+          for (const u of Object.values(uniforms)) {
+            collectTex(u?.value);
+          }
+        }
+      };
+      const enqueueArea = (
+        areaGroup: THREE.Object3D,
+        predicate: (obj: THREE.Object3D) => boolean,
+      ) => {
+        areaGroup.traverse((obj) => {
+          if ((obj as THREE.Light).isLight) return;
+          const m = obj as THREE.Mesh;
+          if (!m.geometry || !m.material) return;
+          if (!predicate(obj)) return;
+          if (Array.isArray(m.material)) {
+            for (const mat of m.material) collectMatTex(mat);
+          } else {
+            collectMatTex(m.material);
+          }
+          if (!this.deferredWarmedMeshes.has(obj)) {
+            this.tombSealWarmupMeshQueue.push({ root: areaGroup, mesh: obj });
+          }
+        });
+      };
+
+      // 1. Area 2 (Tomb Front): hidden/masked open-door & seal meshes not already drawn
+      const frontArea = blockout.areas.get('2');
+      if (frontArea) {
+        enqueueArea(frontArea.group, (obj) => !obj.visible || obj.layers.mask === 0);
+      }
+
+      // 2. Area 3 (Entry Ramp): ALL visible & hidden meshes (never skip layers.mask !== 0)
+      enqueueArea(rampArea.group, () => true);
+
+      // 3. Area 4 (Hall of Pillars): meshes intersecting the open-doorway / entry-ramp sightline
+      //    (|x| <= 10.5) that Order 394's doorwayPortalCull keeps visible at seal open and ramp entry
+      const pillarsArea = blockout.areas.get('4');
+      if (pillarsArea) {
+        const tmpBox = new THREE.Box3();
+        enqueueArea(pillarsArea.group, (obj) => {
+          if (obj instanceof THREE.InstancedMesh) {
+            if (!obj.boundingBox) return true;
+            tmpBox.copy(obj.boundingBox).applyMatrix4(obj.matrixWorld);
+            if (tmpBox.isEmpty()) return true;
+            return tmpBox.min.x <= 10.5 && tmpBox.max.x >= -10.5;
+          }
+          const geom = (obj as THREE.Mesh).geometry;
+          if (!geom) return false;
+          if (!geom.boundingBox) geom.computeBoundingBox();
+          if (!geom.boundingBox || geom.boundingBox.isEmpty()) return true;
+          tmpBox.copy(geom.boundingBox).applyMatrix4(obj.matrixWorld);
+          if (tmpBox.isEmpty()) return true;
+          return tmpBox.min.x <= 10.5 && tmpBox.max.x >= -10.5;
+        });
+      }
+
+      if (this.tombSealWarmupTexQueue.length === 0 && this.tombSealWarmupMeshQueue.length === 0) {
+        this.tombSealWarmupDone = true;
+        return false;
+      }
+      if (!this.tombSealWarmupCam) {
+        const sealCam = this.camera.clone();
+        sealCam.position.set(0, 0.2, 4.5);
+        sealCam.lookAt(0, -1.5, -18.0);
+        sealCam.updateMatrixWorld(true);
+        this.tombSealWarmupCam = sealCam;
+      }
+    }
+
+    const r = this.renderer;
+    if (this.tombSealWarmupTexIndex < this.tombSealWarmupTexQueue.length) {
+      let uploadedCount = 0;
+      while (
+        this.tombSealWarmupTexIndex < this.tombSealWarmupTexQueue.length &&
+        uploadedCount < 2
+      ) {
+        const tex = this.tombSealWarmupTexQueue[this.tombSealWarmupTexIndex]!;
+        this.tombSealWarmupTexIndex += 1;
+        if (!this.deferredUploadedTextures.has(tex) && typeof r.initTexture === 'function' && tex.image) {
+          if ((tex as THREE.CompressedTexture).isCompressedTexture && tex.generateMipmaps) {
+            tex.generateMipmaps = false;
+          }
+          try {
+            r.initTexture(tex);
+            this.deferredUploadedTextures.add(tex);
+            uploadedCount += 1;
+          } catch {
+            // Non-fatal: falls back to first draw upload.
+          }
+        }
+      }
+      if (this.tombSealWarmupTexIndex >= this.tombSealWarmupTexQueue.length) {
+        this.tombSealWarmupTexQueue = [];
+        this.tombSealWarmupTexIndex = 0;
+      }
+      this.deferredEventCooldown = 0;
+      return true;
+    }
+
+    const sealMeshSlice = Math.max(sliceSize, 4);
+    if (this.tombSealWarmupMeshIndex < this.tombSealWarmupMeshQueue.length) {
+      const batch: THREE.Object3D[] = [];
+      let batchRoot: THREE.Object3D | null = null;
+      while (
+        this.tombSealWarmupMeshIndex < this.tombSealWarmupMeshQueue.length &&
+        batch.length < sealMeshSlice
+      ) {
+        const entry = this.tombSealWarmupMeshQueue[this.tombSealWarmupMeshIndex]!;
+        if (batchRoot && entry.root !== batchRoot) break;
+        this.tombSealWarmupMeshIndex += 1;
+        if (this.deferredWarmedMeshes.has(entry.mesh)) continue;
+        batchRoot = entry.root;
+        batch.push(entry.mesh);
+      }
+      if (this.tombSealWarmupMeshIndex >= this.tombSealWarmupMeshQueue.length) {
+        this.tombSealWarmupMeshQueue = [];
+        this.tombSealWarmupMeshIndex = 0;
+      }
+      if (batch.length > 0 && batchRoot && typeof r.getViewport === 'function') {
+        this.preuploadMeshSlice(batchRoot, batch, this.tombSealWarmupCam ?? cam);
+        this.deferredEventCooldown = 0;
+        return true;
+      }
+    }
+
+    this.tombSealWarmupDone = true;
+    this.tombSealWarmupTexQueue = [];
+    this.tombSealWarmupTexIndex = 0;
+    this.tombSealWarmupMeshQueue = [];
+    this.tombSealWarmupMeshIndex = 0;
+    this.tombSealWarmupCam = null;
+    return false;
+  }
+
   private preuploadMeshSlice(
     root: THREE.Object3D,
     meshes: readonly THREE.Object3D[],
     cam: THREE.Camera,
+    overrideFog?: THREE.Fog | null,
+    skipAsyncCompile = false,
   ): void {
     const r = this.renderer;
-    const hiddenSiblings: THREE.Object3D[] = [];
-    let cur: THREE.Object3D | null = root;
-    while (cur && cur.parent) {
-      const parent: THREE.Object3D = cur.parent;
-      for (const sib of parent.children) {
-        if (sib === cur || !sib.visible || (sib as THREE.Light).isLight) continue;
-        let hasLight = false;
-        sib.traverse((n: THREE.Object3D) => {
-          if ((n as THREE.Light).isLight) hasLight = true;
-        });
-        if (hasLight) continue;
-        sib.visible = false;
-        hiddenSiblings.push(sib);
-      }
-      cur = parent === this.scene ? null : parent;
-    }
-
+    const WARMUP_LAYER = 30;
     const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
     const savedMatVis: Array<{ mat: THREE.Material; visible: boolean }> = [];
     const savedLayers: Array<{ obj: THREE.Object3D; mask: number }> = [];
+    const savedLightLayers: Array<{ obj: THREE.Object3D; mask: number }> = [];
     const savedCull: Array<{ obj: THREE.Object3D; frustumCulled: boolean }> = [];
     const revealMat = (mat: THREE.Material | null | undefined) => {
       if (mat && !mat.visible) {
@@ -4485,10 +5686,8 @@ export class Engine {
         savedVis.push({ obj: mesh, visible: false });
         mesh.visible = true;
       }
-      if (mesh.layers.mask === 0) {
-        savedLayers.push({ obj: mesh, mask: 0 });
-        mesh.layers.mask = 1;
-      }
+      savedLayers.push({ obj: mesh, mask: mesh.layers.mask });
+      mesh.layers.enable(WARMUP_LAYER);
       if (mesh.frustumCulled) {
         savedCull.push({ obj: mesh, frustumCulled: true });
         mesh.frustumCulled = false;
@@ -4516,9 +5715,24 @@ export class Engine {
     const prevShadowAuto = r.shadowMap ? r.shadowMap.autoUpdate : false;
     const prevSkipEnv = this.scene.userData.skipEnvCapture;
     const prevSceneOnBeforeRender = this.scene.onBeforeRender;
+    const prevFog = this.scene.fog;
+    const prevCamLayerMask = cam?.layers?.mask;
     try {
       if (r.xr) r.xr.enabled = false;
+      if (overrideFog !== undefined) this.scene.fog = overrideFog;
       this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true);
+      // Order 402: Enable WARMUP_LAYER ONLY on active visible lights + the exact `meshes` in this
+      // slice so `r.render()` draws literally ONLY `meshes` (never sibling rooms with lights or
+      // other visible meshes inside `root`) while preserving the exact K=14 XR lighting state.
+      if (cam?.layers) {
+        this.scene.traverseVisible((obj) => {
+          if ((obj as THREE.Light).isLight) {
+            savedLightLayers.push({ obj, mask: obj.layers.mask });
+            obj.layers.enable(WARMUP_LAYER);
+          }
+        });
+        cam.layers.set(WARMUP_LAYER);
+      }
       r.setRenderTarget(null);
       r.toneMapping = THREE.CustomToneMapping;
       r.toneMappingExposure = this.sampler.exposure;
@@ -4526,15 +5740,42 @@ export class Engine {
       if (r.shadowMap) r.shadowMap.autoUpdate = false;
       this.scene.userData.skipEnvCapture = true;
       this.scene.onBeforeRender = () => {};
-      // Order 369 + 386: Keep real color/depth write masks and draw each tiny 2-mesh deferred
-      // slice once into the 1x1 4x-MSAA render target (warming cold-cache 4x-MSAA GPU PSOs for
-      // Pillars, Oil Fire, Gallery, etc.) while r.xr.enabled = false keeps XR eyes untouched.
       if (!this.stereoWarmupRt) {
         try {
           this.stereoWarmupRt = createStereoWarmupTarget(r);
         } catch {
           this.stereoWarmupRt = null;
         }
+      }
+      if (this.inSession && !skipAsyncCompile && typeof r.compileAsync === 'function') {
+        if (this.stereoWarmupRt && typeof r.setRenderTarget === 'function') {
+          r.setRenderTarget(this.stereoWarmupRt);
+        }
+        const pending = {
+          root,
+          meshes: [...meshes],
+          cam,
+          overrideFog,
+          ready: false,
+        };
+        this.pendingSliceCompile = pending;
+        const promises: Promise<unknown>[] = [];
+        for (const mesh of meshes) {
+          try {
+            promises.push(Promise.resolve(r.compileAsync(mesh, cam, this.scene)).catch(() => undefined));
+          } catch {
+            // Non-fatal: falls back to synchronous draw once ready.
+          }
+        }
+        Promise.all(promises).then(
+          () => {
+            pending.ready = true;
+          },
+          () => {
+            pending.ready = true;
+          },
+        );
+        return;
       }
       if (this.stereoWarmupRt && typeof r.setRenderTarget === 'function') {
         r.setRenderTarget(this.stereoWarmupRt);
@@ -4557,6 +5798,13 @@ export class Engine {
     } catch {
       // Non-fatal: falls back to first draw.
     } finally {
+      this.scene.fog = prevFog;
+      if (cam?.layers && prevCamLayerMask !== undefined) {
+        cam.layers.mask = prevCamLayerMask;
+      }
+      for (let i = savedLightLayers.length - 1; i >= 0; i--) {
+        savedLightLayers[i]!.obj.layers.mask = savedLightLayers[i]!.mask;
+      }
       this.scene.onBeforeRender = prevSceneOnBeforeRender;
       this.pointLightPool?.restore();
       r.autoClear = prevAutoClear;
@@ -4580,9 +5828,6 @@ export class Engine {
       }
       for (let i = savedVis.length - 1; i >= 0; i--) {
         savedVis[i]!.obj.visible = savedVis[i]!.visible;
-      }
-      for (let i = hiddenSiblings.length - 1; i >= 0; i--) {
-        hiddenSiblings[i]!.visible = true;
       }
     }
   }

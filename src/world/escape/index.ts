@@ -146,8 +146,10 @@ export interface EscapeUnitResult {
     hostRoot: THREE.Object3D,
     options?: EscapeInPassWarmupOptions,
   ) => void;
+  readonly isEscapeReady?: () => boolean;
   readonly isMapUploadQueueEmpty: () => boolean;
   readonly getMapUploadPendingCount: () => number;
+  readonly stepMapUpload?: (renderer?: THREE.WebGLRenderer | null) => boolean;
   readonly flushMapUploads: (renderer?: THREE.WebGLRenderer | null) => void;
   readonly setEscapeProgress: (p: number) => void;
   readonly setTombFrontCollapseProgress?: (p: number | null) => void;
@@ -1119,8 +1121,10 @@ export function buildEscapeUnit(options: EscapeBuildOptions = {}): EscapeUnitRes
     daylightShaftCoreMesh: geom.daylightShaftCoreMesh,
     escapeReady,
     attachInPassWarmup,
+    isEscapeReady: () => stagedMapsAllEnqueued && (!options.stageMapUploads || inPassWarmup !== null),
     isMapUploadQueueEmpty: () => (stagedMapQueue ? stagedMapQueue.isEmpty() : true),
     getMapUploadPendingCount: () => (stagedMapQueue ? stagedMapQueue.getPendingCount() : 0),
+    stepMapUpload: (renderer?: THREE.WebGLRenderer | null) => (stagedMapQueue ? stagedMapQueue.stepOne(renderer) : false),
     flushMapUploads: (renderer?: THREE.WebGLRenderer | null) => {
       stagedMapQueue?.flush(renderer);
     },

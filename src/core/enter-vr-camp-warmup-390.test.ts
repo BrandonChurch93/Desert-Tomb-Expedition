@@ -135,7 +135,7 @@ describe('Order 390: camp-first early Enter VR + post-entry sliced interior warm
     expect(fakeEngine.headsetWarmedObjects.has(interiorGroup)).toBe(false);
   });
 
-  it('enqueuePostEntryEventWarmup feeds room textures/meshes and Gallery phases, and stepDeferredEventWarmup drains across multiple arrivals', () => {
+  it('enqueuePostEntryEventWarmup feeds room textures/meshes and Gallery phases, and stepDeferredEventWarmup drains across multiple arrivals', async () => {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 200);
 
@@ -219,8 +219,10 @@ describe('Order 390: camp-first early Enter VR + post-entry sliced interior warm
     expect(fakeEngine.deferredEventTexQueue).toContain(texA);
     expect(fakeEngine.deferredEventMeshQueue.length).toBe(1);
 
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 12; i++) {
       fakeEngine.stepDeferredEventWarmup();
+      await Promise.resolve();
+      await Promise.resolve();
     }
     expect(initTextures).toContain(texA);
     expect(fakeEngine.deferredEventTexQueue.length).toBe(0);
@@ -238,8 +240,10 @@ describe('Order 390: camp-first early Enter VR + post-entry sliced interior warm
     expect(fakeEngine.deferredGalleryLightSumPending).toBe(true);
     expect(fakeEngine.deferredGalleryPostEnvPending).toBe(true);
 
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 24; i++) {
       fakeEngine.stepDeferredEventWarmup();
+      await Promise.resolve();
+      await Promise.resolve();
     }
     expect(initTextures).toContain(texG);
     expect(renderCalls).toBeGreaterThan(rendersBeforeGallery);

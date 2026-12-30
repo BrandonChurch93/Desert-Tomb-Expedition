@@ -155,7 +155,10 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
       loadTexture(texLoader, HANDS_SLEEVE_MAP_URLS.cuffHemAlbedo, THREE.SRGBColorSpace, 4),
       loadTexture(texLoader, HANDS_SLEEVE_MAP_URLS.cuffHemNormal, THREE.NoColorSpace, 2),
     ]).then(([albedo, normal, orm, sleeveAlbedo, sleeveNormal, sleeveRoughness, cuffHemAlbedo, cuffHemNormal]) => {
-      const material = new THREE.MeshPhysicalMaterial({
+      // Order 395: Use MeshStandardMaterial instead of MeshPhysicalMaterial so first-person stereo
+      // hands skip physical-BRDF/sheen branches while keeping identical look via our custom warm
+      // Fresnel skin-wrap in onBeforeCompile.
+      const material = new THREE.MeshStandardMaterial({
         name: 'explorer_hands_mpfb_pbr',
         // Merge 172 + Order 193 polish: hands_albedo_playable.webp contains dark blotchy streaks across the hand
         // dorsum and heavy baked ORM AO (p50 R=98/255). Keep albedo tint clean, soften normalScale & aoMapIntensity,
@@ -170,11 +173,7 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
         roughness: 1.0,
         metalnessMap: orm,
         metalness: 1.0,
-        specularIntensity: 0.40,
         envMapIntensity: 0.85,
-        sheen: 0.24,
-        sheenRoughness: 0.65,
-        sheenColor: new THREE.Color('#ecc2a2'),
         vertexColors: true,
       });
       // held beside the flame: keep ruled HANDS_UNDER_BASKET_SHARE (0.46) & knee (0.58); moderate chromaKeep (0.64) preserves natural skin tone under #ff9838
@@ -229,7 +228,9 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
         t.magFilter = THREE.LinearFilter;
         t.needsUpdate = true;
       }
-      const canvasCuffMaterial = new THREE.MeshPhysicalMaterial({
+      // Order 395: Matte woven khaki linen (roughness 0.93, metalness 0.0) uses MeshStandardMaterial
+      // instead of MeshPhysicalMaterial, matching leatherCuffMaterial below with identical look.
+      const canvasCuffMaterial = new THREE.MeshStandardMaterial({
         name: 'explorer_cuff_canvas_pbr',
         // Q3 Trial 49: sun-baked warm desert-khaki expedition linen (replaces dark muddy olive-brown in daylight)
         color: new THREE.Color('#b2a284'),
@@ -239,7 +240,6 @@ function getSharedHandsMaterial(detail: HandMapDetail = 'film'): Promise<SharedH
         roughnessMap: sleeveRoughness,
         roughness: 0.93,
         metalness: 0.0,
-        specularIntensity: 0.06,
         envMapIntensity: 0.14,
         vertexColors: true,
       });
@@ -1334,7 +1334,11 @@ export async function loadMpfbHandModel(
 
   const tmpEuler = new THREE.Euler();
   const tmpVec = new THREE.Vector3();
+  const tmpVec2 = new THREE.Vector3();
   const tmpQuat = new THREE.Quaternion();
+  const SPLAY_TORCH: readonly number[] = [0.018, 0.005, -0.005, -0.016];
+  const SPLAY_PRYBAR: readonly number[] = [0.044, 0.012, -0.016, -0.046];
+  const SPLAY_DEFAULT: readonly number[] = [0.04, 0.01, -0.015, -0.04];
 
   const setBoneDelta = (name: string, rx: number, ry: number, rz: number): void => {
     const bone = bones.get(name);
@@ -1345,15 +1349,16 @@ export async function loadMpfbHandModel(
     bone.quaternion.copy(rest).multiply(tmpQuat);
   };
 
+  let lastAppliedPose: HandGripPose | null = null;
   const applyPose = (pose: HandGripPose): void => {
+    if (pose === lastAppliedPose) return;
+    lastAppliedPose = pose;
     // A torch or a pry bar stands upright in the fist. The MPFB hand rests palm down, so for these two grips the
     // hand is rolled about the forearm until the palm faces inward and the thumb is on top, and turned a little
     // toward the eye: the curled fingers and the thumb then wrap the handle on the side the player sees. The
     // turn is about the grip's own centre, so the handle stays in the fist. The tool mount does not move.
     if (pose === 'torch' || pose === 'prybar') {
-      group.rotation.set(UPRIGHT_GRIP_PITCH, sgn * UPRIGHT_GRIP_YAW, -sgn * UPRIGHT_GRIP_ROLL, 'XYZ');
       tmpVec.set(sgn * -UPRIGHT_GRIP_CENTRE[0], UPRIGHT_GRIP_CENTRE[1], UPRIGHT_GRIP_CENTRE[2]);
-      group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
       // Measured contact offset so palm & fingers close onto shaft/bar with zero gap and zero interpenetration
       if (pose === 'torch') {
         // Q3 Trial 5b: seat left hand snugly on stitched leather wrap so curled fingertips hug the handle without sticking out
@@ -1363,7 +1368,8 @@ export async function loadMpfbHandModel(
           -sgn * (UPRIGHT_GRIP_ROLL + 0.14),
           'XYZ',
         );
-        group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
+        tmpVec2.copy(tmpVec).applyEuler(group.rotation);
+        group.position.copy(tmpVec).sub(tmpVec2);
         group.position.x += sgn * 0.002;
         group.position.y += -0.068;
         group.position.z += 0.011;
@@ -1375,7 +1381,8 @@ export async function loadMpfbHandModel(
           -sgn * (UPRIGHT_GRIP_ROLL + 0.14),
           'XYZ',
         );
-        group.position.copy(tmpVec).sub(tmpVec.clone().applyEuler(group.rotation));
+        tmpVec2.copy(tmpVec).applyEuler(group.rotation);
+        group.position.copy(tmpVec).sub(tmpVec2);
         group.position.x += sgn * 0.017;
         group.position.y += -0.026;
         group.position.z += 0.011;
@@ -1386,7 +1393,7 @@ export async function loadMpfbHandModel(
     }
     const spec = MPFB_GRIP_SPECS[pose];
     // Natural snug finger grouping on torch & prybar shafts; slight prybar splay lets inter-finger creases read cleanly
-    const splay = pose === 'torch' ? [0.018, 0.005, -0.005, -0.016] : pose === 'prybar' ? [0.044, 0.012, -0.016, -0.046] : [0.04, 0.01, -0.015, -0.04];
+    const splay = pose === 'torch' ? SPLAY_TORCH : pose === 'prybar' ? SPLAY_PRYBAR : SPLAY_DEFAULT;
     for (let i = 0; i < FINGER_NAMES.length; i++) {
       const f = FINGER_NAMES[i];
       setBoneDelta(`${f}_01_${suffix}`, spec.f01[i], 0, sgn * splay[i]);

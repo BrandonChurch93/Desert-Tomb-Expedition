@@ -1940,14 +1940,17 @@ export function buildExplorerHand(options: ExplorerHandOptions): ExplorerHandAss
     }
   });
 
+  const fingerList = [index, middle, ring, pinky] as const;
+  let gripApplied = false;
   const setGrip = (pose: HandGripPose): void => {
+    if (gripApplied && pose === currentPose) return;
+    gripApplied = true;
     currentPose = pose;
     const preset = GRIP_PRESETS[pose];
-    const list = [index, middle, ring, pinky];
-    for (let i = 0; i < list.length; i++) {
+    for (let i = 0; i < fingerList.length; i++) {
       // Negative X rotation curls fingers downward into the palm (-Y)
-      list[i].base.rotation.set(-preset.fingersBase[i], 0, 0);
-      list[i].mid.rotation.set(-preset.fingersMid[i], 0, 0);
+      fingerList[i].base.rotation.set(-preset.fingersBase[i], 0, 0);
+      fingerList[i].mid.rotation.set(-preset.fingersMid[i], 0, 0);
     }
     thumb.base.rotation.set(
       -preset.thumbBase[0],
@@ -2075,6 +2078,24 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
   root.add(rightTuck);
   markBuilt(root, 'explorer_hands_pair');
 
+  const ZERO_TUCK = {
+    tuck: 0,
+    forwardTuck: 0,
+    offsetX: 0,
+    offsetY: 0,
+    offsetZ: 0,
+    rotX: 0,
+    rotY: 0,
+    rotZ: 0,
+    minClearanceM: Infinity,
+    forwardClearanceM: Infinity,
+  } as const;
+  const lastTuckMatrix = new Float64Array(16);
+  let lastTuckValid = false;
+  let lastLx = 0, lastLy = 0, lastLz = 0;
+  let lastRx = 0, lastRy = 0, lastRz = 0;
+  let lastSuppressLeft = false, lastSuppressRight = false;
+  let lastLeftVis = false, lastRightVis = false;
   const baseUpdateMatrixWorld = THREE.Group.prototype.updateMatrixWorld;
   root.updateMatrixWorld = function updateHandsPairMatrixWorld(force?: boolean): void {
     // Update root's own world matrix first so camera-space probes reflect the latest camera pose.
@@ -2094,61 +2115,67 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
       const nb = typeof anc.userData?.escapeNightBlend === 'number' ? anc.userData.escapeNightBlend : 0;
       setHeldMetalNightBlend(nb);
 
-      syncDynamicStoneObstacles(this);
       const suppressLeft = this.userData?.suppressLeftWallTuck === true;
       const suppressRight = this.userData?.suppressRightWallTuck === true;
-      const zeroTuck = {
-        tuck: 0,
-        forwardTuck: 0,
-        offsetX: 0,
-        offsetY: 0,
-        offsetZ: 0,
-        rotX: 0,
-        rotY: 0,
-        rotZ: 0,
-        minClearanceM: Infinity,
-        forwardClearanceM: Infinity,
-      };
-      const rawLeft = suppressLeft
-        ? zeroTuck
-        : computeHandWallTuck(
-            this.matrixWorld,
-            'left',
-            left.root.position.x,
-            left.root.position.y,
-            left.root.position.z,
-          );
-      const rawRight = suppressRight
-        ? zeroTuck
-        : computeHandWallTuck(
-            this.matrixWorld,
-            'right',
-            right.root.position.x,
-            right.root.position.y,
-            right.root.position.z,
-          );
-      const [l, r] = enforceHandPairSeparation(
-        rawLeft,
-        rawRight,
-        left.root.position.x,
-        right.root.position.x,
-      );
-      if (suppressLeft) {
-        leftTuck.position.set(0, 0, 0);
-        leftTuck.rotation.set(0, 0, 0);
-      } else {
-        leftTuck.position.set(l.offsetX, l.offsetY, l.offsetZ);
-        leftTuck.rotation.set(l.rotX, l.rotY, l.rotZ);
+      const leftVis = left.root.visible;
+      const rightVis = right.root.visible;
+      const lx = left.root.position.x, ly = left.root.position.y, lz = left.root.position.z;
+      const rx = right.root.position.x, ry = right.root.position.y, rz = right.root.position.z;
+      const mw = this.matrixWorld.elements;
+      let sameAsLast =
+        lastTuckValid &&
+        suppressLeft === lastSuppressLeft &&
+        suppressRight === lastSuppressRight &&
+        leftVis === lastLeftVis &&
+        rightVis === lastRightVis &&
+        lx === lastLx && ly === lastLy && lz === lastLz &&
+        rx === lastRx && ry === lastRy && rz === lastRz;
+      if (sameAsLast) {
+        for (let i = 0; i < 16; i++) {
+          if (mw[i] !== lastTuckMatrix[i]) {
+            sameAsLast = false;
+            break;
+          }
+        }
       }
+      if (!sameAsLast) {
+        lastTuckValid = true;
+        for (let i = 0; i < 16; i++) lastTuckMatrix[i] = mw[i];
+        lastSuppressLeft = suppressLeft;
+        lastSuppressRight = suppressRight;
+        lastLeftVis = leftVis;
+        lastRightVis = rightVis;
+        lastLx = lx; lastLy = ly; lastLz = lz;
+        lastRx = rx; lastRy = ry; lastRz = rz;
 
-      if (suppressRight) {
-        rightTuck.position.set(0, 0, 0);
-        rightTuck.rotation.set(0, 0, 0);
-      } else {
-        rightTuck.position.set(r.offsetX, r.offsetY, r.offsetZ);
-        rightTuck.rotation.set(r.rotX, r.rotY, r.rotZ);
+        syncDynamicStoneObstacles(this);
+        const skipLeft = suppressLeft || !leftVis;
+        const skipRight = suppressRight || !rightVis;
+        const rawLeft = skipLeft
+          ? ZERO_TUCK
+          : computeHandWallTuck(this.matrixWorld, 'left', lx, ly, lz);
+        const rawRight = skipRight
+          ? ZERO_TUCK
+          : computeHandWallTuck(this.matrixWorld, 'right', rx, ry, rz);
+        const [l, r] = enforceHandPairSeparation(rawLeft, rawRight, lx, rx);
+        if (skipLeft) {
+          leftTuck.position.set(0, 0, 0);
+          leftTuck.rotation.set(0, 0, 0);
+        } else {
+          leftTuck.position.set(l.offsetX, l.offsetY, l.offsetZ);
+          leftTuck.rotation.set(l.rotX, l.rotY, l.rotZ);
+        }
+
+        if (skipRight) {
+          rightTuck.position.set(0, 0, 0);
+          rightTuck.rotation.set(0, 0, 0);
+        } else {
+          rightTuck.position.set(r.offsetX, r.offsetY, r.offsetZ);
+          rightTuck.rotation.set(r.rotX, r.rotY, r.rotZ);
+        }
       }
     } else {
+      lastTuckValid = false;
       leftTuck.position.set(0, 0, 0);
       leftTuck.rotation.set(0, 0, 0);
       rightTuck.position.set(0, 0, 0);

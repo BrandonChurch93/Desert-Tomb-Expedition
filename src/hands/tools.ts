@@ -684,7 +684,7 @@ export function evaluateDoorSealGate(
  * Wrap long floating world-space messages into at most two balanced centered lines so wide cues
  * (like the Gallery Scorpion cue) stay well inside each Quest 3 eye's stereo FOV at 1.0–1.5 m.
  */
-export function wrapFloatingMessageLines(text: string, maxCharsPerLine = 46): string[] {
+export function wrapFloatingMessageLines(text: string, maxCharsPerLine = 32): string[] {
   const trimmed = text.trim();
   if (trimmed.length <= maxCharsPerLine) return [trimmed];
   const semi = trimmed.indexOf('; ');

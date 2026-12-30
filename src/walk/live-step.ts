@@ -20,7 +20,7 @@ import {
 } from './desktopEncounter';
 import { TREASURY_AMPHORAE, TREASURY_AREA_ID, TREASURY_CHESTS, TREASURY_GOLD_HEAP } from '../world/treasury/spec';
 import { keepOnCampSand } from '../world/camp/campSandEdge';
-import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
+import { campHiddenCrateToolM, campMapDropsOnTable, campMapWinsPress, carryCampMap, dropCampMap, isCampMapHeld, takeCampMap } from '../world/camp/campMap';
 import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
 import { CAMP_CRATE_BAR_TOUCH_M, CAMP_LAMP_TOUCH_M, campLampPressLights } from '../world/camp/campTouchUse';
 import { clearReadDistanceM, showBlockedPressWords, showWrongToolWords, tidyPressWords } from './press-words';
@@ -1026,8 +1026,8 @@ function handInWorldActionTouchRadius(s: FullWalkState, by: LiveHand): boolean {
     if (!m.dartStonePressed && isToolWithWalker(s.tools.inventory.prybar, false) && !isOnRampTrapStone(pos[0], pos[2]) && distToBox3d(RAMP_TRAP_STONE.centre, RAMP_TRAP_STONE.size, at) <= CAMP_CRATE_BAR_TOUCH_M) return true;
   }
   if (s.areaId === '4' && m.pillarsOilLit && !m.sunBeamHitsSeal && PILLARS_MIRRORS.some((mr, i) => !m.mirrorsAligned[i] && (distToBox3d(mr.centre, mr.size, at) <= HAND_REACH_M || dist3d(at, mr.centre) <= 0.7))) return true;
-  if (s.areaId === '5' && !m.bridgeChainPulled && distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, at) <= BRIDGE_CHAIN_HAND_REACH_M) return true;
-  if (s.areaId === '6' && ((hasHeldLitTorch(s) && KEYROOM_TORCHES.some((t, i) => !m.keyRoomWallTorchesLit[i] && dist3d(at, t.flamePos) <= KEYROOM_WALL_TORCH_TOUCH_M)) || (m.keyRoomTrapActive && !m.keyRoomGearsJammed && s.tools.inventory.prybar.location === (by.hand === 'main' ? 'main_hand' : 'other_hand') && (dist3d(at, KEYROOM_GEAR_RECESS.largeGearCenter) <= KEYROOM_GEAR_RECESS.largeGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15 || dist3d(at, KEYROOM_GEAR_RECESS.smallGearCenter) <= KEYROOM_GEAR_RECESS.smallGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15)) || (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && s.tools.inventory.prybar.location === 'gear_recess' && dist3d(at, s.tools.positions.prybar) <= KEYROOM_PRYBAR_PULL_HAND_REACH_M))) return true;
+  if (s.areaId === '5' && !m.bridgeChainPulled && (distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, at) <= (by.useOnly ? 0.95 : BRIDGE_CHAIN_HAND_REACH_M) || (by.useOnly && Math.hypot(1.8 - pos[0], -55.4 - pos[2]) <= 1.4))) return true;
+  if (s.areaId === '6' && ((hasHeldLitTorch(s) && KEYROOM_TORCHES.some((t, i) => !m.keyRoomWallTorchesLit[i] && dist3d(at, t.flamePos) <= KEYROOM_WALL_TORCH_TOUCH_M)) || (m.keyRoomTrapActive && !m.keyRoomGearsJammed && ((by.useOnly && isToolWithWalker(s.tools.inventory.prybar, false) && Math.hypot(-1.9 - pos[0], -68.8 - pos[2]) < 2.2) || (s.tools.inventory.prybar.location === (by.hand === 'main' ? 'main_hand' : 'other_hand') && (dist3d(at, KEYROOM_GEAR_RECESS.largeGearCenter) <= KEYROOM_GEAR_RECESS.largeGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15 || dist3d(at, KEYROOM_GEAR_RECESS.smallGearCenter) <= KEYROOM_GEAR_RECESS.smallGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15)))) || (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && s.tools.inventory.prybar.location === 'gear_recess' && dist3d(at, s.tools.positions.prybar) <= KEYROOM_PRYBAR_PULL_HAND_REACH_M))) return true;
   if (
     s.areaId === '7' &&
     ((hasCarriedLitTorch(s) && GALLERY_TORCHES.some((t, i) => !m.galleryTorchesLit[i] && isWithinGalleryTorchTouch(at, t))) ||
@@ -1139,6 +1139,9 @@ function pressLive(
     let bestDist = by ? HAND_REACH_M : DESKTOP_PICKUP_REACH_M;
     let beltId: ToolId | null = null;
     let beltDist = HAND_REACH_M;
+    const preferBeltPrybar =
+      (s.areaId === '6' && s.mechanisms.keyRoomTrapActive && !s.mechanisms.keyRoomGearsJammed) ||
+      (s.areaId === '7' && s.mechanisms.scorpionEmerged && !s.mechanisms.scorpionDefeated && !s.mechanisms.escapeActive);
     for (const id of ALL_TOOL_IDS) {
       const t = s.tools.inventory[id];
       if (t.location === 'camp_crate' && opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools()) {
@@ -1191,7 +1194,13 @@ function pressLive(
         ? Math.hypot(tp[0] - by.at[0], tp[1] - by.at[1], tp[2] - by.at[2])
         : Math.hypot(tp[0] - pos[0], tp[2] - pos[2]);
       if (isBelt) {
-        if (d < beltDist) { beltDist = d; beltId = id; }
+        if (preferBeltPrybar && id === 'prybar' && d < HAND_REACH_M) {
+          beltDist = -1;
+          beltId = 'prybar';
+        } else if (d < beltDist) {
+          beltDist = d;
+          beltId = id;
+        }
       } else if (d < bestDist) { bestDist = d; bestId = id; }
     }
     // The loose map on the camp table (or where it was let go) is taken like a tool when it is the nearest thing.
@@ -1246,7 +1255,9 @@ function pressLive(
         }
       } else {
         const wasInHolder = bestId === 'torch' && (s.tools.torchHolderId !== null || s.tools.inventory.torch.location === 'door_seal_holder');
+        const wasCrateDiscOnDesktop = !by && bestId === 'disc' && s.tools.inventory.disc.location === 'camp_crate';
         if (by && wasInHolder) takeTorchFromHolder(s.tools, by.hand);
+        else if (wasCrateDiscOnDesktop) holsterTool(s.tools, 'disc');
         else pickUpTool(s.tools, bestId, by ? by.hand : undefined);
         s.tools.doorSealMessages = [];
         stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright, by?.headHeightM);
@@ -1455,15 +1466,23 @@ function pressLive(
       }
     } else if (
       !m.bridgeChainPulled &&
-      distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, by.at) <= BRIDGE_CHAIN_HAND_REACH_M
+      (distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, by.at) <= (by.useOnly ? 0.95 : BRIDGE_CHAIN_HAND_REACH_M) ||
+        (by.useOnly && dist2d(1.8, -55.4) <= 1.4))
     ) {
       sim.performAction({ kind: 'action', action: 'pull_bridge_chain', targetStateId: 'bridge_extended' });
       return { action: 'pull_bridge_chain', detail: 'Pulled blade bridge chain' };
     }
   }
 
-  // 7. Area 6 (Key Room): jam gears with pry bar, or pull wedged pry bar free once slabs are fully up (Ruling 538sf)
-  if (!by && s.areaId === '6' && m.keyRoomTrapActive && !m.keyRoomGearsJammed && dist2d(-1.9, -68.8) < 3.5) {
+  // 7. Area 6 (Key Room): jam gears with pry bar, or pull wedged pry bar free once slabs are fully up (Ruling 538sf; Order 396 controller trigger)
+  if (
+    s.areaId === '6' &&
+    m.keyRoomTrapActive &&
+    !m.keyRoomGearsJammed &&
+    (!by
+      ? dist2d(-1.9, -68.8) < 3.5
+      : by.useOnly && (dist2d(-1.9, -68.8) < 2.2 || dist3d(by.at, [-2.4, -2.0, -68.9]) <= 1.2))
+  ) {
     const ok = sim.performAction({ kind: 'action', action: 'jam_gears', targetStateId: 'keyroom_unlocked' });
     return ok
       ? { action: 'jam_gears', detail: 'Jammed key room gears with pry bar' }
@@ -1523,7 +1542,8 @@ function pressLive(
       const torchCloser = nearTorch !== null && Math.hypot(pos[0] - nearTorch.x, pos[2] - nearTorch.z) < scorpionDist;
       const prybarLoc = s.tools.inventory.prybar.location;
       const hasPrybar = prybarLoc === 'main_hand' || prybarLoc === 'other_hand' || prybarLoc === 'rides_at';
-      if (!nearTorch || (hasPrybar && !torchCloser)) {
+      const holdingPrybarInThisHand = prybarLoc === (by.hand === 'main' ? 'main_hand' : 'other_hand');
+      if (!nearTorch || holdingPrybarInThisHand || (hasPrybar && !torchCloser)) {
         const ok = sim.performAction({ kind: 'action', action: 'strike_scorpion' });
         if (!ok) return { action: 'strike_scorpion_blocked', detail: 'Missing: prybar' };
         if (m.scorpionDefeated) {
@@ -1703,7 +1723,10 @@ export const RAMP_BRAZIER_HAND_TEXT = 'Touch torch to brazier.';
 export const PILLARS_OIL_TROUGH_CONTROLLER_TEXT = 'Pull trigger or touch torch to oil trough.';
 export const PILLARS_OIL_TROUGH_HAND_TEXT = 'Touch torch to oil trough.';
 export const BRIDGE_OIL_BASIN_TOUCH_TEXT = 'Touch torch to oil basin.';
-export const KEYROOM_GEARS_TOUCH_TEXT = 'Touch pry bar to gears.';
+export const KEYROOM_GEARS_CONTROLLER_TEXT = 'Pull trigger or touch pry bar to gears.';
+export const KEYROOM_GEARS_HAND_TEXT = 'Touch pry bar to gears.';
+export const WALL_TORCH_CONTROLLER_TEXT = 'Pull trigger or touch torch to wall torch.';
+export const WALL_TORCH_HAND_TEXT = 'Touch torch to wall torch.';
 
 export function formatSessionInteractionPrompt(
   msg: WorldMessagePlacement,
@@ -1735,9 +1758,18 @@ export function formatSessionInteractionPrompt(
       text: BRIDGE_OIL_BASIN_TOUCH_TEXT,
     };
   }
+  if (msg.thing === 'torch' && msg.text === 'Light wall torch' && inputKind === 'controller') {
+    return {
+      ...msg,
+      text: WALL_TORCH_CONTROLLER_TEXT,
+    };
+  }
   if (msg.thing === 'prybar') {
     if (msg.text === 'Jam gears with pry bar') {
-      return { ...msg, text: KEYROOM_GEARS_TOUCH_TEXT };
+      return {
+        ...msg,
+        text: inputKind === 'hand' ? KEYROOM_GEARS_HAND_TEXT : KEYROOM_GEARS_CONTROLLER_TEXT,
+      };
     }
     if (inputKind === 'hand' && msg.text === 'Press stone with pry bar') {
       return { ...msg, text: RAMP_STONE_HAND_HINT_TEXT };
@@ -1843,24 +1875,41 @@ export function liveInteractionPrompts(
   if (!inSession && state.areaId === '1' && !m.escapeActive) {
     if (campLampPressLights(state.tools, w)) {
       addDesktopCentered('torch', 'E: Light torch at lantern');
-    } else if (campCrateContestDistance(m, state.tools.inventory, w) < Number.POSITIVE_INFINITY) {
-      addDesktopCentered('prybar', 'E: Pry open supply crate');
     } else {
-      let bestCrateTool: ToolId | null = null;
-      let bestCrateDist = 3.2;
-      for (const id of ['torch', 'prybar', 'disc'] as const) {
-        if (state.tools.inventory[id].location !== 'camp_crate') continue;
+      let bestTool: ToolId | null = null;
+      let bestToolDist = 3.2;
+      for (const id of ALL_TOOL_IDS) {
+        const loc = state.tools.inventory[id].location;
+        if (loc !== 'camp_crate' && loc !== 'ground') continue;
         const tp = state.tools.positions[id];
         const d = Math.hypot(tp[0] - w.x, tp[2] - w.z);
-        if (d < bestCrateDist) {
-          bestCrateDist = d;
-          bestCrateTool = id;
+        if (d < bestToolDist) {
+          bestToolDist = d;
+          bestTool = id;
         }
       }
-      if (bestCrateTool === 'torch') addDesktopCentered('torch', 'E: Take torch');
-      else if (bestCrateTool === 'prybar') addDesktopCentered('prybar', 'E: Take pry bar');
-      else if (bestCrateTool === 'disc') addDesktopCentered('disc', 'E: Take sun disc (to satchel)');
+      const crateDist = campCrateContestDistance(m, state.tools.inventory, w);
+      const mapRivalM = Math.min(bestTool ? bestToolDist : Number.POSITIVE_INFINITY, crateDist);
+      if (campMapWinsPress(m, w, mapRivalM)) {
+        addDesktopCentered('prybar', 'E: Take camp map');
+      } else if (bestTool === 'torch') {
+        addDesktopCentered('torch', 'E: Take torch');
+      } else if (bestTool === 'prybar') {
+        addDesktopCentered('prybar', 'E: Take pry bar');
+      } else if (bestTool === 'disc') {
+        addDesktopCentered(
+          'disc',
+          state.tools.inventory.disc.location === 'camp_crate'
+            ? 'E: Take sun disc (to satchel)'
+            : 'E: Take sun disc',
+        );
+      } else if (crateDist < Number.POSITIVE_INFINITY) {
+        addDesktopCentered('prybar', 'E: Pry open supply crate');
+      }
     }
+  }
+  if (!inSession && !m.escapeActive && isCampMapHeld(m)) {
+    addDesktopCentered('prybar', campMapDropsOnTable(m, w) ? 'Q: Lay map on table' : 'Q: Drop camp map', 1.4);
   }
   const atClosedFrontDoor =
     !m.doorSunDiscTurned &&
@@ -2275,15 +2324,16 @@ export function liveInteractionPrompts(
         emitScorpionNote(SCORPION_APPROACH_STRIKE_TEXT);
       }
     } else if (!m.burialOilLit && Math.abs(w.x) <= 1.25 && w.z <= -102.5) {
+      const doorwayOilZ = Math.min(-105.375, w.z - 1.25);
       if (hasHeldLitTorch(state)) {
-        add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
+        add('torch', 'E: Light oil channel', 0, -2.0, doorwayOilZ, 4.0);
       } else if (
         state.tools.inventory.torch.lit &&
         state.tools.inventory.torch.location === 'rides_at' &&
         state.tools.torchHolderId === null
       ) {
         if (inSession) {
-          add('torch', 'Squeeze belt for torch to light oil channel', -0.25, -2.5, -105.375, 4.0);
+          add('torch', 'Squeeze belt for torch to light oil channel', 0, -2.0, doorwayOilZ, 4.0);
         } else {
           addDesktopCentered('torch', 'Hold your lit torch to light the oil channel', 0.4, 'leftBehind');
         }
@@ -2367,10 +2417,11 @@ export function liveInteractionPrompts(
           if (isNearBurialOilChannel(w.x, w.z)) {
             if (!inSession) {
               addDesktopCentered('torch', 'E: Light oil channel');
-            } else if (w.z < -106.5) {
-              add('torch', 'E: Light oil channel', 0, -2.0, frontPromptZ, 4.0);
             } else {
-              add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375, 3.8);
+              // Order 404: keep the oil-channel prompt centered >= 1.25 m ahead across the entire doorway-to-dais walk
+              // (previously pinned at z = -105.375 for z >= -106.5, putting it 55 deg off-view at z=-105.2 and 158 deg behind at z=-106).
+              const oilPromptZ = w.z < -106.5 ? frontPromptZ : Math.min(-105.375, w.z - 1.25);
+              add('torch', 'E: Light oil channel', 0, -2.0, oilPromptZ, 4.0);
             }
           } else {
             emitBurialNote('Light the oil channel by the doorway first');

@@ -5,7 +5,7 @@ import { buildLayoutColliders } from '../scenes/colliders';
 import { GALLERY_TORCHES } from '../world/gallery/spec';
 import {
   formatSessionInteractionPrompt,
-  KEYROOM_GEARS_TOUCH_TEXT,
+  KEYROOM_GEARS_HAND_TEXT,
   liveInteractionPrompts,
   liveNumbers,
 } from './live-step';
@@ -92,7 +92,7 @@ describe('Order 406: tracked-hands first-time player pass (Pillars far door -> B
     holsterTool(s.tools, 'prybar');
 
     const prompts = handPrompts(sim);
-    const jam = prompts.find((p) => p.text === KEYROOM_GEARS_TOUCH_TEXT);
+    const jam = prompts.find((p) => p.text === KEYROOM_GEARS_HAND_TEXT);
     expect(jam).toBeDefined();
     // Placed on the west gear wall (x = -2.45), not directly on top of the player at x = -1.9
     expect(jam!.worldPosition[0]).toBeLessThan(-2.2);
@@ -130,43 +130,42 @@ describe('Order 406: tracked-hands first-time player pass (Pillars far door -> B
     expect((Math.atan2(galDy, galHoriz) * 180) / Math.PI).toBeLessThanOrEqual(15);
   });
 
-  it('4. Releasing a tracked-hand tap-pinch after striking the scorpion keeps held tools instead of dropping them', () => {
+  it('4. Releasing a tracked-hand tap-pinch after pulling the Blade Bridge chain keeps held tools instead of dropping them', () => {
     const sim = new WalkSimulation(42);
     const s = sim.state;
     const rig = newSessionRigState();
-    s.areaId = '7';
-    s.walker.x = 0;
+    s.areaId = '5';
+    s.walker.x = 1.2;
     s.walker.y = -3.5;
-    s.walker.z = -89.0;
-    s.mechanisms.scorpionEmerged = true;
-    s.mechanisms.scorpionPosition = [0, -3.5, -91.5];
+    s.walker.z = -55.4;
+    s.walker.yaw = 0;
     pickUpTool(s.tools, 'prybar', 'main');
-    holsterTool(s.tools, 'prybar');
     pickUpTool(s.tools, 'torch', 'other');
     s.tools.inventory.torch.lit = true;
 
-    // Tap-pinch with left hand (holding lit torch) to strike scorpion while pry bar rides on belt, then release
-    stepSessionFrame(sim, COLLIDERS, LIVE, SESS, rig, makeHandSample([-0.2, 1.3, -0.4], [0.2, 1.1, -0.3], 0, 0), 1);
-    const strike = stepSessionFrame(
+    // Tap-pinch with right hand (holding pry bar) to pull the Blade Bridge chain, then release
+    stepSessionFrame(sim, COLLIDERS, LIVE, SESS, rig, makeHandSample([-0.2, 1.1, -0.3], [0.55, 1.2, 0.0], 1, 0), 1);
+    const pull = stepSessionFrame(
       sim,
       COLLIDERS,
       LIVE,
       SESS,
       rig,
-      makeHandSample([-0.2, 1.3, -0.4], [0.2, 1.1, -0.3], 1, 0),
+      makeHandSample([-0.2, 1.1, -0.3], [0.55, 1.2, 0.0], 1, 1),
       1,
     );
-    expect(strike.actions.some((a) => a.action === 'strike_scorpion')).toBe(true);
+    expect(pull.actions.some((a) => a.action === 'pull_bridge_chain')).toBe(true);
     const rel = stepSessionFrame(
       sim,
       COLLIDERS,
       LIVE,
       SESS,
       rig,
-      makeHandSample([-0.2, 1.3, -0.4], [0.2, 1.1, -0.3], 0, 0),
+      makeHandSample([-0.2, 1.1, -0.3], [0.55, 1.2, 0.0], 1, 0),
       1,
     );
     expect(rel.actions.some((a) => a.action === 'drop')).toBe(false);
+    expect(s.tools.inventory.prybar.location).toBe('main_hand');
     expect(s.tools.inventory.torch.location).toBe('other_hand');
   });
 });

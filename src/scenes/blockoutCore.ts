@@ -16,6 +16,7 @@
 // Deterministic: seeded PRNG only, no wall clock, no Math.random.
 
 import * as THREE from 'three';
+import { capTreePlayableTextures } from '../utils/playableTextureCap';
 import {
   flushPendingResumableTasks,
   runSerializedLiveBuild,
@@ -34,6 +35,10 @@ import {
   RESTART_WORDS_HAND,
   RESTART_WORDS_HAND_HANDS_FULL,
 } from '../walk/live-restart';
+import {
+  CAMP_LAMP_CONTROLLER_WORDS,
+  CAMP_LAMP_TOUCH_WORDS,
+} from '../world/camp/campLampTouchWords';
 import {
   collectMeshInventory,
   syncStandInFlags,
@@ -604,7 +609,7 @@ export class BlockoutSceneCore {
         ['gallery_kings_near', -28.0],
         ['gallery_scorpion', -20.0],
         ['burial', -62.0],
-        ['escape', -95.0],
+        ['escape', -68.0],
         ['gallery_kings_far', -36.0],
       ] as const) {
         this.deferredGroups.set(id, {
@@ -1199,6 +1204,9 @@ export class BlockoutSceneCore {
             }
             this.mechanismsSync = res.sync;
             this.disposables.push(res);
+            if (this.deferInterior) {
+              capTreePlayableTextures(this.root, { maxDim: 512 });
+            }
             return res;
           })
         : Promise.resolve({
@@ -1231,6 +1239,9 @@ export class BlockoutSceneCore {
     entry.promise = run.then(
       () => {
         const markReady = (): void => {
+          if (this.deferInterior && !this.disposed) {
+            capTreePlayableTextures(this.root, { maxDim: 512 });
+          }
           entry.status.ready = true;
           entry.status.failed = false;
           entry.status.readyAtMs = Math.round(this.simTimeS * 1000);
@@ -1413,6 +1424,8 @@ export class BlockoutSceneCore {
     }[] = [
       { thing: 'torch', text: 'E: Light wall torch' },
       { thing: 'torch', text: 'Light wall torch' },
+      { thing: 'torch', text: 'Pull trigger or touch torch to wall torch.' },
+      { thing: 'torch', text: 'Pinch to light wall torch' },
       { thing: 'torch', text: 'E: Light oil channel' },
       { thing: 'torch', text: 'Light oil channel' },
       { thing: 'prybar', text: 'E: Strike scorpion with pry bar' },
@@ -1437,6 +1450,23 @@ export class BlockoutSceneCore {
       { thing: 'torch', kind: 'take', text: 'Pull trigger or touch torch to brazier.', strongShadow: true },
       { thing: 'torch', kind: 'take', text: 'Touch torch to brazier.', strongShadow: true },
       { thing: 'torch', kind: 'take', text: 'Q: Stand torch in holder', strongShadow: false },
+      { thing: 'torch', kind: 'take', text: 'E: Light torch at lantern', strongShadow: false },
+      { thing: 'torch', kind: 'take', text: 'E: Take torch', strongShadow: false },
+      { thing: 'prybar', kind: 'take', text: 'E: Take pry bar', strongShadow: false },
+      { thing: 'disc', kind: 'take', text: 'E: Take sun disc (to satchel)', strongShadow: false },
+      { thing: 'disc', kind: 'take', text: 'E: Take sun disc', strongShadow: false },
+      { thing: 'prybar', kind: 'take', text: 'E: Take camp map', strongShadow: false },
+      { thing: 'prybar', kind: 'take', text: 'E: Pry open supply crate', strongShadow: false },
+      { thing: 'prybar', kind: 'take', text: 'Q: Lay map on table', strongShadow: false },
+      { thing: 'prybar', kind: 'take', text: 'Q: Drop camp map', strongShadow: false },
+      { thing: 'prybar', kind: 'take', text: 'Q: Drop camp map', strongShadow: true },
+      { thing: 'prybar', kind: 'take', text: 'E: Pry open chest', strongShadow: true },
+      { thing: 'prybar', kind: 'take', text: 'Pry open chest', strongShadow: true },
+      { thing: 'prybar', kind: 'take', text: 'E: Take gold scorpion jewel', strongShadow: true },
+      { thing: 'prybar', kind: 'take', text: 'Squeeze to take the gold scorpion jewel.', strongShadow: true },
+      { thing: 'prybar', kind: 'take', text: 'Pinch to take the gold scorpion jewel.', strongShadow: true },
+      { thing: 'brush', kind: 'take', text: 'E: Brush carved wall', strongShadow: true },
+      { thing: 'brush', kind: 'take', text: 'Brush carved wall', strongShadow: true },
       { thing: 'torch', kind: 'leftBehind', text: 'Your torch is still at the camp.', strongShadow: true },
       { thing: 'prybar', kind: 'leftBehind', text: 'Your pry bar is still at the camp.', strongShadow: true },
       { thing: 'disc', kind: 'leftBehind', text: 'Your sun disc is still at the camp.', strongShadow: true },
@@ -1455,11 +1485,15 @@ export class BlockoutSceneCore {
       { thing: 'torch', text: 'Touch torch to oil basin.' },
       { thing: 'prybar', text: 'E: Pull bridge chain' },
       { thing: 'prybar', text: 'Pull bridge chain' },
+      { thing: 'prybar', text: 'Squeeze to pull bridge chain' },
+      { thing: 'prybar', text: 'Pinch to pull bridge chain' },
       { thing: 'key', text: 'E: Take the tomb key' },
       { thing: 'key', text: 'Take the tomb key' },
       { thing: 'key', text: 'Squeeze to take the tomb key.' },
       { thing: 'prybar', text: 'E: Jam gears with pry bar' },
       { thing: 'prybar', text: 'Jam gears with pry bar' },
+      { thing: 'prybar', text: 'Pull trigger or touch pry bar to gears.' },
+      { thing: 'prybar', text: 'Touch pry bar to gears.' },
       { thing: 'prybar', text: 'E: Take pry bar — doors stay open' },
       { thing: 'prybar', text: 'Squeeze to take pry bar — doors stay open' },
       { thing: 'prybar', text: 'Pinch to take pry bar — doors stay open' },
@@ -1489,6 +1523,68 @@ export class BlockoutSceneCore {
     return warmed;
   }
 
+  /**
+   * Order 395: Pre-builds and GPU-uploads the grab/pinch/touch prompt sprites shown on
+   * hands-only (and controller) camp arrival, camp torch pickup, and early interior play
+   * so no CanvasTexture + mipmap chain builds on the first hands-only frames.
+   */
+  prewarmHandTrackingPromptSprites(renderer?: THREE.WebGLRenderer): boolean {
+    if (this.disposed) return false;
+    const prompts: Array<{
+      thing: WorldMessagePlacement['thing'];
+      text: string;
+      kind?: WorldMessagePlacement['kind'];
+      strongShadow?: boolean;
+    }> = [
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Pinch thumb to middle finger to turn.' },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Bring hand to waist and release to belt tool.' },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: CAMP_LAMP_TOUCH_WORDS },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: CAMP_LAMP_CONTROLLER_WORDS },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Pinch to take torch' },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Squeeze to take torch' },
+      { thing: 'brush', kind: 'take', strongShadow: true, text: 'Pinch to take brush' },
+      { thing: 'brush', kind: 'take', strongShadow: true, text: 'Squeeze to take brush' },
+      { thing: 'prybar', kind: 'take', strongShadow: true, text: 'Pinch to take pry bar' },
+      { thing: 'prybar', kind: 'take', strongShadow: true, text: 'Squeeze to take pry bar' },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Pinch to take sun disc' },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Squeeze to take sun disc' },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Pinch to take camp map' },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Squeeze to take camp map' },
+      { thing: 'key', kind: 'take', strongShadow: true, text: 'Pinch to take tomb key' },
+      { thing: 'key', kind: 'take', strongShadow: true, text: 'Squeeze to take tomb key' },
+      { thing: 'mask', kind: 'take', strongShadow: true, text: 'Pinch to lift golden mask' },
+      { thing: 'mask', kind: 'take', strongShadow: true, text: 'Squeeze to lift golden mask' },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Step round the raised stone in the floor.' },
+    ];
+    let warmed = false;
+    for (const entry of prompts) {
+      const ok = this.prewarmMessageSprite({
+        thing: entry.thing,
+        kind: entry.kind ?? 'take',
+        text: entry.text,
+        worldPosition: [0, 1.5, 50.0],
+        atReadingDistance: true,
+        strongShadow: entry.strongShadow ?? true,
+        style: MESSAGE_VISUAL_STYLE,
+        opacity: 1,
+      });
+      if (ok) warmed = true;
+    }
+    if (renderer && typeof renderer.initTexture === 'function') {
+      for (const sprite of this.messageSprites.values()) {
+        const tex = (sprite.material as THREE.SpriteMaterial | undefined)?.map;
+        if (tex && tex.image) {
+          try {
+            renderer.initTexture(tex);
+          } catch {
+            // Non-fatal: falls back to first draw upload.
+          }
+        }
+      }
+    }
+    return warmed;
+  }
+
   private async warmupWorldMessageSpriteUnderOverlay(): Promise<void> {
     if (!this.prepareDeferredObject || this.disposed) return;
 
@@ -1507,6 +1603,7 @@ export class BlockoutSceneCore {
         if (this.prewarmMessageSprite(msg)) warmedAny = true;
       }
       if (this.prewarmGalleryPromptSprites()) warmedAny = true;
+      if (this.prewarmHandTrackingPromptSprites()) warmedAny = true;
     }
 
     if (warmedAny) return;
@@ -1862,6 +1959,7 @@ export class BlockoutSceneCore {
     onProgress?: (fraction: number) => void,
     isInSession?: () => boolean,
     onCampReady?: () => Promise<void> | void,
+    isEventBusy?: () => boolean,
   ): Promise<void> {
     if (!this.deferInterior || this.disposed) {
       if (!this.disposed && onCampReady) {
@@ -1879,27 +1977,29 @@ export class BlockoutSceneCore {
     let completed = 0;
     onProgress?.(0);
 
-    // Order 390: Load `camp_extras` first solo so Dig Camp gets 100% of the pipe and
-    // `onCampReady` can warm Camp + unlock Enter VR immediately, before interior rooms load.
-    try {
-      await this.triggerGroupById('camp_extras', null);
-    } catch (err) {
-      console.warn('[prepare] group "camp_extras" failed during pre-headset prep:', err);
-    }
-    if (this.disposed) return;
-    completed = 1;
-    onProgress?.(completed / total);
+    // Order 390 + 402: When an early-entry `onCampReady` hook is supplied, load `camp_extras`
+    // first solo so Dig Camp gets 100% of the pipe and Enter VR unlocks immediately; otherwise
+    // launch all 6 parallel workers from index 0 behind the loading card.
+    let nextIdx = 0;
     if (onCampReady) {
+      const preEntryGroups = ['camp_extras'] as const;
+      for (const id of preEntryGroups) {
+        try {
+          await this.triggerGroupById(id, null);
+        } catch (err) {
+          console.warn(`[prepare] group "${id}" failed during pre-headset prep:`, err);
+        }
+        if (this.disposed) return;
+        completed += 1;
+        onProgress?.(completed / total);
+      }
       await onCampReady();
+      if (this.disposed) return;
+      nextIdx = preEntryGroups.length;
     }
-    if (this.disposed) return;
-
-    let nextIdx = 1;
-    // Order 390: Once `onCampReady` unlocks Enter VR, the player can enter VR at any moment.
-    // Launching 6 parallel workers here would leave 6 GLB parses/builds in flight that land
-    // concurrently during the first XR walk frames (and finish out of walk order). Use 1 worker
-    // in exact WALK_PREFETCH_ORDER whenever early Enter VR is active or already in session,
-    // yielding between groups so no walk freeze returns.
+    // Order 390 + 402: Once `onCampReady` unlocks Enter VR, use 1 worker in exact
+    // WALK_PREFETCH_ORDER, yielding between groups and pausing while gameplay events play
+    // (`isEventBusy`) so a deferred room build never lands on an active event frame.
     const workerCount =
       onCampReady || isInSession?.() ? 1 : Math.min(6, Math.max(1, total - nextIdx));
     const worker = async (workerId: number): Promise<void> => {
@@ -1908,6 +2008,13 @@ export class BlockoutSceneCore {
         const idx = nextIdx++;
         if (idx >= total) return;
         const id = groups[idx];
+        // Wait out any active gameplay event before starting the next room's build.
+        let eventWaitFrames = 0;
+        while (isInSession?.() && isEventBusy?.() && !this.disposed && eventWaitFrames < 180) {
+          eventWaitFrames += 1;
+          await yieldAnimationFrame();
+        }
+        if (this.disposed) return;
         try {
           await this.triggerGroupById(id, null);
         } catch (err) {
@@ -1998,6 +2105,115 @@ export class BlockoutSceneCore {
     if (z <= -103.5) {
       void this.triggerGroupById('escape', z);
     }
+    // Order 397: Release GPU textures & geometries of distant areas the current place no longer needs.
+    this.releaseUnusedAreasForZ(z);
+  }
+
+  /**
+   * Order 397: Releases GPU resources (textures, geometries, materials) of areas left far behind
+   * so a Quest browser tab never keeps all 10 areas resident simultaneously.
+   * Safe for both forward descent (rebuilds on demand if the walker returns) and Escape (releases
+   * flooded rooms permanently behind the runner while restoring Escape-path rooms ahead).
+   */
+  releaseUnusedAreasForZ(z: number, escapeActive: boolean = this.lastEscapeActive): string[] {
+    if (!this.deferInterior || this.disposed || !Number.isFinite(z)) return [];
+    const released: string[] = [];
+
+    if (!escapeActive) {
+      if (z <= -55.0 && this.releaseAreaUnit('1')) released.push('1');
+      if (z <= -62.0 && this.releaseAreaUnit('4b')) released.push('4b');
+      if (z <= -76.0) {
+        if (this.releaseAreaUnit('2')) released.push('2');
+        if (this.releaseAreaUnit('3')) released.push('3');
+      }
+      if (z <= -104.0 && this.releaseAreaUnit('4')) released.push('4');
+
+      // On-demand restore if walker backtracks toward an earlier area
+      if (z >= 25.0 && !this.campUnit) this.rebuildCampArea();
+      if (z >= -10.0 && !this.frontUnit) this.rebuildFrontArea();
+      if (z >= -20.0 && !this.rampUnit && this.loadedModules.ramp) this.buildRampArea();
+      if (z >= -52.0 && !this.pillarsUnit && this.loadedModules.pillars) this.buildPillarsArea();
+      if (z >= -48.0 && !this.treasuryUnit && this.loadedModules.treasury) this.buildTreasuryArea();
+    } else {
+      // During Escape (running from z=-114 toward +z): ensure ahead rooms are resident,
+      // and permanently release flooded rooms behind the runner.
+      if (!this.pillarsUnit && this.loadedModules.pillars && z < -12.0) this.buildPillarsArea();
+      if (!this.rampUnit && this.loadedModules.ramp && z < 16.0) this.buildRampArea();
+      if (!this.frontUnit) this.rebuildFrontArea();
+
+      if (z >= -100.0 && this.releaseAreaUnit('8')) released.push('8');
+      if (z >= -70.0 && this.releaseAreaUnit('7')) released.push('7');
+      if (z >= -58.0 && this.releaseAreaUnit('6')) released.push('6');
+      if (z >= -44.0 && this.releaseAreaUnit('5')) released.push('5');
+      if (z >= -12.0 && this.releaseAreaUnit('4')) released.push('4');
+      if (z >= 16.0 && this.releaseAreaUnit('3')) released.push('3');
+    }
+
+    return released;
+  }
+
+  private rebuildCampArea(): void {
+    const area = this.areaById.get('1');
+    if (!area || this.campUnit) return;
+    const camp = buildCampUnit({
+      seed: this.seed,
+      onOpenCrateReady: () => this.onCampOpenCrateReady(),
+    });
+    (this as { campUnit: CampUnitResult }).campUnit = camp;
+    this.disposables.push(camp);
+    const meshes = markBuiltTree(camp.group, { areaId: area.id, unit: area.unit });
+    const lights = collectLights(camp.group);
+    this.replaceAreaEntry(area.id, camp.group, meshes, lights);
+  }
+
+  private rebuildFrontArea(): void {
+    const area = this.areaById.get('2');
+    if (!area || this.frontUnit) return;
+    const front = buildFrontUnit({ seed: this.seed });
+    (this as { frontUnit: FrontUnitResult }).frontUnit = front;
+    this.disposables.push(front);
+    const meshes = markBuiltTree(front.group, { areaId: area.id, unit: area.unit });
+    const lights = collectLights(front.group);
+    this.refs.tombDoorSlab = front.entrySlab;
+    this.refs.tombDoorBaseY = front.entrySlab.position.y;
+    this.replaceAreaEntry(area.id, front.group, meshes, lights);
+  }
+
+  private releaseAreaUnit(areaId: '1' | '2' | '3' | '4' | '4b' | '5' | '6' | '7' | '8'): boolean {
+    const unitFieldMap = {
+      '1': 'campUnit',
+      '2': 'frontUnit',
+      '3': 'rampUnit',
+      '4': 'pillarsUnit',
+      '4b': 'treasuryUnit',
+      '5': 'bridgeUnit',
+      '6': 'keyroomUnit',
+      '7': 'galleryUnit',
+      '8': 'burialUnit',
+    } as const;
+    const field = unitFieldMap[areaId];
+    const self = this as unknown as Record<string, { dispose?: () => void; group?: THREE.Group } | undefined>;
+    const unit = self[field];
+    if (!unit) return false;
+
+    const entry = this.areas.get(areaId);
+    if (entry?.group?.parent) {
+      entry.group.parent.remove(entry.group);
+    } else if (unit.group?.parent) {
+      unit.group.parent.remove(unit.group);
+    }
+
+    try {
+      unit.dispose?.();
+    } catch {
+      // ignore disposal errors on partially loaded units
+    }
+    const idx = this.disposables.indexOf(unit as { dispose(): void });
+    if (idx !== -1) this.disposables.splice(idx, 1);
+
+    this.areas.delete(areaId);
+    self[field] = undefined;
+    return true;
   }
 
   /** Read-only status of live-mode deferred asset groups (empty array in eager/capture mode). */
@@ -3047,8 +3263,8 @@ export class BlockoutSceneCore {
   step(tick: number, dt = 1 / 60): void {
     const t = Number.isFinite(tick) && Number.isFinite(dt) ? tick * dt : 0;
     this.simTimeS = t;
-    this.campUnit.update(t);
-    this.frontUnit.update(t);
+    this.campUnit?.update(t);
+    this.frontUnit?.update(t);
     this.rampUnit?.update(t);
     this.pillarsUnit?.update(t);
     this.treasuryUnit?.update(t);
@@ -3304,6 +3520,7 @@ export class BlockoutSceneCore {
     articulatedDesktop = false,
     scorpionWarded = false,
   ): void {
+    this.lastEscapeActive = m.escapeActive === true;
     // Area 1 (camp): the loose map lies where the walk has it, or goes with the hand that holds it
     this.campUnit?.setMap(m.campMapLocation, m.campMapPosition, m.campMapYaw);
     this.campUnit?.setCrateLids(m.campCrateLidsOpen);
