@@ -75,15 +75,17 @@ describe('gallery floor mist (made model and maps)', () => {
 
   it('lays nothing where no card was handed in', () => {
     const air = createGalleryAir(7);
+    const mesh = air.group.getObjectByName('gallery_floor_mist') as THREE.Mesh;
+    expect(mesh.userData.part).toBe('floor_mist');
+    expect(mesh.geometry.getAttribute('position')).toBeUndefined();
+    const meta = mesh.userData.mistCards as Map<string, { hasGeometry: boolean }>;
     for (const name of NAMES) {
-      const mesh = air.group.getObjectByName(name) as THREE.Mesh;
-      expect(mesh.userData.part, name).toBe('floor_mist');
-      expect(mesh.geometry.getAttribute('position'), name).toBeUndefined();
+      expect(meta.get(name)?.hasGeometry, name).toBe(false);
     }
     air.dispose();
   });
 
-  it('draws each made card from its own tiles, lit by the torches and moved by the clock alone', () => {
+  it('draws all made cards in one merged mesh from their own tiles, lit by the torches and moved by the clock alone', () => {
     const { nodes } = readModel();
     const shape = new THREE.Texture();
     const density = new THREE.Texture();
@@ -91,29 +93,40 @@ describe('gallery floor mist (made model and maps)', () => {
       nodes.map((node) => [node.name, { ...node.extras, geometry: new THREE.PlaneGeometry(1, 1) }]),
     );
     const air = createGalleryAir(7, { mist: { cards, shape, density } });
-    const materialOf = (name: string): THREE.ShaderMaterial =>
-      (air.group.getObjectByName(name) as THREE.Mesh).material as THREE.ShaderMaterial;
+    const mesh = air.group.getObjectByName('gallery_floor_mist') as THREE.Mesh;
+    const mat = mesh.material as THREE.ShaderMaterial;
+    const u = mat.uniforms;
+    expect(u.uShape.value).toBe(shape);
+    expect(u.uDensity.value).toBe(density);
+    expect(mesh.geometry.getIndex()?.count).toBe(NAMES.length * 3 * M.trianglesACard);
+    const meta = mesh.userData.mistCards as Map<
+      string,
+      {
+        shapeAt: readonly number[];
+        densityAt: readonly number[];
+        along: readonly number[];
+        full: number;
+        far: number;
+        hasGeometry: boolean;
+      }
+    >;
     for (const node of nodes) {
-      const mesh = air.group.getObjectByName(node.name) as THREE.Mesh;
-      const u = materialOf(node.name).uniforms;
-      expect(mesh.geometry, node.name).toBe(cards.get(node.name)!.geometry);
-      expect(u.uShape.value, node.name).toBe(shape);
-      expect(u.uDensity.value, node.name).toBe(density);
-      expect((u.uShapeAt.value as THREE.Vector4).toArray(), node.name).toEqual([...node.extras.shapeAt]);
-      expect((u.uDensityAt.value as THREE.Vector4).toArray(), node.name).toEqual([...node.extras.densityAt]);
-      expect((u.uAlong.value as THREE.Vector4).toArray(), node.name).toEqual([...node.extras.along]);
-      expect(u.uFull.value, node.name).toBe(node.extras.full);
-      expect(u.uFar.value, node.name).toBe(M.lit[node.extras.kind].far);
+      const m = meta.get(node.name)!;
+      expect(m.hasGeometry, node.name).toBe(true);
+      expect([...m.shapeAt], node.name).toEqual([...node.extras.shapeAt]);
+      expect([...m.densityAt], node.name).toEqual([...node.extras.densityAt]);
+      expect([...m.along], node.name).toEqual([...node.extras.along]);
+      expect(m.full, node.name).toBe(node.extras.full);
+      expect(m.far, node.name).toBe(M.lit[node.extras.kind].far);
     }
     // the clock is the only thing that moves the mist: the same tiles, a later time
     air.update(12.5, 1);
-    for (const name of NAMES) {
-      expect(materialOf(name).uniforms.uTimeS.value, name).toBe(12.5);
-      expect(materialOf(name).uniforms.uShare.value, name).toBeGreaterThan(0);
-    }
+    expect(mat.uniforms.uTimeS.value).toBe(12.5);
+    expect(mat.uniforms.uShare.value).toBeGreaterThan(0);
+    expect(mat.visible).toBe(true);
     // no torch lit: no mist shows
     air.update(12.5, 0);
-    for (const name of NAMES) expect(materialOf(name).visible, name).toBe(false);
+    expect(mat.visible).toBe(false);
     air.dispose();
     cards.forEach((card) => card.geometry.dispose());
   });

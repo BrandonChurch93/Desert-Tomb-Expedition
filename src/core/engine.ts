@@ -2328,8 +2328,11 @@ export class Engine {
       this.scene.userData.skipEnvCapture = true;
     }
     try {
+      this.galleryNorthScissor.scanIfNeeded(this.scene);
+      this.galleryNorthScissor.cullOutsideDoorway(this.scene, sessionEyes ?? this.camera);
       this.renderer.render(this.scene, this.camera);
     } finally {
+      this.galleryNorthScissor.settle(this.renderer);
       this.scene.userData.skipEnvCapture = prevSkipEnvCapture;
     }
     this.warmupFrameToken += 1;
@@ -4314,6 +4317,7 @@ export class Engine {
         }
         try {
           this.galleryNorthScissor.scanIfNeeded(this.scene);
+          this.galleryNorthScissor.cullOutsideDoorway(this.scene, cam);
           this.renderer.render(this.scene, cam);
         } finally {
           this.galleryNorthScissor.settle(this.renderer);

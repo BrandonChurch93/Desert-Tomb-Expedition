@@ -119,4 +119,43 @@ describe('northDoorwayScissor (Gallery -> Burial doorway clip)', () => {
     expect(burialMesh.onBeforeRender).toBe(origBefore);
     expect(burialMesh.onAfterRender).toBe(origAfter);
   });
+
+  it('cullOutsideDoorway hides Burial meshes outside the north doorway opening and settle restores them', () => {
+    const scene = new THREE.Scene();
+    const liner = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
+    liner.name = 'gallery_shell_liner';
+    scene.add(liner);
+
+    const burialGroup = new THREE.Group();
+    burialGroup.userData = { areaId: '8' };
+    const mat = new THREE.MeshStandardMaterial({ name: 'burial_stone' });
+    const centeredMesh = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), mat);
+    centeredMesh.name = 'burial_centered';
+    centeredMesh.position.set(0, -1.8, -108);
+    const farSideMesh = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), mat);
+    farSideMesh.name = 'burial_far_east';
+    farSideMesh.position.set(6.5, -1.8, -108);
+    burialGroup.add(centeredMesh, farSideMesh);
+    scene.add(burialGroup);
+    scene.updateMatrixWorld(true);
+
+    const ctrl = createGalleryNorthDoorwayScissor();
+    ctrl.scanIfNeeded(scene);
+
+    const cam = makePerspectiveCam(0, -1.85, -86, -105);
+    const { renderer } = makeMockRenderer();
+    ctrl.cullOutsideDoorway(scene, cam);
+    expect(centeredMesh.visible).toBe(true);
+    expect(farSideMesh.visible).toBe(false);
+
+    ctrl.settle(renderer);
+    expect(farSideMesh.visible).toBe(true);
+
+    // Fails open if liner is hidden
+    liner.visible = false;
+    ctrl.cullOutsideDoorway(scene, cam);
+    expect(farSideMesh.visible).toBe(true);
+
+    ctrl.dispose();
+  });
 });

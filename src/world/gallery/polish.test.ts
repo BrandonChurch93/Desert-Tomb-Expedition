@@ -183,7 +183,7 @@ describe('gallery light and air polish (in work)', () => {
     expect(air.webSheets).toBe(10); // 3 runs of strands + 2 fans a side
     expect(air.mistPuffs).toBe(GALLERY_POLISH.mistPuffs);
     const webs = air.group.getObjectByName('gallery_cobweb_drapes') as THREE.Mesh;
-    const mist = air.group.getObjectByName('gallery_floor_mist_4') as THREE.Mesh;
+    const mist = air.group.getObjectByName('gallery_floor_mist') as THREE.Mesh;
     expect(webs.visible).toBe(false);
     expect((mist.material as THREE.ShaderMaterial).visible).toBe(false);
     air.update(0, 1);
