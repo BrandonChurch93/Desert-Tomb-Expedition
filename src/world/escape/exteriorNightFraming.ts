@@ -67,7 +67,7 @@ varying float vRkLeftFill;`,
   vRkCliffRim = clamp(moonGrazing * heightFade * cliffMask, 0.0, 1.0);
   // Re-Judge 211 Gap 1: crisp textured moonlit silhouette rim & rock-rib separation on the
   // shadowed left canyon wall (wp.x < -2.2) where it frames the tomb facade shoulder
-  float leftWall = smoothstep(-1.8, -3.0, wp.x) * cliffMask;
+  float leftWall = (1.0 - smoothstep(-3.0, -1.8, wp.x)) * cliffMask;
   float leftEdgeRim = pow(clamp(ndv, 0.0, 1.0), 3.4) * smoothstep(-0.15, 0.68, wn.x) * smoothstep(-0.4, 1.6, wp.y);
   float shoulderZone = 1.0 - smoothstep(9.5, 13.8, wp.z);
   vRkLeftSep = clamp(leftWall * leftEdgeRim * (0.30 + 0.85 * shoulderZone), 0.0, 1.0);

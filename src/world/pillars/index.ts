@@ -801,7 +801,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
             }
             // Subtle deep-aisle atmospheric separation on far plinths & curbs
             if (vOculusMask < 0.5 && uSunPoolIntensity > 0.001 && vStoneWorldPos.z < -41.0) {
-              float _stoneDepth = smoothstep(-41.0, -52.2, vStoneWorldPos.z);
+              float _stoneDepth = (1.0 - smoothstep(-52.2, -41.0, vStoneWorldPos.z));
               totalEmissiveRadiance += vec3(0.015, 0.020, 0.034) * _stoneDepth * uSunPoolIntensity;
             }
             // Unlit arrival foreground lift & warm curb-lip cue guiding a first-time player to the oil troughs (0 when lit or night)
@@ -1441,7 +1441,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
               // Subtle warm-amber to deep-indigo atmospheric depth gradient along high lotus capitals down the colonnade
               if (uSunPoolIntensity > 0.001 && abs(vHpWorldPos.x) > 2.4 && vHpWorldPos.y > 1.85) {
                 float _capH = smoothstep(1.85, 4.45, vHpWorldPos.y);
-                float _capDepth = smoothstep(-34.5, -50.5, vHpWorldPos.z);
+                float _capDepth = (1.0 - smoothstep(-50.5, -34.5, vHpWorldPos.z));
                 diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.64, 0.70, 0.96), _capH * _capDepth * 0.48 * uSunPoolIntensity);
               }`,
             )
@@ -1459,14 +1459,14 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
                 totalEmissiveRadiance += diffuseColor.rgb * vec3(0.52, 0.38, 0.14) * _ridgeSpec * _goldRidge * _foreCarve * uSunPoolIntensity;
                 // Deep-aisle atmospheric separation on far colonnade shafts
                 if (vHpWorldPos.z < -39.5) {
-                  float _farColSep = smoothstep(-39.5, -51.5, vHpWorldPos.z);
+                  float _farColSep = (1.0 - smoothstep(-51.5, -39.5, vHpWorldPos.z));
                   float _notHighCap = 1.0 - smoothstep(1.85, 4.0, vHpWorldPos.y) * 0.55;
                   totalEmissiveRadiance += vec3(0.018, 0.022, 0.038) * _farColSep * _notHighCap * uSunPoolIntensity;
                 }
               }
               if (uSunPoolIntensity > 0.001 && abs(vHpWorldPos.x) > 2.4 && vHpWorldPos.y > 1.85) {
                 float _capH = smoothstep(1.85, 4.45, vHpWorldPos.y);
-                float _capDepth = smoothstep(-34.5, -50.5, vHpWorldPos.z);
+                float _capDepth = (1.0 - smoothstep(-50.5, -34.5, vHpWorldPos.z));
                 vec3 _capAtmo = mix(vec3(0.028, 0.018, 0.005), vec3(0.022, 0.034, 0.074), _capDepth);
                 totalEmissiveRadiance += _capAtmo * _capH * (0.35 + 0.65 * _capDepth) * uSunPoolIntensity;
               }

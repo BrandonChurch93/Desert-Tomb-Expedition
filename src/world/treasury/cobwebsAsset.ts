@@ -106,7 +106,7 @@ export async function attachTreasuryCobwebs(
         `#include <color_fragment>
         {
           float _upperArch = smoothstep(-2.05, -1.15, vCobWp.y);
-          float _cornerBias = clamp(max(smoothstep(-39.6, -37.7, vCobWp.z), smoothstep(-40.2, -42.1, vCobWp.z)) * 0.85 + 0.35, 0.0, 1.0);
+          float _cornerBias = clamp(max(smoothstep(-39.6, -37.7, vCobWp.z), (1.0 - smoothstep(-42.1, -40.2, vCobWp.z))) * 0.85 + 0.35, 0.0, 1.0);
           float _strand = smoothstep(0.16, 0.64, diffuseColor.a);
           float _catch = _upperArch * _cornerBias * _strand;
           diffuseColor.rgb = diffuseColor.rgb * (1.14 + 0.36 * _catch) + vec3(0.15, 0.12, 0.08) * _catch;

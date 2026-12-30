@@ -188,7 +188,7 @@ export function createPillarsMaterials(_atlas: PillarsTextureAtlas): PillarsMate
           }
           // Subtle deep-aisle atmospheric separation along the far flagstones toward the doorway
           if (uSunPoolIntensity > 0.001 && vContactWorldPos.z < -40.5) {
-            float _aisleDepth = smoothstep(-40.5, -52.2, vContactWorldPos.z);
+            float _aisleDepth = (1.0 - smoothstep(-52.2, -40.5, vContactWorldPos.z));
             totalEmissiveRadiance += vec3(0.018, 0.022, 0.036) * _aisleDepth * (1.0 - sPool * 0.7) * uSunPoolIntensity;
           }
           // Unlit arrival foreground lift: soft sandstone daylight spill on near walkway & curbs (0 when lit or night)
@@ -298,7 +298,7 @@ float pWallNoise(vec2 p) {
   }
   // Subtle deep-aisle atmospheric separation on the far side walls
   if (abs(vWallWorldPos.x) > 4.45 && vWallWorldPos.z < -41.5 && uSunPoolIntensity > 0.001) {
-    float _farSideDepth = smoothstep(-41.5, -52.2, vWallWorldPos.z);
+    float _farSideDepth = (1.0 - smoothstep(-52.2, -41.5, vWallWorldPos.z));
     float _farSideH = smoothstep(-2.4, 3.6, vWallWorldPos.y);
     totalEmissiveRadiance += vec3(0.016, 0.021, 0.038) * _farSideDepth * (0.45 + 0.55 * _farSideH) * uSunPoolIntensity;
   }
@@ -454,7 +454,7 @@ float pCeilNoise(vec2 p) {
       float nearHalo = 1.78 / (1.0 + holeDistSq * 0.72);
       float broadWash = 0.56 / (1.0 + holeDistSq * 0.14);
       float farDepth = mix(0.26, 1.0, smoothstep(-53.0, -40.5, vCeilWorldPos.z));
-      float indigoDepth = smoothstep(-39.0, -52.5, vCeilWorldPos.z);
+      float indigoDepth = (1.0 - smoothstep(-52.5, -39.0, vCeilWorldPos.z));
       float sideShadow = 1.0 - smoothstep(1.8, 4.8, abs(vCeilWorldPos.x)) * 0.40;
       float rimBounce = (nearHalo + broadWash) * farDepth * sideShadow;
       vec3 warmBounce = mix(vec3(0.88, 0.64, 0.38), vec3(1.06, 0.90, 0.64), clamp(nearHalo * 0.52, 0.0, 1.0));
@@ -513,10 +513,10 @@ float pCeilNoise(vec2 p) {
             totalEmissiveRadiance += diffuseColor.rgb * _goldSheen * _goldMask * uSunPoolIntensity;
             // Subtle warm-amber to deep-indigo atmospheric depth gradient along high lotus capitals & deep-aisle colonnade separation
             float _capH = smoothstep(1.85, 4.45, vColWorldPos.y);
-            float _capDepth = smoothstep(-34.5, -50.5, vColWorldPos.z);
+            float _capDepth = (1.0 - smoothstep(-50.5, -34.5, vColWorldPos.z));
             vec3 _capAtmo = mix(vec3(0.032, 0.020, 0.006), vec3(0.022, 0.034, 0.072), _capDepth);
             totalEmissiveRadiance += _capAtmo * _capH * (0.35 + 0.65 * _capDepth) * uSunPoolIntensity;
-            float _farColSep = smoothstep(-39.5, -51.5, vColWorldPos.z);
+            float _farColSep = (1.0 - smoothstep(-51.5, -39.5, vColWorldPos.z));
             totalEmissiveRadiance += vec3(0.016, 0.020, 0.034) * _farColSep * (1.0 - _capH * 0.5) * uSunPoolIntensity;
           }
           if (uTroughFireGlow > 0.001 && vColWorldPos.y < 0.75) {

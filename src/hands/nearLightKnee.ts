@@ -501,7 +501,7 @@ void main() {`,
         float ndlH = dot(nView, vec3(0.06, 0.938, 0.339));
         float rimGlow = fresH * fresH * smoothstep(-0.32, 0.45, ndlH);
         float wrapGlow = smoothstep(-0.35, 0.28, ndlH) * (1.0 - smoothstep(0.32, 0.90, ndlH)) * (0.35 + 0.65 * fresH);
-        float nearFlameY = smoothstep(0.38, 0.14, vViewPosition.y);
+        float nearFlameY = (1.0 - smoothstep(0.14, 0.38, vViewPosition.y));
         outgoingLight += sssGate * (0.55 + 0.45 * nearFlameY) * (
           rimGlow * 0.44 * vec3(1.92, 0.44, 0.05) +
           baseAlb * wrapGlow * 0.52 * vec3(1.80, 0.46, 0.07)

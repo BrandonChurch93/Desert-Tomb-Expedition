@@ -214,8 +214,8 @@ const DOORWAY_HAZE_FRAG = /* glsl */ `
     return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
   }
   void main() {
-    float ex = smoothstep(0.0, 0.16, vUv.x) * smoothstep(1.0, 0.84, vUv.x);
-    float ey = smoothstep(0.0, 0.10, vUv.y) * smoothstep(1.0, 0.86, vUv.y);
+    float ex = smoothstep(0.0, 0.16, vUv.x) * (1.0 - smoothstep(0.84, 1.0, vUv.x));
+    float ey = smoothstep(0.0, 0.10, vUv.y) * (1.0 - smoothstep(0.86, 1.0, vUv.y));
     float edge = ex * ey;
     if (edge < 0.008) discard;
     float t = uPhase * 0.06;
@@ -517,8 +517,8 @@ export function createBurialTrenchFire(
           // Soft smoky volumetric fire-haze veil rising continuously off the rear fire troughs into the upper frieze & starry vault (S10 / polish 173)
           vec2 _su = vSmokeUv;
           float _st = uSmokeTime * 0.16;
-          float _edgeX = smoothstep( 0.02, 0.24, _su.x ) * smoothstep( 0.98, 0.76, _su.x );
-          float _edgeY = smoothstep( 0.02, 0.20, _su.y ) * smoothstep( 0.98, 0.62, _su.y );
+          float _edgeX = smoothstep( 0.02, 0.24, _su.x ) * (1.0 - smoothstep(0.76, 0.98, _su.x ));
+          float _edgeY = smoothstep( 0.02, 0.20, _su.y ) * (1.0 - smoothstep(0.62, 0.98, _su.y ));
           float _mask = _edgeX * _edgeY;
           float _w1 = 0.5 + 0.5 * sin( _su.x * 7.2 + sin( _su.y * 5.2 - _st * 1.2 ) * 1.55 );
           float _w2 = 0.5 + 0.5 * cos( _su.x * 14.5 - _su.y * 9.8 + _st * 1.65 + _w1 * 2.0 );
@@ -534,7 +534,7 @@ export function createBurialTrenchFire(
           vec3 _coolMist = vec3( 0.34, 0.42, 0.56 );
           vec3 _col = mix( _warmAmber, _midSmoke, smoothstep( 0.06, 0.46, _su.y ) );
           _col = mix( _col, _coolMist, smoothstep( 0.44, 0.84, _su.y ) );
-          float _alpha = _mask * _plume * _diskClear * ( 0.15 + 0.14 * smoothstep( 0.48, 0.06, _su.y ) );
+          float _alpha = _mask * _plume * _diskClear * ( 0.15 + 0.14 * (1.0 - smoothstep(0.06, 0.48, _su.y )) );
           diffuseColor.rgb = mix( _col, diffuseColor.rgb * 0.38 + _col * 0.82, clamp( diffuseColor.a, 0.0, 0.40 ) );
           diffuseColor.a = clamp( max( diffuseColor.a * 0.24, _alpha ), 0.0, 0.26 );`,
         );
@@ -581,7 +581,7 @@ export function createBurialTrenchFire(
           float _radX = ( _vu.x - 0.5 ) * 2.0;
           float _radY = ( _vu.y - 0.50 ) * 2.0;
           float _rad = sqrt( _radX * _radX * 0.90 + _radY * _radY * 1.12 );
-          float _edge = ( 1.0 - smoothstep( 0.18, 0.96, _rad ) ) * smoothstep( 0.03, 0.22, _vu.y ) * smoothstep( 0.97, 0.72, _vu.y );
+          float _edge = ( 1.0 - smoothstep( 0.18, 0.96, _rad ) ) * smoothstep( 0.03, 0.22, _vu.y ) * (1.0 - smoothstep(0.72, 0.97, _vu.y ));
           float _c1 = 0.5 + 0.5 * sin( _vu.x * 6.4 + cos( _vu.y * 4.8 - _vt ) * 1.6 );
           float _c2 = 0.5 + 0.5 * cos( _vu.x * 13.0 - _vu.y * 9.0 + _vt * 1.25 + _c1 * 2.0 );
           float _c3 = 0.5 + 0.5 * sin( _vu.x * 24.0 + _vu.y * 16.5 - _vt * 1.6 - _c2 * 1.5 );

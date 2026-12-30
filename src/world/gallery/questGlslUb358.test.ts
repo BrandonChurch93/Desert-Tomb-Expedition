@@ -1,30 +1,55 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const TARGET_FILES = [
-  'src/world/gallery/architecture/loader.ts',
-  'src/world/gallery/fire/litAir.ts',
-  'src/world/gallery/polish.ts',
-  'src/world/gallery/architecture/pourHalo.ts',
-] as const;
+// CPU-only TypeScript helpers (not GLSL shaders) that call a local JS smoothstep(a, b, x).
+const NON_GLSL_SMOOTHSTEP_FILES = new Set(['src/world/front/geometry.ts']);
 
-const REVERSED_SMOOTHSTEP_RE = /smoothstep\(\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*,/g;
-const POW_SQUARE_RE = /pow\([^;\n]*,\s*2\.0\s*\)/g;
+// Matches literal GLSL smoothstep(edge0, edge1, ...) including leading-dot floats (.76) and trailing-dot floats (2.).
+const REVERSED_SMOOTHSTEP_RE = /(?<!\.)\bsmoothstep\(\s*(-?(?:\d+(?:\.\d*)?|\.\d+))\s*,\s*(-?(?:\d+(?:\.\d*)?|\.\d+))\s*,/g;
+// Matches GLSL pow(..., 2.0) / pow(..., 2.) / pow(..., 2) while excluding JS Math.pow(...).
+const POW_SQUARE_RE = /(?<!Math\.)\bpow\([^;\n]*,\s*2(?:\.0*)?\s*\)/g;
 
-describe('Order 358 Quest-side GLSL UB hardening', () => {
-  for (const relPath of TARGET_FILES) {
-    it(`${relPath} has no reversed literal smoothstep(edge0 >= edge1) or pow(x, 2.0) hazards`, () => {
-      const src = readFileSync(resolve(process.cwd(), relPath), 'utf8');
-      const reversed: string[] = [];
+function collectSourceFiles(dir: string, out: string[] = []): string[] {
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      collectSourceFiles(full, out);
+    } else if (entry.endsWith('.ts') && !entry.endsWith('.test.ts')) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
+describe('Orders 358 & 363 Quest-side GLSL UB hardening (repo-wide)', () => {
+  const root = process.cwd();
+  const files = collectSourceFiles(resolve(root, 'src')).sort();
+
+  it('has no reversed literal GLSL smoothstep(edge0 >= edge1) across src/', () => {
+    const hits: string[] = [];
+    for (const absPath of files) {
+      const relPath = relative(root, absPath).replace(/\\/g, '/');
+      if (NON_GLSL_SMOOTHSTEP_FILES.has(relPath)) continue;
+      const src = readFileSync(absPath, 'utf8');
       for (const match of src.matchAll(REVERSED_SMOOTHSTEP_RE)) {
         const edge0 = Number(match[1]);
         const edge1 = Number(match[2]);
-        if (edge0 >= edge1) reversed.push(match[0]);
+        if (edge0 >= edge1) hits.push(`${relPath}: ${match[0]}`);
       }
-      expect(reversed).toEqual([]);
-      const powSquares = [...src.matchAll(POW_SQUARE_RE)].map((m) => m[0]);
-      expect(powSquares).toEqual([]);
-    });
-  }
+    }
+    expect(hits).toEqual([]);
+  });
+
+  it('has no GLSL pow(x, 2.0) / pow(x, 2.) hazards across src/', () => {
+    const hits: string[] = [];
+    for (const absPath of files) {
+      const relPath = relative(root, absPath).replace(/\\/g, '/');
+      const src = readFileSync(absPath, 'utf8');
+      for (const match of src.matchAll(POW_SQUARE_RE)) {
+        hits.push(`${relPath}: ${match[0]}`);
+      }
+    }
+    expect(hits).toEqual([]);
+  });
 });

@@ -243,7 +243,7 @@ export function createKeyroomMaterials(atlas: KeyroomTextureAtlas): KeyroomMater
       '#include <tonemapping_fragment>',
       /* glsl */ `
       float camDist = length(vViewPosition);
-      float vertFade = smoothstep(0.0, 0.28, vMapUv.y) * smoothstep(1.0, 0.88, vMapUv.y);
+      float vertFade = smoothstep(0.0, 0.28, vMapUv.y) * (1.0 - smoothstep(0.88, 1.0, vMapUv.y));
       gl_FragColor.a *= smoothstep(1.15, 1.88, camDist) * vertFade;
       #include <tonemapping_fragment>
       `,

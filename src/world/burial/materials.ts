@@ -311,7 +311,7 @@ uniform float uBurialChestFireLit;`,
           // Recessed dark keyhole bore + tapered slot on the front face of the boss
           float _frontBoss = smoothstep( -108.828, -108.822, vBronzeWorldPos.z );
           float _khBore = 1.0 - smoothstep( 0.007, 0.010, length( _lp - vec2( 0.0, 0.011 ) ) );
-          float _khHalfW = mix( 0.0038, 0.0062, smoothstep( 0.010, -0.013, _lp.y ) );
+          float _khHalfW = mix( 0.0038, 0.0062, (1.0 - smoothstep(-0.013, 0.010, _lp.y )) );
           float _khSlot = ( 1.0 - smoothstep( _khHalfW, _khHalfW + 0.0022, abs( _lp.x ) ) )
                         * smoothstep( -0.015, -0.012, _lp.y )
                         * ( 1.0 - smoothstep( 0.009, 0.012, _lp.y ) );
@@ -333,7 +333,7 @@ uniform float uBurialChestFireLit;`,
           vec2 _rlp = vec2( vBronzeWorldPos.x, vBronzeWorldPos.y + 2.562 );
           float _rFront = smoothstep( -108.828, -108.822, vBronzeWorldPos.z );
           float _rBore = 1.0 - smoothstep( 0.007, 0.010, length( _rlp - vec2( 0.0, 0.011 ) ) );
-          float _rHalfW = mix( 0.0038, 0.0062, smoothstep( 0.010, -0.013, _rlp.y ) );
+          float _rHalfW = mix( 0.0038, 0.0062, (1.0 - smoothstep(-0.013, 0.010, _rlp.y )) );
           float _rSlot = ( 1.0 - smoothstep( _rHalfW, _rHalfW + 0.0022, abs( _rlp.x ) ) )
                        * smoothstep( -0.015, -0.012, _rlp.y )
                        * ( 1.0 - smoothstep( 0.009, 0.012, _rlp.y ) );
@@ -694,7 +694,8 @@ export function finishBurialVesselFireRim(
             // Wheel-thrown terracotta lathe rings, shoulder patina band, and base-to-dais contact shadow (T82)
             float _vLathe = 0.94 + 0.06 * sin( vVesselPos.y * 92.0 );
             float _vBaseAo = mix( 0.34, 1.0, smoothstep( 0.0, 0.085, vVesselPos.y ) );
-            float _vBand = 1.0 - 0.18 * exp( -pow( ( vVesselPos.y - 0.34 ) * 22.0, 2.0 ) );
+            float _vBandD = ( vVesselPos.y - 0.34 ) * 22.0;
+            float _vBand = 1.0 - 0.18 * exp( -( _vBandD * _vBandD ) );
             diffuseColor.rgb *= _vLathe * _vBaseAo * _vBand;`,
       )
       .replace(

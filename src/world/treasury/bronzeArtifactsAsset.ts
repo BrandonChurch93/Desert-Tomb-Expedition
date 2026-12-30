@@ -125,7 +125,7 @@ export async function attachTreasuryBronzeArtifacts(
             // beneath it from the unshadowed PointLight inside the flame; soft-compress direct
             // radiance on the sconce to <= 0.38 linear so neither the top rim nor the collar ledge
             // ever blows out to a white horizontal sliver.
-            float _belowRim = smoothstep(-1.705, -1.76, vBronzeWp.y);
+            float _belowRim = (1.0 - smoothstep(-1.76, -1.705, vBronzeWp.y));
             float _sconceOccl = mix(0.18, 0.09, _belowRim);
             reflectedLight.directDiffuse *= _sconceOccl;
             reflectedLight.directSpecular *= _sconceOccl;

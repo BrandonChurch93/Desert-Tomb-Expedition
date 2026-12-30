@@ -69,7 +69,7 @@ function dustFallenGold(m: THREE.MeshStandardMaterial): void {
           + 0.20 * cos(position.x * 68.0 - position.z * 58.0 + position.y * 29.0);
         float _vPatina = 0.5 + 0.32 * sin(position.y * 11.0 + position.x * 9.0) * cos(position.z * 13.0 - position.y * 7.0)
           + 0.18 * sin((position.x - position.y) * 23.0 + position.z * 17.0);
-        float _vUnder = smoothstep(0.22, -0.55, _upGold);
+        float _vUnder = (1.0 - smoothstep(-0.55, 0.22, _upGold));
         float _vSide = 1.0 - abs(_wnGold.z);
         float _vTarnish = clamp(_vUnder * 0.50 + (1.0 - _vPatina) * 0.48 + _vSide * 0.22 * (1.0 - _vChisel), 0.0, 1.0);`)
       .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>

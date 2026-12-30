@@ -271,24 +271,24 @@ export function makeScorpionChitin(
         // Dark recessed deep joint lip only (keep visible wrist collar glossy black-amber like palm & forearm)
         float axClaw = abs(vClawObjPos.x);
         float slender = 1.0 - smoothstep(0.11, 0.17, abs(vClawObjPos.y) + abs(vClawObjPos.z));
-        clawSocket = smoothstep(0.045, 0.005, axClaw);
+        clawSocket = (1.0 - smoothstep(0.005, 0.045, axClaw));
         // Two distinct anatomical longitudinal chitin keels (dorsal & outer carinae) along the palm & arm
         float dk1 = vClawObjPos.y - 0.15 + _cw1 * 0.008;
         float dk2 = abs(vClawObjPos.z) - 0.15 + _cw2 * 0.008;
         float k1 = max(0.0, 1.0 - dk1 * dk1 * 185.0);
         float k2 = max(0.0, 1.0 - dk2 * dk2 * 185.0);
-        float palmSpan = smoothstep(0.08, 0.22, axClaw) * smoothstep(0.96, 0.68, axClaw);
+        float palmSpan = smoothstep(0.08, 0.22, axClaw) * (1.0 - smoothstep(0.68, 0.96, axClaw));
         clawKeel = clamp(k1 * k1 + k2 * k2, 0.0, 1.0) * palmSpan;
         float bk1 = max(0.0, 1.0 - dk1 * dk1 * 24.0);
         float bk2 = max(0.0, 1.0 - dk2 * dk2 * 24.0);
         clawBroadKeel = clamp(bk1 * bk1 + bk2 * bk2, 0.0, 1.0) * palmSpan;
         // Crisp fine recessed chitin pits vs raised glossy bead crests
-        clawPit = smoothstep(-0.18, -0.58, clawGrain);
+        clawPit = (1.0 - smoothstep(-0.58, -0.18, clawGrain));
         // Serrated inner biting denticles along both fixed (|x| 0.56..1.06) and slender movable (|x| 0.22..0.60) pincer blades
         float clawMid = 1.0 - smoothstep(4.5, 6.5, _clawCamDist);
         float toothWave = 1.0 - abs(fract(axClaw * 24.0) - 0.5) * 2.0;
-        float fixedBite = smoothstep(0.54, 0.70, axClaw) * smoothstep(1.09, 0.96, axClaw) * (1.0 - smoothstep(0.08, 0.22, abs(vClawObjPos.y + 0.02)));
-        float movableBite = smoothstep(0.20, 0.30, axClaw) * smoothstep(0.62, 0.54, axClaw) * slender;
+        float fixedBite = smoothstep(0.54, 0.70, axClaw) * (1.0 - smoothstep(0.96, 1.09, axClaw)) * (1.0 - smoothstep(0.08, 0.22, abs(vClawObjPos.y + 0.02)));
+        float movableBite = smoothstep(0.20, 0.30, axClaw) * (1.0 - smoothstep(0.54, 0.62, axClaw)) * slender;
         clawTooth = toothWave * toothWave * clamp(fixedBite + movableBite * 0.85, 0.0, 1.0) * clawMid;
         // Distal curved pincer tips on fixed (|x| > 0.84) and movable (|x| > 0.46, slender) fingers
         clawTip = clamp(smoothstep(0.84, 1.08, axClaw) + smoothstep(0.46, 0.61, axClaw) * slender, 0.0, 1.0);
@@ -303,7 +303,7 @@ export function makeScorpionChitin(
       }` : telson ? `
       float telsonNeedle = smoothstep(0.34, 0.56, vTelsonObjPos.y);
       float telsonTip = smoothstep(0.56, 0.78, vTelsonObjPos.y);
-      float telsonBase = smoothstep(0.14, -0.005, vTelsonObjPos.y);
+      float telsonBase = (1.0 - smoothstep(-0.005, 0.14, vTelsonObjPos.y));
       float dBaseLip = vTelsonObjPos.y - 0.16;
       float baseLipBand = max(0.0, 1.0 - dBaseLip * dBaseLip * 160.0);
       float telsonBaseLip = baseLipBand * baseLipBand;
@@ -324,13 +324,13 @@ export function makeScorpionChitin(
       float dMid = vLegObjPos.x - 0.60;
       float midBand = max(0.0, 1.0 - dMid * dMid * 64.0);
       float legJointCrevice = clamp(
-        smoothstep(0.24, 0.03, vLegObjPos.x)
+        (1.0 - smoothstep(0.03, 0.24, vLegObjPos.x))
         + smoothstep(0.96, 1.26, vLegObjPos.x) * 0.92
         + midBand * midBand * 0.42,
         0.0, 1.0
       );
       float legSocket = clamp(
-        smoothstep(0.16, 0.01, vLegObjPos.x)
+        (1.0 - smoothstep(0.01, 0.16, vLegObjPos.x))
         + smoothstep(1.10, 1.27, vLegObjPos.x),
         0.0, 1.0
       );
@@ -343,8 +343,8 @@ export function makeScorpionChitin(
       float legRidge = clamp(legDorsalRidge + legKnuckleLip * 0.85, 0.0, 1.0);
       // Warm leathery arthrodial joint membrane tucked cleanly inside the proximal/distal hinge collars
       float legMembrane = clamp(
-        smoothstep(0.13, 0.04, vLegObjPos.x) * smoothstep(-0.01, 0.04, vLegObjPos.x)
-        + smoothstep(1.10, 1.21, vLegObjPos.x) * smoothstep(1.29, 1.21, vLegObjPos.x),
+        (1.0 - smoothstep(0.04, 0.13, vLegObjPos.x)) * smoothstep(-0.01, 0.04, vLegObjPos.x)
+        + smoothstep(1.10, 1.21, vLegObjPos.x) * (1.0 - smoothstep(1.21, 1.29, vLegObjPos.x)),
         0.0, 1.0
       );
       roughnessFactor = clamp(mix(roughnessFactor, 0.84, max(legJointCrevice * 0.78, legSocket * 0.92)) - legRidge * 0.20, 0.10, 0.88);
@@ -357,7 +357,7 @@ export function makeScorpionChitin(
       }` : tail ? `
       // Deep inter-segment articulation troughs + overhanging beveled armor-plate lips & twin carina keels on tail rings
       float tailSocket = clamp(
-        smoothstep(0.13, -0.005, vTailObjPos.y)
+        (1.0 - smoothstep(-0.005, 0.13, vTailObjPos.y))
         + smoothstep(0.40, 0.50, vTailObjPos.y),
         0.0, 1.0
       );
@@ -457,7 +457,7 @@ export function makeScorpionChitin(
           float bodyReliefMask = 1.0 - smoothstep(7.5, 11.0, vScorpCamDist);
           if (bodyReliefMask > 0.001) {
             float zArchN = vBodyObjPos.z - vBodyObjPos.x * vBodyObjPos.x * 0.28;
-            float tSpanN = smoothstep(0.60, 0.44, zArchN) * smoothstep(-1.28, -1.10, zArchN) * smoothstep(-0.02, 0.12, vBodyObjPos.y);
+            float tSpanN = (1.0 - smoothstep(0.44, 0.60, zArchN)) * smoothstep(-1.28, -1.10, zArchN) * smoothstep(-0.02, 0.12, vBodyObjPos.y);
             float tPhaseN = fract(zArchN / 0.24 + 0.5);
             float stepDown = smoothstep(0.00, 0.13, tPhaseN) * (1.0 - smoothstep(0.13, 0.26, tPhaseN));
             float lipUp = smoothstep(0.70, 0.86, tPhaseN) * (1.0 - smoothstep(0.86, 0.99, tPhaseN));
@@ -531,7 +531,7 @@ export function makeScorpionChitin(
         float clawCurve = smoothstep(-0.42, 0.72, nView.y * 0.78 + nView.x * 0.36);
         float clawSegPhase = fract(abs(vClawObjPos.x) * 4.4 + vClawObjPos.z * 1.4);
         float clawSegSeam = (1.0 - smoothstep(0.03, 0.11, abs(clawSegPhase - 0.5))) * smoothstep(0.10, 0.24, abs(vClawObjPos.x)) * (1.0 - smoothstep(0.76, 0.94, abs(vClawObjPos.x)));
-        float clawSegLip = smoothstep(0.10, 0.20, abs(clawSegPhase - 0.5)) * smoothstep(0.32, 0.20, abs(clawSegPhase - 0.5)) * smoothstep(0.10, 0.24, abs(vClawObjPos.x)) * (1.0 - smoothstep(0.76, 0.94, abs(vClawObjPos.x)));
+        float clawSegLip = smoothstep(0.10, 0.20, abs(clawSegPhase - 0.5)) * (1.0 - smoothstep(0.20, 0.32, abs(clawSegPhase - 0.5))) * smoothstep(0.10, 0.24, abs(vClawObjPos.x)) * (1.0 - smoothstep(0.76, 0.94, abs(vClawObjPos.x)));
         float clawEdgePop = clawKeel * 0.48 + clawTip * 0.28 + clawSegLip * 0.42;
         diffPart *= vec3(0.14, 0.11, 0.09) * (0.48 + 0.52 * clawCurve) * (0.88 + 0.18 * ridgeGlint) * (1.0 - clawPit * 0.38) * (1.0 - clawSegSeam * 0.78) * (1.0 + clawKeel * 0.16 + clawSegLip * 0.18) * mix(1.0, 0.12, clawSocket);
         specPart *= (mix(0.84, 1.24, ridgeGlint) * (0.76 + 0.58 * glossMask) * (1.0 - clawPit * 0.24) * (1.0 - clawSegSeam * 0.82) + clawEdgePop) * mix(1.0, 0.16, clawSocket);` : telson ? `
@@ -610,14 +610,14 @@ export function makeScorpionChitin(
         // Curved anatomical 0.22 m segmented dorsal carapace plates across mesosoma & posterior prosoma + collar suture
         float zArch = vBodyObjPos.z - vBodyObjPos.x * vBodyObjPos.x * 0.28;
         float dorsalDome = smoothstep(0.02, 0.22, vBodyObjPos.y) * smoothstep(0.30, 0.82, nView.y);
-        float tergiteSpan = smoothstep(0.96, 0.78, zArch) * smoothstep(-1.28, -1.10, zArch) * smoothstep(-0.02, 0.14, vBodyObjPos.y);
+        float tergiteSpan = (1.0 - smoothstep(0.78, 0.96, zArch)) * smoothstep(-1.28, -1.10, zArch) * smoothstep(-0.02, 0.14, vBodyObjPos.y);
         float wearCell = fract(vBodyObjPos.x * 7.5 + vBodyObjPos.z * 3.1) - 0.5;
         float wearVar = clamp(0.65 + 0.70 * (1.0 - wearCell * wearCell * 4.0), 0.35, 1.0);
         float tPhase = fract(zArch / 0.22 + 0.5);
         float seamDist = abs(tPhase - 0.5);
         float collarSuture = (1.0 - smoothstep(0.022, 0.075, abs(zArch - 0.48))) * smoothstep(-0.02, 0.12, vBodyObjPos.y);
-        float deepSeam = clamp(max(max(smoothstep(0.42, 0.85, seamOcc), smoothstep(0.20, 0.05, seamDist) * tergiteSpan), collarSuture), 0.0, 1.0);
-        float plateLip = smoothstep(0.14, 0.24, seamDist) * smoothstep(0.38, 0.25, seamDist) * tergiteSpan * wearVar;
+        float deepSeam = clamp(max(max(smoothstep(0.42, 0.85, seamOcc), (1.0 - smoothstep(0.05, 0.20, seamDist)) * tergiteSpan), collarSuture), 0.0, 1.0);
+        float plateLip = smoothstep(0.14, 0.24, seamDist) * (1.0 - smoothstep(0.25, 0.38, seamDist)) * tergiteSpan * wearVar;
         float seamCrevice = seamOcc * smoothstep(0.24, 0.62, roughnessFactor) * clamp(nView.y * 0.50 + 0.65, 0.32, 1.0);
         // Warm tomb-sand dust settled cleanly along the posterior recessed margin behind each plate lip & collar suture
         float seamDustShoulder = clamp(

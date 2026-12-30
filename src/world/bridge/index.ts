@@ -971,9 +971,10 @@ export function buildBridgeUnit(options: BridgeBuildOptions = {}): BridgeUnitRes
                           }
                           // Warm amber fire-bounce glow along the left oil-gutter wall & upper brink masonry (0 when unlit, Merge 175 polish)
                           if (vBridgeWorldPos.x < -1.45 && vBridgeWorldPos.z > -63.8 && vBridgeWorldPos.z < -55.4 && vBridgeWorldPos.y > -4.15 && vBridgeWorldPos.y < -1.55) {
-                            float gutterY = exp(-pow((vBridgeWorldPos.y + 3.15) * 1.35, 2.0));
+                            float gutterYd = (vBridgeWorldPos.y + 3.15) * 1.35;
+                            float gutterY = exp(-(gutterYd * gutterYd));
                             float gutterZ = smoothstep(-63.8, -61.2, vBridgeWorldPos.z) * (1.0 - smoothstep(-57.0, -55.4, vBridgeWorldPos.z));
-                            float gutterX = smoothstep(-1.45, -2.15, vBridgeWorldPos.x);
+                            float gutterX = (1.0 - smoothstep(-2.15, -1.45, vBridgeWorldPos.x));
                             totalEmissiveRadiance += diffuseColor.rgb * vec3(0.28, 0.145, 0.042) * gutterY * gutterZ * gutterX * (1.0 - texMortarDeep * 0.35) * uBridgeFarFireShare;
                           }
                           // Subtle cool-dusty sandstone chamber bounce across upper-mid side walls (fades into cool shadowed foreground corners, preserves deep chasm below y = -3.35)
