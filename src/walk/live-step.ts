@@ -1391,15 +1391,22 @@ function pressLive(
   }
 
   if (s.areaId === '5') {
-    if (!by && !m.bridgeOilBasinLit && hasHeldLitTorch(s) && dist2d(-1.75, -55.2) < 3.5) {
-      sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
-      return { action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' };
-    }
-    if (
+    if (!by) {
+      const basinDist = dist2d(-1.75, -55.2);
+      const chainDist = dist2d(1.8, -55.4);
+      const canLightBasin = !m.bridgeOilBasinLit && hasHeldLitTorch(s) && basinDist < 3.5;
+      const canPullChain = !m.bridgeChainPulled && chainDist < 3.5;
+      if (canPullChain && (!canLightBasin || chainDist < basinDist)) {
+        sim.performAction({ kind: 'action', action: 'pull_bridge_chain', targetStateId: 'bridge_extended' });
+        return { action: 'pull_bridge_chain', detail: 'Pulled blade bridge chain' };
+      }
+      if (canLightBasin) {
+        sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
+        return { action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' };
+      }
+    } else if (
       !m.bridgeChainPulled &&
-      (by
-        ? distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, by.at) <= HAND_REACH_M
-        : dist2d(1.8, -55.4) < 3.5)
+      distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, by.at) <= HAND_REACH_M
     ) {
       sim.performAction({ kind: 'action', action: 'pull_bridge_chain', targetStateId: 'bridge_extended' });
       return { action: 'pull_bridge_chain', detail: 'Pulled blade bridge chain' };
@@ -1996,11 +2003,16 @@ export function liveInteractionPrompts(
     treasuryPropPrompts(state, add);
   } else if (state.areaId === '5') {
     if (!inSession) {
-      if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit && Math.hypot(-1.75 - w.x, -55.2 - w.z) < 3.5) {
-        addDesktopCentered('torch', 'E: Light oil basin');
-      }
-      if (!m.bridgeChainPulled && Math.hypot(1.8 - w.x, -55.4 - w.z) < 3.5) {
+      const basinDist = Math.hypot(-1.75 - w.x, -55.2 - w.z);
+      const chainDist = Math.hypot(1.8 - w.x, -55.4 - w.z);
+      const canLightBasin = !m.bridgeOilBasinLit && hasHeldLitTorch(state) && basinDist < 3.5;
+      const canPullChain = !m.bridgeChainPulled && chainDist < 3.5;
+      if (canPullChain && (!canLightBasin || chainDist < basinDist)) {
         addDesktopCentered('prybar', 'E: Pull bridge chain');
+        if (canLightBasin) addDesktopCentered('torch', 'E: Light oil basin');
+      } else {
+        if (canLightBasin) addDesktopCentered('torch', 'E: Light oil basin');
+        if (canPullChain) addDesktopCentered('prybar', 'E: Pull bridge chain');
       }
     } else {
       if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit) {

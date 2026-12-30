@@ -383,6 +383,24 @@ describe('Blade Bridge mechanics audit (Rulings 538rs & 538rv, SEEDED)', () => {
     expect(interactLive(sim, live).action).toBe('pull_bridge_chain');
   });
 
+  it('4b. Desktop player standing at the pull chain while oil basin is unlit gets Pull bridge chain, not Light oil basin (Order 378)', () => {
+    const { sim } = makeBridgeSim(7);
+    sim.state.mechanisms.bridgeOilBasinLit = false;
+    sim.state.mechanisms.bridgeChainPulled = false;
+    sim.state.mechanisms.bridgeSwingProgress = 0;
+    sim.state.tools.inventory.torch.everPickedUp = true;
+    sim.state.tools.inventory.torch.location = 'other_hand';
+    sim.state.tools.inventory.torch.lit = true;
+    // Standing right in front of the golden pull chain (within 3.5 m of both chain and opposite-wall basin)
+    sim.state.walker.x = 1.05;
+    sim.state.walker.z = -55.22;
+    const prompts = liveInteractionPrompts(sim.state, live.eyeHeightM, false).map((p) => p.text);
+    expect(prompts[0]).toBe('E: Pull bridge chain');
+    expect(interactLive(sim, live).action).toBe('pull_bridge_chain');
+    expect(sim.state.mechanisms.bridgeChainPulled).toBe(true);
+    expect(sim.state.mechanisms.bridgeOilBasinLit).toBe(false);
+  });
+
   it('5. Escape return crossing with mask held, 3 runs per way (desktop, controllers, tracked hands)', () => {
     for (const mode of ['desktop', 'controller', 'hand'] as const) {
       const runs = [1, 2, 3].map((s) => runCrossing(mode, 'return', s, true));
