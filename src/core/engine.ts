@@ -27,7 +27,7 @@ import { HeavyTestScene, DIAGNOSTICS, DIAGNOSTICS_BUILT, type TierName } from '.
 import { HEAVY_PRESET, HEAVY_TAKE, HEAVY_VIEW, heavyArena, heavyInitial, heavyViewMoment, heavyWalkInputs } from '../testscene/take';
 import { repair, TIERS } from '../capture/presets';
 import { BlockoutSceneCore as BlockoutScene } from '../scenes/blockoutCore';
-import { installLiveParseSerializer, setSchedulerPresenting } from './deferUpload';
+import { installLiveParseSerializer, setSchedulerPresenting, waitResumableTasksIdle } from './deferUpload';
 import { yieldNextFrame } from './frameYield';
 import {
   CULL_ROOM_AREA_ID,
@@ -862,6 +862,14 @@ export class Engine {
       onProgress?.(1);
       return;
     }
+    // Order 362: drain budgeted procedural CanvasTexture fills (e.g. exteriorNightFraming
+    // sandstone/mist/halo textures) before uploading textures so no late `texSubImage2D`
+    // fires on the first outdoor night frame at escape_tomb_front / escape_canyon_mouth.
+    await waitResumableTasksIdle();
+    if (!this.blockout || this.inSession) {
+      onProgress?.(1);
+      return;
+    }
     const r = this.renderer;
     const gradeOff =
       typeof window !== 'undefined' &&
@@ -937,8 +945,10 @@ export class Engine {
       });
     };
 
+    // Order 362: Area '3' (ramp) is part of OUTDOOR_VISIBILITY (['camp', 'front', 'ramp']),
+    // so keep it in nightEscapeTargets so ramp torch flames and walls compile under night fog.
     const interiorAreaGroups = new Set<THREE.Object3D>();
-    for (const id of ['3', '4', '5', '6', '7', '8']) {
+    for (const id of ['4', '5', '6', '7', '8']) {
       const a = this.blockout.areas.get(id);
       if (a) interiorAreaGroups.add(a.group);
     }
@@ -988,6 +998,81 @@ export class Engine {
       }
     };
 
+    const preuploadTargetBuffers = (target: THREE.Object3D): void => {
+      if (
+        typeof r.getViewport !== 'function' ||
+        typeof r.setViewport !== 'function' ||
+        typeof r.setScissor !== 'function' ||
+        typeof r.setScissorTest !== 'function' ||
+        typeof r.render !== 'function'
+      ) {
+        return;
+      }
+      const hiddenSiblings: THREE.Object3D[] = [];
+      let cur: THREE.Object3D | null = target;
+      while (cur && cur.parent) {
+        const parent: THREE.Object3D = cur.parent;
+        for (const sib of parent.children) {
+          if (sib === cur || !sib.visible || (sib as THREE.Light).isLight) continue;
+          // Keep any sibling subtree that contains a Light so scene light count stays identical.
+          let hasLight = false;
+          sib.traverse((n: THREE.Object3D) => {
+            if ((n as THREE.Light).isLight) hasLight = true;
+          });
+          if (hasLight) continue;
+          sib.visible = false;
+          hiddenSiblings.push(sib);
+        }
+        cur = parent === this.scene ? null : parent;
+      }
+      const savedCull: Array<{ obj: THREE.Object3D; frustumCulled: boolean }> = [];
+      target.traverse((obj) => {
+        if (obj.frustumCulled) {
+          savedCull.push({ obj, frustumCulled: true });
+          obj.frustumCulled = false;
+        }
+      });
+      const prevViewport = new THREE.Vector4();
+      const prevScissor = new THREE.Vector4();
+      r.getViewport(prevViewport);
+      if (typeof r.getScissor === 'function') r.getScissor(prevScissor);
+      const prevScissorTest = typeof r.getScissorTest === 'function' ? r.getScissorTest() : false;
+      const prevAutoClear = r.autoClear;
+      const gl = typeof r.getContext === 'function' ? r.getContext() : null;
+      const prevColorMask = gl ? (gl.getParameter(gl.COLOR_WRITEMASK) as boolean[] | null) : null;
+      const prevDepthMask = gl ? Boolean(gl.getParameter(gl.DEPTH_WRITEMASK)) : true;
+      try {
+        r.autoClear = false;
+        r.setViewport(0, 0, 1, 1);
+        r.setScissor(0, 0, 1, 1);
+        r.setScissorTest(true);
+        if (gl) {
+          gl.colorMask(false, false, false, false);
+          gl.depthMask(false);
+        }
+        r.render(this.scene, this.camera);
+      } finally {
+        if (gl) {
+          if (prevColorMask && prevColorMask.length === 4) {
+            gl.colorMask(prevColorMask[0]!, prevColorMask[1]!, prevColorMask[2]!, prevColorMask[3]!);
+          } else {
+            gl.colorMask(true, true, true, true);
+          }
+          gl.depthMask(prevDepthMask);
+        }
+        r.autoClear = prevAutoClear;
+        r.setScissorTest(prevScissorTest);
+        r.setScissor(prevScissor);
+        r.setViewport(prevViewport);
+        for (let i = savedCull.length - 1; i >= 0; i--) {
+          savedCull[i]!.obj.frustumCulled = savedCull[i]!.frustumCulled;
+        }
+        for (let i = hiddenSiblings.length - 1; i >= 0; i--) {
+          hiddenSiblings[i]!.visible = true;
+        }
+      }
+    };
+
     const passes: Array<{
       nightEscape: boolean;
       upload: boolean;
@@ -1012,6 +1097,7 @@ export class Engine {
           escapeUnit.setActive(true);
           escapeUnit.setEscapeProgress(1);
           escapeUnit.update(0);
+          await waitResumableTasksIdle();
         } catch {
           // Non-fatal: continue with current scene atmosphere.
         }
@@ -1064,9 +1150,12 @@ export class Engine {
             r.toneMapping = headsetToneMapping;
             r.toneMappingExposure = this.sampler.exposure;
             await compileLightFree(target);
-            if (pass.upload) {
+            if (pass.upload || (escapeUnit && target === escapeUnit.group)) {
               uploadTexturesIn(target);
-              this.headsetWarmedObjects.add(target);
+              preuploadTargetBuffers(target);
+              if (pass.upload) {
+                this.headsetWarmedObjects.add(target);
+              }
             }
           } catch {
             // Non-fatal: any uncompiled material falls back to first draw.
