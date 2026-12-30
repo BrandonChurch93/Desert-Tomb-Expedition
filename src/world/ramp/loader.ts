@@ -952,28 +952,7 @@ function loadTexture(
   });
 }
 
-const RAMP_PLAYABLE_BASE_URL = '/assets-playable/ramp';
-const RAMP_PLAYABLE_MAPS = new Set([
-  'maps/wall_albedo.jpg',
-  'maps/wall_normal.jpg',
-  'maps/floor_albedo.jpg',
-  'maps/floor_normal.jpg',
-  'maps/ceiling_albedo.jpg',
-  'maps/ceiling_normal.jpg',
-]);
-
-function resolveRampMapUrl(baseUrl: string, rel: string, playable: boolean): string {
-  if (playable && baseUrl === RAMP_BASE_URL && RAMP_PLAYABLE_MAPS.has(rel)) {
-    return `${RAMP_PLAYABLE_BASE_URL}/${rel}`;
-  }
-  return `${baseUrl}/${rel}`;
-}
-
-export async function loadRampArchitecture(
-  baseUrl: string = RAMP_BASE_URL,
-  options: { playable?: boolean } = {},
-): Promise<LoadedRampArchitecture> {
-  const playable = options.playable === true;
+export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Promise<LoadedRampArchitecture> {
   const res = await fetch(resolveHostedAssetUrl(`${baseUrl}/manifest.json`));
   if (!res.ok) throw new Error(`ramp manifest: ${res.status}`);
   const manifest = (await res.json()) as RampManifest;
@@ -1068,9 +1047,9 @@ export async function loadRampArchitecture(
         roughness: name === 'ramp_floor' ? 0.82 : def.roughness,
         metalness: def.metalness,
       });
-      if (def.albedo) mat.map = keep(await loadTexture(texLoader, resolveRampMapUrl(baseUrl, def.albedo, playable), THREE.SRGBColorSpace, true));
+      if (def.albedo) mat.map = keep(await loadTexture(texLoader, `${baseUrl}/${def.albedo}`, THREE.SRGBColorSpace, true));
       if (def.normal) {
-        mat.normalMap = keep(await loadTexture(texLoader, resolveRampMapUrl(baseUrl, def.normal, playable), THREE.NoColorSpace, true));
+        mat.normalMap = keep(await loadTexture(texLoader, `${baseUrl}/${def.normal}`, THREE.NoColorSpace, true));
         const ns =
           name === 'ramp_wall'
             ? 2.45

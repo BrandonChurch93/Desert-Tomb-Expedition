@@ -381,7 +381,7 @@ function assembleRampUnit(
           // `src/core/sectionLoadRetry.ts`): this promise then stays open, the section stays not ready, the tomb's
           // door stays shut and nothing made in code is drawn in the made ramp's place. Elsewhere (capture,
           // the film, tests) it is one try, as before.
-          loadSection(RAMP_SECTION, () => loadRampArchitecture(undefined, { playable: tier !== 'film' })),
+          loadSection(RAMP_SECTION, () => loadRampArchitecture()),
           loadRampWallTorches().catch(() => null),
           // The small scorpions share the Treasury's model; a failed read leaves the ramp standing without them.
           loadRampSmallScorpions().catch(() => null),
