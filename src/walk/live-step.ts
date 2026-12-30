@@ -260,6 +260,29 @@ export const PILLARS_MIRROR_REACH_M = 3.2;
 export const BRIDGE_OIL_BASIN_LIP: Vec3 = [-2.3, -3.1, -55.2];
 export const BRIDGE_OIL_BASIN_TOUCH_M = 0.65;
 /**
+ * Vertical touch reach above the Blade Bridge oil basin rim (top at y = -3.10, 0.40 m above floor -3.5)
+ * when holding a 0.624 m lit torch directly over the basin (horizontal <= 0.40 m).
+ * Matches BURIAL_OIL_TOUCH_M (0.85 m) so a standing VR player lights the basin at waist height without crouching,
+ * while horizontal walk-by passes at >= 0.80 m still stay unlit.
+ */
+export const BRIDGE_OIL_BASIN_SURFACE_TOUCH_M = 0.85;
+function isWithinBridgeOilBasinTouch(at: Vec3): boolean {
+  if (dist3d(at, BRIDGE_OIL_BASIN_LIP) <= BRIDGE_OIL_BASIN_TOUCH_M) return true;
+  if (distToBox3d(BRIDGE_SOLIDS.oilBasin.centre, BRIDGE_SOLIDS.oilBasin.size, at) <= CAMP_LAMP_TOUCH_M) return true;
+  const c = BRIDGE_SOLIDS.oilBasin.centre;
+  const s = BRIDGE_SOLIDS.oilBasin.size;
+  const dx = Math.max(0, Math.abs(at[0] - c[0]) - s[0] * 0.5);
+  const dz = Math.max(0, Math.abs(at[2] - c[2]) - s[2] * 0.5);
+  const dy = at[1] - (c[1] + s[1] * 0.5);
+  return Math.hypot(dx, dz) <= 0.4 && dy >= 0 && dy <= BRIDGE_OIL_BASIN_SURFACE_TOUCH_M;
+}
+/**
+ * 3D hand grab reach to the pry bar wedged in the Key Room gear recess (bp at x = -2.76, 0.16 m inside
+ * the west wall face x = -2.60). Covers the protruding 0.65 m pry-bar handle so VR hands/controllers can
+ * pull it free without shoving past the wall face.
+ */
+export const KEYROOM_PRYBAR_PULL_HAND_REACH_M = 0.65;
+/**
  * Hip-slot offsets in walker-local space (`right` along +X when yaw = 0, `forward` along -Z when yaw = 0).
  * Keeping belt/pack tools at waist centre preserves centre-waist grab order while placing the tomb key
  * at the left-hip canvas satchel so a headset hand reaching to the left hip pulls the key directly
@@ -956,9 +979,9 @@ function handInWorldActionTouchRadius(s: FullWalkState, by: LiveHand): boolean {
     if (rampWalkerHasFlame(s) && ((!m.rampBrazierLit && dist3d(at, RAMP_BRAZIER.firePoint) <= CAMP_LAMP_TOUCH_M) || RAMP_WALL_TORCHES.some((t, i) => !m.rampWallTorchesLit[i] && dist3d(at, t.firePoint) <= KEYROOM_WALL_TORCH_TOUCH_M))) return true;
     if (!m.dartStonePressed && isToolWithWalker(s.tools.inventory.prybar, false) && !isOnRampTrapStone(pos[0], pos[2]) && distToBox3d(RAMP_TRAP_STONE.centre, RAMP_TRAP_STONE.size, at) <= CAMP_CRATE_BAR_TOUCH_M) return true;
   }
-  if (s.areaId === '4' && m.pillarsOilLit && !m.sunBeamHitsSeal && PILLARS_MIRRORS.some((mr, i) => !m.mirrorsAligned[i] && dist3d(at, mr.centre) <= 0.7)) return true;
+  if (s.areaId === '4' && m.pillarsOilLit && !m.sunBeamHitsSeal && PILLARS_MIRRORS.some((mr, i) => !m.mirrorsAligned[i] && (distToBox3d(mr.centre, mr.size, at) <= HAND_REACH_M || dist3d(at, mr.centre) <= 0.7))) return true;
   if (s.areaId === '5' && !m.bridgeChainPulled && distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, at) <= HAND_REACH_M) return true;
-  if (s.areaId === '6' && ((hasHeldLitTorch(s) && KEYROOM_TORCHES.some((t, i) => !m.keyRoomWallTorchesLit[i] && dist3d(at, t.flamePos) <= KEYROOM_WALL_TORCH_TOUCH_M)) || (m.keyRoomTrapActive && !m.keyRoomGearsJammed && s.tools.inventory.prybar.location === (by.hand === 'main' ? 'main_hand' : 'other_hand') && (dist3d(at, KEYROOM_GEAR_RECESS.largeGearCenter) <= KEYROOM_GEAR_RECESS.largeGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15 || dist3d(at, KEYROOM_GEAR_RECESS.smallGearCenter) <= KEYROOM_GEAR_RECESS.smallGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15)))) return true;
+  if (s.areaId === '6' && ((hasHeldLitTorch(s) && KEYROOM_TORCHES.some((t, i) => !m.keyRoomWallTorchesLit[i] && dist3d(at, t.flamePos) <= KEYROOM_WALL_TORCH_TOUCH_M)) || (m.keyRoomTrapActive && !m.keyRoomGearsJammed && s.tools.inventory.prybar.location === (by.hand === 'main' ? 'main_hand' : 'other_hand') && (dist3d(at, KEYROOM_GEAR_RECESS.largeGearCenter) <= KEYROOM_GEAR_RECESS.largeGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15 || dist3d(at, KEYROOM_GEAR_RECESS.smallGearCenter) <= KEYROOM_GEAR_RECESS.smallGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15)) || (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && s.tools.inventory.prybar.location === 'gear_recess' && dist3d(at, s.tools.positions.prybar) <= KEYROOM_PRYBAR_PULL_HAND_REACH_M))) return true;
   if (s.areaId === '7' && hasCarriedLitTorch(s) && GALLERY_TORCHES.some((t, i) => !m.galleryTorchesLit[i] && dist3d(at, [t.x, t.y, t.z]) <= GALLERY_TORCH_TOUCH_RADIUS_M)) return true;
   return s.areaId === '8' && m.burialOilLit && ((!m.sarcophagusUnlocked && dist3d(at, BURIAL_SARCOPHAGUS.lockCentre) <= SARCOPHAGUS_LOCK_TOUCH_M) || (m.sarcophagusUnlocked && m.sarcophagusLidOpenProgress === 0 && distToBox3d(BURIAL_SARCOPHAGUS.boxCentre, BURIAL_SARCOPHAGUS.boxSize, at) <= HAND_REACH_M));
 }
@@ -1006,8 +1029,7 @@ function pressLive(
       s.areaId === '5' &&
       !m.bridgeOilBasinLit &&
       s.tools.inventory.torch.location === (by.hand === 'main' ? 'main_hand' : 'other_hand') &&
-      (dist3d(by.at, BRIDGE_OIL_BASIN_LIP) <= BRIDGE_OIL_BASIN_TOUCH_M ||
-        distToBox3d(BRIDGE_SOLIDS.oilBasin.centre, BRIDGE_SOLIDS.oilBasin.size, by.at) <= CAMP_LAMP_TOUCH_M)
+      isWithinBridgeOilBasinTouch(by.at)
     ) {
       sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
       return { action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' };
@@ -1046,7 +1068,7 @@ function pressLive(
   if (by && !by.useOnly && s.mechanisms.keyRoomGearsJammed && s.mechanisms.keyRoomDoorsLockedOpen && s.tools.inventory.prybar.location === 'gear_recess') {
     const slotLoc = by.hand === 'main' ? 'main_hand' : 'other_hand';
     const bp = s.tools.positions.prybar;
-    if (!ALL_TOOL_IDS.some((id) => s.tools.inventory[id].location === slotLoc) && Math.hypot(bp[0] - by.at[0], bp[1] - by.at[1], bp[2] - by.at[2]) <= HAND_REACH_M) {
+    if (!ALL_TOOL_IDS.some((id) => s.tools.inventory[id].location === slotLoc) && Math.hypot(bp[0] - by.at[0], bp[1] - by.at[1], bp[2] - by.at[2]) <= KEYROOM_PRYBAR_PULL_HAND_REACH_M) {
       if (s.mechanisms.keyRoomDoorDropProgress > 0) return showGearsLiftWait();
       sim.performAction({ kind: 'action', action: 'pull_prybar_from_gears', hand: by.hand });
       s.tools.doorSealMessages = [];
@@ -1856,6 +1878,9 @@ export function liveInteractionPrompts(
       } else {
         addDesktopCentered('torch', 'Hold lit torch in hand to light oil');
       }
+    } else if (state.tools.inventory.torch.lit) {
+      const pt = nearestPillarsTroughPoint(w.x, w.z);
+      add('torch', 'Hold lit torch in hand to light oil', pt.x, -2.5, pt.z);
     }
   }
   // Desktop keys and the iron torch holders: standing the torch (let-go key) and taking it back (use key).
@@ -1930,7 +1955,13 @@ export function liveInteractionPrompts(
         addDesktopCentered('prybar', 'E: Pull bridge chain');
       }
     } else {
-      if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit) add('torch', 'E: Light oil basin', -1.75, -2.5, -55.2);
+      if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit) {
+        if (state.tools.inventory.torch.location === 'rides_at') {
+          add('torch', 'Hold lit torch in hand to light oil', -1.75, -2.5, -55.2);
+        } else {
+          add('torch', 'E: Light oil basin', -1.75, -2.5, -55.2);
+        }
+      }
       if (!m.bridgeChainPulled) add('prybar', 'E: Pull bridge chain', 1.8, -2.0, -55.4);
     }
     const onNearLedgeFacingBridge =
@@ -2863,10 +2894,7 @@ export function heldToolTouchUses(
     // by the pure world helpers tryTouchLightPillarsOil (494qx) and tryTouchLightBurialOil (494rd).
     // 5. Area 5 (Blade Bridge): oil basin (Ruling 538rl item 4: lip [-2.3, -3.1, -55.2], 3D reach <= 0.65 m)
     if (s.areaId === '5' && !m.bridgeOilBasinLit) {
-      if (
-        dist3d(torchAt, BRIDGE_OIL_BASIN_LIP) <= BRIDGE_OIL_BASIN_TOUCH_M ||
-        distToBox3d(BRIDGE_SOLIDS.oilBasin.centre, BRIDGE_SOLIDS.oilBasin.size, torchAt) <= CAMP_LAMP_TOUCH_M
-      ) {
+      if (isWithinBridgeOilBasinTouch(torchAt)) {
         sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
         uses.push({ hand: torchHand, at: torchAt, action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' });
       }
