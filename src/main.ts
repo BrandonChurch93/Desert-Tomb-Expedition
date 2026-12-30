@@ -22,7 +22,7 @@ import { DIAGNOSTICS } from './testscene/scene';
 import { HEAVY_TAKE } from './testscene/take';
 import type { Input } from './walk/state';
 import { readSessionSample } from './walk/session-read';
-import { bindDesktopControls, shouldHideControlsBadge } from './ui/desktop-controls';
+import { bindDesktopControls, shouldHideControlsBadge, shouldHideEnterVrCard } from './ui/desktop-controls';
 import {
   OPEN_IN_OWN_TAB_LABEL,
   VR_BELT_HINT,
@@ -558,15 +558,27 @@ async function start() {
     xrAttachDone = attachWebXRButton(engine, mode);
     let noteUp = !stats;
     let controlsBadgeHidden = false;
+    let vrCardHidden = false;
     syncControlsBadgeVisibility = () => {
-      if (!note) return;
       const group = engine.blockout?.messagesGroup;
       const hasVisiblePrompt = Boolean(group && group.visible && group.children.some((c) => c.visible));
-      const hide = shouldHideControlsBadge(noteUp, stats, hasVisiblePrompt);
-      if (hide === controlsBadgeHidden) return;
-      controlsBadgeHidden = hide;
-      note.style.visibility = hide ? 'hidden' : '';
-      note.style.opacity = hide ? '0' : '';
+      if (note) {
+        const hide = shouldHideControlsBadge(noteUp, stats, hasVisiblePrompt);
+        if (hide !== controlsBadgeHidden) {
+          controlsBadgeHidden = hide;
+          note.style.visibility = hide ? 'hidden' : '';
+          note.style.opacity = hide ? '0' : '';
+        }
+      }
+      const needs = document.getElementById('xr-needs') as HTMLElement | null;
+      if (needs) {
+        const hideCard = shouldHideEnterVrCard(hasVisiblePrompt, engine.inSession);
+        if (hideCard !== vrCardHidden) {
+          vrCardHidden = hideCard;
+          needs.style.visibility = hideCard ? 'hidden' : '';
+          needs.style.opacity = hideCard ? '0' : '';
+        }
+      }
     };
     const startNote = 'Desert Tomb Expedition · WASD walk · Arrow keys walk & turn · Mouse drag looks\nShift runs · E or click takes / uses · K opens satchel · Q drops tool · H hides';
     const quietHint = 'H: controls';
