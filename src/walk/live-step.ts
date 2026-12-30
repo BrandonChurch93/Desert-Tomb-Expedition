@@ -1646,6 +1646,9 @@ export const FRONT_DOOR_SEAL_CONTROLLER_TEXT = 'Pull trigger or touch sun disc t
 export const FRONT_DOOR_SEAL_HAND_TEXT = 'Touch sun disc to door seal.';
 export const RAMP_BRAZIER_CONTROLLER_TEXT = 'Pull trigger or touch torch to brazier.';
 export const RAMP_BRAZIER_HAND_TEXT = 'Touch torch to brazier.';
+export const PILLARS_OIL_TROUGH_CONTROLLER_TEXT = 'Pull trigger or touch torch to oil trough.';
+export const PILLARS_OIL_TROUGH_HAND_TEXT = 'Touch torch to oil trough.';
+export const BRIDGE_OIL_BASIN_TOUCH_TEXT = 'Touch torch to oil basin.';
 
 export function formatSessionInteractionPrompt(
   msg: WorldMessagePlacement,
@@ -1663,6 +1666,18 @@ export function formatSessionInteractionPrompt(
     return {
       ...msg,
       text: inputKind === 'hand' ? RAMP_BRAZIER_HAND_TEXT : RAMP_BRAZIER_CONTROLLER_TEXT,
+    };
+  }
+  if (msg.thing === 'torch' && msg.text === 'Light oil trough') {
+    return {
+      ...msg,
+      text: inputKind === 'hand' ? PILLARS_OIL_TROUGH_HAND_TEXT : PILLARS_OIL_TROUGH_CONTROLLER_TEXT,
+    };
+  }
+  if (msg.thing === 'torch' && msg.text === 'Light oil basin') {
+    return {
+      ...msg,
+      text: BRIDGE_OIL_BASIN_TOUCH_TEXT,
     };
   }
   if (msg.thing === 'prybar') {
