@@ -20,7 +20,7 @@ import {
 } from './desktopEncounter';
 import { TREASURY_AMPHORAE, TREASURY_AREA_ID, TREASURY_CHESTS, TREASURY_GOLD_HEAP } from '../world/treasury/spec';
 import { keepOnCampSand } from '../world/camp/campSandEdge';
-import { campHiddenCrateToolM, campMapWinsPress, carryCampMap, dropCampMap, takeCampMap } from '../world/camp/campMap';
+import { campHiddenCrateToolM, campMapDropsOnTable, campMapWinsPress, carryCampMap, dropCampMap, isCampMapHeld, takeCampMap } from '../world/camp/campMap';
 import { campCrateContestDistance, pressCampCrate } from '../world/camp/campCrates';
 import { CAMP_CRATE_BAR_TOUCH_M, CAMP_LAMP_TOUCH_M, campLampPressLights } from '../world/camp/campTouchUse';
 import { clearReadDistanceM, showBlockedPressWords, showWrongToolWords, tidyPressWords } from './press-words';
@@ -1244,7 +1244,9 @@ function pressLive(
         }
       } else {
         const wasInHolder = bestId === 'torch' && (s.tools.torchHolderId !== null || s.tools.inventory.torch.location === 'door_seal_holder');
+        const wasCrateDiscOnDesktop = !by && bestId === 'disc' && s.tools.inventory.disc.location === 'camp_crate';
         if (by && wasInHolder) takeTorchFromHolder(s.tools, by.hand);
+        else if (wasCrateDiscOnDesktop) holsterTool(s.tools, 'disc');
         else pickUpTool(s.tools, bestId, by ? by.hand : undefined);
         s.tools.doorSealMessages = [];
         stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright, by?.headHeightM);
@@ -1861,24 +1863,41 @@ export function liveInteractionPrompts(
   if (!inSession && state.areaId === '1' && !m.escapeActive) {
     if (campLampPressLights(state.tools, w)) {
       addDesktopCentered('torch', 'E: Light torch at lantern');
-    } else if (campCrateContestDistance(m, state.tools.inventory, w) < Number.POSITIVE_INFINITY) {
-      addDesktopCentered('prybar', 'E: Pry open supply crate');
     } else {
-      let bestCrateTool: ToolId | null = null;
-      let bestCrateDist = 3.2;
-      for (const id of ['torch', 'prybar', 'disc'] as const) {
-        if (state.tools.inventory[id].location !== 'camp_crate') continue;
+      let bestTool: ToolId | null = null;
+      let bestToolDist = 3.2;
+      for (const id of ALL_TOOL_IDS) {
+        const loc = state.tools.inventory[id].location;
+        if (loc !== 'camp_crate' && loc !== 'ground') continue;
         const tp = state.tools.positions[id];
         const d = Math.hypot(tp[0] - w.x, tp[2] - w.z);
-        if (d < bestCrateDist) {
-          bestCrateDist = d;
-          bestCrateTool = id;
+        if (d < bestToolDist) {
+          bestToolDist = d;
+          bestTool = id;
         }
       }
-      if (bestCrateTool === 'torch') addDesktopCentered('torch', 'E: Take torch');
-      else if (bestCrateTool === 'prybar') addDesktopCentered('prybar', 'E: Take pry bar');
-      else if (bestCrateTool === 'disc') addDesktopCentered('disc', 'E: Take sun disc (to satchel)');
+      const crateDist = campCrateContestDistance(m, state.tools.inventory, w);
+      const mapRivalM = Math.min(bestTool ? bestToolDist : Number.POSITIVE_INFINITY, crateDist);
+      if (campMapWinsPress(m, w, mapRivalM)) {
+        addDesktopCentered('prybar', 'E: Take camp map');
+      } else if (bestTool === 'torch') {
+        addDesktopCentered('torch', 'E: Take torch');
+      } else if (bestTool === 'prybar') {
+        addDesktopCentered('prybar', 'E: Take pry bar');
+      } else if (bestTool === 'disc') {
+        addDesktopCentered(
+          'disc',
+          state.tools.inventory.disc.location === 'camp_crate'
+            ? 'E: Take sun disc (to satchel)'
+            : 'E: Take sun disc',
+        );
+      } else if (crateDist < Number.POSITIVE_INFINITY) {
+        addDesktopCentered('prybar', 'E: Pry open supply crate');
+      }
     }
+  }
+  if (!inSession && !m.escapeActive && isCampMapHeld(m)) {
+    addDesktopCentered('prybar', campMapDropsOnTable(m, w) ? 'Q: Lay map on table' : 'Q: Drop camp map', 1.4);
   }
   const atClosedFrontDoor =
     !m.doorSunDiscTurned &&

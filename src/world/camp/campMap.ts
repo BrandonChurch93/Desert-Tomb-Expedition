@@ -226,6 +226,17 @@ function layOnTable(m: CampMapFields, x: number, z: number): void {
   m.campMapYaw = 0;
 }
 
+/** Whether pressing Q on desktop while holding the camp map will lay it back on the map table (vs drop on ground). */
+export function campMapDropsOnTable(m: CampMapFields, walker: CampMapWalker): boolean {
+  if (!isCampMapHeld(m)) return false;
+  const x = walker.x - Math.sin(walker.yaw) * DROP_AHEAD_M;
+  const z = walker.z - Math.cos(walker.yaw) * DROP_AHEAD_M;
+  const tx = CAMP_MAP_TABLE.centre[0] - walker.x, tz = CAMP_MAP_TABLE.centre[2] - walker.z;
+  const d = Math.hypot(tx, tz);
+  const facing = d > 1e-6 ? (-Math.sin(walker.yaw) * tx - Math.cos(walker.yaw) * tz) / d : 1;
+  return isOverCampMapTable(x, z, 0.1) || (d <= CAMP_MAP_LAY_BACK_M && facing >= 0.5);
+}
+
 /**
  * Lets go of the held map. Over the table it lies on the table; over the open shaft under the blade bridge it is
  * out of reach; anywhere else it lies on the floor, moved out of any solid so it can be taken again.
@@ -245,15 +256,9 @@ export function dropCampMap(
   const x = by ? by.at[0] : walker.x - Math.sin(walker.yaw) * DROP_AHEAD_M;
   const z = by ? by.at[2] : walker.z - Math.cos(walker.yaw) * DROP_AHEAD_M;
 
-  let onTable: boolean;
-  if (by) {
-    onTable = isOverCampMapTable(x, z, 0.1) && by.at[1] >= CAMP_MAP_REST[1] - 0.1;
-  } else {
-    const tx = CAMP_MAP_TABLE.centre[0] - walker.x, tz = CAMP_MAP_TABLE.centre[2] - walker.z;
-    const d = Math.hypot(tx, tz);
-    const facing = d > 1e-6 ? (-Math.sin(walker.yaw) * tx - Math.cos(walker.yaw) * tz) / d : 1;
-    onTable = isOverCampMapTable(x, z, 0.1) || (d <= CAMP_MAP_LAY_BACK_M && facing >= 0.5);
-  }
+  const onTable = by
+    ? isOverCampMapTable(x, z, 0.1) && by.at[1] >= CAMP_MAP_REST[1] - 0.1
+    : campMapDropsOnTable(m, walker);
   if (onTable) {
     if (by) layOnTable(m, x, z);
     else layOnTable(m, CAMP_MAP_REST[0], CAMP_MAP_REST[2]);
