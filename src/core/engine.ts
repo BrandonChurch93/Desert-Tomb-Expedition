@@ -63,6 +63,8 @@ import {
   type EngineWarmupStats,
 } from '../scene/roomWarmup';
 import { createGalleryNorthDoorwayScissor } from '../scene/northDoorwayScissor';
+import { createDoorwayPortalCuller } from '../scene/doorwayPortalCull';
+import { createInstanceFrustumCuller } from '../scene/instanceFrustumCull';
 import {
   CARRIED_TORCH_COLOR,
   CARRIED_TORCH_DECAY,
@@ -2328,10 +2330,18 @@ export class Engine {
       this.scene.userData.skipEnvCapture = true;
     }
     try {
+      const cullCam = sessionEyes ?? this.camera;
+      const pillarsFarDoorShut = (this.walkSim?.state.mechanisms.pillarsFarDoorOpenProgress ?? 0) <= 0;
       this.galleryNorthScissor.scanIfNeeded(this.scene);
-      this.galleryNorthScissor.cullOutsideDoorway(this.scene, sessionEyes ?? this.camera);
+      this.galleryNorthScissor.cullOutsideDoorway(this.scene, cullCam);
+      this.doorwayPortalCuller.scanIfNeeded(this.scene);
+      this.doorwayPortalCuller.cull(this.scene, cullCam, { pillarsFarDoorShut });
+      this.instanceFrustumCuller.scanIfNeeded(this.scene);
+      this.instanceFrustumCuller.cull(cullCam, this.tier === 'rough');
       this.renderer.render(this.scene, this.camera);
     } finally {
+      this.instanceFrustumCuller.settle();
+      this.doorwayPortalCuller.settle();
       this.galleryNorthScissor.settle(this.renderer);
       this.scene.userData.skipEnvCapture = prevSkipEnvCapture;
     }
@@ -3529,6 +3539,8 @@ export class Engine {
   private galleryLightSumWarmed = false;
   private warmupFrameToken = 0;
   private readonly galleryNorthScissor = createGalleryNorthDoorwayScissor();
+  private readonly doorwayPortalCuller = createDoorwayPortalCuller();
+  private readonly instanceFrustumCuller = createInstanceFrustumCuller();
   private pointLightPool: ConstantPointLightPool | null = null;
 
   /** Read-only snapshot of the single engine-loop warm-up queue. */
