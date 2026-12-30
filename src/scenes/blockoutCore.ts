@@ -1398,7 +1398,12 @@ export class BlockoutSceneCore {
    */
   private prewarmGalleryPromptSprites(): boolean {
     if (this.disposed || typeof document === 'undefined' || !isMessageFontLoadedInBrowser()) return false;
-    const galleryPrompts: readonly { thing: ToolId; text: string }[] = [
+    const galleryPrompts: readonly {
+      thing: ToolId;
+      text: string;
+      kind?: WorldMessagePlacement['kind'];
+      strongShadow?: boolean;
+    }[] = [
       { thing: 'torch', text: 'E: Light wall torch' },
       { thing: 'torch', text: 'Light wall torch' },
       { thing: 'torch', text: 'E: Light oil channel' },
@@ -1413,6 +1418,19 @@ export class BlockoutSceneCore {
       { thing: 'prybar', text: 'Squeeze belt for pry bar to strike scorpion' },
       { thing: 'prybar', text: 'Strike scorpion with pry bar (pinch or swing)' },
       { thing: 'prybar', text: 'Pinch belt for pry bar to strike scorpion' },
+      // Order 365: Pre-warm front_door_seal prompts (Area 2 bright-area strongShadow: false
+      // for liveInteractionPrompts, and strongShadow: true for evaluateDoorSealGate) so arriving
+      // at or opening the tomb front door seal never uploads a ~1.1 MB CanvasTexture mid-walk.
+      { thing: 'disc', kind: 'leftBehind', text: 'The sun disc is at Dig Camp.', strongShadow: false },
+      { thing: 'torch', kind: 'leftBehind', text: 'Light your torch at the camp oil lamp.', strongShadow: false },
+      { thing: 'disc', kind: 'take', text: 'E: Fit sun disc in door', strongShadow: false },
+      { thing: 'disc', kind: 'take', text: 'Fit sun disc in door', strongShadow: false },
+      { thing: 'torch', kind: 'take', text: 'Q: Stand torch in holder', strongShadow: false },
+      { thing: 'torch', kind: 'leftBehind', text: 'Your torch is still at the camp.', strongShadow: true },
+      { thing: 'prybar', kind: 'leftBehind', text: 'Your pry bar is still at the camp.', strongShadow: true },
+      { thing: 'disc', kind: 'leftBehind', text: 'Your sun disc is still at the camp.', strongShadow: true },
+      { thing: 'brush', kind: 'dropped_far_once', text: 'Pick up the brush.', strongShadow: true },
+      { thing: 'brush', kind: 'dropped_far_once', text: 'Pick up your brush.', strongShadow: true },
       // Order 353: Pre-warm Pillars, Bridge, and Key Room event-moment prompts
       // so the first frame of each mechanism transition never builds/uploads a large CanvasTexture.
       { thing: 'torch', text: 'E: Light oil trough' },
@@ -1436,11 +1454,11 @@ export class BlockoutSceneCore {
     for (const entry of galleryPrompts) {
       const ok = this.prewarmMessageSprite({
         thing: entry.thing,
-        kind: 'take',
+        kind: entry.kind ?? 'take',
         text: entry.text,
         worldPosition: [0, -1.9, -74.0],
         atReadingDistance: true,
-        strongShadow: true,
+        strongShadow: entry.strongShadow ?? true,
         style: MESSAGE_VISUAL_STYLE,
         opacity: 1,
       });
