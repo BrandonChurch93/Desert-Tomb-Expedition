@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { Engine } from '../core/engine';
 import type { Input } from '../walk/state';
 import { FILM_SHOTS, getFilmShotById, sampleFilmShotCamera, type FilmShotId } from './filmShots';
+import { collectMemorySnapshot } from './memorySnapshot';
 
 /** Order 200: the name of the film take's fill light in the scene (never there in the game). */
 export const FILM_FILL_NAME = 'film-fill-200';
@@ -138,6 +139,7 @@ export function frameInterface(engine: Engine) {
     sessionMechanisms: (patch: Record<string, unknown>) => engine.setSessionMechanisms(patch),
     sessionTurn: (mode: 'snap' | 'smooth') => engine.setSessionTurn(mode),
     sessionReport: () => engine.sessionReport(),
+    memorySnapshot: () => collectMemorySnapshot(engine),
     deferredLoadStatus: () => engine.blockout?.getDeferredLoadStatus() ?? [],
     doorHoldStats: () => engine.blockout?.getDoorHoldStats() ?? [],
     ensureDeferredForZ: (z: number) => { engine.blockout?.ensureUnitsForZ(z); },

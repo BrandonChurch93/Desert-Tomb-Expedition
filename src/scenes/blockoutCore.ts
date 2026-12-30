@@ -16,6 +16,7 @@
 // Deterministic: seeded PRNG only, no wall clock, no Math.random.
 
 import * as THREE from 'three';
+import { capTreePlayableTextures } from '../utils/playableTextureCap';
 import {
   flushPendingResumableTasks,
   runSerializedLiveBuild,
@@ -1203,6 +1204,9 @@ export class BlockoutSceneCore {
             }
             this.mechanismsSync = res.sync;
             this.disposables.push(res);
+            if (this.deferInterior) {
+              capTreePlayableTextures(this.root, { maxDim: 512 });
+            }
             return res;
           })
         : Promise.resolve({
@@ -1235,6 +1239,9 @@ export class BlockoutSceneCore {
     entry.promise = run.then(
       () => {
         const markReady = (): void => {
+          if (this.deferInterior && !this.disposed) {
+            capTreePlayableTextures(this.root, { maxDim: 512 });
+          }
           entry.status.ready = true;
           entry.status.failed = false;
           entry.status.readyAtMs = Math.round(this.simTimeS * 1000);
@@ -2081,6 +2088,115 @@ export class BlockoutSceneCore {
     if (z <= -103.5) {
       void this.triggerGroupById('escape', z);
     }
+    // Order 397: Release GPU textures & geometries of distant areas the current place no longer needs.
+    this.releaseUnusedAreasForZ(z);
+  }
+
+  /**
+   * Order 397: Releases GPU resources (textures, geometries, materials) of areas left far behind
+   * so a Quest browser tab never keeps all 10 areas resident simultaneously.
+   * Safe for both forward descent (rebuilds on demand if the walker returns) and Escape (releases
+   * flooded rooms permanently behind the runner while restoring Escape-path rooms ahead).
+   */
+  releaseUnusedAreasForZ(z: number, escapeActive: boolean = this.lastEscapeActive): string[] {
+    if (!this.deferInterior || this.disposed || !Number.isFinite(z)) return [];
+    const released: string[] = [];
+
+    if (!escapeActive) {
+      if (z <= -55.0 && this.releaseAreaUnit('1')) released.push('1');
+      if (z <= -62.0 && this.releaseAreaUnit('4b')) released.push('4b');
+      if (z <= -76.0) {
+        if (this.releaseAreaUnit('2')) released.push('2');
+        if (this.releaseAreaUnit('3')) released.push('3');
+      }
+      if (z <= -104.0 && this.releaseAreaUnit('4')) released.push('4');
+
+      // On-demand restore if walker backtracks toward an earlier area
+      if (z >= 25.0 && !this.campUnit) this.rebuildCampArea();
+      if (z >= -10.0 && !this.frontUnit) this.rebuildFrontArea();
+      if (z >= -20.0 && !this.rampUnit && this.loadedModules.ramp) this.buildRampArea();
+      if (z >= -52.0 && !this.pillarsUnit && this.loadedModules.pillars) this.buildPillarsArea();
+      if (z >= -48.0 && !this.treasuryUnit && this.loadedModules.treasury) this.buildTreasuryArea();
+    } else {
+      // During Escape (running from z=-114 toward +z): ensure ahead rooms are resident,
+      // and permanently release flooded rooms behind the runner.
+      if (!this.pillarsUnit && this.loadedModules.pillars && z < -12.0) this.buildPillarsArea();
+      if (!this.rampUnit && this.loadedModules.ramp && z < 16.0) this.buildRampArea();
+      if (!this.frontUnit) this.rebuildFrontArea();
+
+      if (z >= -100.0 && this.releaseAreaUnit('8')) released.push('8');
+      if (z >= -70.0 && this.releaseAreaUnit('7')) released.push('7');
+      if (z >= -58.0 && this.releaseAreaUnit('6')) released.push('6');
+      if (z >= -44.0 && this.releaseAreaUnit('5')) released.push('5');
+      if (z >= -12.0 && this.releaseAreaUnit('4')) released.push('4');
+      if (z >= 16.0 && this.releaseAreaUnit('3')) released.push('3');
+    }
+
+    return released;
+  }
+
+  private rebuildCampArea(): void {
+    const area = this.areaById.get('1');
+    if (!area || this.campUnit) return;
+    const camp = buildCampUnit({
+      seed: this.seed,
+      onOpenCrateReady: () => this.onCampOpenCrateReady(),
+    });
+    (this as { campUnit: CampUnitResult }).campUnit = camp;
+    this.disposables.push(camp);
+    const meshes = markBuiltTree(camp.group, { areaId: area.id, unit: area.unit });
+    const lights = collectLights(camp.group);
+    this.replaceAreaEntry(area.id, camp.group, meshes, lights);
+  }
+
+  private rebuildFrontArea(): void {
+    const area = this.areaById.get('2');
+    if (!area || this.frontUnit) return;
+    const front = buildFrontUnit({ seed: this.seed });
+    (this as { frontUnit: FrontUnitResult }).frontUnit = front;
+    this.disposables.push(front);
+    const meshes = markBuiltTree(front.group, { areaId: area.id, unit: area.unit });
+    const lights = collectLights(front.group);
+    this.refs.tombDoorSlab = front.entrySlab;
+    this.refs.tombDoorBaseY = front.entrySlab.position.y;
+    this.replaceAreaEntry(area.id, front.group, meshes, lights);
+  }
+
+  private releaseAreaUnit(areaId: '1' | '2' | '3' | '4' | '4b' | '5' | '6' | '7' | '8'): boolean {
+    const unitFieldMap = {
+      '1': 'campUnit',
+      '2': 'frontUnit',
+      '3': 'rampUnit',
+      '4': 'pillarsUnit',
+      '4b': 'treasuryUnit',
+      '5': 'bridgeUnit',
+      '6': 'keyroomUnit',
+      '7': 'galleryUnit',
+      '8': 'burialUnit',
+    } as const;
+    const field = unitFieldMap[areaId];
+    const self = this as unknown as Record<string, { dispose?: () => void; group?: THREE.Group } | undefined>;
+    const unit = self[field];
+    if (!unit) return false;
+
+    const entry = this.areas.get(areaId);
+    if (entry?.group?.parent) {
+      entry.group.parent.remove(entry.group);
+    } else if (unit.group?.parent) {
+      unit.group.parent.remove(unit.group);
+    }
+
+    try {
+      unit.dispose?.();
+    } catch {
+      // ignore disposal errors on partially loaded units
+    }
+    const idx = this.disposables.indexOf(unit as { dispose(): void });
+    if (idx !== -1) this.disposables.splice(idx, 1);
+
+    this.areas.delete(areaId);
+    self[field] = undefined;
+    return true;
   }
 
   /** Read-only status of live-mode deferred asset groups (empty array in eager/capture mode). */
@@ -3130,8 +3246,8 @@ export class BlockoutSceneCore {
   step(tick: number, dt = 1 / 60): void {
     const t = Number.isFinite(tick) && Number.isFinite(dt) ? tick * dt : 0;
     this.simTimeS = t;
-    this.campUnit.update(t);
-    this.frontUnit.update(t);
+    this.campUnit?.update(t);
+    this.frontUnit?.update(t);
     this.rampUnit?.update(t);
     this.pillarsUnit?.update(t);
     this.treasuryUnit?.update(t);
@@ -3387,6 +3503,7 @@ export class BlockoutSceneCore {
     articulatedDesktop = false,
     scorpionWarded = false,
   ): void {
+    this.lastEscapeActive = m.escapeActive === true;
     // Area 1 (camp): the loose map lies where the walk has it, or goes with the hand that holds it
     this.campUnit?.setMap(m.campMapLocation, m.campMapPosition, m.campMapYaw);
     this.campUnit?.setCrateLids(m.campCrateLidsOpen);
