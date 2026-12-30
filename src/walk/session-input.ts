@@ -6,6 +6,7 @@ import { holsterTool, type Vec3 } from '../hands/tools';
 import type { HandSlot } from './state-table';
 import type { WalkSimulation } from './simulation';
 import { dropHeldLive, heldToolTouchUses, interactLive, stepLiveTicks, tryTouchLightGalleryTorch, tryTouchLightKeyRoomTorch, wrongToolTouchUses, type LiveInteractOptions, type LiveMoveInput, type LiveNumbers } from './live-step';
+import { shouldKeepHeldOnTapRelease } from './hand-action-routing';
 import { campTouchUses } from '../world/camp/campTouchUse';
 import { footstepCueForState } from '../audio/soundEvents';
 import { tryTouchLightPillarsOil } from '../world/pillars/oilTroughTouchUse';
@@ -718,16 +719,7 @@ export function stepSessionFrame(
       if (
         (handKind === 'hand' || handKind === 'controller') &&
         e.kind === 'grab' &&
-        (r.action === 'lift_mask' ||
-          r.action === 'lift_mask_waiting' ||
-          r.action === 'unlock_sarcophagus' ||
-          r.action === 'unlock_sarcophagus_blocked' ||
-          r.action === 'push_sarcophagus_lid' ||
-          r.action === 'sarcophagus_lid_sliding' ||
-          r.action === 'light_burial_oil' ||
-          r.action === 'pull_bridge_chain' ||
-          r.action === 'light_bridge_oil' ||
-          r.action === 'light_keyroom_torch')
+        shouldKeepHeldOnTapRelease(r.action)
       ) {
         if (!st.keepHeldOnRelease) st.keepHeldOnRelease = { main: false, other: false };
         st.keepHeldOnRelease[e.hand] = true;

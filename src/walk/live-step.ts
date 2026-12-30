@@ -57,6 +57,7 @@ import {
 import { checkTransitionTools, isToolWithWalker, type HandSlot } from './state-table';
 import type { FullWalkState, WalkSimulation } from './simulation';
 import { followLiveStates } from './live-states';
+import { handMatchesAction, pickBeltToolForTask, type BeltCandidate } from './hand-action-routing';
 
 /** Horizontal reach for lighting a Gallery wall torch by desktop E/click (pillars sit at x = ±3.4). */
 export const GALLERY_TORCH_REACH_M = 3.2;
@@ -1027,7 +1028,7 @@ function handInWorldActionTouchRadius(s: FullWalkState, by: LiveHand): boolean {
   }
   if (s.areaId === '4' && m.pillarsOilLit && !m.sunBeamHitsSeal && PILLARS_MIRRORS.some((mr, i) => !m.mirrorsAligned[i] && (distToBox3d(mr.centre, mr.size, at) <= HAND_REACH_M || dist3d(at, mr.centre) <= 0.7))) return true;
   if (s.areaId === '5' && !m.bridgeChainPulled && (distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, at) <= (by.useOnly ? 0.95 : BRIDGE_CHAIN_HAND_REACH_M) || (by.useOnly && Math.hypot(1.8 - pos[0], -55.4 - pos[2]) <= 1.4))) return true;
-  if (s.areaId === '6' && ((hasHeldLitTorch(s) && KEYROOM_TORCHES.some((t, i) => !m.keyRoomWallTorchesLit[i] && dist3d(at, t.flamePos) <= KEYROOM_WALL_TORCH_TOUCH_M)) || (m.keyRoomTrapActive && !m.keyRoomGearsJammed && ((by.useOnly && isToolWithWalker(s.tools.inventory.prybar, false) && Math.hypot(-1.9 - pos[0], -68.8 - pos[2]) < 2.2) || (s.tools.inventory.prybar.location === (by.hand === 'main' ? 'main_hand' : 'other_hand') && (dist3d(at, KEYROOM_GEAR_RECESS.largeGearCenter) <= KEYROOM_GEAR_RECESS.largeGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15 || dist3d(at, KEYROOM_GEAR_RECESS.smallGearCenter) <= KEYROOM_GEAR_RECESS.smallGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15)))) || (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && s.tools.inventory.prybar.location === 'gear_recess' && dist3d(at, s.tools.positions.prybar) <= KEYROOM_PRYBAR_PULL_HAND_REACH_M))) return true;
+  if (s.areaId === '6' && ((hasHeldLitTorch(s) && KEYROOM_TORCHES.some((t, i) => !m.keyRoomWallTorchesLit[i] && dist3d(at, t.flamePos) <= KEYROOM_WALL_TORCH_TOUCH_M)) || (m.keyRoomTrapActive && !m.keyRoomGearsJammed && ((by.useOnly && handMatchesAction(s, by.hand, 'jam_gears') && Math.hypot(-1.9 - pos[0], -68.8 - pos[2]) < 2.2) || (s.tools.inventory.prybar.location === (by.hand === 'main' ? 'main_hand' : 'other_hand') && (dist3d(at, KEYROOM_GEAR_RECESS.largeGearCenter) <= KEYROOM_GEAR_RECESS.largeGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15 || dist3d(at, KEYROOM_GEAR_RECESS.smallGearCenter) <= KEYROOM_GEAR_RECESS.smallGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15)))) || (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && s.tools.inventory.prybar.location === 'gear_recess' && dist3d(at, s.tools.positions.prybar) <= KEYROOM_PRYBAR_PULL_HAND_REACH_M))) return true;
   if (
     s.areaId === '7' &&
     ((hasCarriedLitTorch(s) && GALLERY_TORCHES.some((t, i) => !m.galleryTorchesLit[i] && isWithinGalleryTorchTouch(at, t))) ||
@@ -1137,11 +1138,7 @@ function pressLive(
   if (!by || !by.useOnly) {
     let bestId: ToolId | null = null;
     let bestDist = by ? HAND_REACH_M : DESKTOP_PICKUP_REACH_M;
-    let beltId: ToolId | null = null;
-    let beltDist = HAND_REACH_M;
-    const preferBeltPrybar =
-      (s.areaId === '6' && s.mechanisms.keyRoomTrapActive && !s.mechanisms.keyRoomGearsJammed) ||
-      (s.areaId === '7' && s.mechanisms.scorpionEmerged && !s.mechanisms.scorpionDefeated && !s.mechanisms.escapeActive);
+    const beltCandidates: BeltCandidate[] = [];
     for (const id of ALL_TOOL_IDS) {
       const t = s.tools.inventory[id];
       if (t.location === 'camp_crate' && opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools()) {
@@ -1194,15 +1191,12 @@ function pressLive(
         ? Math.hypot(tp[0] - by.at[0], tp[1] - by.at[1], tp[2] - by.at[2])
         : Math.hypot(tp[0] - pos[0], tp[2] - pos[2]);
       if (isBelt) {
-        if (preferBeltPrybar && id === 'prybar' && d < HAND_REACH_M) {
-          beltDist = -1;
-          beltId = 'prybar';
-        } else if (d < beltDist) {
-          beltDist = d;
-          beltId = id;
+        if (d < HAND_REACH_M) {
+          beltCandidates.push({ id, distanceM: d });
         }
       } else if (d < bestDist) { bestDist = d; bestId = id; }
     }
+    const beltId = pickBeltToolForTask(s, beltCandidates);
     // The loose map on the camp table (or where it was let go) is taken like a tool when it is the nearest thing.
     // An unlit torch in hand at the lamp is lit first: that press is needed, the map is not.
     const torchWaitsAtLamp = !by && campLampPressLights(s.tools, s.walker);
@@ -1272,8 +1266,19 @@ function pressLive(
   }
 
   if (by) {
-    const lit = lightKeyRoomWallTorch();
-    if (lit) return lit;
+    // Order 425: when this hand holds the pry bar and is in reach of active Key Room gears,
+    // route to jam_gears instead of lighting a nearby wall torch with the pry-bar hand.
+    const prybarHandAtActiveGears =
+      s.areaId === '6' &&
+      s.mechanisms.keyRoomTrapActive &&
+      !s.mechanisms.keyRoomGearsJammed &&
+      handMatchesAction(s, by.hand, 'jam_gears') &&
+      by.useOnly &&
+      (Math.hypot(-1.9 - pos[0], -68.8 - pos[2]) < 2.2 || dist3d(by.at, [-2.4, -2.0, -68.9]) <= 1.2);
+    if (!prybarHandAtActiveGears) {
+      const lit = lightKeyRoomWallTorch();
+      if (lit) return lit;
+    }
   }
 
   // 2. Light torch at camp map-table oil lamp
@@ -1381,9 +1386,15 @@ function pressLive(
   //     from beside it, which spends the trap (state table, clear_dart_trap).
   if (s.areaId === RAMP_AREA_ID && !m.escapeActive) {
     const hasFlame = rampWalkerHasFlame(s);
-    let best: { kind: 'brazier' | 'torch' | 'stone'; index: number; d: number } | null = null;
+    const handWantsFlame = by != null && handMatchesAction(s, by.hand, 'light_ramp_brazier');
+    const handWantsPrybar = by != null && handMatchesAction(s, by.hand, 'press_dart_stone_prybar');
+    let best: { kind: 'brazier' | 'torch' | 'stone'; index: number; d: number; matchesHand: boolean } | null = null;
     const offer = (kind: 'brazier' | 'torch' | 'stone', index: number, d: number, reach: number) => {
-      if (d <= reach && (!best || d < best.d)) best = { kind, index, d };
+      if (d > reach) return;
+      const matchesHand = kind === 'stone' ? handWantsPrybar : handWantsFlame;
+      if (!best || (matchesHand && !best.matchesHand) || (matchesHand === best.matchesHand && d < best.d)) {
+        best = { kind, index, d, matchesHand };
+      }
     };
     if (hasFlame && !m.rampBrazierLit) {
       offer('brazier', 0, dist2d(RAMP_BRAZIER.centre[0], RAMP_BRAZIER.centre[2]), RAMP_FIRE_LIGHT_REACH_M);
@@ -1396,7 +1407,7 @@ function pressLive(
     if (!m.dartStonePressed && isToolWithWalker(s.tools.inventory.prybar, false) && !isOnRampTrapStone(pos[0], pos[2])) {
       offer('stone', 0, dist2d(RAMP_TRAP_STONE.centre[0], RAMP_TRAP_STONE.centre[2]), RAMP_TRAP_PRYBAR_REACH_M);
     }
-    const hit = best as { kind: 'brazier' | 'torch' | 'stone'; index: number; d: number } | null;
+    const hit = best as { kind: 'brazier' | 'torch' | 'stone'; index: number; d: number; matchesHand: boolean } | null;
     if (hit?.kind === 'brazier') {
       sim.performAction({ kind: 'action', action: 'light_ramp_brazier', targetStateId: 'ramp_brazier_lit' });
       return { action: 'light_ramp_brazier', detail: 'Lit the ramp brazier' };
@@ -1481,7 +1492,9 @@ function pressLive(
     !m.keyRoomGearsJammed &&
     (!by
       ? dist2d(-1.9, -68.8) < 3.5
-      : by.useOnly && (dist2d(-1.9, -68.8) < 2.2 || dist3d(by.at, [-2.4, -2.0, -68.9]) <= 1.2))
+      : by.useOnly &&
+        handMatchesAction(s, by.hand, 'jam_gears') &&
+        (dist2d(-1.9, -68.8) < 2.2 || dist3d(by.at, [-2.4, -2.0, -68.9]) <= 1.2))
   ) {
     const ok = sim.performAction({ kind: 'action', action: 'jam_gears', targetStateId: 'keyroom_unlocked' });
     return ok
@@ -1542,8 +1555,9 @@ function pressLive(
       const torchCloser = nearTorch !== null && Math.hypot(pos[0] - nearTorch.x, pos[2] - nearTorch.z) < scorpionDist;
       const prybarLoc = s.tools.inventory.prybar.location;
       const hasPrybar = prybarLoc === 'main_hand' || prybarLoc === 'other_hand' || prybarLoc === 'rides_at';
-      const holdingPrybarInThisHand = prybarLoc === (by.hand === 'main' ? 'main_hand' : 'other_hand');
-      if (!nearTorch || holdingPrybarInThisHand || (hasPrybar && !torchCloser)) {
+      const holdingPrybarInThisHand = handMatchesAction(s, by.hand, 'strike_scorpion');
+      const holdingLitTorchInThisHand = handMatchesAction(s, by.hand, 'light_gallery_torch');
+      if (!nearTorch || holdingPrybarInThisHand || (!holdingLitTorchInThisHand && hasPrybar && !torchCloser)) {
         const ok = sim.performAction({ kind: 'action', action: 'strike_scorpion' });
         if (!ok) return { action: 'strike_scorpion_blocked', detail: 'Missing: prybar' };
         if (m.scorpionDefeated) {
