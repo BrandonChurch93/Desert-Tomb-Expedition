@@ -164,7 +164,11 @@ const SEAM_CLOSURE_OVERRIDES: ReadonlyMap<
   ['6:Entry door slab (way in)', { centre: [0, -0.2, -65.85], size: [1.5, 2.2, 0.3] }],
   ['6:Key room far wall, part left of opening 1', { centre: [-2.54, -0.25, -70.1], size: [3.72, 6.5, 0.2], cornerRadius: 0.1 }],
   ['6:Key room far wall, part right of the openings', { centre: [2.54, -0.25, -70.1], size: [3.72, 6.5, 0.2], cornerRadius: 0.1 }],
-  ['6:Far door slab (way on)', { centre: [0, -0.5, -70.15], size: [1.42, 2, 0.3] }],
+  // Order 421 (F06): pad the closed far door slab's room-side (+Z) face from -70.00 to -69.82
+  // so walking into the closed door stops cleanly at z = -69.62 (0.28 m clear of the carved doorframe
+  // at -69.898 and 0.38-0.48 m clear of the closed slab) instead of pushing the camera into the door at -69.80.
+  // When open (dropProgress = 0), centre.y = -0.5 lifts the box completely above walker eye height (-1.85).
+  ['6:Far door slab (way on)', { centre: [0, -0.5, -70.06], size: [1.42, 2, 0.48] }],
   // Area 9 Order 233: angle the rounded toppling-column collider so a straight centre-aisle runner deflecting off
   // the fallen king glides east (+X, screen-left facing the exit) into the open aisle instead of funneling west
   // into the Plinth, left 7 / Sand cone 1 pocket.
