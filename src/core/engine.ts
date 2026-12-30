@@ -29,6 +29,7 @@ import { repair, TIERS } from '../capture/presets';
 import { BlockoutSceneCore as BlockoutScene } from '../scenes/blockoutCore';
 import { installLiveParseSerializer, setSchedulerPresenting, waitResumableTasksIdle } from './deferUpload';
 import { yieldNextFrame } from './frameYield';
+import { realNowMs } from './realtime';
 import {
   CULL_ROOM_AREA_ID,
   CULL_ROOM_BOUNDS,
@@ -1084,8 +1085,13 @@ export class Engine {
       return out;
     };
 
-    const compileLightFree = async (root: THREE.Object3D): Promise<void> => {
-      const subtrees = collectLightFreeSubtrees(root);
+    const compileLightFreeBatch = async (roots: readonly THREE.Object3D[]): Promise<void> => {
+      const subtrees: THREE.Object3D[] = [];
+      for (const root of roots) {
+        for (const sub of collectLightFreeSubtrees(root)) {
+          subtrees.push(sub);
+        }
+      }
       if (typeof r.compileAsync === 'function') {
         await Promise.all(subtrees.map((sub) => r.compileAsync(sub, this.camera, this.scene)));
       } else {
@@ -1093,6 +1099,10 @@ export class Engine {
           r.compile(sub, this.camera, this.scene);
         }
       }
+    };
+
+    const compileLightFree = async (root: THREE.Object3D): Promise<void> => {
+      await compileLightFreeBatch([root]);
     };
 
     const preuploadTargetBuffers = (target: THREE.Object3D, camOverride?: THREE.Camera): void => {
@@ -1236,6 +1246,54 @@ export class Engine {
       }
     };
 
+    const revealTargets = (list: readonly THREE.Object3D[]) => {
+      const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+      const savedMatVis: Array<{ mat: THREE.Material; visible: boolean }> = [];
+      const seenVis = new Set<THREE.Object3D>();
+      const seenMat = new Set<THREE.Material>();
+      const showNode = (obj: THREE.Object3D) => {
+        if (!obj.visible && !seenVis.has(obj)) {
+          seenVis.add(obj);
+          savedVis.push({ obj, visible: false });
+          obj.visible = true;
+        }
+      };
+      const showMat = (mat: THREE.Material | null | undefined) => {
+        if (mat && !mat.visible && !seenMat.has(mat)) {
+          seenMat.add(mat);
+          savedMatVis.push({ mat, visible: false });
+          mat.visible = true;
+        }
+      };
+      for (const target of list) {
+        let anc: THREE.Object3D | null = target.parent;
+        while (anc && anc !== this.scene) {
+          showNode(anc);
+          anc = anc.parent;
+        }
+        target.traverse((obj) => {
+          if ((obj as THREE.Light).isLight) return;
+          showNode(obj);
+          const mesh = obj as THREE.Mesh;
+          if (mesh.material) {
+            if (Array.isArray(mesh.material)) {
+              for (const m of mesh.material) showMat(m);
+            } else {
+              showMat(mesh.material);
+            }
+          }
+        });
+      }
+      return () => {
+        for (let i = savedMatVis.length - 1; i >= 0; i--) {
+          savedMatVis[i]!.mat.visible = savedMatVis[i]!.visible;
+        }
+        for (let i = savedVis.length - 1; i >= 0; i--) {
+          savedVis[i]!.obj.visible = savedVis[i]!.visible;
+        }
+      };
+    };
+
     const passes: Array<{
       nightEscape: boolean;
       upload: boolean;
@@ -1249,8 +1307,20 @@ export class Engine {
       passes.reduce((sum, p) => sum + p.list.length, 0),
     );
     let completed = 0;
+    let lastYieldMs = realNowMs();
+    const maybeYield = async () => {
+      const nowMs = realNowMs();
+      if (nowMs - lastYieldMs >= 32) {
+        await yieldNextFrame();
+        lastYieldMs = realNowMs();
+      }
+    };
 
+    // Order 372 + 373: Batch `compileAsync` across all targets in each pass and time-slice
+    // frame yields behind `#loading` so ALL stereo 4x MSAA, hidden-material, and Gallery
+    // warm-up finishes before Enter VR (0 post-Enter-VR stalls) with shorter start wait.
     for (const pass of passes) {
+      if (this.inSession || !this.blockout) return;
       const escapeUnit = pass.nightEscape ? this.blockout?.escapeUnit ?? null : null;
       const prevEscapeActive = escapeUnit ? escapeUnit.isActive() : false;
       const prevEscapeProgress = escapeUnit ? escapeUnit.getEscapeProgress() : 0;
@@ -1265,80 +1335,59 @@ export class Engine {
           // Non-fatal: continue with current scene atmosphere.
         }
       }
+      const restoreBatchVis = revealTargets(pass.list);
+      const prevToneMapping = r.toneMapping;
+      const prevExposure = r.toneMappingExposure;
+      const prevTarget = r.getRenderTarget();
+      try {
+        this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
+        r.setRenderTarget(null);
+        r.toneMapping = headsetToneMapping;
+        r.toneMappingExposure = this.sampler.exposure;
+        await compileLightFreeBatch(pass.list);
+      } catch {
+        // Non-fatal: any uncompiled material falls back to first draw.
+      } finally {
+        r.toneMapping = prevToneMapping;
+        r.toneMappingExposure = prevExposure;
+        r.setRenderTarget(prevTarget);
+        this.pointLightPool?.restore();
+        restoreBatchVis();
+      }
+      await maybeYield();
       try {
         for (const target of pass.list) {
           if (this.inSession || !this.blockout) return;
-          const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
-          const savedMatVis: Array<{ mat: THREE.Material; visible: boolean }> = [];
-          const showNode = (obj: THREE.Object3D) => {
-            if (!obj.visible) {
-              savedVis.push({ obj, visible: false });
-              obj.visible = true;
-            }
-          };
-          const showMat = (mat: THREE.Material | null | undefined) => {
-            if (mat && !mat.visible) {
-              savedMatVis.push({ mat, visible: false });
-              mat.visible = true;
-            }
-          };
-          // Ensure ancestor chain up to scene is visible so compile traverses target.
-          let anc: THREE.Object3D | null = target.parent;
-          while (anc && anc !== this.scene) {
-            showNode(anc);
-            anc = anc.parent;
-          }
-          // Reveal hidden non-light meshes and hidden materials inside target (cobwebs, dust,
-          // sun shafts, scorpion, exit slabs, unlit torch flames/smoke, escape FX).
-          target.traverse((obj) => {
-            if ((obj as THREE.Light).isLight) return;
-            showNode(obj);
-            const mesh = obj as THREE.Mesh;
-            if (mesh.material) {
-              if (Array.isArray(mesh.material)) {
-                for (const m of mesh.material) showMat(m);
-              } else {
-                showMat(mesh.material);
-              }
-            }
-          });
-
-          const prevToneMapping = r.toneMapping;
-          const prevExposure = r.toneMappingExposure;
-          const prevTarget = r.getRenderTarget();
-          const prevFog = this.scene.fog;
-          try {
-            this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
-            r.setRenderTarget(null);
-            r.toneMapping = headsetToneMapping;
-            r.toneMappingExposure = this.sampler.exposure;
-            await compileLightFree(target);
-            if (pass.upload || (escapeUnit && target === escapeUnit.group)) {
+          if (pass.upload || (escapeUnit && target === escapeUnit.group)) {
+            const restoreVis = revealTargets([target]);
+            const prevTm = r.toneMapping;
+            const prevExp = r.toneMappingExposure;
+            const prevRt = r.getRenderTarget();
+            const prevFog = this.scene.fog;
+            try {
+              this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
+              r.setRenderTarget(null);
+              r.toneMapping = headsetToneMapping;
+              r.toneMappingExposure = this.sampler.exposure;
               uploadTexturesIn(target);
               preuploadTargetBuffers(target);
               if (pass.upload) {
                 this.headsetWarmedObjects.add(target);
               }
-            }
-          } catch {
-            // Non-fatal: any uncompiled material falls back to first draw.
-          } finally {
-            this.scene.fog = prevFog;
-            r.toneMapping = prevToneMapping;
-            r.toneMappingExposure = prevExposure;
-            r.setRenderTarget(prevTarget);
-            this.pointLightPool?.restore();
-            for (let i = savedMatVis.length - 1; i >= 0; i--) {
-              savedMatVis[i].mat.visible = savedMatVis[i].visible;
-            }
-            for (let i = savedVis.length - 1; i >= 0; i--) {
-              savedVis[i].obj.visible = savedVis[i].visible;
+            } catch {
+              // Non-fatal: falls back to first draw.
+            } finally {
+              this.scene.fog = prevFog;
+              r.toneMapping = prevTm;
+              r.toneMappingExposure = prevExp;
+              r.setRenderTarget(prevRt);
+              this.pointLightPool?.restore();
+              restoreVis();
             }
           }
-
           completed += 1;
           onProgress?.(completed / totalSteps);
-          await yieldNextFrame();
+          await maybeYield();
         }
       } finally {
         if (escapeUnit) {
@@ -1423,54 +1472,18 @@ export class Engine {
           offscreenSeen.add(child);
           offscreenTargets.push(child);
         }
-        for (const obj of offscreenTargets) {
-          if (this.inSession) break;
-          const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
-          const savedMatVis: Array<{ mat: THREE.Material; visible: boolean }> = [];
-          const showNode = (n: THREE.Object3D) => {
-            if (!n.visible) {
-              savedVis.push({ obj: n, visible: false });
-              n.visible = true;
-            }
-          };
-          const showMat = (mat: THREE.Material | null | undefined) => {
-            if (mat && !mat.visible) {
-              savedMatVis.push({ mat, visible: false });
-              mat.visible = true;
-            }
-          };
-          let anc: THREE.Object3D | null = obj.parent;
-          while (anc && anc !== this.scene) {
-            showNode(anc);
-            anc = anc.parent;
-          }
-          obj.traverse((n) => {
-            if ((n as THREE.Light).isLight) return;
-            showNode(n);
-            const mesh = n as THREE.Mesh;
-            if (mesh.material) {
-              if (Array.isArray(mesh.material)) {
-                for (const m of mesh.material) showMat(m);
-              } else {
-                showMat(mesh.material);
-              }
-            }
-          });
+        if (!this.inSession && offscreenTargets.length > 0) {
+          const restoreOffscreenVis = revealTargets(offscreenTargets);
           try {
             this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
             r.setRenderTarget(cubeRt);
             r.toneMapping = THREE.NoToneMapping;
-            await compileLightFree(obj);
+            await compileLightFreeBatch(offscreenTargets);
           } finally {
             this.pointLightPool?.restore();
-            for (let i = savedMatVis.length - 1; i >= 0; i--) {
-              savedMatVis[i].mat.visible = savedMatVis[i].visible;
-            }
-            for (let i = savedVis.length - 1; i >= 0; i--) {
-              savedVis[i].obj.visible = savedVis[i].visible;
-            }
+            restoreOffscreenVis();
           }
-          await yieldNextFrame();
+          await maybeYield();
         }
         if (!this.inSession) {
           this.blockout.galleryUnit?.markCubeMaterialsWarmed?.(offscreenTargets, this.scene);
@@ -1518,7 +1531,7 @@ export class Engine {
         for (let step = 0; step < 64 && !this.inSession; step++) {
           this.blockout.galleryUnit.prepareEnvCapture(r, this.scene, galleryWarmupCam);
           if ((this.blockout.galleryUnit.getEnvCaptureStats()?.zoneCaptureCount ?? 0) > 0) break;
-          await yieldNextFrame();
+          await maybeYield();
         }
         if (!this.inSession) {
           this.blockout.galleryUnit.warmupLightSum(r);
