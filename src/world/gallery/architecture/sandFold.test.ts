@@ -119,7 +119,7 @@ describe('the sand sheet does not fold where its lip is slid inward', () => {
     };
     (material.onBeforeCompile as unknown as (s: typeof shader, r: unknown) => void)(shader, {});
     expect(shader.vertexShader).toContain(
-      'float sandLipT = smoothstep(0.048, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));',
+      'float sandLipT = (1.0 - smoothstep(0.0, 0.048, position.y)) * smoothstep(0.30, 0.85, abs(position.x));',
     );
     expect(shader.vertexShader).toContain('transformed.x -= sign(position.x) * 0.54 * sandLipT;');
     // the height the fill lifts to is the height below which the shader treats sand as lip

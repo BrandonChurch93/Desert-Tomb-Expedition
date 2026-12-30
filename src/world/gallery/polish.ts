@@ -1073,7 +1073,12 @@ export function applyGalleryCeilingBounce(material: THREE.MeshStandardMaterial, 
     material,
     'ceilbounce',
     'vGalleryCeil',
-    `outgoingLight += diffuseColor.rgb * vec3( 0.9, 0.84, 0.76 ) * ( uBounce * ${P.ceilingBounce.toFixed(3)} * ( exp( - pow( max( 0.0, ( ${P.ceilingBounceZ.toFixed(3)} ) - vGalleryCeil.z ) / ${P.ceilingBounceSpreadM.toFixed(3)}, 2.0 ) ) + 0.55 * exp( - ( pow( vGalleryCeil.x - ( ${GALLERY_SAND_CONE.centre[0].toFixed(3)} ), 2.0 ) + pow( vGalleryCeil.z - ( ${GALLERY_SAND_CONE.centre[2].toFixed(3)} ), 2.0 ) ) / 5.5 ) ) );`,
+    `{
+      float gcbZ = max( 0.0, ( ${P.ceilingBounceZ.toFixed(3)} ) - vGalleryCeil.z ) / ${P.ceilingBounceSpreadM.toFixed(3)};
+      float gcbDx = vGalleryCeil.x - ( ${GALLERY_SAND_CONE.centre[0].toFixed(3)} );
+      float gcbDz = vGalleryCeil.z - ( ${GALLERY_SAND_CONE.centre[2].toFixed(3)} );
+      outgoingLight += diffuseColor.rgb * vec3( 0.9, 0.84, 0.76 ) * ( uBounce * ${P.ceilingBounce.toFixed(3)} * ( exp( -( gcbZ * gcbZ ) ) + 0.55 * exp( -( gcbDx * gcbDx + gcbDz * gcbDz ) / 5.5 ) ) );
+    }`,
     { uBounce: uniforms.uBounce },
   );
 }
@@ -1454,7 +1459,7 @@ const STREAM_FRAG = /* glsl */ `
     float aA = cA.a * ( 0.06 + 0.3 * strands );
     float aB = cB.a * 0.08;
     float aP = pl.a * low * 0.5;
-    float ends = smoothstep( 0.0, 0.08, down ) * smoothstep( 1.0, 0.985, down ) * ( 1.0 - smoothstep( 0.80, 0.92, abs( vUv.x - 0.5 ) * 2.0 ) );
+    float ends = smoothstep( 0.0, 0.08, down ) * ( 1.0 - smoothstep( 0.985, 1.0, down ) ) * ( 1.0 - smoothstep( 0.80, 0.92, abs( vUv.x - 0.5 ) * 2.0 ) );
     float sum = aA + aB + aP;
     float a = sum * ends * uShare;
     if ( a < 0.0015 ) discard;
@@ -1486,7 +1491,8 @@ const MADE_MIST_FRAG = /* glsl */ `
     float shape = texture2D( uShape, uShapeAt.xy + vUv * uShapeAt.zw ).r;
     vec2 at = vec2( fract( uAlong.x + dot( vUv, uAlong.yz ) + uAlong.w * uTimeS ), uAcross.x + dot( vUv, uAcross.yz ) );
     float density = texture2D( uDensity, uDensityAt.xy + at * uDensityAt.zw ).r * uFull;
-    float fade = exp( - pow( uFar * vDepth, 2.0 ) ) * smoothstep( 1.5, 4.5, vDepth );
+    float mistFarD = uFar * vDepth;
+    float fade = exp( -( mistFarD * mistFarD ) ) * smoothstep( 1.5, 4.5, vDepth );
     float a = shape * density * fade * uShare;
     if ( a < 0.0015 ) discard;
     gl_FragColor = vec4( uColor * a, a );
@@ -1648,7 +1654,8 @@ const MOUND_DUST_FRAG = /* glsl */ `
     float shape = texture2D( uMap, uShapeAt.xy + vUv * uShapeAt.zw ).r;
     vec2 at = vec2( fract( vUv.x * uAlong.x + uAlong.y * uTimeS ), vUv.y );
     float inner = texture2D( uMap, uDensityAt.xy + at * uDensityAt.zw ).r;
-    float fade = exp( - pow( 0.036 * vDepth, 2.0 ) ) * smoothstep( 1.5, 4.5, vDepth );
+    float dustFarD = 0.036 * vDepth;
+    float fade = exp( -( dustFarD * dustFarD ) ) * smoothstep( 1.5, 4.5, vDepth );
     float a = shape * inner * fade * uShare;
     if ( a < 0.0015 ) discard;
     gl_FragColor = vec4( vec3( 0.96, 0.66, 0.35 ) * a, a );
@@ -1690,8 +1697,10 @@ const WEB_FRAG = /* glsl */ `
     float film = texture2D( uFilm, vUv ).r * uFilmScale.x;
     float pv = max( fwidth( vUv.y ) / uFilmScale.y, 1e-5 );
     film *= mix( 1.0, clamp( 0.005 / pv, 0.0, 1.0 ), high );
-    float lightHere = uShare * ( 0.45 + 0.55 * exp( - pow( ( vWorld.z - uGlow.x ) / uGlow.y, 2.0 ) ) );
-    float fade = exp( - pow( 0.05 * vDepth, 2.0 ) );
+    float webGlowD = ( vWorld.z - uGlow.x ) / uGlow.y;
+    float lightHere = uShare * ( 0.45 + 0.55 * exp( -( webGlowD * webGlowD ) ) );
+    float webFadeD = 0.05 * vDepth;
+    float fade = exp( -( webFadeD * webFadeD ) );
     float a = clamp( threads + film, 0.0, 1.0 ) * fade * lightHere;
     if ( a < 0.004 ) discard;
     // the threads themselves catch the fire; the film between them stays dim

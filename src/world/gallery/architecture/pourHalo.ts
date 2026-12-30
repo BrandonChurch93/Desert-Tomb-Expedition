@@ -150,14 +150,18 @@ const HALO_FRAG = /* glsl */ `
     float env;
     float seen = 1.0;
     if ( vCard.x < 0.5 ) {
-      float across = exp( - pow( p.x / ${f(POUR_HALO.veil.spreadX)}, 2.0 ) );
+      float haloAcross = p.x / ${f(POUR_HALO.veil.spreadX)};
+      float across = exp( -( haloAcross * haloAcross ) );
+      float haloUp = max( 0.0, vUv.y - ${f(POUR_HALO.veil.foot)} ) / ${f(POUR_HALO.veil.spreadUp)};
       float up = smoothstep( 0.0, ${f(POUR_HALO.veil.foot)}, vUv.y )
-        * exp( - pow( max( 0.0, vUv.y - ${f(POUR_HALO.veil.foot)} ) / ${f(POUR_HALO.veil.spreadUp)}, 2.0 ) );
+        * exp( -( haloUp * haloUp ) );
       env = across * up * rimX * ( 1.0 - smoothstep( 0.7, 1.0, vUv.y ) );
       // a veil stands across the aisle: seen edge on it is left out
       seen = smoothstep( ${f(POUR_HALO.edgeFrom)}, ${f(POUR_HALO.edgeTo)}, abs( normalize( vWorld - cameraPosition ).z ) );
     } else {
-      env = exp( - pow( p.x / ${f(POUR_HALO.sheet.spreadX)}, 2.0 ) ) * exp( - pow( p.y / ${f(POUR_HALO.sheet.spreadZ)}, 2.0 ) )
+      float haloPx = p.x / ${f(POUR_HALO.sheet.spreadX)};
+      float haloPy = p.y / ${f(POUR_HALO.sheet.spreadZ)};
+      env = exp( -( haloPx * haloPx ) ) * exp( -( haloPy * haloPy ) )
         * rimX * ( 1.0 - smoothstep( 0.72, 1.0, abs( p.y ) ) );
     }
     // the wisps: one strip of the made floor-mist map, read there and back (no seam), drifting slowly

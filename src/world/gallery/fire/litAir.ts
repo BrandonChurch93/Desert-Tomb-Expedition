@@ -214,7 +214,7 @@ const FAN_FRAG = /* glsl */ `
     // no soft bright patch stands on the floor beside the sand mound
     // the tail's own falling away is in the made map; that it is gone above the floor is the hall's, kept here
     float tailFade = smoothstep(-2.9, -1.7, vWorldPos.y);
-    float border = smoothstep(0.0, 0.32, vUv.x) * smoothstep(1.0, 0.68, vUv.x);
+    float border = smoothstep(0.0, 0.32, vUv.x) * (1.0 - smoothstep(0.68, 1.0, vUv.x));
 
     // Soft multi-ray atmospheric glow inside a golden V-shaft wedge (matches LOOK's mid-hall diagonal beams)
     float rayAngle = (vUv.x - 0.5) / max(0.18 + down * 0.82, 0.18);
