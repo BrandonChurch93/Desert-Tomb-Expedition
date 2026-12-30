@@ -74,7 +74,7 @@ export function createPrepareCardController(opts: {
     const readyToEnter = prepared || allowed || earlyAllowed || timedOut || failed || opts.webdriver;
     const disabled = loadingUp || !readyToEnter;
     const buttonLabel = !prepared && !failed && !earlyAllowed && (timedOut || allowed) ? XR_ENTER_STILL_PREPARING_LABEL : XR_ENTER_LABEL;
-    const statusText = prepared || failed ? '' : formatPrepareStatus(fraction);
+    const statusText = prepared || failed ? '' : formatPrepareStatus(Math.min(0.99, fraction));
     return { disabled, buttonLabel, statusText, prepared, timedOut };
   };
 

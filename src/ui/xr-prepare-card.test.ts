@@ -270,4 +270,48 @@ describe('createPrepareCardController', () => {
     ctrl.dispose();
     resetAreaPreparerForTests();
   });
+
+  it('Order 331: never shows 100% while Enter VR is disabled during tail warm-up steps', async () => {
+    resetAreaPreparerForTests();
+    let release!: () => void;
+    let reportFn!: (f: number) => void;
+    registerAreaPreparer((report) => {
+      reportFn = report;
+      return new Promise<void>((res) => { release = res; });
+    });
+    let latest!: PrepareCardUiState;
+    const ctrl = createPrepareCardController({
+      prepare: {
+        prepareAllAreas,
+        onPrepareProgress,
+        isPrepared,
+        isEnterVrAllowed,
+        isEarlyEnterVrAllowed,
+        onEnterVrAllowed,
+      },
+      loadingUp: false,
+      webdriver: false,
+      onUpdate: (s) => { latest = s; },
+    });
+
+    ctrl.start();
+    for (const f of [0.995, 0.996, 1.0]) {
+      reportFn(f);
+      expect(latest.disabled).toBe(true);
+      expect(latest.prepared).toBe(false);
+      const match = latest.statusText.match(/(\d+)%/);
+      expect(match).not.toBeNull();
+      expect(Number(match![1])).toBeLessThan(100);
+      expect(latest.statusText).toBe('Preparing the tomb, 99%');
+    }
+
+    release();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(latest.disabled).toBe(false);
+    expect(latest.prepared).toBe(true);
+    expect(latest.statusText).toBe('');
+    ctrl.dispose();
+    resetAreaPreparerForTests();
+  });
 });
