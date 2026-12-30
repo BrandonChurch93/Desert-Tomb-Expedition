@@ -614,16 +614,29 @@ export function rayIntersectsBox(
 }
 
 /**
- * Ruling 538rw: true when either the walker's head forward ray or the pressing controller's forward ray
- * intersects the golden burial mask's own existing bounds (`BURIAL_MASK.centre`, `BURIAL_MASK.boundsSize`).
+ * Ruling 538rw + Order 396: true when either the walker's head forward ray or the pressing controller's forward ray
+ * intersects the golden burial mask's bounds OR faces the mask within a natural forward cone (~31 deg horizontal,
+ * not aimed straight up at the ceiling), so level dais-front trigger presses work while stray presses facing away do not.
  */
+function facesBurialMaskCone(origin: Vec3, dir: Vec3): boolean {
+  if (dir[1] > 0.35) return false;
+  const toX = BURIAL_MASK.centre[0] - origin[0];
+  const toZ = BURIAL_MASK.centre[2] - origin[2];
+  const toLen = Math.hypot(toX, toZ);
+  const dirLen = Math.hypot(dir[0], dir[2]);
+  if (toLen < 1e-4 || dirLen < 1e-4) return false;
+  return (toX * dir[0] + toZ * dir[2]) / (toLen * dirLen) >= 0.85;
+}
+
 export function pointsAtBurialMask(state: FullWalkState, by?: LiveHand): boolean {
   const w = state.walker;
   const cosPitch = Math.cos(w.pitch);
   const headOrigin: Vec3 = [w.x, w.eyeY, w.z];
   const headDir: Vec3 = [-Math.sin(w.yaw) * cosPitch, Math.sin(w.pitch), -Math.cos(w.yaw) * cosPitch];
   if (rayIntersectsBox(headOrigin, headDir, BURIAL_MASK.centre, BURIAL_MASK.boundsSize)) return true;
+  if (facesBurialMaskCone(headOrigin, headDir)) return true;
   if (by?.forward && rayIntersectsBox(by.at, by.forward, BURIAL_MASK.centre, BURIAL_MASK.boundsSize)) return true;
+  if (by?.forward && facesBurialMaskCone(by.at, by.forward)) return true;
   return false;
 }
 
@@ -1937,7 +1950,7 @@ export function liveInteractionPrompts(
     const torch = state.tools.inventory.torch;
     if (torch.location === 'main_hand' || torch.location === 'other_hand') {
       const h = ironHolderInDesktopReach(w.x, w.z, reach.ironHolderDesktopReachM);
-      if (h && !(m.escapeActive && (h.id === 'holder_door_seal' || state.areaId === '2' || state.areaId === '9'))) {
+      if (h && !m.escapeActive) {
         addDesktopCentered('torch', 'Q: Stand torch in holder');
       }
     } else if (torch.location === 'door_seal_holder' || (torch.location === 'rides_at' && state.tools.torchHolderId !== null)) {

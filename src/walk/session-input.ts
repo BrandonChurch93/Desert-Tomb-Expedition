@@ -705,8 +705,8 @@ export function stepSessionFrame(
         // Ruling 538ri 2c / 538rj 4a (494rl) / 538ru (494sr): opening the hand or controller squeeze after a gear-jam returns the pry bar to the belt.
         holsterTool(sim.state.tools, 'prybar');
         r = { action: 'holster', detail: 'Returned prybar to belt after jamming gears' };
-      } else if (handKind === 'hand' && keepAfterTap) {
-        // Order 391: opening the fingers after a tap-pinch Burial action keeps the held tool or lifted golden mask in hand.
+      } else if ((handKind === 'hand' || handKind === 'controller') && keepAfterTap) {
+        // Order 391 / Order 396: releasing a tracked-hand pinch or controller grip after a Burial tap action keeps the held tool or lifted golden mask in hand.
         r = { action: 'none', detail: 'Kept held tool after pinch action' };
       } else {
         r = dropHeldLive(sim, colliders, live, { hand: e.hand, at, handKind, headHeightM: sample.head.position[1] });
@@ -716,7 +716,7 @@ export function stepSessionFrame(
       const forward = handSample ? sessionForwardToWorld(st, sample, w, handSample.quaternion) : undefined;
       r = interactLive(sim, live, { hand: e.hand, at, useOnly: e.kind === 'use', handKind, forward, headHeightM: sample.head.position[1] }, interactOpts);
       if (
-        handKind === 'hand' &&
+        (handKind === 'hand' || handKind === 'controller') &&
         e.kind === 'grab' &&
         (r.action === 'lift_mask' ||
           r.action === 'lift_mask_waiting' ||
