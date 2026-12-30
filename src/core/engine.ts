@@ -804,6 +804,8 @@ export class Engine {
 
   /** True while pre-headset full-area prep is building deferred areas behind the Enter VR card. */
   private headsetPrewarmActive = false;
+  /** True once warmupHeadsetAllAreas() finished linking all areas before Enter VR (Order 326). */
+  private headsetAllAreasWarmed = false;
   private headsetWarmedObjects = new WeakSet<THREE.Object3D>();
   private builtDuringPrewarm: THREE.Object3D[] = [];
   private bootWarmupProxies: { meshes: THREE.Object3D[]; dispose: () => void } | null = null;
@@ -1128,15 +1130,15 @@ export class Engine {
           pmrem.dispose();
         }
 
+        // Order 326: only Gallery (Area 7) runs a CubeCamera reflection probe, and Order 268
+        // excludes explorer-hands from zoneCubeCamera draws; do not compile unused NoToneMapping
+        // CubeCamera shader variants for hands or Areas 3/4/5/6/8/9 that are never drawn there.
         const offscreenTargets: THREE.Object3D[] = [
-          this.blockout.handsPair.root,
           this.blockout.toolsGroup,
           this.blockout.waistGearGroup,
         ];
-        for (const areaId of ['3', '4', '5', '6', '7', '8', '9']) {
-          const area = this.blockout.areas.get(areaId);
-          if (area) offscreenTargets.push(area.group);
-        }
+        const galleryAreaForCube = this.blockout.areas.get('7');
+        if (galleryAreaForCube) offscreenTargets.push(galleryAreaForCube.group);
         for (const obj of offscreenTargets) {
           if (this.inSession) break;
           const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
@@ -1184,6 +1186,7 @@ export class Engine {
               savedVis[i].obj.visible = savedVis[i].visible;
             }
           }
+          await yieldNextFrame();
         }
       } catch {
         // Non-fatal: PMREM / offscreen probe falls back to first capture.
@@ -1230,6 +1233,17 @@ export class Engine {
           savedVis[i].obj.visible = savedVis[i].visible;
         }
       }
+    }
+    if (!this.inSession) {
+      // Order 326: every object built during pre-headset prep is now compiled under the
+      // live headset render state; mark them warmed and clear `builtDuringPrewarm` so
+      // `beginSession()` never re-enqueues them into `EngineWarmupQueue` mid-walk.
+      for (const obj of this.builtDuringPrewarm) {
+        this.headsetWarmedObjects.add(obj);
+      }
+      this.builtDuringPrewarm.length = 0;
+      this.headsetAllAreasWarmed = true;
+      this.engineWarmup.markPrewarmed(true);
     }
     onProgress?.(1);
   }
@@ -3240,7 +3254,7 @@ export class Engine {
     const roomBatch = inXr ? 1 : 2;
     const slots: EngineRoomWarmupSlotRequest[] = [];
 
-    if (livePlayerCam) {
+    if (livePlayerCam && !(inXr && this.headsetAllAreasWarmed)) {
       const standing = this.lastRoomVisibility?.standingIn ?? [];
       const inPillars = standing.includes('pillars') && !standing.includes('bridge');
       if (warmupTarget !== null) {
