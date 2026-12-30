@@ -958,13 +958,23 @@ export class BlockoutSceneCore {
     this.mountRampUnit(area, ramp);
   }
 
+  private syncRampSpotPlaceholder(): void {
+    if (!this.rampSpotPlaceholder) return;
+    const ramp = this.rampUnit;
+    const rampSpotActive = Boolean(ramp && ramp.group.visible && ramp.daylightLight.visible);
+    this.rampSpotPlaceholder.visible = !rampSpotActive;
+  }
+
   private mountRampUnit(area: LayoutArea, ramp: RampUnitResult): void {
     (this as { rampUnit: RampUnitResult }).rampUnit = ramp;
     this.disposables.push(ramp);
     const meshes = markBuiltTree(ramp.group, { areaId: area.id, unit: area.unit });
     this.replaceAreaEntry(area.id, ramp.group, meshes, [...ramp.lights]);
-    if (this.rampSpotPlaceholder) {
-      this.rampSpotPlaceholder.visible = !ramp.group.visible;
+    this.syncRampSpotPlaceholder();
+    if (ramp.bakedReady) {
+      void ramp.bakedReady.then(() => {
+        if (!this.disposed) this.syncRampSpotPlaceholder();
+      });
     }
   }
 
@@ -1325,10 +1335,10 @@ export class BlockoutSceneCore {
         const pad = this.deferredPointLightPads.get(padAreaId);
         if (pad) pad.visible = false;
       }
-      if (this.rampSpotPlaceholder && obj === this.rampUnit?.group) {
-        this.rampSpotPlaceholder.visible = false;
-      }
       obj.visible = true;
+      if (this.rampSpotPlaceholder && obj === this.rampUnit?.group) {
+        this.syncRampSpotPlaceholder();
+      }
     }
   }
 
@@ -1352,7 +1362,9 @@ export class BlockoutSceneCore {
       const propsP = Promise.resolve<DressedWorldProps | null>(null);
       (this as { worldPropsReady: Promise<DressedWorldProps | null> }).worldPropsReady = propsP;
 
-      const horizonParent = this.areas.get(CULL_ROOM_AREA_ID.camp)?.group ?? this.root;
+      // Order 434: Mount distant mesas on dedicated exteriorHorizonGroup on this.root so
+      // Order 397's releaseAreaUnit('1') does not discard them when leaving Camp/Front.
+      const horizonParent = this.exteriorHorizonGroup;
       const horizonP = mountExteriorHorizonInBrowser(horizonParent).then((loaded) => {
         if (loaded) {
           if (this.disposed) {
@@ -2170,6 +2182,9 @@ export class BlockoutSceneCore {
       // (which stalled escape_burial_start for 14 s via engineWarmup.compileAsync); their
       // WebGLPrograms are already cached from the way in with constant global light counts,
       // and stepEscapeNightCanyonWarmup warms night-fog exterior variants incrementally.
+      if (!this.campUnit) {
+        this.rebuildCampArea();
+      }
       if (!this.frontUnit) {
         this.rebuildFrontArea();
       }
@@ -2184,7 +2199,7 @@ export class BlockoutSceneCore {
         this.buildRampArea();
         const g = this.areas.get('3')?.group;
         if (g) g.visible = true;
-        if (this.rampSpotPlaceholder) this.rampSpotPlaceholder.visible = false;
+        this.syncRampSpotPlaceholder();
       }
 
       if (z >= -100.0 && this.releaseAreaUnit('8')) released.push('8');
@@ -2201,22 +2216,25 @@ export class BlockoutSceneCore {
   private rebuildCampArea(): void {
     const area = this.areaById.get('1');
     if (!area || this.campUnit) return;
-    // Order 424: Drop preserved scene-global sun/sky copies before attaching rebuilt campUnit
-    // so NUM_DIR_LIGHTS and NUM_HEMI_LIGHTS remain strictly constant (1 each).
-    for (const lightName of ['camp_sunset_sun', 'camp_open_sky']) {
-      const preserved = this.sceneGlobalLightsGroup.getObjectByName(lightName);
-      if (preserved) {
-        const dirTarget = (preserved as THREE.DirectionalLight).target;
-        if (dirTarget && dirTarget.parent === this.sceneGlobalLightsGroup) {
-          this.sceneGlobalLightsGroup.remove(dirTarget);
-        }
-        this.sceneGlobalLightsGroup.remove(preserved);
-      }
-    }
     const camp = buildCampUnit({
       seed: this.seed,
       onOpenCrateReady: () => this.onCampOpenCrateReady(),
     });
+    // Order 424/434: Keep the preserved scene-global sun/sky lights in sceneGlobalLightsGroup
+    // when present (removing the rebuilt duplicates from camp.group) so NUM_DIR_LIGHTS and
+    // NUM_HEMI_LIGHTS stay strictly 1 each and nightSky's cached light refs stay live.
+    for (const lightName of ['camp_sunset_sun', 'camp_open_sky']) {
+      if (this.sceneGlobalLightsGroup.getObjectByName(lightName)) {
+        const dup = camp.group.getObjectByName(lightName);
+        if (dup) {
+          const dirTarget = (dup as THREE.DirectionalLight).target;
+          if (dirTarget && dirTarget.parent) {
+            dirTarget.parent.remove(dirTarget);
+          }
+          dup.parent?.remove(dup);
+        }
+      }
+    }
     (this as { campUnit: CampUnitResult }).campUnit = camp;
     this.disposables.push(camp);
     const meshes = markBuiltTree(camp.group, { areaId: area.id, unit: area.unit });
@@ -3657,6 +3675,7 @@ export class BlockoutSceneCore {
       );
       this.rampUnit.setDaylightStrength(m.escapeActive ? 0.0 : (m.tombDoorOpenProgress > 0.05 ? 1.0 : 0.2));
     }
+    this.syncRampSpotPlaceholder();
 
     // Area 4 (pillars): oil troughs, reflected sun beam, far door leaves, mirrors, and escape night
     const door3Ready = this.isGroupReady('bridge_keyroom');
