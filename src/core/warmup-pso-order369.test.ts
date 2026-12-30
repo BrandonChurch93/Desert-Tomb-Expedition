@@ -81,6 +81,18 @@ describe('Order 369: warmupHeadsetAllAreas keeps real color/depth PSO masks and 
       builtDuringPrewarm: [],
       headsetAllAreasWarmed: false,
       galleryLightSumWarmed: false,
+      deferredEventMeshQueue: [] as Array<{ root: THREE.Object3D; mesh: THREE.Object3D }>,
+      deferredEventMeshIndex: 0,
+      deferredGalleryEnvPending: false,
+      deferredGalleryLightSumPending: false,
+      deferredGalleryPostEnvPending: false,
+      deferredGalleryPostEnvQueue: [] as THREE.Object3D[],
+      deferredGalleryPostEnvIndex: 0,
+      deferredEventCooldown: 0,
+      deferredGalleryWarmupCam: null as THREE.Camera | null,
+      preuploadMeshSlice: (
+        Engine.prototype as unknown as { preuploadMeshSlice: (...args: unknown[]) => void }
+      ).preuploadMeshSlice,
       engineWarmup: { markPrewarmed: vi.fn() },
       pointLightPool: { restore: vi.fn() },
       applyPointLightCullingFor: vi.fn(),
@@ -108,11 +120,24 @@ describe('Order 369: warmupHeadsetAllAreas keeps real color/depth PSO masks and 
 
     await Engine.prototype.warmupHeadsetAllAreas.call(fakeEngine);
 
+    // Order 368: prepareEnvCapture is deferred out of pre-Enter-VR warmupHeadsetAllAreas
+    // into post-Enter-VR slices so start wait stays fast.
+    expect(callOrder.includes('prepareEnvCapture')).toBe(false);
+
+    // Step post-Enter-VR slices until all deferred phases finish.
+    fakeEngine.inSession = true;
+    const stepDeferred = (
+      Engine.prototype as unknown as { stepDeferredEventWarmup: (cam: THREE.Camera) => void }
+    ).stepDeferredEventWarmup;
+    for (let i = 0; i < 16; i++) {
+      stepDeferred.call(fakeEngine, camera);
+    }
+
     // 1. Never disabled colorMask/depthMask behind Three.js WebGLState
     expect(colorMaskCalls.some((c) => c.every((v) => v === false))).toBe(false);
     expect(depthMaskCalls.some((v) => v === false)).toBe(false);
 
-    // 2. Gallery is re-compiled and 1x1-drawn from galleryWarmupCam AFTER prepareEnvCapture + warmupLightSum
+    // 2. Gallery is 1x1-drawn from galleryWarmupCam AFTER prepareEnvCapture + warmupLightSum
     const envIdx = callOrder.lastIndexOf('prepareEnvCapture');
     const sumIdx = callOrder.lastIndexOf('warmupLightSum');
     const postRenderIdx = callOrder.lastIndexOf('render:galleryWarmupCam');
