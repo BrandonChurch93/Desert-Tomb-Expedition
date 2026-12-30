@@ -122,9 +122,10 @@ describe('Order 377: warmupHeadsetAllAreas pre-uploads hidden unlit camp torch f
     expect(flameGroup.visible).toBe(false);
     expect(flameMesh.visible).toBe(false);
 
-    // Culled Area 4 Pillars mesh remains deferred (Order 368 behavior preserved).
-    expect(initTextures).not.toContain(pillarsTex);
-    expect(pillarsLayerDuringRender).toBe(0);
-    expect(fakeEngine.deferredEventMeshQueue.some((e) => e.mesh === pillarsMesh)).toBe(true);
+    // Order 402: Culled Area 4 Pillars mesh is also pre-drawn once into the 4x-MSAA headset
+    // warmup target via WARMUP_LAYER (1 << 30) to eliminate first-draw driver PSO stalls at
+    // Hall of Pillars / Key Room / Gallery entry, and its culled layers.mask === 0 is restored.
+    expect(pillarsLayerDuringRender).toBe(1 << 30);
+    expect(pillarsMesh.layers.mask).toBe(0);
   });
 });

@@ -623,6 +623,16 @@ export class Engine {
   private order393WarmedTex = new WeakSet<THREE.Texture>();
   private order393PillarsCam: THREE.Camera | null = null;
   private order393BurialCam: THREE.Camera | null = null;
+  // Order 402: Event-pause gate & frame-budget guard so post-entry warm-up slices never land
+  // on active gameplay events or overlap with engineWarmup compileAsync slices.
+  private lastWarmupEventSig = '';
+  private warmupEventHoldFrames = 0;
+  private lastEngineWarmupActiveToken = -100;
+  private lastSessionRenderMs = 0;
+  // Order 395: Scratch objects for zero-allocation out-of-view hand culling in placeSessionHands.
+  private readonly handCullHeadFwd = new THREE.Vector3();
+  private readonly handCullDelta = new THREE.Vector3();
+  private readonly handCullHeadQuat = new THREE.Quaternion();
 
   constructor(config: any, opts: { seed: number; preset: string; mode: string; tier: TierName; scene?: SceneKind }) {
     this.config = config;
@@ -940,7 +950,7 @@ export class Engine {
       ? CONSTANT_POINT_LIGHT_TARGET
       : arrivalPointLightCountForObject(obj) ??
         (isDeepInteriorWarmupObject(obj) ? CONSTANT_POINT_LIGHT_TARGET : null);
-    const baseBatch = 4;
+    const baseBatch = this.inSession ? 1 : 4;
     const passes =
       arrivalLights !== null
         ? [
@@ -966,18 +976,19 @@ export class Engine {
   }
 
   /**
-   * Order 390: After an early Enter VR, enqueue each newly shader-warmed interior object's
-   * textures and meshes into `stepDeferredEventWarmup` (Phase 0: 1 texture/slice, Phase 1:
-   * 2 meshes/slice via 4x-MSAA stereo `preuploadMeshSlice`, Phases 2-4: Gallery envCapture,
-   * light-sum pictures, and post-env PSOs) so rooms ahead of the player pre-upload in tiny
-   * post-entry slices without bringing back walk freezes.
+   * Order 390 + 395 + 402: Enqueue each newly shader-warmed interior object's textures and
+   * meshes into `stepDeferredEventWarmup` (sharing Order 392's `deferredWarmedMeshes` /
+   * `deferredUploadedTextures`), placing hidden/event-triggered meshes ahead of static stone
+   * so event shaders/PSOs warm first in quiet stretches of the walk.
    */
   private enqueuePostEntryEventWarmup(obj: THREE.Object3D): void {
     if (!this.blockout) return;
+    this.deferredUploadedTextures ??= new WeakSet<THREE.Texture>();
+    this.deferredWarmedMeshes ??= new WeakSet<THREE.Object3D>();
     const collectTex = (val: unknown) => {
       if (!val || typeof val !== 'object' || !(val as THREE.Texture).isTexture) return;
       const t = val as THREE.Texture;
-      if (!t.image || this.postEntryEnqueuedTextures.has(t)) return;
+      if (!t.image || this.postEntryEnqueuedTextures.has(t) || this.deferredUploadedTextures.has(t)) return;
       this.postEntryEnqueuedTextures.add(t);
       this.deferredEventTexQueue.push(t);
     };
@@ -993,33 +1004,153 @@ export class Engine {
         }
       }
     };
+    const priorityEntries: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; force: boolean }> = [];
+    const regularEntries: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; force: boolean }> = [];
+    const EVENT_MESH_RE = /flame|fire|oil|ember|spark|beam|glow|trough|basin|torch|door|blade|scorpion|sand|rubble/i;
     obj.traverse((node) => {
       if ((node as THREE.Light).isLight) return;
       const m = node as THREE.Mesh;
       if (!m.geometry || !m.material) return;
-      if (this.postEntryEnqueuedMeshes.has(node)) return;
+      if (this.postEntryEnqueuedMeshes.has(node) || this.deferredWarmedMeshes.has(node)) return;
       this.postEntryEnqueuedMeshes.add(node);
       if (Array.isArray(m.material)) {
         for (const mat of m.material) collectMatTextures(mat);
       } else {
         collectMatTextures(m.material);
       }
-      this.deferredEventMeshQueue.push({ root: obj, mesh: node, force: true });
+      const entry = { root: obj, mesh: node, force: true };
+      if (!node.visible || EVENT_MESH_RE.test(node.name)) {
+        priorityEntries.push(entry);
+      } else {
+        regularEntries.push(entry);
+      }
     });
+    for (const e of priorityEntries) this.deferredEventMeshQueue.push(e);
+    for (const e of regularEntries) this.deferredEventMeshQueue.push(e);
 
     if (!this.deferredGalleryScheduled && this.blockout.galleryUnit) {
       const galleryArea = this.blockout.areas.get('7');
-      if (
-        galleryArea &&
-        (obj === galleryArea.group ||
-          obj === this.blockout.galleryUnit.group ||
-          obj.name.includes('gallery'))
-      ) {
+      let isGalleryDescendant = false;
+      if (galleryArea) {
+        let cur: THREE.Object3D | null = obj;
+        while (cur) {
+          if (cur === galleryArea.group || cur === this.blockout.galleryUnit.group) {
+            isGalleryDescendant = true;
+            break;
+          }
+          cur = cur.parent;
+        }
+      }
+      if (isGalleryDescendant || obj.name.includes('gallery')) {
         this.deferredGalleryScheduled = true;
         this.deferredGalleryEnvPending = true;
         this.deferredGalleryLightSumPending = true;
         this.deferredGalleryPostEnvPending = true;
       }
+    }
+  }
+
+  /**
+   * Order 395: Warm everything hand tracking uses for the first time before play:
+   * MPFB hand meshes & skinning (`skeleton.update()`), grab/pinch/touch prompt sprites,
+   * and torch-in-hand + pry-bar-in-hand 4x-MSAA stereo states, then restore original state.
+   */
+  private async warmupHandsAndToolsInHand(r: THREE.WebGLRenderer): Promise<void> {
+    if (!this.blockout || this.inSession) return;
+    const handsPair = this.blockout.handsPair;
+    if (handsPair?.startMpfbLoad) {
+      try {
+        await handsPair.startMpfbLoad();
+      } catch {
+        // Non-fatal: fallback procedural hands still warm below.
+      }
+    } else if (handsPair?.handsReady) {
+      try {
+        await handsPair.handsReady;
+      } catch {
+        // Non-fatal: fallback procedural hands still warm below.
+      }
+    }
+    if (!this.blockout || this.inSession) return;
+    this.blockout.prewarmHandTrackingPromptSprites?.(r);
+
+    const left = handsPair?.left;
+    const right = handsPair?.right;
+    if (!left || !right || !handsPair?.root) return;
+
+    const toolMeshes = this.blockout.toolMeshes;
+    const torchObj = toolMeshes?.get?.('torch') ?? null;
+    const prybarObj = toolMeshes?.get?.('prybar') ?? null;
+
+    const prevLeftGrip = left.grip ?? 'relaxed';
+    const prevRightGrip = right.grip ?? 'relaxed';
+    const prevRootVis = handsPair.root.visible;
+    const prevLeftVis = left.root.visible;
+    const prevRightVis = right.root.visible;
+    const prevTorchParent = torchObj?.parent ?? null;
+    const prevTorchPos = torchObj ? torchObj.position.clone() : null;
+    const prevTorchRot = torchObj ? torchObj.rotation.clone() : null;
+    const prevTorchVis = torchObj?.visible ?? false;
+    const prevPryParent = prybarObj?.parent ?? null;
+    const prevPryPos = prybarObj ? prybarObj.position.clone() : null;
+    const prevPryRot = prybarObj ? prybarObj.rotation.clone() : null;
+    const prevPryVis = prybarObj?.visible ?? false;
+
+    try {
+      handsPair.root.visible = true;
+      left.root.visible = true;
+      right.root.visible = true;
+      left.setGrip?.('torch');
+      right.setGrip?.('prybar');
+      if (torchObj && left.toolMount) {
+        left.toolMount.add(torchObj);
+        torchObj.position.set(0, -0.08, 0);
+        torchObj.rotation.set(-0.2, 0, 0.08);
+        torchObj.visible = true;
+      }
+      if (prybarObj && right.toolMount) {
+        right.toolMount.add(prybarObj);
+        prybarObj.position.set(0, -0.06, 0);
+        prybarObj.rotation.set(-0.24, -0.35, -0.1);
+        prybarObj.visible = true;
+      }
+      handsPair.root.updateMatrixWorld(true);
+      const meshes: THREE.Object3D[] = [];
+      handsPair.root.traverse((obj) => {
+        if ((obj as THREE.Light).isLight || obj.layers.mask === 0) return;
+        const sm = obj as THREE.SkinnedMesh;
+        if (sm.isSkinnedMesh && sm.skeleton) {
+          sm.skeleton.update();
+        }
+        const m = obj as THREE.Mesh;
+        if (m.geometry && m.material) {
+          meshes.push(obj);
+        }
+      });
+      if (meshes.length > 0 && typeof r.getViewport === 'function') {
+        this.preuploadMeshSlice(handsPair.root, meshes, this.camera);
+      }
+    } catch {
+      // Non-fatal: falls back to first-frame draw.
+    } finally {
+      if (torchObj && prevTorchParent) {
+        prevTorchParent.add(torchObj);
+        if (prevTorchPos) torchObj.position.copy(prevTorchPos);
+        if (prevTorchRot) torchObj.rotation.copy(prevTorchRot);
+        torchObj.visible = prevTorchVis;
+      }
+      if (prybarObj && prevPryParent) {
+        prevPryParent.add(prybarObj);
+        if (prevPryPos) prybarObj.position.copy(prevPryPos);
+        if (prevPryRot) prybarObj.rotation.copy(prevPryRot);
+        prybarObj.visible = prevPryVis;
+      }
+      left.setGrip?.(prevLeftGrip);
+      right.setGrip?.(prevRightGrip);
+      left.root.visible = prevLeftVis;
+      right.root.visible = prevRightVis;
+      handsPair.root.visible = prevRootVis;
+      handsPair.root.updateMatrixWorld(true);
     }
   }
 
@@ -1193,6 +1324,11 @@ export class Engine {
       this.headsetWarmedObjects.add(target);
     }
 
+    // Order 395: Warm MPFB hand skinning, hand-tracking prompt sprites, and torch/prybar-in-hand states.
+    if (typeof this.warmupHandsAndToolsInHand === 'function') {
+      await this.warmupHandsAndToolsInHand(r);
+    }
+
     // Remove camp objects already warmed above from builtDuringPrewarm so beginSession() skips them.
     if (this.builtDuringPrewarm.length > 0) {
       this.builtDuringPrewarm = this.builtDuringPrewarm.filter(
@@ -1225,6 +1361,26 @@ export class Engine {
       return;
     }
     const r = this.renderer;
+    // Order 395: Await MPFB hand models + prewarm hand-tracking prompt sprites before compiling
+    // so handsPair.root shaders, skinning, and prompt textures are hot before Enter VR.
+    if (this.blockout.handsPair?.startMpfbLoad) {
+      try {
+        await this.blockout.handsPair.startMpfbLoad();
+      } catch {
+        // Non-fatal: fallback procedural hands still warm below.
+      }
+    } else if (this.blockout.handsPair?.handsReady) {
+      try {
+        await this.blockout.handsPair.handsReady;
+      } catch {
+        // Non-fatal: fallback procedural hands still warm below.
+      }
+    }
+    if (!this.blockout || this.inSession) {
+      onProgress?.(1);
+      return;
+    }
+    this.blockout.prewarmHandTrackingPromptSprites?.(r);
     const gradeOff =
       typeof window !== 'undefined' &&
       new URLSearchParams(window.location.search).get('sessionGrade') === '0';
@@ -1370,6 +1526,7 @@ export class Engine {
       target: THREE.Object3D,
       camOverride?: THREE.Camera,
       includeHidden = false,
+      forceCulled = false,
     ): void => {
       if (
         typeof r.getViewport !== 'function' ||
@@ -1380,37 +1537,32 @@ export class Engine {
       ) {
         return;
       }
-      const hiddenSiblings: THREE.Object3D[] = [];
-      let cur: THREE.Object3D | null = target;
-      while (cur && cur.parent) {
-        const parent: THREE.Object3D = cur.parent;
-        for (const sib of parent.children) {
-          if (sib === cur || !sib.visible || (sib as THREE.Light).isLight) continue;
-          // Keep any sibling subtree that contains a Light so scene light count stays identical.
-          let hasLight = false;
-          sib.traverse((n: THREE.Object3D) => {
-            if ((n as THREE.Light).isLight) hasLight = true;
-          });
-          if (hasLight) continue;
-          sib.visible = false;
-          hiddenSiblings.push(sib);
-        }
-        cur = parent === this.scene ? null : parent;
-      }
+      const WARMUP_LAYER = 30;
       const savedVisLocal: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
       const savedMatVisLocal: Array<{ mat: THREE.Material; visible: boolean }> = [];
       const savedCull: Array<{ obj: THREE.Object3D; frustumCulled: boolean }> = [];
+      const savedMeshLayers: Array<{ obj: THREE.Object3D; mask: number }> = [];
+      const savedLightLayers: Array<{ obj: THREE.Object3D; mask: number }> = [];
       const revealMatLocal = (mat: THREE.Material | null | undefined) => {
         if (mat && !mat.visible) {
           savedMatVisLocal.push({ mat, visible: false });
           mat.visible = true;
         }
       };
+      const markMeshForWarmup = (obj: THREE.Object3D) => {
+        const m = obj as THREE.Mesh;
+        if (!m.geometry || !m.material) return;
+        savedMeshLayers.push({ obj, mask: obj.layers.mask });
+        obj.layers.enable(WARMUP_LAYER);
+        if (obj.frustumCulled) {
+          savedCull.push({ obj, frustumCulled: true });
+          obj.frustumCulled = false;
+        }
+      };
       if (includeHidden) {
-        // Order 377 + 386: Re-show non-culled hidden meshes AND hidden materials (e.g., unlit camp
-        // torch flame/smoke/sparks, seal dust) re-hidden by live syncTools() during async
-        // compileLightFree() so their VBOs and 4x-MSAA stereo PSOs pre-upload before Enter VR
-        // without touching culled interior rooms (layers.mask === 0).
+        // Order 377 + 386 + 402: Re-show non-culled hidden meshes AND hidden materials (e.g., unlit camp
+        // torch flame/smoke/sparks, seal dust) and isolate ONLY `target` via WARMUP_LAYER so
+        // preuploadTargetBuffers never re-renders sibling rooms that contain lights.
         let ancNow: THREE.Object3D | null = target.parent;
         while (ancNow && ancNow !== this.scene) {
           if (!ancNow.visible) {
@@ -1420,15 +1572,12 @@ export class Engine {
           ancNow = ancNow.parent;
         }
         target.traverse((obj) => {
-          if ((obj as THREE.Light).isLight || obj.layers.mask === 0) return;
+          if ((obj as THREE.Light).isLight || (!forceCulled && obj.layers.mask === 0)) return;
           if (!obj.visible) {
             savedVisLocal.push({ obj, visible: false });
             obj.visible = true;
           }
-          if (obj.frustumCulled) {
-            savedCull.push({ obj, frustumCulled: true });
-            obj.frustumCulled = false;
-          }
+          markMeshForWarmup(obj);
           const mat = (obj as THREE.Mesh).material;
           if (mat) {
             if (Array.isArray(mat)) {
@@ -1440,12 +1589,26 @@ export class Engine {
         });
       } else {
         target.traverseVisible((obj) => {
-          if (obj.frustumCulled) {
-            savedCull.push({ obj, frustumCulled: true });
-            obj.frustumCulled = false;
-          }
+          if ((obj as THREE.Light).isLight || (!forceCulled && obj.layers.mask === 0)) return;
+          markMeshForWarmup(obj);
         });
       }
+      if (savedMeshLayers.length === 0) {
+        for (let i = savedMatVisLocal.length - 1; i >= 0; i--) {
+          savedMatVisLocal[i]!.mat.visible = savedMatVisLocal[i]!.visible;
+        }
+        for (let i = savedVisLocal.length - 1; i >= 0; i--) {
+          savedVisLocal[i]!.obj.visible = savedVisLocal[i]!.visible;
+        }
+        return;
+      }
+      // Enable WARMUP_LAYER on active visible lights so K=14 light state matches XR exactly.
+      this.scene.traverseVisible((obj) => {
+        if ((obj as THREE.Light).isLight) {
+          savedLightLayers.push({ obj, mask: obj.layers.mask });
+          obj.layers.enable(WARMUP_LAYER);
+        }
+      });
       const prevRenderTarget = typeof r.getRenderTarget === 'function' ? r.getRenderTarget() : null;
       const prevViewport = new THREE.Vector4();
       const prevScissor = new THREE.Vector4();
@@ -1464,15 +1627,16 @@ export class Engine {
         }
       }
       const baseCam = camOverride ?? this.camera;
+      const prevCamLayerMask = baseCam.layers.mask;
       try {
+        baseCam.layers.set(WARMUP_LAYER);
         r.autoClear = false;
         if (r.shadowMap) r.shadowMap.autoUpdate = false;
         this.scene.userData.skipEnvCapture = true;
         // Suppress scene.onBeforeRender (applyRoomCulling) so it does not re-hide `target`.
         this.scene.onBeforeRender = () => {};
-        // Order 369 + 386: Keep real color/depth write masks and draw once into a 1x1 4x-MSAA
-        // RGBA8+depth render target (matching Quest 3 / T4 XRWebGLLayer sample count and format)
-        // so cold-cache 4x-MSAA GPU PSOs and VBOs warm in a single pass without doubling wait time.
+        // Order 369 + 386 + 402: Keep real color/depth write masks and draw ONLY `target`'s meshes
+        // once into the 1x1 4x-MSAA RGBA8+depth render target (matching Quest 3 / T4 XRWebGLLayer).
         if (this.stereoWarmupRt && typeof r.setRenderTarget === 'function') {
           r.setRenderTarget(this.stereoWarmupRt);
           r.setViewport(0, 0, STEREO_WARMUP_W, STEREO_WARMUP_H);
@@ -1487,7 +1651,15 @@ export class Engine {
           if (typeof r.clearDepth === 'function') r.clearDepth();
           r.render(this.scene, baseCam);
         }
+        // Order 402: Mark every mesh drawn into the 4x-MSAA stereo target as already warmed so
+        // post-entry `stepDeferredEventWarmup` skips redundant in-play re-draws.
+        if (this.deferredWarmedMeshes) {
+          for (let i = 0; i < savedMeshLayers.length; i += 1) {
+            this.deferredWarmedMeshes.add(savedMeshLayers[i]!.obj);
+          }
+        }
       } finally {
+        baseCam.layers.mask = prevCamLayerMask;
         if (typeof r.setRenderTarget === 'function') r.setRenderTarget(prevRenderTarget);
         this.scene.onBeforeRender = prevSceneOnBeforeRender;
         r.autoClear = prevAutoClear;
@@ -1496,6 +1668,12 @@ export class Engine {
         r.setScissorTest(prevScissorTest);
         r.setScissor(prevScissor);
         r.setViewport(prevViewport);
+        for (let i = savedLightLayers.length - 1; i >= 0; i--) {
+          savedLightLayers[i]!.obj.layers.mask = savedLightLayers[i]!.mask;
+        }
+        for (let i = savedMeshLayers.length - 1; i >= 0; i--) {
+          savedMeshLayers[i]!.obj.layers.mask = savedMeshLayers[i]!.mask;
+        }
         for (let i = savedMatVisLocal.length - 1; i >= 0; i--) {
           savedMatVisLocal[i]!.mat.visible = savedMatVisLocal[i]!.visible;
         }
@@ -1504,9 +1682,6 @@ export class Engine {
         }
         for (let i = savedVisLocal.length - 1; i >= 0; i--) {
           savedVisLocal[i]!.obj.visible = savedVisLocal[i]!.visible;
-        }
-        for (let i = hiddenSiblings.length - 1; i >= 0; i--) {
-          hiddenSiblings[i]!.visible = true;
         }
       }
     };
@@ -1634,9 +1809,9 @@ export class Engine {
               r.setRenderTarget(null);
               r.toneMapping = headsetToneMapping;
               r.toneMappingExposure = this.sampler.exposure;
-              const includeHidden = !deferredAreaGroups.has(target);
-              uploadTexturesIn(target, includeHidden);
-              preuploadTargetBuffers(target, undefined, includeHidden);
+              const isDeferredArea = deferredAreaGroups.has(target);
+              uploadTexturesIn(target, true);
+              preuploadTargetBuffers(target, undefined, true, isDeferredArea);
               if (pass.upload) {
                 this.headsetWarmedObjects.add(target);
               }
@@ -1667,6 +1842,11 @@ export class Engine {
         }
         this.scene.fog = prevPassFog;
       }
+    }
+
+    // Order 395: Exercise MPFB hand skinning + torch-in-hand + pry-bar-in-hand in 4x-MSAA stereo.
+    if (!this.inSession && this.blockout && typeof this.warmupHandsAndToolsInHand === 'function') {
+      await this.warmupHandsAndToolsInHand(r);
     }
 
     // Pre-compile the Gallery's private light-sum scene (`arch_light_*` and king fire sums,
@@ -2544,12 +2724,15 @@ export class Engine {
     const jewelTaken = this.walkSim.state.mechanisms.treasuryJewelTaken;
     handsPair.root.position.set(pose.x, pose.y, pose.z);
     handsPair.root.rotation.set(0, pose.yaw, 0);
-    const sides = [
-      { model: handsPair.right, hand: sample.right, location: 'main_hand' },
-      { model: handsPair.left, hand: sample.left, location: 'other_hand' },
-    ] as const;
-    const rightHeldId = ALL_TOOL_IDS.find((id) => inv[id].location === 'main_hand');
-    const leftHeldId = ALL_TOOL_IDS.find((id) => inv[id].location === 'other_hand');
+    // Order 395: Avoid per-frame array/closure allocations (`sides` + `ALL_TOOL_IDS.find`).
+    let rightHeldId: (typeof ALL_TOOL_IDS)[number] | undefined;
+    let leftHeldId: (typeof ALL_TOOL_IDS)[number] | undefined;
+    for (let i = 0; i < ALL_TOOL_IDS.length; i += 1) {
+      const id = ALL_TOOL_IDS[i]!;
+      const loc = inv[id].location;
+      if (loc === 'main_hand') rightHeldId = id;
+      else if (loc === 'other_hand') leftHeldId = id;
+    }
     const jewelSideLoc: 'main_hand' | 'other_hand' | null = !jewelTaken
       ? null
       : sample.right && !rightHeldId
@@ -2565,28 +2748,65 @@ export class Engine {
       const blockout = this.blockout;
       ensureHeroToolUpgradedInBrowser('jewel', jewelMesh, () => this.blockout !== blockout);
     }
+
+    // Order 395: Pre-compute head forward direction in session-rig local space to skip drawing
+    // forearm/skin meshes for hands well behind the head while keeping toolMount active so a
+    // held lit torch's PointLight stays lit.
+    const headPos = sample.head?.position ?? null;
+    const headQuat = sample.head?.quaternion ?? null;
+    let hasHeadView = false;
+    if (headPos && headQuat) {
+      this.handCullHeadQuat.set(headQuat[0], headQuat[1], headQuat[2], headQuat[3]);
+      this.handCullHeadFwd.set(0, 0, -1).applyQuaternion(this.handCullHeadQuat);
+      hasHeadView = true;
+    }
+
     let anyHand = false;
-    for (const side of sides) {
-      side.model.root.visible = side.hand !== null;
-      if (side.hand) {
+    for (let s = 0; s < 2; s += 1) {
+      const isRight = s === 0;
+      const model = isRight ? handsPair.right : handsPair.left;
+      const hand = isRight ? sample.right : sample.left;
+      const location = isRight ? 'main_hand' : 'other_hand';
+      const visible = hand !== null;
+      model.root.visible = visible;
+      let forearmInView = visible;
+      if (hand) {
         anyHand = true;
-        side.model.root.position.set(side.hand.position[0], side.hand.position[1], side.hand.position[2]);
-        side.model.root.quaternion.set(side.hand.quaternion[0], side.hand.quaternion[1], side.hand.quaternion[2], side.hand.quaternion[3]);
+        model.root.position.set(hand.position[0], hand.position[1], hand.position[2]);
+        model.root.quaternion.set(hand.quaternion[0], hand.quaternion[1], hand.quaternion[2], hand.quaternion[3]);
+        if (hasHeadView && headPos) {
+          this.handCullDelta.set(
+            hand.position[0] - headPos[0],
+            hand.position[1] - headPos[1],
+            hand.position[2] - headPos[2],
+          );
+          const distSq = this.handCullDelta.lengthSq();
+          if (distSq > 0.10) {
+            const dot = this.handCullDelta.dot(this.handCullHeadFwd) / Math.sqrt(distSq);
+            if (dot < -0.25) forearmInView = false;
+          }
+        }
       }
-      const heldId = side.location === 'main_hand' ? rightHeldId : leftHeldId;
-      const holdsJewel = jewelSideLoc === side.location;
-      side.model.setGrip(heldId ?? (holdsJewel ? 'key' : 'relaxed'));
-      for (const id of ALL_TOOL_IDS) {
+      if (model.forearm) {
+        model.forearm.visible = forearmInView;
+      }
+      const heldId = isRight ? rightHeldId : leftHeldId;
+      const holdsJewel = jewelSideLoc === location;
+      if (forearmInView) {
+        model.setGrip(heldId ?? (holdsJewel ? 'key' : 'relaxed'));
+      }
+      for (let i = 0; i < ALL_TOOL_IDS.length; i += 1) {
+        const id = ALL_TOOL_IDS[i]!;
         const obj = toolMeshes.get(id);
         if (!obj) continue;
         if (id === heldId) {
-          if (obj.parent !== side.model.toolMount) side.model.toolMount.add(obj);
+          if (obj.parent !== model.toolMount) model.toolMount.add(obj);
           obj.position.set(0, id === 'torch' ? -0.08 : id === 'prybar' ? -0.06 : 0, 0);
           if (id === 'torch') obj.rotation.set(-0.2, 0, 0.08);
           else if (id === 'prybar') obj.rotation.set(-0.24, -0.35, -0.1);
           else obj.rotation.set(0, 0, 0);
-          obj.visible = side.hand !== null;
-        } else if (obj.parent === side.model.toolMount) {
+          obj.visible = visible;
+        } else if (obj.parent === model.toolMount) {
           toolsGroup.add(obj);
           obj.rotation.set(0, 0, 0);
           const p = this.walkSim.state.tools.positions[id];
@@ -2594,10 +2814,10 @@ export class Engine {
         }
       }
       if (jewelMesh && holdsJewel) {
-        if (jewelMesh.parent !== side.model.toolMount) side.model.toolMount.add(jewelMesh);
+        if (jewelMesh.parent !== model.toolMount) model.toolMount.add(jewelMesh);
         jewelMesh.position.set(0, 0, 0);
         jewelMesh.rotation.set(0, 0, 0);
-        jewelMesh.visible = side.hand !== null;
+        jewelMesh.visible = visible;
       }
     }
     if (jewelMesh && jewelSideLoc === null) {
@@ -2664,6 +2884,7 @@ export class Engine {
     if (skipEscapeEnvRecapture) {
       this.scene.userData.skipEnvCapture = true;
     }
+    const sessionRenderStartMs = realNowMs();
     try {
       const cullCam = sessionEyes ?? this.camera;
       const pillarsFarDoorShut = (this.walkSim?.state.mechanisms.pillarsFarDoorOpenProgress ?? 0) <= 0;
@@ -2680,6 +2901,7 @@ export class Engine {
       this.galleryNorthScissor.settle(this.renderer);
       this.scene.userData.skipEnvCapture = prevSkipEnvCapture;
     }
+    this.lastSessionRenderMs = realNowMs() - sessionRenderStartMs;
     this.warmupFrameToken += 1;
     this.stepEngineWarmup(this.camera, null, true);
     if (this.sessionPace) {
@@ -3883,6 +4105,67 @@ export class Engine {
     return this.engineWarmup.getStats();
   }
 
+  /**
+   * Order 402: Returns true while any gameplay event is playing, for a short quiet hold (~1 s)
+   * after any discrete event transition, or when this XR frame's main render already exceeded
+   * the 16 ms frame budget — so post-entry warm-up slices never stack onto active event frames.
+   */
+  isWarmupPausedForEvent(): boolean {
+    const sim = this.walkSim;
+    const m = sim?.state.mechanisms;
+    if (!m) return false;
+
+    const mirrorsCount =
+      (m.mirrorsAligned[0] ? 1 : 0) +
+      (m.mirrorsAligned[1] ? 1 : 0) +
+      (m.mirrorsAligned[2] ? 1 : 0) +
+      (m.mirrorsAligned[3] ? 1 : 0);
+    const sig =
+      `${m.doorSunDiscTurned ? 1 : 0}|${m.pillarsOilLit ? 1 : 0}|${mirrorsCount}|` +
+      `${m.sunBeamHitsSeal ? 1 : 0}|${m.bridgeOilBasinLit ? 1 : 0}|${m.bridgeFarBowlsLit ? 1 : 0}|` +
+      `${m.bridgeChainPulled ? 1 : 0}|${m.keyTaken ? 1 : 0}|${m.keyRoomDoorsLockedOpen ? 1 : 0}|` +
+      `${m.keyRoomGearsJammed ? 1 : 0}|${m.scorpionEmerged ? 1 : 0}|${m.scorpionDefeated ? 1 : 0}|` +
+      `${m.scorpionHitsTaken}|${m.burialOilLit ? 1 : 0}|${m.sarcophagusUnlocked ? 1 : 0}|` +
+      `${m.maskLifted ? 1 : 0}|${m.escapeActive ? 1 : 0}`;
+    if (this.lastWarmupEventSig && this.lastWarmupEventSig !== sig) {
+      this.warmupEventHoldFrames = 72;
+    }
+    this.lastWarmupEventSig = sig;
+
+    const elapsedS = sim.state.elapsedSeconds ?? 0;
+    const dartsActive = m.rampDartsFiredAtS !== null && elapsedS - m.rampDartsFiredAtS < 2.5;
+    const walkerZ = sim.state.walker.z;
+    const crossingBlades = walkerZ <= -55.8 && walkerZ >= -63.2;
+
+    const activeEvent =
+      (m.tombDoorOpenProgress > 0 && m.tombDoorOpenProgress < 1) ||
+      dartsActive ||
+      (m.pillarsOilFireProgress > 0 && m.pillarsOilFireProgress < 1) ||
+      (m.pillarsFarDoorOpenProgress > 0 && m.pillarsFarDoorOpenProgress < 1) ||
+      (m.bridgeGutterFireProgress > 0 && m.bridgeGutterFireProgress < 1) ||
+      (m.bridgeSwingProgress > 0 && m.bridgeSwingProgress < 1) ||
+      crossingBlades ||
+      m.keyRoomTrapActive ||
+      (m.keyRoomDoorDropProgress > 0 && m.keyRoomDoorDropProgress < 1) ||
+      (m.scorpionEmerged && !m.scorpionDefeated) ||
+      (m.burialOilFireProgress > 0 && m.burialOilFireProgress < 1) ||
+      (m.sarcophagusLidOpenProgress > 0 && m.sarcophagusLidOpenProgress < 1) ||
+      m.escapeActive;
+
+    if (activeEvent) {
+      this.warmupEventHoldFrames = Math.max(this.warmupEventHoldFrames, 24);
+      return true;
+    }
+    if (this.warmupEventHoldFrames > 0) {
+      this.warmupEventHoldFrames -= 1;
+      return true;
+    }
+    if (this.lastSessionRenderMs > 16) {
+      return true;
+    }
+    return false;
+  }
+
   private stepEngineWarmup(
     cam: THREE.Camera,
     warmupTarget: THREE.WebGLRenderTarget | null,
@@ -3890,6 +4173,9 @@ export class Engine {
   ): boolean {
     const blockout = this.blockout;
     if (!blockout) return false;
+    if (this.inSession && this.isWarmupPausedForEvent()) {
+      return false;
+    }
     const m = this.walkSim?.state.mechanisms;
     const livePlayerCam =
       m !== undefined &&
@@ -4031,8 +4317,13 @@ export class Engine {
       xrDoorHoldBatchSize: doorHeld ? 1 : undefined,
       xrCompileCooldownFrames: inXr ? (doorHeld ? 2 : 3) : 0,
     });
-    // Order 240: if early Enter VR skipped warmupHeadsetAllAreas(), pre-compile Gallery's light-sum
-    // shader on an idle post-render warmup frame while in Pillars/Bridge/Key Room before Gallery.
+    const warmupStats = this.engineWarmup.getStats();
+    if (res.phase !== 'idle' || !warmupStats.idle) {
+      this.lastEngineWarmupActiveToken = this.warmupFrameToken;
+    }
+    // Order 240 + 402: Never run synchronous full `warmupLightSum` in a single XR frame
+    // (caused 894 ms stall at pillars_lit); route it through Phase 3 of `stepDeferredEventWarmup`
+    // (1 light-layer picture per slice) instead.
     if (
       res.phase === 'idle' &&
       !warmupTarget &&
@@ -4046,27 +4337,37 @@ export class Engine {
         standingNow.includes('bridge') ||
         standingNow.includes('keyroom')
       ) {
-        try {
-          blockout.galleryUnit.warmupLightSum(this.renderer);
+        if (this.inSession) {
+          this.deferredGalleryLightSumPending = true;
           this.galleryLightSumWarmed = true;
-        } catch {
-          // Non-fatal: falls back to first sum draw.
+        } else {
+          try {
+            blockout.galleryUnit.warmupLightSum(this.renderer);
+            this.galleryLightSumWarmed = true;
+          } catch {
+            // Non-fatal: falls back to first sum draw.
+          }
         }
       }
     }
-    if (res.phase === 'idle' && !warmupTarget && this.inSession && livePlayerCam) {
+    if (
+      res.phase === 'idle' &&
+      warmupStats.idle &&
+      this.warmupFrameToken - this.lastEngineWarmupActiveToken > 4 &&
+      !warmupTarget &&
+      this.inSession &&
+      livePlayerCam
+    ) {
       this.stepDeferredEventWarmup(cam);
     }
     return res.phase === 'compile' || res.phase === 'jit';
   }
 
   /**
-   * Order 368 + 369: Post-Enter-VR sliced pre-upload of culled interior-room VBOs/textures
+   * Order 368 + 369 + 402: Post-Enter-VR sliced pre-upload of culled interior-room VBOs/textures
    * (Areas 3–6, 8), Gallery's initial 6-face CubeCamera reflection capture, queued Gallery
    * light-layer pictures, and post-envCapture Area 7 Gallery PSO/near-LOD meshes. Runs at most
-   * one tiny slice every 2nd idle frame while the player is in Dig Camp / Front / Ramp so Enter
-   * VR stays fast (~177 timing), all 5 Order 353 event moments stay at 0 first-frame uploads,
-   * and keyroom_unlocked stays at 0 PSO/shader recompiles with no new mid-walk hitches.
+   * 1 isolated mesh per slice every 3rd quiet idle frame (paused during and around gameplay events).
    */
   private stepDeferredEventWarmup(cam: THREE.Camera): void {
     const blockout = this.blockout;
@@ -4076,7 +4377,8 @@ export class Engine {
       return;
     }
     const r = this.renderer;
-    const SLICE_SIZE = 2;
+    const SLICE_SIZE = 1;
+    const COOLDOWN_FRAMES = 2;
     this.deferredUploadedTextures ??= new WeakSet<THREE.Texture>();
     this.deferredWarmedMeshes ??= new WeakSet<THREE.Object3D>();
     this.escapeNightCanyonWarmedMeshes ??= new WeakSet<THREE.Object3D>();
@@ -4106,7 +4408,7 @@ export class Engine {
     }
 
     // Phase 0 (Order 386): upload 1 deduplicated deferred interior texture per slice via
-    // initTexture() so Phase 1's 2-mesh slices never stall on multi-texture texSubImage2D bursts.
+    // initTexture() so Phase 1's 1-mesh slices never stall on multi-texture texSubImage2D bursts.
     if (this.deferredEventTexIndex < this.deferredEventTexQueue.length) {
       const tex = this.deferredEventTexQueue[this.deferredEventTexIndex]!;
       this.deferredEventTexIndex += 1;
@@ -4125,11 +4427,11 @@ export class Engine {
           // Non-fatal: falls back to first draw upload.
         }
       }
-      this.deferredEventCooldown = 1;
+      this.deferredEventCooldown = COOLDOWN_FRAMES;
       return;
     }
 
-    // Phase 1: pre-upload up to 2 culled/hidden interior meshes (Areas 3–6, 8) via 4x-MSAA stereo + 1x1-scissor draw.
+    // Phase 1: pre-upload 1 isolated culled/hidden interior mesh (Areas 3–6, 8) via 4x-MSAA stereo draw.
     if (this.deferredEventMeshIndex < this.deferredEventMeshQueue.length) {
       const batch: THREE.Object3D[] = [];
       let batchRoot: THREE.Object3D | null = null;
@@ -4151,7 +4453,7 @@ export class Engine {
       }
       if (batch.length > 0 && batchRoot && typeof r.getViewport === 'function') {
         this.preuploadMeshSlice(batchRoot, batch, cam);
-        this.deferredEventCooldown = 1;
+        this.deferredEventCooldown = COOLDOWN_FRAMES;
         return;
       }
       return;
@@ -5020,32 +5322,17 @@ export class Engine {
   }
 
   private preuploadMeshSlice(
-    root: THREE.Object3D,
+    _root: THREE.Object3D,
     meshes: readonly THREE.Object3D[],
     cam: THREE.Camera,
     overrideFog?: THREE.Fog | null,
   ): void {
     const r = this.renderer;
-    const hiddenSiblings: THREE.Object3D[] = [];
-    let cur: THREE.Object3D | null = root;
-    while (cur && cur.parent) {
-      const parent: THREE.Object3D = cur.parent;
-      for (const sib of parent.children) {
-        if (sib === cur || !sib.visible || (sib as THREE.Light).isLight) continue;
-        let hasLight = false;
-        sib.traverse((n: THREE.Object3D) => {
-          if ((n as THREE.Light).isLight) hasLight = true;
-        });
-        if (hasLight) continue;
-        sib.visible = false;
-        hiddenSiblings.push(sib);
-      }
-      cur = parent === this.scene ? null : parent;
-    }
-
+    const WARMUP_LAYER = 30;
     const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
     const savedMatVis: Array<{ mat: THREE.Material; visible: boolean }> = [];
     const savedLayers: Array<{ obj: THREE.Object3D; mask: number }> = [];
+    const savedLightLayers: Array<{ obj: THREE.Object3D; mask: number }> = [];
     const savedCull: Array<{ obj: THREE.Object3D; frustumCulled: boolean }> = [];
     const revealMat = (mat: THREE.Material | null | undefined) => {
       if (mat && !mat.visible) {
@@ -5069,10 +5356,8 @@ export class Engine {
         savedVis.push({ obj: mesh, visible: false });
         mesh.visible = true;
       }
-      if (mesh.layers.mask === 0) {
-        savedLayers.push({ obj: mesh, mask: 0 });
-        mesh.layers.mask = 1;
-      }
+      savedLayers.push({ obj: mesh, mask: mesh.layers.mask });
+      mesh.layers.enable(WARMUP_LAYER);
       if (mesh.frustumCulled) {
         savedCull.push({ obj: mesh, frustumCulled: true });
         mesh.frustumCulled = false;
@@ -5101,10 +5386,23 @@ export class Engine {
     const prevSkipEnv = this.scene.userData.skipEnvCapture;
     const prevSceneOnBeforeRender = this.scene.onBeforeRender;
     const prevFog = this.scene.fog;
+    const prevCamLayerMask = cam?.layers?.mask;
     try {
       if (r.xr) r.xr.enabled = false;
       if (overrideFog !== undefined) this.scene.fog = overrideFog;
       this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true);
+      // Order 402: Enable WARMUP_LAYER ONLY on active visible lights + the exact `meshes` in this
+      // slice so `r.render()` draws literally ONLY `meshes` (never sibling rooms with lights or
+      // other visible meshes inside `root`) while preserving the exact K=14 XR lighting state.
+      if (cam?.layers) {
+        this.scene.traverseVisible((obj) => {
+          if ((obj as THREE.Light).isLight) {
+            savedLightLayers.push({ obj, mask: obj.layers.mask });
+            obj.layers.enable(WARMUP_LAYER);
+          }
+        });
+        cam.layers.set(WARMUP_LAYER);
+      }
       r.setRenderTarget(null);
       r.toneMapping = THREE.CustomToneMapping;
       r.toneMappingExposure = this.sampler.exposure;
@@ -5112,9 +5410,6 @@ export class Engine {
       if (r.shadowMap) r.shadowMap.autoUpdate = false;
       this.scene.userData.skipEnvCapture = true;
       this.scene.onBeforeRender = () => {};
-      // Order 369 + 386: Keep real color/depth write masks and draw each tiny 2-mesh deferred
-      // slice once into the 1x1 4x-MSAA render target (warming cold-cache 4x-MSAA GPU PSOs for
-      // Pillars, Oil Fire, Gallery, etc.) while r.xr.enabled = false keeps XR eyes untouched.
       if (!this.stereoWarmupRt) {
         try {
           this.stereoWarmupRt = createStereoWarmupTarget(r);
@@ -5144,6 +5439,12 @@ export class Engine {
       // Non-fatal: falls back to first draw.
     } finally {
       this.scene.fog = prevFog;
+      if (cam?.layers && prevCamLayerMask !== undefined) {
+        cam.layers.mask = prevCamLayerMask;
+      }
+      for (let i = savedLightLayers.length - 1; i >= 0; i--) {
+        savedLightLayers[i]!.obj.layers.mask = savedLightLayers[i]!.mask;
+      }
       this.scene.onBeforeRender = prevSceneOnBeforeRender;
       this.pointLightPool?.restore();
       r.autoClear = prevAutoClear;
@@ -5167,9 +5468,6 @@ export class Engine {
       }
       for (let i = savedVis.length - 1; i >= 0; i--) {
         savedVis[i]!.obj.visible = savedVis[i]!.visible;
-      }
-      for (let i = hiddenSiblings.length - 1; i >= 0; i--) {
-        hiddenSiblings[i]!.visible = true;
       }
     }
   }

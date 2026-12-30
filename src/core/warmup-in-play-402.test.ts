@@ -1,0 +1,298 @@
+import * as THREE from 'three';
+import { describe, expect, it, vi } from 'vitest';
+import { Engine } from './engine';
+import { createInitialMechanismState } from '../scenes/mechanisms';
+import { ALL_TOOL_IDS } from '../hands/tools';
+
+function makeRenderer(onRender?: (scene: THREE.Scene, cam: THREE.Camera) => void) {
+  const viewport = new THREE.Vector4(0, 0, 100, 100);
+  const scissor = new THREE.Vector4(0, 0, 100, 100);
+  return {
+    xr: { enabled: false, isPresenting: true },
+    toneMapping: THREE.CustomToneMapping,
+    toneMappingExposure: 1,
+    autoClear: true,
+    shadowMap: { autoUpdate: true },
+    getRenderTarget: () => null,
+    setRenderTarget: vi.fn(),
+    getViewport: (out: THREE.Vector4) => out.copy(viewport),
+    setViewport: vi.fn(),
+    getScissor: (out: THREE.Vector4) => out.copy(scissor),
+    setScissor: vi.fn(),
+    getScissorTest: () => false,
+    setScissorTest: vi.fn(),
+    clearDepth: vi.fn(),
+    clear: vi.fn(),
+    initTexture: vi.fn(),
+    render: vi.fn((scene: THREE.Scene, cam: THREE.Camera) => {
+      onRender?.(scene, cam);
+    }),
+  };
+}
+
+describe('Order 402 + 395: event-paused isolated warm-up + hands-only warm-up & culling', () => {
+  it('isWarmupPausedForEvent pauses during active events, after transitions, and on over-budget frames', () => {
+    const m = createInitialMechanismState(42);
+    const fake: any = {
+      walkSim: {
+        state: {
+          elapsedSeconds: 20,
+          walker: { x: 0, y: 0, z: 40, yaw: 0 },
+          mechanisms: m,
+        },
+      },
+      lastWarmupEventSig: '',
+      warmupEventHoldFrames: 0,
+      lastSessionRenderMs: 8,
+    };
+    const isPaused = () => (Engine.prototype as any).isWarmupPausedForEvent.call(fake);
+
+    // Quiet camp stretch
+    expect(isPaused()).toBe(false);
+
+    // Active front door opening
+    m.tombDoorOpenProgress = 0.4;
+    expect(isPaused()).toBe(true);
+    m.tombDoorOpenProgress = 1;
+    // Post-event quiet hold stays active
+    expect(isPaused()).toBe(true);
+    fake.warmupEventHoldFrames = 0;
+    expect(isPaused()).toBe(false);
+
+    // Discrete transition (pillarsOilLit) arms hold
+    m.pillarsOilLit = true;
+    expect(isPaused()).toBe(true);
+    fake.warmupEventHoldFrames = 0;
+    expect(isPaused()).toBe(false);
+
+    // Blade bridge crossing zone (-55.8..-63.2) pauses, quiet approach (-52) does not
+    fake.walkSim.state.walker.z = -52;
+    expect(isPaused()).toBe(false);
+    fake.walkSim.state.walker.z = -58;
+    expect(isPaused()).toBe(true);
+    fake.walkSim.state.walker.z = -52;
+    fake.warmupEventHoldFrames = 0;
+    expect(isPaused()).toBe(false);
+
+    // Over-budget frame (> 16 ms) pauses warm-up
+    fake.lastSessionRenderMs = 22;
+    expect(isPaused()).toBe(true);
+    fake.lastSessionRenderMs = 10;
+    expect(isPaused()).toBe(false);
+  });
+
+  it('preuploadMeshSlice isolates only the target mesh and active lights via WARMUP_LAYER', () => {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 200);
+    const root = new THREE.Group();
+    const targetMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    const bystanderMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    const siblingRoom = new THREE.Group();
+    const siblingLight = new THREE.PointLight(0xffffff, 1, 10);
+    const siblingMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    siblingRoom.add(siblingLight, siblingMesh);
+    root.add(targetMesh, bystanderMesh);
+    scene.add(root, siblingRoom);
+
+    let targetRendered = false;
+    let bystanderRendered = false;
+    let siblingMeshRendered = false;
+    let lightRendered = false;
+
+    const renderer = makeRenderer((_sc, cam) => {
+      targetRendered = targetMesh.layers.test(cam.layers);
+      bystanderRendered = bystanderMesh.layers.test(cam.layers);
+      siblingMeshRendered = siblingMesh.layers.test(cam.layers);
+      lightRendered = siblingLight.layers.test(cam.layers);
+    });
+
+    const fake: any = {
+      renderer,
+      scene,
+      camera,
+      sampler: { exposure: 1 },
+      stereoWarmupRt: null,
+      deferredWarmedMeshes: new WeakSet<THREE.Object3D>(),
+      applyPointLightCullingFor: vi.fn(),
+    };
+
+    (Engine.prototype as any).preuploadMeshSlice.call(fake, root, [targetMesh], camera);
+
+    expect(targetRendered).toBe(true);
+    expect(lightRendered).toBe(true);
+    expect(bystanderRendered).toBe(false);
+    expect(siblingMeshRendered).toBe(false);
+    // Layers restored after slice
+    expect(camera.layers.mask).toBe(1);
+    expect(targetMesh.layers.mask).toBe(1);
+    expect(siblingLight.layers.mask).toBe(1);
+    expect(fake.deferredWarmedMeshes.has(targetMesh)).toBe(true);
+  });
+
+  it('enqueuePostEntryEventWarmup puts hidden/flame/oil meshes ahead of static stone meshes', () => {
+    const group = new THREE.Group();
+    const stone = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    stone.name = 'pillars_stone_wall';
+    const flame = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    flame.name = 'pillars_oil_flame';
+    flame.visible = false;
+    group.add(stone, flame);
+
+    const fake: any = {
+      blockout: { areas: new Map(), galleryUnit: null },
+      deferredEventTexQueue: [],
+      deferredEventMeshQueue: [],
+      postEntryEnqueuedMeshes: new WeakSet(),
+      postEntryEnqueuedTextures: new WeakSet(),
+      deferredWarmedMeshes: new WeakSet(),
+      deferredUploadedTextures: new WeakSet(),
+      deferredGalleryScheduled: false,
+    };
+
+    (Engine.prototype as any).enqueuePostEntryEventWarmup.call(fake, group);
+    expect(fake.deferredEventMeshQueue.map((e: any) => e.mesh.name)).toEqual([
+      'pillars_oil_flame',
+      'pillars_stone_wall',
+    ]);
+  });
+
+  it('warmupHandsAndToolsInHand warms prompt sprites, torch/prybar grips, and restores state', async () => {
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 200);
+    const handsRoot = new THREE.Group();
+    handsRoot.visible = false;
+    const leftRoot = new THREE.Group();
+    const leftMount = new THREE.Group();
+    leftRoot.add(leftMount);
+    const rightRoot = new THREE.Group();
+    const rightMount = new THREE.Group();
+    rightRoot.add(rightMount);
+    handsRoot.add(leftRoot, rightRoot);
+
+    const toolsGroup = new THREE.Group();
+    const torchObj = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.4, 0.1), new THREE.MeshBasicMaterial());
+    torchObj.position.set(1, 2, 3);
+    const pryObj = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.5, 0.1), new THREE.MeshBasicMaterial());
+    pryObj.position.set(4, 5, 6);
+    toolsGroup.add(torchObj, pryObj);
+    scene.add(handsRoot, toolsGroup);
+
+    let leftGrip = 'relaxed';
+    let rightGrip = 'relaxed';
+    const startMpfbLoad = vi.fn(async () => {});
+    const prewarmPrompts = vi.fn(() => true);
+    const preuploadMeshSlice = vi.fn();
+
+    const fake: any = {
+      inSession: false,
+      scene,
+      camera,
+      preuploadMeshSlice,
+      blockout: {
+        handsPair: {
+          root: handsRoot,
+          startMpfbLoad,
+          left: {
+            root: leftRoot,
+            toolMount: leftMount,
+            get grip() { return leftGrip; },
+            setGrip: vi.fn((p: string) => { leftGrip = p; }),
+          },
+          right: {
+            root: rightRoot,
+            toolMount: rightMount,
+            get grip() { return rightGrip; },
+            setGrip: vi.fn((p: string) => { rightGrip = p; }),
+          },
+        },
+        toolMeshes: new Map<string, THREE.Object3D>([
+          ['torch', torchObj],
+          ['prybar', pryObj],
+        ]),
+        prewarmHandTrackingPromptSprites: prewarmPrompts,
+      },
+    };
+
+    const renderer = makeRenderer();
+    await (Engine.prototype as any).warmupHandsAndToolsInHand.call(fake, renderer);
+
+    expect(startMpfbLoad).toHaveBeenCalledTimes(1);
+    expect(prewarmPrompts).toHaveBeenCalledWith(renderer);
+    expect(preuploadMeshSlice).toHaveBeenCalledTimes(1);
+    // Original state restored
+    expect(leftGrip).toBe('relaxed');
+    expect(rightGrip).toBe('relaxed');
+    expect(handsRoot.visible).toBe(false);
+    expect(torchObj.parent).toBe(toolsGroup);
+    expect(pryObj.parent).toBe(toolsGroup);
+    expect(torchObj.position.x).toBe(1);
+    expect(pryObj.position.x).toBe(4);
+  });
+
+  it('placeSessionHands hides forearm for out-of-view hand behind head while keeping held torch lit', () => {
+    const handsRoot = new THREE.Group();
+    const leftRoot = new THREE.Group();
+    const leftForearm = new THREE.Group();
+    const leftMount = new THREE.Group();
+    leftRoot.add(leftForearm, leftMount);
+    const rightRoot = new THREE.Group();
+    const rightForearm = new THREE.Group();
+    const rightMount = new THREE.Group();
+    rightRoot.add(rightForearm, rightMount);
+    handsRoot.add(leftRoot, rightRoot);
+
+    const toolsGroup = new THREE.Group();
+    const torchObj = new THREE.Group();
+    toolsGroup.add(torchObj);
+
+    const inventory: Record<string, { location: string }> = {};
+    const positions: Record<string, [number, number, number]> = {};
+    for (const id of ALL_TOOL_IDS) {
+      inventory[id] = { location: id === 'torch' ? 'other_hand' : 'world' };
+      positions[id] = [0, 0, 0];
+    }
+
+    const fake: any = {
+      handCullHeadFwd: new THREE.Vector3(),
+      handCullDelta: new THREE.Vector3(),
+      handCullHeadQuat: new THREE.Quaternion(),
+      walkSim: {
+        state: {
+          mechanisms: { treasuryJewelTaken: false },
+          tools: {
+            inventory,
+            positions,
+          },
+        },
+      },
+      blockout: {
+        handsPair: {
+          root: handsRoot,
+          left: { root: leftRoot, forearm: leftForearm, toolMount: leftMount, setGrip: vi.fn() },
+          right: { root: rightRoot, forearm: rightForearm, toolMount: rightMount, setGrip: vi.fn() },
+        },
+        toolMeshes: new Map([['torch', torchObj]]),
+        toolsGroup,
+        jewelMesh: null,
+      },
+    };
+
+    // Head looking toward -Z; right hand in front (-Z), left hand well behind head (+Z)
+    (Engine.prototype as any).placeSessionHands.call(
+      fake,
+      { x: 0, y: 0, z: 50, yaw: 0 },
+      {
+        head: { position: [0, 1.6, 0], quaternion: [0, 0, 0, 1] },
+        right: { position: [0.2, 1.3, -0.4], quaternion: [0, 0, 0, 1] },
+        left: { position: [-0.2, 1.3, 0.55], quaternion: [0, 0, 0, 1] },
+      },
+    );
+
+    expect(rightForearm.visible).toBe(true);
+    expect(leftForearm.visible).toBe(false);
+    // Held torch remains visible & mounted so its PointLight stays lit
+    expect(leftRoot.visible).toBe(true);
+    expect(torchObj.parent).toBe(leftMount);
+    expect(torchObj.visible).toBe(true);
+  });
+});
