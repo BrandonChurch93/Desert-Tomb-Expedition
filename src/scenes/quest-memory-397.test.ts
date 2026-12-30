@@ -120,6 +120,14 @@ describe('Order 397 — Quest memory budget, playable ramp maps, and area releas
       scene.applyRoomCulling([0, 0, 22], true);
       expect(dummyMesa.layers.mask).not.toBe(0);
 
+      // Escape restores front + camp (tent/cliffs) while keeping global light counts constant
+      scene.releaseUnusedAreasForZ(-80, false);
+      expect(scene.campUnit).toBeUndefined();
+      scene.releaseUnusedAreasForZ(-114, true);
+      expect(scene.campUnit).toBeDefined();
+      expect(scene.frontUnit).toBeDefined();
+      expect(countVisibleLights()).toEqual(initialCounts);
+
       // Stepping animation after area release never throws
       expect(() => scene.step(10)).not.toThrow();
     } finally {
