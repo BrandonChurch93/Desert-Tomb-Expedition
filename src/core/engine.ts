@@ -1132,15 +1132,41 @@ export class Engine {
           pmrem.dispose();
         }
 
-        // Order 326: only Gallery (Area 7) runs a CubeCamera reflection probe, and Order 268
-        // excludes explorer-hands from zoneCubeCamera draws; do not compile unused NoToneMapping
-        // CubeCamera shader variants for hands or Areas 3/4/5/6/8/9 that are never drawn there.
+        // Order 348: Gallery's `zoneCubeCamera` runs with `ROOM_VISIBILITY.gallery` active
+        // (the full tomb axis Areas 3–8 plus Escape Area 9 and shared non-area `blockout.root`
+        // children such as `corridors` portals, mechanisms, and props). Order 268 still excludes
+        // `explorer-hands`. Pre-compile every Gallery-visible `NoToneMapping` HalfFloatType
+        // CubeCamera shader variant behind `#loading` so entering the Gallery or fighting the
+        // scorpion never triggers mid-session `compileShader`/`linkProgram` stalls.
         const offscreenTargets: THREE.Object3D[] = [
           this.blockout.toolsGroup,
           this.blockout.waistGearGroup,
         ];
-        const galleryAreaForCube = this.blockout.areas.get('7');
-        if (galleryAreaForCube) offscreenTargets.push(galleryAreaForCube.group);
+        const offscreenSeen = new Set<THREE.Object3D>(offscreenTargets);
+        const areaGroups = new Set<THREE.Object3D>();
+        for (const area of this.blockout.areas.values()) {
+          areaGroups.add(area.group);
+        }
+        const galleryVisibleAreaIds = ['3', '4', '5', '6', '7', '8', '9'];
+        for (const areaId of galleryVisibleAreaIds) {
+          const area = this.blockout.areas.get(areaId);
+          if (area && !offscreenSeen.has(area.group)) {
+            offscreenSeen.add(area.group);
+            offscreenTargets.push(area.group);
+          }
+        }
+        for (const child of this.blockout.root.children) {
+          if (
+            areaGroups.has(child) ||
+            offscreenSeen.has(child) ||
+            (child as THREE.Light).isLight ||
+            child.name === 'explorer-hands'
+          ) {
+            continue;
+          }
+          offscreenSeen.add(child);
+          offscreenTargets.push(child);
+        }
         for (const obj of offscreenTargets) {
           if (this.inSession) break;
           const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
@@ -1189,6 +1215,10 @@ export class Engine {
             }
           }
           await yieldNextFrame();
+        }
+        if (!this.inSession) {
+          this.blockout.galleryUnit?.markCubeMaterialsWarmed?.(offscreenTargets, this.scene);
+          this.blockout.galleryUnit?.warmupFirePointProgram?.(r, this.scene, this.camera);
         }
       } catch {
         // Non-fatal: PMREM / offscreen probe falls back to first capture.
