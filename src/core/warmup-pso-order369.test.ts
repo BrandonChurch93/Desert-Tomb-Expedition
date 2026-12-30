@@ -129,7 +129,7 @@ describe('Order 369: warmupHeadsetAllAreas keeps real color/depth PSO masks and 
     const stepDeferred = (
       Engine.prototype as unknown as { stepDeferredEventWarmup: (cam: THREE.Camera) => void }
     ).stepDeferredEventWarmup;
-    for (let i = 0; i < 64; i++) {
+    for (let i = 0; i < 160; i++) {
       stepDeferred.call(fakeEngine, camera);
       await Promise.resolve();
       await Promise.resolve();

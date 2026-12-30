@@ -425,7 +425,7 @@ describe('Order 402 + 395: event-paused isolated warm-up + hands-only warm-up & 
       pendingSliceCompile: null,
       deferredUploadedTextures: new WeakSet(),
       deferredWarmedMeshes: new WeakSet(),
-      deferredCompiledMaterials: new WeakSet(),
+      deferredCompiledMaterials: new WeakMap(),
       escapeNightCanyonWarmedMeshes: new WeakSet(),
       applyPointLightCullingFor: vi.fn(),
       preuploadMeshSlice: (Engine.prototype as any).preuploadMeshSlice,
@@ -467,7 +467,8 @@ describe('Order 402 + 395: event-paused isolated warm-up + hands-only warm-up & 
     }
     expect(render).toHaveBeenCalledTimes(0);
 
-    // Frame 26: completes 4x-MSAA draw for meshA
+    // Simulate >= 450 ms wall-clock GPU link completion, then Frame 26 draws meshA
+    fake.pendingSliceCompile.compiledAtMs -= 500;
     (Engine.prototype as any).stepDeferredEventWarmup.call(fake, cam);
     expect(render).toHaveBeenCalledTimes(1);
     expect(fake.deferredWarmedMeshes.has(meshA)).toBe(true);

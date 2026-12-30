@@ -572,7 +572,7 @@ export class Engine {
   private deferredGalleryWarmupCam: THREE.Camera | null = null;
   private postEntryEnqueuedMeshes = new WeakSet<THREE.Object3D>();
   private postEntryEnqueuedTextures = new WeakSet<THREE.Texture>();
-  private deferredCompiledMaterials = new WeakSet<THREE.Material>();
+  private deferredCompiledMaterials = new WeakMap<THREE.Material, string>();
   // Order 392: Track meshes/textures actually warmed by deferred slices, plus a dedicated
   // Key Room (Area 6) pre-approach warm-up that runs ahead of the blade-bridge crossing end
   // (z <= -50 or standing in bridge) so Area 6 textures, VBOs, lights, and 4x-MSAA PSOs are
@@ -651,6 +651,8 @@ export class Engine {
     cam: THREE.Camera;
     overrideFog?: THREE.Fog | null;
     waitFrames: number;
+    maxWaitFrames: number;
+    compiledAtMs: number;
     ready: boolean;
   } | null = null;
   // Order 395: Scratch objects for zero-allocation out-of-view hand culling in placeSessionHands.
@@ -4432,9 +4434,19 @@ export class Engine {
     if (this.pendingSliceCompile) {
       if (this.pendingSliceCompile.waitFrames > 0) {
         this.pendingSliceCompile.waitFrames -= 1;
+        this.pendingSliceCompile.maxWaitFrames -= 1;
         return;
       }
       if (!this.pendingSliceCompile.ready) {
+        return;
+      }
+      // Order 424/426: On headless T4 where ticks run in 4-6 ms wall time, 24 frames is only
+      // ~100-140 ms (< 250-350 ms ProgramGL::postLinkJobImpl). Also wait until >= 450 ms real
+      // time has elapsed (capped by maxWaitFrames so fast/mocked-clock tests still drain cleanly).
+      const elapsedCompileMs =
+        typeof performance !== 'undefined' ? performance.now() - this.pendingSliceCompile.compiledAtMs : 450;
+      if (this.pendingSliceCompile.maxWaitFrames > 0 && elapsedCompileMs < 450) {
+        this.pendingSliceCompile.maxWaitFrames -= 1;
         return;
       }
       const pending = this.pendingSliceCompile;
@@ -5403,6 +5415,8 @@ export class Engine {
         'front_cliff_tie_ins',
         'front_canyon_court_ground',
         'front_sand_drifts_hero',
+        'front_rim_dust_veil',
+        'front_sand_wisps',
         'camp_sand_ground',
         'camp_cliff_ridge',
         'exterior_desert_far_sand',
@@ -5418,11 +5432,13 @@ export class Engine {
         root.traverse((obj) => {
           if ((obj as THREE.Light).isLight) return;
           const m = obj as THREE.Mesh;
-          if (!m.geometry || !m.material) return;
-          if (Array.isArray(m.material)) {
-            for (const mat of m.material) collectMatTex(mat);
+          const isSprite = Boolean((obj as THREE.Sprite).isSprite && (obj as THREE.Sprite).material);
+          if (!isSprite && (!m.geometry || !m.material)) return;
+          const matField = (obj as THREE.Mesh | THREE.Sprite).material;
+          if (Array.isArray(matField)) {
+            for (const mat of matField) collectMatTex(mat);
           } else {
-            collectMatTex(m.material);
+            collectMatTex(matField);
           }
           if (!this.escapeNightCanyonWarmedMeshes.has(obj)) {
             this.escapeNightCanyonMeshQueue.push({ root, mesh: obj });
@@ -5779,7 +5795,9 @@ export class Engine {
           this.stereoWarmupRt = null;
         }
       }
-      this.deferredCompiledMaterials ??= new WeakSet<THREE.Material>();
+      this.deferredCompiledMaterials ??= new WeakMap<THREE.Material, string>();
+      const matVariantKey = (m: THREE.Material): string =>
+        `${m.version}|${(m as THREE.MeshStandardMaterial).envMap ? 1 : 0}|${m.side}`;
       let needsAsyncCompile = overrideFog !== undefined;
       if (!needsAsyncCompile) {
         for (const mesh of meshes) {
@@ -5787,12 +5805,12 @@ export class Engine {
           if (!mat) continue;
           if (Array.isArray(mat)) {
             for (const m of mat) {
-              if (m && !this.deferredCompiledMaterials.has(m)) {
+              if (m && this.deferredCompiledMaterials.get(m) !== matVariantKey(m)) {
                 needsAsyncCompile = true;
                 break;
               }
             }
-          } else if (!this.deferredCompiledMaterials.has(mat)) {
+          } else if (this.deferredCompiledMaterials.get(mat) !== matVariantKey(mat)) {
             needsAsyncCompile = true;
           }
           if (needsAsyncCompile) break;
@@ -5813,26 +5831,28 @@ export class Engine {
             if (!mat) continue;
             if (Array.isArray(mat)) {
               for (const m of mat) {
-                if (m) this.deferredCompiledMaterials.add(m);
+                if (m) this.deferredCompiledMaterials.set(m, matVariantKey(m));
               }
             } else {
-              this.deferredCompiledMaterials.add(mat);
+              this.deferredCompiledMaterials.set(mat, matVariantKey(mat));
             }
           }
         }
         if (typeof r.compile === 'function') {
-          // Order 424: Use r.compile() (which ONLY submits gl.compileShader + gl.linkProgram
+          // Order 424/426: Use r.compile() (which ONLY submits gl.compileShader + gl.linkProgram
           // without Three.js compileAsync's immediate synchronous gl.getProgramParameter(
           // COMPLETION_STATUS_KHR) stall). For DoubleSide transparent materials, ALSO compile
           // the BackSide (FLIP_SIDED) pass so r.render() never triggers a synchronous link for
-          // the second pass. Wait 24 frames (~330 ms > 250-300 ms T4 postLinkJobImpl) before
-          // completing the 1x1 4x-MSAA draw into stereoWarmupRt.
+          // the second pass. Wait at least 24 frames AND 450 ms wall time (capped at 120 frames)
+          // before completing the 1x1 4x-MSAA draw into stereoWarmupRt.
           const pending = {
             root,
             meshes: [...meshes],
             cam,
             overrideFog,
             waitFrames: 24,
+            maxWaitFrames: 120,
+            compiledAtMs: typeof performance !== 'undefined' ? performance.now() : 0,
             ready: true,
           };
           this.pendingSliceCompile = pending;
@@ -5866,6 +5886,8 @@ export class Engine {
           cam,
           overrideFog,
           waitFrames: 0,
+          maxWaitFrames: 0,
+          compiledAtMs: 0,
           ready: false,
         };
         this.pendingSliceCompile = pending;

@@ -110,6 +110,16 @@ describe('Order 397 — Quest memory budget, playable ramp maps, and area releas
       expect(scene.campUnit).toBeDefined();
       expect(countVisibleLights()).toEqual(initialCounts);
 
+      // Order 434: exterior_horizon_group_434 survives Area 1 release and culls indoors / draws outdoors
+      const horizonGroup = scene.root.getObjectByName('exterior_horizon_group_434');
+      expect(horizonGroup).toBeTruthy();
+      const dummyMesa = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+      horizonGroup!.add(dummyMesa);
+      scene.applyRoomCulling([0, 0, -84], true);
+      expect(dummyMesa.layers.mask).toBe(0);
+      scene.applyRoomCulling([0, 0, 22], true);
+      expect(dummyMesa.layers.mask).not.toBe(0);
+
       // Stepping animation after area release never throws
       expect(() => scene.step(10)).not.toThrow();
     } finally {
