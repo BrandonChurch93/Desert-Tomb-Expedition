@@ -2,7 +2,7 @@
 
 Verdict: on the 326 head the freezes on the walk from Dig Camp to past the far door of the Hall of Pillars are almost gone: 3 frames over 100 ms where the references have 102 and 103, and no shading-program link call during the walk. The price is a preparing card that holds Enter VR back 31.7 s longer. One frame got worse: 408.7 ms at Tomb Front as the door seal opens.
 
-Written 7:44 PM MT, Dec 29, 2026, job 494xa, by the GPU and headset measurer. Measure only: nothing in the game was changed.
+Written 7:43 PM MT, Dec 29, 2026, job 494xa, by the GPU and headset measurer. Measure only: nothing in the game was changed.
 This is a software headset session on a cloud GPU (T4), not a physical Quest. Real Quest 3: UNKNOWN, including how long the preparing card runs there.
 Every figure is MEASURED in this one call unless it says STATED or UNKNOWN. No paid sound call. Nothing published or deployed. Nothing to main.
 
