@@ -122,10 +122,9 @@ describe('Order 377: warmupHeadsetAllAreas pre-uploads hidden unlit camp torch f
     expect(flameGroup.visible).toBe(false);
     expect(flameMesh.visible).toBe(false);
 
-    // Culled Area 4 Pillars mesh is also pre-uploaded before Enter VR under Order 371 rework
-    // and restored to layers.mask === 0 afterward (no post-Enter-VR deferred drain).
-    expect(initTextures).toContain(pillarsTex);
-    expect(pillarsLayerDuringRender).toBe(1);
-    expect(pillarsMesh.layers.mask).toBe(0);
+    // Culled Area 4 Pillars mesh remains deferred (Order 368 behavior preserved).
+    expect(initTextures).not.toContain(pillarsTex);
+    expect(pillarsLayerDuringRender).toBe(0);
+    expect(fakeEngine.deferredEventMeshQueue.some((e) => e.mesh === pillarsMesh)).toBe(true);
   });
 });
