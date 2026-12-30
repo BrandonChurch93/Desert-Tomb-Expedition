@@ -165,9 +165,9 @@ describe('Order 398: Scorpion fight & defeat warm-up during Gallery approach', (
     // Order 426: warms strictly 1 prompt sprite per idle slice (not all 8 in 1 frame)
     h.engine.stepDeferredEventWarmup(cam);
     expect(h.prewarmMessageSprite).toHaveBeenCalledTimes(1);
-    expect(h.engine.deferredEventCooldown).toBe(2);
+    expect(h.engine.deferredEventCooldown).toBe(1);
 
-    // Run remaining slices (respecting cooldown = 2) until all stages finish
+    // Run remaining slices (respecting cooldown = 1) until all stages finish
     for (let i = 0; i < 80; i++) {
       h.engine.stepDeferredEventWarmup(cam);
     }
@@ -193,9 +193,11 @@ describe('Order 398: Scorpion fight & defeat warm-up during Gallery approach', (
     expect(h.contactShadow.visible).toBe(false);
     expect((h.contactShadow.layers.mask & (1 << 30)) === 0).toBe(true);
 
-    // Both fight camera (z = -96) and burial defeat camera (z = -102.5) were used
+    // Both fight camera (z = -96) and burial defeat camera (z = -102.5) were used,
+    // with Area 7 Gallery (Stage 1, z = -96) warmed BEFORE Area 8 Burial (Stage 2, z = -102.5)
     expect(h.renderedCameras.some((p) => Math.abs(p.z - -96.0) < 0.01)).toBe(true);
     expect(h.renderedCameras.some((p) => Math.abs(p.z - -102.5) < 0.01)).toBe(true);
+    expect(h.renderedCameras[h.renderedCameras.length - 1]!.z).toBeCloseTo(-102.5, 2);
 
     // All 4 meshes rendered strictly 1 mesh per slice (4 separate renders)
     expect(h.render).toHaveBeenCalledTimes(4);

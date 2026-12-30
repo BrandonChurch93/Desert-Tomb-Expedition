@@ -4633,13 +4633,22 @@ export class Engine {
         return;
       }
       if (this.deferredGalleryPostEnvQueue.length === 0 && this.deferredGalleryPostEnvIndex === 0) {
-        const meshes: THREE.Object3D[] = [];
+        const seenMats = new Set<THREE.Material>();
+        const uniqueMatMeshes: THREE.Object3D[] = [];
+        const sharedMatMeshes: THREE.Object3D[] = [];
         galleryArea.group.traverse((obj) => {
           if ((obj as THREE.Light).isLight) return;
           const m = obj as THREE.Mesh;
           if (!m.geometry || !m.material) return;
-          meshes.push(obj);
+          const firstMat = Array.isArray(m.material) ? m.material[0] : m.material;
+          if (firstMat && !seenMats.has(firstMat)) {
+            seenMats.add(firstMat);
+            uniqueMatMeshes.push(obj);
+          } else {
+            sharedMatMeshes.push(obj);
+          }
         });
+        const meshes = [...uniqueMatMeshes, ...sharedMatMeshes];
         this.deferredGalleryPostEnvQueue = meshes;
         if (meshes.length === 0) {
           this.deferredGalleryPostEnvPending = false;
@@ -4728,7 +4737,7 @@ export class Engine {
     const scorpionRoot = blockout.scorpionRig?.root ?? null;
     if (!galleryArea && !scorpionRoot) return false;
 
-    const COOLDOWN_FRAMES = 2;
+    const COOLDOWN_FRAMES = 1;
 
     // Order 426: Warm missing scorpion fight cue sprites 1 per quiet idle frame (never all 8 in
     // one frame at gallery_entry) so Canvas2D + texSubImage2D never stalls above 250 ms.
@@ -4790,9 +4799,10 @@ export class Engine {
       }
     }
 
-    // Re-check if scorpion hero GLB or Burial meshes arrived after initial 3-stage completion.
+    // Re-check if scorpion hero GLB, Gallery, or Burial meshes arrived after initial 3-stage completion.
     if (this.scorpionWarmupStage === 3) {
       let hasNewScorpion = false;
+      let hasNewGallery = false;
       let hasNewBurial = false;
       const checkRoot = (root: THREE.Object3D | null | undefined): boolean => {
         if (!root) return false;
@@ -4806,9 +4816,10 @@ export class Engine {
         return found;
       };
       hasNewScorpion = checkRoot(scorpionRoot);
-      if (!hasNewScorpion) hasNewBurial = checkRoot(burialArea?.group);
-      if (!hasNewScorpion && !hasNewBurial) return false;
-      this.scorpionWarmupStage = hasNewScorpion ? 0 : 1;
+      if (!hasNewScorpion) hasNewGallery = checkRoot(galleryArea?.group);
+      if (!hasNewScorpion && !hasNewGallery) hasNewBurial = checkRoot(burialArea?.group);
+      if (!hasNewScorpion && !hasNewGallery && !hasNewBurial) return false;
+      this.scorpionWarmupStage = hasNewScorpion ? 0 : hasNewGallery ? 1 : 2;
       this.scorpionStageQueued = false;
     }
 
@@ -4827,10 +4838,10 @@ export class Engine {
       this.burialDefeatWarmupCam = dCam;
     }
 
-    // Staged priority queue:
+    // Staged priority queue (walk-order: Scorpion -> Area 7 Gallery -> Area 8 Burial):
     // Stage 0: Scorpion contact shadow (dust/haze shader + atlas) FIRST, then scorpion hero rig.
-    // Stage 1: Area 8 Burial Chamber (Door 5 opening sightline on scorpion defeat).
-    // Stage 2: Area 7 Gallery (far-bay dust, embers, haze, torches, kings).
+    // Stage 1: Area 7 Gallery (unique materials first: arch, bay1, kings, torches — needed at z=-71).
+    // Stage 2: Area 8 Burial Chamber (unique materials first — Door 5 sightline on scorpion defeat at z=-103).
     while (!this.scorpionStageQueued && this.scorpionWarmupStage < 3) {
       this.scorpionStageQueued = true;
       this.scorpionWarmupTexQueue = [];
@@ -4904,12 +4915,44 @@ export class Engine {
           for (const obj of sharedMatMeshes) enqueueObj(obj, sSliceRoot, 'fight');
         }
       } else if (this.scorpionWarmupStage === 1) {
-        if (burialArea?.group) {
-          burialArea.group.traverse((obj) => enqueueObj(obj, burialArea.group, 'defeat'));
+        if (galleryArea?.group) {
+          const seenMats = new Set<THREE.Material>();
+          const uniqueMatMeshes: THREE.Object3D[] = [];
+          const sharedMatMeshes: THREE.Object3D[] = [];
+          galleryArea.group.traverse((obj) => {
+            if ((obj as THREE.Light).isLight) return;
+            const m = obj as THREE.Mesh;
+            if (!m.geometry || !m.material) return;
+            const firstMat = Array.isArray(m.material) ? m.material[0] : m.material;
+            if (firstMat && !seenMats.has(firstMat)) {
+              seenMats.add(firstMat);
+              uniqueMatMeshes.push(obj);
+            } else {
+              sharedMatMeshes.push(obj);
+            }
+          });
+          for (const obj of uniqueMatMeshes) enqueueObj(obj, galleryArea.group, 'fight');
+          for (const obj of sharedMatMeshes) enqueueObj(obj, galleryArea.group, 'fight');
         }
       } else if (this.scorpionWarmupStage === 2) {
-        if (galleryArea?.group) {
-          galleryArea.group.traverse((obj) => enqueueObj(obj, galleryArea.group, 'fight'));
+        if (burialArea?.group) {
+          const seenMats = new Set<THREE.Material>();
+          const uniqueMatMeshes: THREE.Object3D[] = [];
+          const sharedMatMeshes: THREE.Object3D[] = [];
+          burialArea.group.traverse((obj) => {
+            if ((obj as THREE.Light).isLight) return;
+            const m = obj as THREE.Mesh;
+            if (!m.geometry || !m.material) return;
+            const firstMat = Array.isArray(m.material) ? m.material[0] : m.material;
+            if (firstMat && !seenMats.has(firstMat)) {
+              seenMats.add(firstMat);
+              uniqueMatMeshes.push(obj);
+            } else {
+              sharedMatMeshes.push(obj);
+            }
+          });
+          for (const obj of uniqueMatMeshes) enqueueObj(obj, burialArea.group, 'defeat');
+          for (const obj of sharedMatMeshes) enqueueObj(obj, burialArea.group, 'defeat');
         }
       }
 
