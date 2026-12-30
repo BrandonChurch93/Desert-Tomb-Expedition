@@ -147,8 +147,8 @@ describe('Order 244: headset session prompt fixes', () => {
     s6.state.walker.z = -68.0;
     s6.state.mechanisms.keyRoomTrapActive = true;
     s6.state.mechanisms.keyRoomGearsJammed = false;
-    expect(sessionLinesFor(s6, 'controller')).toContain('Squeeze to jam gears with pry bar');
-    expect(sessionLinesFor(s6, 'hand')).toContain('Pinch to jam gears with pry bar');
+    expect(sessionLinesFor(s6, 'controller')).toContain('Pull trigger or touch pry bar to gears.');
+    expect(sessionLinesFor(s6, 'hand')).toContain('Touch pry bar to gears.');
 
     s6.state.mechanisms.keyRoomGearsJammed = true;
     s6.state.mechanisms.keyRoomDoorsLockedOpen = true;
