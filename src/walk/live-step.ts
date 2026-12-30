@@ -238,6 +238,15 @@ export interface LiveHand {
  * It has no key in `config/showcase.json`: the builder's number, as the desktop's 3.2 m below is.
  */
 export const HAND_REACH_M = 0.35;
+/**
+ * Order 384: 3D reach from a tracked hand or controller to a golden burial mask dropped on dry ground
+ * during escape, so a standing or seated headset player can pick it back up without kneeling to the floor.
+ */
+export const DROPPED_MASK_HAND_REACH_M = 1.25;
+/** Order 384: plain-language prompt when an escaping player approaches the canyon mouth without the golden mask. */
+export const ESCAPE_CANYON_MISSING_MASK_TEXT = 'You left the golden mask behind. Go back and pick it up.';
+export const ESCAPE_CANYON_RETURNING_MASK_TEXT = 'The golden mask is returning to your hand.';
+export const ESCAPE_CANYON_MISSING_MASK_Z_MIN = 24.0;
 /** Where the things that ride on the walker ride, above the floor under him (src/hands/tools.ts, syncCarriedPositions): never above this. */
 const RIDE_HEIGHT_M = 0.9;
 /** Ruling 538uw (494xq): the head's height at which they ride at RIDE_HEIGHT_M; how far they come down for each metre the head comes down; their lowest. */
@@ -1116,9 +1125,16 @@ function pressLive(
       const tp = isBelt ? ridingToolWorldPosition(s.walker, id, [rawTp[0], s.walker.y + rideM, rawTp[2]], rideM) : rawTp;
       // Ruling 538rj 4b (494rl): golden mask inside the open sarcophagus uses Burial's pure
       // burialMaskHandReach (1.10 m) and beats waist belt pickups when reaching toward the sarcophagus.
+      // Order 384: a dropped golden mask on dry ground during escape uses DROPPED_MASK_HAND_REACH_M (1.25 m)
+      // so a standing or seated headset player can pick it back up without kneeling to the floor.
       if (by && id === 'mask') {
         const maskReach = burialMaskHandReach(by.at, tp, s.mechanisms.sarcophagusLidOpenProgress, t.location);
         if (maskReach.inReach) {
+          bestId = 'mask';
+          bestDist = 0;
+          continue;
+        }
+        if (t.location === 'ground' && Math.hypot(tp[0] - by.at[0], tp[1] - by.at[1], tp[2] - by.at[2]) <= DROPPED_MASK_HAND_REACH_M) {
           bestId = 'mask';
           bestDist = 0;
           continue;
@@ -1176,7 +1192,7 @@ function pressLive(
           return { action: 'lift_mask_waiting', detail: 'Waiting for escape assets before starting collapse' };
         } else {
           clearPendingMaskLift(sim);
-          sim.performAction({ kind: 'action', action: 'lift_mask', targetStateId: 'escape_burial_start' });
+          sim.performAction({ kind: 'action', action: 'lift_mask', targetStateId: 'escape_burial_start', hand: by?.hand });
           s.tools.doorSealMessages = [];
           stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright, by?.headHeightM);
           return { action: 'lift_mask', detail: 'Lifted golden burial mask — escape begins' };
@@ -1531,7 +1547,7 @@ function pressLive(
           return { action: 'lift_mask_waiting', detail: 'Waiting for escape assets before starting collapse' };
         }
         clearPendingMaskLift(sim);
-        sim.performAction({ kind: 'action', action: 'lift_mask', targetStateId: 'escape_burial_start' });
+        sim.performAction({ kind: 'action', action: 'lift_mask', targetStateId: 'escape_burial_start', hand: by?.hand });
         s.tools.doorSealMessages = [];
         stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright, by?.headHeightM);
         return { action: 'lift_mask', detail: 'Lifted golden burial mask — escape begins' };
@@ -2203,7 +2219,7 @@ export function liveInteractionPrompts(
     }
   } else if (state.areaId === '8' || state.areaId === '9') {
     const atDaisFront = Math.abs(w.x) <= 0.9 && w.z > -109.5;
-    const sidePromptX = w.x > 0.9 ? 1.312 : -1.312;
+    const sidePromptX = w.x > 0.9 ? 0.35 : -0.35;
     const frontPromptZ = Math.min(BURIAL_SARCOPHAGUS.lockCentre[2], w.z - 1.25);
     if (!m.burialOilLit) {
       if (state.areaId === '8') {
@@ -2289,6 +2305,33 @@ export function liveInteractionPrompts(
         add('mask', 'E: Lift golden mask', sidePromptX, -2.0, -111.0);
       }
     }
+  }
+
+  // Order 384: if an escaping player reaches the canyon approach / mouth without the golden mask in hand,
+  // tell them why the escape has not ended instead of leaving them at a silent dead end.
+  const escapeMaskLoc = state.tools.inventory.mask.location;
+  const escapeMaskInHand = escapeMaskLoc === 'main_hand' || escapeMaskLoc === 'other_hand';
+  if (
+    m.escapeActive &&
+    state.stateId !== 'escape_canyon_mouth' &&
+    w.z >= ESCAPE_CANYON_MISSING_MASK_Z_MIN &&
+    !escapeMaskInHand
+  ) {
+    const fx = -Math.sin(w.yaw);
+    const fz = -Math.cos(w.yaw);
+    const y = w.y + eyeHeightM - 0.15;
+    const d = clearReadDistanceM(w.x, y, w.z, fx, fz);
+    out.push({
+      thing: 'mask',
+      kind: 'leftBehind',
+      text: escapeMaskLoc === 'unreachable' ? ESCAPE_CANYON_RETURNING_MASK_TEXT : ESCAPE_CANYON_MISSING_MASK_TEXT,
+      worldPosition: [w.x + fx * d, y, w.z + fz * d],
+      atReadingDistance: true,
+      strongShadow: true,
+      style: MESSAGE_VISUAL_STYLE,
+      walkerDistanceM: d,
+      opacity: 1,
+    });
   }
 
   // One-time auto-return world cue when an unreachable tool returns to its carry spot (belt, satchel, or hand).

@@ -38,7 +38,11 @@ const pendingBySim = new WeakMap<WalkSimulation, PendingMaskLift>();
 function walkerNearSarcophagus(s: FullWalkState): boolean {
   if (s.areaId !== '8' || !s.mechanisms.burialOilLit) return false;
   const w = s.walker;
-  return Math.hypot(w.x - 0, w.z - -109.6) < 3.8 || Math.hypot(w.x - -1.312, w.z - -110.5) < 3.5;
+  return (
+    Math.hypot(w.x - 0, w.z - -109.6) < 3.8 ||
+    Math.hypot(w.x - -1.312, w.z - -110.5) < 3.5 ||
+    Math.hypot(w.x - 1.312, w.z - -110.5) < 3.5
+  );
 }
 
 function canLiftNow(s: FullWalkState, pending: PendingMaskLift): boolean {
@@ -49,13 +53,13 @@ function canLiftNow(s: FullWalkState, pending: PendingMaskLift): boolean {
   return true;
 }
 
-function executeLift(sim: WalkSimulation, eyeHeightM: number): { action: 'lift_mask'; detail: string } {
+function executeLift(sim: WalkSimulation, eyeHeightM: number, hand?: 'main' | 'other'): { action: 'lift_mask'; detail: string } {
   pendingBySim.delete(sim);
   const s = sim.state;
   const w = s.walker;
   const pos: Vec3 = [w.x, w.y, w.z];
   const isBright = s.areaId === '1' || s.areaId === '2' || s.mechanisms.burialOilLit;
-  sim.performAction({ kind: 'action', action: 'lift_mask', targetStateId: 'escape_burial_start' });
+  sim.performAction({ kind: 'action', action: 'lift_mask', targetStateId: 'escape_burial_start', hand });
   s.tools.doorSealMessages = [];
   stepToolSystem(s.tools, 0, pos, eyeHeightM, isBright);
   return { action: 'lift_mask', detail: 'Lifted golden burial mask — escape begins' };
@@ -152,7 +156,7 @@ export function tryFirePendingSessionMaskLift(
       return null;
     }
     if (!canStart()) return null;
-    const res = executeLift(sim, eyeHeightM);
+    const res = executeLift(sim, eyeHeightM, hand);
     return { hand, kind: 'grab', at, ...res };
   }
 
@@ -174,6 +178,6 @@ export function tryFirePendingSessionMaskLift(
     return null;
   }
   if (!canStart()) return null;
-  const res = executeLift(sim, eyeHeightM);
+  const res = executeLift(sim, eyeHeightM, hand);
   return { hand, kind: 'use', at, ...res };
 }
