@@ -1469,33 +1469,59 @@ const STREAM_FRAG = /* glsl */ `
   }
 `;
 
+const MADE_MIST_VERT = /* glsl */ `
+  attribute vec4 aShapeAt;
+  attribute vec4 aDensityAt;
+  attribute vec4 aAlong;
+  attribute vec4 aAcrossFull;
+  attribute vec4 aColorFar;
+  varying vec2 vUv;
+  varying float vDepth;
+  varying vec4 vShapeAt;
+  varying vec4 vDensityAt;
+  varying vec4 vAlong;
+  varying vec4 vAcrossFull;
+  varying vec4 vColorFar;
+  void main() {
+    vUv = uv;
+    vShapeAt = aShapeAt;
+    vDensityAt = aDensityAt;
+    vAlong = aAlong;
+    vAcrossFull = aAcrossFull;
+    vColorFar = aColorFar;
+    vec4 w = modelMatrix * vec4( position, 1.0 );
+    vec4 mv = viewMatrix * w;
+    vDepth = - mv.z;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
 // the floor mist: flat sheets of haze low over the flagstones, billows standing on the floor and banks rolling across
 // the aisle. Every card's shape and the mist in it are the made maps' (floor_mist_shape.png and floor_mist_density.png,
 // baked in Blender by pipeline/blender/gallery_hall/make_floor_mist.py); here is only how the mist drifts (the card's
-// window sliding along its strip of the density map), how it thins with distance and how it is lit
+// window sliding along its strip of the density map), how it thins with distance and how it is lit. All cards share
+// AdditiveBlending + depthWrite:false + renderOrder 7, so they are merged into one draw with per-vertex card data.
 const MADE_MIST_FRAG = /* glsl */ `
   uniform float uTimeS;
   uniform float uShare;
   uniform sampler2D uShape;
   uniform sampler2D uDensity;
-  uniform vec4 uShapeAt;
-  uniform vec4 uDensityAt;
-  uniform vec4 uAlong;
-  uniform vec3 uAcross;
-  uniform float uFull;
-  uniform float uFar;
-  uniform vec3 uColor;
   varying vec2 vUv;
   varying float vDepth;
+  varying vec4 vShapeAt;
+  varying vec4 vDensityAt;
+  varying vec4 vAlong;
+  varying vec4 vAcrossFull;
+  varying vec4 vColorFar;
   void main() {
-    float shape = texture2D( uShape, uShapeAt.xy + vUv * uShapeAt.zw ).r;
-    vec2 at = vec2( fract( uAlong.x + dot( vUv, uAlong.yz ) + uAlong.w * uTimeS ), uAcross.x + dot( vUv, uAcross.yz ) );
-    float density = texture2D( uDensity, uDensityAt.xy + at * uDensityAt.zw ).r * uFull;
-    float mistFarD = uFar * vDepth;
+    float shape = texture2D( uShape, vShapeAt.xy + vUv * vShapeAt.zw ).r;
+    vec2 at = vec2( fract( vAlong.x + dot( vUv, vAlong.yz ) + vAlong.w * uTimeS ), vAcrossFull.x + dot( vUv, vAcrossFull.yz ) );
+    float density = texture2D( uDensity, vDensityAt.xy + at * vDensityAt.zw ).r * vAcrossFull.w;
+    float mistFarD = vColorFar.w * vDepth;
     float fade = exp( -( mistFarD * mistFarD ) ) * smoothstep( 1.5, 4.5, vDepth );
     float a = shape * density * fade * uShare;
     if ( a < 0.0015 ) discard;
-    gl_FragColor = vec4( uColor * a, a );
+    gl_FragColor = vec4( vColorFar.rgb * a, a );
   }
 `;
 
@@ -1800,38 +1826,41 @@ export function createGalleryAir(seed: number, made: GalleryAirMade = {}): Galle
 
   // the floor mist: every card, its shape and the mist in it are the made model's and maps' (floor_mist.glb,
   // maps/floor_mist_shape.png, maps/floor_mist_density.png, made in Blender by
-  // pipeline/blender/gallery_hall/make_floor_mist.py); here is only how strongly each is lit. A card that was not
-  // handed in is empty: nothing lies there
+  // pipeline/blender/gallery_hall/make_floor_mist.py); here is only how strongly each is lit. All cards share
+  // AdditiveBlending + depthWrite:false + renderOrder 7 + the same two maps, so they are merged into one draw call
+  // with per-vertex card data (cutting 45 draw calls/eye on Quest 3 with bit-identical additive output).
   const madeMist = made.mist;
   const sheetGeo = new THREE.BufferGeometry();
+  const mistEntries: Array<{ name: string; gain: number; card: GalleryFloorMistCard | undefined }> = [];
+  const mistCardMeta = new Map<
+    string,
+    {
+      readonly shapeAt: readonly number[];
+      readonly densityAt: readonly number[];
+      readonly along: readonly number[];
+      readonly across: readonly number[];
+      readonly full: number;
+      readonly far: number;
+      readonly color: readonly number[];
+      readonly gain: number;
+      readonly hasGeometry: boolean;
+    }
+  >();
   const mistCard = (name: string, gain: number): void => {
     const card = madeMist?.cards.get(name);
     const lit = GALLERY_FLOOR_MIST.lit[card?.kind ?? 'sheet'];
-    const mat = new THREE.ShaderMaterial({
-      ...base,
-      vertexShader: AIR_VERT,
-      fragmentShader: MADE_MIST_FRAG,
-      uniforms: {
-        uTimeS: { value: 0 },
-        uShare: { value: 0 },
-        uShape: { value: madeMist?.shape ?? null },
-        uDensity: { value: madeMist?.density ?? null },
-        uShapeAt: { value: new THREE.Vector4().fromArray(card?.shapeAt ?? [0, 0, 0, 0]) },
-        uDensityAt: { value: new THREE.Vector4().fromArray(card?.densityAt ?? [0, 0, 0, 0]) },
-        uAlong: { value: new THREE.Vector4().fromArray(card?.along ?? [0, 0, 0, 0]) },
-        uAcross: { value: new THREE.Vector3().fromArray(card?.across ?? [0, 0, 0]) },
-        uFull: { value: card?.full ?? 0 },
-        uFar: { value: lit.far },
-        uColor: { value: new THREE.Vector3().fromArray(lit.color) },
-      },
+    mistEntries.push({ name, gain, card });
+    mistCardMeta.set(name, {
+      shapeAt: card?.shapeAt ?? [0, 0, 0, 0],
+      densityAt: card?.densityAt ?? [0, 0, 0, 0],
+      along: card?.along ?? [0, 0, 0, 0],
+      across: card?.across ?? [0, 0, 0],
+      full: card?.full ?? 0,
+      far: lit.far,
+      color: lit.color,
+      gain,
+      hasGeometry: Boolean(card?.geometry?.getAttribute('position')),
     });
-    const mesh = new THREE.Mesh(card?.geometry ?? sheetGeo, mat);
-    mesh.name = name;
-    mesh.renderOrder = 7;
-    mesh.userData = { standin: false, areaId: '7', unit: 'gallery', part: 'floor_mist', state: 'in work' };
-    group.add(mesh);
-    mats.push(mat);
-    gains.push(gain);
   };
   // flat sheets: the higher, the thinner
   for (let k = 0; k < P.mistCards; k++) {
@@ -1857,6 +1886,107 @@ export function createGalleryAir(seed: number, made: GalleryAirMade = {}): Galle
   bankZ.forEach((_z, k) => {
     mistCard(`gallery_floor_bank_${k}`, 0.18 * (1 - 0.62 * (k / (bankZ.length - 1))));
   });
+
+  // Merge all handed-in floor mist cards into one BufferGeometry (empty if none handed in).
+  let totalVerts = 0;
+  let totalIdx = 0;
+  for (const e of mistEntries) {
+    const pos = e.card?.geometry.getAttribute('position');
+    if (!pos || pos.count === 0) continue;
+    totalVerts += pos.count;
+    const idx = e.card!.geometry.getIndex();
+    totalIdx += idx ? idx.count : pos.count;
+  }
+  if (totalVerts > 0) {
+    const positions = new Float32Array(totalVerts * 3);
+    const uvs = new Float32Array(totalVerts * 2);
+    const aShapeAt = new Float32Array(totalVerts * 4);
+    const aDensityAt = new Float32Array(totalVerts * 4);
+    const aAlong = new Float32Array(totalVerts * 4);
+    const aAcrossFull = new Float32Array(totalVerts * 4);
+    const aColorFar = new Float32Array(totalVerts * 4);
+    const indices = new Uint16Array(totalIdx);
+    let vOff = 0;
+    let iOff = 0;
+    for (const e of mistEntries) {
+      const card = e.card;
+      const pos = card?.geometry.getAttribute('position');
+      if (!card || !pos || pos.count === 0) continue;
+      const uv = card.geometry.getAttribute('uv');
+      const lit = GALLERY_FLOOR_MIST.lit[card.kind];
+      const fullGain = card.full * e.gain;
+      for (let i = 0; i < pos.count; i++) {
+        const v = vOff + i;
+        positions[v * 3] = pos.getX(i);
+        positions[v * 3 + 1] = pos.getY(i);
+        positions[v * 3 + 2] = pos.getZ(i);
+        uvs[v * 2] = uv ? uv.getX(i) : 0;
+        uvs[v * 2 + 1] = uv ? uv.getY(i) : 0;
+        aShapeAt[v * 4] = card.shapeAt[0];
+        aShapeAt[v * 4 + 1] = card.shapeAt[1];
+        aShapeAt[v * 4 + 2] = card.shapeAt[2];
+        aShapeAt[v * 4 + 3] = card.shapeAt[3];
+        aDensityAt[v * 4] = card.densityAt[0];
+        aDensityAt[v * 4 + 1] = card.densityAt[1];
+        aDensityAt[v * 4 + 2] = card.densityAt[2];
+        aDensityAt[v * 4 + 3] = card.densityAt[3];
+        aAlong[v * 4] = card.along[0];
+        aAlong[v * 4 + 1] = card.along[1];
+        aAlong[v * 4 + 2] = card.along[2];
+        aAlong[v * 4 + 3] = card.along[3];
+        aAcrossFull[v * 4] = card.across[0];
+        aAcrossFull[v * 4 + 1] = card.across[1];
+        aAcrossFull[v * 4 + 2] = card.across[2];
+        aAcrossFull[v * 4 + 3] = fullGain;
+        aColorFar[v * 4] = lit.color[0];
+        aColorFar[v * 4 + 1] = lit.color[1];
+        aColorFar[v * 4 + 2] = lit.color[2];
+        aColorFar[v * 4 + 3] = lit.far;
+      }
+      const idx = card.geometry.getIndex();
+      if (idx) {
+        for (let i = 0; i < idx.count; i++) indices[iOff++] = vOff + idx.getX(i);
+      } else {
+        for (let i = 0; i < pos.count; i++) indices[iOff++] = vOff + i;
+      }
+      vOff += pos.count;
+    }
+    sheetGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    sheetGeo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+    sheetGeo.setAttribute('aShapeAt', new THREE.BufferAttribute(aShapeAt, 4));
+    sheetGeo.setAttribute('aDensityAt', new THREE.BufferAttribute(aDensityAt, 4));
+    sheetGeo.setAttribute('aAlong', new THREE.BufferAttribute(aAlong, 4));
+    sheetGeo.setAttribute('aAcrossFull', new THREE.BufferAttribute(aAcrossFull, 4));
+    sheetGeo.setAttribute('aColorFar', new THREE.BufferAttribute(aColorFar, 4));
+    sheetGeo.setIndex(new THREE.BufferAttribute(indices, 1));
+    sheetGeo.computeBoundingBox();
+    sheetGeo.computeBoundingSphere();
+  }
+  const mistMat = new THREE.ShaderMaterial({
+    ...base,
+    vertexShader: MADE_MIST_VERT,
+    fragmentShader: MADE_MIST_FRAG,
+    uniforms: {
+      uTimeS: { value: 0 },
+      uShare: { value: 0 },
+      uShape: { value: madeMist?.shape ?? null },
+      uDensity: { value: madeMist?.density ?? null },
+    },
+  });
+  const mistMesh = new THREE.Mesh(sheetGeo, mistMat);
+  mistMesh.name = 'gallery_floor_mist';
+  mistMesh.renderOrder = 7;
+  mistMesh.userData = {
+    standin: false,
+    areaId: '7',
+    unit: 'gallery',
+    part: 'floor_mist',
+    state: 'in work',
+    mistCards: mistCardMeta,
+  };
+  group.add(mistMesh);
+  mats.push(mistMat);
+  gains.push(1);
   // the dust the falling sand throws up round the mound: its made map (GALLERY_SAND_MOUND_DUST_MAP), empty until it
   // has come; read as it stands, top row first, never from a smaller copy (the strip goes round beside the shape)
   const moundDustMap: { value: THREE.Texture | null } = { value: null };

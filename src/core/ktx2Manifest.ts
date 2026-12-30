@@ -237,8 +237,8 @@ export const PLAYABLE_KTX2_STEMS: ReadonlySet<string> = new Set([
  */
 export function resolvePlayableKtx2Url(url: string): string | null {
   if (!url || (!url.endsWith('.png') && !url.endsWith('.webp'))) return null;
-  for (const marker of ['/assets-playable/', '/assets/']) {
-    const idx = url.indexOf(marker);
+  for (const marker of ['/assets-playable/', '/assets/', 'assets-playable/', 'assets/']) {
+    const idx = marker.startsWith('/') ? url.indexOf(marker) : url.startsWith(marker) ? 0 : -1;
     if (idx === -1) continue;
     const rel = url.slice(idx + marker.length);
     const stem = rel.endsWith('.webp') ? rel.slice(0, -5) : rel.slice(0, -4);
@@ -248,7 +248,8 @@ export function resolvePlayableKtx2Url(url: string): string | null {
         ? stem.slice(0, -9)
         : null;
     if (canonical) {
-      return `${url.slice(0, idx)}/assets-playable/${canonical}.ktx2`;
+      const prefix = marker.startsWith('/') ? `${url.slice(0, idx)}/` : '/';
+      return `${prefix}assets-playable/${canonical}.ktx2`;
     }
     return null;
   }

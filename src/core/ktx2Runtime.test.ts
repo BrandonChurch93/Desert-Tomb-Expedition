@@ -46,6 +46,9 @@ describe('KTX2 playable pilot (Order 196)', () => {
     expect(resolvePlayableKtx2Url('/assets/hands/canvas_satchel_albedo.webp')).toBe(
       '/assets-playable/hands/canvas_satchel_albedo.ktx2',
     );
+    expect(resolvePlayableKtx2Url('assets/burial/chamber/burial_gold_albedo.png')).toBe(
+      '/assets-playable/burial/chamber/burial_gold_albedo.ktx2',
+    );
     expect(resolvePlayableKtx2Url('/assets/camp/camp_sand_albedo.webp')).toBeNull();
     expect(resolvePlayableKtx2Url('/assets/gallery/kings/king2/king2.glb')).toBeNull();
   });

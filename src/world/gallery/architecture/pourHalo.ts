@@ -215,10 +215,23 @@ export function createPourHaloGeometry(cards: readonly PourHaloCard[] = POUR_HAL
  */
 export function pourHaloMistFromAir(air: THREE.Object3D, cardName = 'gallery_floor_bank_3'): PourHaloMist {
   const card = air.getObjectByName(cardName) as THREE.Mesh | undefined;
-  const uniforms = (card?.material as THREE.ShaderMaterial | undefined)?.uniforms;
+  if (card) {
+    const uniforms = (card.material as THREE.ShaderMaterial | undefined)?.uniforms;
+    const density = (uniforms?.uDensity?.value as THREE.Texture | null | undefined) ?? null;
+    const at = uniforms?.uDensityAt?.value as THREE.Vector4 | undefined;
+    return { density, densityAt: at ? [at.x, at.y, at.z, at.w] : [0, 0, 0, 0] };
+  }
+  const merged = air.getObjectByName('gallery_floor_mist') as THREE.Mesh | undefined;
+  const uniforms = (merged?.material as THREE.ShaderMaterial | undefined)?.uniforms;
   const density = (uniforms?.uDensity?.value as THREE.Texture | null | undefined) ?? null;
-  const at = uniforms?.uDensityAt?.value as THREE.Vector4 | undefined;
-  return { density, densityAt: at ? [at.x, at.y, at.z, at.w] : [0, 0, 0, 0] };
+  const meta = (merged?.userData?.mistCards as Map<string, { readonly densityAt: readonly number[] }> | undefined)?.get(
+    cardName,
+  );
+  const at = meta?.densityAt;
+  return {
+    density,
+    densityAt: at && at.length === 4 ? [at[0], at[1], at[2], at[3]] : [0, 0, 0, 0],
+  };
 }
 
 export interface PourHaloRig {

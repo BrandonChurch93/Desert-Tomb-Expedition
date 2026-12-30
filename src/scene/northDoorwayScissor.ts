@@ -41,11 +41,82 @@ export interface NorthPixelRect {
   height: number;
 }
 
+export interface NorthNdcRect {
+  minX: number;
+  maxX: number;
+  minY: number;
+  maxY: number;
+}
+
+/** Conservative NDC pad around the projected north doorway rectangle so edge pixels never pop. */
+export const NORTH_DOORWAY_NDC_PAD = 0.02;
+
 const _corner = new THREE.Vector4();
 const _viewProj = new THREE.Matrix4();
 const _camPos = new THREE.Vector3();
 const _box = new THREE.Box3();
 const _tmpBox = new THREE.Box3();
+
+/** Project all 8 corners of the north doorway into padded NDC bounds, or null if any corner is near/behind the camera. */
+export function northDoorwayNdcRect(
+  camera: THREE.Camera,
+  padNdc = NORTH_DOORWAY_NDC_PAD,
+): NorthNdcRect | null {
+  const near = (camera as THREE.PerspectiveCamera).near ?? 0;
+  _viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  for (const z of [NORTH_WALL_FRONT_Z, CULL_ROOM_BOUNDS.burial.max[2]]) {
+    for (const x of [NORTH_DOORWAY.minX, NORTH_DOORWAY.maxX]) {
+      for (const y of [NORTH_DOORWAY.minY, NORTH_DOORWAY.maxY]) {
+        _corner.set(x, y, z, 1).applyMatrix4(_viewProj);
+        if (!(_corner.w > near + 1e-4) || !Number.isFinite(_corner.w)) return null;
+        const nx = _corner.x / _corner.w;
+        const ny = _corner.y / _corner.w;
+        x0 = Math.min(x0, nx);
+        x1 = Math.max(x1, nx);
+        y0 = Math.min(y0, ny);
+        y1 = Math.max(y1, ny);
+      }
+    }
+  }
+  if (![x0, x1, y0, y1].every(Number.isFinite)) return null;
+  return { minX: x0 - padNdc, maxX: x1 + padNdc, minY: y0 - padNdc, maxY: y1 + padNdc };
+}
+
+/** True when a world AABB's projected 2D NDC bounds overlap `rect` (fails open if any corner is near/behind camera). */
+export function boxOverlapsNorthNdcRect(
+  box: THREE.Box3,
+  viewProj: THREE.Matrix4,
+  near: number,
+  rect: NorthNdcRect,
+): boolean {
+  let bx0 = Infinity;
+  let bx1 = -Infinity;
+  let by0 = Infinity;
+  let by1 = -Infinity;
+  const xs = [box.min.x, box.max.x];
+  const ys = [box.min.y, box.max.y];
+  const zs = [box.min.z, box.max.z];
+  for (let ix = 0; ix < 2; ix++) {
+    for (let iy = 0; iy < 2; iy++) {
+      for (let iz = 0; iz < 2; iz++) {
+        _corner.set(xs[ix], ys[iy], zs[iz], 1).applyMatrix4(viewProj);
+        if (!(_corner.w > near + 1e-4) || !Number.isFinite(_corner.w)) return true;
+        const nx = _corner.x / _corner.w;
+        const ny = _corner.y / _corner.w;
+        bx0 = Math.min(bx0, nx);
+        bx1 = Math.max(bx1, nx);
+        by0 = Math.min(by0, ny);
+        by1 = Math.max(by1, ny);
+      }
+    }
+  }
+  if (![bx0, bx1, by0, by1].every(Number.isFinite)) return true;
+  return !(bx1 < rect.minX || bx0 > rect.maxX || by1 < rect.minY || by0 > rect.maxY);
+}
 
 /** Project all 8 corners of the north doorway into device-pixel rect (origin lower-left), padded by `padPx`. */
 export function northDoorwayClipRect(
@@ -170,7 +241,13 @@ interface HookedEntry {
 export interface GalleryNorthDoorwayScissor {
   /** Call right before `renderer.render(scene, camera)` to attach hooks to any newly mounted Burial meshes. */
   scanIfNeeded(scene: THREE.Scene): void;
-  /** Call in a `finally` block after `renderer.render(scene, camera)` so no scissor state can leak on throw. */
+  /**
+   * Call right before `renderer.render(scene, camera)` (after `scanIfNeeded`) to temporarily hide Burial Chamber
+   * meshes wholly beyond the north wall whose projected AABB lies strictly outside the padded north doorway rect.
+   * Restored unconditionally by `settle()`.
+   */
+  cullOutsideDoorway(scene: THREE.Scene, camera: THREE.Camera): void;
+  /** Call in a `finally` block after `renderer.render(scene, camera)` so no scissor or visibility state can leak. */
   settle(renderer: THREE.WebGLRenderer): void;
   /** Restore all hooked meshes and release references. */
   dispose(): void;
@@ -251,12 +328,80 @@ export function createGalleryNorthDoorwayScissor(): GalleryNorthDoorwayScissor {
     return true;
   };
 
+  const hiddenForFrame: THREE.Mesh[] = [];
+  const restoreHidden = (): void => {
+    for (let i = 0; i < hiddenForFrame.length; i++) {
+      hiddenForFrame[i].visible = true;
+    }
+    hiddenForFrame.length = 0;
+  };
+
   const settle = (renderer: THREE.WebGLRenderer): void => {
+    restoreHidden();
     if (!active) return;
     renderer.state.scissor(prior);
     renderer.state.setScissorTest(priorOn);
     active.clipped = false;
     active = null;
+  };
+
+  const worldBoxOf = (mesh: THREE.Mesh, out: THREE.Box3): boolean => {
+    const geom = mesh.geometry;
+    if (!geom) return false;
+    if (!geom.boundingBox) geom.computeBoundingBox();
+    if (!geom.boundingBox || geom.boundingBox.isEmpty()) return false;
+    const inst = mesh as THREE.InstancedMesh;
+    if (inst.isInstancedMesh) {
+      if (!inst.boundingBox) inst.computeBoundingBox();
+      if (!inst.boundingBox || inst.boundingBox.isEmpty()) return false;
+      out.copy(inst.boundingBox).applyMatrix4(mesh.matrixWorld);
+      return true;
+    }
+    out.copy(geom.boundingBox).applyMatrix4(mesh.matrixWorld);
+    return true;
+  };
+
+  const _cullViewProjs: THREE.Matrix4[] = [new THREE.Matrix4(), new THREE.Matrix4()];
+  const cullOutsideDoorway = (scene: THREE.Scene, camera: THREE.Camera): void => {
+    restoreHidden();
+    if (disposed || hooked.size === 0) return;
+    const arrCam = camera as THREE.ArrayCamera;
+    const eyes: THREE.Camera[] =
+      arrCam.isArrayCamera && Array.isArray(arrCam.cameras) && arrCam.cameras.length > 0
+        ? arrCam.cameras
+        : [camera];
+    const rects: NorthNdcRect[] = [];
+    const nears: number[] = [];
+    for (let i = 0; i < eyes.length; i++) {
+      const eye = eyes[i];
+      if (eye.matrixWorldAutoUpdate !== false) eye.updateMatrixWorld();
+      eye.matrixWorldInverse.copy(eye.matrixWorld).invert();
+      if (!cameraStrictlyInsideGalleryForNorth(eye) || !northLinerStands(scene, eye)) return;
+      const rect = northDoorwayNdcRect(eye);
+      if (!rect) return;
+      rects.push(rect);
+      nears.push((eye as THREE.PerspectiveCamera).near ?? 0);
+      if (!_cullViewProjs[i]) _cullViewProjs[i] = new THREE.Matrix4();
+      _cullViewProjs[i].multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse);
+    }
+
+    for (const entry of hooked.values()) {
+      const mesh = entry.mesh;
+      if (!mesh.visible) continue;
+      if (!worldBoxOf(mesh, _box)) continue;
+      if (!whollyBeyondNorthWall(_box.max.z)) continue;
+      let overlapsAnyEye = false;
+      for (let i = 0; i < eyes.length; i++) {
+        if (boxOverlapsNorthNdcRect(_box, _cullViewProjs[i], nears[i], rects[i])) {
+          overlapsAnyEye = true;
+          break;
+        }
+      }
+      if (!overlapsAnyEye) {
+        mesh.visible = false;
+        hiddenForFrame.push(mesh);
+      }
+    }
   };
 
   const prepare = (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera): boolean => {
@@ -385,6 +530,7 @@ export function createGalleryNorthDoorwayScissor(): GalleryNorthDoorwayScissor {
   };
 
   const dispose = (): void => {
+    restoreHidden();
     disposed = true;
     for (const entry of hooked.values()) {
       entry.dead = true;
@@ -397,5 +543,5 @@ export function createGalleryNorthDoorwayScissor(): GalleryNorthDoorwayScissor {
     active = null;
   };
 
-  return { scanIfNeeded, settle, dispose };
+  return { scanIfNeeded, cullOutsideDoorway, settle, dispose };
 }
