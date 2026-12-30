@@ -12,6 +12,7 @@
 // preserving 100% of existing synchronous procedural stand-in tests.
 
 import * as THREE from 'three';
+import { capPlayableTexture } from '../utils/playableTextureCap';
 import { isPartStandIn } from '../parts/register';
 import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee } from './nearLightKnee';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -1094,6 +1095,11 @@ export async function loadHeroTool(
         });
     if (isSharedTombKey) {
       material.name = `hero_tool_${spec.id}_pbr`;
+      // Order 397: Cap tomb_key's three 1024x1024 RAW maps (16 MB GPU total for a 10 cm hand key)
+      // to 512x512 in browser playable mode (4 MB GPU total; preserves shared cache & Node SHA tests).
+      for (const tex of [material.map, material.normalMap, material.roughnessMap, material.metalnessMap, material.aoMap]) {
+        if (tex) capPlayableTexture(tex, 512);
+      }
       // Order 495ev: tomb_key_orm's embedded R (AO) channel is 0.0 across the entire 1024x1024 map;
       // keeping aoMapIntensity > 0 crushes indirect diffuse & metallic specular to near-black in hand.
       // Preserve material.aoMap === orm (shared cache contract) while disabling the all-zero AO multiply,

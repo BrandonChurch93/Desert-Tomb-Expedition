@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import { existsSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
+import * as THREE from 'three';
+import { estimateTextureGpuBytes } from '../capture/memorySnapshot';
+import { capPlayableTexture } from '../utils/playableTextureCap';
+import { BlockoutSceneCore } from './blockoutCore';
+
+describe('Order 397 — Quest memory budget, playable ramp maps, and area release on leave', () => {
+  it('ships all 6 downsized playable ramp maps under public/assets-playable/ramp/maps/', () => {
+    const dir = resolve(process.cwd(), 'public/assets-playable/ramp/maps');
+    const files = [
+      'wall_albedo.jpg',
+      'wall_normal.jpg',
+      'floor_albedo.jpg',
+      'floor_normal.jpg',
+      'ceiling_albedo.jpg',
+      'ceiling_normal.jpg',
+    ];
+    for (const f of files) {
+      const full = resolve(dir, f);
+      expect(existsSync(full), `missing ${full}`).toBe(true);
+      expect(statSync(full).size, `empty ${full}`).toBeGreaterThan(1024);
+    }
+  });
+
+  it('estimates RGBA8+mip and compressed texture GPU bytes accurately', () => {
+    const raw = new THREE.Texture();
+    raw.image = { width: 2048, height: 1024 };
+    raw.generateMipmaps = true;
+    const estRaw = estimateTextureGpuBytes(raw);
+    expect(estRaw.width).toBe(2048);
+    expect(estRaw.height).toBe(1024);
+    expect(estRaw.compressed).toBe(false);
+    // 2048 * 1024 * 4 * (4/3) = 11,184,811 bytes (~10.67 MB)
+    expect(estRaw.gpuBytes).toBe(Math.round(2048 * 1024 * 4 * (4 / 3)));
+
+    const comp = new THREE.CompressedTexture(
+      [{ data: new Uint8Array(4096), width: 128, height: 128 } as any],
+      128,
+      128,
+    );
+    const estComp = estimateTextureGpuBytes(comp);
+    expect(estComp.compressed).toBe(true);
+    expect(estComp.gpuBytes).toBe(4096);
+    raw.dispose();
+    comp.dispose();
+  });
+
+  it('capPlayableTexture safely skips DataTextures, CompressedTextures, and headless Node environments', () => {
+    const dataTex = new THREE.DataTexture(new Uint8Array(1024 * 1024 * 4), 1024, 1024);
+    expect(capPlayableTexture(dataTex, 512)).toBe(false);
+    dataTex.dispose();
+
+    const comp = new THREE.CompressedTexture(
+      [{ data: new Uint8Array(4096), width: 1024, height: 1024 } as any],
+      1024,
+      1024,
+    );
+    expect(capPlayableTexture(comp, 512)).toBe(false);
+    comp.dispose();
+  });
+
+  it('releases distant areas when walking deep in live mode and restores on backtrack / Escape', () => {
+    const scene = new BlockoutSceneCore(1, 'rough', true);
+    try {
+      expect(scene.campUnit).toBeDefined();
+      expect(scene.frontUnit).toBeDefined();
+
+      // Walking deep to Bridge / Key Room releases Camp (Area 1)
+      const releasedAtBridge = scene.releaseUnusedAreasForZ(-56, false);
+      expect(releasedAtBridge).toContain('1');
+      expect(scene.campUnit).toBeUndefined();
+
+      // Walking deep to Gallery releases Front (Area 2)
+      const releasedAtGallery = scene.releaseUnusedAreasForZ(-80, false);
+      expect(releasedAtGallery).toContain('2');
+      expect(scene.frontUnit).toBeUndefined();
+
+      // Stepping into Escape restores Front (Area 2) ahead of the runner without throwing
+      scene.releaseUnusedAreasForZ(-110, true);
+      expect(scene.frontUnit).toBeDefined();
+
+      // Stepping animation after area release never throws
+      expect(() => scene.step(10)).not.toThrow();
+    } finally {
+      scene.dispose();
+    }
+  });
+});
