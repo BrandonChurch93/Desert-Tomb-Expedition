@@ -949,14 +949,25 @@ export class BlockoutSceneCore {
     this.mountRampUnit(area, ramp);
   }
 
+  /**
+   * Order 433: Keep NUM_SPOT_LIGHTS strictly 1 whenever Area 3 rampUnit is absent, hidden,
+   * or has daylightLight.visible === false (baked lighting loaded or daylightFactor === 0).
+   */
+  private syncRampSpotPlaceholder(): void {
+    if (!this.rampSpotPlaceholder) return;
+    const rampSpotActive = Boolean(this.rampUnit?.group.visible && this.rampUnit.daylightLight.visible);
+    this.rampSpotPlaceholder.visible = !rampSpotActive;
+  }
+
   private mountRampUnit(area: LayoutArea, ramp: RampUnitResult): void {
     (this as { rampUnit: RampUnitResult }).rampUnit = ramp;
     this.disposables.push(ramp);
     const meshes = markBuiltTree(ramp.group, { areaId: area.id, unit: area.unit });
     this.replaceAreaEntry(area.id, ramp.group, meshes, [...ramp.lights]);
-    if (this.rampSpotPlaceholder) {
-      this.rampSpotPlaceholder.visible = !ramp.group.visible;
-    }
+    this.syncRampSpotPlaceholder();
+    void ramp.bakedReady.then(() => {
+      if (!this.disposed) this.syncRampSpotPlaceholder();
+    });
   }
 
   private buildPillarsArea(): void {
@@ -1316,10 +1327,10 @@ export class BlockoutSceneCore {
         const pad = this.deferredPointLightPads.get(padAreaId);
         if (pad) pad.visible = false;
       }
-      if (this.rampSpotPlaceholder && obj === this.rampUnit?.group) {
-        this.rampSpotPlaceholder.visible = false;
-      }
       obj.visible = true;
+      if (obj === this.rampUnit?.group) {
+        this.syncRampSpotPlaceholder();
+      }
     }
   }
 
@@ -3322,6 +3333,7 @@ export class BlockoutSceneCore {
       if (this.sunLight) this.sunLight.intensity = this.sunBaseIntensity;
       this.rampUnit?.setDaylightStrength(1.0);
     }
+    this.syncRampSpotPlaceholder();
   }
 
   /**
@@ -3342,6 +3354,7 @@ export class BlockoutSceneCore {
     this.campUnit?.update(t);
     this.frontUnit?.update(t);
     this.rampUnit?.update(t);
+    this.syncRampSpotPlaceholder();
     this.pillarsUnit?.update(t);
     this.treasuryUnit?.update(t);
     this.bridgeUnit?.update(t);
@@ -3634,6 +3647,7 @@ export class BlockoutSceneCore {
         m.rampSmallCreaturesScattered ? undefined : RAMP_CREATURES_LONG_GONE_S,
       );
       this.rampUnit.setDaylightStrength(m.escapeActive ? 0.0 : (m.tombDoorOpenProgress > 0.05 ? 1.0 : 0.2));
+      this.syncRampSpotPlaceholder();
     }
 
     // Area 4 (pillars): oil troughs, reflected sun beam, far door leaves, mirrors, and escape night
