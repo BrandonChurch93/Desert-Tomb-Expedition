@@ -894,18 +894,22 @@ export class Engine {
     const uploaded = new Set<THREE.Texture>();
     const uploadTexturesIn = (root: THREE.Object3D) => {
       if (typeof r.initTexture !== 'function') return;
+      const initSafeTexture = (tex: THREE.Texture) => {
+        if (!tex.image || uploaded.has(tex)) return;
+        uploaded.add(tex);
+        if ((tex as THREE.CompressedTexture).isCompressedTexture && tex.generateMipmaps) {
+          tex.generateMipmaps = false;
+        }
+        try {
+          r.initTexture(tex);
+        } catch {
+          /* ignore unsupported texture types */
+        }
+      };
       const uploadMat = (mat: THREE.Material) => {
         for (const val of Object.values(mat as unknown as Record<string, unknown>)) {
           if (val && typeof val === 'object' && (val as THREE.Texture).isTexture) {
-            const tex = val as THREE.Texture;
-            if (tex.image && !uploaded.has(tex)) {
-              uploaded.add(tex);
-              try {
-                r.initTexture(tex);
-              } catch {
-                /* ignore unsupported texture types */
-              }
-            }
+            initSafeTexture(val as THREE.Texture);
           }
         }
         const uniforms = (mat as THREE.ShaderMaterial).uniforms;
@@ -913,20 +917,12 @@ export class Engine {
           for (const u of Object.values(uniforms)) {
             const val = u?.value;
             if (val && typeof val === 'object' && (val as THREE.Texture).isTexture) {
-              const tex = val as THREE.Texture;
-              if (tex.image && !uploaded.has(tex)) {
-                uploaded.add(tex);
-                try {
-                  r.initTexture(tex);
-                } catch {
-                  /* ignore unsupported texture types */
-                }
-              }
+              initSafeTexture(val as THREE.Texture);
             }
           }
         }
       };
-      root.traverseVisible((obj) => {
+      root.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
         if (!mesh.material) return;
         if (Array.isArray(mesh.material)) {
@@ -1066,6 +1062,90 @@ export class Engine {
             await compileLightFree(target);
             if (pass.upload) {
               uploadTexturesIn(target);
+              // Order 353: renderer.compile() compiles shaders but does NOT upload geometry
+              // VBOs/IBOs/VAOs (gl.bufferData). Without a 1x1 draw here, every room doorway or
+              // mechanism transition (front_door_seal, pillars_mirrors_aligned, keyroom_unlocked)
+              // synchronously uploads hundreds of buffers (1-3 MB) on the event frame. Draw a
+              // 1x1 scissor-clipped pass with frustumCulled=false for this target alone while
+              // #loading covers the canvas so every VBO/IBO/VAO and lazy uniform texture is
+              // GPU-resident before XR starts.
+              const savedSiblings: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+              const savedFrustum: Array<{ obj: THREE.Object3D; frustumCulled: boolean }> = [];
+              const savedLayers: Array<{ obj: THREE.Object3D; mask: number }> = [];
+              const targetRoot = target.parent === this.blockout.root ? target : null;
+              if (targetRoot) {
+                for (const sibling of this.blockout.root.children) {
+                  if (sibling === targetRoot || (sibling as THREE.Light).isLight) continue;
+                  if (sibling.visible) {
+                    savedSiblings.push({ obj: sibling, visible: true });
+                    sibling.visible = false;
+                  }
+                }
+              }
+              // Re-show target and its ancestor chain synchronously right after the async
+              // compileLightFree() await, and temporarily restore layers.mask = 1 on nodes
+              // hidden by applyRoomVisibility (setSubtreeDrawn sets layers.mask = 0).
+              let ancNow: THREE.Object3D | null = target.parent;
+              while (ancNow && ancNow !== this.scene) {
+                if (!ancNow.visible) {
+                  savedVis.push({ obj: ancNow, visible: false });
+                  ancNow.visible = true;
+                }
+                ancNow = ancNow.parent;
+              }
+              target.traverse((obj) => {
+                if ((obj as THREE.Light).isLight) return;
+                if (!obj.visible) {
+                  savedVis.push({ obj, visible: false });
+                  obj.visible = true;
+                }
+                if (obj.layers.mask === 0) {
+                  savedLayers.push({ obj, mask: 0 });
+                  obj.layers.mask = 1;
+                }
+                if (obj.frustumCulled) {
+                  savedFrustum.push({ obj, frustumCulled: true });
+                  obj.frustumCulled = false;
+                }
+              });
+              const prevAutoClear = r.autoClear;
+              const prevShadowAuto = r.shadowMap.autoUpdate;
+              const prevSkipEnv = this.scene.userData.skipEnvCapture;
+              const prevSceneOnBeforeRender = this.scene.onBeforeRender;
+              const prevViewport = new THREE.Vector4();
+              const prevScissor = new THREE.Vector4();
+              r.getViewport(prevViewport);
+              r.getScissor(prevScissor);
+              const prevScissorTest = r.getScissorTest();
+              try {
+                r.autoClear = false;
+                r.shadowMap.autoUpdate = false;
+                this.scene.userData.skipEnvCapture = true;
+                // Suppress scene.onBeforeRender (applyRoomCulling) so it does not re-hide
+                // `target` before Three.js uploads its geometry VBOs/IBOs/VAOs.
+                this.scene.onBeforeRender = () => {};
+                r.setViewport(0, 0, 1, 1);
+                r.setScissor(0, 0, 1, 1);
+                r.setScissorTest(true);
+                r.render(this.scene, this.camera);
+              } finally {
+                this.scene.onBeforeRender = prevSceneOnBeforeRender;
+                r.setScissorTest(prevScissorTest);
+                r.setScissor(prevScissor);
+                r.setViewport(prevViewport);
+                this.scene.userData.skipEnvCapture = prevSkipEnv;
+                r.shadowMap.autoUpdate = prevShadowAuto;
+                r.autoClear = prevAutoClear;
+                for (let i = savedLayers.length - 1; i >= 0; i--) {
+                  savedLayers[i].obj.layers.mask = savedLayers[i].mask;
+                }
+                for (let i = savedFrustum.length - 1; i >= 0; i--) {
+                  savedFrustum[i].obj.frustumCulled = savedFrustum[i].frustumCulled;
+                }
+                for (let i = savedSiblings.length - 1; i >= 0; i--) {
+                  savedSiblings[i].obj.visible = savedSiblings[i].visible;
+                }
+              }
               this.headsetWarmedObjects.add(target);
             }
           } catch {
@@ -1250,11 +1330,27 @@ export class Engine {
       }
       const prevToneMapping = r.toneMapping;
       const prevTarget = r.getRenderTarget();
+      const galleryWarmupCam = this.camera.clone();
+      galleryWarmupCam.position.set(0, -2.0, -80.0);
+      galleryWarmupCam.lookAt(0, -2.0, -95.0);
+      galleryWarmupCam.updateMatrixWorld(true);
       try {
-        this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
+        this.applyPointLightCullingFor(galleryWarmupCam, CONSTANT_POINT_LIGHT_TARGET, true);
         r.setRenderTarget(null);
         r.toneMapping = headsetToneMapping;
-        this.blockout.galleryUnit.prepareEnvCapture(r, this.scene, this.camera);
+        // Order 353: Pass a camera inside the Gallery z-window (-105..-63.5) instead of
+        // this.camera at Dig Camp (z = +25) so envCapture.update() does not early-return on
+        // camPos.z > -63.5, and step until the initial 6-face capture + PMREM finishes.
+        for (let step = 0; step < 64 && !this.inSession; step++) {
+          this.blockout.galleryUnit.prepareEnvCapture(r, this.scene, galleryWarmupCam);
+          if ((this.blockout.galleryUnit.getEnvCaptureStats()?.zoneCaptureCount ?? 0) > 0) break;
+          await yieldNextFrame();
+        }
+        if (!this.inSession) {
+          // Drain all queued Gallery arch light-layer pictures and king fire sums behind
+          // #loading so keyroom_unlocked never uploads them mid-session.
+          this.blockout.galleryUnit.warmupLightSum(r);
+        }
       } catch {
         // Non-fatal: falls back to first Bridge far ledge capture.
       } finally {

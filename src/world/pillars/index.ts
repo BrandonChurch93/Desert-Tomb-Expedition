@@ -1352,7 +1352,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
         tex.wrapT = THREE.ClampToEdgeWrapping;
         tex.magFilter = THREE.LinearFilter;
         tex.minFilter = THREE.LinearMipmapLinearFilter;
-        tex.generateMipmaps = true;
+        tex.generateMipmaps = !(tex as THREE.CompressedTexture).isCompressedTexture;
         tex.needsUpdate = true;
       }
       materials.sandDrift.map = sandDriftMap;

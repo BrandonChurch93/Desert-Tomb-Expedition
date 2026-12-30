@@ -65,7 +65,15 @@ export function initKtx2Runtime(renderer: THREE.WebGLRenderer, mode: string): KT
       // Synchronous CompressedTexture placeholder so callers setting wrapS/wrapT/colorSpace/flipY
       // before onLoad fires mutate the exact texture instance that receives the transcoded mipmaps.
       const placeholder = new THREE.CompressedTexture([], 1, 1);
-      placeholder.generateMipmaps = false;
+      // Compressed GPU textures (BC7/ASTC/ETC2) carry pre-baked mipmaps and cannot call
+      // gl.generateMipmap (WebGL2 GL_INVALID_OPERATION). Lock generateMipmaps = false so no
+      // caller setting tex.generateMipmaps = true after load can trigger a mipmap warning.
+      Object.defineProperty(placeholder, 'generateMipmaps', {
+        get: () => false,
+        set: () => {},
+        enumerable: true,
+        configurable: true,
+      });
       placeholder.flipY = false;
 
       activeLoader.load(

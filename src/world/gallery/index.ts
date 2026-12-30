@@ -6,6 +6,7 @@ import { SeededRandom } from '../../core/random';
 import { buildGalleryArchitecture } from './architecture';
 import { countGeometryTriangles, makeTransform, mergeGeometryParts, type GeometryPart } from './geometry';
 import { buildGalleryKings } from './kings';
+import { allowOneFireUploadThisFrame } from './kings/fireUpload';
 import { createGalleryMaterials } from './materials';
 import {
   GALLERY_AREA_ID,
@@ -663,7 +664,8 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
     markEnvDirty: () => envCapture?.markDirty(),
     warmupLightSum: (renderer: THREE.WebGLRenderer) => {
       if (builtArch) {
-        for (let i = 0; i < 64; i++) {
+        for (let i = 0; i < 512; i++) {
+          allowOneFireUploadThisFrame();
           if (!builtArch.uploadPictureAhead(renderer)) break;
         }
       }

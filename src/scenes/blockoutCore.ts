@@ -1413,6 +1413,26 @@ export class BlockoutSceneCore {
       { thing: 'prybar', text: 'Squeeze belt for pry bar to strike scorpion' },
       { thing: 'prybar', text: 'Strike scorpion with pry bar (pinch or swing)' },
       { thing: 'prybar', text: 'Pinch belt for pry bar to strike scorpion' },
+      // Order 353: Pre-warm Front Door, Pillars, Bridge, and Key Room event-moment prompts
+      // so the first frame of each mechanism transition never builds/uploads a large CanvasTexture.
+      { thing: 'disc', text: 'E: Fit sun disc in door' },
+      { thing: 'disc', text: 'Fit sun disc in door' },
+      { thing: 'torch', text: 'E: Light oil trough' },
+      { thing: 'torch', text: 'Light oil trough' },
+      { thing: 'disc', text: 'E: Turn mirror' },
+      { thing: 'disc', text: 'Turn mirror' },
+      { thing: 'torch', text: 'E: Light oil basin' },
+      { thing: 'torch', text: 'Light oil basin' },
+      { thing: 'prybar', text: 'E: Pull bridge chain' },
+      { thing: 'prybar', text: 'Pull bridge chain' },
+      { thing: 'key', text: 'E: Take the tomb key' },
+      { thing: 'key', text: 'Take the tomb key' },
+      { thing: 'key', text: 'Squeeze to take the tomb key.' },
+      { thing: 'prybar', text: 'E: Jam gears with pry bar' },
+      { thing: 'prybar', text: 'Jam gears with pry bar' },
+      { thing: 'prybar', text: 'E: Take pry bar — doors stay open' },
+      { thing: 'prybar', text: 'Squeeze to take pry bar — doors stay open' },
+      { thing: 'prybar', text: 'Pinch to take pry bar — doors stay open' },
     ];
     let warmed = false;
     for (const entry of galleryPrompts) {
