@@ -604,7 +604,7 @@ export class BlockoutSceneCore {
         ['gallery_kings_near', -28.0],
         ['gallery_scorpion', -20.0],
         ['burial', -62.0],
-        ['escape', -95.0],
+        ['escape', -68.0],
         ['gallery_kings_far', -36.0],
       ] as const) {
         this.deferredGroups.set(id, {

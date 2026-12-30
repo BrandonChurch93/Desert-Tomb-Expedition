@@ -585,6 +585,23 @@ export class Engine {
   private keyroomWarmupMeshQueue: THREE.Object3D[] = [];
   private keyroomWarmupMeshIndex = 0;
   private keyroomWarmupCam: THREE.Camera | null = null;
+  // Order 400: Sliced pre-warmers for the night escape (escape start + night canyon mouth).
+  private escapeStartWarmupQueued = false;
+  private escapeStartWarmupDone = false;
+  private escapeStartWarmupTexQueue: THREE.Texture[] = [];
+  private escapeStartWarmupTexIndex = 0;
+  private escapeStartWarmupMeshQueue: THREE.Object3D[] = [];
+  private escapeStartWarmupMeshIndex = 0;
+  private escapeStartWarmupCam: THREE.Camera | null = null;
+  private escapeNightCanyonWarmedMeshes = new WeakSet<THREE.Object3D>();
+  private escapeNightCanyonWarmupQueued = false;
+  private escapeNightCanyonWarmupDone = false;
+  private escapeNightCanyonTexQueue: THREE.Texture[] = [];
+  private escapeNightCanyonTexIndex = 0;
+  private escapeNightCanyonMeshQueue: Array<{ root: THREE.Object3D; mesh: THREE.Object3D }> = [];
+  private escapeNightCanyonMeshIndex = 0;
+  private escapeNightCanyonWarmupCam: THREE.Camera | null = null;
+  private escapeNightCanyonWarmupFog: THREE.Fog | null = null;
   // Order 386: Compact 1x1 4x-MSAA XR warmup render target shared between
   // pre-Enter-VR non-deferred target warm-ups and post-Enter-VR sliced deferred warm-ups so
   // every material compiles its 4x-MSAA GPU PSO on a cold shader cache without the 135 s wait.
@@ -2325,6 +2342,21 @@ export class Engine {
     this.keyroomWarmupMeshQueue = [];
     this.keyroomWarmupMeshIndex = 0;
     this.keyroomWarmupCam = null;
+    this.escapeStartWarmupQueued = false;
+    this.escapeStartWarmupDone = false;
+    this.escapeStartWarmupTexQueue = [];
+    this.escapeStartWarmupTexIndex = 0;
+    this.escapeStartWarmupMeshQueue = [];
+    this.escapeStartWarmupMeshIndex = 0;
+    this.escapeStartWarmupCam = null;
+    this.escapeNightCanyonWarmupQueued = false;
+    this.escapeNightCanyonWarmupDone = false;
+    this.escapeNightCanyonTexQueue = [];
+    this.escapeNightCanyonTexIndex = 0;
+    this.escapeNightCanyonMeshQueue = [];
+    this.escapeNightCanyonMeshIndex = 0;
+    this.escapeNightCanyonWarmupCam = null;
+    this.escapeNightCanyonWarmupFog = null;
     this.renderer.toneMapping = THREE.NoToneMapping;
     setSchedulerPresenting(false);
     this.sessionState = null;
@@ -4028,6 +4060,22 @@ export class Engine {
     const SLICE_SIZE = 2;
     this.deferredUploadedTextures ??= new WeakSet<THREE.Texture>();
     this.deferredWarmedMeshes ??= new WeakSet<THREE.Object3D>();
+    this.escapeNightCanyonWarmedMeshes ??= new WeakSet<THREE.Object3D>();
+
+    // Order 400: Prioritize night-escape pre-warming in tiny 1-texture / 1-mesh 4x-MSAA
+    // slices before escape starts and again during the run back out before reaching the night canyon mouth.
+    if (
+      typeof this.stepEscapeNightCanyonWarmup === 'function' &&
+      this.stepEscapeNightCanyonWarmup(cam, 1)
+    ) {
+      return;
+    }
+    if (
+      typeof this.stepEscapeStartWarmup === 'function' &&
+      this.stepEscapeStartWarmup(cam, 1)
+    ) {
+      return;
+    }
 
     // Order 392: Prioritize Key Room (Area 6) textures, VBOs, lights, and 4x-MSAA PSOs
     // while approaching or crossing the Blade Bridge (z <= -50 or standing in 'bridge')
@@ -4216,7 +4264,7 @@ export class Engine {
       return;
     }
 
-    if (this.headsetAllAreasWarmed && this.stereoWarmupRt) {
+    if (this.headsetAllAreasWarmed && this.escapeNightCanyonWarmupDone && this.stereoWarmupRt) {
       this.stereoWarmupRt.dispose();
       this.stereoWarmupRt = null;
     }
@@ -4436,10 +4484,297 @@ export class Engine {
     return false;
   }
 
+  /**
+   * Order 400 (Phase A): Warm Area 9 (`escapeUnit.group`) collapse rubble, falling blocks,
+   * dust sheets, debris sparks, sand cones/curtains/flood, king, night sky, starfield, and
+   * exterior night framing in 1-texture / 1-mesh 4x-MSAA slices once `escapeUnit` is built
+   * (`z <= -72`, pausing through the scorpion fight zone `z in [-97, -92]`, and never running
+   * once `escapeActive` is true so `escape_gallery_start` has zero stacked program links).
+   * Compatible with Order 394 `instanceFrustumCull` (never mutates `InstancedMesh.count`).
+   */
+  private stepEscapeStartWarmup(cam: THREE.Camera, sliceSize: number): boolean {
+    if (this.escapeStartWarmupDone) return false;
+    const blockout = this.blockout;
+    const escapeUnit = blockout?.escapeUnit ?? null;
+    if (!blockout || !escapeUnit) return false;
+
+    const escapeActive = this.walkSim?.state.mechanisms.escapeActive === true;
+    if (escapeActive) return false;
+    const standing = this.lastRoomVisibility?.standingIn ?? [];
+    const walkerZ = this.walkSim?.state.walker.z ?? cam.position.z;
+    const inScorpionFightZone = walkerZ <= -92.0 && walkerZ >= -97.0;
+    if (inScorpionFightZone) return false;
+    const readyForEscapeStart =
+      standing.includes('burial') ||
+      walkerZ <= -72.0 ||
+      cam.position.z <= -72.0;
+    if (!readyForEscapeStart) return false;
+
+    if (!this.escapeStartWarmupQueued) {
+      this.escapeStartWarmupQueued = true;
+      const queuedTex = new Set<THREE.Texture>();
+      const collectTex = (tex: unknown) => {
+        if (!tex || typeof tex !== 'object' || !(tex as THREE.Texture).isTexture) return;
+        const t = tex as THREE.Texture;
+        if (!t.image || this.deferredUploadedTextures.has(t) || queuedTex.has(t)) return;
+        queuedTex.add(t);
+        this.escapeStartWarmupTexQueue.push(t);
+      };
+      const collectMatTex = (mat: THREE.Material | null | undefined) => {
+        if (!mat) return;
+        for (const val of Object.values(mat as unknown as Record<string, unknown>)) {
+          collectTex(val);
+        }
+        const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+        if (uniforms && typeof uniforms === 'object') {
+          for (const u of Object.values(uniforms)) {
+            collectTex(u?.value);
+          }
+        }
+      };
+      escapeUnit.group.traverse((obj) => {
+        if ((obj as THREE.Light).isLight) return;
+        const m = obj as THREE.Mesh;
+        if (!m.geometry || !m.material) return;
+        if (Array.isArray(m.material)) {
+          for (const mat of m.material) collectMatTex(mat);
+        } else {
+          collectMatTex(m.material);
+        }
+        if (!this.deferredWarmedMeshes.has(obj)) {
+          this.escapeStartWarmupMeshQueue.push(obj);
+        }
+      });
+      if (
+        this.escapeStartWarmupTexQueue.length === 0 &&
+        this.escapeStartWarmupMeshQueue.length === 0
+      ) {
+        this.escapeStartWarmupDone = true;
+        return false;
+      }
+      if (!this.escapeStartWarmupCam) {
+        const eCam = this.camera.clone();
+        eCam.position.set(0, -1.5, -104.0);
+        eCam.lookAt(0, -1.5, -94.0);
+        eCam.updateMatrixWorld(true);
+        this.escapeStartWarmupCam = eCam;
+      }
+    }
+
+    const r = this.renderer;
+    if (this.escapeStartWarmupTexIndex < this.escapeStartWarmupTexQueue.length) {
+      const tex = this.escapeStartWarmupTexQueue[this.escapeStartWarmupTexIndex]!;
+      this.escapeStartWarmupTexIndex += 1;
+      if (this.escapeStartWarmupTexIndex >= this.escapeStartWarmupTexQueue.length) {
+        this.escapeStartWarmupTexQueue = [];
+      }
+      if (!this.deferredUploadedTextures.has(tex) && typeof r.initTexture === 'function' && tex.image) {
+        if ((tex as THREE.CompressedTexture).isCompressedTexture && tex.generateMipmaps) {
+          tex.generateMipmaps = false;
+        }
+        try {
+          r.initTexture(tex);
+          this.deferredUploadedTextures.add(tex);
+        } catch {
+          // Non-fatal: falls back to first draw upload.
+        }
+      }
+      this.deferredEventCooldown = 1;
+      return true;
+    }
+
+    if (this.escapeStartWarmupMeshIndex < this.escapeStartWarmupMeshQueue.length) {
+      const batch: THREE.Object3D[] = [];
+      while (
+        this.escapeStartWarmupMeshIndex < this.escapeStartWarmupMeshQueue.length &&
+        batch.length < sliceSize
+      ) {
+        const mesh = this.escapeStartWarmupMeshQueue[this.escapeStartWarmupMeshIndex]!;
+        this.escapeStartWarmupMeshIndex += 1;
+        if (this.deferredWarmedMeshes.has(mesh)) continue;
+        batch.push(mesh);
+      }
+      if (batch.length > 0 && typeof r.getViewport === 'function') {
+        this.preuploadMeshSlice(escapeUnit.group, batch, this.escapeStartWarmupCam ?? cam);
+        this.deferredEventCooldown = 1;
+        return true;
+      }
+    }
+
+    this.escapeStartWarmupDone = true;
+    this.escapeStartWarmupTexQueue = [];
+    this.escapeStartWarmupMeshQueue = [];
+    this.escapeStartWarmupCam = null;
+    return false;
+  }
+
+  /**
+   * Order 400 (Phase B): Warm the night canyon mouth before the player emerges from the tomb
+   * during the escape run (`escapeActive` and approaching Key Room / Bridge / Pillars / Ramp / Front,
+   * `z >= -85`). Uploads any remaining escape/night textures 1-per-slice and draws Area 9 plus
+   * the 8 named exterior night-hooked canyon/sand/horizon groups in 1-mesh 4x-MSAA slices under
+   * night `THREE.Fog(0x091120, 58, 196)` and a canyon-mouth camera pose.
+   */
+  private stepEscapeNightCanyonWarmup(cam: THREE.Camera, sliceSize: number): boolean {
+    if (this.escapeNightCanyonWarmupDone) return false;
+    const blockout = this.blockout;
+    const escapeUnit = blockout?.escapeUnit ?? null;
+    if (!blockout || !escapeUnit) return false;
+
+    const escapeActive = this.walkSim?.state.mechanisms.escapeActive === true;
+    if (!escapeActive) return false;
+
+    const standing = this.lastRoomVisibility?.standingIn ?? [];
+    const walkerZ = this.walkSim?.state.walker.z ?? cam.position.z;
+    const approachingCanyonMouth =
+      walkerZ >= -85 ||
+      cam.position.z >= -85 ||
+      standing.includes('keyroom') ||
+      standing.includes('bridge') ||
+      standing.includes('pillars') ||
+      standing.includes('ramp') ||
+      standing.includes('front') ||
+      standing.includes('camp');
+    if (!approachingCanyonMouth) return false;
+
+    if (!this.escapeNightCanyonWarmupQueued) {
+      this.escapeNightCanyonWarmupQueued = true;
+      preinstallEscapeNightShaderHooks(this.scene);
+      const queuedTex = new Set<THREE.Texture>();
+      const collectTex = (tex: unknown) => {
+        if (!tex || typeof tex !== 'object' || !(tex as THREE.Texture).isTexture) return;
+        const t = tex as THREE.Texture;
+        if (!t.image || this.deferredUploadedTextures.has(t) || queuedTex.has(t)) return;
+        queuedTex.add(t);
+        this.escapeNightCanyonTexQueue.push(t);
+      };
+      const collectMatTex = (mat: THREE.Material | null | undefined) => {
+        if (!mat) return;
+        for (const val of Object.values(mat as unknown as Record<string, unknown>)) {
+          collectTex(val);
+        }
+        const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+        if (uniforms && typeof uniforms === 'object') {
+          for (const u of Object.values(uniforms)) {
+            collectTex(u?.value);
+          }
+        }
+      };
+      const NIGHT_CANYON_OBJECT_NAMES = [
+        'front_slot_canyon_walls',
+        'front_cliff_tie_ins',
+        'front_canyon_court_ground',
+        'front_sand_drifts_hero',
+        'camp_sand_ground',
+        'camp_cliff_ridge',
+        'exterior_desert_far_sand',
+        'exterior_desert_horizon',
+      ] as const;
+      const roots: THREE.Object3D[] = [escapeUnit.group];
+      for (const name of NIGHT_CANYON_OBJECT_NAMES) {
+        const obj = this.scene.getObjectByName(name);
+        if (obj) roots.push(obj);
+      }
+
+      for (const root of roots) {
+        root.traverse((obj) => {
+          if ((obj as THREE.Light).isLight) return;
+          const m = obj as THREE.Mesh;
+          if (!m.geometry || !m.material) return;
+          if (Array.isArray(m.material)) {
+            for (const mat of m.material) collectMatTex(mat);
+          } else {
+            collectMatTex(m.material);
+          }
+          if (!this.escapeNightCanyonWarmedMeshes.has(obj)) {
+            this.escapeNightCanyonMeshQueue.push({ root, mesh: obj });
+          }
+        });
+      }
+
+      if (
+        this.escapeNightCanyonTexQueue.length === 0 &&
+        this.escapeNightCanyonMeshQueue.length === 0
+      ) {
+        this.escapeNightCanyonWarmupDone = true;
+        return false;
+      }
+      if (!this.escapeNightCanyonWarmupCam) {
+        const cCam = this.camera.clone();
+        cCam.position.set(0.05, 0.45, 16.98);
+        cCam.lookAt(2.0, 1.5, 28.0);
+        cCam.updateMatrixWorld(true);
+        this.escapeNightCanyonWarmupCam = cCam;
+      }
+      if (!this.escapeNightCanyonWarmupFog) {
+        this.escapeNightCanyonWarmupFog = new THREE.Fog(0x091120, 58, 196);
+      }
+    }
+
+    const r = this.renderer;
+    if (this.escapeNightCanyonTexIndex < this.escapeNightCanyonTexQueue.length) {
+      const tex = this.escapeNightCanyonTexQueue[this.escapeNightCanyonTexIndex]!;
+      this.escapeNightCanyonTexIndex += 1;
+      if (this.escapeNightCanyonTexIndex >= this.escapeNightCanyonTexQueue.length) {
+        this.escapeNightCanyonTexQueue = [];
+      }
+      if (!this.deferredUploadedTextures.has(tex) && typeof r.initTexture === 'function' && tex.image) {
+        if ((tex as THREE.CompressedTexture).isCompressedTexture && tex.generateMipmaps) {
+          tex.generateMipmaps = false;
+        }
+        try {
+          r.initTexture(tex);
+          this.deferredUploadedTextures.add(tex);
+        } catch {
+          // Non-fatal: falls back to first draw upload.
+        }
+      }
+      this.deferredEventCooldown = 1;
+      return true;
+    }
+
+    if (this.escapeNightCanyonMeshIndex < this.escapeNightCanyonMeshQueue.length) {
+      const batch: THREE.Object3D[] = [];
+      let batchRoot: THREE.Object3D | null = null;
+      while (
+        this.escapeNightCanyonMeshIndex < this.escapeNightCanyonMeshQueue.length &&
+        batch.length < sliceSize
+      ) {
+        const entry = this.escapeNightCanyonMeshQueue[this.escapeNightCanyonMeshIndex]!;
+        if (batchRoot && entry.root !== batchRoot) break;
+        this.escapeNightCanyonMeshIndex += 1;
+        if (this.escapeNightCanyonWarmedMeshes.has(entry.mesh)) continue;
+        batchRoot = entry.root;
+        batch.push(entry.mesh);
+      }
+      if (batch.length > 0 && batchRoot && typeof r.getViewport === 'function') {
+        this.preuploadMeshSlice(
+          batchRoot,
+          batch,
+          this.escapeNightCanyonWarmupCam ?? cam,
+          this.escapeNightCanyonWarmupFog ?? undefined,
+        );
+        for (const mesh of batch) {
+          this.escapeNightCanyonWarmedMeshes.add(mesh);
+        }
+        this.deferredEventCooldown = 1;
+        return true;
+      }
+    }
+
+    this.escapeNightCanyonWarmupDone = true;
+    this.escapeNightCanyonTexQueue = [];
+    this.escapeNightCanyonMeshQueue = [];
+    this.escapeNightCanyonWarmupCam = null;
+    this.escapeNightCanyonWarmupFog = null;
+    return false;
+  }
+
   private preuploadMeshSlice(
     root: THREE.Object3D,
     meshes: readonly THREE.Object3D[],
     cam: THREE.Camera,
+    overrideFog?: THREE.Fog | null,
   ): void {
     const r = this.renderer;
     const hiddenSiblings: THREE.Object3D[] = [];
@@ -4516,8 +4851,10 @@ export class Engine {
     const prevShadowAuto = r.shadowMap ? r.shadowMap.autoUpdate : false;
     const prevSkipEnv = this.scene.userData.skipEnvCapture;
     const prevSceneOnBeforeRender = this.scene.onBeforeRender;
+    const prevFog = this.scene.fog;
     try {
       if (r.xr) r.xr.enabled = false;
+      if (overrideFog !== undefined) this.scene.fog = overrideFog;
       this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true);
       r.setRenderTarget(null);
       r.toneMapping = THREE.CustomToneMapping;
@@ -4557,6 +4894,7 @@ export class Engine {
     } catch {
       // Non-fatal: falls back to first draw.
     } finally {
+      this.scene.fog = prevFog;
       this.scene.onBeforeRender = prevSceneOnBeforeRender;
       this.pointLightPool?.restore();
       r.autoClear = prevAutoClear;

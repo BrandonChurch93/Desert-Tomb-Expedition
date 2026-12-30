@@ -2115,8 +2115,15 @@ export function preinstallEscapeNightShaderHooks(scene: THREE.Scene): void {
   }
   const horizonObj = scene.getObjectByName('exterior_desert_horizon');
   if (horizonObj) {
+    const seenHorizonGeos = new Set<THREE.BufferGeometry>();
     horizonObj.traverse((node) => {
       if (!(node instanceof THREE.Mesh)) return;
+      if (node.geometry instanceof THREE.BufferGeometry && !seenHorizonGeos.has(node.geometry)) {
+        seenHorizonGeos.add(node.geometry);
+        if (node.geometry.userData.__escapeWeldedSmoothNormals === undefined && node.geometry.getAttribute('normal')) {
+          node.geometry.userData.__escapeWeldedSmoothNormals = computeWeldedSmoothNormals(node.geometry);
+        }
+      }
       const mats = Array.isArray(node.material) ? node.material : [node.material];
       for (const m of mats) {
         if (m instanceof THREE.MeshStandardMaterial) {
