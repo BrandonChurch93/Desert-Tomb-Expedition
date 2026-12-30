@@ -547,8 +547,9 @@ export class Engine {
   // event moments and keyroom_unlocked stay at 0 uploads and 0 PSO/shader recompiles.
   private deferredEventTexQueue: THREE.Texture[] = [];
   private deferredEventTexIndex = 0;
-  private deferredEventMeshQueue: Array<{ root: THREE.Object3D; mesh: THREE.Object3D }> = [];
+  private deferredEventMeshQueue: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; force?: boolean }> = [];
   private deferredEventMeshIndex = 0;
+  private deferredGalleryScheduled = false;
   private deferredGalleryEnvPending = false;
   private deferredGalleryLightSumPending = false;
   private deferredGalleryPostEnvPending = false;
@@ -556,6 +557,8 @@ export class Engine {
   private deferredGalleryPostEnvIndex = 0;
   private deferredEventCooldown = 0;
   private deferredGalleryWarmupCam: THREE.Camera | null = null;
+  private postEntryEnqueuedMeshes = new WeakSet<THREE.Object3D>();
+  private postEntryEnqueuedTextures = new WeakSet<THREE.Texture>();
   // Order 386: Compact 4x2 (2x2 per eye) 4x-MSAA stereo warmup render target shared between
   // pre-Enter-VR non-deferred target warm-ups and post-Enter-VR sliced deferred warm-ups so
   // every material compiles its 4x-MSAA GPU PSO on a cold shader cache without the 135 s wait.
@@ -896,7 +899,246 @@ export class Engine {
         : [{ batchSize: baseBatch }];
     return this.engineWarmup.enqueueDeferredObject(obj, { passes }).then(() => {
       this.headsetWarmedObjects.add(obj);
+      if (!this.headsetAllAreasWarmed) {
+        this.enqueuePostEntryEventWarmup(obj);
+      }
     });
+  }
+
+  /**
+   * Order 390: After an early Enter VR, enqueue each newly shader-warmed interior object's
+   * textures and meshes into `stepDeferredEventWarmup` (Phase 0: 1 texture/slice, Phase 1:
+   * 2 meshes/slice via 4x-MSAA stereo `preuploadMeshSlice`, Phases 2-4: Gallery envCapture,
+   * light-sum pictures, and post-env PSOs) so rooms ahead of the player pre-upload in tiny
+   * post-entry slices without bringing back walk freezes.
+   */
+  private enqueuePostEntryEventWarmup(obj: THREE.Object3D): void {
+    if (!this.blockout) return;
+    const collectTex = (val: unknown) => {
+      if (!val || typeof val !== 'object' || !(val as THREE.Texture).isTexture) return;
+      const t = val as THREE.Texture;
+      if (!t.image || this.postEntryEnqueuedTextures.has(t)) return;
+      this.postEntryEnqueuedTextures.add(t);
+      this.deferredEventTexQueue.push(t);
+    };
+    const collectMatTextures = (mat: THREE.Material | null | undefined) => {
+      if (!mat) return;
+      for (const val of Object.values(mat as unknown as Record<string, unknown>)) {
+        collectTex(val);
+      }
+      const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+      if (uniforms && typeof uniforms === 'object') {
+        for (const u of Object.values(uniforms)) {
+          collectTex(u?.value);
+        }
+      }
+    };
+    obj.traverse((node) => {
+      if ((node as THREE.Light).isLight) return;
+      const m = node as THREE.Mesh;
+      if (!m.geometry || !m.material) return;
+      if (this.postEntryEnqueuedMeshes.has(node)) return;
+      this.postEntryEnqueuedMeshes.add(node);
+      if (Array.isArray(m.material)) {
+        for (const mat of m.material) collectMatTextures(mat);
+      } else {
+        collectMatTextures(m.material);
+      }
+      this.deferredEventMeshQueue.push({ root: obj, mesh: node, force: true });
+    });
+
+    if (!this.deferredGalleryScheduled && this.blockout.galleryUnit) {
+      const galleryArea = this.blockout.areas.get('7');
+      if (
+        galleryArea &&
+        (obj === galleryArea.group ||
+          obj === this.blockout.galleryUnit.group ||
+          obj.name.includes('gallery'))
+      ) {
+        this.deferredGalleryScheduled = true;
+        this.deferredGalleryEnvPending = true;
+        this.deferredGalleryLightSumPending = true;
+        this.deferredGalleryPostEnvPending = true;
+      }
+    }
+  }
+
+  /**
+   * Order 390: Fast camp-only headset warm-up run right after `camp_extras` finishes loading so
+   * Enter VR unlocks as soon as Dig Camp, Tomb Front, hands, and tools are warm (including hidden
+   * camp torch flame/smoke/sparks and 4x-MSAA stereo PSOs), without waiting for all 9 interior rooms.
+   */
+  async warmupHeadsetCamp(): Promise<void> {
+    if (!this.blockout || this.mode !== 'live' || this.inSession) return;
+    const r = this.renderer;
+    const gradeOff =
+      typeof window !== 'undefined' &&
+      new URLSearchParams(window.location.search).get('sessionGrade') === '0';
+    const headsetToneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
+
+    const interiorGroups = new Set<THREE.Object3D>();
+    for (const id of ['3', '4', '4a', '5', '6', '7', '8', '9']) {
+      const a = this.blockout.areas.get(id);
+      if (a) interiorGroups.add(a.group);
+    }
+
+    const seen = new Set<THREE.Object3D>();
+    const campTargets: THREE.Object3D[] = [];
+    const addTarget = (obj: THREE.Object3D | null | undefined) => {
+      if (!obj || seen.has(obj) || interiorGroups.has(obj)) return;
+      seen.add(obj);
+      campTargets.push(obj);
+    };
+    addTarget(this.blockout.areas.get('1')?.group);
+    addTarget(this.blockout.areas.get('2')?.group);
+    addTarget(this.blockout.toolsGroup);
+    addTarget(this.blockout.waistGearGroup);
+    addTarget(this.blockout.handsPair.root);
+    for (const child of this.blockout.root.children) {
+      if ((child as THREE.Light).isLight || interiorGroups.has(child)) continue;
+      addTarget(child);
+    }
+
+    const collectLightFreeSubtrees = (root: THREE.Object3D): THREE.Object3D[] => {
+      const hasLight = (node: THREE.Object3D): boolean => {
+        if ((node as THREE.Light).isLight) return true;
+        for (const ch of node.children) {
+          if (hasLight(ch)) return true;
+        }
+        return false;
+      };
+      const out: THREE.Object3D[] = [];
+      const visit = (node: THREE.Object3D) => {
+        if ((node as THREE.Light).isLight) return;
+        if (!hasLight(node)) {
+          out.push(node);
+          return;
+        }
+        for (const ch of node.children) visit(ch);
+      };
+      visit(root);
+      return out;
+    };
+
+    const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+    const savedMatVis: Array<{ mat: THREE.Material; visible: boolean }> = [];
+    const showMat = (mat: THREE.Material | null | undefined) => {
+      if (mat && !mat.visible) {
+        savedMatVis.push({ mat, visible: false });
+        mat.visible = true;
+      }
+    };
+    for (const target of campTargets) {
+      let anc: THREE.Object3D | null = target.parent;
+      while (anc && anc !== this.scene) {
+        if (!anc.visible) {
+          savedVis.push({ obj: anc, visible: false });
+          anc.visible = true;
+        }
+        anc = anc.parent;
+      }
+      target.traverse((obj) => {
+        if ((obj as THREE.Light).isLight || obj.layers.mask === 0) return;
+        if (!obj.visible) {
+          savedVis.push({ obj, visible: false });
+          obj.visible = true;
+        }
+        const mesh = obj as THREE.Mesh;
+        if (mesh.material) {
+          if (Array.isArray(mesh.material)) {
+            for (const m of mesh.material) showMat(m);
+          } else {
+            showMat(mesh.material);
+          }
+        }
+      });
+    }
+
+    const prevTone = r.toneMapping;
+    const prevExposure = r.toneMappingExposure;
+    const prevTarget = r.getRenderTarget();
+    try {
+      this.applyPointLightCullingFor(this.camera, CONSTANT_POINT_LIGHT_TARGET, true);
+      r.setRenderTarget(null);
+      r.toneMapping = headsetToneMapping;
+      r.toneMappingExposure = this.sampler.exposure;
+      const subtrees: THREE.Object3D[] = [];
+      for (const target of campTargets) {
+        for (const sub of collectLightFreeSubtrees(target)) subtrees.push(sub);
+      }
+      if (typeof r.compileAsync === 'function') {
+        await Promise.all(subtrees.map((sub) => r.compileAsync(sub, this.camera, this.scene)));
+      } else {
+        for (const sub of subtrees) r.compile(sub, this.camera, this.scene);
+      }
+    } catch {
+      // Non-fatal: any uncompiled material falls back to first draw.
+    } finally {
+      r.toneMapping = prevTone;
+      r.toneMappingExposure = prevExposure;
+      r.setRenderTarget(prevTarget);
+      this.pointLightPool?.restore();
+      for (let i = savedMatVis.length - 1; i >= 0; i--) {
+        savedMatVis[i]!.mat.visible = savedMatVis[i]!.visible;
+      }
+      for (let i = savedVis.length - 1; i >= 0; i--) {
+        savedVis[i]!.obj.visible = savedVis[i]!.visible;
+      }
+    }
+
+    if (this.inSession || !this.blockout) return;
+
+    const uploadTex = (val: unknown) => {
+      if (typeof r.initTexture !== 'function' || !val || typeof val !== 'object') return;
+      if (!(val as THREE.Texture).isTexture) return;
+      const tex = val as THREE.Texture;
+      if (!tex.image || this.postEntryEnqueuedTextures.has(tex)) return;
+      this.postEntryEnqueuedTextures.add(tex);
+      if ((tex as THREE.CompressedTexture).isCompressedTexture && tex.generateMipmaps) {
+        tex.generateMipmaps = false;
+      }
+      try {
+        r.initTexture(tex);
+      } catch {
+        // Non-fatal
+      }
+    };
+    const uploadMatTex = (mat: THREE.Material | null | undefined) => {
+      if (!mat) return;
+      for (const val of Object.values(mat as unknown as Record<string, unknown>)) uploadTex(val);
+      const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+      if (uniforms && typeof uniforms === 'object') {
+        for (const u of Object.values(uniforms)) uploadTex(u?.value);
+      }
+    };
+
+    for (const target of campTargets) {
+      if (this.inSession || !this.blockout) return;
+      const meshes: THREE.Object3D[] = [];
+      target.traverse((obj) => {
+        if ((obj as THREE.Light).isLight || obj.layers.mask === 0) return;
+        const m = obj as THREE.Mesh;
+        if (!m.geometry || !m.material) return;
+        if (Array.isArray(m.material)) {
+          for (const mat of m.material) uploadMatTex(mat);
+        } else {
+          uploadMatTex(m.material);
+        }
+        this.postEntryEnqueuedMeshes.add(obj);
+        meshes.push(obj);
+      });
+      if (meshes.length > 0 && typeof r.getViewport === 'function') {
+        this.preuploadMeshSlice(target, meshes, this.camera);
+      }
+      this.headsetWarmedObjects.add(target);
+    }
+
+    // Remove camp objects already warmed above from builtDuringPrewarm so beginSession() skips them.
+    if (this.builtDuringPrewarm.length > 0) {
+      this.builtDuringPrewarm = this.builtDuringPrewarm.filter(
+        (obj) => !this.headsetWarmedObjects.has(obj) && !seen.has(obj),
+      );
+    }
   }
 
   setHeadsetPrewarmActive(active: boolean): void {
@@ -1997,10 +2239,11 @@ export class Engine {
     // ?sessionGrade=0 switches the session's grade off; default on.
     const gradeOff = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('sessionGrade') === '0';
     this.renderer.toneMapping = gradeOff ? THREE.NoToneMapping : THREE.CustomToneMapping;
-    // Order 215: if the player entered VR early while pre-headset preparation was still running,
-    // stop skipping per-object warm-up and queue any already-built un-warmed objects into the
-    // sliced per-frame session warm-up queue so they compile smoothly before their doorways.
+    // Order 215 + 386 + 390: if the player entered VR early while pre-headset preparation was still running,
+    // stop skipping per-object warm-up, give the first 6 VR arrival frames a cooldown free of background
+    // slices, and queue any already-built un-warmed objects into the sliced per-frame session warm-up queue.
     this.headsetPrewarmActive = false;
+    this.deferredEventCooldown = Math.max(this.deferredEventCooldown, 6);
     if (this.builtDuringPrewarm.length > 0) {
       const pending = this.builtDuringPrewarm.splice(0, this.builtDuringPrewarm.length);
       for (const obj of pending) {
@@ -3738,6 +3981,7 @@ export class Engine {
       this.deferredEventTexIndex += 1;
       if (this.deferredEventTexIndex >= this.deferredEventTexQueue.length) {
         this.deferredEventTexQueue = [];
+        this.deferredEventTexIndex = 0;
       }
       if (typeof r.initTexture === 'function' && tex.image) {
         if ((tex as THREE.CompressedTexture).isCompressedTexture && tex.generateMipmaps) {
@@ -3764,9 +4008,13 @@ export class Engine {
         const entry = this.deferredEventMeshQueue[this.deferredEventMeshIndex]!;
         if (batchRoot && entry.root !== batchRoot) break;
         this.deferredEventMeshIndex += 1;
-        if (entry.mesh.visible && entry.mesh.layers.mask !== 0) continue;
+        if (!entry.force && entry.mesh.visible && entry.mesh.layers.mask !== 0) continue;
         batchRoot = entry.root;
         batch.push(entry.mesh);
+      }
+      if (this.deferredEventMeshIndex >= this.deferredEventMeshQueue.length) {
+        this.deferredEventMeshQueue = [];
+        this.deferredEventMeshIndex = 0;
       }
       if (batch.length > 0 && batchRoot && typeof r.getViewport === 'function') {
         this.preuploadMeshSlice(batchRoot, batch, cam);
@@ -3899,7 +4147,7 @@ export class Engine {
       return;
     }
 
-    if (this.stereoWarmupRt) {
+    if (this.headsetAllAreasWarmed && this.stereoWarmupRt) {
       this.stereoWarmupRt.dispose();
       this.stereoWarmupRt = null;
     }

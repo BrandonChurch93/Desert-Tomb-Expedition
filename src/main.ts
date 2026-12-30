@@ -6,6 +6,7 @@ import { loadConfigInPage } from './core/config';
 import { Engine, type SceneKind } from './core/engine';
 import { notifySessionFrame, yieldNextFrame } from './core/frameYield';
 import {
+  allowEarlyEnterVr,
   isEarlyEnterVrAllowed,
   isEnterVrAllowed,
   isPrepared,
@@ -553,6 +554,15 @@ async function start() {
           await engine.blockout!.prepareAllAreasForHeadset(
             (f) => reportProgress(f * 0.65),
             () => engine.inSession,
+            async () => {
+              // Order 390: warm Dig Camp + Tomb Front + hands/tools right after camp_extras
+              // finishes, then unlock Enter VR immediately so the player doesn't wait for all
+              // 9 interior rooms; remaining rooms warm in small slices after entry.
+              if (!engine.inSession) {
+                await engine.warmupHeadsetCamp?.();
+                allowEarlyEnterVr();
+              }
+            },
           );
         } finally {
           engine.setHeadsetPrewarmActive(false);
