@@ -783,6 +783,9 @@ export const UNLIT_TORCH_CANYON_REMINDER_TEXT = 'Light your torch at the camp oi
 /** Z threshold in Area 1 (south of Dig Camp ~52-55, heading toward the canyon mouth at z = 28.553) where the unlit-torch reminder begins. */
 export const UNLIT_TORCH_CANYON_REMINDER_Z = 36;
 
+/** Order 336: short clue shown in desktop, controllers, and tracked hands at the closed Tomb Front door when the player has not brought the sun disc. */
+export const FRONT_DOOR_MISSING_DISC_TEXT = 'The sun disc is at Dig Camp.';
+
 /** Plain-language Gallery Scorpion cue (no key names: works for desktop, controllers, and tracked hands). */
 export const SCORPION_TORCH_CUE_TEXT = 'Hold your lit torch in hand to drive it back; strike with the pry bar.';
 
@@ -1707,7 +1710,32 @@ export function liveInteractionPrompts(
       else if (bestCrateTool === 'disc') addDesktopCentered('disc', 'E: Take sun disc (to satchel)');
     }
   }
+  const atClosedFrontDoor =
+    !m.doorSunDiscTurned &&
+    m.tombDoorOpenProgress <= 0 &&
+    !m.escapeActive &&
+    Math.hypot(DOOR_SEAL_AT[0] - w.x, DOOR_SEAL_AT[1] - w.z) < reach.doorSealReachM;
+  const frontDoorMissingDisc =
+    atClosedFrontDoor && !isToolWithWalker(state.tools.inventory.disc, true);
+  if (frontDoorMissingDisc) {
+    const fx = -Math.sin(w.yaw);
+    const fz = -Math.cos(w.yaw);
+    const y = w.y + eyeHeightM - 0.15;
+    const d = Math.min(1.35, clearReadDistanceM(w.x, y, w.z, fx, fz));
+    out.push({
+      thing: 'disc',
+      kind: 'leftBehind',
+      text: FRONT_DOOR_MISSING_DISC_TEXT,
+      worldPosition: [w.x + fx * d, y, w.z + fz * d],
+      atReadingDistance: true,
+      strongShadow,
+      style: MESSAGE_VISUAL_STYLE,
+      walkerDistanceM: d,
+      opacity: 1,
+    });
+  }
   if (
+    !frontDoorMissingDisc &&
     !m.escapeActive &&
     !state.tools.inventory.torch.lit &&
     isToolWithWalker(state.tools.inventory.torch, true) &&
@@ -1734,9 +1762,7 @@ export function liveInteractionPrompts(
   }
   if (
     !inSession &&
-    !m.doorSunDiscTurned &&
-    !m.escapeActive &&
-    Math.hypot(DOOR_SEAL_AT[0] - w.x, DOOR_SEAL_AT[1] - w.z) < reach.doorSealReachM &&
+    atClosedFrontDoor &&
     state.tools.inventory.disc.location !== 'camp_crate'
   ) {
     addDesktopCentered('disc', 'E: Fit sun disc in door');

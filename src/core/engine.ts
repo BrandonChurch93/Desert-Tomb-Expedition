@@ -100,6 +100,7 @@ import {
   type WorldMessagePlacement,
 } from '../hands/tools';
 import {
+  FRONT_DOOR_MISSING_DISC_TEXT,
   dropHeldLive,
   formatSessionInteractionPrompt,
   formatSessionPickupMessage,
@@ -1334,6 +1335,13 @@ export class Engine {
       this.inSession && typeof this.sessionHeadHeightM === 'number'
         ? this.sessionHeadHeightM
         : this.config.walk.eyeHeightM;
+    const livePrompts: WorldMessagePlacement[] = this.mode === 'live'
+      ? liveInteractionPrompts(s, promptEyeHeightM, this.inSession, this.liveReach).map((msg) => formatSessionInteractionPrompt(msg, this.inSession, this.sessionInputKind))
+      : [];
+    const frontDoorMissingDiscPrompts = livePrompts.filter((msg) => msg.text === FRONT_DOOR_MISSING_DISC_TEXT);
+    const otherLivePrompts = frontDoorMissingDiscPrompts.length > 0
+      ? livePrompts.filter((msg) => msg.text !== FRONT_DOOR_MISSING_DISC_TEXT)
+      : livePrompts;
     const msgs: WorldMessagePlacement[] = this.readingTestView
       ? this.readingTestMessages
       : this.mode === 'live' && atWalkEnd(s)
@@ -1341,9 +1349,10 @@ export class Engine {
       : [
           ...(this.mode === 'live' ? stuckRescueHintPrompts(Engine.rescueOf(this), s, promptEyeHeightM, this.inSession, this.sessionInputKind) : []),
           ...(this.mode === 'live' ? rampDartSetBackHintPrompts(s, promptEyeHeightM, this.inSession, this.sessionInputKind) : []),
+          ...frontDoorMissingDiscPrompts,
           ...s.tools.activeMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)),
           ...s.tools.doorSealMessages.map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)),
-          ...(this.mode === 'live' ? liveInteractionPrompts(s, promptEyeHeightM, this.inSession, this.liveReach).map((msg) => formatSessionInteractionPrompt(msg, this.inSession, this.sessionInputKind)) : []),
+          ...otherLivePrompts,
           ...(this.mode === 'live' ? sessionPickupPrompts(s, promptEyeHeightM, this.inSession).map((msg) => formatSessionPickupMessage(msg, this.inSession, this.sessionInputKind)) : []),
           ...(this.mode === 'live' && this.inSession && this.sessionInputKind === 'hand' && this.handTurnPromptRemainingTicks > 0 ? [handTurnPrompt(s, promptEyeHeightM)] : []),
           ...(this.mode === 'live' && this.inSession && this.handTurnPromptRemainingTicks === 0 && this.handBeltPromptRemainingTicks > 0 ? [handBeltPrompt(s, promptEyeHeightM)] : []),
@@ -2012,6 +2021,7 @@ export class Engine {
     this.sessionRig.updateMatrixWorld(true);
 
     this.placeSessionHands(pose, sample);
+    this.blockout.restoreWorldMessagesBaseScale();
 
     // The session's eye views have no parent: the session places them in the world itself, each frame. A part that
     // asks such a view where it stands (getWorldPosition, from a hook in the middle of the draw) would otherwise put it
@@ -3502,6 +3512,7 @@ export class Engine {
     let trisASample = 0;
 
     this.placeBlockoutCamera();
+    this.blockout?.fitWorldMessagesToCamera(cam);
     const isStandIns = this.blockout?.isStandInsDiagnosticActive() === true;
     let pixels: Uint8Array;
     if (isStandIns) {

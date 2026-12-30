@@ -65,6 +65,8 @@ import {
   buildTorchHolderMesh,
   MESSAGE_VISUAL_STYLE,
   createFloatingWordSprite,
+  fitFloatingWordSpriteToCamera,
+  restoreFloatingWordSpriteScale,
   LIVE_MESSAGE_CANVAS_SCALE,
   ensureHeroToolUpgradedInBrowser,
   isHeroToolDrawn,
@@ -3637,6 +3639,27 @@ export class BlockoutSceneCore {
         sprite.visible = false;
         this.messagesGroup.remove(sprite);
         this.messageSprites.delete(key);
+      }
+    }
+  }
+
+  /**
+   * Order 336: keep every visible floating world-message sprite inside the desktop camera view
+   * at close range without affecting headset rendering.
+   */
+  fitWorldMessagesToCamera(camera: THREE.PerspectiveCamera): void {
+    for (const child of this.messagesGroup.children) {
+      if ((child as THREE.Sprite).isSprite && child.visible) {
+        fitFloatingWordSpriteToCamera(child as THREE.Sprite, camera);
+      }
+    }
+  }
+
+  /** Restores unscaled world-space sprite dimensions before immersive XR eye rendering. */
+  restoreWorldMessagesBaseScale(): void {
+    for (const child of this.messagesGroup.children) {
+      if ((child as THREE.Sprite).isSprite) {
+        restoreFloatingWordSpriteScale(child as THREE.Sprite);
       }
     }
   }

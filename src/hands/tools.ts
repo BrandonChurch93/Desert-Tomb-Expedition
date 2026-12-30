@@ -822,8 +822,60 @@ export function createFloatingWordSprite(
     hasEdge: true,
     sound: 'none',
     strongShadow: placement.strongShadow,
+    baseWorldScale: [worldH * aspect, worldH] as [number, number],
   };
   return sprite;
+}
+
+const _msgLocalPos = new THREE.Vector3();
+const _msgWorldPos = new THREE.Vector3();
+
+/**
+ * Order 336: uniformly shrinks a desktop world-space floating word sprite when the camera
+ * stands so close that its base world width/height would clip at the viewport edges, while
+ * leaving normal reading distances (and XR headset rendering, which never calls this) at 1.0x.
+ */
+export function fitFloatingWordSpriteToCamera(
+  sprite: THREE.Sprite,
+  camera: THREE.PerspectiveCamera,
+  maxWidthFraction = 0.84,
+  maxHeightFraction = 0.8,
+): number {
+  let base = sprite.userData?.baseWorldScale as [number, number] | undefined;
+  if (!Array.isArray(base) || base.length < 2) {
+    base = [sprite.scale.x, sprite.scale.y];
+    sprite.userData = { ...sprite.userData, baseWorldScale: base };
+  }
+  const [baseW, baseH] = base;
+  if (!(baseW > 0) || !(baseH > 0)) return 1;
+  camera.updateMatrixWorld(true);
+  camera.matrixWorldInverse.copy(camera.matrixWorld).invert();
+  sprite.updateWorldMatrix(true, false);
+  _msgWorldPos.setFromMatrixPosition(sprite.matrixWorld);
+  _msgLocalPos.copy(_msgWorldPos).applyMatrix4(camera.matrixWorldInverse);
+  const zDepth = -_msgLocalPos.z;
+  if (!Number.isFinite(zDepth) || zDepth <= 0.05) {
+    sprite.scale.set(baseW, baseH, 1);
+    return 1;
+  }
+  const fovRad = THREE.MathUtils.degToRad(camera.fov);
+  const viewH = 2 * zDepth * Math.tan(fovRad * 0.5);
+  const viewW = viewH * (Number.isFinite(camera.aspect) && camera.aspect > 0 ? camera.aspect : 16 / 9);
+  if (!(viewW > 0) || !(viewH > 0)) {
+    sprite.scale.set(baseW, baseH, 1);
+    return 1;
+  }
+  const scaleFactor = Math.min(1, (maxWidthFraction * viewW) / baseW, (maxHeightFraction * viewH) / baseH);
+  sprite.scale.set(baseW * scaleFactor, baseH * scaleFactor, 1);
+  return scaleFactor;
+}
+
+/** Restores a floating word sprite to its unscaled world-space size (used before XR eye draws). */
+export function restoreFloatingWordSpriteScale(sprite: THREE.Sprite): void {
+  const base = sprite.userData?.baseWorldScale as [number, number] | undefined;
+  if (Array.isArray(base) && base.length >= 2 && base[0] > 0 && base[1] > 0) {
+    sprite.scale.set(base[0], base[1], 1);
+  }
 }
 
 export {
