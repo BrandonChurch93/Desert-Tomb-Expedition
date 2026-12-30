@@ -437,6 +437,38 @@ export function installSessionLinearFogChunks(): void {
 }
 
 const ESCAPE_LINEAR_WARMUP_FOG = new THREE.Fog(0x07090f, 12, 120);
+const STEREO_WARMUP_W = 1;
+const STEREO_WARMUP_H = 1;
+
+function createStereoWarmupTarget(r: THREE.WebGLRenderer): THREE.WebGLRenderTarget | null {
+  if (typeof r.setRenderTarget !== 'function') return null;
+  const gl = typeof r.getContext === 'function' ? r.getContext() : null;
+  const attrs = gl && typeof gl.getContextAttributes === 'function' ? gl.getContextAttributes() : null;
+  const antialias = attrs?.antialias ?? true;
+  const depth = attrs?.depth ?? true;
+  const stencil = attrs?.stencil ?? false;
+  let samples = 0;
+  if (antialias && r.capabilities?.isWebGL2 !== false) {
+    const capMax = (r.capabilities as { maxSamples?: number } | undefined)?.maxSamples;
+    const maxSamples = typeof capMax === 'number' ? capMax : 4;
+    samples = Math.min(4, Math.max(0, maxSamples));
+  }
+  const rt = new THREE.WebGLRenderTarget(STEREO_WARMUP_W, STEREO_WARMUP_H, {
+    format: THREE.RGBAFormat,
+    type: THREE.UnsignedByteType,
+    colorSpace: (r.outputColorSpace || THREE.SRGBColorSpace) as THREE.ColorSpace,
+    depthBuffer: depth,
+    stencilBuffer: stencil,
+    samples,
+    minFilter: THREE.LinearFilter,
+    magFilter: THREE.LinearFilter,
+    generateMipmaps: false,
+  });
+  // Mark as XR render target so Three.js WebGLPrograms keeps the exact headset toneMapping
+  // and SRGB outputColorSpace instead of compiling a duplicate linear/NoToneMapping shader set.
+  (rt as { isXRRenderTarget?: boolean }).isXRRenderTarget = true;
+  return rt;
+}
 
 export class Engine {
   config: any; seed: number; preset: string; mode: string; sceneKind: SceneKind;
@@ -513,6 +545,8 @@ export class Engine {
   // Gallery initial 6-face envCapture, queued Gallery arch light-layer pictures, and post-envCapture
   // Area 7 Gallery PSO/near-LOD pre-upload so Enter VR stays fast (~177 timing) while all 5 Order 353
   // event moments and keyroom_unlocked stay at 0 uploads and 0 PSO/shader recompiles.
+  private deferredEventTexQueue: THREE.Texture[] = [];
+  private deferredEventTexIndex = 0;
   private deferredEventMeshQueue: Array<{ root: THREE.Object3D; mesh: THREE.Object3D }> = [];
   private deferredEventMeshIndex = 0;
   private deferredGalleryEnvPending = false;
@@ -522,6 +556,10 @@ export class Engine {
   private deferredGalleryPostEnvIndex = 0;
   private deferredEventCooldown = 0;
   private deferredGalleryWarmupCam: THREE.Camera | null = null;
+  // Order 386: Compact 4x2 (2x2 per eye) 4x-MSAA stereo warmup render target shared between
+  // pre-Enter-VR non-deferred target warm-ups and post-Enter-VR sliced deferred warm-ups so
+  // every material compiles its 4x-MSAA GPU PSO on a cold shader cache without the 135 s wait.
+  private stereoWarmupRt: THREE.WebGLRenderTarget | null = null;
 
   constructor(config: any, opts: { seed: number; preset: string; mode: string; tier: TierName; scene?: SceneKind }) {
     this.config = config;
@@ -1058,11 +1096,19 @@ export class Engine {
         cur = parent === this.scene ? null : parent;
       }
       const savedVisLocal: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+      const savedMatVisLocal: Array<{ mat: THREE.Material; visible: boolean }> = [];
       const savedCull: Array<{ obj: THREE.Object3D; frustumCulled: boolean }> = [];
+      const revealMatLocal = (mat: THREE.Material | null | undefined) => {
+        if (mat && !mat.visible) {
+          savedMatVisLocal.push({ mat, visible: false });
+          mat.visible = true;
+        }
+      };
       if (includeHidden) {
-        // Order 377: Re-show non-culled hidden meshes (e.g., unlit camp torch flame/smoke/sparks
-        // re-hidden by live syncTools() during async compileLightFree()) so their VBOs/PSOs
-        // pre-upload before Enter VR without touching culled interior rooms (layers.mask === 0).
+        // Order 377 + 386: Re-show non-culled hidden meshes AND hidden materials (e.g., unlit camp
+        // torch flame/smoke/sparks, seal dust) re-hidden by live syncTools() during async
+        // compileLightFree() so their VBOs and 4x-MSAA stereo PSOs pre-upload before Enter VR
+        // without touching culled interior rooms (layers.mask === 0).
         let ancNow: THREE.Object3D | null = target.parent;
         while (ancNow && ancNow !== this.scene) {
           if (!ancNow.visible) {
@@ -1081,6 +1127,14 @@ export class Engine {
             savedCull.push({ obj, frustumCulled: true });
             obj.frustumCulled = false;
           }
+          const mat = (obj as THREE.Mesh).material;
+          if (mat) {
+            if (Array.isArray(mat)) {
+              for (const m of mat) revealMatLocal(m);
+            } else {
+              revealMatLocal(mat);
+            }
+          }
         });
       } else {
         target.traverseVisible((obj) => {
@@ -1090,6 +1144,7 @@ export class Engine {
           }
         });
       }
+      const prevRenderTarget = typeof r.getRenderTarget === 'function' ? r.getRenderTarget() : null;
       const prevViewport = new THREE.Vector4();
       const prevScissor = new THREE.Vector4();
       r.getViewport(prevViewport);
@@ -1099,22 +1154,39 @@ export class Engine {
       const prevShadowAuto = r.shadowMap ? r.shadowMap.autoUpdate : false;
       const prevSkipEnv = this.scene.userData.skipEnvCapture;
       const prevSceneOnBeforeRender = this.scene.onBeforeRender;
+      if (!this.stereoWarmupRt) {
+        try {
+          this.stereoWarmupRt = createStereoWarmupTarget(r);
+        } catch {
+          this.stereoWarmupRt = null;
+        }
+      }
+      const baseCam = camOverride ?? this.camera;
       try {
         r.autoClear = false;
         if (r.shadowMap) r.shadowMap.autoUpdate = false;
         this.scene.userData.skipEnvCapture = true;
         // Suppress scene.onBeforeRender (applyRoomCulling) so it does not re-hide `target`.
         this.scene.onBeforeRender = () => {};
-        // Order 369: Keep real color/depth write masks inside the 1x1 scissor-clipped warmup
-        // draw (behind #loading). Calling gl.colorMask(false)/gl.depthMask(false) behind
-        // Three.js WebGLState only built dead null-write GPU PSOs, forcing a full-color PSO
-        // cache-miss hitch on the first live draw of Area 7 Gallery at keyroom_unlocked.
-        r.setViewport(0, 0, 1, 1);
-        r.setScissor(0, 0, 1, 1);
-        r.setScissorTest(true);
-        if (typeof r.clearDepth === 'function') r.clearDepth();
-        r.render(this.scene, camOverride ?? this.camera);
+        // Order 369 + 386: Keep real color/depth write masks and draw once into a 1x1 4x-MSAA
+        // RGBA8+depth render target (matching Quest 3 / T4 XRWebGLLayer sample count and format)
+        // so cold-cache 4x-MSAA GPU PSOs and VBOs warm in a single pass without doubling wait time.
+        if (this.stereoWarmupRt && typeof r.setRenderTarget === 'function') {
+          r.setRenderTarget(this.stereoWarmupRt);
+          r.setViewport(0, 0, STEREO_WARMUP_W, STEREO_WARMUP_H);
+          r.setScissorTest(false);
+          if (typeof r.clear === 'function') r.clear(true, true, this.stereoWarmupRt.stencilBuffer);
+          else if (typeof r.clearDepth === 'function') r.clearDepth();
+          r.render(this.scene, baseCam);
+        } else {
+          r.setViewport(0, 0, 1, 1);
+          r.setScissor(0, 0, 1, 1);
+          r.setScissorTest(true);
+          if (typeof r.clearDepth === 'function') r.clearDepth();
+          r.render(this.scene, baseCam);
+        }
       } finally {
+        if (typeof r.setRenderTarget === 'function') r.setRenderTarget(prevRenderTarget);
         this.scene.onBeforeRender = prevSceneOnBeforeRender;
         r.autoClear = prevAutoClear;
         if (r.shadowMap) r.shadowMap.autoUpdate = prevShadowAuto;
@@ -1122,6 +1194,9 @@ export class Engine {
         r.setScissorTest(prevScissorTest);
         r.setScissor(prevScissor);
         r.setViewport(prevViewport);
+        for (let i = savedMatVisLocal.length - 1; i >= 0; i--) {
+          savedMatVisLocal[i]!.mat.visible = savedMatVisLocal[i]!.visible;
+        }
         for (let i = savedCull.length - 1; i >= 0; i--) {
           savedCull[i]!.obj.frustumCulled = savedCull[i]!.frustumCulled;
         }
@@ -1394,6 +1469,27 @@ export class Engine {
     if (!this.inSession && this.blockout) {
       const deferredOrder = ['3', '4', '4a', '5', '6', '8'];
       const queue: Array<{ root: THREE.Object3D; mesh: THREE.Object3D }> = [];
+      const deferredTextures: THREE.Texture[] = [];
+      const queuedDeferredTextures = new Set<THREE.Texture>(uploaded);
+      const collectDeferredTex = (tex: unknown) => {
+        if (!tex || typeof tex !== 'object' || !(tex as THREE.Texture).isTexture) return;
+        const t = tex as THREE.Texture;
+        if (!t.image || queuedDeferredTextures.has(t)) return;
+        queuedDeferredTextures.add(t);
+        deferredTextures.push(t);
+      };
+      const collectDeferredMatTextures = (mat: THREE.Material | null | undefined) => {
+        if (!mat) return;
+        for (const val of Object.values(mat as unknown as Record<string, unknown>)) {
+          collectDeferredTex(val);
+        }
+        const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+        if (uniforms && typeof uniforms === 'object') {
+          for (const u of Object.values(uniforms)) {
+            collectDeferredTex(u?.value);
+          }
+        }
+      };
       for (const areaId of deferredOrder) {
         const area = this.blockout.areas.get(areaId);
         if (!area) continue;
@@ -1403,9 +1499,16 @@ export class Engine {
           if (!m.geometry || !m.material) return;
           if (obj.layers.mask === 0 || !obj.visible) {
             queue.push({ root: area.group, mesh: obj });
+            if (Array.isArray(m.material)) {
+              for (const mat of m.material) collectDeferredMatTextures(mat);
+            } else {
+              collectDeferredMatTextures(m.material);
+            }
           }
         });
       }
+      this.deferredEventTexQueue = deferredTextures;
+      this.deferredEventTexIndex = 0;
       this.deferredEventMeshQueue = queue;
       this.deferredEventMeshIndex = 0;
       const hasGallery = Boolean(this.blockout.galleryUnit);
@@ -1414,7 +1517,7 @@ export class Engine {
       this.deferredGalleryPostEnvPending = hasGallery;
       this.deferredGalleryPostEnvQueue = [];
       this.deferredGalleryPostEnvIndex = 0;
-      this.deferredEventCooldown = 0;
+      this.deferredEventCooldown = 6;
       this.deferredGalleryWarmupCam = null;
     }
     if (!this.inSession) {
@@ -1932,6 +2035,10 @@ export class Engine {
     this.sessionRig.remove(this.camera);
     this.scene.remove(this.sessionRig);
     this.sessionRig = null;
+    if (this.stereoWarmupRt) {
+      this.stereoWarmupRt.dispose();
+      this.stereoWarmupRt = null;
+    }
     this.renderer.toneMapping = THREE.NoToneMapping;
     setSchedulerPresenting(false);
     this.sessionState = null;
@@ -3619,9 +3726,31 @@ export class Engine {
       return;
     }
     const r = this.renderer;
-    const SLICE_SIZE = 8;
+    const SLICE_SIZE = 2;
 
-    // Phase 1: pre-upload up to 8 culled/hidden interior meshes (Areas 3–6, 8) via 1x1-scissor draw.
+    // Phase 0 (Order 386): upload 1 deduplicated deferred interior texture per slice via
+    // initTexture() so Phase 1's 2-mesh slices never stall on multi-texture texSubImage2D bursts.
+    if (this.deferredEventTexIndex < this.deferredEventTexQueue.length) {
+      const tex = this.deferredEventTexQueue[this.deferredEventTexIndex]!;
+      this.deferredEventTexIndex += 1;
+      if (this.deferredEventTexIndex >= this.deferredEventTexQueue.length) {
+        this.deferredEventTexQueue = [];
+      }
+      if (typeof r.initTexture === 'function' && tex.image) {
+        if ((tex as THREE.CompressedTexture).isCompressedTexture && tex.generateMipmaps) {
+          tex.generateMipmaps = false;
+        }
+        try {
+          r.initTexture(tex);
+        } catch {
+          // Non-fatal: falls back to first draw upload.
+        }
+      }
+      this.deferredEventCooldown = 1;
+      return;
+    }
+
+    // Phase 1: pre-upload up to 2 culled/hidden interior meshes (Areas 3–6, 8) via 4x-MSAA stereo + 1x1-scissor draw.
     if (this.deferredEventMeshIndex < this.deferredEventMeshQueue.length) {
       const batch: THREE.Object3D[] = [];
       let batchRoot: THREE.Object3D | null = null;
@@ -3760,6 +3889,16 @@ export class Engine {
         this.deferredGalleryPostEnvPending = false;
         this.deferredGalleryPostEnvQueue = [];
       }
+      if (!this.deferredGalleryPostEnvPending && this.stereoWarmupRt) {
+        this.stereoWarmupRt.dispose();
+        this.stereoWarmupRt = null;
+      }
+      return;
+    }
+
+    if (this.stereoWarmupRt) {
+      this.stereoWarmupRt.dispose();
+      this.stereoWarmupRt = null;
     }
   }
 
@@ -3853,13 +3992,30 @@ export class Engine {
       if (r.shadowMap) r.shadowMap.autoUpdate = false;
       this.scene.userData.skipEnvCapture = true;
       this.scene.onBeforeRender = () => {};
-      // Order 369: Keep real color/depth write masks inside the 1x1 scissor-clipped draw so
-      // real full-color GPU PSOs are built while r.xr.enabled = false keeps XR stereo eyes untouched.
-      r.setViewport(0, 0, 1, 1);
-      r.setScissor(0, 0, 1, 1);
-      r.setScissorTest(true);
-      if (typeof r.clearDepth === 'function') r.clearDepth();
-      r.render(this.scene, cam);
+      // Order 369 + 386: Keep real color/depth write masks and draw each tiny 2-mesh deferred
+      // slice once into the 1x1 4x-MSAA render target (warming cold-cache 4x-MSAA GPU PSOs for
+      // Pillars, Oil Fire, Gallery, etc.) while r.xr.enabled = false keeps XR eyes untouched.
+      if (!this.stereoWarmupRt) {
+        try {
+          this.stereoWarmupRt = createStereoWarmupTarget(r);
+        } catch {
+          this.stereoWarmupRt = null;
+        }
+      }
+      if (this.stereoWarmupRt && typeof r.setRenderTarget === 'function') {
+        r.setRenderTarget(this.stereoWarmupRt);
+        r.setViewport(0, 0, STEREO_WARMUP_W, STEREO_WARMUP_H);
+        r.setScissorTest(false);
+        if (typeof r.clear === 'function') r.clear(true, true, this.stereoWarmupRt.stencilBuffer);
+        else if (typeof r.clearDepth === 'function') r.clearDepth();
+        r.render(this.scene, cam);
+      } else {
+        r.setViewport(0, 0, 1, 1);
+        r.setScissor(0, 0, 1, 1);
+        r.setScissorTest(true);
+        if (typeof r.clearDepth === 'function') r.clearDepth();
+        r.render(this.scene, cam);
+      }
     } catch {
       // Non-fatal: falls back to first draw.
     } finally {
