@@ -1026,9 +1026,6 @@ export class Engine {
         }
       }
     };
-    const priorityEntries: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; force: boolean }> = [];
-    const regularEntries: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; force: boolean }> = [];
-    const EVENT_MESH_RE = /flame|fire|oil|ember|spark|beam|glow|trough|basin|torch|door|blade|sand|rubble/i;
     const scorpionRoot = this.blockout.scorpionRig?.root ?? null;
     const isScorpionMesh = (node: THREE.Object3D): boolean => {
       if (node.name.startsWith('scorpion_')) return true;
@@ -1040,6 +1037,9 @@ export class Engine {
       }
       return false;
     };
+    const priorityEntries: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; force: boolean }> = [];
+    const regularEntries: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; force: boolean }> = [];
+    const EVENT_MESH_RE = /flame|fire|oil|ember|spark|beam|glow|trough|basin|torch|door|blade|scorpion|sand|rubble/i;
     obj.traverse((node) => {
       if ((node as THREE.Light).isLight) return;
       const m = node as THREE.Mesh;
