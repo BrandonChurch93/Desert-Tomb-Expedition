@@ -619,7 +619,7 @@ export class Engine {
   // Door-5 defeat meshes are all hot in 4x-MSAA before emergence, strikes, and defeat.
   private scorpionWarmupStage: 0 | 1 | 2 | 3 = 0;
   private scorpionStageQueued = false;
-  private scorpionPromptsWarmed = false;
+  private scorpionPromptIndex = 0;
   private scorpionWarmupTexQueue: THREE.Texture[] = [];
   private scorpionWarmupTexIndex = 0;
   private scorpionWarmupMeshQueue: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; camKind: 'fight' | 'defeat' }> = [];
@@ -1028,11 +1028,26 @@ export class Engine {
     };
     const priorityEntries: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; force: boolean }> = [];
     const regularEntries: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; force: boolean }> = [];
-    const EVENT_MESH_RE = /flame|fire|oil|ember|spark|beam|glow|trough|basin|torch|door|blade|scorpion|sand|rubble/i;
+    const EVENT_MESH_RE = /flame|fire|oil|ember|spark|beam|glow|trough|basin|torch|door|blade|sand|rubble/i;
+    const scorpionRoot = this.blockout.scorpionRig?.root ?? null;
+    const isScorpionMesh = (node: THREE.Object3D): boolean => {
+      if (node.name.startsWith('scorpion_')) return true;
+      if (!scorpionRoot) return false;
+      let cur: THREE.Object3D | null = node;
+      while (cur) {
+        if (cur === scorpionRoot) return true;
+        cur = cur.parent;
+      }
+      return false;
+    };
     obj.traverse((node) => {
       if ((node as THREE.Light).isLight) return;
       const m = node as THREE.Mesh;
       if (!m.geometry || !m.material) return;
+      // Order 426: Keep scorpion hero meshes (including scorpion-chelicera-v7) out of early
+      // post-entry deferred warmup so they never link inside the Bridge stall before Gallery's
+      // PMREM envCapture; stepScorpionGalleryWarmup owns them on Key Room / Gallery approach.
+      if (isScorpionMesh(node)) return;
       if (this.postEntryEnqueuedMeshes.has(node) || this.deferredWarmedMeshes.has(node)) return;
       this.postEntryEnqueuedMeshes.add(node);
       if (Array.isArray(m.material)) {
@@ -2582,7 +2597,7 @@ export class Engine {
     this.escapeNightCanyonMeshIndex = 0;
     this.scorpionWarmupStage = 0;
     this.scorpionStageQueued = false;
-    this.scorpionPromptsWarmed = false;
+    this.scorpionPromptIndex = 0;
     this.scorpionWarmupTexQueue = [];
     this.scorpionWarmupTexIndex = 0;
     this.scorpionWarmupMeshQueue = [];
@@ -4704,16 +4719,34 @@ export class Engine {
     if (!approachingGallery) return false;
     // Never run background warm-up slices during the active scorpion fight or defeat fall.
     if (this.walkSim?.state.mechanisms?.scorpionEmerged) return false;
+    // Order 426: Let Gallery's 6-face CubeCamera PMREM capture finish first so every scorpion
+    // and Gallery mesh compiles once with its final envMap instead of recompiling on entry.
+    if (this.deferredGalleryEnvPending && blockout.galleryUnit) return false;
 
     const galleryArea = blockout.areas.get('7');
     const burialArea = blockout.areas.get('8');
     const scorpionRoot = blockout.scorpionRig?.root ?? null;
     if (!galleryArea && !scorpionRoot) return false;
 
-    // Warm the missing scorpion fight cue sprites once at Gallery approach so the first fight
-    // frame never builds/uploads a ~1 MB CanvasTexture + SpriteMaterial mid-encounter.
-    if (!this.scorpionPromptsWarmed) {
-      this.scorpionPromptsWarmed = true;
+    const COOLDOWN_FRAMES = 2;
+
+    // Order 426: Warm missing scorpion fight cue sprites 1 per quiet idle frame (never all 8 in
+    // one frame at gallery_entry) so Canvas2D + texSubImage2D never stalls above 250 ms.
+    const fightCuePrompts: ReadonlyArray<{ thing: string; kind: string; text: string }> = [
+      {
+        thing: 'torch',
+        kind: 'leftBehind',
+        text: 'Hold your lit torch in hand to drive it back; strike with the pry bar.',
+      },
+      { thing: 'prybar', kind: 'take', text: 'Torch wards it — squeeze to take pry bar' },
+      { thing: 'prybar', kind: 'take', text: 'Squeeze to take pry bar to strike scorpion' },
+      { thing: 'prybar', kind: 'take', text: 'Torch wards it — pinch to take pry bar' },
+      { thing: 'prybar', kind: 'take', text: 'Pinch to take pry bar to strike scorpion' },
+      { thing: 'prybar', kind: 'take', text: 'Torch wards it — switch to pry bar (E)' },
+      { thing: 'prybar', kind: 'take', text: 'Switch to pry bar to strike scorpion (E)' },
+      { thing: 'prybar', kind: 'take', text: 'Get pry bar to strike scorpion (E)' },
+    ];
+    if (this.scorpionPromptIndex < fightCuePrompts.length) {
       const prewarmFn = (
         blockout as unknown as {
           prewarmMessageSprite?: (msg: {
@@ -4728,23 +4761,14 @@ export class Engine {
           }) => boolean;
         }
       ).prewarmMessageSprite;
-      if (typeof prewarmFn === 'function') {
-        const fightCuePrompts: ReadonlyArray<{ thing: string; kind: string; text: string }> = [
-          {
-            thing: 'torch',
-            kind: 'leftBehind',
-            text: 'Hold your lit torch in hand to drive it back; strike with the pry bar.',
-          },
-          { thing: 'prybar', kind: 'take', text: 'Torch wards it — squeeze to take pry bar' },
-          { thing: 'prybar', kind: 'take', text: 'Squeeze to take pry bar to strike scorpion' },
-          { thing: 'prybar', kind: 'take', text: 'Torch wards it — pinch to take pry bar' },
-          { thing: 'prybar', kind: 'take', text: 'Pinch to take pry bar to strike scorpion' },
-          { thing: 'prybar', kind: 'take', text: 'Torch wards it — switch to pry bar (E)' },
-          { thing: 'prybar', kind: 'take', text: 'Switch to pry bar to strike scorpion (E)' },
-          { thing: 'prybar', kind: 'take', text: 'Get pry bar to strike scorpion (E)' },
-        ];
-        for (const prompt of fightCuePrompts) {
-          try {
+      if (typeof prewarmFn !== 'function') {
+        this.scorpionPromptIndex = fightCuePrompts.length;
+      } else {
+        const prompt = fightCuePrompts[this.scorpionPromptIndex]!;
+        this.scorpionPromptIndex += 1;
+        let warmed = false;
+        try {
+          warmed = Boolean(
             prewarmFn.call(blockout, {
               thing: prompt.thing,
               kind: prompt.kind,
@@ -4754,10 +4778,14 @@ export class Engine {
               strongShadow: true,
               style: MESSAGE_VISUAL_STYLE,
               opacity: 1,
-            });
-          } catch {
-            // Non-fatal in headless/Node tests.
-          }
+            }),
+          );
+        } catch {
+          // Non-fatal in headless/Node tests.
+        }
+        if (warmed) {
+          this.deferredEventCooldown = COOLDOWN_FRAMES;
+          return true;
         }
       }
     }
@@ -4853,10 +4881,27 @@ export class Engine {
       if (this.scorpionWarmupStage === 0) {
         const sSliceRoot = galleryArea?.group ?? scorpionRoot;
         if (scorpionRoot && sSliceRoot) {
-          // Put scorpion_contact_shadow first so its custom dust/haze shader compiles on frame 1–2.
+          // Put scorpion_contact_shadow first, then 1 representative mesh per unique material
+          // so all 7 scorpion shaders link first (at 1 mesh/slice), then remaining shared-material meshes.
           const shadow = scorpionRoot.getObjectByName('scorpion_contact_shadow');
           if (shadow) enqueueObj(shadow, sSliceRoot, 'fight');
-          scorpionRoot.traverse((obj) => enqueueObj(obj, sSliceRoot, 'fight'));
+          const seenMats = new Set<THREE.Material>();
+          const uniqueMatMeshes: THREE.Object3D[] = [];
+          const sharedMatMeshes: THREE.Object3D[] = [];
+          scorpionRoot.traverse((obj) => {
+            if (obj === shadow || (obj as THREE.Light).isLight) return;
+            const m = obj as THREE.Mesh;
+            if (!m.geometry || !m.material) return;
+            const firstMat = Array.isArray(m.material) ? m.material[0] : m.material;
+            if (firstMat && !seenMats.has(firstMat)) {
+              seenMats.add(firstMat);
+              uniqueMatMeshes.push(obj);
+            } else {
+              sharedMatMeshes.push(obj);
+            }
+          });
+          for (const obj of uniqueMatMeshes) enqueueObj(obj, sSliceRoot, 'fight');
+          for (const obj of sharedMatMeshes) enqueueObj(obj, sSliceRoot, 'fight');
         }
       } else if (this.scorpionWarmupStage === 1) {
         if (burialArea?.group) {
@@ -4896,11 +4941,13 @@ export class Engine {
           // Non-fatal: falls back to first draw upload.
         }
       }
-      this.deferredEventCooldown = 0;
+      this.deferredEventCooldown = COOLDOWN_FRAMES;
       return true;
     }
 
-    const stageSliceSize = Math.max(sliceSize, 4);
+    // Order 426: Respect caller's sliceSize (1 mesh per quiet idle frame) and COOLDOWN_FRAMES
+    // so heavy PBR shaders never batch-link 4-at-a-time on gallery_approach.
+    const stageSliceSize = Math.max(1, sliceSize);
     if (this.scorpionWarmupMeshIndex < this.scorpionWarmupMeshQueue.length) {
       const batch: THREE.Object3D[] = [];
       let batchRoot: THREE.Object3D | null = null;
@@ -4923,7 +4970,7 @@ export class Engine {
             ? (this.burialDefeatWarmupCam ?? cam)
             : (this.scorpionFightWarmupCam ?? cam);
         this.preuploadMeshSlice(batchRoot, batch, targetCam);
-        this.deferredEventCooldown = 0;
+        this.deferredEventCooldown = COOLDOWN_FRAMES;
         return true;
       }
     }

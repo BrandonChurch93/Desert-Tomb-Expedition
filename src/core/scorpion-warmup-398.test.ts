@@ -95,7 +95,9 @@ describe('Order 398: Scorpion fight & defeat warm-up during Gallery approach', (
     engine.deferredUploadedTextures = new WeakSet<THREE.Texture>();
     engine.scorpionWarmupStage = 0;
     engine.scorpionStageQueued = false;
-    engine.scorpionPromptsWarmed = false;
+    engine.scorpionPromptIndex = 0;
+    engine.postEntryEnqueuedMeshes = new WeakSet<THREE.Object3D>();
+    engine.postEntryEnqueuedTextures = new WeakSet<THREE.Texture>();
     engine.scorpionWarmupTexQueue = [];
     engine.scorpionWarmupTexIndex = 0;
     engine.scorpionWarmupMeshQueue = [];
@@ -148,12 +150,30 @@ describe('Order 398: Scorpion fight & defeat warm-up during Gallery approach', (
     h.engine.walkSim.state.walker.z = -74;
     cam.position.set(0, -1.85, -74);
 
-    for (let i = 0; i < 12; i++) {
+    // Order 426: yields to deferredGalleryEnvPending before warming prompts/meshes
+    h.engine.deferredGalleryEnvPending = true;
+    h.engine.blockout.galleryUnit = {
+      getEnvCaptureStats: () => ({ zoneCaptureCount: 0 }),
+      prepareEnvCapture: vi.fn(),
+    };
+    h.engine.stepDeferredEventWarmup(cam);
+    expect(h.prewarmMessageSprite).not.toHaveBeenCalled();
+    expect(h.engine.blockout.galleryUnit.prepareEnvCapture).toHaveBeenCalledTimes(1);
+    h.engine.deferredGalleryEnvPending = false;
+    h.engine.deferredEventCooldown = 0;
+
+    // Order 426: warms strictly 1 prompt sprite per idle slice (not all 8 in 1 frame)
+    h.engine.stepDeferredEventWarmup(cam);
+    expect(h.prewarmMessageSprite).toHaveBeenCalledTimes(1);
+    expect(h.engine.deferredEventCooldown).toBe(2);
+
+    // Run remaining slices (respecting cooldown = 2) until all stages finish
+    for (let i = 0; i < 80; i++) {
       h.engine.stepDeferredEventWarmup(cam);
     }
 
     // Fight cue sprites warmed (including the torch-ward / pry-bar fight cue with exact torch|leftBehind key)
-    expect(h.prewarmMessageSprite).toHaveBeenCalled();
+    expect(h.prewarmMessageSprite).toHaveBeenCalledTimes(8);
     const torchCueCall = h.prewarmMessageSprite.mock.calls.find(
       (c: any[]) => c[0]?.text === 'Hold your lit torch in hand to drive it back; strike with the pry bar.',
     );
@@ -177,6 +197,9 @@ describe('Order 398: Scorpion fight & defeat warm-up during Gallery approach', (
     expect(h.renderedCameras.some((p) => Math.abs(p.z - -96.0) < 0.01)).toBe(true);
     expect(h.renderedCameras.some((p) => Math.abs(p.z - -102.5) < 0.01)).toBe(true);
 
+    // All 4 meshes rendered strictly 1 mesh per slice (4 separate renders)
+    expect(h.render).toHaveBeenCalledTimes(4);
+
     // All meshes tracked as warmed; further calls are no-ops
     expect(h.engine.scorpionWarmupStage).toBe(3);
     const renderCountBefore = h.render.mock.calls.length;
@@ -195,7 +218,24 @@ describe('Order 398: Scorpion fight & defeat warm-up during Gallery approach', (
     h.engine.stepDeferredEventWarmup(cam);
     expect(h.render.mock.calls.length).toBe(renderCountBefore);
     h.engine.walkSim.state.mechanisms = { scorpionEmerged: false };
+    h.engine.deferredEventCooldown = 0;
     h.engine.stepDeferredEventWarmup(cam);
     expect(h.render.mock.calls.length).toBe(renderCountBefore + 1);
+  });
+
+  it('Order 426: enqueuePostEntryEventWarmup skips scorpion meshes so scorpion_chelicera never links during Bridge', () => {
+    const h = makeHarness();
+    const chelicera = new THREE.Mesh(
+      new THREE.BoxGeometry(0.3, 0.3, 0.3),
+      new THREE.MeshPhysicalMaterial({ name: 'scorpion_chelicera_chitin_pbr' }),
+    );
+    chelicera.name = 'scorpion_chelicera_jaw_L';
+    h.scorpionRoot.add(chelicera);
+
+    h.engine.enqueuePostEntryEventWarmup(h.scorpionRoot.parent);
+    const queuedNames = h.engine.deferredEventMeshQueue.map((e: any) => e.mesh.name);
+    expect(queuedNames).not.toContain('scorpion_chelicera_jaw_L');
+    expect(queuedNames).not.toContain('scorpion_carapace');
+    expect(queuedNames).toContain('gallery_floor');
   });
 });
