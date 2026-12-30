@@ -1463,7 +1463,7 @@ function pressLive(
     atBurialEntrance &&
     !m.burialOilLit &&
     hasHeldLitTorch(s) &&
-    (dist2d(-0.25, -105.375) < 3.8 || (by != null && distanceToBurialOilTrough(by.at) <= BURIAL_OIL_TOUCH_M))
+    (isNearBurialOilChannel(pos[0], pos[2]) || (by != null && distanceToBurialOilTrough(by.at) <= BURIAL_OIL_TOUCH_M))
   ) {
     if (!s.visitedStates.includes('burial_entry')) {
       sim.recordTargetState('burial_entry');
@@ -1520,15 +1520,39 @@ function pressLive(
   return { action: 'none', detail: 'Nothing within reach' };
 }
 
+const BURIAL_OIL_TROUGHS_2D = [
+  BURIAL_FIRE_TROUGHS.leftShort,
+  BURIAL_FIRE_TROUGHS.rightShort,
+  BURIAL_FIRE_TROUGHS.backChannel,
+] as const;
+
 /**
- * Shared Burial Chamber sarcophagus reach (Order 292):
+ * Shared Burial Chamber oil-channel reach (Order 379):
+ * covers the doorway oil spot (-0.25, -105.375) and every flanking/back oil trough
+ * (leftShort, rightShort, backChannel) within 2.4 m horizontally so a visitor carrying
+ * a lit torch who walks down to the sarcophagus or around the back oil channel still
+ * sees `E: Light oil channel` and can light it with E.
+ */
+function isNearBurialOilChannel(x: number, z: number): boolean {
+  if (Math.hypot(-0.25 - x, -105.375 - z) < 3.8) return true;
+  for (const t of BURIAL_OIL_TROUGHS_2D) {
+    const dx = Math.max(0, Math.abs(x - t.centre[0]) - t.size[0] * 0.5);
+    const dz = Math.max(0, Math.abs(z - t.centre[2]) - t.size[2] * 0.5);
+    if (Math.hypot(dx, dz) <= 2.4) return true;
+  }
+  return false;
+}
+
+/**
+ * Shared Burial Chamber sarcophagus reach (Order 292 + Order 379):
  * used by both `interactLive` and `liveInteractionPrompts` so the on-screen line
- * and the action key (E / controller trigger) never disagree.
+ * and the action key (E / controller trigger) never disagree on either side of the dais.
  */
 function isNearBurialSarcophagus(x: number, z: number, sarcophagusUnlocked: boolean): boolean {
   return (
     Math.hypot(0 - x, -109.6 - z) < 3.8 ||
     Math.hypot(-1.312 - x, -110.5 - z) < 3.5 ||
+    Math.hypot(1.312 - x, -110.5 - z) < 3.5 ||
     (!sarcophagusUnlocked && Math.hypot(0 - x, -108.5 - z) <= 3.5)
   );
 }
@@ -2109,8 +2133,7 @@ export function liveInteractionPrompts(
     const frontPromptZ = Math.min(BURIAL_SARCOPHAGUS.lockCentre[2], w.z - 1.25);
     if (!m.burialOilLit) {
       if (hasCarriedLitTorch(state)) {
-        const oilDist = Math.hypot(-0.25 - w.x, -105.375 - w.z);
-        if (oilDist < 3.8) {
+        if (isNearBurialOilChannel(w.x, w.z)) {
           if (!inSession) {
             addDesktopCentered('torch', 'E: Light oil channel');
           } else if (w.z < -106.5) {
