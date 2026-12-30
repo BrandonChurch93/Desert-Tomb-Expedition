@@ -1446,10 +1446,13 @@ export class BlockoutSceneCore {
       // so the first frame of each mechanism transition never builds/uploads a large CanvasTexture.
       { thing: 'torch', text: 'E: Light oil trough' },
       { thing: 'torch', text: 'Light oil trough' },
+      { thing: 'torch', text: 'Pull trigger or touch torch to oil trough.' },
+      { thing: 'torch', text: 'Touch torch to oil trough.' },
       { thing: 'disc', text: 'E: Turn mirror' },
       { thing: 'disc', text: 'Turn mirror' },
       { thing: 'torch', text: 'E: Light oil basin' },
       { thing: 'torch', text: 'Light oil basin' },
+      { thing: 'torch', text: 'Touch torch to oil basin.' },
       { thing: 'prybar', text: 'E: Pull bridge chain' },
       { thing: 'prybar', text: 'Pull bridge chain' },
       { thing: 'key', text: 'E: Take the tomb key' },
