@@ -66,3 +66,15 @@ export function shouldHideControlsBadge(
 ): boolean {
   return !noteUp && !stats && hasVisibleWorldPrompt;
 }
+
+/**
+ * Order 347: hide the Enter VR info card (`#xr-needs`) while any floating world prompt is visible
+ * on desktop so it never covers in-game prompt lines (e.g. at 640x360), restoring it as soon as
+ * no prompt is shown while keeping `#xr-enter` reachable and `#xr-why` ("Open in its own tab") untouched.
+ */
+export function shouldHideEnterVrCard(
+  hasVisibleWorldPrompt: boolean,
+  inSession: boolean,
+): boolean {
+  return !inSession && hasVisibleWorldPrompt;
+}
