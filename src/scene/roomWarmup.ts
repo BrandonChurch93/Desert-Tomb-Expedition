@@ -32,6 +32,7 @@ export const PILLARS_FAR_DOOR_WARMUP_AREAS: readonly string[] = ['5', '6', '7', 
 export const PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES: readonly string[] = [
   'pillars_mirror_beams',
   'scorpion_contact_shadow',
+  'door_hold_lintel_dust_made',
 ];
 export const PILLARS_BRIDGE_K14_WARMUP_AREAS: readonly string[] = ['4', '4a', '5', '6', '7', '8'];
 export const TREASURY_APPROACH_WARMUP_AREAS: readonly string[] = ['4a', '4', '5'];
@@ -422,11 +423,17 @@ export function runWarmupJitDraw(
 
   const savedObjs: Array<{ obj: THREE.Object3D; mask: number; frustumCulled: boolean }> = [];
   const savedVis: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
+  const savedDrawRanges: Array<{ geom: THREE.BufferGeometry; start: number; count: number }> = [];
   const seenVis = new Set<THREE.Object3D>();
   for (const obj of objs) {
     savedObjs.push({ obj, mask: obj.layers.mask, frustumCulled: obj.frustumCulled });
     obj.layers.mask |= WARMUP_LAYER_BIT;
     obj.frustumCulled = false;
+    const geom = (obj as THREE.Mesh).geometry;
+    if (geom && geom.drawRange && geom.drawRange.count === 0) {
+      savedDrawRanges.push({ geom, start: geom.drawRange.start, count: geom.drawRange.count });
+      geom.setDrawRange(0, Infinity);
+    }
     if (allowHiddenAncestors) {
       let cur: THREE.Object3D | null = obj;
       while (cur) {
@@ -475,6 +482,9 @@ export function runWarmupJitDraw(
     if (renderer.xr) renderer.xr.enabled = prevXr;
     for (const entry of savedLights) {
       entry.light.layers.mask = entry.mask;
+    }
+    for (const dr of savedDrawRanges) {
+      dr.geom.setDrawRange(dr.start, dr.count);
     }
     for (const entry of savedVis) {
       entry.obj.visible = entry.visible;

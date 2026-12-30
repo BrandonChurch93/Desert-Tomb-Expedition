@@ -69,6 +69,8 @@ const PORTAL_TOMB = buildPortalBox('2', '3');
 const PORTAL_RAMP_PILLARS = buildPortalBox('3', '4');
 const PORTAL_PILLARS_BRIDGE = buildPortalBox('4', '5', '5', '4');
 const PORTAL_PILLARS_TREASURY = buildPortalBox('4', '4a', '4a', '4', true);
+const PORTAL_BRIDGE_KEYROOM = buildPortalBox('5', '6', '6', '5');
+const PORTAL_KEYROOM_GALLERY = buildPortalBox('6', '7', '7', '6');
 const PORTAL_GALLERY_KEYROOM = buildPortalBox('7', '6', '6', '7');
 
 const _portalCorner = new THREE.Vector3();
@@ -155,6 +157,8 @@ function meshWorldBox(mesh: THREE.Mesh, out: THREE.Box3): boolean {
 
 export interface DoorwayPortalCullGates {
   readonly pillarsFarDoorShut?: boolean;
+  readonly keyRoomEntryShut?: boolean;
+  readonly keyRoomExitShut?: boolean;
 }
 
 export interface DoorwayPortalCuller {
@@ -164,7 +168,16 @@ export interface DoorwayPortalCuller {
   dispose(): void;
 }
 
-const TRACKED_AREAS = new Set(['4', '4a', '5', '6']);
+const TRACKED_AREAS = new Set(['3', '4', '4a', '5', '6', '7', '8']);
+
+function intersectNdcRects(a: NorthNdcRect, b: NorthNdcRect): NorthNdcRect | null {
+  const minX = Math.max(a.minX, b.minX);
+  const maxX = Math.min(a.maxX, b.maxX);
+  const minY = Math.max(a.minY, b.minY);
+  const maxY = Math.min(a.maxY, b.maxY);
+  if (minX > maxX || minY > maxY) return null;
+  return { minX, maxX, minY, maxY };
+}
 
 /**
  * Per-frame doorway-portal AABB culler for rooms seen through narrow interior doorways
@@ -217,19 +230,36 @@ export function createDoorwayPortalCuller(): DoorwayPortalCuller {
     }
   };
 
-  const cullAreasAgainstPortal = (
+  const cullAreasAgainstPortals = (
     areaIds: readonly string[],
-    portal: PortalBox,
+    portals: readonly PortalBox[],
     subCams: readonly THREE.Camera[],
   ): void => {
     const activePairs: Array<{ vp: THREE.Matrix4; near: number; rect: NorthNdcRect }> = [];
     for (const c of subCams) {
-      const r = projectPortalNdcRect(portal, c);
-      if (r === null) return; // fail open if any eye has portal straddling near plane
-      if (r !== 'behind') {
+      let combined: NorthNdcRect | null = null;
+      let occluded = false;
+      for (let p = 0; p < portals.length; p += 1) {
+        const r = projectPortalNdcRect(portals[p]!, c);
+        if (r === null) return; // fail open if any eye has any portal straddling near plane
+        if (r === 'behind') {
+          occluded = true;
+          break;
+        }
+        if (combined === null) {
+          combined = r;
+        } else {
+          combined = intersectNdcRects(combined, r);
+          if (combined === null) {
+            occluded = true;
+            break;
+          }
+        }
+      }
+      if (!occluded && combined !== null) {
         const vp = new THREE.Matrix4().multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
         const near = (c as THREE.PerspectiveCamera).near ?? 0.05;
-        activePairs.push({ vp, near, rect: r });
+        activePairs.push({ vp, near, rect: combined });
       }
     }
     if (activePairs.length === 0) {
@@ -258,6 +288,12 @@ export function createDoorwayPortalCuller(): DoorwayPortalCuller {
       }
     }
   };
+
+  const cullAreasAgainstPortal = (
+    areaIds: readonly string[],
+    portal: PortalBox,
+    subCams: readonly THREE.Camera[],
+  ): void => cullAreasAgainstPortals(areaIds, [portal], subCams);
 
   const cull = (_scene: THREE.Scene, camera: THREE.Camera, gates: DoorwayPortalCullGates = {}): void => {
     if (disposed) return;
@@ -298,8 +334,33 @@ export function createDoorwayPortalCuller(): DoorwayPortalCuller {
 
     // 3. Hall of Pillars (-51.8 < z < -29.2 and west of Treasury doorway x < 4.2)
     if (z > -51.8 && z < -29.2 && x < 4.2) {
+      cullAreasAgainstPortal(['3'], PORTAL_RAMP_PILLARS, subCams);
       cullAreasAgainstPortal(['4a'], PORTAL_PILLARS_TREASURY, subCams);
-      cullAreasAgainstPortal(['5', '6'], PORTAL_PILLARS_BRIDGE, subCams);
+      if (gates.pillarsFarDoorShut) {
+        hideAllInArea('5');
+        hideAllInArea('6');
+        hideAllInArea('7');
+        hideAllInArea('8');
+      } else {
+        cullAreasAgainstPortal(['5'], PORTAL_PILLARS_BRIDGE, subCams);
+        if (gates.keyRoomEntryShut) {
+          hideAllInArea('6');
+          hideAllInArea('7');
+          hideAllInArea('8');
+        } else {
+          cullAreasAgainstPortals(['6'], [PORTAL_PILLARS_BRIDGE, PORTAL_BRIDGE_KEYROOM], subCams);
+          if (gates.keyRoomExitShut) {
+            hideAllInArea('7');
+            hideAllInArea('8');
+          } else {
+            cullAreasAgainstPortals(
+              ['7', '8'],
+              [PORTAL_PILLARS_BRIDGE, PORTAL_BRIDGE_KEYROOM, PORTAL_KEYROOM_GALLERY],
+              subCams,
+            );
+          }
+        }
+      }
       return;
     }
 

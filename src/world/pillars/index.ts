@@ -2,6 +2,7 @@
 // Deterministic seeded PRNG, staging-in-code Three.js geometry + PBR textures (stand-in), zero external URLs, zero bpy.
 
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hashString, SeededRandom, smoothNoise } from '../../core/random';
 import { isPartStandIn } from '../../parts/register';
 import { buildPillarsGeometry, countGeometryTriangles, makeTransform } from './geometry';
@@ -666,21 +667,56 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
 
       const wallsStandIn = isPartStandIn('pillars.sandstone-block-walls');
       wallsGlb.name = 'pillars_hall_walls_glb';
+      wallsGlb.updateMatrixWorld(true);
+      const rootInv = new THREE.Matrix4().copy(wallsGlb.matrixWorld).invert();
+      const wallMeshes: THREE.Mesh[] = [];
       wallsGlb.traverse((n) => {
         if (!(n instanceof THREE.Mesh)) return;
         hallWallsDisposables.push(n.geometry);
         if (n.name === 'hall_ceiling_stone') {
           n.material = materials.ceilingStone;
           n.userData.surfaceRole = 'ceiling';
+          n.userData.partId = 'pillars.sandstone-block-walls';
+          n.userData.standIn = wallsStandIn;
+          n.castShadow = false;
+          n.receiveShadow = false;
         } else {
           n.material = materials.sandstoneWallRelief;
           n.userData.surfaceRole = 'wall';
+          n.userData.partId = 'pillars.sandstone-block-walls';
+          n.userData.standIn = wallsStandIn;
+          n.castShadow = false;
+          n.receiveShadow = false;
+          wallMeshes.push(n);
         }
-        n.userData.partId = 'pillars.sandstone-block-walls';
-        n.userData.standIn = wallsStandIn;
-        n.castShadow = false;
-        n.receiveShadow = false;
       });
+      // Order 399: merge static wall meshes sharing `sandstoneWallRelief` into one draw call
+      // without changing geometry, UVs, or shading.
+      if (wallMeshes.length > 1) {
+        const baked: THREE.BufferGeometry[] = [];
+        const rel = new THREE.Matrix4();
+        let canMerge = true;
+        for (const wm of wallMeshes) {
+          const g = wm.geometry.clone();
+          rel.multiplyMatrices(rootInv, wm.matrixWorld);
+          g.applyMatrix4(rel);
+          baked.push(g);
+        }
+        const merged = canMerge ? mergeGeometries(baked, false) : null;
+        for (const g of baked) g.dispose();
+        if (merged) {
+          for (const wm of wallMeshes) wm.parent?.remove(wm);
+          const mergedMesh = new THREE.Mesh(merged, materials.sandstoneWallRelief);
+          mergedMesh.name = 'hall_walls_merged';
+          mergedMesh.userData.surfaceRole = 'wall';
+          mergedMesh.userData.partId = 'pillars.sandstone-block-walls';
+          mergedMesh.userData.standIn = wallsStandIn;
+          mergedMesh.castShadow = false;
+          mergedMesh.receiveShadow = false;
+          hallWallsDisposables.push(merged);
+          wallsGlb.add(mergedMesh);
+        }
+      }
       if (sharedStone) {
         const releaseStone = sharedStone.release;
         hallWallsDisposables.push({ dispose: releaseStone });
