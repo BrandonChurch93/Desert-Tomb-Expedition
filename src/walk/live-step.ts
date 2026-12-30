@@ -989,8 +989,8 @@ function handInWorldActionTouchRadius(s: FullWalkState, by: LiveHand): boolean {
     if (!m.dartStonePressed && isToolWithWalker(s.tools.inventory.prybar, false) && !isOnRampTrapStone(pos[0], pos[2]) && distToBox3d(RAMP_TRAP_STONE.centre, RAMP_TRAP_STONE.size, at) <= CAMP_CRATE_BAR_TOUCH_M) return true;
   }
   if (s.areaId === '4' && m.pillarsOilLit && !m.sunBeamHitsSeal && PILLARS_MIRRORS.some((mr, i) => !m.mirrorsAligned[i] && (distToBox3d(mr.centre, mr.size, at) <= HAND_REACH_M || dist3d(at, mr.centre) <= 0.7))) return true;
-  if (s.areaId === '5' && !m.bridgeChainPulled && distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, at) <= HAND_REACH_M) return true;
-  if (s.areaId === '6' && ((hasHeldLitTorch(s) && KEYROOM_TORCHES.some((t, i) => !m.keyRoomWallTorchesLit[i] && dist3d(at, t.flamePos) <= KEYROOM_WALL_TORCH_TOUCH_M)) || (m.keyRoomTrapActive && !m.keyRoomGearsJammed && s.tools.inventory.prybar.location === (by.hand === 'main' ? 'main_hand' : 'other_hand') && (dist3d(at, KEYROOM_GEAR_RECESS.largeGearCenter) <= KEYROOM_GEAR_RECESS.largeGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15 || dist3d(at, KEYROOM_GEAR_RECESS.smallGearCenter) <= KEYROOM_GEAR_RECESS.smallGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15)) || (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && s.tools.inventory.prybar.location === 'gear_recess' && dist3d(at, s.tools.positions.prybar) <= KEYROOM_PRYBAR_PULL_HAND_REACH_M))) return true;
+  if (s.areaId === '5' && !m.bridgeChainPulled && (distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, at) <= (by.useOnly ? 0.95 : HAND_REACH_M) || (by.useOnly && Math.hypot(1.8 - pos[0], -55.4 - pos[2]) <= 1.4))) return true;
+  if (s.areaId === '6' && ((hasHeldLitTorch(s) && KEYROOM_TORCHES.some((t, i) => !m.keyRoomWallTorchesLit[i] && dist3d(at, t.flamePos) <= KEYROOM_WALL_TORCH_TOUCH_M)) || (m.keyRoomTrapActive && !m.keyRoomGearsJammed && ((by.useOnly && isToolWithWalker(s.tools.inventory.prybar, false) && Math.hypot(-1.9 - pos[0], -68.8 - pos[2]) < 2.2) || (s.tools.inventory.prybar.location === (by.hand === 'main' ? 'main_hand' : 'other_hand') && (dist3d(at, KEYROOM_GEAR_RECESS.largeGearCenter) <= KEYROOM_GEAR_RECESS.largeGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15 || dist3d(at, KEYROOM_GEAR_RECESS.smallGearCenter) <= KEYROOM_GEAR_RECESS.smallGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15)))) || (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && s.tools.inventory.prybar.location === 'gear_recess' && dist3d(at, s.tools.positions.prybar) <= KEYROOM_PRYBAR_PULL_HAND_REACH_M))) return true;
   if (s.areaId === '7' && hasCarriedLitTorch(s) && GALLERY_TORCHES.some((t, i) => !m.galleryTorchesLit[i] && dist3d(at, [t.x, t.y, t.z]) <= GALLERY_TORCH_TOUCH_RADIUS_M)) return true;
   return s.areaId === '8' && m.burialOilLit && ((!m.sarcophagusUnlocked && dist3d(at, BURIAL_SARCOPHAGUS.lockCentre) <= SARCOPHAGUS_LOCK_TOUCH_M) || (m.sarcophagusUnlocked && m.sarcophagusLidOpenProgress === 0 && distToBox3d(BURIAL_SARCOPHAGUS.boxCentre, BURIAL_SARCOPHAGUS.boxSize, at) <= HAND_REACH_M));
 }
@@ -1398,7 +1398,8 @@ function pressLive(
     if (
       !m.bridgeChainPulled &&
       (by
-        ? distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, by.at) <= HAND_REACH_M
+        ? distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, by.at) <= (by.useOnly ? 0.95 : HAND_REACH_M) ||
+          (by.useOnly && dist2d(1.8, -55.4) <= 1.4)
         : dist2d(1.8, -55.4) < 3.5)
     ) {
       sim.performAction({ kind: 'action', action: 'pull_bridge_chain', targetStateId: 'bridge_extended' });
@@ -1406,8 +1407,15 @@ function pressLive(
     }
   }
 
-  // 7. Area 6 (Key Room): jam gears with pry bar, or pull wedged pry bar free once slabs are fully up (Ruling 538sf)
-  if (!by && s.areaId === '6' && m.keyRoomTrapActive && !m.keyRoomGearsJammed && dist2d(-1.9, -68.8) < 3.5) {
+  // 7. Area 6 (Key Room): jam gears with pry bar, or pull wedged pry bar free once slabs are fully up (Ruling 538sf; Order 396 controller trigger)
+  if (
+    s.areaId === '6' &&
+    m.keyRoomTrapActive &&
+    !m.keyRoomGearsJammed &&
+    (!by
+      ? dist2d(-1.9, -68.8) < 3.5
+      : by.useOnly && (dist2d(-1.9, -68.8) < 2.2 || dist3d(by.at, [-2.4, -2.0, -68.9]) <= 1.2))
+  ) {
     const ok = sim.performAction({ kind: 'action', action: 'jam_gears', targetStateId: 'keyroom_unlocked' });
     return ok
       ? { action: 'jam_gears', detail: 'Jammed key room gears with pry bar' }
@@ -1649,6 +1657,10 @@ export const RAMP_BRAZIER_HAND_TEXT = 'Touch torch to brazier.';
 export const PILLARS_OIL_TROUGH_CONTROLLER_TEXT = 'Pull trigger or touch torch to oil trough.';
 export const PILLARS_OIL_TROUGH_HAND_TEXT = 'Touch torch to oil trough.';
 export const BRIDGE_OIL_BASIN_TOUCH_TEXT = 'Touch torch to oil basin.';
+export const KEYROOM_GEARS_CONTROLLER_TEXT = 'Pull trigger or touch pry bar to gears.';
+export const KEYROOM_GEARS_HAND_TEXT = 'Touch pry bar to gears.';
+export const WALL_TORCH_CONTROLLER_TEXT = 'Pull trigger or touch torch to wall torch.';
+export const WALL_TORCH_HAND_TEXT = 'Touch torch to wall torch.';
 
 export function formatSessionInteractionPrompt(
   msg: WorldMessagePlacement,
@@ -1680,7 +1692,19 @@ export function formatSessionInteractionPrompt(
       text: BRIDGE_OIL_BASIN_TOUCH_TEXT,
     };
   }
+  if (msg.thing === 'torch' && msg.text === 'Light wall torch') {
+    return {
+      ...msg,
+      text: inputKind === 'hand' ? WALL_TORCH_HAND_TEXT : WALL_TORCH_CONTROLLER_TEXT,
+    };
+  }
   if (msg.thing === 'prybar') {
+    if (msg.text === 'Jam gears with pry bar') {
+      return {
+        ...msg,
+        text: inputKind === 'hand' ? KEYROOM_GEARS_HAND_TEXT : KEYROOM_GEARS_CONTROLLER_TEXT,
+      };
+    }
     if (inputKind === 'hand' && msg.text === 'Press stone with pry bar') {
       return { ...msg, text: RAMP_STONE_HAND_HINT_TEXT };
     }
