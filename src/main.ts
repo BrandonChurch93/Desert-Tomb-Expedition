@@ -590,6 +590,7 @@ async function start() {
   }
 
   let drawn = 0, shownAt = 0;
+  let lastLiveLoopMs: number | null = null;
   const gl2 = engine.renderer.getContext() as WebGL2RenderingContext;
   const hasFence = typeof gl2.fenceSync === 'function' && typeof gl2.getSyncParameter === 'function';
   let liveSync: WebGLSync | null = null;
@@ -622,6 +623,8 @@ async function start() {
     requestAnimationFrame(loop);
     if (engine.renderer.xr.isPresenting) return;
     const now = realNowMs();
+    const frameElapsedMs = lastLiveLoopMs === null ? 0 : Math.max(0, Math.min(500, now - lastLiveLoopMs));
+    lastLiveLoopMs = now;
     const ticks = engine.clock.followRealTime(now);
     if (engine.clock.stepped) return;
 
@@ -671,8 +674,8 @@ async function start() {
       if (f !== 0 || r !== 0 || t !== 0 || yawDelta !== 0 || pitchDelta !== 0) {
         engine.blockout?.startPostFirstFrameAssets(engine.walkSim?.state.walker.z ?? null);
       }
-      if (ticks > 0 || yawDelta !== 0 || pitchDelta !== 0) {
-        engine.stepBlockoutLive({ forward: f, right: r, turn: t, run, yawDelta, pitchDelta }, ticks);
+      if (ticks > 0 || yawDelta !== 0 || pitchDelta !== 0 || (engine.restartKeyDown && frameElapsedMs > 0)) {
+        engine.stepBlockoutLive({ forward: f, right: r, turn: t, run, yawDelta, pitchDelta }, ticks, frameElapsedMs);
         yawDelta = 0;
         pitchDelta = 0;
       }
