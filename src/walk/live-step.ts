@@ -58,9 +58,40 @@ import { checkTransitionTools, isToolWithWalker, type HandSlot } from './state-t
 import type { FullWalkState, WalkSimulation } from './simulation';
 import { followLiveStates } from './live-states';
 import { handMatchesAction, pickBeltToolForTask, type BeltCandidate } from './hand-action-routing';
+import {
+  DESKTOP_VIEW_HALF_ANGLE_RAD,
+  GALLERY_TORCH_REACH_M,
+  findNearestUnlitGalleryTorchInView,
+  isTargetInWalkerView,
+  pickBridgeDesktopTarget,
+  pickBurialDesktopTarget,
+  pickGalleryDesktopTarget,
+  pickKeyRoomDesktopTarget,
+  pickPillarsDesktopTarget,
+  pickPrimaryInteractionTarget,
+  pickRampTarget,
+  type InteractionTargetKind,
+  type PickTargetOptions,
+  type PickedInteractionTarget,
+} from './target-picker';
 
-/** Horizontal reach for lighting a Gallery wall torch by desktop E/click (pillars sit at x = ±3.4). */
-export const GALLERY_TORCH_REACH_M = 3.2;
+export {
+  DESKTOP_VIEW_HALF_ANGLE_RAD,
+  GALLERY_TORCH_REACH_M,
+  findNearestUnlitGalleryTorchInView,
+  isTargetInWalkerView,
+  pickBridgeDesktopTarget,
+  pickBurialDesktopTarget,
+  pickGalleryDesktopTarget,
+  pickKeyRoomDesktopTarget,
+  pickPillarsDesktopTarget,
+  pickPrimaryInteractionTarget,
+  pickRampTarget,
+  type InteractionTargetKind,
+  type PickTargetOptions,
+  type PickedInteractionTarget,
+};
+
 /** 3D touch radius from a hand holding a lit torch to a Gallery wall torch's fire point (SP18). */
 export const GALLERY_TORCH_TOUCH_RADIUS_M = 0.85;
 
@@ -1092,9 +1123,9 @@ function pressLive(
   const pos: Vec3 = [s.walker.x, s.walker.y, s.walker.z];
   const isBright = isBrightArea(s.areaId);
 
-  // 0. Area 6 (Key Room): the lit torch in a hand lights the wall torch the walker stands at. On the desktop it
-  //    comes before the pick-up, or the press would take the key from across the room and start the trap in the
-  //    dark. A session's hand takes what lies within its own short reach first, and lights the wall torch after.
+  // 0. Area 6 (Key Room): on desktop, use the shared target picker (Order 420 F07) so what the
+  //    prompt names ("E: Take the tomb key" vs "E: Light wall torch" vs gears) is always what E does.
+  //    In headset sessions, hand proximity pickup runs first and wall torch lights after.
   const lightKeyRoomWallTorch = (): { action: string; detail: string } | null => {
     const wallTorch = keyRoomWallTorchInReach(s, Boolean(by));
     if (wallTorch < 0) return null;
@@ -1102,9 +1133,29 @@ function pressLive(
     s.events.push({ tick: s.tick, type: 'mechanism', detail: `key room wall torch lit: ${KEYROOM_TORCHES[wallTorch].id}` });
     return { action: 'light_keyroom_torch', detail: `Lit key room wall torch (${KEYROOM_TORCHES[wallTorch].label})` };
   };
-  if (!by) {
-    const lit = lightKeyRoomWallTorch();
-    if (lit) return lit;
+  if (!by && s.areaId === '6') {
+    const krTarget = pickKeyRoomDesktopTarget(s, n.eyeHeightM, KEYROOM_TAKE_PRYBAR_DESKTOP_TEXT);
+    if (krTarget?.kind === 'keyroom_wall_torch' && krTarget.index !== undefined) {
+      s.mechanisms.keyRoomWallTorchesLit[krTarget.index] = true;
+      s.events.push({
+        tick: s.tick,
+        type: 'mechanism',
+        detail: `key room wall torch lit: ${KEYROOM_TORCHES[krTarget.index].id}`,
+      });
+      return {
+        action: 'light_keyroom_torch',
+        detail: `Lit key room wall torch (${KEYROOM_TORCHES[krTarget.index].label})`,
+      };
+    }
+    if (
+      krTarget?.kind === 'keyroom_key' &&
+      (!opts?.canTakeTool || s.tools.inventory.key.everPickedUp || opts.canTakeTool('key'))
+    ) {
+      sim.performAction({ kind: 'action', action: 'take_key', targetStateId: 'keyroom_trap_active' });
+      s.tools.doorSealMessages = [];
+      stepToolSystem(s.tools, 0, pos, n.eyeHeightM, isBright);
+      return { action: 'take_key', detail: 'Took tomb key — room trap triggered' };
+    }
   }
 
   // 0b. Unlit oil lighting with a hand-held lit torch (Ruling 538rh / 494qy, 538ri 2f, 538rj item 5 / 494rl):
@@ -1428,43 +1479,48 @@ function pressLive(
   const m = s.mechanisms;
   const dist2d = (tx: number, tz: number) => Math.hypot(tx - pos[0], tz - pos[2]);
 
-  // 4c. Area 3 (Entry Ramp), hand play (Ruling 538ly). One press does the nearest thing in reach: the walker's own
-  //     lit torch lights the brazier or one wall torch (SP14: by touch), or the pry bar presses the raised stone
-  //     from beside it, which spends the trap (state table, clear_dart_trap).
+  // 4c. Area 3 (Entry Ramp), shared target picker (Ruling 538ly + Order 420 F04):
+  //     exact same target as liveInteractionPrompts (desktop requires target in view).
   if (s.areaId === RAMP_AREA_ID && !m.escapeActive) {
-    const hasFlame = rampWalkerHasFlame(s);
-    const handWantsFlame = by != null && handMatchesAction(s, by.hand, 'light_ramp_brazier');
-    const handWantsPrybar = by != null && handMatchesAction(s, by.hand, 'press_dart_stone_prybar');
-    let best: { kind: 'brazier' | 'torch' | 'stone'; index: number; d: number; matchesHand: boolean } | null = null;
-    const offer = (kind: 'brazier' | 'torch' | 'stone', index: number, d: number, reach: number) => {
-      if (d > reach) return;
-      const matchesHand = kind === 'stone' ? handWantsPrybar : handWantsFlame;
-      if (!best || (matchesHand && !best.matchesHand) || (matchesHand === best.matchesHand && d < best.d)) {
-        best = { kind, index, d, matchesHand };
+    let hit: { kind: 'ramp_brazier' | 'ramp_wall_torch' | 'ramp_trap_stone'; index?: number } | null = null;
+    if (!by) {
+      const picked = pickRampTarget(s, false);
+      if (picked) hit = { kind: picked.kind as 'ramp_brazier' | 'ramp_wall_torch' | 'ramp_trap_stone', index: picked.index };
+    } else {
+      const hasFlame = rampWalkerHasFlame(s);
+      const handWantsFlame = handMatchesAction(s, by.hand, 'light_ramp_brazier');
+      const handWantsPrybar = handMatchesAction(s, by.hand, 'press_dart_stone_prybar');
+      let best: { kind: 'ramp_brazier' | 'ramp_wall_torch' | 'ramp_trap_stone'; index?: number; d: number; matchesHand: boolean } | null = null;
+      const offer = (kind: 'ramp_brazier' | 'ramp_wall_torch' | 'ramp_trap_stone', index: number | undefined, d: number, reach: number) => {
+        if (d > reach) return;
+        const matchesHand = kind === 'ramp_trap_stone' ? handWantsPrybar : handWantsFlame;
+        if (!best || (matchesHand && !best.matchesHand) || (matchesHand === best.matchesHand && d < best.d)) {
+          best = { kind, index, d, matchesHand };
+        }
+      };
+      if (hasFlame && !m.rampBrazierLit) {
+        offer('ramp_brazier', 0, dist2d(RAMP_BRAZIER.centre[0], RAMP_BRAZIER.centre[2]), RAMP_FIRE_LIGHT_REACH_M);
       }
-    };
-    if (hasFlame && !m.rampBrazierLit) {
-      offer('brazier', 0, dist2d(RAMP_BRAZIER.centre[0], RAMP_BRAZIER.centre[2]), RAMP_FIRE_LIGHT_REACH_M);
+      if (hasFlame) {
+        RAMP_WALL_TORCHES.forEach((t, i) => {
+          if (!m.rampWallTorchesLit[i]) offer('ramp_wall_torch', i, dist2d(t.centre[0], t.centre[2]), RAMP_FIRE_LIGHT_REACH_M);
+        });
+      }
+      if (!m.dartStonePressed && isToolWithWalker(s.tools.inventory.prybar, false) && !isOnRampTrapStone(pos[0], pos[2])) {
+        offer('ramp_trap_stone', 0, dist2d(RAMP_TRAP_STONE.centre[0], RAMP_TRAP_STONE.centre[2]), RAMP_TRAP_PRYBAR_REACH_M);
+      }
+      hit = best;
     }
-    if (hasFlame) {
-      RAMP_WALL_TORCHES.forEach((t, i) => {
-        if (!m.rampWallTorchesLit[i]) offer('torch', i, dist2d(t.centre[0], t.centre[2]), RAMP_FIRE_LIGHT_REACH_M);
-      });
-    }
-    if (!m.dartStonePressed && isToolWithWalker(s.tools.inventory.prybar, false) && !isOnRampTrapStone(pos[0], pos[2])) {
-      offer('stone', 0, dist2d(RAMP_TRAP_STONE.centre[0], RAMP_TRAP_STONE.centre[2]), RAMP_TRAP_PRYBAR_REACH_M);
-    }
-    const hit = best as { kind: 'brazier' | 'torch' | 'stone'; index: number; d: number; matchesHand: boolean } | null;
-    if (hit?.kind === 'brazier') {
+    if (hit?.kind === 'ramp_brazier') {
       sim.performAction({ kind: 'action', action: 'light_ramp_brazier', targetStateId: 'ramp_brazier_lit' });
       return { action: 'light_ramp_brazier', detail: 'Lit the ramp brazier' };
     }
-    if (hit?.kind === 'torch') {
+    if (hit?.kind === 'ramp_wall_torch' && hit.index !== undefined) {
       m.rampWallTorchesLit[hit.index] = true;
       const lit = m.rampWallTorchesLit.filter(Boolean).length;
       return { action: 'light_ramp_wall_torch', detail: `Lit ramp wall torch ${hit.index + 1} (${lit} of 3 lit)` };
     }
-    if (hit?.kind === 'stone') {
+    if (hit?.kind === 'ramp_trap_stone') {
       sim.performAction({ kind: 'action', action: 'press_dart_stone_prybar' });
       return { action: 'press_dart_stone_prybar', detail: 'Pressed the raised stone with the pry bar — darts spent' };
     }
@@ -1510,16 +1566,13 @@ function pressLive(
 
   if (s.areaId === '5') {
     if (!by) {
-      const basinDist = dist2d(-1.75, -55.2);
-      const chainDist = dist2d(1.8, -55.4);
-      const canLightBasin = !m.bridgeOilBasinLit && hasHeldLitTorch(s) && basinDist < 3.5;
-      const canPullChain = !m.bridgeChainPulled && chainDist < 3.5;
-      if (canPullChain && (!canLightBasin || chainDist < basinDist)) {
+      const bridgeTarget = pickBridgeDesktopTarget(s);
+      if (bridgeTarget?.kind === 'bridge_chain') {
         resetBridgeBrinkSoftStop(sim);
         sim.performAction({ kind: 'action', action: 'pull_bridge_chain', targetStateId: 'bridge_extended' });
         return { action: 'pull_bridge_chain', detail: 'Pulled blade bridge chain' };
       }
-      if (canLightBasin) {
+      if (bridgeTarget?.kind === 'bridge_oil') {
         resetBridgeBrinkSoftStop(sim);
         sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
         return { action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' };
@@ -1558,48 +1611,35 @@ function pressLive(
     return { action: 'pull_prybar_from_gears', detail: 'Pulled pry bar free of gears' };
   }
 
-  // 8. Area 7 (Gallery): pry-bar hits on giant scorpion and wall torches (SP18; Ruling 538tg & Order 291 on desktop)
-  if (s.areaId === '7' && m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive) {
-    if (!by) {
-      const target = chooseDesktopGalleryTarget(s);
-      if (target.kind === 'torch') {
-        sim.performAction({ kind: 'action', action: 'light_gallery_torches', torchIndices: [target.torch.index] });
-        return {
-          action: 'light_gallery_torch',
-          detail: `Lit gallery wall torch (${target.torch.side} pillar ${target.torch.pillarNumber})`,
-        };
+  // 8. Area 7 (Gallery): shared target picker on desktop (Order 420 + SP18 + Ruling 538tg + Order 291/303)
+  if (s.areaId === '7' && !by) {
+    const gTarget = pickGalleryDesktopTarget(s, n.eyeHeightM, SCORPION_DESKTOP_STRIKE_TEXT);
+    if (gTarget?.kind === 'gallery_wall_torch' && gTarget.index !== undefined) {
+      const t = GALLERY_TORCHES[gTarget.index];
+      sim.performAction({ kind: 'action', action: 'light_gallery_torches', torchIndices: [t.index] });
+      return {
+        action: 'light_gallery_torch',
+        detail: `Lit gallery wall torch (${t.side} pillar ${t.pillarNumber})`,
+      };
+    }
+    if (gTarget?.kind === 'gallery_scorpion') {
+      const ok = sim.performAction({ kind: 'action', action: 'strike_scorpion' });
+      if (!ok) return { action: 'strike_scorpion_blocked', detail: 'Missing: prybar' };
+      if (m.scorpionDefeated) {
+        sim.performAction({ kind: 'action', action: 'transition_state', targetStateId: 'gallery_scorpion_defeated' });
       }
-      if (canDesktopStrikeScorpion(s)) {
-        // Order 303: when a strike would be blocked anyway (no pry bar) and an unlit wall torch is within reach
-        // with a lit torch carried, let E light the wall torch; a possible strike still wins when carrying the pry bar.
-        const prybarLoc = s.tools.inventory.prybar.location;
-        const hasPrybar = prybarLoc === 'main_hand' || prybarLoc === 'other_hand' || prybarLoc === 'rides_at';
-        if (!hasPrybar && hasCarriedLitTorch(s)) {
-          const fallbackTorch = findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, GALLERY_TORCH_REACH_M);
-          if (fallbackTorch) {
-            sim.performAction({ kind: 'action', action: 'light_gallery_torches', torchIndices: [fallbackTorch.index] });
-            return {
-              action: 'light_gallery_torch',
-              detail: `Lit gallery wall torch (${fallbackTorch.side} pillar ${fallbackTorch.pillarNumber})`,
-            };
-          }
-        }
-        const ok = sim.performAction({ kind: 'action', action: 'strike_scorpion' });
-        if (!ok) return { action: 'strike_scorpion_blocked', detail: 'Missing: prybar' };
-        if (m.scorpionDefeated) {
-          sim.performAction({ kind: 'action', action: 'transition_state', targetStateId: 'gallery_scorpion_defeated' });
-        }
-        return {
-          action: 'strike_scorpion',
-          detail: m.scorpionDefeated
-            ? 'Defeated giant scorpion'
-            : `Struck giant scorpion (${m.scorpionHitsTaken}/${m.scorpionHitsRequired})`,
-        };
-      }
-    } else if (dist2d(m.scorpionPosition[0], m.scorpionPosition[2]) < 4.2) {
+      return {
+        action: 'strike_scorpion',
+        detail: m.scorpionDefeated
+          ? 'Defeated giant scorpion'
+          : `Struck giant scorpion (${m.scorpionHitsTaken}/${m.scorpionHitsRequired})`,
+      };
+    }
+  } else if (s.areaId === '7' && by) {
+    if (m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive && dist2d(m.scorpionPosition[0], m.scorpionPosition[2]) < 4.2) {
       const scorpionDist = dist2d(m.scorpionPosition[0], m.scorpionPosition[2]);
       const nearTorch = hasCarriedLitTorch(s)
-        ? findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, GALLERY_TORCH_REACH_M)
+        ? findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, 3.2)
         : null;
       const torchCloser = nearTorch !== null && Math.hypot(pos[0] - nearTorch.x, pos[2] - nearTorch.z) < scorpionDist;
       const prybarLoc = s.tools.inventory.prybar.location;
@@ -1620,15 +1660,15 @@ function pressLive(
         };
       }
     }
-  }
-  if (s.areaId === '7' && hasCarriedLitTorch(s)) {
-    const nearest = findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, GALLERY_TORCH_REACH_M);
-    if (nearest) {
-      sim.performAction({ kind: 'action', action: 'light_gallery_torches', torchIndices: [nearest.index] });
-      return {
-        action: 'light_gallery_torch',
-        detail: `Lit gallery wall torch (${nearest.side} pillar ${nearest.pillarNumber})`,
-      };
+    if (hasCarriedLitTorch(s)) {
+      const nearest = findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, GALLERY_TORCH_REACH_M);
+      if (nearest) {
+        sim.performAction({ kind: 'action', action: 'light_gallery_torches', torchIndices: [nearest.index] });
+        return {
+          action: 'light_gallery_torch',
+          detail: `Lit gallery wall torch (${nearest.side} pillar ${nearest.pillarNumber})`,
+        };
+      }
     }
   }
 
@@ -2036,42 +2076,33 @@ export function liveInteractionPrompts(
   }
 
   if (state.areaId === RAMP_AREA_ID && !m.escapeActive) {
-    const near = (x: number, z: number, reach: number) => Math.hypot(x - w.x, z - w.z) <= reach;
-    if (rampWalkerHasFlame(state)) {
-      const [bx, , bz] = RAMP_BRAZIER.centre;
-      if (!m.rampBrazierLit && near(bx, bz, RAMP_FIRE_LIGHT_REACH_M)) {
-        if (!inSession) {
-          addDesktopCentered('torch', 'E: Light brazier');
-        } else {
+    if (!inSession) {
+      // Order 420 (F04): desktop uses the exact same shared target picker as interactLive,
+      // so off-screen props (e.g. ramp brazier behind/off-screen) never prompt.
+      const rampTarget = pickRampTarget(state, false);
+      if (rampTarget) {
+        addDesktopCentered(rampTarget.thing, rampTarget.promptText);
+      }
+    } else {
+      const near = (x: number, z: number, reach: number) => Math.hypot(x - w.x, z - w.z) <= reach;
+      if (rampWalkerHasFlame(state)) {
+        const [bx, , bz] = RAMP_BRAZIER.centre;
+        if (!m.rampBrazierLit && near(bx, bz, RAMP_FIRE_LIGHT_REACH_M)) {
           add('torch', 'E: Light brazier', bx, RAMP_BRAZIER.firePoint[1], bz);
         }
-      }
-      if (!inSession) {
-        if (
-          RAMP_WALL_TORCHES.some(
-            (t, i) => !m.rampWallTorchesLit[i] && near(t.centre[0], t.centre[2], RAMP_FIRE_LIGHT_REACH_M),
-          )
-        ) {
-          addDesktopCentered('torch', 'E: Light wall torch');
-        }
-      } else {
         RAMP_WALL_TORCHES.forEach((t, i) => {
           if (!m.rampWallTorchesLit[i] && near(t.centre[0], t.centre[2], RAMP_FIRE_LIGHT_REACH_M)) {
             add('torch', 'E: Light wall torch', t.centre[0], t.firePoint[1], t.centre[2]);
           }
         });
       }
-    }
-    const [sx, sy, sz] = RAMP_TRAP_STONE.centre;
-    if (
-      !m.dartStonePressed &&
-      isToolWithWalker(state.tools.inventory.prybar, false) &&
-      !isOnRampTrapStone(w.x, w.z) &&
-      near(sx, sz, RAMP_TRAP_PRYBAR_REACH_M)
-    ) {
-      if (!inSession) {
-        addDesktopCentered('prybar', 'E: Press stone with pry bar');
-      } else {
+      const [sx, sy, sz] = RAMP_TRAP_STONE.centre;
+      if (
+        !m.dartStonePressed &&
+        isToolWithWalker(state.tools.inventory.prybar, false) &&
+        !isOnRampTrapStone(w.x, w.z) &&
+        near(sx, sz, RAMP_TRAP_PRYBAR_REACH_M)
+      ) {
         add('prybar', 'E: Press stone with pry bar', sx, sy, sz);
       }
     }
@@ -2217,16 +2248,18 @@ export function liveInteractionPrompts(
     }
   } else if (state.areaId === '5') {
     if (!inSession) {
+      const bridgeTarget = pickBridgeDesktopTarget(state);
       const basinDist = Math.hypot(-1.75 - w.x, -55.2 - w.z);
       const chainDist = Math.hypot(1.8 - w.x, -55.4 - w.z);
       const canLightBasin = !m.bridgeOilBasinLit && hasHeldLitTorch(state) && basinDist < 3.5;
       const canPullChain = !m.bridgeChainPulled && chainDist < 3.5;
-      if (canPullChain && (!canLightBasin || chainDist < basinDist)) {
-        addDesktopCentered('prybar', 'E: Pull bridge chain');
-        if (canLightBasin) addDesktopCentered('torch', 'E: Light oil basin');
-      } else {
-        if (canLightBasin) addDesktopCentered('torch', 'E: Light oil basin');
-        if (canPullChain) addDesktopCentered('prybar', 'E: Pull bridge chain');
+      if (bridgeTarget) {
+        addDesktopCentered(bridgeTarget.thing, bridgeTarget.promptText);
+        if (bridgeTarget.kind === 'bridge_chain' && canLightBasin) {
+          addDesktopCentered('torch', 'E: Light oil basin');
+        } else if (bridgeTarget.kind === 'bridge_oil' && canPullChain) {
+          addDesktopCentered('prybar', 'E: Pull bridge chain');
+        }
       }
     } else {
       if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit) {
@@ -2263,42 +2296,35 @@ export function liveInteractionPrompts(
       });
     }
   } else if (state.areaId === '6') {
-    if (m.keyRoomTrapActive && !m.keyRoomGearsJammed) {
-      if (!inSession && Math.hypot(-1.9 - w.x, -68.8 - w.z) < 3.5) {
-        addDesktopCentered('prybar', 'E: Jam gears with pry bar', 0.25);
-      } else {
-        const beforeLen = out.length;
-        add('prybar', 'E: Jam gears with pry bar', -2.45, -1.95, -68.8, 6.5);
-        if (out.length > beforeLen) out[out.length - 1].maxDisplayDistanceM = 6.5;
-      }
-    }
     const keyRoomLeavePrybarReminder =
       m.keyRoomGearsJammed &&
       m.keyRoomDoorsLockedOpen &&
       m.keyRoomDoorDropProgress <= 0 &&
       state.tools.inventory.prybar.location === 'gear_recess';
     const keyRoomGearDist = Math.hypot(-1.9 - w.x, -68.8 - w.z);
-    if (keyRoomLeavePrybarReminder) {
-      if (!inSession) {
-        if (keyRoomGearDist < 3.5 && !emittedDesktopKeyRoomTakePrybar) {
-          addDesktopCentered('prybar', KEYROOM_TAKE_PRYBAR_DESKTOP_TEXT, 0.25);
+    if (!inSession) {
+      // Order 420 (F07) + Order 421 (F08): desktop uses the shared target picker as interactLive,
+      // without duplicating the F08 jammed pry bar prompt already emitted at prompts[0].
+      if (!emittedDesktopKeyRoomTakePrybar) {
+        const krTarget = pickKeyRoomDesktopTarget(state, eyeHeightM, KEYROOM_TAKE_PRYBAR_DESKTOP_TEXT);
+        if (krTarget) {
+          addDesktopCentered(krTarget.thing, krTarget.promptText, 0.25);
+        } else if (m.keyRoomTrapActive && !m.keyRoomGearsJammed) {
+          const beforeLen = out.length;
+          add('prybar', 'E: Jam gears with pry bar', -2.45, -1.95, -68.8, 6.5);
+          if (out.length > beforeLen) out[out.length - 1].maxDisplayDistanceM = 6.5;
         }
-      } else if (keyRoomGearDist <= 3.5) {
+      }
+    } else {
+      if (m.keyRoomTrapActive && !m.keyRoomGearsJammed) {
+        const beforeLen = out.length;
+        add('prybar', 'E: Jam gears with pry bar', -2.45, -1.95, -68.8, 6.5);
+        if (out.length > beforeLen) out[out.length - 1].maxDisplayDistanceM = 6.5;
+      }
+      if (keyRoomLeavePrybarReminder && keyRoomGearDist <= 3.5) {
         add('prybar', KEYROOM_TAKE_PRYBAR_CONTROLLER_TEXT, -2.45, -1.95, -68.8);
       }
-    }
-    const wallTorch = !m.escapeActive ? keyRoomWallTorchInReach(state, inSession) : -1;
-    if (!inSession && wallTorch >= 0) {
-      addDesktopCentered('torch', 'E: Light wall torch', 0.25);
-    } else {
-      if (!inSession && keyRoomSide(w.z) === 1 && state.tools.inventory.key.location === 'pedestal') {
-        const kp = state.tools.positions.key;
-        if (Math.hypot(kp[0] - w.x, kp[2] - w.z) <= 2.5) {
-          addDesktopCentered('key', 'E: Take the tomb key', 0.25);
-        } else {
-          add('key', 'E: Take the tomb key', kp[0], kp[1] + 0.35, kp[2]);
-        }
-      }
+      const wallTorch = !m.escapeActive ? keyRoomWallTorchInReach(state, inSession) : -1;
       if (wallTorch >= 0) {
         const flame = KEYROOM_TORCHES[wallTorch].flamePos;
         add('torch', 'E: Light wall torch', flame[0], Math.min(flame[1], w.y + eyeHeightM + 0.05), flame[2]);
@@ -2386,14 +2412,15 @@ export function liveInteractionPrompts(
           emitScorpionNote(missingText);
         }
       } else if (!inSession) {
-        // Order 291 B: desktop strike line shows from every spot where a swing can land (canDesktopStrikeScorpion),
-        // and middle range shows a lead-in line ("Move closer and strike with the pry bar").
-        if (canDesktopStrikeScorpion(state)) {
-          addDesktopCentered('prybar', SCORPION_DESKTOP_STRIKE_TEXT);
+        // Order 420 + Order 291 B: desktop strike vs wall-torch line uses the exact same shared target picker
+        // as interactLive so prompt and E never disagree.
+        const gTarget = pickGalleryDesktopTarget(state, eyeHeightM, SCORPION_DESKTOP_STRIKE_TEXT);
+        if (gTarget?.kind === 'gallery_scorpion') {
+          addDesktopCentered('prybar', gTarget.promptText);
         } else if (
+          gTarget?.kind !== 'gallery_wall_torch' &&
           distToScorpion >= DESKTOP_SCORPION_STRIKE_REACH_M &&
-          distToScorpion < SCORPION_APPROACH_PROMPT_REACH_M &&
-          chooseDesktopGalleryTarget(state).kind !== 'torch'
+          distToScorpion < SCORPION_APPROACH_PROMPT_REACH_M
         ) {
           emitScorpionNote(SCORPION_APPROACH_STRIKE_TEXT);
         }
@@ -2433,7 +2460,14 @@ export function liveInteractionPrompts(
         }
       }
     }
-    if (hasCarriedLitTorch(state)) {
+    if (!inSession) {
+      // Order 420: desktop Gallery wall-torch vs scorpion prompt uses the exact same shared target picker
+      // as interactLive, with GALLERY_TORCH_REACH_M = 4.2 so all 16 wall torches prompt from the centre aisle.
+      const gTarget = pickGalleryDesktopTarget(state, eyeHeightM, SCORPION_DESKTOP_STRIKE_TEXT);
+      if (gTarget?.kind === 'gallery_wall_torch') {
+        addDesktopCentered('torch', gTarget.promptText);
+      }
+    } else if (hasCarriedLitTorch(state)) {
       const nearest = findNearestUnlitGalleryTorch(w.x, w.z, m.galleryTorchesLit, GALLERY_TORCH_REACH_M);
       const scorpionActive = m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive;
       const prybarLoc = state.tools.inventory.prybar.location;
@@ -2441,18 +2475,12 @@ export function liveInteractionPrompts(
       const suppressWallTorchForStrike =
         scorpionActive &&
         prybarCarried &&
-        (!inSession
-          ? canDesktopStrikeScorpion(state)
-          : nearest !== null &&
-            Math.hypot(m.scorpionPosition[0] - w.x, m.scorpionPosition[2] - w.z) <= 3.5 &&
-            Math.hypot(w.x - nearest.x, w.z - nearest.z) >=
-              Math.hypot(m.scorpionPosition[0] - w.x, m.scorpionPosition[2] - w.z));
+        nearest !== null &&
+        Math.hypot(m.scorpionPosition[0] - w.x, m.scorpionPosition[2] - w.z) <= 3.5 &&
+        Math.hypot(w.x - nearest.x, w.z - nearest.z) >=
+          Math.hypot(m.scorpionPosition[0] - w.x, m.scorpionPosition[2] - w.z);
       if (!m.escapeActive && nearest && !suppressWallTorchForStrike) {
-        if (!inSession) {
-          addDesktopCentered('torch', 'E: Light wall torch');
-        } else {
-          add('torch', 'E: Light wall torch', nearest.x, Math.min(nearest.firePoint[1], w.y + eyeHeightM + 0.05), nearest.z);
-        }
+        add('torch', 'E: Light wall torch', nearest.x, Math.min(nearest.firePoint[1], w.y + eyeHeightM + 0.05), nearest.z);
       }
     }
     // Order 330: the pry-bar reminder never replaces an active line for an action that works right now

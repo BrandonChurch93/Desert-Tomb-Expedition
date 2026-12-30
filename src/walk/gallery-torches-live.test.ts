@@ -85,7 +85,7 @@ describe('Gallery of Kings wall torches — ordinary play (SP5 / SP18)', () => {
 
   it('lights the nearest unlit wall torch via desktop interactLive and updates prompt', () => {
     const t0 = GALLERY_TORCHES[0]; // left pillar 2: x = -3.4
-    const sim = gallerySim(t0.x + GALLERY_TORCH_REACH_M - 0.5, t0.z, { carryTorch: true, lit: true });
+    const sim = gallerySim(t0.x + 2.0, t0.z + 1.2, { carryTorch: true, lit: true });
 
     const beforePrompts = liveInteractionPrompts(sim.state, live.eyeHeightM);
     expect(beforePrompts.some((p) => p.text === 'E: Light wall torch')).toBe(true);
@@ -105,8 +105,8 @@ describe('Gallery of Kings wall torches — ordinary play (SP5 / SP18)', () => {
     expect(rightPillar7.side).toBe('right');
     expect(rightPillar7.pillarNumber).toBe(7);
 
-    // Stand near right pillar 7 (z = -90.4, well south of the z <= -94.85 walk trigger)
-    const sim = gallerySim(rightPillar7.x - 1.5, rightPillar7.z, { carryTorch: true, lit: true });
+    // Stand approaching right pillar 7 (in view, z = -89.2, well south of the z <= -94.85 walk trigger)
+    const sim = gallerySim(rightPillar7.x - 1.5, rightPillar7.z + 1.2, { carryTorch: true, lit: true });
     expect(sim.state.mechanisms.scorpionEmerged).toBe(false);
 
     const res = interactLive(sim, live);
@@ -145,7 +145,8 @@ describe('Gallery of Kings wall torches — ordinary play (SP5 / SP18)', () => {
 
     for (const t of GALLERY_TORCHES) {
       sim.state.walker.x = t.side === 'left' ? t.x + 1.2 : t.x - 1.2;
-      sim.state.walker.z = t.z;
+      sim.state.walker.z = t.z + 1.0;
+      sim.state.walker.yaw = 0;
       const r = interactLive(sim, live);
       expect(r.action).toBe('light_gallery_torch');
       expect(sim.state.mechanisms.galleryTorchesLit[t.index]).toBe(true);
