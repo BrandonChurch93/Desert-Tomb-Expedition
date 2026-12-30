@@ -49,7 +49,7 @@ describe('Order 330: Gallery wall-torch prompt outranks pry-bar reminder', () =>
 
     expect(promptLines(s, 'desktop')).toEqual(['E: Light wall torch']);
     expect(promptLines(s, 'controller')).toEqual(['Pull trigger or touch torch to wall torch.']);
-    expect(promptLines(s, 'hand')).toEqual(['Touch torch to wall torch.']);
+    expect(promptLines(s, 'hand')).toEqual(['Pinch to light wall torch']);
 
     // Pressing E lights that wall torch, and once nothing else is usable at that spot, the pry-bar reminder shows
     const res = interactLive(sim, live);

@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import showcaseConfig from '../../config/showcase.json';
 import { WalkSimulation } from './simulation';
+import { wrapFloatingMessageLines } from '../hands/tools';
 import {
   formatSessionInteractionPrompt,
   interactLive,
@@ -9,7 +10,6 @@ import {
   KEYROOM_GEARS_CONTROLLER_TEXT,
   KEYROOM_GEARS_HAND_TEXT,
   WALL_TORCH_CONTROLLER_TEXT,
-  WALL_TORCH_HAND_TEXT,
 } from './live-step';
 
 const nums = liveNumbers(showcaseConfig);
@@ -88,6 +88,16 @@ describe('Order 396: Blade Bridge, Key Room, and Gallery controller usability & 
       formatSessionInteractionPrompt(m, true, 'hand').text,
     );
     expect(controllerPrompts).toContain(WALL_TORCH_CONTROLLER_TEXT);
-    expect(handPrompts).toContain(WALL_TORCH_HAND_TEXT);
+    expect(handPrompts).toContain('Pinch to light wall torch');
+  });
+
+  it('Order 409: long headset prompts wrap cleanly into two balanced lines so neither eye clips the text', () => {
+    for (const line of [KEYROOM_GEARS_CONTROLLER_TEXT, WALL_TORCH_CONTROLLER_TEXT]) {
+      const wrapped = wrapFloatingMessageLines(line);
+      expect(wrapped.length).toBe(2);
+      for (const part of wrapped) {
+        expect(part.length).toBeLessThanOrEqual(25);
+      }
+    }
   });
 });

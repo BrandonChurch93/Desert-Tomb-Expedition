@@ -124,6 +124,8 @@ export interface BurialUnitResult {
   readonly chamberReady: Promise<LoadedBurialChamber | null>;
   /** Resolves once the instanced Point 17 Burial scarabs have mounted (browser or injected io; null in Node). */
   readonly scarabsReady?: Promise<BurialScarabsHandle | null>;
+  /** Order 393: sarcophagus lid and hidden-ancestor interior meshes first revealed at burial_unlocked. */
+  readonly getUnlockWarmupTargets?: () => THREE.Object3D[];
 }
 
 /**
@@ -918,6 +920,32 @@ export function buildBurialUnit(options: BurialBuildOptions = {}): BurialUnitRes
     getBudgetStats: () => ({ ...budgetStats }),
     chamberReady,
     scarabsReady,
+    getUnlockWarmupTargets: () => {
+      const targets: THREE.Object3D[] = [];
+      const seen = new Set<THREE.Object3D>();
+      const addRoot = (root: THREE.Object3D | null | undefined): void => {
+        if (!root) return;
+        root.traverse((obj) => {
+          if (obj.userData?.colliderHelper === true) return;
+          const m = obj as THREE.Mesh;
+          if (!m.geometry || !m.material) return;
+          if (seen.has(obj)) return;
+          seen.add(obj);
+          targets.push(obj);
+        });
+      };
+      addRoot(built.sarcophagusLid);
+      addRoot(built.maskGroup);
+      if (loadedMask) addRoot(loadedMask.root);
+      if (loadedMummy) {
+        addRoot(loadedMummy.mummy.root);
+        addRoot(loadedMummy.garlands.root);
+      }
+      addRoot(group.getObjectByName(BURIAL_GARLANDS_LOADED_NAME));
+      addRoot(group.getObjectByName('burial_mummy_garlands_and_beads'));
+      addRoot(group.getObjectByName('burial_mask_gold_neck'));
+      return targets;
+    },
   };
 }
 

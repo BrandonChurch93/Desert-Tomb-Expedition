@@ -95,6 +95,27 @@ export function findNearestUnlitGalleryTorch(
   return best;
 }
 
+export function isWithinGalleryTorchTouch(
+  handWorldPos: Vec3,
+  t: GalleryTorchSpec,
+  touchRadiusM = GALLERY_TORCH_TOUCH_RADIUS_M,
+): boolean {
+  const d3 = Math.hypot(
+    handWorldPos[0] - t.firePoint[0],
+    handWorldPos[1] - t.firePoint[1],
+    handWorldPos[2] - t.firePoint[2],
+  );
+  if (d3 <= touchRadiusM) return true;
+  // Order 391: Gallery wall torches sit 2.5 m above the floor (y = -1.0, bracket y = -1.5) beside plinths.
+  // Allow a raised lit torch (shoulder/head height, y >= -2.15, never waist-height walk-by at y = -2.6)
+  // within 0.95 m horizontally of the torch bracket to light it naturally in tracked-hands VR.
+  return (
+    Math.hypot(handWorldPos[0] - t.x, handWorldPos[2] - t.z) <= 0.95 &&
+    handWorldPos[1] >= t.y - 0.65 &&
+    handWorldPos[1] <= t.firePoint[1] + 0.65
+  );
+}
+
 /**
  * SP18: in XR, touching a Gallery wall torch's flame point with a hand holding the lit torch lights it directly.
  */
@@ -107,15 +128,16 @@ export function tryTouchLightGalleryTorch(
   if (s.areaId !== '7' || !s.tools.inventory.torch.lit) return null;
   const m = s.mechanisms;
   let best: GalleryTorchSpec | null = null;
-  let bestDist = touchRadiusM;
+  let bestDist = Infinity;
   for (const t of GALLERY_TORCHES) {
     if (m.galleryTorchesLit[t.index]) continue;
+    if (!isWithinGalleryTorchTouch(handWorldPos, t, touchRadiusM)) continue;
     const d = Math.hypot(
       handWorldPos[0] - t.firePoint[0],
       handWorldPos[1] - t.firePoint[1],
       handWorldPos[2] - t.firePoint[2],
     );
-    if (d <= bestDist) {
+    if (d < bestDist) {
       bestDist = d;
       best = t;
     }
@@ -614,16 +636,29 @@ export function rayIntersectsBox(
 }
 
 /**
- * Ruling 538rw: true when either the walker's head forward ray or the pressing controller's forward ray
- * intersects the golden burial mask's own existing bounds (`BURIAL_MASK.centre`, `BURIAL_MASK.boundsSize`).
+ * Ruling 538rw + Order 396: true when either the walker's head forward ray or the pressing controller's forward ray
+ * intersects the golden burial mask's bounds OR faces the mask within a natural forward cone (~31 deg horizontal,
+ * not aimed straight up at the ceiling), so level dais-front trigger presses work while stray presses facing away do not.
  */
+function facesBurialMaskCone(origin: Vec3, dir: Vec3): boolean {
+  if (dir[1] > 0.35) return false;
+  const toX = BURIAL_MASK.centre[0] - origin[0];
+  const toZ = BURIAL_MASK.centre[2] - origin[2];
+  const toLen = Math.hypot(toX, toZ);
+  const dirLen = Math.hypot(dir[0], dir[2]);
+  if (toLen < 1e-4 || dirLen < 1e-4) return false;
+  return (toX * dir[0] + toZ * dir[2]) / (toLen * dirLen) >= 0.85;
+}
+
 export function pointsAtBurialMask(state: FullWalkState, by?: LiveHand): boolean {
   const w = state.walker;
   const cosPitch = Math.cos(w.pitch);
   const headOrigin: Vec3 = [w.x, w.eyeY, w.z];
   const headDir: Vec3 = [-Math.sin(w.yaw) * cosPitch, Math.sin(w.pitch), -Math.cos(w.yaw) * cosPitch];
   if (rayIntersectsBox(headOrigin, headDir, BURIAL_MASK.centre, BURIAL_MASK.boundsSize)) return true;
+  if (facesBurialMaskCone(headOrigin, headDir)) return true;
   if (by?.forward && rayIntersectsBox(by.at, by.forward, BURIAL_MASK.centre, BURIAL_MASK.boundsSize)) return true;
+  if (by?.forward && facesBurialMaskCone(by.at, by.forward)) return true;
   return false;
 }
 
@@ -991,7 +1026,17 @@ function handInWorldActionTouchRadius(s: FullWalkState, by: LiveHand): boolean {
   if (s.areaId === '4' && m.pillarsOilLit && !m.sunBeamHitsSeal && PILLARS_MIRRORS.some((mr, i) => !m.mirrorsAligned[i] && (distToBox3d(mr.centre, mr.size, at) <= HAND_REACH_M || dist3d(at, mr.centre) <= 0.7))) return true;
   if (s.areaId === '5' && !m.bridgeChainPulled && (distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, at) <= (by.useOnly ? 0.95 : HAND_REACH_M) || (by.useOnly && Math.hypot(1.8 - pos[0], -55.4 - pos[2]) <= 1.4))) return true;
   if (s.areaId === '6' && ((hasHeldLitTorch(s) && KEYROOM_TORCHES.some((t, i) => !m.keyRoomWallTorchesLit[i] && dist3d(at, t.flamePos) <= KEYROOM_WALL_TORCH_TOUCH_M)) || (m.keyRoomTrapActive && !m.keyRoomGearsJammed && ((by.useOnly && isToolWithWalker(s.tools.inventory.prybar, false) && Math.hypot(-1.9 - pos[0], -68.8 - pos[2]) < 2.2) || (s.tools.inventory.prybar.location === (by.hand === 'main' ? 'main_hand' : 'other_hand') && (dist3d(at, KEYROOM_GEAR_RECESS.largeGearCenter) <= KEYROOM_GEAR_RECESS.largeGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15 || dist3d(at, KEYROOM_GEAR_RECESS.smallGearCenter) <= KEYROOM_GEAR_RECESS.smallGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15)))) || (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && s.tools.inventory.prybar.location === 'gear_recess' && dist3d(at, s.tools.positions.prybar) <= KEYROOM_PRYBAR_PULL_HAND_REACH_M))) return true;
-  if (s.areaId === '7' && hasCarriedLitTorch(s) && GALLERY_TORCHES.some((t, i) => !m.galleryTorchesLit[i] && dist3d(at, [t.x, t.y, t.z]) <= GALLERY_TORCH_TOUCH_RADIUS_M)) return true;
+  if (
+    s.areaId === '7' &&
+    ((hasCarriedLitTorch(s) && GALLERY_TORCHES.some((t, i) => !m.galleryTorchesLit[i] && isWithinGalleryTorchTouch(at, t))) ||
+      (m.scorpionEmerged &&
+        !m.scorpionDefeated &&
+        !m.escapeActive &&
+        (s.tools.inventory.prybar.location === 'main_hand' || s.tools.inventory.prybar.location === 'other_hand') &&
+        Math.hypot(m.scorpionPosition[0] - pos[0], m.scorpionPosition[2] - pos[2]) <= 3.5))
+  ) {
+    return true;
+  }
   return s.areaId === '8' && m.burialOilLit && ((!m.sarcophagusUnlocked && dist3d(at, BURIAL_SARCOPHAGUS.lockCentre) <= SARCOPHAGUS_LOCK_TOUCH_M) || (m.sarcophagusUnlocked && m.sarcophagusLidOpenProgress === 0 && distToBox3d(BURIAL_SARCOPHAGUS.boxCentre, BURIAL_SARCOPHAGUS.boxSize, at) <= HAND_REACH_M));
 }
 
@@ -1277,6 +1322,7 @@ function pressLive(
       }
       m.treasuryChestOpened = true;
       m.treasurySmallCreaturesScattered = true;
+      s.tools.doorSealMessages = [];
       return { action: 'pry_treasury_chest', detail: 'Pried open treasury chest' };
     }
     if (!m.treasuryJewelTaken && (!by || !by.useOnly)) {
@@ -1303,6 +1349,7 @@ function pressLive(
         };
       }
       s.mechanisms.treasuryWallBrushed = true;
+      s.tools.doorSealMessages = [];
       return { action: 'brush_treasury_wall', detail: 'Brushed dust off treasury relief wall' };
     }
   }
@@ -1391,16 +1438,23 @@ function pressLive(
   }
 
   if (s.areaId === '5') {
-    if (!by && !m.bridgeOilBasinLit && hasHeldLitTorch(s) && dist2d(-1.75, -55.2) < 3.5) {
-      sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
-      return { action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' };
-    }
-    if (
+    if (!by) {
+      const basinDist = dist2d(-1.75, -55.2);
+      const chainDist = dist2d(1.8, -55.4);
+      const canLightBasin = !m.bridgeOilBasinLit && hasHeldLitTorch(s) && basinDist < 3.5;
+      const canPullChain = !m.bridgeChainPulled && chainDist < 3.5;
+      if (canPullChain && (!canLightBasin || chainDist < basinDist)) {
+        sim.performAction({ kind: 'action', action: 'pull_bridge_chain', targetStateId: 'bridge_extended' });
+        return { action: 'pull_bridge_chain', detail: 'Pulled blade bridge chain' };
+      }
+      if (canLightBasin) {
+        sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
+        return { action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' };
+      }
+    } else if (
       !m.bridgeChainPulled &&
-      (by
-        ? distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, by.at) <= (by.useOnly ? 0.95 : HAND_REACH_M) ||
-          (by.useOnly && dist2d(1.8, -55.4) <= 1.4)
-        : dist2d(1.8, -55.4) < 3.5)
+      (distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, by.at) <= (by.useOnly ? 0.95 : HAND_REACH_M) ||
+        (by.useOnly && dist2d(1.8, -55.4) <= 1.4))
     ) {
       sim.performAction({ kind: 'action', action: 'pull_bridge_chain', targetStateId: 'bridge_extended' });
       return { action: 'pull_bridge_chain', detail: 'Pulled blade bridge chain' };
@@ -1469,9 +1523,8 @@ function pressLive(
       }
     } else if (dist2d(m.scorpionPosition[0], m.scorpionPosition[2]) < 4.2) {
       const scorpionDist = dist2d(m.scorpionPosition[0], m.scorpionPosition[2]);
-      const torchReach = 2.2;
       const nearTorch = hasCarriedLitTorch(s)
-        ? findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, torchReach)
+        ? findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, GALLERY_TORCH_REACH_M)
         : null;
       const torchCloser = nearTorch !== null && Math.hypot(pos[0] - nearTorch.x, pos[2] - nearTorch.z) < scorpionDist;
       const prybarLoc = s.tools.inventory.prybar.location;
@@ -1492,8 +1545,7 @@ function pressLive(
     }
   }
   if (s.areaId === '7' && hasCarriedLitTorch(s)) {
-    const reach = by ? 2.2 : GALLERY_TORCH_REACH_M;
-    const nearest = findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, reach);
+    const nearest = findNearestUnlitGalleryTorch(pos[0], pos[2], m.galleryTorchesLit, GALLERY_TORCH_REACH_M);
     if (nearest) {
       sim.performAction({ kind: 'action', action: 'light_gallery_torches', torchIndices: [nearest.index] });
       return {
@@ -1692,10 +1744,10 @@ export function formatSessionInteractionPrompt(
       text: BRIDGE_OIL_BASIN_TOUCH_TEXT,
     };
   }
-  if (msg.thing === 'torch' && msg.text === 'Light wall torch') {
+  if (msg.thing === 'torch' && msg.text === 'Light wall torch' && inputKind === 'controller') {
     return {
       ...msg,
-      text: inputKind === 'hand' ? WALL_TORCH_HAND_TEXT : WALL_TORCH_CONTROLLER_TEXT,
+      text: WALL_TORCH_CONTROLLER_TEXT,
     };
   }
   if (msg.thing === 'prybar') {
@@ -1961,7 +2013,7 @@ export function liveInteractionPrompts(
     const torch = state.tools.inventory.torch;
     if (torch.location === 'main_hand' || torch.location === 'other_hand') {
       const h = ironHolderInDesktopReach(w.x, w.z, reach.ironHolderDesktopReachM);
-      if (h && !(m.escapeActive && (h.id === 'holder_door_seal' || state.areaId === '2' || state.areaId === '9'))) {
+      if (h && !m.escapeActive) {
         addDesktopCentered('torch', 'Q: Stand torch in holder');
       }
     } else if (torch.location === 'door_seal_holder' || (torch.location === 'rides_at' && state.tools.torchHolderId !== null)) {
@@ -2006,25 +2058,50 @@ export function liveInteractionPrompts(
       TREASURY_CHEST_INTERACT_POS[1] - (w.y + RIDE_HEIGHT_M),
       TREASURY_CHEST_INTERACT_POS[2] - w.z,
     );
+    const heroChestActive = !m.treasuryChestOpened || !m.treasuryJewelTaken;
     if (chestDist3d <= TREASURY_CHEST_DESKTOP_REACH_M) {
-      if (!m.treasuryChestOpened) {
-        add('prybar', 'E: Pry open chest', TREASURY_CHEST_INTERACT_POS[0], -2.5, TREASURY_CHEST_INTERACT_POS[2], TREASURY_CHEST_DESKTOP_REACH_M);
-      } else if (!m.treasuryJewelTaken && !inSession) {
-        add('prybar', 'E: Take gold scorpion jewel', TREASURY_CHEST_INTERACT_POS[0], -2.5, TREASURY_CHEST_INTERACT_POS[2], TREASURY_CHEST_DESKTOP_REACH_M);
+      if (!inSession) {
+        if (!m.treasuryChestOpened) {
+          addDesktopCentered('prybar', 'E: Pry open chest');
+        } else if (!m.treasuryJewelTaken) {
+          addDesktopCentered('prybar', 'E: Take gold scorpion jewel');
+        }
+      } else if (!m.treasuryChestOpened) {
+        add(
+          'prybar',
+          'E: Pry open chest',
+          TREASURY_CHEST_INTERACT_POS[0] - 0.25,
+          Math.max(-2.15, w.y + eyeHeightM - 0.18),
+          TREASURY_CHEST_INTERACT_POS[2],
+          TREASURY_CHEST_DESKTOP_REACH_M,
+        );
       }
     }
     if (!m.treasuryWallBrushed) {
       const wallX = Math.max(6.25, Math.min(10.95, w.x));
-      add('brush', 'E: Brush carved wall', wallX, -2.2, -42.195);
+      if (!inSession) {
+        if (Math.hypot(wallX - w.x, -42.195 - w.z) <= 1.8) {
+          addDesktopCentered('brush', 'E: Brush carved wall');
+        }
+      } else {
+        add('brush', 'E: Brush carved wall', wallX, -2.2, -42.195);
+      }
     }
-    treasuryPropPrompts(state, add);
+    if (!heroChestActive || chestDist3d > TREASURY_CHEST_DESKTOP_REACH_M) {
+      treasuryPropPrompts(state, add);
+    }
   } else if (state.areaId === '5') {
     if (!inSession) {
-      if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit && Math.hypot(-1.75 - w.x, -55.2 - w.z) < 3.5) {
-        addDesktopCentered('torch', 'E: Light oil basin');
-      }
-      if (!m.bridgeChainPulled && Math.hypot(1.8 - w.x, -55.4 - w.z) < 3.5) {
+      const basinDist = Math.hypot(-1.75 - w.x, -55.2 - w.z);
+      const chainDist = Math.hypot(1.8 - w.x, -55.4 - w.z);
+      const canLightBasin = !m.bridgeOilBasinLit && hasHeldLitTorch(state) && basinDist < 3.5;
+      const canPullChain = !m.bridgeChainPulled && chainDist < 3.5;
+      if (canPullChain && (!canLightBasin || chainDist < basinDist)) {
         addDesktopCentered('prybar', 'E: Pull bridge chain');
+        if (canLightBasin) addDesktopCentered('torch', 'E: Light oil basin');
+      } else {
+        if (canLightBasin) addDesktopCentered('torch', 'E: Light oil basin');
+        if (canPullChain) addDesktopCentered('prybar', 'E: Pull bridge chain');
       }
     } else {
       if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit) {
@@ -2085,18 +2162,22 @@ export function liveInteractionPrompts(
         add('prybar', KEYROOM_TAKE_PRYBAR_CONTROLLER_TEXT, -1.9, -2.0, -68.8);
       }
     }
-    if (!inSession && keyRoomSide(w.z) === 1 && state.tools.inventory.key.location === 'pedestal') {
-      const kp = state.tools.positions.key;
-      if (Math.hypot(kp[0] - w.x, kp[2] - w.z) <= 2.5) {
-        addDesktopCentered('key', 'E: Take the tomb key', 0.25);
-      } else {
-        add('key', 'E: Take the tomb key', kp[0], kp[1] + 0.35, kp[2]);
+    const wallTorch = !m.escapeActive ? keyRoomWallTorchInReach(state, inSession) : -1;
+    if (!inSession && wallTorch >= 0) {
+      addDesktopCentered('torch', 'E: Light wall torch', 0.25);
+    } else {
+      if (!inSession && keyRoomSide(w.z) === 1 && state.tools.inventory.key.location === 'pedestal') {
+        const kp = state.tools.positions.key;
+        if (Math.hypot(kp[0] - w.x, kp[2] - w.z) <= 2.5) {
+          addDesktopCentered('key', 'E: Take the tomb key', 0.25);
+        } else {
+          add('key', 'E: Take the tomb key', kp[0], kp[1] + 0.35, kp[2]);
+        }
       }
-    }
-    const wallTorch = keyRoomWallTorchInReach(state, inSession);
-    if (wallTorch >= 0) {
-      const flame = KEYROOM_TORCHES[wallTorch].flamePos;
-      add('torch', 'E: Light wall torch', flame[0], flame[1], flame[2]);
+      if (wallTorch >= 0) {
+        const flame = KEYROOM_TORCHES[wallTorch].flamePos;
+        add('torch', 'E: Light wall torch', flame[0], flame[1], flame[2]);
+      }
     }
     // Order 291 + Order 330: short reminder when leaving the Key Room with the pry bar still in the gears,
     // shown only when no active action prompt is usable at this spot (desktop, controllers, and tracked hands).
@@ -2240,7 +2321,7 @@ export function liveInteractionPrompts(
             Math.hypot(m.scorpionPosition[0] - w.x, m.scorpionPosition[2] - w.z) <= 3.5 &&
             Math.hypot(w.x - nearest.x, w.z - nearest.z) >=
               Math.hypot(m.scorpionPosition[0] - w.x, m.scorpionPosition[2] - w.z));
-      if (nearest && !suppressWallTorchForStrike) {
+      if (!m.escapeActive && nearest && !suppressWallTorchForStrike) {
         if (!inSession) {
           addDesktopCentered('torch', 'E: Light wall torch');
         } else {
@@ -2506,8 +2587,8 @@ export function sessionPickupPrompts(
     add(
       'prybar',
       'Squeeze to take the gold scorpion jewel.',
-      TREASURY_CHEST_INTERACT_POS[0],
-      TREASURY_CHEST_INTERACT_POS[1] + 0.35,
+      TREASURY_CHEST_INTERACT_POS[0] - 0.25,
+      Math.max(TREASURY_CHEST_INTERACT_POS[1] + 0.55, w.y + eyeHeightM - 0.18),
       TREASURY_CHEST_INTERACT_POS[2],
     );
   } else if (state.areaId === '6' && keyRoomSide(w.z) === 1 && state.tools.inventory.key.location === 'pedestal') {
