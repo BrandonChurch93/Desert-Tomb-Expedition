@@ -129,8 +129,10 @@ describe('Order 369: warmupHeadsetAllAreas keeps real color/depth PSO masks and 
     const stepDeferred = (
       Engine.prototype as unknown as { stepDeferredEventWarmup: (cam: THREE.Camera) => void }
     ).stepDeferredEventWarmup;
-    for (let i = 0; i < 16; i++) {
+    for (let i = 0; i < 24; i++) {
       stepDeferred.call(fakeEngine, camera);
+      await Promise.resolve();
+      await Promise.resolve();
     }
 
     // 1. Never disabled colorMask/depthMask behind Three.js WebGLState

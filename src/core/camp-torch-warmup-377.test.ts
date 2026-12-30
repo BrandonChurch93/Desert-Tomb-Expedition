@@ -122,10 +122,9 @@ describe('Order 377: warmupHeadsetAllAreas pre-uploads hidden unlit camp torch f
     expect(flameGroup.visible).toBe(false);
     expect(flameMesh.visible).toBe(false);
 
-    // Order 402: Culled Area 4 Pillars mesh is also pre-drawn once into the 4x-MSAA headset
-    // warmup target via WARMUP_LAYER (1 << 30) to eliminate first-draw driver PSO stalls at
-    // Hall of Pillars / Key Room / Gallery entry, and its culled layers.mask === 0 is restored.
-    expect(pillarsLayerDuringRender).toBe(1 << 30);
+    // Culled Area 4 Pillars mesh must stay deferred (layers.mask === 0) during pre-Enter-VR
+    // warmup so Enter VR stays fast and interior rooms warm in post-entry slices.
+    expect(pillarsLayerDuringRender).toBe(0);
     expect(pillarsMesh.layers.mask).toBe(0);
   });
 });
