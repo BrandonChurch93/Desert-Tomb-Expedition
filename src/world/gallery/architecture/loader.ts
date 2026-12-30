@@ -380,7 +380,7 @@ vSandLocalPos = position;
 // Slide the thin inner sand lip (y < 0.048m) smoothly inward over the unoccluded lit flagstones
 // and float it slightly above y=0 so the feathered alpha apron blends over bright stone
 // while thicker drifts (y >= 0.048m) stay 100% opaque over the dark baked floor shadow.
-float sandLipT = smoothstep(0.048, 0.0, position.y) * smoothstep(0.30, 0.85, abs(position.x));
+float sandLipT = (1.0 - smoothstep(0.0, 0.048, position.y)) * smoothstep(0.30, 0.85, abs(position.x));
 transformed.x -= sign(position.x) * 0.54 * sandLipT;
 transformed.y = max(transformed.y, 0.005 * sandLipT);`,
       );
