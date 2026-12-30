@@ -53,7 +53,7 @@ const lines: string[] = [];
 const say = (line: string): void => { lines.push(line); console.log(`CAMPSWEEP ${line}`); };
 
 const ALL = buildLayoutColliders() as BoxCollider[];
-const STOPS = ALL.filter((c) => c.active && (c.category === 'wall' || c.category === 'obstacle'));
+const STOPS = ALL.filter((c) => c.active && !c.stepOver && (c.category === 'wall' || c.category === 'obstacle'));
 
 /** How far a round of RADIUS at [x, z] reaches into a box (respecting cornerRadius) in plan (0 or less: clear of it). The step's own turn of the box. */
 function reachInto(c: BoxCollider, x: number, z: number): number {
