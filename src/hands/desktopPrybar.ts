@@ -159,8 +159,10 @@ export function withDesktopMask<T>(
   const cloth = right.root.getObjectByName('explorer_cuff_canvas_right');
   const canvas = cloth instanceof Mesh && cloth.geometry.userData.explorerSleeveFitted ? cloth : null;
   const originalPanel = canvas?.geometry;
+  const prevSuppressRight = root.userData.suppressRightWallTuck;
   try {
     if (canvas) canvas.geometry = desktopSleevePanel(canvas);
+    root.userData.suppressRightWallTuck = true;
     root.position.copy(camera.position);
     root.quaternion.copy(camera.quaternion);
     root.visible = right.root.visible = mask.visible = true;
@@ -174,6 +176,8 @@ export function withDesktopMask<T>(
     root.updateWorldMatrix(true, true);
     return draw();
   } finally {
+    if (prevSuppressRight === undefined) delete root.userData.suppressRightWallTuck;
+    else root.userData.suppressRightWallTuck = prevSuppressRight;
     if (canvas && originalPanel) canvas.geometry = originalPanel;
     if (parent) parent.add(mask); else mask.removeFromParent();
     mask.position.copy(maskPosition); mask.rotation.copy(maskRotation); mask.visible = maskOn;
@@ -227,9 +231,13 @@ export function withDesktopHeldTools<T>(
   const leftCloth = leftMount ? left.root.getObjectByName('explorer_cuff_canvas_left') : null;
   const leftCanvas = leftCloth instanceof Mesh && leftCloth.geometry.userData.explorerSleeveFitted ? leftCloth : null;
   const leftOriginalPanel = leftCanvas?.geometry;
+  const prevSuppressLeft = root.userData.suppressLeftWallTuck;
+  const prevSuppressRight = root.userData.suppressRightWallTuck;
   try {
     if (rightCanvas) rightCanvas.geometry = desktopSleevePanel(rightCanvas);
     if (leftCanvas) leftCanvas.geometry = desktopSleevePanel(leftCanvas);
+    if (leftMount?.grip === 'mask') root.userData.suppressLeftWallTuck = true;
+    if (rightMount?.grip === 'mask') root.userData.suppressRightWallTuck = true;
     root.position.copy(camera.position);
     root.quaternion.copy(camera.quaternion);
     root.visible = true;
@@ -272,6 +280,10 @@ export function withDesktopHeldTools<T>(
     root.updateWorldMatrix(true, true);
     return draw();
   } finally {
+    if (prevSuppressLeft === undefined) delete root.userData.suppressLeftWallTuck;
+    else root.userData.suppressLeftWallTuck = prevSuppressLeft;
+    if (prevSuppressRight === undefined) delete root.userData.suppressRightWallTuck;
+    else root.userData.suppressRightWallTuck = prevSuppressRight;
     if (rightCanvas && rightOriginalPanel) rightCanvas.geometry = rightOriginalPanel;
     if (leftCanvas && leftOriginalPanel) leftCanvas.geometry = leftOriginalPanel;
     if (rightMount && rightSaved) {

@@ -2095,31 +2095,59 @@ export function buildExplorerHandsPair(options?: HandsBuildOptions): ExplorerHan
       setHeldMetalNightBlend(nb);
 
       syncDynamicStoneObstacles(this);
-      const rawLeft = computeHandWallTuck(
-        this.matrixWorld,
-        'left',
-        left.root.position.x,
-        left.root.position.y,
-        left.root.position.z,
-      );
-      const rawRight = computeHandWallTuck(
-        this.matrixWorld,
-        'right',
-        right.root.position.x,
-        right.root.position.y,
-        right.root.position.z,
-      );
+      const suppressLeft = this.userData?.suppressLeftWallTuck === true;
+      const suppressRight = this.userData?.suppressRightWallTuck === true;
+      const zeroTuck = {
+        tuck: 0,
+        forwardTuck: 0,
+        offsetX: 0,
+        offsetY: 0,
+        offsetZ: 0,
+        rotX: 0,
+        rotY: 0,
+        rotZ: 0,
+        minClearanceM: Infinity,
+        forwardClearanceM: Infinity,
+      };
+      const rawLeft = suppressLeft
+        ? zeroTuck
+        : computeHandWallTuck(
+            this.matrixWorld,
+            'left',
+            left.root.position.x,
+            left.root.position.y,
+            left.root.position.z,
+          );
+      const rawRight = suppressRight
+        ? zeroTuck
+        : computeHandWallTuck(
+            this.matrixWorld,
+            'right',
+            right.root.position.x,
+            right.root.position.y,
+            right.root.position.z,
+          );
       const [l, r] = enforceHandPairSeparation(
         rawLeft,
         rawRight,
         left.root.position.x,
         right.root.position.x,
       );
-      leftTuck.position.set(l.offsetX, l.offsetY, l.offsetZ);
-      leftTuck.rotation.set(l.rotX, l.rotY, l.rotZ);
+      if (suppressLeft) {
+        leftTuck.position.set(0, 0, 0);
+        leftTuck.rotation.set(0, 0, 0);
+      } else {
+        leftTuck.position.set(l.offsetX, l.offsetY, l.offsetZ);
+        leftTuck.rotation.set(l.rotX, l.rotY, l.rotZ);
+      }
 
-      rightTuck.position.set(r.offsetX, r.offsetY, r.offsetZ);
-      rightTuck.rotation.set(r.rotX, r.rotY, r.rotZ);
+      if (suppressRight) {
+        rightTuck.position.set(0, 0, 0);
+        rightTuck.rotation.set(0, 0, 0);
+      } else {
+        rightTuck.position.set(r.offsetX, r.offsetY, r.offsetZ);
+        rightTuck.rotation.set(r.rotX, r.rotY, r.rotZ);
+      }
     } else {
       leftTuck.position.set(0, 0, 0);
       leftTuck.rotation.set(0, 0, 0);
