@@ -81,7 +81,7 @@ describe('Headset session prompts never name keyboard keys or mouse', () => {
           s.tools.inventory.torch.location = 'other_hand'; s.tools.inventory.torch.lit = true;
           s.tools.inventory.prybar.location = 'main_hand';
         },
-        expectSubstring: 'jam gears with pry bar',
+        expectSubstring: 'Touch pry bar to gears',
       },
       {
         label: 'Area 6 Key Room pull pry bar free of gears',
