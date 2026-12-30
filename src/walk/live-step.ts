@@ -1137,6 +1137,9 @@ function pressLive(
     let bestDist = by ? HAND_REACH_M : DESKTOP_PICKUP_REACH_M;
     let beltId: ToolId | null = null;
     let beltDist = HAND_REACH_M;
+    const preferBeltPrybar =
+      (s.areaId === '6' && s.mechanisms.keyRoomTrapActive && !s.mechanisms.keyRoomGearsJammed) ||
+      (s.areaId === '7' && s.mechanisms.scorpionEmerged && !s.mechanisms.scorpionDefeated && !s.mechanisms.escapeActive);
     for (const id of ALL_TOOL_IDS) {
       const t = s.tools.inventory[id];
       if (t.location === 'camp_crate' && opts?.canTakeCampCrateTools && !opts.canTakeCampCrateTools()) {
@@ -1189,7 +1192,13 @@ function pressLive(
         ? Math.hypot(tp[0] - by.at[0], tp[1] - by.at[1], tp[2] - by.at[2])
         : Math.hypot(tp[0] - pos[0], tp[2] - pos[2]);
       if (isBelt) {
-        if (d < beltDist) { beltDist = d; beltId = id; }
+        if (preferBeltPrybar && id === 'prybar' && d < HAND_REACH_M) {
+          beltDist = -1;
+          beltId = 'prybar';
+        } else if (d < beltDist) {
+          beltDist = d;
+          beltId = id;
+        }
       } else if (d < bestDist) { bestDist = d; bestId = id; }
     }
     // The loose map on the camp table (or where it was let go) is taken like a tool when it is the nearest thing.
@@ -1531,7 +1540,8 @@ function pressLive(
       const torchCloser = nearTorch !== null && Math.hypot(pos[0] - nearTorch.x, pos[2] - nearTorch.z) < scorpionDist;
       const prybarLoc = s.tools.inventory.prybar.location;
       const hasPrybar = prybarLoc === 'main_hand' || prybarLoc === 'other_hand' || prybarLoc === 'rides_at';
-      if (!nearTorch || (hasPrybar && !torchCloser)) {
+      const holdingPrybarInThisHand = prybarLoc === (by.hand === 'main' ? 'main_hand' : 'other_hand');
+      if (!nearTorch || holdingPrybarInThisHand || (hasPrybar && !torchCloser)) {
         const ok = sim.performAction({ kind: 'action', action: 'strike_scorpion' });
         if (!ok) return { action: 'strike_scorpion_blocked', detail: 'Missing: prybar' };
         if (m.scorpionDefeated) {
