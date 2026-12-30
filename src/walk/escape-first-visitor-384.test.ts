@@ -174,4 +174,30 @@ describe('Order 384: escape first-visitor headset pass (hands-only and controlle
     expect(liveRestartPrompts(s, 1.65, true, 'hand')[0]?.text).toBe(RESTART_WORDS_HAND);
     expect(liveRestartPrompts(s, 1.65, true, 'controller')[0]?.text).toBe(RESTART_WORDS_CONTROLLER);
   });
+
+  it('places east- and west-side sarcophagus VR mask-lift prompts ahead over the rim instead of at the player head', () => {
+    for (const side of [
+      { x: 1.312, yaw: Math.PI / 2, expectPositiveX: true },
+      { x: -1.312, yaw: -Math.PI / 2, expectPositiveX: false },
+    ]) {
+      const sim = setupOpenSarcophagus();
+      sim.state.walker.x = side.x;
+      sim.state.walker.z = -111.0;
+      sim.state.walker.yaw = side.yaw;
+      const prompts = liveInteractionPrompts(sim.state, 1.65, true).map((m) =>
+        formatSessionInteractionPrompt(m, true, 'hand'),
+      );
+      const liftPrompt = prompts.find((m) => m.text === 'Pinch to lift golden mask');
+      expect(liftPrompt).toBeDefined();
+      const [px, , pz] = liftPrompt!.worldPosition;
+      const horizDist = Math.hypot(px - side.x, pz - -111.0);
+      expect(horizDist).toBeGreaterThanOrEqual(0.8);
+      expect(horizDist).toBeLessThanOrEqual(1.6);
+      if (side.expectPositiveX) {
+        expect(px).toBeGreaterThan(0);
+      } else {
+        expect(px).toBeLessThan(0);
+      }
+    }
+  });
 });

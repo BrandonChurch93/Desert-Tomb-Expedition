@@ -2219,7 +2219,7 @@ export function liveInteractionPrompts(
     }
   } else if (state.areaId === '8' || state.areaId === '9') {
     const atDaisFront = Math.abs(w.x) <= 0.9 && w.z > -109.5;
-    const sidePromptX = w.x > 0.9 ? 1.312 : -1.312;
+    const sidePromptX = w.x > 0.9 ? 0.35 : -0.35;
     const frontPromptZ = Math.min(BURIAL_SARCOPHAGUS.lockCentre[2], w.z - 1.25);
     if (!m.burialOilLit) {
       if (state.areaId === '8') {
