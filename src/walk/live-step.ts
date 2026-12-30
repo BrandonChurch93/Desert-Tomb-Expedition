@@ -1799,6 +1799,9 @@ export function formatSessionInteractionPrompt(
  * `reach` is the config's walk.reach, as `liveNumbers(config)` gives it; the page always hands it over.
  */
 /** Order 322: passive Hall of Pillars mirror-count hint when 1..3 of 4 mirrors are turned and no unturned mirror is in reach. */
+/** Hint shown when reaching a Hall of Pillars bronze mirror before lighting the entrance oil troughs (Order 410). */
+export const PILLARS_UNLIT_MIRROR_HINT_TEXT = 'Light the oil troughs first.';
+
 export function pillarsMirrorHintText(turned: number, total = PILLARS_MIRRORS.length): string | null {
   if (turned < 1 || turned >= total) return null;
   const remaining = total - turned;
@@ -2058,7 +2061,20 @@ export function liveInteractionPrompts(
   }
 
   if (state.areaId === '4') {
-    if (m.pillarsOilLit && !m.sunBeamHitsSeal) {
+    if (!m.pillarsOilLit && !m.escapeActive && out.length === 0) {
+      let nearestMirror: (typeof PILLARS_MIRRORS)[number] | null = null;
+      let nearestDist = PILLARS_MIRROR_REACH_M;
+      for (const mirror of PILLARS_MIRRORS) {
+        const d = Math.hypot(mirror.centre[0] - w.x, mirror.centre[2] - w.z);
+        if (d <= nearestDist) {
+          nearestDist = d;
+          nearestMirror = mirror;
+        }
+      }
+      if (nearestMirror) {
+        addDesktopCentered('torch', PILLARS_UNLIT_MIRROR_HINT_TEXT, 0.4, 'leftBehind');
+      }
+    } else if (m.pillarsOilLit && !m.sunBeamHitsSeal) {
       let hasMirrorInReach = false;
       if (!inSession) {
         hasMirrorInReach = PILLARS_MIRRORS.some((mirror, i) => {
