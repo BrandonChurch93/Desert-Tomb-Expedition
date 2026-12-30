@@ -94,6 +94,7 @@ const FLAG_ONLY = process.env.DTE_FLAG_ONLY === '1'; meta.flagOnly = FLAG_ONLY;
 // there and not disabled. Kept in enterWait: the seconds waited, the page's clock then, the button's and the card's
 // text, the prepare line, and what the page's prepared flags said when the button was pressed. The drive is not touched.
 const ENTER_WAIT = Number(process.env.DTE_ENTER_WAIT_S ?? ((SREP || READY) ? 100 : 0)); meta.enterWaitLimitS = ENTER_WAIT || null;
+const CARD_OBS333 = "(() => { if (window.__card333) return; const L = window.__card333 = []; const g = (i) => document.getElementById(i); const rd = () => { try { const ps = g('xr-prepare-status'), b = g('xr-enter'); const t = ps ? ps.textContent : null; const al = window.__enterVrAllowed === true; const dis = b ? !!b.disabled : null; const last = L[L.length - 1]; if ((!last || last[1] !== t || last[2] !== al || last[3] !== dis) && L.length < 400) L.push([Math.round(performance.now()), t, al, dis]); } catch (e) { /* listening only */ } }; rd(); const mo = new MutationObserver(rd); const ps0 = g('xr-prepare-status'), b0 = g('xr-enter'), n0 = g('xr-needs'); if (ps0) mo.observe(ps0, { childList: true, characterData: true, subtree: true }); else if (n0) mo.observe(n0, { childList: true, characterData: true, subtree: true }); if (b0) mo.observe(b0, { attributes: true, childList: true, characterData: true, subtree: true }); window.__card333stop = () => { try { rd(); mo.disconnect(); } catch (e) { /* listening only */ } }; })()";
 const ENTER_READ = "(() => { const g = (i) => document.getElementById(i); const b = g('xr-enter'), n = g('xr-needs'), ps = g('xr-prepare-status'); let d = null; try { d = window.__DTE__ ? window.__DTE__.prepared : undefined; } catch (e) { d = 'ERROR'; } return { pageMs: Math.round(performance.now()), button: b ? b.textContent : null, disabled: b ? !!b.disabled : null, prepareLine: ps ? ps.textContent : null, card: n ? n.textContent.slice(0, 400) : null, areasPrepared: String(window.__areasPrepared), dtePrepared: String(d) }; })()";
 const SREP_READ = "(() => { const g = (i) => document.getElementById(i); const l = g('xr-session-report-link'), pn = g('xr-session-report-panel'), b = g('xr-session-report-body'); let stored = null; try { stored = localStorage.getItem('dte.xrSessionReport.v1'); } catch (e) { stored = 'UNREADABLE ' + e.message; } const rect = (el) => { if (!el) return null; const q = el.getBoundingClientRect(); return [Math.round(q.left), Math.round(q.top), Math.round(q.width), Math.round(q.height)]; }; let presenting = null; try { presenting = !!window.__DTE__.sessionReport().presenting; } catch (e) { presenting = 'UNREADABLE'; } return { link: !!l, linkShown: !!l && getComputedStyle(l).display !== 'none', linkText: l ? l.textContent : null, linkRect: rect(l), panel: !!pn, panelShown: !!pn && getComputedStyle(pn).display !== 'none', panelRect: rect(pn), body: b ? b.textContent : null, stored, presenting, enterText: g('xr-enter') ? g('xr-enter').textContent : null, needsRect: rect(g('xr-needs')), search: location.search, webdriver: navigator.webdriver, inner: [window.innerWidth, window.innerHeight] }; })()";
 const sessionReportRead = async (p) => {
@@ -253,11 +254,23 @@ chromium.launch = async (opts) => {
             // and 22 s of the wait one still of the page is taken (before any headset session; nothing is pressed).
             let watching = process.env.DTE_CARD_WATCH === '1'; const shots = [6, 14, 22];
             if (watching) { rw.cardLog = []; rw.cardStills = []; }
+            // Order 333 (DTE_CARD_LAST=1, with the card watch): (1) the page itself notes every change of the card's line
+            // (a listener on the line and on the button; page clock, the line, the page's own "allowed" flag, the button's
+            // disabled property), so no value between two reads is missed; (2) from 95% on, each once-a-second read is
+            // followed by a still of the page written over the last one (card-wait-last.png), so the still that remains is
+            // the last one taken before Enter VR was allowed. Listening only; the listener is taken off when the wait ends.
+            const LAST333 = watching && process.env.DTE_CARD_LAST === '1'; let lastShots = 0;
+            if (LAST333) { try { await p.evaluate(CARD_OBS333); } catch (e) { rw.cardObsError = String((e && e.message) || e).slice(0, 160); } }
             const watch = watching ? (async () => {
               while (watching) {
                 await new Promise((ok) => setTimeout(ok, 1000)); if (!watching) break;
                 const sec = Math.round((Date.now() - t0) / 100) / 10;
-                try { const c = await p.evaluate(ENTER_READ); if (rw.cardLog.length < 200) rw.cardLog.push([sec, c.pageMs, c.prepareLine, c.disabled]); } catch (e) { /* listening only */ }
+                let pct333 = -1;
+                try { const c = await p.evaluate(ENTER_READ); if (rw.cardLog.length < 200) rw.cardLog.push([sec, c.pageMs, c.prepareLine, c.disabled]); const mm = /(\d+)%/.exec(String(c.prepareLine || '')); if (mm) pct333 = Number(mm[1]); } catch (e) { /* listening only */ }
+                if (LAST333 && watching && pct333 >= 95 && lastShots < 15) {
+                  lastShots++;
+                  try { await p.screenshot({ path: join(OUT, 'card-wait-last.png'), timeout: 15000 }); const c = await p.evaluate(ENTER_READ); const al = await p.evaluate(() => window.__enterVrAllowed === true); rw.cardLast = { file: 'card-wait-last.png', shots: lastShots, lineBefore: pct333, atWaitS: Math.round((Date.now() - t0) / 100) / 10, pageMs: c.pageMs, prepareLine: c.prepareLine, disabled: c.disabled, allowedRightAfter: al }; } catch (e) { rw.cardLastError = String((e && e.message) || e).slice(0, 160); }
+                }
                 if (watching && shots.length && sec >= shots[0]) {
                   const n = shots.shift(); const file = 'card-wait-' + String(n).padStart(2, '0') + 's.png';
                   try { await p.screenshot({ path: join(OUT, file), timeout: 15000 }); const c = await p.evaluate(ENTER_READ); rw.cardStills.push({ file, atWaitS: Math.round((Date.now() - t0) / 100) / 10, pageMs: c.pageMs, prepareLine: c.prepareLine, disabled: c.disabled }); } catch (e) { rw.cardStills.push({ file, error: String((e && e.message) || e).slice(0, 160) }); }
@@ -267,6 +280,7 @@ chromium.launch = async (opts) => {
             try { await p.waitForFunction(`(() => { try { return !!(${READY}); } catch (e) { return false; } })()`, null, { timeout: Number(process.env.DTE_READY_S || 300) * 1000, polling: 100 }); rw.ok = true; } catch (e) { rw.error = String((e && e.message) || e).split('\n')[0].slice(0, 200); }
             watching = false; if (watch) { try { await watch; } catch (e) { /* listening only */ } }
             rw.waitMs = Date.now() - t0;
+            if (LAST333) { try { rw.cardChanges = await p.evaluate(() => { const L = window.__card333 || null; try { if (window.__card333stop) window.__card333stop(); } catch (e) { /* listening only */ } return L; }); } catch (e) { rw.cardObsError = String((e && e.message) || e).slice(0, 160); } }
             try { rw.pageMsAtReady = await p.evaluate(() => Math.round(performance.now())); rw.card = await p.evaluate(() => { const n = document.getElementById('xr-needs'); const b = document.getElementById('xr-enter'); return { card: n ? n.textContent.slice(0, 300) : null, button: b ? b.textContent : null, disabled: b ? !!b.disabled : null }; }); } catch (e) { /* kept as far as read */ }
           });
           if (ENTER_WAIT && sel === '#xr-enter' && !meta.enterWait) await own.run('probe', async () => {

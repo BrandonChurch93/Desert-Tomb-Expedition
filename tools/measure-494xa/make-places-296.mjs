@@ -42,6 +42,11 @@
 //           that stands ahead (or straight ahead when none stands), and the words in view are read; after the third turn
 //           ("Mirrors turned: 3 of 4. One is still dark." is the line looked for) one still is taken (mirror-count).
 //           Nothing is pressed and no step is added elsewhere. Kept in order296.mirrors.
+//   main333 : Lead Order 333: the whole walk of "main329", unchanged, plus the words beside the Gallery wall torches: at each
+//           of the 16 wall torches the words standing in view are read where the wearer has stopped beside it, before the
+//           carried torch is held up (before), right after the torch is seen lit (after) and once more as he straightens
+//           up (after2). No step is added for these reads. At the FIRST torch only, before it is lit, the head turns to
+//           the word line and one still is taken (gallery-torch-line). Nothing is pressed. Kept in order296.torches333.
 // No probe: the report is the game's own (sessionReport=1). The words themselves are read by eye from the stills.
 // No state is patched and the walker is not placed. Every marker must be found exactly once, or this stops.
 // Usage: node tools/measure-494xa/make-torch-drive.mjs && node tools/measure-494xa/make-places-296.mjs <main|main301|bar|nokey|close|dropkey|pill310>
@@ -49,8 +54,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const MODE = process.argv[2];
-if (!['main', 'main301', 'bar', 'nokey', 'close', 'dropkey', 'pill310', 'main325', 'main329'].includes(MODE)) { console.error('mode must be main, main301, bar, nokey, close, dropkey, pill310, main325 or main329'); process.exit(2); }
-const M329 = MODE === 'main329';
+if (!['main', 'main301', 'bar', 'nokey', 'close', 'dropkey', 'pill310', 'main325', 'main329', 'main333'].includes(MODE)) { console.error('mode must be main, main301, bar, nokey, close, dropkey, pill310, main325, main329 or main333'); process.exit(2); }
+const M333 = MODE === 'main333';
+const M329 = MODE === 'main329' || M333;
 const M325 = MODE === 'main325' || M329;
 const TOOLS = join(dirname(fileURLToPath(import.meta.url)), '..');
 const path = join(TOOLS, 'emulator-full-playthrough-494tc-touch-walltorches.generated.mjs');
@@ -199,6 +205,38 @@ if (M329) {
         await upright();
       }
     }
+`);
+}
+
+// ---- Order 333 (main333 only): the words beside the Gallery wall torches, before and after each is lit ----
+if (M333) {
+  swap("    const touchTorches494 = async (from, to) => {\n", `    const torchRead333 = async (fire, stillName) => {
+      const X = {};
+      try {
+        const q = await state();
+        X.pos = [r3(q.walker.x), r3(q.walker.z)]; X.state = q.stateId; X.litCount = q.m.galleryTorchesLit.filter(Boolean).length;
+        X.toFireM = r3(Math.hypot(fire[0] - q.walker.x, fire[2] - q.walker.z));
+        X.torch = q.inv.torch.location + (q.inv.torch.lit ? ' lit' : ' unlit'); X.prybar = q.inv.prybar ? q.inv.prybar.location : null;
+        if (stillName) { X.look = await lookWord296(fire); await e.step(12, 4); }
+        X.seen = await seen296();
+        X.words = await words325();
+        if (stillName) await still296(stillName);
+      } catch (x) { X.error = String(x?.message ?? x).slice(0, 200); }
+      return X;
+    };
+    const touchTorches494 = async (from, to) => {
+`);
+  swap("          await go([side * (n === 1 ? 2.6 : 2.8), TZ494[i] + (i === 7 ? 0.3 : 0)], { stop: n === 1 ? 0.2 : 0.1, maxS: 15 });\n          await w.lookAt(fire);\n", `          await go([side * (n === 1 ? 2.6 : 2.8), TZ494[i] + (i === 7 ? 0.3 : 0)], { stop: n === 1 ? 0.2 : 0.1, maxS: 15 });
+          if (n === 1) row.before = await torchRead333(fire, touchLog494.length === 0 ? 'gallery-torch-line' : null);
+          await w.lookAt(fire);
+`);
+  swap("          if (q.m.galleryTorchesLit[idx]) { row.lit = true; row.by = by; row.tick = q.tick; await mk494('torch_lit:' + idx + ':' + n); }\n", `          if (q.m.galleryTorchesLit[idx]) { row.lit = true; row.by = by; row.tick = q.tick; await mk494('torch_lit:' + idx + ':' + n); }
+          if (row.lit) row.after = await torchRead333(fire, null);
+`);
+  swap("        row.litCount = q.m.galleryTorchesLit.filter(Boolean).length;\n        touchLog494.push(row);\n", `        row.litCount = q.m.galleryTorchesLit.filter(Boolean).length;
+        if (row.lit) row.after2 = await torchRead333(fire, null);
+        (N296.torches333 ||= []).push({ idx: row.idx, side: row.side, pillar: row.pillar, tries: row.tries, lit: row.lit, before: row.before, after: row.after, after2: row.after2 });
+        touchLog494.push(row);
 `);
 }
 
