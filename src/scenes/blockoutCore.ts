@@ -1858,8 +1858,12 @@ export class BlockoutSceneCore {
   async prepareAllAreasForHeadset(
     onProgress?: (fraction: number) => void,
     isInSession?: () => boolean,
+    onCampReady?: () => Promise<void> | void,
   ): Promise<void> {
     if (!this.deferInterior || this.disposed) {
+      if (!this.disposed && onCampReady) {
+        await onCampReady();
+      }
       onProgress?.(1);
       return;
     }
@@ -1870,14 +1874,31 @@ export class BlockoutSceneCore {
     const groups: readonly string[] = ['camp_extras', ...BlockoutSceneCore.WALK_PREFETCH_ORDER];
     const total = groups.length;
     let completed = 0;
-    let nextIdx = 0;
     onProgress?.(0);
 
-    // Order 372: Before session entry (behind #loading / prepare card), run up to 6 concurrent
-    // workers across camp_extras + WALK_PREFETCH_ORDER so network fetches and KTX2 transcodes
-    // overlap across cores. If the player enters VR early, workers > 0 exit immediately so only
-    // worker 0 continues at concurrency 1 with frame yields (preserving Order 215/240).
-    const workerCount = isInSession?.() ? 1 : Math.min(6, Math.max(1, total - nextIdx));
+    // Order 390: Load `camp_extras` first solo so Dig Camp gets 100% of the pipe and
+    // `onCampReady` can warm Camp + unlock Enter VR immediately, before interior rooms load.
+    try {
+      await this.triggerGroupById('camp_extras', null);
+    } catch (err) {
+      console.warn('[prepare] group "camp_extras" failed during pre-headset prep:', err);
+    }
+    if (this.disposed) return;
+    completed = 1;
+    onProgress?.(completed / total);
+    if (onCampReady) {
+      await onCampReady();
+    }
+    if (this.disposed) return;
+
+    let nextIdx = 1;
+    // Order 390: Once `onCampReady` unlocks Enter VR, the player can enter VR at any moment.
+    // Launching 6 parallel workers here would leave 6 GLB parses/builds in flight that land
+    // concurrently during the first XR walk frames (and finish out of walk order). Use 1 worker
+    // in exact WALK_PREFETCH_ORDER whenever early Enter VR is active or already in session,
+    // yielding between groups so no walk freeze returns.
+    const workerCount =
+      onCampReady || isInSession?.() ? 1 : Math.min(6, Math.max(1, total - nextIdx));
     const worker = async (workerId: number): Promise<void> => {
       while (!this.disposed) {
         if (workerId > 0 && isInSession?.()) return;
@@ -1891,8 +1912,11 @@ export class BlockoutSceneCore {
         }
         completed += 1;
         onProgress?.(completed / total);
-        if (isInSession?.()) {
+        if (onCampReady || isInSession?.()) {
           await yieldAnimationFrame();
+          if (isInSession?.()) {
+            await yieldAnimationFrame();
+          }
         }
       }
     };
