@@ -45,6 +45,7 @@ describe('Order 237: Key Room pedestal key prompt priority and post-jam pry bar 
     s.tools.inventory.key.location = 'pedestal';
     s.mechanisms.keyTaken = false;
     s.mechanisms.keyRoomTrapActive = false;
+    s.mechanisms.keyRoomWallTorchesLit = [true, true];
 
     // Test normal-reach spots in front of the pedestal where the torch holder is also in desktop reach.
     const overlapSpots: Array<[number, number]> = [

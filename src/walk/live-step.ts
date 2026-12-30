@@ -2103,18 +2103,22 @@ export function liveInteractionPrompts(
         add('prybar', KEYROOM_TAKE_PRYBAR_CONTROLLER_TEXT, -1.9, -2.0, -68.8);
       }
     }
-    if (!inSession && keyRoomSide(w.z) === 1 && state.tools.inventory.key.location === 'pedestal') {
-      const kp = state.tools.positions.key;
-      if (Math.hypot(kp[0] - w.x, kp[2] - w.z) <= 2.5) {
-        addDesktopCentered('key', 'E: Take the tomb key', 0.25);
-      } else {
-        add('key', 'E: Take the tomb key', kp[0], kp[1] + 0.35, kp[2]);
-      }
-    }
     const wallTorch = !m.escapeActive ? keyRoomWallTorchInReach(state, inSession) : -1;
-    if (wallTorch >= 0) {
-      const flame = KEYROOM_TORCHES[wallTorch].flamePos;
-      add('torch', 'E: Light wall torch', flame[0], flame[1], flame[2]);
+    if (!inSession && wallTorch >= 0) {
+      addDesktopCentered('torch', 'E: Light wall torch', 0.25);
+    } else {
+      if (!inSession && keyRoomSide(w.z) === 1 && state.tools.inventory.key.location === 'pedestal') {
+        const kp = state.tools.positions.key;
+        if (Math.hypot(kp[0] - w.x, kp[2] - w.z) <= 2.5) {
+          addDesktopCentered('key', 'E: Take the tomb key', 0.25);
+        } else {
+          add('key', 'E: Take the tomb key', kp[0], kp[1] + 0.35, kp[2]);
+        }
+      }
+      if (wallTorch >= 0) {
+        const flame = KEYROOM_TORCHES[wallTorch].flamePos;
+        add('torch', 'E: Light wall torch', flame[0], flame[1], flame[2]);
+      }
     }
     // Order 291 + Order 330: short reminder when leaving the Key Room with the pry bar still in the gears,
     // shown only when no active action prompt is usable at this spot (desktop, controllers, and tracked hands).

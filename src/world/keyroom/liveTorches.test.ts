@@ -52,6 +52,7 @@ describe('key room wall torches in ordinary play', () => {
     const m = sim.state.mechanisms;
     expect(keyRoomWallTorchInReach(sim.state)).toBe(RIGHT);
     expect(promptTexts(sim)).toContain('E: Light wall torch');
+    expect(promptTexts(sim)).not.toContain('E: Take the tomb key');
     expect(interactLive(sim, nums).action).toBe('light_keyroom_torch');
     expect(m.keyRoomWallTorchesLit).toEqual([false, true]);
     expect(m.keyTaken).toBe(false);
