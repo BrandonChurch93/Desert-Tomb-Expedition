@@ -913,7 +913,7 @@ export class Engine {
     }
 
     const uploaded = new Set<THREE.Texture>();
-    const uploadTexturesIn = (root: THREE.Object3D) => {
+    const uploadTexturesIn = (root: THREE.Object3D, includeHidden = false) => {
       if (typeof r.initTexture !== 'function') return;
       const initSafeTexture = (tex: THREE.Texture) => {
         if (!tex.image || uploaded.has(tex)) return;
@@ -943,7 +943,8 @@ export class Engine {
           }
         }
       };
-      root.traverseVisible((obj) => {
+      const visitMesh = (obj: THREE.Object3D) => {
+        if (obj.layers.mask === 0) return;
         const mesh = obj as THREE.Mesh;
         if (!mesh.material) return;
         if (Array.isArray(mesh.material)) {
@@ -951,8 +952,20 @@ export class Engine {
         } else {
           uploadMat(mesh.material);
         }
-      });
+      };
+      if (includeHidden) {
+        root.traverse(visitMesh);
+      } else {
+        root.traverseVisible(visitMesh);
+      }
     };
+
+    const deferredAreaIds = ['3', '4', '4a', '5', '6', '8'] as const;
+    const deferredAreaGroups = new Set<THREE.Object3D>();
+    for (const id of deferredAreaIds) {
+      const a = this.blockout.areas.get(id);
+      if (a) deferredAreaGroups.add(a.group);
+    }
 
     // Order 362: Area '3' (ramp) is part of OUTDOOR_VISIBILITY (['camp', 'front', 'ramp']),
     // so keep it in nightEscapeTargets so ramp torch flames and walls compile under night fog.
@@ -1007,7 +1020,11 @@ export class Engine {
       }
     };
 
-    const preuploadTargetBuffers = (target: THREE.Object3D, camOverride?: THREE.Camera): void => {
+    const preuploadTargetBuffers = (
+      target: THREE.Object3D,
+      camOverride?: THREE.Camera,
+      includeHidden = false,
+    ): void => {
       if (
         typeof r.getViewport !== 'function' ||
         typeof r.setViewport !== 'function' ||
@@ -1034,13 +1051,39 @@ export class Engine {
         }
         cur = parent === this.scene ? null : parent;
       }
+      const savedVisLocal: Array<{ obj: THREE.Object3D; visible: boolean }> = [];
       const savedCull: Array<{ obj: THREE.Object3D; frustumCulled: boolean }> = [];
-      target.traverseVisible((obj) => {
-        if (obj.frustumCulled) {
-          savedCull.push({ obj, frustumCulled: true });
-          obj.frustumCulled = false;
+      if (includeHidden) {
+        // Order 377: Re-show non-culled hidden meshes (e.g., unlit camp torch flame/smoke/sparks
+        // re-hidden by live syncTools() during async compileLightFree()) so their VBOs/PSOs
+        // pre-upload before Enter VR without touching culled interior rooms (layers.mask === 0).
+        let ancNow: THREE.Object3D | null = target.parent;
+        while (ancNow && ancNow !== this.scene) {
+          if (!ancNow.visible) {
+            savedVisLocal.push({ obj: ancNow, visible: false });
+            ancNow.visible = true;
+          }
+          ancNow = ancNow.parent;
         }
-      });
+        target.traverse((obj) => {
+          if ((obj as THREE.Light).isLight || obj.layers.mask === 0) return;
+          if (!obj.visible) {
+            savedVisLocal.push({ obj, visible: false });
+            obj.visible = true;
+          }
+          if (obj.frustumCulled) {
+            savedCull.push({ obj, frustumCulled: true });
+            obj.frustumCulled = false;
+          }
+        });
+      } else {
+        target.traverseVisible((obj) => {
+          if (obj.frustumCulled) {
+            savedCull.push({ obj, frustumCulled: true });
+            obj.frustumCulled = false;
+          }
+        });
+      }
       const prevViewport = new THREE.Vector4();
       const prevScissor = new THREE.Vector4();
       r.getViewport(prevViewport);
@@ -1075,6 +1118,9 @@ export class Engine {
         r.setViewport(prevViewport);
         for (let i = savedCull.length - 1; i >= 0; i--) {
           savedCull[i]!.obj.frustumCulled = savedCull[i]!.frustumCulled;
+        }
+        for (let i = savedVisLocal.length - 1; i >= 0; i--) {
+          savedVisLocal[i]!.obj.visible = savedVisLocal[i]!.visible;
         }
         for (let i = hiddenSiblings.length - 1; i >= 0; i--) {
           hiddenSiblings[i]!.visible = true;
@@ -1160,8 +1206,9 @@ export class Engine {
             r.toneMappingExposure = this.sampler.exposure;
             await compileLightFree(target);
             if (pass.upload || (escapeUnit && target === escapeUnit.group)) {
-              uploadTexturesIn(target);
-              preuploadTargetBuffers(target);
+              const includeHidden = !deferredAreaGroups.has(target);
+              uploadTexturesIn(target, includeHidden);
+              preuploadTargetBuffers(target, undefined, includeHidden);
               if (pass.upload) {
                 this.headsetWarmedObjects.add(target);
               }
