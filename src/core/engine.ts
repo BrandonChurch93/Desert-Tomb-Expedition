@@ -470,6 +470,17 @@ function createStereoWarmupTarget(r: THREE.WebGLRenderer): THREE.WebGLRenderTarg
   return rt;
 }
 
+function isHiddenInSubtree(obj: THREE.Object3D, stopAt: THREE.Object3D): boolean {
+  if (obj.layers.mask === 0) return true;
+  let cur: THREE.Object3D | null = obj;
+  while (cur) {
+    if (!cur.visible) return true;
+    if (cur === stopAt) break;
+    cur = cur.parent;
+  }
+  return false;
+}
+
 export class Engine {
   config: any; seed: number; preset: string; mode: string; sceneKind: SceneKind;
   tier: TierName = 'rough';
@@ -560,6 +571,12 @@ export class Engine {
   // pre-Enter-VR non-deferred target warm-ups and post-Enter-VR sliced deferred warm-ups so
   // every material compiles its 4x-MSAA GPU PSO on a cold shader cache without the 135 s wait.
   private stereoWarmupRt: THREE.WebGLRenderTarget | null = null;
+  // Order 393: per-mesh+material dedup & aimed cameras for Pillars oil-lit and Burial unlocked
+  // 4x-MSAA XR pre-warming (Phase 5 of stepDeferredEventWarmup + late-load catch-up).
+  private order393WarmedKeys = new Set<string>();
+  private order393WarmedTex = new WeakSet<THREE.Texture>();
+  private order393PillarsCam: THREE.Camera | null = null;
+  private order393BurialCam: THREE.Camera | null = null;
 
   constructor(config: any, opts: { seed: number; preset: string; mode: string; tier: TierName; scene?: SceneKind }) {
     this.config = config;
@@ -1497,7 +1514,7 @@ export class Engine {
           if ((obj as THREE.Light).isLight) return;
           const m = obj as THREE.Mesh;
           if (!m.geometry || !m.material) return;
-          if (obj.layers.mask === 0 || !obj.visible) {
+          if (isHiddenInSubtree(obj, area.group)) {
             queue.push({ root: area.group, mesh: obj });
             if (Array.isArray(m.material)) {
               for (const mat of m.material) collectDeferredMatTextures(mat);
@@ -3761,7 +3778,7 @@ export class Engine {
         const entry = this.deferredEventMeshQueue[this.deferredEventMeshIndex]!;
         if (batchRoot && entry.root !== batchRoot) break;
         this.deferredEventMeshIndex += 1;
-        if (entry.mesh.visible && entry.mesh.layers.mask !== 0) continue;
+        if (!isHiddenInSubtree(entry.mesh, entry.root)) continue;
         batchRoot = entry.root;
         batch.push(entry.mesh);
       }
@@ -3889,10 +3906,14 @@ export class Engine {
         this.deferredGalleryPostEnvPending = false;
         this.deferredGalleryPostEnvQueue = [];
       }
-      if (!this.deferredGalleryPostEnvPending && this.stereoWarmupRt) {
-        this.stereoWarmupRt.dispose();
-        this.stereoWarmupRt = null;
-      }
+      return;
+    }
+
+    // Phase 5 (Order 393): pre-warm Pillars oil-lit flames/beams and Burial unlocked sarcophagus
+    // lid/interior meshes & textures into the 4x-MSAA XR target from aimed room cameras so neither
+    // moment pays first-draw PSO/texture/VBO cost. Runs after Phase 4 and catches late async loads.
+    if (typeof this.stepOrder393MomentWarmup === 'function' && this.stepOrder393MomentWarmup()) {
+      this.deferredEventCooldown = 1;
       return;
     }
 
@@ -3900,6 +3921,103 @@ export class Engine {
       this.stereoWarmupRt.dispose();
       this.stereoWarmupRt = null;
     }
+  }
+
+  private stepOrder393MomentWarmup(): boolean {
+    const blockout = this.blockout;
+    const r = this.renderer;
+    const m = this.walkSim?.state.mechanisms;
+    if (!blockout || !m || typeof r.getViewport !== 'function') return false;
+
+    const findNextTexture = (mat: THREE.Material | null | undefined): THREE.Texture | null => {
+      if (!mat) return null;
+      for (const val of Object.values(mat as unknown as Record<string, unknown>)) {
+        if (val && typeof val === 'object' && (val as THREE.Texture).isTexture) {
+          const t = val as THREE.Texture;
+          if (t.image && !this.order393WarmedTex.has(t)) return t;
+        }
+      }
+      const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+      if (uniforms && typeof uniforms === 'object') {
+        for (const u of Object.values(uniforms)) {
+          const val = u?.value;
+          if (val && typeof val === 'object' && (val as THREE.Texture).isTexture) {
+            const t = val as THREE.Texture;
+            if (t.image && !this.order393WarmedTex.has(t)) return t;
+          }
+        }
+      }
+      return null;
+    };
+
+    const stepTargets = (
+      root: THREE.Object3D,
+      targets: readonly THREE.Object3D[],
+      aimCam: THREE.Camera,
+    ): boolean => {
+      for (const obj of targets) {
+        const mesh = obj as THREE.Mesh;
+        if (!mesh.geometry || !mesh.material) continue;
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        const key = `${mesh.uuid}:${mats.map((x) => x?.uuid ?? '').join(',')}`;
+        if (this.order393WarmedKeys.has(key)) continue;
+        for (const mat of mats) {
+          const tex = findNextTexture(mat);
+          if (tex) {
+            this.order393WarmedTex.add(tex);
+            if (typeof r.initTexture === 'function') {
+              if ((tex as THREE.CompressedTexture).isCompressedTexture && tex.generateMipmaps) {
+                tex.generateMipmaps = false;
+              }
+              try {
+                r.initTexture(tex);
+              } catch {
+                // Non-fatal: falls back to first draw upload.
+              }
+            }
+            return true;
+          }
+        }
+        this.preuploadMeshSlice(root, [mesh], aimCam);
+        this.order393WarmedKeys.add(key);
+        return true;
+      }
+      return false;
+    };
+
+    if (!m.pillarsOilLit && blockout.pillarsUnit?.getOilLitWarmupTargets) {
+      const pillarsArea = blockout.areas.get('4');
+      if (pillarsArea) {
+        if (!this.order393PillarsCam) {
+          const c = this.camera.clone();
+          c.position.set(0, -1.6, -28.0);
+          c.lookAt(0, -2.5, -36.0);
+          c.updateMatrixWorld(true);
+          this.order393PillarsCam = c;
+        }
+        if (stepTargets(pillarsArea.group, blockout.pillarsUnit.getOilLitWarmupTargets(), this.order393PillarsCam)) {
+          return true;
+        }
+      }
+    }
+
+    if (m.sarcophagusLidOpenProgress <= 0 && blockout.burialUnit?.getUnlockWarmupTargets) {
+      const burialArea = blockout.areas.get('8');
+      if (burialArea) {
+        if (!this.order393BurialCam) {
+          const c = this.camera.clone();
+          c.position.set(0, -1.4, -108.4);
+          c.lookAt(0, -2.4, -110.9);
+          c.updateMatrixWorld(true);
+          this.order393BurialCam = c;
+        }
+        if (stepTargets(burialArea.group, blockout.burialUnit.getUnlockWarmupTargets(), this.order393BurialCam)) {
+          return true;
+        }
+      }
+    }
+
+    return false;
   }
 
   private preuploadMeshSlice(

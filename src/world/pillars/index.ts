@@ -176,6 +176,8 @@ export interface PillarsUnitResult {
   /** Resolves true once the Blender-built asset stands in the group, false when the code-built unit stays (fallback). */
   readonly blenderReady: Promise<boolean>;
   readonly getBlenderAsset: () => LoadedBlenderAsset | null;
+  /** Order 393: meshes first revealed when the oil troughs light or mirror beams activate. */
+  readonly getOilLitWarmupTargets?: () => THREE.Object3D[];
 }
 
 /**
@@ -442,6 +444,24 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     smallScorpionClock.tick(t);
     smallScorpions?.update(t);
   };
+
+  // Order 393: pre-populate flame instance matrices at their real trough coordinates once at
+  // construction (meshes remain visible=false until isTroughsLit=true) so 4x-MSAA XR pre-warming
+  // uploads real InstancedBufferAttribute data and rasterizes fragments inside the Pillars frustum.
+  for (let i = 0; i < built.flameSeeds.length; i++) {
+    const f = built.flameSeeds[i];
+    const sy = f.scaleY * (f.isTrough ? 0.76 : 1.0);
+    const sx = f.scaleX * (f.isTrough ? 0.72 : 1.0);
+    const yawCore = f.isTrough ? Math.sin(f.phase * 1.7) * 0.14 : f.phase;
+    const yawOuter = f.isTrough ? Math.cos(f.phase * 1.3) * 0.18 : f.phase + 0.55;
+    tmpMatrix.copy(makeTransform(f.x, f.y, f.z, 0, yawCore, 0, sx * 0.88, sy * 1.05, sx * 0.88));
+    built.flameCoreMesh.setMatrixAt(i, tmpMatrix);
+    const outerYOff = f.isTrough ? 0.015 : 0.09;
+    tmpMatrix.copy(makeTransform(f.x, f.y + outerYOff, f.z, 0, yawOuter, 0, sx * 1.06, sy * 0.98, sx * 1.06));
+    built.flameOuterMesh.setMatrixAt(i, tmpMatrix);
+  }
+  built.flameCoreMesh.instanceMatrix.needsUpdate = true;
+  built.flameOuterMesh.instanceMatrix.needsUpdate = true;
 
   // Initialize deterministic t = 0 state
   update(0);
@@ -1587,6 +1607,7 @@ export function buildPillarsUnit(options: PillarsBuildOptions = {}): PillarsUnit
     getSmallScorpions: () => smallScorpions,
     blenderReady,
     getBlenderAsset: () => blenderAsset,
+    getOilLitWarmupTargets: () => [built.flameCoreMesh, built.flameOuterMesh, built.mirrorBeamMesh],
   };
 }
 
