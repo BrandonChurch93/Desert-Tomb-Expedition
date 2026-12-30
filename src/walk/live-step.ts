@@ -1611,6 +1611,21 @@ export function formatSessionInteractionPrompt(
  * World-space prompts for live actions, in the style of the camp pickups. The desktop names its key; a session names no control.
  * `reach` is the config's walk.reach, as `liveNumbers(config)` gives it; the page always hands it over.
  */
+/** Order 322: passive Hall of Pillars mirror-count hint when 1..3 of 4 mirrors are turned and no unturned mirror is in reach. */
+export function pillarsMirrorHintText(turned: number, total = PILLARS_MIRRORS.length): string | null {
+  if (turned < 1 || turned >= total) return null;
+  const remaining = total - turned;
+  const tail =
+    remaining === 1
+      ? 'One is still dark.'
+      : remaining === 2
+        ? 'Two are still dark.'
+        : remaining === 3
+          ? 'Three are still dark.'
+          : `${remaining} are still dark.`;
+  return `Mirrors turned: ${turned} of ${total}. ${tail}`;
+}
+
 export function liveInteractionPrompts(
   state: FullWalkState,
   eyeHeightM: number,
@@ -1796,8 +1811,9 @@ export function liveInteractionPrompts(
 
   if (state.areaId === '4') {
     if (m.pillarsOilLit && !m.sunBeamHitsSeal) {
+      let hasMirrorInReach = false;
       if (!inSession) {
-        const hasMirrorInReach = PILLARS_MIRRORS.some((mirror, i) => {
+        hasMirrorInReach = PILLARS_MIRRORS.some((mirror, i) => {
           const [mx, , mz] = mirror.centre;
           return !m.mirrorsAligned[i] && Math.hypot(mx - w.x, mz - w.z) <= PILLARS_MIRROR_REACH_M;
         });
@@ -1806,9 +1822,17 @@ export function liveInteractionPrompts(
         PILLARS_MIRRORS.forEach((mirror, i) => {
           const [mx, , mz] = mirror.centre;
           if (!m.mirrorsAligned[i] && Math.hypot(mx - w.x, mz - w.z) <= PILLARS_MIRROR_REACH_M) {
+            hasMirrorInReach = true;
             add('disc', 'E: Turn mirror', mx, -2.0, mz, PILLARS_MIRROR_REACH_M);
           }
         });
+      }
+      if (!hasMirrorInReach && out.length === 0 && !m.escapeActive) {
+        const turned = m.mirrorsAligned.filter(Boolean).length;
+        const hint = pillarsMirrorHintText(turned, PILLARS_MIRRORS.length);
+        if (hint) {
+          addDesktopCentered('disc', hint, 0.4, 'leftBehind');
+        }
       }
     }
   } else if (state.areaId === '4a') {
