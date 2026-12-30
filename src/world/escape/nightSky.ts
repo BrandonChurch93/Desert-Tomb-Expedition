@@ -1605,7 +1605,18 @@ export class EscapeNightAtmosphereController {
             seenGeos.add(node.geometry);
             const origNormals = node.geometry.getAttribute('normal');
             if (origNormals) {
-              const smoothNormals = computeWeldedSmoothNormals(node.geometry);
+              // Order 367: Cache the welded smooth-normal BufferAttribute on the geometry so
+              // subsequent apply() calls after restore() reuse the already-computed and
+              // GPU-uploaded VBO instead of re-welding and uploading ~57 KB on the first
+              // outdoor night frame.
+              let smoothNormals = node.geometry.userData.__escapeWeldedSmoothNormals as
+                | THREE.BufferAttribute
+                | null
+                | undefined;
+              if (smoothNormals === undefined) {
+                smoothNormals = computeWeldedSmoothNormals(node.geometry);
+                node.geometry.userData.__escapeWeldedSmoothNormals = smoothNormals;
+              }
               if (smoothNormals) {
                 s.savedHorizonNormals.push({
                   geo: node.geometry,
