@@ -53,16 +53,16 @@ const lines: string[] = [];
 const say = (line: string): void => { lines.push(line); console.log(`CAMPSWEEP ${line}`); };
 
 const ALL = buildLayoutColliders() as BoxCollider[];
-const STOPS = ALL.filter((c) => c.active && (c.category === 'wall' || c.category === 'obstacle'));
+const STOPS = ALL.filter((c) => c.active && !c.stepOver && (c.category === 'wall' || c.category === 'obstacle'));
 
-/** How far a round of RADIUS at [x, z] reaches into a box (respecting cornerRadius) in plan (0 or less: clear of it). The step's own turn of the box. */
+/** How far a round of RADIUS at [x, z] reaches into a box (respecting rounded / cornerRadius) in plan (0 or less: clear of it). The step's own turn of the box. */
 function reachInto(c: BoxCollider, x: number, z: number): number {
   const turn = c.drawnYaw ? -c.turnYRad : c.turnYRad;
   const dx = x - c.centre[0], dz = z - c.centre[2];
   const cos = Math.cos(-turn), sin = Math.sin(-turn);
   const lx = dx * cos - dz * sin, lz = dx * sin + dz * cos;
   const hx = c.size[0] / 2, hz = c.size[2] / 2;
-  const cr = Math.max(0, Math.min(c.cornerRadius ?? 0, hx, hz));
+  const cr = c.rounded ? Math.min(hx, hz) : Math.max(0, Math.min(c.cornerRadius ?? 0, hx, hz));
   const ix = hx - cr, iz = hz - cr;
   const ex = lx - Math.max(-ix, Math.min(ix, lx)), ez = lz - Math.max(-iz, Math.min(iz, lz));
   const d = Math.hypot(ex, ez);

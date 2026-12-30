@@ -111,6 +111,52 @@ const ROUNDED_FRONT_LOOSE_ROCKS = new Set([
   'Loose rock 6 at the canyon mouth',
   'Loose rock 7 at the canyon mouth',
 ]);
+// Order 415: decorative wall trims, head-height sconces, and tiny lock lips in areas 3-8 that only snag a walking player.
+// Kept solid to 1 mm dropped-tool probes via stepOver (bodyRadius >= 0.05 m).
+const STEP_OVER_DECORATIVE_BY_AREA: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ['3', new Set(['Dart hole row, left wall', 'Dart hole row, right wall'])],
+  ['6', new Set(['Wall torch, far wall', 'Wall torch, right wall'])],
+  ['8', new Set(['Lock at the foot of the sarcophagus'])],
+]);
+const GALLERY_PILLAR_TORCH_RE = /^Wall torch on pillar, (left|right) \d+$/;
+// Order 415: non-escape obstacles in areas 3-8 with round/heap profiles (or cylindrical layout shapes) that should
+// slide smoothly past a walking player instead of dead-stopping on 90-degree box corners.
+const ROUNDED_INTERIOR_OBSTACLES_BY_AREA: ReadonlyMap<string, ReadonlySet<string>> = new Map([
+  ['3', new Set(['Brazier on a tripod'])],
+  [
+    '4',
+    new Set([
+      'Bronze mirror on a stand, near right (the big one the sun shaft lands on)',
+      'Bronze mirror on a stand, left',
+      'Bronze mirror on a stand, far right',
+      'Bronze mirror on a stand, small, far',
+    ]),
+  ],
+  [
+    '4a',
+    new Set([
+      'Spoked wheel leaning on the carved wall',
+      'Gold statue, toppled against the carved wall',
+    ]),
+  ],
+  ['5', new Set(['Pull chain for the bridge'])],
+  ['8', new Set(['Dark heap left of the platform', 'Dark heap right of the platform'])],
+]);
+// Order 415: modest horizontal corner rounding for rectangular low props, plinths, and aisle curbs in areas 3-8
+// so players slide smoothly around corners without losing solid footprint.
+const INTERIOR_CORNER_RADIUS_BY_KEY: ReadonlyMap<string, number> = new Map([
+  ['4a:Chest, lower left of the stack', 0.1],
+  ['4a:Chest, lower right of the stack', 0.1],
+  ['4a:Open chest with the gold piece, on top of the stack', 0.1],
+  ['4a:Chest at the back, by the black', 0.1],
+  ['6:Pedestal', 0.12],
+  ['8:Sarcophagus box', 0.1],
+  ['8:Short fire trough, left of the steps', 0.12],
+  ['8:Short fire trough, right of the steps', 0.12],
+  ['8:Treasure along the left wall (chests, jars, stands)', 0.15],
+  ['8:Treasure along the right wall (chests, jars, stands)', 0.15],
+]);
+const GALLERY_PLINTH_RE = /^Plinth, (left|right) \d+$/;
 // Low 0.2 m trickle mound in the middle of the Gallery aisle: walk-over floor, not a wall.
 const GALLERY_WALK_OVER_SAND_CONE = 'Sand cone under the ceiling crack';
 // Ruling 538nw: low ankle-height walk-over props/rocks (494ly two-cans model) that otherwise form narrow pinch traps.
@@ -239,19 +285,36 @@ export function buildLayoutColliders(): BoxCollider[] {
         ? [seamOverride.size[0], seamOverride.size[1], seamOverride.size[2]]
         : [s.size[0], s.size[1], s.size[2]];
       const campCornerRadius = area.id === '1' && s.kind === 'prop' ? CAMP_CORNER_RADIUS_BY_NAME[s.name] : undefined;
-      const cornerRadius = seamOverride?.cornerRadius ?? campCornerRadius;
+      const interiorCornerRadius = !escapeOnly
+        ? (INTERIOR_CORNER_RADIUS_BY_KEY.get(`${area.id}:${s.name}`) ??
+          (area.id === '7' && GALLERY_PLINTH_RE.test(s.name) ? 0.12 : undefined))
+        : undefined;
+      const cornerRadius = seamOverride?.cornerRadius ?? campCornerRadius ?? interiorCornerRadius;
+      const category = walkOverFloor ? 'floor' : classifySolid(s.kind);
+      const isInteriorArea = !escapeOnly && area.id !== '1' && area.id !== '2';
+      const isStepOver =
+        (area.id === '2' && STEP_OVER_LOOSE_ROCKS.has(s.name)) ||
+        (isInteriorArea &&
+          (Boolean(STEP_OVER_DECORATIVE_BY_AREA.get(area.id)?.has(s.name)) ||
+            (area.id === '7' && GALLERY_PILLAR_TORCH_RE.test(s.name))));
+      const isRounded =
+        (area.unit === 'escape' && ROUNDED_ESCAPE_OBSTACLES.has(s.name)) ||
+        (area.id === '2' && ROUNDED_FRONT_LOOSE_ROCKS.has(s.name)) ||
+        (isInteriorArea &&
+          category === 'obstacle' &&
+          !isStepOver &&
+          ((s.shape === 'cylinder' && s.kind !== 'pillar') ||
+            Boolean(ROUNDED_INTERIOR_OBSTACLES_BY_AREA.get(area.id)?.has(s.name))));
       out.push({
         id: `${area.id}:${idx}:${s.name}`,
         areaId: area.id,
         unit: area.unit,
         name: s.name,
         kind: s.kind,
-        category: walkOverFloor ? 'floor' : classifySolid(s.kind),
+        category,
         shape: s.shape === 'cylinder' ? 'cylinder' : 'box',
-        ...((area.unit === 'escape' && ROUNDED_ESCAPE_OBSTACLES.has(s.name)) ||
-          (area.id === '2' && ROUNDED_FRONT_LOOSE_ROCKS.has(s.name))
-          ? { rounded: true } : {}),
-        ...(area.id === '2' && STEP_OVER_LOOSE_ROCKS.has(s.name) ? { stepOver: true } : {}),
+        ...(isRounded ? { rounded: true } : {}),
+        ...(isStepOver ? { stepOver: true } : {}),
         centre,
         size,
         turnYRad: seamOverride?.turnYRad ?? (s.turn_y_deg ?? 0) * DEG2RAD,
