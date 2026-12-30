@@ -2110,82 +2110,44 @@ export class BlockoutSceneCore {
   }
 
   /**
-   * Order 397: Releases GPU resources (textures, geometries, materials) of areas left far behind
-   * so a Quest browser tab never keeps all 10 areas resident simultaneously.
-   * Safe for both forward descent (rebuilds on demand if the walker returns) and Escape (releases
-   * flooded rooms permanently behind the runner while restoring Escape-path rooms ahead).
+   * Order 397 / Order 423: Releases GPU resources (textures, geometries, materials) of rooms that
+   * will NEVER reappear later so a Quest browser tab keeps memory low without changing look, lights,
+   * or shadows:
+   * - During forward descent (`!escapeActive`), Camp (1 + exteriorHorizon + global sun/sky lights),
+   *   Front (2), Ramp (3), Pillars (4), and Treasury (4a) all reappear or remain visible during
+   *   Escape, so nothing is dropped on descent.
+   * - During Escape (`escapeActive`), each flooded room left behind the runner is permanently
+   *   disposed while its `THREE.Light` nodes are reparented into `retainedLightsGroup` at intensity 0
+   *   so scene light counts and shadow-map setup never change.
    */
+  private retainedLightsGroup: THREE.Group | null = null;
+
   releaseUnusedAreasForZ(z: number, escapeActive: boolean = this.lastEscapeActive): string[] {
     if (!this.deferInterior || this.disposed || !Number.isFinite(z)) return [];
+    if (!escapeActive) return [];
     const released: string[] = [];
 
-    if (!escapeActive) {
-      if (z <= -55.0 && this.releaseAreaUnit('1')) released.push('1');
-      if (z <= -62.0 && this.releaseAreaUnit('4b')) released.push('4b');
-      if (z <= -76.0) {
-        if (this.releaseAreaUnit('2')) released.push('2');
-        if (this.releaseAreaUnit('3')) released.push('3');
-      }
-      if (z <= -104.0 && this.releaseAreaUnit('4')) released.push('4');
-
-      // On-demand restore if walker backtracks toward an earlier area
-      if (z >= 25.0 && !this.campUnit) this.rebuildCampArea();
-      if (z >= -10.0 && !this.frontUnit) this.rebuildFrontArea();
-      if (z >= -20.0 && !this.rampUnit && this.loadedModules.ramp) this.buildRampArea();
-      if (z >= -52.0 && !this.pillarsUnit && this.loadedModules.pillars) this.buildPillarsArea();
-      if (z >= -48.0 && !this.treasuryUnit && this.loadedModules.treasury) this.buildTreasuryArea();
-    } else {
-      // During Escape (running from z=-114 toward +z): ensure ahead rooms are resident,
-      // and permanently release flooded rooms behind the runner.
-      if (!this.pillarsUnit && this.loadedModules.pillars && z < -12.0) this.buildPillarsArea();
-      if (!this.rampUnit && this.loadedModules.ramp && z < 16.0) this.buildRampArea();
-      if (!this.frontUnit) this.rebuildFrontArea();
-
-      if (z >= -100.0 && this.releaseAreaUnit('8')) released.push('8');
-      if (z >= -70.0 && this.releaseAreaUnit('7')) released.push('7');
-      if (z >= -58.0 && this.releaseAreaUnit('6')) released.push('6');
-      if (z >= -44.0 && this.releaseAreaUnit('5')) released.push('5');
-      if (z >= -12.0 && this.releaseAreaUnit('4')) released.push('4');
-      if (z >= 16.0 && this.releaseAreaUnit('3')) released.push('3');
+    // During Escape (running from z=-114 toward +z): permanently release flooded rooms behind the runner.
+    // Camp ('1', owning exteriorHorizon mesas + camp_sunset_sun + camp_open_sky) and Front ('2') are
+    // NEVER released because the Escape finishes at the night canyon mouth.
+    if (z >= -100.0 && this.releaseAreaUnit('8')) released.push('8');
+    if (z >= -70.0 && this.releaseAreaUnit('7')) released.push('7');
+    if (z >= -58.0 && this.releaseAreaUnit('6')) released.push('6');
+    if (z >= -44.0 && this.releaseAreaUnit('5')) released.push('5');
+    if (z >= -12.0) {
+      if (this.releaseAreaUnit('4')) released.push('4');
+      if (this.releaseAreaUnit('4a')) released.push('4a');
     }
+    if (z >= 16.0 && this.releaseAreaUnit('3')) released.push('3');
 
     return released;
   }
 
-  private rebuildCampArea(): void {
-    const area = this.areaById.get('1');
-    if (!area || this.campUnit) return;
-    const camp = buildCampUnit({
-      seed: this.seed,
-      onOpenCrateReady: () => this.onCampOpenCrateReady(),
-    });
-    (this as { campUnit: CampUnitResult }).campUnit = camp;
-    this.disposables.push(camp);
-    const meshes = markBuiltTree(camp.group, { areaId: area.id, unit: area.unit });
-    const lights = collectLights(camp.group);
-    this.replaceAreaEntry(area.id, camp.group, meshes, lights);
-  }
-
-  private rebuildFrontArea(): void {
-    const area = this.areaById.get('2');
-    if (!area || this.frontUnit) return;
-    const front = buildFrontUnit({ seed: this.seed });
-    (this as { frontUnit: FrontUnitResult }).frontUnit = front;
-    this.disposables.push(front);
-    const meshes = markBuiltTree(front.group, { areaId: area.id, unit: area.unit });
-    const lights = collectLights(front.group);
-    this.refs.tombDoorSlab = front.entrySlab;
-    this.refs.tombDoorBaseY = front.entrySlab.position.y;
-    this.replaceAreaEntry(area.id, front.group, meshes, lights);
-  }
-
-  private releaseAreaUnit(areaId: '1' | '2' | '3' | '4' | '4b' | '5' | '6' | '7' | '8'): boolean {
+  private releaseAreaUnit(areaId: '3' | '4' | '4a' | '5' | '6' | '7' | '8'): boolean {
     const unitFieldMap = {
-      '1': 'campUnit',
-      '2': 'frontUnit',
       '3': 'rampUnit',
       '4': 'pillarsUnit',
-      '4b': 'treasuryUnit',
+      '4a': 'treasuryUnit',
       '5': 'bridgeUnit',
       '6': 'keyroomUnit',
       '7': 'galleryUnit',
@@ -2197,10 +2159,36 @@ export class BlockoutSceneCore {
     if (!unit) return false;
 
     const entry = this.areas.get(areaId);
-    if (entry?.group?.parent) {
-      entry.group.parent.remove(entry.group);
-    } else if (unit.group?.parent) {
-      unit.group.parent.remove(unit.group);
+    const groups = [entry?.group, unit.group].filter(
+      (g, idx, arr): g is THREE.Group => Boolean(g) && arr.indexOf(g) === idx,
+    );
+    for (const group of groups) {
+      // Preserve every THREE.Light (and Directional/Spot target) at intensity 0 in a persistent group
+      // under this.root so scene light counts and shadow-map setup stay constant (Order 423).
+      const lightsToRetain: THREE.Light[] = [];
+      group.traverse((obj) => {
+        if ((obj as THREE.Light).isLight) {
+          lightsToRetain.push(obj as THREE.Light);
+        }
+      });
+      if (lightsToRetain.length > 0) {
+        if (!this.retainedLightsGroup) {
+          this.retainedLightsGroup = new THREE.Group();
+          this.retainedLightsGroup.name = 'retained_released_lights';
+          this.root.add(this.retainedLightsGroup);
+        }
+        for (const light of lightsToRetain) {
+          light.intensity = 0;
+          this.retainedLightsGroup.add(light);
+          const withTarget = light as THREE.DirectionalLight | THREE.SpotLight;
+          if (withTarget.target && withTarget.target.parent === group) {
+            this.retainedLightsGroup.add(withTarget.target);
+          }
+        }
+      }
+      if (group.parent) {
+        group.parent.remove(group);
+      }
     }
 
     try {

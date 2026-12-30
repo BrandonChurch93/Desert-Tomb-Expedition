@@ -61,28 +61,103 @@ describe('Order 397 — Quest memory budget, playable ramp maps, and area releas
     comp.dispose();
   });
 
-  it('releases distant areas when walking deep in live mode and restores on backtrack / Escape', () => {
+  it('Order 423: never drops Escape-reappearing areas, global lights, or exterior horizon during descent', () => {
     const scene = new BlockoutSceneCore(1, 'rough', true);
     try {
       expect(scene.campUnit).toBeDefined();
       expect(scene.frontUnit).toBeDefined();
 
-      // Walking deep to Bridge / Key Room releases Camp (Area 1)
-      const releasedAtBridge = scene.releaseUnusedAreasForZ(-56, false);
-      expect(releasedAtBridge).toContain('1');
-      expect(scene.campUnit).toBeUndefined();
+      // Mount a synthetic exterior horizon child under camp.group to mirror browser mountExteriorHorizonInBrowser
+      const horizon = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+      horizon.name = 'exterior_horizon_mesas_test';
+      scene.campUnit.group.add(horizon);
 
-      // Walking deep to Gallery releases Front (Area 2)
-      const releasedAtGallery = scene.releaseUnusedAreasForZ(-80, false);
-      expect(releasedAtGallery).toContain('2');
-      expect(scene.frontUnit).toBeUndefined();
+      // Walking all the way to Burial during descent must release nothing that reappears in Escape
+      for (const z of [-56, -65, -80, -110]) {
+        expect(scene.releaseUnusedAreasForZ(z, false)).toEqual([]);
+      }
+      expect(scene.campUnit).toBeDefined();
+      expect(scene.frontUnit).toBeDefined();
+      expect(scene.root.getObjectByName('camp_sunset_sun')).toBeInstanceOf(THREE.DirectionalLight);
+      expect(scene.root.getObjectByName('camp_open_sky')).toBeInstanceOf(THREE.HemisphereLight);
+      expect(scene.root.getObjectByName('exterior_horizon_mesas_test')).toBe(horizon);
 
-      // Stepping into Escape restores Front (Area 2) ahead of the runner without throwing
-      scene.releaseUnusedAreasForZ(-110, true);
+      // Stepping animation never throws
+      expect(() => scene.step(10)).not.toThrow();
+    } finally {
+      scene.dispose();
+    }
+  });
+
+  it('Order 423: releases flooded rooms behind the runner during Escape while keeping light and shadow counts constant', () => {
+    const scene = new BlockoutSceneCore(1, 'rough', true);
+    try {
+      const countLights = () => {
+        let dir = 0;
+        let dirShadow = 0;
+        let hemi = 0;
+        let spot = 0;
+        let point = 0;
+        scene.root.traverse((obj) => {
+          if ((obj as THREE.DirectionalLight).isDirectionalLight) {
+            dir += 1;
+            if (obj.castShadow) dirShadow += 1;
+          } else if ((obj as THREE.HemisphereLight).isHemisphereLight) {
+            hemi += 1;
+          } else if ((obj as THREE.SpotLight).isSpotLight) {
+            spot += 1;
+          } else if ((obj as THREE.PointLight).isPointLight) {
+            point += 1;
+          }
+        });
+        return { dir, dirShadow, hemi, spot, point };
+      };
+
+      // Attach a synthetic ramp unit with a SpotLight + PointLight and a synthetic treasury unit ('4a')
+      const rampGroup = new THREE.Group();
+      const rampSpot = new THREE.SpotLight(0xffe0b0, 2.0, 20, 0.6);
+      rampSpot.name = 'test_ramp_spot';
+      rampGroup.add(rampSpot, rampSpot.target);
+      const rampPoint = new THREE.PointLight(0xffa040, 1.5, 10, 2);
+      rampGroup.add(rampPoint);
+      scene.root.add(rampGroup);
+      let rampDisposed = false;
+      (scene as unknown as Record<string, unknown>).rampUnit = {
+        group: rampGroup,
+        dispose: () => { rampDisposed = true; },
+      };
+
+      const treasuryGroup = new THREE.Group();
+      const treasuryPoint = new THREE.PointLight(0xffa040, 1.2, 8, 2);
+      treasuryGroup.add(treasuryPoint);
+      scene.root.add(treasuryGroup);
+      let treasuryDisposed = false;
+      (scene as unknown as Record<string, unknown>).treasuryUnit = {
+        group: treasuryGroup,
+        dispose: () => { treasuryDisposed = true; },
+      };
+
+      const before = countLights();
+
+      // Passing Pillars during Escape (z >= -12) releases Treasury ('4a')
+      const relAtPillars = scene.releaseUnusedAreasForZ(-10, true);
+      expect(relAtPillars).toContain('4a');
+      expect(treasuryDisposed).toBe(true);
+      expect(treasuryPoint.intensity).toBe(0);
+
+      // Exiting Ramp during Escape (z >= 16) releases Ramp ('3') while retaining its SpotLight + PointLight at intensity 0
+      const relAtExit = scene.releaseUnusedAreasForZ(20, true);
+      expect(relAtExit).toContain('3');
+      expect(rampDisposed).toBe(true);
+      expect(rampSpot.intensity).toBe(0);
+      expect(rampPoint.intensity).toBe(0);
+
+      // Camp ('1') and Front ('2') are NEVER released even at the canyon mouth
+      expect(scene.campUnit).toBeDefined();
       expect(scene.frontUnit).toBeDefined();
 
-      // Stepping animation after area release never throws
-      expect(() => scene.step(10)).not.toThrow();
+      // Light and shadow counts across the entire scene remain identical
+      expect(countLights()).toEqual(before);
     } finally {
       scene.dispose();
     }

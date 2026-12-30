@@ -10,7 +10,7 @@ const PBR_SLOTS = [
   'bumpMap',
 ] as const;
 
-const DEFAULT_SKIP_PATTERN = /lightmap|msg_|mask_albedo|mask_normal|mask_orm|hands_albedo|hands_normal|hands_orm|scorpion/i;
+const DEFAULT_SKIP_PATTERN = /lightmap|fires_|fire_|pack_\d|msg_|mask_albedo|mask_normal|mask_orm|hands_albedo|hands_normal|hands_orm|scorpion/i;
 
 function getDrawableDims(img: unknown): { width: number; height: number } | null {
   if (!img || typeof img !== 'object') return null;
