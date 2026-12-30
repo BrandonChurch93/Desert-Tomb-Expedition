@@ -249,7 +249,23 @@ chromium.launch = async (opts) => {
           if (READY && sel === '#xr-enter' && !meta.readyWait) await own.run('probe', async () => {
             const t0 = Date.now(); const rw = meta.readyWait = { expr: READY, ok: false };
             try { rw.atStart = await p.evaluate(`(() => { try { return String(${READY}); } catch (e) { return 'ERROR ' + e.message; } })()`); } catch (e) { rw.atStart = 'UNREADABLE'; }
+            // Order 329 (DTE_CARD_WATCH=1): what the page shows during this wait. Once a second the card's line is read; at 6, 14
+            // and 22 s of the wait one still of the page is taken (before any headset session; nothing is pressed).
+            let watching = process.env.DTE_CARD_WATCH === '1'; const shots = [6, 14, 22];
+            if (watching) { rw.cardLog = []; rw.cardStills = []; }
+            const watch = watching ? (async () => {
+              while (watching) {
+                await new Promise((ok) => setTimeout(ok, 1000)); if (!watching) break;
+                const sec = Math.round((Date.now() - t0) / 100) / 10;
+                try { const c = await p.evaluate(ENTER_READ); if (rw.cardLog.length < 200) rw.cardLog.push([sec, c.pageMs, c.prepareLine, c.disabled]); } catch (e) { /* listening only */ }
+                if (watching && shots.length && sec >= shots[0]) {
+                  const n = shots.shift(); const file = 'card-wait-' + String(n).padStart(2, '0') + 's.png';
+                  try { await p.screenshot({ path: join(OUT, file), timeout: 15000 }); const c = await p.evaluate(ENTER_READ); rw.cardStills.push({ file, atWaitS: Math.round((Date.now() - t0) / 100) / 10, pageMs: c.pageMs, prepareLine: c.prepareLine, disabled: c.disabled }); } catch (e) { rw.cardStills.push({ file, error: String((e && e.message) || e).slice(0, 160) }); }
+                }
+              }
+            })() : null;
             try { await p.waitForFunction(`(() => { try { return !!(${READY}); } catch (e) { return false; } })()`, null, { timeout: Number(process.env.DTE_READY_S || 300) * 1000, polling: 100 }); rw.ok = true; } catch (e) { rw.error = String((e && e.message) || e).split('\n')[0].slice(0, 200); }
+            watching = false; if (watch) { try { await watch; } catch (e) { /* listening only */ } }
             rw.waitMs = Date.now() - t0;
             try { rw.pageMsAtReady = await p.evaluate(() => Math.round(performance.now())); rw.card = await p.evaluate(() => { const n = document.getElementById('xr-needs'); const b = document.getElementById('xr-enter'); return { card: n ? n.textContent.slice(0, 300) : null, button: b ? b.textContent : null, disabled: b ? !!b.disabled : null }; }); } catch (e) { /* kept as far as read */ }
           });
@@ -290,6 +306,11 @@ chromium.launch = async (opts) => {
       // What the page fetched, by folder of the site, with the time each folder's last file was complete (listening only).
       const urls = new Map(); const t0net = Date.now(); meta.net = { totalBytes: 0, files: 0, byFolder: {} };
       cdp.on('Network.requestWillBeSent', (ev) => urls.set(ev.requestId, ev.request.url));
+      // Order 329: requests that failed, and answers with an HTTP status of 400 or more (listening only).
+      meta.net.failed = []; meta.net.httpErrors = [];
+      const tail329 = (u) => String(u).split('?')[0].split('/').slice(-2).join('/').slice(0, 90);
+      cdp.on('Network.loadingFailed', (ev) => { if (meta.net.failed.length < 60) meta.net.failed.push({ url: tail329(urls.get(ev.requestId) || ''), error: String(ev.errorText || '').slice(0, 80), canceled: !!ev.canceled, atS: Math.round((Date.now() - t0net) / 100) / 10 }); });
+      cdp.on('Network.responseReceived', (ev) => { const st = ev.response && ev.response.status; if (st >= 400 && meta.net.httpErrors.length < 60) meta.net.httpErrors.push({ url: tail329(ev.response.url), status: st, atS: Math.round((Date.now() - t0net) / 100) / 10 }); });
       cdp.on('Network.loadingFinished', (ev) => {
         const u = urls.get(ev.requestId) || ''; let folder = 'other';
         try { const parts = new URL(u).pathname.split('/').filter(Boolean); folder = parts.length > 2 ? parts.slice(0, 2).join('/') : (parts[0] || 'index'); } catch { /* keep other */ }

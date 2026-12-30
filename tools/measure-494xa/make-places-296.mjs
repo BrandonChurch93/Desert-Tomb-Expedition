@@ -37,6 +37,11 @@
 //              the lit torch) and the words are read at each step until the in-reach line stands (or 3.3 m), one quick
 //              still there; the bar goes back to the belt and the drive's usual fight follows.
 //           The other modes' generated drives are unchanged by this mode (every addition is written for main325 only).
+//   main329 : Lead Order 329: the whole walk of "main325", unchanged, plus the Hall of Pillars mirror-count line: after each
+//           of the first three mirrors is turned the wearer stands where the turn was made, the head turns to the word line
+//           that stands ahead (or straight ahead when none stands), and the words in view are read; after the third turn
+//           ("Mirrors turned: 3 of 4. One is still dark." is the line looked for) one still is taken (mirror-count).
+//           Nothing is pressed and no step is added elsewhere. Kept in order296.mirrors.
 // No probe: the report is the game's own (sessionReport=1). The words themselves are read by eye from the stills.
 // No state is patched and the walker is not placed. Every marker must be found exactly once, or this stops.
 // Usage: node tools/measure-494xa/make-torch-drive.mjs && node tools/measure-494xa/make-places-296.mjs <main|main301|bar|nokey|close|dropkey|pill310>
@@ -44,8 +49,9 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const MODE = process.argv[2];
-if (!['main', 'main301', 'bar', 'nokey', 'close', 'dropkey', 'pill310', 'main325'].includes(MODE)) { console.error('mode must be main, main301, bar, nokey, close, dropkey, pill310 or main325'); process.exit(2); }
-const M325 = MODE === 'main325';
+if (!['main', 'main301', 'bar', 'nokey', 'close', 'dropkey', 'pill310', 'main325', 'main329'].includes(MODE)) { console.error('mode must be main, main301, bar, nokey, close, dropkey, pill310, main325 or main329'); process.exit(2); }
+const M329 = MODE === 'main329';
+const M325 = MODE === 'main325' || M329;
 const TOOLS = join(dirname(fileURLToPath(import.meta.url)), '..');
 const path = join(TOOLS, 'emulator-full-playthrough-494tc-touch-walltorches.generated.mjs');
 let t = readFileSync(path, 'utf8');
@@ -167,6 +173,33 @@ const words325 = async () => { try { return await e.page.evaluate(() => (window.
   const a325 = "  X.seen = await seen296();\n  q = await state();\n  const sp2 = q.m.scorpionPosition ?? sp;\n";
   if (t.split(a325).length !== 3) throw new Error('marker of the two scorpion readers not found exactly twice');
   t = t.split(a325).join("  X.seen = await seen296();\n  X.words = await words325();\n  q = await state();\n  const sp2 = q.m.scorpionPosition ?? sp;\n");
+}
+
+// ---- Order 329 (main329 only): the mirror-count line after each of the first three mirror turns ----
+if (M329) {
+  swap("      mActs.push(one(a));\n      await upright();\n      await e.step(2, 2);\n    }\n", `      mActs.push(one(a));
+      await upright();
+      await e.step(2, 2);
+      if (i < 3) {
+        const X = { turn: i + 1 };
+        try {
+          let q = await state();
+          const al = Array.isArray(q.m.mirrorsAligned) ? q.m.mirrorsAligned : [];
+          X.pos = [r3(q.walker.x), r3(q.walker.z)]; X.state = q.stateId; X.turned = al.filter(Boolean).length; X.aligned = al.slice();
+          X.toNearestDarkMirrorM = r3(Math.min(...PILLARS_MIRRORS.map((mm, j) => (al[j] ? Infinity : Math.hypot(mm[0] - q.walker.x, mm[1] - q.walker.z)))));
+          const yaw = typeof q.walker.yaw === 'number' ? q.walker.yaw : 0; X.walkerYaw = r3(yaw);
+          await e.step(i === 2 ? 30 : 12, 6);
+          X.look = await lookWord296([q.walker.x - Math.sin(yaw) * 1.25, q.walker.y + 1.56, q.walker.z - Math.cos(yaw) * 1.25]);
+          await e.step(i === 2 ? 12 : 6, 4);
+          X.seen = await seen296();
+          X.words = await words325();
+          if (i === 2) await still296('mirror-count');
+        } catch (x) { X.error = String(x?.message ?? x).slice(0, 200); }
+        (N296.mirrors ||= []).push(X);
+        await upright();
+      }
+    }
+`);
 }
 
 // ---- spot 1: Hall of Pillars, the right trough (whole walks only) ----
