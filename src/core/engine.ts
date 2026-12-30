@@ -572,6 +572,7 @@ export class Engine {
   private deferredGalleryWarmupCam: THREE.Camera | null = null;
   private postEntryEnqueuedMeshes = new WeakSet<THREE.Object3D>();
   private postEntryEnqueuedTextures = new WeakSet<THREE.Texture>();
+  private deferredCompiledMaterials = new WeakSet<THREE.Material>();
   // Order 392: Track meshes/textures actually warmed by deferred slices, plus a dedicated
   // Key Room (Area 6) pre-approach warm-up that runs ahead of the blade-bridge crossing end
   // (z <= -50 or standing in bridge) so Area 6 textures, VBOs, lights, and 4x-MSAA PSOs are
@@ -649,6 +650,7 @@ export class Engine {
     meshes: THREE.Object3D[];
     cam: THREE.Camera;
     overrideFog?: THREE.Fog | null;
+    waitFrames: number;
     ready: boolean;
   } | null = null;
   // Order 395: Scratch objects for zero-allocation out-of-view hand culling in placeSessionHands.
@@ -1028,7 +1030,8 @@ export class Engine {
     };
     const priorityEntries: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; force: boolean }> = [];
     const regularEntries: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; force: boolean }> = [];
-    const EVENT_MESH_RE = /flame|fire|oil|ember|spark|beam|glow|trough|basin|torch|door|blade|scorpion|sand|rubble/i;
+    const EVENT_MESH_RE =
+      /flame|fire|oil|ember|spark|beam|glow|trough|basin|torch|door|blade|scorpion|sand|rubble|cobweb|plume|mote|debris|shaft|dust|veil|wisp|curtain|air/i;
     obj.traverse((node) => {
       if ((node as THREE.Light).isLight) return;
       const m = node as THREE.Mesh;
@@ -4181,7 +4184,7 @@ export class Engine {
       `${m.scorpionHitsTaken}|${m.burialOilLit ? 1 : 0}|${m.sarcophagusUnlocked ? 1 : 0}|` +
       `${m.maskLifted ? 1 : 0}|${m.escapeActive ? 1 : 0}`;
     if (this.lastWarmupEventSig && this.lastWarmupEventSig !== sig) {
-      this.warmupEventHoldFrames = 72;
+      this.warmupEventHoldFrames = 16;
     }
     this.lastWarmupEventSig = sig;
 
@@ -4202,18 +4205,17 @@ export class Engine {
       (m.keyRoomDoorDropProgress > 0 && m.keyRoomDoorDropProgress < 1) ||
       (m.scorpionEmerged && !m.scorpionDefeated) ||
       (m.burialOilFireProgress > 0 && m.burialOilFireProgress < 1) ||
-      (m.sarcophagusLidOpenProgress > 0 && m.sarcophagusLidOpenProgress < 1) ||
-      m.escapeActive;
+      (m.sarcophagusLidOpenProgress > 0 && m.sarcophagusLidOpenProgress < 1);
 
     if (activeEvent) {
-      this.warmupEventHoldFrames = Math.max(this.warmupEventHoldFrames, 24);
+      this.warmupEventHoldFrames = Math.max(this.warmupEventHoldFrames, 8);
       return true;
     }
     if (this.warmupEventHoldFrames > 0) {
       this.warmupEventHoldFrames -= 1;
       return true;
     }
-    if (this.lastSessionRenderMs > 16) {
+    if (this.lastSessionRenderMs > 40) {
       return true;
     }
     return false;
@@ -4428,13 +4430,17 @@ export class Engine {
     const blockout = this.blockout;
     if (!blockout) return;
     if (this.pendingSliceCompile) {
+      if (this.pendingSliceCompile.waitFrames > 0) {
+        this.pendingSliceCompile.waitFrames -= 1;
+        return;
+      }
       if (!this.pendingSliceCompile.ready) {
         return;
       }
       const pending = this.pendingSliceCompile;
       this.pendingSliceCompile = null;
       this.preuploadMeshSlice(pending.root, pending.meshes, pending.cam, pending.overrideFog, true);
-      this.deferredEventCooldown = 2;
+      this.deferredEventCooldown = 1;
       return;
     }
     if (this.deferredEventCooldown > 0) {
@@ -4443,10 +4449,35 @@ export class Engine {
     }
     const r = this.renderer;
     const SLICE_SIZE = 1;
-    const COOLDOWN_FRAMES = 2;
+    const COOLDOWN_FRAMES = 1;
     this.deferredUploadedTextures ??= new WeakSet<THREE.Texture>();
     this.deferredWarmedMeshes ??= new WeakSet<THREE.Object3D>();
     this.escapeNightCanyonWarmedMeshes ??= new WeakSet<THREE.Object3D>();
+
+    // Priority Gallery light-sum: drain Gallery arch light-layer pictures (1 tiny 2D upload per
+    // slice + envCapture.flushSums, zero shader links) ahead of mesh queues so Gallery B/C stills
+    // always have full arch light-layer sums baked before the player reaches Area 7.
+    if (this.deferredGalleryLightSumPending && blockout.galleryUnit) {
+      const prevXrEnabled = r.xr ? r.xr.enabled : false;
+      const prevTarget = r.getRenderTarget();
+      try {
+        if (r.xr) r.xr.enabled = false;
+        if (blockout.galleryUnit.stepWarmupLightSum) {
+          const more = blockout.galleryUnit.stepWarmupLightSum(r);
+          if (!more) this.deferredGalleryLightSumPending = false;
+        } else {
+          blockout.galleryUnit.warmupLightSum(r);
+          this.deferredGalleryLightSumPending = false;
+        }
+      } catch {
+        this.deferredGalleryLightSumPending = false;
+      } finally {
+        r.setRenderTarget(prevTarget);
+        if (r.xr) r.xr.enabled = prevXrEnabled;
+      }
+      this.deferredEventCooldown = 1;
+      return;
+    }
 
     // Order 401: Prioritize open Tomb Front door, doorway, Entry Ramp (Area 3), and
     // through-doorway Pillars (Area 4) textures, VBOs, lights, and 4x-MSAA PSOs while
@@ -4583,29 +4614,6 @@ export class Engine {
         this.deferredEventCooldown = 1;
         return;
       }
-    }
-
-    // Phase 3: drain remaining Gallery arch light-layer pictures 1 per slice.
-    if (this.deferredGalleryLightSumPending && blockout.galleryUnit) {
-      const prevXrEnabled = r.xr ? r.xr.enabled : false;
-      const prevTarget = r.getRenderTarget();
-      try {
-        if (r.xr) r.xr.enabled = false;
-        if (blockout.galleryUnit.stepWarmupLightSum) {
-          const more = blockout.galleryUnit.stepWarmupLightSum(r);
-          if (!more) this.deferredGalleryLightSumPending = false;
-        } else {
-          blockout.galleryUnit.warmupLightSum(r);
-          this.deferredGalleryLightSumPending = false;
-        }
-      } catch {
-        this.deferredGalleryLightSumPending = false;
-      } finally {
-        r.setRenderTarget(prevTarget);
-        if (r.xr) r.xr.enabled = prevXrEnabled;
-      }
-      this.deferredEventCooldown = 1;
-      return;
     }
 
     // Phase 4 (Order 369): after prepareEnvCapture() assigns the real PMREM envMap and switches
@@ -5615,7 +5623,7 @@ export class Engine {
       return true;
     }
 
-    const sealMeshSlice = Math.max(sliceSize, 4);
+    const sealMeshSlice = Math.max(sliceSize, 1);
     if (this.tombSealWarmupMeshIndex < this.tombSealWarmupMeshQueue.length) {
       const batch: THREE.Object3D[] = [];
       let batchRoot: THREE.Object3D | null = null;
@@ -5636,7 +5644,7 @@ export class Engine {
       }
       if (batch.length > 0 && batchRoot && typeof r.getViewport === 'function') {
         this.preuploadMeshSlice(batchRoot, batch, this.tombSealWarmupCam ?? cam);
-        this.deferredEventCooldown = 0;
+        this.deferredEventCooldown = 1;
         return true;
       }
     }
@@ -5747,15 +5755,76 @@ export class Engine {
           this.stereoWarmupRt = null;
         }
       }
-      if (this.inSession && !skipAsyncCompile && typeof r.compileAsync === 'function') {
+      this.deferredCompiledMaterials ??= new WeakSet<THREE.Material>();
+      let needsAsyncCompile = overrideFog !== undefined;
+      if (!needsAsyncCompile) {
+        for (const mesh of meshes) {
+          const mat = (mesh as THREE.Mesh).material;
+          if (!mat) continue;
+          if (Array.isArray(mat)) {
+            for (const m of mat) {
+              if (m && !this.deferredCompiledMaterials.has(m)) {
+                needsAsyncCompile = true;
+                break;
+              }
+            }
+          } else if (!this.deferredCompiledMaterials.has(mat)) {
+            needsAsyncCompile = true;
+          }
+          if (needsAsyncCompile) break;
+        }
+      }
+      if (
+        this.inSession &&
+        !skipAsyncCompile &&
+        needsAsyncCompile &&
+        (typeof r.compile === 'function' || typeof r.compileAsync === 'function')
+      ) {
         if (this.stereoWarmupRt && typeof r.setRenderTarget === 'function') {
           r.setRenderTarget(this.stereoWarmupRt);
+        }
+        if (overrideFog === undefined) {
+          for (const mesh of meshes) {
+            const mat = (mesh as THREE.Mesh).material;
+            if (!mat) continue;
+            if (Array.isArray(mat)) {
+              for (const m of mat) {
+                if (m) this.deferredCompiledMaterials.add(m);
+              }
+            } else {
+              this.deferredCompiledMaterials.add(mat);
+            }
+          }
+        }
+        if (typeof r.compile === 'function') {
+          // Order 402 v3: Use r.compile() (which ONLY submits gl.compileShader + gl.linkProgram
+          // without calling Three.js compileAsync's immediate synchronous gl.getProgramParameter(
+          // COMPLETION_STATUS_KHR) that stalled Chrome's command buffer for 700-910 ms in Walk 212p),
+          // then wait 8 frames (~110 ms) for background GPU linking before the 1x1 4x-MSAA draw.
+          const pending = {
+            root,
+            meshes: [...meshes],
+            cam,
+            overrideFog,
+            waitFrames: 8,
+            ready: true,
+          };
+          this.pendingSliceCompile = pending;
+          for (const mesh of meshes) {
+            try {
+              r.compile(mesh, cam, this.scene);
+            } catch {
+              // Non-fatal: falls back to draw once waitFrames elapses.
+            }
+          }
+          return;
         }
         const pending = {
           root,
           meshes: [...meshes],
           cam,
           overrideFog,
+          waitFrames: 0,
           ready: false,
         };
         this.pendingSliceCompile = pending;

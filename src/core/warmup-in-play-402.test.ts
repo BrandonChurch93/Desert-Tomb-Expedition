@@ -74,8 +74,21 @@ describe('Order 402 + 395: event-paused isolated warm-up + hands-only warm-up & 
     fake.warmupEventHoldFrames = 0;
     expect(isPaused()).toBe(false);
 
-    // Over-budget frame (> 16 ms) pauses warm-up
+    // Escape run keeps warm-up enabled so stepEscapeNightCanyonWarmup finishes before canyon mouth
+    m.escapeActive = true;
+    // First frame after escapeActive flips arms short discrete transition hold
+    expect(isPaused()).toBe(true);
+    fake.warmupEventHoldFrames = 0;
+    expect(isPaused()).toBe(false);
+    m.escapeActive = false;
+    isPaused();
+    fake.warmupEventHoldFrames = 0;
+    expect(isPaused()).toBe(false);
+
+    // Normal T4 XR stereo frame (22 ms) does not starve warm-up; over-budget (> 40 ms) pauses
     fake.lastSessionRenderMs = 22;
+    expect(isPaused()).toBe(false);
+    fake.lastSessionRenderMs = 45;
     expect(isPaused()).toBe(true);
     fake.lastSessionRenderMs = 10;
     expect(isPaused()).toBe(false);
@@ -377,5 +390,130 @@ describe('Order 402 + 395: event-paused isolated warm-up + hands-only warm-up & 
     expect(render).toHaveBeenCalledTimes(1);
     expect(fake.pendingSliceCompile).toBeNull();
     expect(fake.deferredWarmedMeshes.has(mesh)).toBe(true);
+  });
+
+  it('preuploadMeshSlice prefers r.compile() + 8-frame waitFrames over compileAsync and skips waitFrames for shared materials', () => {
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+    const root = new THREE.Group();
+    const sharedMat = new THREE.MeshStandardMaterial();
+    const meshA = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), sharedMat);
+    const meshB = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), sharedMat);
+    root.add(meshA, meshB);
+    scene.add(root);
+
+    const compile = vi.fn();
+    const compileAsync = vi.fn();
+    const render = vi.fn();
+    let currentTarget: THREE.WebGLRenderTarget | null = null;
+    const fake: any = {
+      scene,
+      inSession: true,
+      blockout: { areas: new Map() },
+      sampler: { exposure: 1 },
+      stereoWarmupRt: new THREE.WebGLRenderTarget(1, 1),
+      deferredEventTexQueue: [],
+      deferredEventTexIndex: 0,
+      deferredEventMeshQueue: [
+        { root, mesh: meshA, force: true },
+        { root, mesh: meshB, force: true },
+      ],
+      deferredEventMeshIndex: 0,
+      deferredEventCooldown: 0,
+      pendingSliceCompile: null,
+      deferredUploadedTextures: new WeakSet(),
+      deferredWarmedMeshes: new WeakSet(),
+      deferredCompiledMaterials: new WeakSet(),
+      escapeNightCanyonWarmedMeshes: new WeakSet(),
+      applyPointLightCullingFor: vi.fn(),
+      preuploadMeshSlice: (Engine.prototype as any).preuploadMeshSlice,
+      renderer: {
+        xr: { enabled: true },
+        toneMapping: THREE.NoToneMapping,
+        toneMappingExposure: 1,
+        autoClear: true,
+        shadowMap: { autoUpdate: true },
+        getRenderTarget: () => currentTarget,
+        setRenderTarget: (t: THREE.WebGLRenderTarget | null) => {
+          currentTarget = t;
+        },
+        getViewport: (v: THREE.Vector4) => v.set(0, 0, 100, 100),
+        setViewport: vi.fn(),
+        getScissor: (v: THREE.Vector4) => v.set(0, 0, 100, 100),
+        setScissor: vi.fn(),
+        getScissorTest: () => false,
+        setScissorTest: vi.fn(),
+        clear: vi.fn(),
+        compile,
+        compileAsync,
+        render,
+      },
+    };
+
+    // Frame 1: dispatches r.compile() (NOT compileAsync) and arms 8-frame GPU link wait
+    (Engine.prototype as any).stepDeferredEventWarmup.call(fake, cam);
+    expect(compile).toHaveBeenCalledTimes(1);
+    expect(compileAsync).toHaveBeenCalledTimes(0);
+    expect(render).toHaveBeenCalledTimes(0);
+    expect(fake.pendingSliceCompile?.waitFrames).toBe(8);
+
+    // Next 8 frames decrement waitFrames with 0 renders
+    for (let i = 0; i < 8; i++) {
+      (Engine.prototype as any).stepDeferredEventWarmup.call(fake, cam);
+    }
+    expect(render).toHaveBeenCalledTimes(0);
+
+    // Frame 10: completes 4x-MSAA draw for meshA
+    (Engine.prototype as any).stepDeferredEventWarmup.call(fake, cam);
+    expect(render).toHaveBeenCalledTimes(1);
+    expect(fake.deferredWarmedMeshes.has(meshA)).toBe(true);
+
+    // Cooldown frame
+    (Engine.prototype as any).stepDeferredEventWarmup.call(fake, cam);
+    expect(render).toHaveBeenCalledTimes(1);
+
+    // Next frame: meshB shares already-compiled sharedMat -> draws immediately without another compile/wait
+    (Engine.prototype as any).stepDeferredEventWarmup.call(fake, cam);
+    expect(compile).toHaveBeenCalledTimes(1);
+    expect(render).toHaveBeenCalledTimes(2);
+    expect(fake.deferredWarmedMeshes.has(meshB)).toBe(true);
+  });
+
+  it('stepDeferredEventWarmup drains deferredGalleryLightSumPending ahead of deferredEventMeshQueue', () => {
+    const cam = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+    const root = new THREE.Group();
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial());
+    root.add(mesh);
+
+    const stepWarmupLightSum = vi.fn(() => false);
+    const preuploadMeshSlice = vi.fn();
+    let currentTarget: THREE.WebGLRenderTarget | null = null;
+    const fake: any = {
+      blockout: { areas: new Map(), galleryUnit: { stepWarmupLightSum } },
+      deferredGalleryLightSumPending: true,
+      deferredEventTexQueue: [],
+      deferredEventTexIndex: 0,
+      deferredEventMeshQueue: [{ root, mesh, force: true }],
+      deferredEventMeshIndex: 0,
+      deferredEventCooldown: 0,
+      pendingSliceCompile: null,
+      deferredUploadedTextures: new WeakSet(),
+      deferredWarmedMeshes: new WeakSet(),
+      escapeNightCanyonWarmedMeshes: new WeakSet(),
+      preuploadMeshSlice,
+      renderer: {
+        xr: { enabled: true },
+        getRenderTarget: () => currentTarget,
+        setRenderTarget: (t: THREE.WebGLRenderTarget | null) => {
+          currentTarget = t;
+        },
+        getViewport: (v: THREE.Vector4) => v.set(0, 0, 100, 100),
+      },
+    };
+
+    (Engine.prototype as any).stepDeferredEventWarmup.call(fake, cam);
+    expect(stepWarmupLightSum).toHaveBeenCalledTimes(1);
+    expect(fake.deferredGalleryLightSumPending).toBe(false);
+    expect(preuploadMeshSlice).toHaveBeenCalledTimes(0);
   });
 });
