@@ -53,3 +53,16 @@ export function bindDesktopControls(
     if (e.code === RESTART_KEY_CODE) actions.restart?.(false);
   });
 }
+
+/**
+ * Order 343: hide the bottom-left quiet 'H: controls' badge while any floating world prompt is visible
+ * on desktop so the badge never covers low prompt lines (e.g. at 640x360), while leaving explicit H help
+ * (`noteUp`) and `?stats=1` unaffected.
+ */
+export function shouldHideControlsBadge(
+  noteUp: boolean,
+  stats: boolean,
+  hasVisibleWorldPrompt: boolean,
+): boolean {
+  return !noteUp && !stats && hasVisibleWorldPrompt;
+}

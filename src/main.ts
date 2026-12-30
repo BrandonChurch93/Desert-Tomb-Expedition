@@ -22,7 +22,7 @@ import { DIAGNOSTICS } from './testscene/scene';
 import { HEAVY_TAKE } from './testscene/take';
 import type { Input } from './walk/state';
 import { readSessionSample } from './walk/session-read';
-import { bindDesktopControls } from './ui/desktop-controls';
+import { bindDesktopControls, shouldHideControlsBadge } from './ui/desktop-controls';
 import {
   OPEN_IN_OWN_TAB_LABEL,
   VR_BELT_HINT,
@@ -530,6 +530,7 @@ async function start() {
   let campGateOpen = !(mode === 'live' && engine.blockout);
 
   let xrAttachDone: Promise<void> = Promise.resolve();
+  let syncControlsBadgeVisibility = (): void => {};
   if (mode === 'live') {
     if (engine.blockout) {
       dte.prepared = false;
@@ -556,15 +557,27 @@ async function start() {
     }
     xrAttachDone = attachWebXRButton(engine, mode);
     let noteUp = !stats;
+    let controlsBadgeHidden = false;
+    syncControlsBadgeVisibility = () => {
+      if (!note) return;
+      const group = engine.blockout?.messagesGroup;
+      const hasVisiblePrompt = Boolean(group && group.visible && group.children.some((c) => c.visible));
+      const hide = shouldHideControlsBadge(noteUp, stats, hasVisiblePrompt);
+      if (hide === controlsBadgeHidden) return;
+      controlsBadgeHidden = hide;
+      note.style.visibility = hide ? 'hidden' : '';
+      note.style.opacity = hide ? '0' : '';
+    };
     const startNote = 'Desert Tomb Expedition · WASD walk · Arrow keys walk & turn · Mouse drag looks\nShift runs · E or click takes / uses · K opens satchel · Q drops tool · H hides';
     const quietHint = 'H: controls';
     if (noteUp) say(startNote);
     bindDesktopControls(engine.renderer.domElement, window, held, {
-      dismissNote: () => { if (!campGateOpen) return; if (noteUp) { noteUp = false; say(quietHint); } dismissWhyNoEnterVr(); },
+      dismissNote: () => { if (!campGateOpen) return; if (noteUp) { noteUp = false; say(quietHint); syncControlsBadgeVisibility(); } dismissWhyNoEnterVr(); },
       toggleHelp: () => {
         if (!campGateOpen || stats) return;
         noteUp = !noteUp;
         say(noteUp ? startNote : quietHint);
+        syncControlsBadgeVisibility();
       },
       use: () => {
         if (!campGateOpen) return;
@@ -583,7 +596,7 @@ async function start() {
     });
     engine.onKeyRestart = () => {
       // The page's own start lines come back with the game, as a fresh load has them.
-      if (!stats) { noteUp = true; say(startNote); }
+      if (!stats) { noteUp = true; say(startNote); syncControlsBadgeVisibility(); }
       whyDismissed = false;
       if (whyText) showWhyNoEnterVr(whyText, whyOfferOwnTab);
     };
@@ -686,6 +699,7 @@ async function start() {
     if (mode === 'live') {
       if (isGpuBusy()) return;
       drawDesktopLivePaced();
+      syncControlsBadgeVisibility();
     } else {
       engine.drawLive(false);
     }
