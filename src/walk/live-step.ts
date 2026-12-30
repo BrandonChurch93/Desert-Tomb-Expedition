@@ -1938,10 +1938,10 @@ export function liveInteractionPrompts(
       }
     } else {
       if (!m.bridgeOilBasinLit && state.tools.inventory.torch.lit) {
-        if (hasHeldLitTorch(state)) {
-          add('torch', 'E: Light oil basin', -1.75, -2.5, -55.2);
-        } else {
+        if (state.tools.inventory.torch.location === 'rides_at') {
           add('torch', 'Hold lit torch in hand to light oil', -1.75, -2.5, -55.2);
+        } else {
+          add('torch', 'E: Light oil basin', -1.75, -2.5, -55.2);
         }
       }
       if (!m.bridgeChainPulled) add('prybar', 'E: Pull bridge chain', 1.8, -2.0, -55.4);
