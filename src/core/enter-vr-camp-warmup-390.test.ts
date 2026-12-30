@@ -240,7 +240,7 @@ describe('Order 390: camp-first early Enter VR + post-entry sliced interior warm
     expect(fakeEngine.deferredGalleryLightSumPending).toBe(true);
     expect(fakeEngine.deferredGalleryPostEnvPending).toBe(true);
 
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 300; i++) {
       fakeEngine.stepDeferredEventWarmup();
       await Promise.resolve();
       await Promise.resolve();

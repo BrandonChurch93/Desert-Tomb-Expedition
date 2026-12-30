@@ -572,6 +572,7 @@ export class Engine {
   private deferredGalleryWarmupCam: THREE.Camera | null = null;
   private postEntryEnqueuedMeshes = new WeakSet<THREE.Object3D>();
   private postEntryEnqueuedTextures = new WeakSet<THREE.Texture>();
+  private deferredCompiledMaterials = new WeakMap<THREE.Material, string>();
   // Order 392: Track meshes/textures actually warmed by deferred slices, plus a dedicated
   // Key Room (Area 6) pre-approach warm-up that runs ahead of the blade-bridge crossing end
   // (z <= -50 or standing in bridge) so Area 6 textures, VBOs, lights, and 4x-MSAA PSOs are
@@ -649,6 +650,9 @@ export class Engine {
     meshes: THREE.Object3D[];
     cam: THREE.Camera;
     overrideFog?: THREE.Fog | null;
+    waitFrames: number;
+    maxWaitFrames: number;
+    compiledAtMs: number;
     ready: boolean;
   } | null = null;
   // Order 395: Scratch objects for zero-allocation out-of-view hand culling in placeSessionHands.
@@ -1028,7 +1032,8 @@ export class Engine {
     };
     const priorityEntries: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; force: boolean }> = [];
     const regularEntries: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; force: boolean }> = [];
-    const EVENT_MESH_RE = /flame|fire|oil|ember|spark|beam|glow|trough|basin|torch|door|blade|scorpion|sand|rubble/i;
+    const EVENT_MESH_RE =
+      /flame|fire|oil|ember|spark|beam|glow|trough|basin|torch|door|blade|scorpion|sand|rubble|cobweb|plume|mote|debris|shaft|dust|veil|wisp|curtain|air/i;
     obj.traverse((node) => {
       if ((node as THREE.Light).isLight) return;
       const m = node as THREE.Mesh;
@@ -4181,7 +4186,7 @@ export class Engine {
       `${m.scorpionHitsTaken}|${m.burialOilLit ? 1 : 0}|${m.sarcophagusUnlocked ? 1 : 0}|` +
       `${m.maskLifted ? 1 : 0}|${m.escapeActive ? 1 : 0}`;
     if (this.lastWarmupEventSig && this.lastWarmupEventSig !== sig) {
-      this.warmupEventHoldFrames = 72;
+      this.warmupEventHoldFrames = 16;
     }
     this.lastWarmupEventSig = sig;
 
@@ -4202,18 +4207,17 @@ export class Engine {
       (m.keyRoomDoorDropProgress > 0 && m.keyRoomDoorDropProgress < 1) ||
       (m.scorpionEmerged && !m.scorpionDefeated) ||
       (m.burialOilFireProgress > 0 && m.burialOilFireProgress < 1) ||
-      (m.sarcophagusLidOpenProgress > 0 && m.sarcophagusLidOpenProgress < 1) ||
-      m.escapeActive;
+      (m.sarcophagusLidOpenProgress > 0 && m.sarcophagusLidOpenProgress < 1);
 
     if (activeEvent) {
-      this.warmupEventHoldFrames = Math.max(this.warmupEventHoldFrames, 24);
+      this.warmupEventHoldFrames = Math.max(this.warmupEventHoldFrames, 8);
       return true;
     }
     if (this.warmupEventHoldFrames > 0) {
       this.warmupEventHoldFrames -= 1;
       return true;
     }
-    if (this.lastSessionRenderMs > 16) {
+    if (this.lastSessionRenderMs > 40) {
       return true;
     }
     return false;
@@ -4428,13 +4432,27 @@ export class Engine {
     const blockout = this.blockout;
     if (!blockout) return;
     if (this.pendingSliceCompile) {
+      if (this.pendingSliceCompile.waitFrames > 0) {
+        this.pendingSliceCompile.waitFrames -= 1;
+        this.pendingSliceCompile.maxWaitFrames -= 1;
+        return;
+      }
       if (!this.pendingSliceCompile.ready) {
+        return;
+      }
+      // Order 424/426: On headless T4 where ticks run in 4-6 ms wall time, 24 frames is only
+      // ~100-140 ms (< 250-350 ms ProgramGL::postLinkJobImpl). Also wait until >= 450 ms real
+      // time has elapsed (capped by maxWaitFrames so fast/mocked-clock tests still drain cleanly).
+      const elapsedCompileMs =
+        typeof performance !== 'undefined' ? performance.now() - this.pendingSliceCompile.compiledAtMs : 450;
+      if (this.pendingSliceCompile.maxWaitFrames > 0 && elapsedCompileMs < 450) {
+        this.pendingSliceCompile.maxWaitFrames -= 1;
         return;
       }
       const pending = this.pendingSliceCompile;
       this.pendingSliceCompile = null;
       this.preuploadMeshSlice(pending.root, pending.meshes, pending.cam, pending.overrideFog, true);
-      this.deferredEventCooldown = 2;
+      this.deferredEventCooldown = 1;
       return;
     }
     if (this.deferredEventCooldown > 0) {
@@ -4443,10 +4461,36 @@ export class Engine {
     }
     const r = this.renderer;
     const SLICE_SIZE = 1;
-    const COOLDOWN_FRAMES = 2;
+    const COOLDOWN_FRAMES = 1;
     this.deferredUploadedTextures ??= new WeakSet<THREE.Texture>();
     this.deferredWarmedMeshes ??= new WeakSet<THREE.Object3D>();
     this.escapeNightCanyonWarmedMeshes ??= new WeakSet<THREE.Object3D>();
+
+    // Priority Gallery light-sum (once prepareEnvCapture has finished): drain Gallery arch
+    // light-layer pictures (1 tiny 2D upload per slice + envCapture.flushSums, zero shader links)
+    // ahead of mesh queues so Gallery B/C stills always have full arch light-layer sums baked
+    // while strictly preserving Order 369's prepareEnvCapture -> stepWarmupLightSum ordering.
+    if (!this.deferredGalleryEnvPending && this.deferredGalleryLightSumPending && blockout.galleryUnit) {
+      const prevXrEnabled = r.xr ? r.xr.enabled : false;
+      const prevTarget = r.getRenderTarget();
+      try {
+        if (r.xr) r.xr.enabled = false;
+        if (blockout.galleryUnit.stepWarmupLightSum) {
+          const more = blockout.galleryUnit.stepWarmupLightSum(r);
+          if (!more) this.deferredGalleryLightSumPending = false;
+        } else {
+          blockout.galleryUnit.warmupLightSum(r);
+          this.deferredGalleryLightSumPending = false;
+        }
+      } catch {
+        this.deferredGalleryLightSumPending = false;
+      } finally {
+        r.setRenderTarget(prevTarget);
+        if (r.xr) r.xr.enabled = prevXrEnabled;
+      }
+      this.deferredEventCooldown = 1;
+      return;
+    }
 
     // Order 401: Prioritize open Tomb Front door, doorway, Entry Ramp (Area 3), and
     // through-doorway Pillars (Area 4) textures, VBOs, lights, and 4x-MSAA PSOs while
@@ -5371,6 +5415,8 @@ export class Engine {
         'front_cliff_tie_ins',
         'front_canyon_court_ground',
         'front_sand_drifts_hero',
+        'front_rim_dust_veil',
+        'front_sand_wisps',
         'camp_sand_ground',
         'camp_cliff_ridge',
         'exterior_desert_far_sand',
@@ -5386,11 +5432,13 @@ export class Engine {
         root.traverse((obj) => {
           if ((obj as THREE.Light).isLight) return;
           const m = obj as THREE.Mesh;
-          if (!m.geometry || !m.material) return;
-          if (Array.isArray(m.material)) {
-            for (const mat of m.material) collectMatTex(mat);
+          const isSprite = Boolean((obj as THREE.Sprite).isSprite && (obj as THREE.Sprite).material);
+          if (!isSprite && (!m.geometry || !m.material)) return;
+          const matField = (obj as THREE.Mesh | THREE.Sprite).material;
+          if (Array.isArray(matField)) {
+            for (const mat of matField) collectMatTex(mat);
           } else {
-            collectMatTex(m.material);
+            collectMatTex(matField);
           }
           if (!this.escapeNightCanyonWarmedMeshes.has(obj)) {
             this.escapeNightCanyonMeshQueue.push({ root, mesh: obj });
@@ -5615,7 +5663,7 @@ export class Engine {
       return true;
     }
 
-    const sealMeshSlice = Math.max(sliceSize, 4);
+    const sealMeshSlice = Math.max(sliceSize, 1);
     if (this.tombSealWarmupMeshIndex < this.tombSealWarmupMeshQueue.length) {
       const batch: THREE.Object3D[] = [];
       let batchRoot: THREE.Object3D | null = null;
@@ -5636,7 +5684,7 @@ export class Engine {
       }
       if (batch.length > 0 && batchRoot && typeof r.getViewport === 'function') {
         this.preuploadMeshSlice(batchRoot, batch, this.tombSealWarmupCam ?? cam);
-        this.deferredEventCooldown = 0;
+        this.deferredEventCooldown = 1;
         return true;
       }
     }
@@ -5747,15 +5795,99 @@ export class Engine {
           this.stereoWarmupRt = null;
         }
       }
-      if (this.inSession && !skipAsyncCompile && typeof r.compileAsync === 'function') {
+      this.deferredCompiledMaterials ??= new WeakMap<THREE.Material, string>();
+      const matVariantKey = (m: THREE.Material): string =>
+        `${m.version}|${(m as THREE.MeshStandardMaterial).envMap ? 1 : 0}|${m.side}`;
+      let needsAsyncCompile = overrideFog !== undefined;
+      if (!needsAsyncCompile) {
+        for (const mesh of meshes) {
+          const mat = (mesh as THREE.Mesh).material;
+          if (!mat) continue;
+          if (Array.isArray(mat)) {
+            for (const m of mat) {
+              if (m && this.deferredCompiledMaterials.get(m) !== matVariantKey(m)) {
+                needsAsyncCompile = true;
+                break;
+              }
+            }
+          } else if (this.deferredCompiledMaterials.get(mat) !== matVariantKey(mat)) {
+            needsAsyncCompile = true;
+          }
+          if (needsAsyncCompile) break;
+        }
+      }
+      if (
+        this.inSession &&
+        !skipAsyncCompile &&
+        needsAsyncCompile &&
+        (typeof r.compile === 'function' || typeof r.compileAsync === 'function')
+      ) {
         if (this.stereoWarmupRt && typeof r.setRenderTarget === 'function') {
           r.setRenderTarget(this.stereoWarmupRt);
+        }
+        if (overrideFog === undefined) {
+          for (const mesh of meshes) {
+            const mat = (mesh as THREE.Mesh).material;
+            if (!mat) continue;
+            if (Array.isArray(mat)) {
+              for (const m of mat) {
+                if (m) this.deferredCompiledMaterials.set(m, matVariantKey(m));
+              }
+            } else {
+              this.deferredCompiledMaterials.set(mat, matVariantKey(mat));
+            }
+          }
+        }
+        if (typeof r.compile === 'function') {
+          // Order 424/426: Use r.compile() (which ONLY submits gl.compileShader + gl.linkProgram
+          // without Three.js compileAsync's immediate synchronous gl.getProgramParameter(
+          // COMPLETION_STATUS_KHR) stall). For DoubleSide transparent materials, ALSO compile
+          // the BackSide (FLIP_SIDED) pass so r.render() never triggers a synchronous link for
+          // the second pass. Wait at least 24 frames AND 450 ms wall time (capped at 120 frames)
+          // before completing the 1x1 4x-MSAA draw into stereoWarmupRt.
+          const pending = {
+            root,
+            meshes: [...meshes],
+            cam,
+            overrideFog,
+            waitFrames: 24,
+            maxWaitFrames: 120,
+            compiledAtMs: typeof performance !== 'undefined' ? performance.now() : 0,
+            ready: true,
+          };
+          this.pendingSliceCompile = pending;
+          for (const mesh of meshes) {
+            const mat = (mesh as THREE.Mesh).material;
+            const doubleSideTransparent: THREE.Material[] = [];
+            if (mat) {
+              const mats = Array.isArray(mat) ? mat : [mat];
+              for (const m of mats) {
+                if (m && m.transparent && m.side === THREE.DoubleSide) {
+                  doubleSideTransparent.push(m);
+                }
+              }
+            }
+            try {
+              if (doubleSideTransparent.length > 0) {
+                for (const m of doubleSideTransparent) m.side = THREE.BackSide;
+                r.compile(mesh, cam, this.scene);
+                for (const m of doubleSideTransparent) m.side = THREE.DoubleSide;
+              }
+              r.compile(mesh, cam, this.scene);
+            } catch {
+              for (const m of doubleSideTransparent) m.side = THREE.DoubleSide;
+            }
+          }
+          return;
         }
         const pending = {
           root,
           meshes: [...meshes],
           cam,
           overrideFog,
+          waitFrames: 0,
+          maxWaitFrames: 0,
+          compiledAtMs: 0,
           ready: false,
         };
         this.pendingSliceCompile = pending;

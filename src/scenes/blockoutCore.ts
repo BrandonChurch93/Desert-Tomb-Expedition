@@ -150,6 +150,7 @@ import {
   CULL_ROOM_IDS,
   HEADSET_FAR_ROOM_BLOCKER_HEX,
   HEADSET_FAR_ROOM_BLOCKER_Z,
+  setSubtreeDrawn,
   type CullCameraLike,
   type CullGates,
   type CullRoomId,
@@ -440,6 +441,16 @@ export class BlockoutSceneCore {
    * on the exact tick its corresponding room group becomes visible.
    */
   private readonly deferredPointLightPads = new Map<string, THREE.PointLight>();
+  // Order 424: Persistent container for scene-global lights (camp_sunset_sun, camp_open_sky,
+  // and a 0-intensity SpotLight placeholder whenever Area 3 rampUnit is absent) so Order 397
+  // area release/rebuild and deferred ramp load NEVER mutate NUM_DIR_LIGHTS,
+  // NUM_DIR_LIGHT_SHADOWS, NUM_HEMI_LIGHTS, or NUM_SPOT_LIGHTS mid-walk.
+  private readonly sceneGlobalLightsGroup = new THREE.Group();
+  private rampSpotPlaceholder: THREE.SpotLight | null = null;
+  // Order 434: Dedicated parent for exterior_desert_horizon (distant mesas) directly on
+  // this.root so Order 397 releasing Area 1 (campUnit) at z <= -55 never deletes the mesas
+  // before Escape; culled indoors via applyRoomCulling alongside camp/front.
+  private readonly exteriorHorizonGroup = new THREE.Group();
   private readonly loadedModules: Partial<EagerAreaModules> = {};
   private readonly inFlightModuleLoads = new Map<LazyAreaModuleKey, Promise<unknown>>();
   private readonly lazyLoaders: LazyAreaModuleLoaders;
@@ -674,6 +685,10 @@ export class BlockoutSceneCore {
     this.root.add(this.waistGearGroup);
     this.root.add(this.colliderHelpersGroup);
     this.root.add(this.messagesGroup);
+    // Order 434: Mount distant mesas on a dedicated exteriorHorizonGroup on this.root so
+    // Order 397's releaseAreaUnit('1') does not discard them when leaving Camp/Front.
+    this.exteriorHorizonGroup.name = 'exterior_horizon_group_434';
+    this.root.add(this.exteriorHorizonGroup);
   }
 
   private buildAllAreas(): void {
@@ -755,6 +770,14 @@ export class BlockoutSceneCore {
           bounds: area.bounds,
         });
       }
+      this.sceneGlobalLightsGroup.name = 'scene_global_lights_424';
+      this.root.add(this.sceneGlobalLightsGroup);
+      const spotPad = new THREE.SpotLight(0x000000, 0, 1, Math.PI / 4, 0.72, 2);
+      spotPad.name = 'ramp_daylight_opening_placeholder';
+      spotPad.castShadow = false;
+      spotPad.visible = true;
+      this.rampSpotPlaceholder = spotPad;
+      this.sceneGlobalLightsGroup.add(spotPad, spotPad.target);
       for (const id of ['4', '4a']) {
         const pad = new THREE.PointLight(0x000000, 0, 1, 2);
         pad.name = `deferred_point_light_pad_${id}`;
@@ -940,6 +963,9 @@ export class BlockoutSceneCore {
     this.disposables.push(ramp);
     const meshes = markBuiltTree(ramp.group, { areaId: area.id, unit: area.unit });
     this.replaceAreaEntry(area.id, ramp.group, meshes, [...ramp.lights]);
+    if (this.rampSpotPlaceholder) {
+      this.rampSpotPlaceholder.visible = !ramp.group.visible;
+    }
   }
 
   private buildPillarsArea(): void {
@@ -1298,6 +1324,9 @@ export class BlockoutSceneCore {
       if (padAreaId) {
         const pad = this.deferredPointLightPads.get(padAreaId);
         if (pad) pad.visible = false;
+      }
+      if (this.rampSpotPlaceholder && obj === this.rampUnit?.group) {
+        this.rampSpotPlaceholder.visible = false;
       }
       obj.visible = true;
     }
@@ -2137,9 +2166,26 @@ export class BlockoutSceneCore {
     } else {
       // During Escape (running from z=-114 toward +z): ensure ahead rooms are resident,
       // and permanently release flooded rooms behind the runner.
-      if (!this.pillarsUnit && this.loadedModules.pillars && z < -12.0) this.buildPillarsArea();
-      if (!this.rampUnit && this.loadedModules.ramp && z < 16.0) this.buildRampArea();
-      if (!this.frontUnit) this.rebuildFrontArea();
+      // Order 424: Do NOT push rebuilt Escape-path rooms into synchronous prepareDeferredObject
+      // (which stalled escape_burial_start for 14 s via engineWarmup.compileAsync); their
+      // WebGLPrograms are already cached from the way in with constant global light counts,
+      // and stepEscapeNightCanyonWarmup warms night-fog exterior variants incrementally.
+      if (!this.frontUnit) {
+        this.rebuildFrontArea();
+      }
+      if (!this.pillarsUnit && this.loadedModules.pillars && z < -12.0) {
+        this.buildPillarsArea();
+        const g = this.areas.get('4')?.group;
+        if (g) g.visible = true;
+        const pad = this.deferredPointLightPads.get('4');
+        if (pad) pad.visible = false;
+      }
+      if (!this.rampUnit && this.loadedModules.ramp && z >= -95.0 && z < 16.0) {
+        this.buildRampArea();
+        const g = this.areas.get('3')?.group;
+        if (g) g.visible = true;
+        if (this.rampSpotPlaceholder) this.rampSpotPlaceholder.visible = false;
+      }
 
       if (z >= -100.0 && this.releaseAreaUnit('8')) released.push('8');
       if (z >= -70.0 && this.releaseAreaUnit('7')) released.push('7');
@@ -2155,6 +2201,18 @@ export class BlockoutSceneCore {
   private rebuildCampArea(): void {
     const area = this.areaById.get('1');
     if (!area || this.campUnit) return;
+    // Order 424: Drop preserved scene-global sun/sky copies before attaching rebuilt campUnit
+    // so NUM_DIR_LIGHTS and NUM_HEMI_LIGHTS remain strictly constant (1 each).
+    for (const lightName of ['camp_sunset_sun', 'camp_open_sky']) {
+      const preserved = this.sceneGlobalLightsGroup.getObjectByName(lightName);
+      if (preserved) {
+        const dirTarget = (preserved as THREE.DirectionalLight).target;
+        if (dirTarget && dirTarget.parent === this.sceneGlobalLightsGroup) {
+          this.sceneGlobalLightsGroup.remove(dirTarget);
+        }
+        this.sceneGlobalLightsGroup.remove(preserved);
+      }
+    }
     const camp = buildCampUnit({
       seed: this.seed,
       onOpenCrateReady: () => this.onCampOpenCrateReady(),
@@ -2197,6 +2255,36 @@ export class BlockoutSceneCore {
     if (!unit) return false;
 
     const entry = this.areas.get(areaId);
+    const areaGroup = entry?.group ?? unit.group;
+    // Order 424: Preserve scene-global camp_sunset_sun (DirectionalLight, castShadow=true) and
+    // camp_open_sky (HemisphereLight) when releasing Area 1 so Order 397 memory disposal never
+    // mutates NUM_DIR_LIGHTS/NUM_DIR_LIGHT_SHADOWS/NUM_HEMI_LIGHTS mid-walk (eliminating the
+    // 7 s bridge_near_ledge re-link storm and preserving Ruling 538kx Gallery B/C fill and
+    // Job 494xg Escape nightSky crossfade).
+    if (areaId === '1' && areaGroup) {
+      if (!this.sceneGlobalLightsGroup.parent) {
+        this.sceneGlobalLightsGroup.name = 'scene_global_lights_424';
+        this.root.add(this.sceneGlobalLightsGroup);
+      }
+      for (const lightName of ['camp_sunset_sun', 'camp_open_sky']) {
+        const lightObj = areaGroup.getObjectByName(lightName);
+        if (lightObj && !this.sceneGlobalLightsGroup.getObjectByName(lightName)) {
+          const dirTarget = (lightObj as THREE.DirectionalLight).target;
+          if (dirTarget) {
+            dirTarget.removeFromParent();
+            this.sceneGlobalLightsGroup.add(dirTarget);
+          }
+          lightObj.removeFromParent();
+          this.sceneGlobalLightsGroup.add(lightObj);
+        }
+      }
+    }
+    // Order 424: Re-enable the 0-intensity SpotLight placeholder when releasing Area 3 so
+    // NUM_SPOT_LIGHTS remains strictly 1 across keyroom_unlocked and escape_tomb_front.
+    if (areaId === '3' && this.rampSpotPlaceholder) {
+      this.rampSpotPlaceholder.visible = true;
+    }
+
     if (entry?.group?.parent) {
       entry.group.parent.remove(entry.group);
     } else if (unit.group?.parent) {
@@ -2600,11 +2688,15 @@ export class BlockoutSceneCore {
         return dressed;
       });
 
-    // The distant mesas belong to the exterior. Cull their meshes through the camp
-    // group when indoors; the sky seen through the roof remains the scene background.
-    const horizonParent = this.areas.get(CULL_ROOM_AREA_ID.camp)?.group ?? this.root;
+    // Order 434: Mount distant mesas on a dedicated exteriorHorizonGroup on this.root so
+    // Order 397 releasing campUnit at z <= -55 never strips them before the night Escape.
+    // Culled indoors through applyRoomCulling alongside camp/front.
+    this.exteriorHorizonGroup.name = 'exterior_horizon_group_434';
+    if (!this.exteriorHorizonGroup.parent) {
+      this.root.add(this.exteriorHorizonGroup);
+    }
     (this as { exteriorHorizonReady: Promise<LoadedExteriorHorizonAsset | null> }).exteriorHorizonReady =
-      mountExteriorHorizonInBrowser(horizonParent).then((loaded) => {
+      mountExteriorHorizonInBrowser(this.exteriorHorizonGroup).then((loaded) => {
         if (loaded) {
           if (this.disposed) {
             loaded.dispose();
@@ -2638,6 +2730,12 @@ export class BlockoutSceneCore {
       if (area) groups[id] = area.group;
     }
     const result = applyRoomVisibility(groups, eye, enabled, gates, camera, this.farDoorwayBlocker);
+    if (this.exteriorHorizonGroup.children.length > 0) {
+      setSubtreeDrawn(
+        this.exteriorHorizonGroup,
+        !enabled || result.visible.includes('camp') || result.visible.includes('front'),
+      );
+    }
     this.burialUnit?.setFireViewer(
       enabled ? eye : null,
       enabled ? camera : null,
