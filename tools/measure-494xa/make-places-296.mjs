@@ -27,6 +27,16 @@
 //   pill310 : Pillars builder's Order 310 request (short walk): exactly as "main301" from the Dig Camp up to the step
 //           enter_bridge (through the open far door of the Hall of Pillars, to z -55), then 2 s more of frames there,
 //           and the run ENDS (planned). Nothing after the Hall of Pillars is walked.
+//   main325 : Lead Order 325: the whole walk as "main301", with two word lines looked at more closely. The exact text of
+//           each line is read by the probe (DTE_PROMPTS=1, promptsNow) as well as by eye from the stills.
+//           1. Hall of Pillars, RIGHT trough: no press at the near stand; then, controllers too, three stands level with
+//              the far end (z -51.3; the trough ends at z -52.0): 2.05 m, 1.70 m and 0.95 m from the trough's centre
+//              line, the words read at each, a still at each, and the one standing press at the last.
+//           2. Gallery: after the two stands the pry bar is drawn from the belt into the right hand (guarded: if it
+//              does not come, the walk goes on), then he walks at the scorpion in steps of 0.3 m (it backs away from
+//              the lit torch) and the words are read at each step until the in-reach line stands (or 3.3 m), one quick
+//              still there; the bar goes back to the belt and the drive's usual fight follows.
+//           The other modes' generated drives are unchanged by this mode (every addition is written for main325 only).
 // No probe: the report is the game's own (sessionReport=1). The words themselves are read by eye from the stills.
 // No state is patched and the walker is not placed. Every marker must be found exactly once, or this stops.
 // Usage: node tools/measure-494xa/make-torch-drive.mjs && node tools/measure-494xa/make-places-296.mjs <main|main301|bar|nokey|close|dropkey|pill310>
@@ -34,7 +44,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const MODE = process.argv[2];
-if (!['main', 'main301', 'bar', 'nokey', 'close', 'dropkey', 'pill310'].includes(MODE)) { console.error('mode must be main, main301, bar, nokey, close, dropkey or pill310'); process.exit(2); }
+if (!['main', 'main301', 'bar', 'nokey', 'close', 'dropkey', 'pill310', 'main325'].includes(MODE)) { console.error('mode must be main, main301, bar, nokey, close, dropkey, pill310 or main325'); process.exit(2); }
+const M325 = MODE === 'main325';
 const TOOLS = join(dirname(fileURLToPath(import.meta.url)), '..');
 const path = join(TOOLS, 'emulator-full-playthrough-494tc-touch-walltorches.generated.mjs');
 let t = readFileSync(path, 'utf8');
@@ -148,8 +159,18 @@ const quickScorpion296 = async (X, name) => {
 };
 `);
 
+// ---- Order 325 (main325 only): the exact text of the world messages that stand visible right now ----
+if (M325) {
+  swap("const r3 = (v) => Math.round(v * 1000) / 1000;\n", `const r3 = (v) => Math.round(v * 1000) / 1000;
+const words325 = async () => { try { return await e.page.evaluate(() => (window.__P494__ && window.__P494__.promptsNow ? window.__P494__.promptsNow() : null)); } catch (x) { return { err: String(x?.message ?? x).slice(0, 120) }; } };
+`);
+  const a325 = "  X.seen = await seen296();\n  q = await state();\n  const sp2 = q.m.scorpionPosition ?? sp;\n";
+  if (t.split(a325).length !== 3) throw new Error('marker of the two scorpion readers not found exactly twice');
+  t = t.split(a325).join("  X.seen = await seen296();\n  X.words = await words325();\n  q = await state();\n  const sp2 = q.m.scorpionPosition ?? sp;\n");
+}
+
 // ---- spot 1: Hall of Pillars, the right trough (whole walks only) ----
-if (MODE === 'main' || MODE === 'main301' || MODE === 'pill310') {
+if (MODE === 'main' || MODE === 'main301' || MODE === 'pill310' || M325) {
   swap("    await go(PILLARS_TROUGH_STAND, { stop: 0.15 });\n    await reach('left', PILLARS_TROUGH_POS);\n    s = await state();\n", `    {
       const P = N296.pillars;
       const TN = { c: [2.55, -3.15, -34.025], h: [0.3, 0.35, 5.025] }; // the right trough, near part: centre and half sizes
@@ -169,7 +190,7 @@ if (MODE === 'main' || MODE === 'main301' || MODE === 'pill310') {
         const tp = r0.tools.torch.position || [];
         X.torchToTroughM = tp.length === 3 ? r3(boxFar296(tp, T.c, T.h)) : null;
         X.seenBefore = await seen296();
-        X.litBeforePress = q.m.pillarsOilLit === true;
+${M325 ? "        X.words = await words325();\n        X.fromTroughFarEndM = r3(Math.abs(-52.0 - q.walker.z));\n" : ''}        X.litBeforePress = q.m.pillarsOilLit === true;
         if (!q.m.pillarsOilLit) await still296(name);
       };
       const press = async (X, T) => {
@@ -198,14 +219,23 @@ if (MODE === 'main' || MODE === 'main301' || MODE === 'pill310') {
       await go([0.6, -35.5], { stop: 0.3 });
       await go(P.near.stand, { stop: 0.1 });
       await read(P.near, TN, 'pillars-near');
-      if (kind !== 'hand') { P.near.pressedHere = true; await press(P.near, TN); } else P.near.pressedHere = false;
+      ${M325 ? 'P.near.pressedHere = false;' : "if (kind !== 'hand') { P.near.pressedHere = true; await press(P.near, TN); } else P.near.pressedHere = false;"}
       await upright();
       console.log('494XA296 | pillars near ' + JSON.stringify(P.near));
       await go([0, -37.0], { stop: 0.3 });
-      if (kind === 'hand') {
+      if (${M325 ? 'true' : "kind === 'hand'"}) {
         await go([0, -44.0], { stop: 0.3 });
-        await go([1.25, -47.5], { stop: 0.2 });
-        await go(P.far.stand, { stop: 0.1 });
+${M325 ? `        P.farOut = { stand: [0.5, -51.3] }; P.farEdge = { stand: [0.85, -51.3] };
+        await go([0.3, -50.0], { stop: 0.2 });
+        await go(P.farOut.stand, { stop: 0.08 });
+        await read(P.farOut, TF, 'pillars-far-out');
+        await upright();
+        console.log('494XA296 | pillars far out ' + JSON.stringify(P.farOut));
+        await go(P.farEdge.stand, { stop: 0.08 });
+        await read(P.farEdge, TF, 'pillars-far-edge');
+        await upright();
+        console.log('494XA296 | pillars far edge ' + JSON.stringify(P.farEdge));
+` : '        await go([1.25, -47.5], { stop: 0.2 });\n'}        await go(P.far.stand, { stop: 0.1 });
         await read(P.far, TF, 'pillars-far');
         P.far.fromTroughFarEndM = r3(Math.abs(-52.0 - P.far.pos[1]));
         P.far.pressedHere = true;
@@ -237,7 +267,7 @@ if (MODE === 'nokey') {
 }
 
 // ---- Order 301: three stills, head turns only ----
-if (MODE === 'main301' || MODE === 'pill310') {
+if (MODE === 'main301' || MODE === 'pill310' || M325) {
   swap("    if (!ok) throw new Error('STOP at Area 4 pillars_oil_lit');\n", `    if (!ok) throw new Error('STOP at Area 4 pillars_oil_lit');
     {
       await upright();
@@ -326,7 +356,64 @@ swap("    await go([0, -95.2], { stop: 0.35, run: true });\n    s = await state(
       await readScorpion296(S.mid, 'scorpion-mid');
       await go([0, -95.6], { stop: 0.08 });
       await readScorpion296(S.near, 'scorpion-near');
-      if (MODE296 === 'close') {
+${M325 ? `      {
+        // Order 325: the pry bar drawn from the belt into the right hand (guarded), so that the strike line itself can stand
+        const D = (S.draw = {});
+        try {
+          let r = await e.report();
+          D.before = r.tools.prybar.location; D.keyBefore = r.tools.key.location;
+          if (r.tools.prybar.location === 'rides_at') {
+            // the drive's own draw of the Key Room: the right hand closes at the bar's riding point at the waist
+            await w.setHead([0, 1.6, 0]);
+            D.handFar = r3(await w.hand('right', [r.walker.x, r.walker.y + 0.9, r.walker.z]));
+            await e.step(1);
+            D.answers = ans296(await w.grip('right', 1));
+            await e.step(2, 2);
+            r = await e.report();
+            D.after = r.tools.prybar.location; D.keyAfter = r.tools.key.location;
+            if (r.tools.prybar.location !== 'main_hand') {
+              // not the bar: whatever came into the hand goes back to the waist, as the drive stows the key
+              await w.hand('right', [r.walker.x, r.walker.y + 0.9, r.walker.z]);
+              await e.step(1);
+              await w.grip('right', 0);
+              await e.step(1);
+              r = await e.report();
+              D.afterRelease = { prybar: r.tools.prybar.location, key: r.tools.key.location };
+            }
+          }
+        } catch (x) { D.error = String(x?.message ?? x).slice(0, 200); }
+        // he walks at the scorpion in small steps; the words are read at every step
+        S.approach = [];
+        for (let n = 0; n < 22; n++) {
+          const q = await state();
+          if (q.m.scorpionDefeated) break;
+          const sp = q.m.scorpionPosition ?? [0, -2.9, -98.8];
+          const d = Math.hypot(sp[0] - q.walker.x, sp[2] - q.walker.z);
+          const wd = await words325();
+          const texts = Array.isArray(wd) ? wd.map((x) => String(x.text)) : [];
+          S.approach.push({ n, pos: [r3(q.walker.x), r3(q.walker.z)], scorpionAt: sp.map(r3), toScorpionM: r3(d), prybar: q.inv.prybar.location, words: wd, setBacks: q.d.setBackCount, tick: q.tick });
+          if (texts.some((x) => /Strike scorpion|belt for pry bar/.test(x)) || d <= 3.3) {
+            await quickScorpion296((S.edge = {}), 'scorpion-edge');
+            break;
+          }
+          await go([sp[0], Math.min(-72.5, q.walker.z - 0.3)], { stop: 0.08 });
+        }
+        // the bar back to the belt, as the drive stows it in the Key Room
+        try {
+          let r = await e.report();
+          if (r.tools.prybar.location === 'main_hand') {
+            await w.setHead([0, 1.6, 0]);
+            await w.hand('right', [r.walker.x, r.walker.y + 0.9, r.walker.z]);
+            await e.step(1);
+            await w.grip('right', 0);
+            await e.step(1);
+            r = await e.report();
+          }
+          S.stow = { prybar: r.tools.prybar.location, key: r.tools.key.location };
+          await upright();
+        } catch (x) { S.stowError = String(x?.message ?? x).slice(0, 200); }
+      }
+` : ''}      if (MODE296 === 'close') {
         for (let n = 1; n <= 4; n++) {
           const q = await state();
           if (q.m.scorpionDefeated) break;

@@ -109,7 +109,7 @@ def _again(e: dict, label: str, tool: str, args: str, left: int, smi_path: str) 
     # Order 313: DTE_THIRD_PICS=1 returns this walk's stills too (at most 14 files under 1.5 MB each), as the first walk's are.
     if e.get("DTE_THIRD_PICS") == "1":
         try:
-            t["pictures_b64"] = {q.name: base64.b64encode(q.read_bytes()).decode() for q in sorted(base.glob("*.png"))[:14] if q.stat().st_size < 1500000}
+            t["pictures_b64"] = {q.name: base64.b64encode(q.read_bytes()).decode() for q in sorted(base.glob("*.png"))[:20] if q.stat().st_size < 1500000}
         except Exception as ex:  # noqa: BLE001
             t["pictures_error"] = str(ex)
     return t
@@ -282,7 +282,7 @@ def _run(label: str, tool: str, args: str, env: str, limit_s: int) -> str:
             pass
     out["tool_json"] = extra
     pics = {}
-    for pth in sorted(base.glob("*.png"))[:14]:  # was 6: the stills of order file 101 sort after the end and report pictures
+    for pth in sorted(base.glob("*.png"))[:20]:  # was 6: the stills of order file 101 sort after the end and report pictures
         if pth.stat().st_size < 1500000:
             pics[pth.name] = base64.b64encode(pth.read_bytes()).decode()
     out["pictures_b64"] = pics

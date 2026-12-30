@@ -153,8 +153,15 @@ export const PROBE_SCRIPT = `(() => {
     try {
       const ft0 = CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillText = function (text, ...a) {
+        try { const c0 = this.canvas; if (c0) { if (!c0.__p494L) c0.__p494L = []; if (c0.__p494L.length < 8) c0.__p494L.push(String(text).slice(0, 200)); } } catch (e) { /* listening only */ }
         try { const c = this.canvas; if (c && c.__p494t !== String(text)) { c.__p494t = String(text); if (promptDrawn.length < 600) promptDrawn.push([Math.round(performance.now()), String(text).slice(0, 200), presenting ? 1 : 0]); } } catch (e) { /* listening only */ }
         return ft0.call(this, text, ...a);
+      };
+      // Order 325: a message wrapped onto two lines is drawn as two texts after one wipe of its canvas; the lines since the last wipe are kept.
+      const cr0 = CanvasRenderingContext2D.prototype.clearRect;
+      CanvasRenderingContext2D.prototype.clearRect = function (...a) {
+        try { if (this.canvas) this.canvas.__p494L = []; } catch (e) { /* listening only */ }
+        return cr0.apply(this, a);
       };
     } catch (e) { promptErr = String(e && e.message || e).slice(0, 120); }
   }
@@ -467,6 +474,19 @@ export const PROBE_SCRIPT = `(() => {
     res() { try { return performance.getEntriesByType('resource').map((e) => [Math.round(e.responseEnd), Math.round(e.duration), e.encodedBodySize || e.transferSize || 0, String(e.name).split('?')[0].split('/').slice(-2).join('/').slice(0, 80)]); } catch (e) { return [['error', String(e.message || e)]]; } },
     /** Prompt run: the world messages that stood in the scene while presenting, and every text the page drew to a canvas. */
     prompts() { return { on: PROMPTS, reads: promptReads, group: !!promptGroup, err: promptErr, seen: promptSeen, drawn: promptDrawn }; },
+    /** Order 325: the world messages that stand visible in the scene right now, with their text (prompt run only). */
+    promptsNow() {
+      const o = [];
+      try {
+        if (!promptGroup) return { err: 'no world-messages group yet' };
+        for (const c of promptGroup.children) {
+          if (!c.visible) continue;
+          const m = c.material; const img = m && m.map && m.map.image;
+          o.push({ text: img && img.__p494L && img.__p494L.length ? img.__p494L.join(' ') : (img && img.__p494t ? img.__p494t : '(text not read)'), lines: img && img.__p494L ? img.__p494L.length : 0, opacity: m && typeof m.opacity === 'number' ? Math.round(m.opacity * 100) / 100 : 1, at: [c.position.x, c.position.y, c.position.z].map((v) => Math.round(v * 1000) / 1000) });
+        }
+      } catch (e) { return { err: String(e && e.message || e).slice(0, 120) }; }
+      return o;
+    },
     take() { const tk0 = performance.now(); if (CAUSE && pulls.length < 4000) pulls.push(Math.round(tk0)); const r = rows.splice(0); return { gcq: CAUSE ? { longF, longT, longA, pulls } : null, now: performance.now(), origin: performance.timeOrigin, frames, rows: r, samples: samples.slice(), marks: marks.slice(), inv: inv.slice(), gpu: gpu.splice(0), split: splitInfo, links: linkList.splice(0), calls: SPLIT === 'calls' ? { by: callsBy, frames: callsFrames, slow: callsSlow } : null, draws: DR ? { kept: DR.kept, tot: DR.tot } : null }; },
     /** What the test's own reads of the page cost, in ms each (they run between frames and lengthen the gaps). */
     harnessCost() { const d = window.__DTE__; const time = (f) => { const t0 = performance.now(); for (let i = 0; i < 5; i++) f(); return Math.round((performance.now() - t0) / 5 * 100) / 100; }; return { stateMs: time(() => d.state()), sessionReportMs: time(() => d.sessionReport()) }; },
