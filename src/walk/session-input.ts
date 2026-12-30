@@ -724,7 +724,10 @@ export function stepSessionFrame(
           r.action === 'unlock_sarcophagus_blocked' ||
           r.action === 'push_sarcophagus_lid' ||
           r.action === 'sarcophagus_lid_sliding' ||
-          r.action === 'light_burial_oil')
+          r.action === 'light_burial_oil' ||
+          r.action === 'pull_bridge_chain' ||
+          r.action === 'light_bridge_oil' ||
+          r.action === 'light_keyroom_torch')
       ) {
         if (!st.keepHeldOnRelease) st.keepHeldOnRelease = { main: false, other: false };
         st.keepHeldOnRelease[e.hand] = true;

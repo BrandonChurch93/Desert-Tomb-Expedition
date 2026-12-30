@@ -260,6 +260,8 @@ export interface LiveHand {
  * It has no key in `config/showcase.json`: the builder's number, as the desktop's 3.2 m below is.
  */
 export const HAND_REACH_M = 0.35;
+/** Order 406: tracked-hand / controller 3D reach to the Blade Bridge pull chain on the east wall (matches mirror/prop 0.7 m comfort reach). */
+export const BRIDGE_CHAIN_HAND_REACH_M = 0.75;
 /**
  * Order 384: 3D reach from a tracked hand or controller to a golden burial mask dropped on dry ground
  * during escape, so a standing or seated headset player can pick it back up without kneeling to the floor.
@@ -1024,7 +1026,7 @@ function handInWorldActionTouchRadius(s: FullWalkState, by: LiveHand): boolean {
     if (!m.dartStonePressed && isToolWithWalker(s.tools.inventory.prybar, false) && !isOnRampTrapStone(pos[0], pos[2]) && distToBox3d(RAMP_TRAP_STONE.centre, RAMP_TRAP_STONE.size, at) <= CAMP_CRATE_BAR_TOUCH_M) return true;
   }
   if (s.areaId === '4' && m.pillarsOilLit && !m.sunBeamHitsSeal && PILLARS_MIRRORS.some((mr, i) => !m.mirrorsAligned[i] && (distToBox3d(mr.centre, mr.size, at) <= HAND_REACH_M || dist3d(at, mr.centre) <= 0.7))) return true;
-  if (s.areaId === '5' && !m.bridgeChainPulled && (distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, at) <= (by.useOnly ? 0.95 : HAND_REACH_M) || (by.useOnly && Math.hypot(1.8 - pos[0], -55.4 - pos[2]) <= 1.4))) return true;
+  if (s.areaId === '5' && !m.bridgeChainPulled && (distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, at) <= (by.useOnly ? 0.95 : BRIDGE_CHAIN_HAND_REACH_M) || (by.useOnly && Math.hypot(1.8 - pos[0], -55.4 - pos[2]) <= 1.4))) return true;
   if (s.areaId === '6' && ((hasHeldLitTorch(s) && KEYROOM_TORCHES.some((t, i) => !m.keyRoomWallTorchesLit[i] && dist3d(at, t.flamePos) <= KEYROOM_WALL_TORCH_TOUCH_M)) || (m.keyRoomTrapActive && !m.keyRoomGearsJammed && ((by.useOnly && isToolWithWalker(s.tools.inventory.prybar, false) && Math.hypot(-1.9 - pos[0], -68.8 - pos[2]) < 2.2) || (s.tools.inventory.prybar.location === (by.hand === 'main' ? 'main_hand' : 'other_hand') && (dist3d(at, KEYROOM_GEAR_RECESS.largeGearCenter) <= KEYROOM_GEAR_RECESS.largeGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15 || dist3d(at, KEYROOM_GEAR_RECESS.smallGearCenter) <= KEYROOM_GEAR_RECESS.smallGearDiameter * 0.5 + CAMP_CRATE_BAR_TOUCH_M + 0.15)))) || (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && s.tools.inventory.prybar.location === 'gear_recess' && dist3d(at, s.tools.positions.prybar) <= KEYROOM_PRYBAR_PULL_HAND_REACH_M))) return true;
   if (
     s.areaId === '7' &&
@@ -1464,7 +1466,7 @@ function pressLive(
       }
     } else if (
       !m.bridgeChainPulled &&
-      (distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, by.at) <= (by.useOnly ? 0.95 : HAND_REACH_M) ||
+      (distToBox3d(BRIDGE_SOLIDS.pullChain.centre, BRIDGE_SOLIDS.pullChain.size, by.at) <= (by.useOnly ? 0.95 : BRIDGE_CHAIN_HAND_REACH_M) ||
         (by.useOnly && dist2d(1.8, -55.4) <= 1.4))
     ) {
       sim.performAction({ kind: 'action', action: 'pull_bridge_chain', targetStateId: 'bridge_extended' });
@@ -2172,7 +2174,7 @@ export function liveInteractionPrompts(
         addDesktopCentered('prybar', 'E: Jam gears with pry bar', 0.25);
       } else {
         const beforeLen = out.length;
-        add('prybar', 'E: Jam gears with pry bar', -1.9, -2.0, -68.8, 6.5);
+        add('prybar', 'E: Jam gears with pry bar', -2.45, -1.95, -68.8, 6.5);
         if (out.length > beforeLen) out[out.length - 1].maxDisplayDistanceM = 6.5;
       }
     }
@@ -2188,7 +2190,7 @@ export function liveInteractionPrompts(
           addDesktopCentered('prybar', KEYROOM_TAKE_PRYBAR_DESKTOP_TEXT, 0.25);
         }
       } else if (keyRoomGearDist <= 3.5) {
-        add('prybar', KEYROOM_TAKE_PRYBAR_CONTROLLER_TEXT, -1.9, -2.0, -68.8);
+        add('prybar', KEYROOM_TAKE_PRYBAR_CONTROLLER_TEXT, -2.45, -1.95, -68.8);
       }
     }
     const wallTorch = !m.escapeActive ? keyRoomWallTorchInReach(state, inSession) : -1;
@@ -2205,7 +2207,7 @@ export function liveInteractionPrompts(
       }
       if (wallTorch >= 0) {
         const flame = KEYROOM_TORCHES[wallTorch].flamePos;
-        add('torch', 'E: Light wall torch', flame[0], flame[1], flame[2]);
+        add('torch', 'E: Light wall torch', flame[0], Math.min(flame[1], w.y + eyeHeightM + 0.05), flame[2]);
       }
     }
     // Order 291 + Order 330: short reminder when leaving the Key Room with the pry bar still in the gears,
@@ -2355,7 +2357,7 @@ export function liveInteractionPrompts(
         if (!inSession) {
           addDesktopCentered('torch', 'E: Light wall torch');
         } else {
-          add('torch', 'E: Light wall torch', nearest.x, nearest.firePoint[1], nearest.z);
+          add('torch', 'E: Light wall torch', nearest.x, Math.min(nearest.firePoint[1], w.y + eyeHeightM + 0.05), nearest.z);
         }
       }
     }
