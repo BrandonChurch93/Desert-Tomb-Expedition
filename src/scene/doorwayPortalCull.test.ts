@@ -86,4 +86,49 @@ describe('doorwayPortalCull', () => {
 
     culler.dispose();
   });
+
+  it('culls shut-door Bridge/KeyRoom and off-axis KeyRoom meshes behind the narrow Bridge->KeyRoom doorway from Hall of Pillars', () => {
+    const scene = new THREE.Scene();
+    const mat = new THREE.MeshStandardMaterial();
+
+    const bridgeGroup = new THREE.Group();
+    bridgeGroup.userData = { areaId: '5' };
+    const bridgeCenter = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat);
+    bridgeCenter.position.set(0, -2, -58);
+    bridgeGroup.add(bridgeCenter);
+
+    const keyroomGroup = new THREE.Group();
+    keyroomGroup.userData = { areaId: '6' };
+    const krCenter = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.6), mat);
+    krCenter.position.set(0, -2.4, -67.5);
+    const krSideWall = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.2, 0.5), mat);
+    krSideWall.position.set(-2.3, -2.0, -67.5);
+    keyroomGroup.add(krCenter, krSideWall);
+
+    scene.add(bridgeGroup, keyroomGroup);
+    scene.updateMatrixWorld(true);
+
+    const culler = createDoorwayPortalCuller();
+    culler.scanIfNeeded(scene);
+
+    const cam = makeCam(0, -1.8, -36, 0, -1.8, -68);
+
+    // Far door shut: both Bridge and Key Room hidden
+    culler.cull(scene, cam, { pillarsFarDoorShut: true });
+    expect(bridgeCenter.visible).toBe(false);
+    expect(krCenter.visible).toBe(false);
+    expect(krSideWall.visible).toBe(false);
+
+    // Far door open: Bridge center and Key Room center through narrow 5->6 doorway stay visible,
+    // while Key Room side wall (inside wide 4->5 doorway but outside narrow 5->6 doorway) is culled.
+    culler.cull(scene, cam, { pillarsFarDoorShut: false });
+    expect(bridgeCenter.visible).toBe(true);
+    expect(krCenter.visible).toBe(true);
+    expect(krSideWall.visible).toBe(false);
+
+    culler.settle();
+    expect(krSideWall.visible).toBe(true);
+
+    culler.dispose();
+  });
 });

@@ -1549,6 +1549,7 @@ export class Engine {
           mat.visible = true;
         }
       };
+      const savedDrawRanges: Array<{ geom: THREE.BufferGeometry; start: number; count: number }> = [];
       const markMeshForWarmup = (obj: THREE.Object3D) => {
         const m = obj as THREE.Mesh;
         if (!m.geometry || !m.material) return;
@@ -1578,6 +1579,11 @@ export class Engine {
             obj.visible = true;
           }
           markMeshForWarmup(obj);
+          const geom = (obj as THREE.Mesh).geometry;
+          if (geom && geom.drawRange && geom.drawRange.count === 0) {
+            savedDrawRanges.push({ geom, start: geom.drawRange.start, count: geom.drawRange.count });
+            geom.setDrawRange(0, Infinity);
+          }
           const mat = (obj as THREE.Mesh).material;
           if (mat) {
             if (Array.isArray(mat)) {
@@ -1676,6 +1682,10 @@ export class Engine {
         }
         for (let i = savedMatVisLocal.length - 1; i >= 0; i--) {
           savedMatVisLocal[i]!.mat.visible = savedMatVisLocal[i]!.visible;
+        }
+        for (let i = savedDrawRanges.length - 1; i >= 0; i--) {
+          const dr = savedDrawRanges[i]!;
+          dr.geom.setDrawRange(dr.start, dr.count);
         }
         for (let i = savedCull.length - 1; i >= 0; i--) {
           savedCull[i]!.obj.frustumCulled = savedCull[i]!.frustumCulled;
@@ -2888,10 +2898,19 @@ export class Engine {
     try {
       const cullCam = sessionEyes ?? this.camera;
       const pillarsFarDoorShut = (this.walkSim?.state.mechanisms.pillarsFarDoorOpenProgress ?? 0) <= 0;
+      const krGroup = this.blockout.areas.get('6')?.group;
+      const krEntry = krGroup?.getObjectByName('keyroom_door_entry');
+      const krExit = krGroup?.getObjectByName('keyroom_door_exit');
+      const keyRoomEntryShut = krEntry ? krEntry.position.y <= KEYROOM_DOORS.entry.shutCenterY + 1e-3 : false;
+      const keyRoomExitShut = krExit ? krExit.position.y <= KEYROOM_DOORS.exit.shutCenterY + 1e-3 : false;
       this.galleryNorthScissor.scanIfNeeded(this.scene);
       this.galleryNorthScissor.cullOutsideDoorway(this.scene, cullCam);
       this.doorwayPortalCuller.scanIfNeeded(this.scene);
-      this.doorwayPortalCuller.cull(this.scene, cullCam, { pillarsFarDoorShut });
+      this.doorwayPortalCuller.cull(this.scene, cullCam, {
+        pillarsFarDoorShut,
+        keyRoomEntryShut,
+        keyRoomExitShut,
+      });
       this.instanceFrustumCuller.scanIfNeeded(this.scene);
       this.instanceFrustumCuller.cull(cullCam, this.tier === 'rough');
       this.renderer.render(this.scene, this.camera);
@@ -4228,7 +4247,7 @@ export class Engine {
             onAfterSlice: () => this.pointLightPool?.restore(),
           });
         }
-        if (m.pillarsOilLit && m.pillarsFarDoorOpenProgress <= 0 && cam.position.z > -30) {
+        if (m.pillarsOilLit && m.pillarsFarDoorOpenProgress <= 0 && (inXr || cam.position.z > -30)) {
           slots.push({
             id: 'pillarsFarDoor',
             areaIds: PILLARS_FAR_DOOR_WARMUP_AREAS,
@@ -4251,7 +4270,9 @@ export class Engine {
             id: 'pillarsBridgeK14',
             areaIds: PILLARS_BRIDGE_K14_WARMUP_AREAS,
             batchSize: roomBatch,
-            hiddenNames: this.fixedLights ? TREASURY_APPROACH_HIDDEN_WARMUP_NAMES : undefined,
+            hiddenNames: this.fixedLights
+              ? [...TREASURY_APPROACH_HIDDEN_WARMUP_NAMES, ...PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES]
+              : PILLARS_FAR_DOOR_HIDDEN_WARMUP_NAMES,
             includeUntagged: this.fixedLights ? true : undefined,
             onBeforeSlice: () => this.applyPointLightCullingFor(cam, CONSTANT_POINT_LIGHT_TARGET, true),
             onAfterSlice: () => this.pointLightPool?.restore(),
