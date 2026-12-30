@@ -630,6 +630,17 @@ export interface GalleryEnvCapture {
   readonly setPerGoldAllowed: (allowed: boolean) => void;
   readonly isCapturing: () => boolean;
   readonly update: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => void;
+  /**
+   * Order 348: seed `compiledCubeMaterials` for subtrees already pre-compiled under
+   * `NoToneMapping` / HalfFloatType `cubeRt` during `warmupHeadsetAllAreas()`, and
+   * optionally pre-compile the HDR fire-point shader before the player enters the Gallery.
+   */
+  readonly markCubeMaterialsWarmed?: (roots: readonly THREE.Object3D[], scene: THREE.Scene) => void;
+  readonly warmupFirePointProgram?: (
+    renderer: THREE.WebGLRenderer,
+    scene: THREE.Scene,
+    camera: THREE.Camera,
+  ) => void;
   readonly getStats: () => GalleryEnvCaptureStats;
   readonly dispose: () => void;
 }
@@ -1550,6 +1561,45 @@ export function createGalleryEnvCapture(
     },
     isCapturing: () => capturing,
     update,
+    markCubeMaterialsWarmed: (roots, scene) => {
+      const fogSig = cubeFogSig(scene);
+      for (const root of roots) {
+        root.traverse((obj) => {
+          const matProp = (obj as THREE.Mesh).material;
+          if (!matProp) return;
+          const list = Array.isArray(matProp) ? matProp : [matProp];
+          for (const m of list) {
+            if (m) compiledCubeMaterials.set(m, `${fogSig}|${m.version}`);
+          }
+        });
+      }
+    },
+    warmupFirePointProgram: (renderer, scene, camera) => {
+      if (firePointProgramMade || mirror <= 0) return;
+      const fogSig = cubeFogSig(scene);
+      const prevTarget = renderer.getRenderTarget();
+      const prevToneMapping = renderer.toneMapping;
+      hangFirePoints();
+      firePointsGroup.visible = true;
+      lendFirePoint();
+      try {
+        renderer.setRenderTarget(zoneCubeTarget, 0);
+        renderer.toneMapping = THREE.NoToneMapping;
+        if (typeof renderer.compile === 'function') {
+          renderer.compile(firePointsGroup, camera, scene);
+        }
+        for (const m of firePointMats) {
+          compiledCubeMaterials.set(m, `${fogSig}|${m.version}`);
+        }
+        firePointProgramMade = true;
+      } finally {
+        returnFirePoint();
+        firePointsGroup.visible = false;
+        takeDownFirePoints();
+        renderer.toneMapping = prevToneMapping;
+        renderer.setRenderTarget(prevTarget);
+      }
+    },
     getStats: () => lastStats,
     dispose: () => {
       spreadRanThisPass = false;

@@ -389,4 +389,97 @@ describe('gallery cube capture: async shader pre-compile before face draws', () 
       (globalThis as { window?: unknown }).window = prevWindow;
     }
   });
+
+  it('Order 348: markCubeMaterialsWarmed and warmupFirePointProgram eliminate mid-Gallery compileAsync calls', async () => {
+    const prevWindow = (globalThis as { window?: unknown }).window;
+    (globalThis as { window?: unknown }).window = { location: { search: '?tier=rough&scene=blockout&play=1' } };
+
+    const gallery = createGalleryEnvCapture({
+      ...GALLERY_LIGHTING_CONFIG,
+      mirror: 1,
+      filmPerGoldCapture: false,
+    });
+    gallery.setTier('rough');
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x0b0908, 4, 48);
+    const geom = new THREE.BoxGeometry(1, 1, 1);
+
+    const corridorsGroup = new THREE.Group();
+    corridorsGroup.name = 'corridors';
+    const portalMat = new THREE.MeshStandardMaterial({ name: 'corridors_portals_major' });
+    const portalMesh = new THREE.Mesh(geom, portalMat);
+    portalMesh.name = 'corridors_portals_major_mesh';
+    corridorsGroup.add(portalMesh);
+    scene.add(corridorsGroup);
+
+    const burialGroup = new THREE.Group();
+    burialGroup.name = 'area_8';
+    const bowlMat = new THREE.MeshStandardMaterial({ name: 'tomb_prop_offering_bowl_pbr' });
+    const bowlMesh = new THREE.Mesh(geom, bowlMat);
+    bowlMesh.name = 'tomb_prop_offering_bowl_mesh';
+    burialGroup.add(bowlMesh);
+    scene.add(burialGroup);
+
+    const compiledAsyncNames: string[] = [];
+    const syncCompiledObjects: THREE.Object3D[] = [];
+    const syncToneMappings: THREE.ToneMapping[] = [];
+    let currentTarget: THREE.WebGLRenderTarget | null = null;
+    let facesDrawn = 0;
+
+    const renderer = {
+      coordinateSystem: THREE.WebGLCoordinateSystem,
+      toneMapping: THREE.ACESFilmicToneMapping,
+      xr: { enabled: false },
+      shadowMap: { autoUpdate: true },
+      getRenderTarget: () => currentTarget,
+      setRenderTarget: (t: THREE.WebGLRenderTarget | null) => {
+        currentTarget = t;
+      },
+      compile: (obj: THREE.Object3D) => {
+        syncCompiledObjects.push(obj);
+        syncToneMappings.push(renderer.toneMapping);
+      },
+      compileAsync: async (obj: THREE.Object3D) => {
+        compiledAsyncNames.push(obj.name);
+        return obj;
+      },
+      render: () => {
+        facesDrawn += 1;
+      },
+    } as unknown as THREE.WebGLRenderer;
+
+    const cam = new THREE.PerspectiveCamera();
+    cam.position.set(0, -3.5, -80);
+    cam.updateMatrixWorld(true);
+
+    try {
+      gallery.markCubeMaterialsWarmed?.([corridorsGroup, burialGroup], scene);
+      gallery.warmupFirePointProgram?.(renderer, scene, cam);
+
+      expect(syncCompiledObjects).toEqual([gallery.firePointsGroup]);
+      expect(syncToneMappings).toEqual([THREE.NoToneMapping]);
+      expect(renderer.toneMapping).toBe(THREE.ACESFilmicToneMapping);
+      expect(currentTarget).toBeNull();
+      expect(gallery.firePointsGroup.visible).toBe(false);
+
+      // Entering Gallery: zero compileAsync calls on already-warmed corridors/burial meshes; draws face 0 directly.
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      expect(compiledAsyncNames).toEqual([]);
+      expect(facesDrawn).toBe(1);
+
+      // If a material's version later changes, collectUncachedCubeMeshes still catches and compiles it.
+      bowlMat.needsUpdate = true;
+      gallery.update(renderer, scene, cam);
+      await flushMicrotasks();
+      expect(compiledAsyncNames).toEqual(['tomb_prop_offering_bowl_mesh']);
+    } finally {
+      gallery.dispose();
+      geom.dispose();
+      portalMat.dispose();
+      bowlMat.dispose();
+      (globalThis as { window?: unknown }).window = prevWindow;
+    }
+  });
 });

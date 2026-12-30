@@ -94,6 +94,12 @@ export interface GalleryBuildResult {
   readonly markEnvDirty: () => void;
   readonly warmupLightSum: (renderer: THREE.WebGLRenderer) => void;
   readonly prepareEnvCapture: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => void;
+  readonly markCubeMaterialsWarmed?: (roots: readonly THREE.Object3D[], scene: THREE.Scene) => void;
+  readonly warmupFirePointProgram?: (
+    renderer: THREE.WebGLRenderer,
+    scene: THREE.Scene,
+    camera: THREE.Camera,
+  ) => void;
   readonly dispose: () => void;
 }
 
@@ -677,6 +683,12 @@ export function buildGalleryLookSample(options: GalleryBuildOptions = {}): Galle
         envCapture?.flushSums(renderer);
       }
       envCapture?.runPrePass(renderer, scene, camera);
+    },
+    markCubeMaterialsWarmed: (roots: readonly THREE.Object3D[], scene: THREE.Scene) => {
+      envCapture?.markCubeMaterialsWarmed?.(roots, scene);
+    },
+    warmupFirePointProgram: (renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera) => {
+      envCapture?.warmupFirePointProgram?.(renderer, scene, camera);
     },
     dispose: () => {
       disposed = true;
