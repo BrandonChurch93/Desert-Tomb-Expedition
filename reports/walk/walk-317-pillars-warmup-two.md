@@ -5,7 +5,7 @@ Verdict: the re-cut raises no new WebGL warning. By every count the two walks ar
 - new WebGL warnings with the re-cut: 0
 - re-cut no worse than the current build on the same machine: no (on that one frame only; without it the answer would be "the same")
 
-Written 6:12 PM MT, Dec 29, 2026, job 494xa, by the GPU and headset measurer. Measure only: nothing in the game was changed.
+Written 6:10 PM MT, Dec 29, 2026, job 494xa, by the GPU and headset measurer. Measure only: nothing in the game was changed.
 This is a software headset session on a cloud GPU (T4), not a physical Quest. Real Quest 3: UNKNOWN.
 Every figure is MEASURED unless it says STATED or UNKNOWN. One call, one machine; nothing was rerun.
 
