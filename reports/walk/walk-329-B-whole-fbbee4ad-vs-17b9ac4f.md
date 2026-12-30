@@ -2,7 +2,7 @@
 
 Verdict: both builds finished the whole walk (25 of 25 places, no stop, no set-back, no page error, no failed request). fbbee4ad (17b9ac4f plus the warm-up-before-VR fix ced48d5d) has far fewer long frames: 10 frames over 100 ms against 114, and 6 shader-link calls in the walk against 237. It has one frame over 500 ms that 17b9ac4f does not have (624.5 ms in the Key Room, just before the step into the Gallery), and Enter VR is allowed 30 s later (54.2 s against 24.1 s). The three frames over 500 ms of Walk A did not come back when 17b9ac4f was walked again here.
 
-Written 8:45 PM MT, Dec 29, 2026, job 494xa, by the GPU and headset measurer. Measure only: nothing in the game was changed.
+Written 8:42 PM MT, Dec 29, 2026, job 494xa, by the GPU and headset measurer. Measure only: nothing in the game was changed.
 This is a software headset session on a cloud GPU (T4), not a physical Quest. Real Quest 3: UNKNOWN.
 Every figure is MEASURED unless it says STATED or UNKNOWN. No paid sound call. Nothing published or deployed. Nothing to main. /home/user/workspace/playlive not touched.
 Walk A (17b9ac4f alone, an earlier call) is in walk-329-whole-17b9ac4f-mirror-count.md.
