@@ -23,6 +23,9 @@ def one(no, d, tree):
     lit = [x['t'] for x in sm if x.get('s') == 'pillars_lit']; al = [x['t'] for x in sm if x.get('s') == 'pillars_mirrors_aligned']
     w0 = lit[-1] if lit else (al[0] if al else None)
     print(f"   Enter VR {S['readyWait']['pageMsAtReady']/1000:.1f} s | session s {(r[-1][0]-t0)/1000:.1f} | frames {len(r)} | median {statistics.median(dt):.1f} | page work median {statistics.median(x[3] for x in r):.1f} | over100 {sum(v>100 for v in dt)} over250 {sum(v>250 for v in dt)} over500 {sum(v>500 for v in dt)} over1000 {sum(v>1000 for v in dt)} | console {S['console']['byType']}")
+    gl = [l for l in (S['console'].get('lines') or []) if 'GL_INVALID_OPERATION' in l.get('text', '') or 'glBlitFramebuffer' in l.get('text', '')]
+    print('   console GL lines (Order 317): total', sum(l.get('n', 1) for l in gl), '| first', min([l['firstS'] for l in gl], default=None), 's | last', max([l['lastS'] for l in gl], default=None), 's')
+    for l in (S['console'].get('lines') or []): print('     ', l.get('n'), 'x', l.get('type'), '|', l.get('firstS'), 'to', l.get('lastS'), 's |', l.get('text', '')[:170])
     for x in sorted(r, key=lambda x: -x[1])[:5]:
         s = at(x[0]); print(f"   top: {x[1]} ms (work {x[3]}) at {x[0]/1000:.1f} s | {N.get(str(s['a']), s['a'])} | {s.get('s')} | x {s.get('x')} z {s.get('z')}")
     print('   samples from pillars_lit on:', [(round(x['t']/1000,1), x['a'], x['s'], x.get('z')) for x in sm if lit and x['t'] >= lit[0]])
