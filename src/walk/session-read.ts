@@ -6,17 +6,20 @@ import type { SessionHandSample, SessionSample } from './session-input';
 const PINCH_CLOSED_M = 0.022;
 const PINCH_OPEN_M = 0.04;
 
-function jointPinchOf(frame: any, space: any, hand: any, tipJointName: string): number {
-  if (!hand || typeof frame.getJointPose !== 'function') return 0;
-  const thumbJoint = hand.get('thumb-tip');
+function pinchFromThumbPose(
+  frame: any,
+  space: any,
+  hand: any,
+  thumbPos: { x: number; y: number; z: number } | null,
+  tipJointName: string,
+): number {
+  if (!thumbPos || !hand || typeof frame.getJointPose !== 'function') return 0;
   const tipJoint = hand.get(tipJointName);
-  if (!thumbJoint || !tipJoint) return 0;
-  const thumbPose = frame.getJointPose(thumbJoint, space);
+  if (!tipJoint) return 0;
   const tipPose = frame.getJointPose(tipJoint, space);
-  if (!thumbPose || !tipPose) return 0;
-  const a = thumbPose.transform.position;
+  if (!tipPose) return 0;
   const b = tipPose.transform.position;
-  const dist = Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+  const dist = Math.hypot(thumbPos.x - b.x, thumbPos.y - b.y, thumbPos.z - b.z);
   if (dist <= PINCH_CLOSED_M) return 1;
   if (dist >= PINCH_OPEN_M) return 0;
   return (PINCH_OPEN_M - dist) / (PINCH_OPEN_M - PINCH_CLOSED_M);
@@ -26,9 +29,16 @@ function handOf(frame: any, space: any, source: any): SessionHandSample | null {
   if (!source) return null;
   const isHand = Boolean(source.hand);
   let pose: any = null;
+  let thumbPos: { x: number; y: number; z: number } | null = null;
   if (isHand && typeof frame.getJointPose === 'function') {
     const wrist = source.hand.get('wrist');
     if (wrist) pose = frame.getJointPose(wrist, space);
+    // Order 395: query thumb-tip once per hand and reuse for both index & middle pinch.
+    const thumbJoint = source.hand.get('thumb-tip');
+    if (thumbJoint) {
+      const tp = frame.getJointPose(thumbJoint, space);
+      if (tp) thumbPos = tp.transform.position;
+    }
   }
   if (!pose && source.gripSpace) pose = frame.getPose(source.gripSpace, space);
   if (!pose) return null;
@@ -43,8 +53,8 @@ function handOf(frame: any, space: any, source: any): SessionHandSample | null {
     position: [p.x, p.y, p.z],
     quaternion: [o.x, o.y, o.z, o.w],
     squeeze: isHand ? 0 : button(1),
-    pinch: isHand ? Math.max(button(0), jointPinchOf(frame, space, source.hand, 'index-finger-tip')) : button(0),
-    middlePinch: isHand ? jointPinchOf(frame, space, source.hand, 'middle-finger-tip') : 0,
+    pinch: isHand ? Math.max(button(0), pinchFromThumbPose(frame, space, source.hand, thumbPos, 'index-finger-tip')) : button(0),
+    middlePinch: isHand ? pinchFromThumbPose(frame, space, source.hand, thumbPos, 'middle-finger-tip') : 0,
     stick: isHand ? [0, 0] : [axis(2), axis(3)],
     stickPressed: isHand ? false : Boolean(pad && pad.buttons && pad.buttons[3] && pad.buttons[3].pressed),
   };

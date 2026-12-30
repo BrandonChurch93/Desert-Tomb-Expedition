@@ -35,6 +35,10 @@ import {
   RESTART_WORDS_HAND_HANDS_FULL,
 } from '../walk/live-restart';
 import {
+  CAMP_LAMP_CONTROLLER_WORDS,
+  CAMP_LAMP_TOUCH_WORDS,
+} from '../world/camp/campLampTouchWords';
+import {
   collectMeshInventory,
   syncStandInFlags,
   type MeshInventoryRow,
@@ -1489,6 +1493,68 @@ export class BlockoutSceneCore {
     return warmed;
   }
 
+  /**
+   * Order 395: Pre-builds and GPU-uploads the grab/pinch/touch prompt sprites shown on
+   * hands-only (and controller) camp arrival, camp torch pickup, and early interior play
+   * so no CanvasTexture + mipmap chain builds on the first hands-only frames.
+   */
+  prewarmHandTrackingPromptSprites(renderer?: THREE.WebGLRenderer): boolean {
+    if (this.disposed) return false;
+    const prompts: Array<{
+      thing: WorldMessagePlacement['thing'];
+      text: string;
+      kind?: WorldMessagePlacement['kind'];
+      strongShadow?: boolean;
+    }> = [
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Pinch thumb to middle finger to turn.' },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Bring hand to waist and release to belt tool.' },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: CAMP_LAMP_TOUCH_WORDS },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: CAMP_LAMP_CONTROLLER_WORDS },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Pinch to take torch' },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Squeeze to take torch' },
+      { thing: 'brush', kind: 'take', strongShadow: true, text: 'Pinch to take brush' },
+      { thing: 'brush', kind: 'take', strongShadow: true, text: 'Squeeze to take brush' },
+      { thing: 'prybar', kind: 'take', strongShadow: true, text: 'Pinch to take pry bar' },
+      { thing: 'prybar', kind: 'take', strongShadow: true, text: 'Squeeze to take pry bar' },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Pinch to take sun disc' },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Squeeze to take sun disc' },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Pinch to take camp map' },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Squeeze to take camp map' },
+      { thing: 'key', kind: 'take', strongShadow: true, text: 'Pinch to take tomb key' },
+      { thing: 'key', kind: 'take', strongShadow: true, text: 'Squeeze to take tomb key' },
+      { thing: 'mask', kind: 'take', strongShadow: true, text: 'Pinch to lift golden mask' },
+      { thing: 'mask', kind: 'take', strongShadow: true, text: 'Squeeze to lift golden mask' },
+      { thing: 'torch', kind: 'take', strongShadow: true, text: 'Step round the raised stone in the floor.' },
+    ];
+    let warmed = false;
+    for (const entry of prompts) {
+      const ok = this.prewarmMessageSprite({
+        thing: entry.thing,
+        kind: entry.kind ?? 'take',
+        text: entry.text,
+        worldPosition: [0, 1.5, 50.0],
+        atReadingDistance: true,
+        strongShadow: entry.strongShadow ?? true,
+        style: MESSAGE_VISUAL_STYLE,
+        opacity: 1,
+      });
+      if (ok) warmed = true;
+    }
+    if (renderer && typeof renderer.initTexture === 'function') {
+      for (const sprite of this.messageSprites.values()) {
+        const tex = (sprite.material as THREE.SpriteMaterial | undefined)?.map;
+        if (tex && tex.image) {
+          try {
+            renderer.initTexture(tex);
+          } catch {
+            // Non-fatal: falls back to first draw upload.
+          }
+        }
+      }
+    }
+    return warmed;
+  }
+
   private async warmupWorldMessageSpriteUnderOverlay(): Promise<void> {
     if (!this.prepareDeferredObject || this.disposed) return;
 
@@ -1507,6 +1573,7 @@ export class BlockoutSceneCore {
         if (this.prewarmMessageSprite(msg)) warmedAny = true;
       }
       if (this.prewarmGalleryPromptSprites()) warmedAny = true;
+      if (this.prewarmHandTrackingPromptSprites()) warmedAny = true;
     }
 
     if (warmedAny) return;
@@ -1862,6 +1929,7 @@ export class BlockoutSceneCore {
     onProgress?: (fraction: number) => void,
     isInSession?: () => boolean,
     onCampReady?: () => Promise<void> | void,
+    isEventBusy?: () => boolean,
   ): Promise<void> {
     if (!this.deferInterior || this.disposed) {
       if (!this.disposed && onCampReady) {
@@ -1879,27 +1947,29 @@ export class BlockoutSceneCore {
     let completed = 0;
     onProgress?.(0);
 
-    // Order 390: Load `camp_extras` first solo so Dig Camp gets 100% of the pipe and
-    // `onCampReady` can warm Camp + unlock Enter VR immediately, before interior rooms load.
-    try {
-      await this.triggerGroupById('camp_extras', null);
-    } catch (err) {
-      console.warn('[prepare] group "camp_extras" failed during pre-headset prep:', err);
-    }
-    if (this.disposed) return;
-    completed = 1;
-    onProgress?.(completed / total);
+    // Order 390 + 402: When an early-entry `onCampReady` hook is supplied, load `camp_extras`
+    // and `ramp_corridors` first before unlocking Enter VR; otherwise launch all 6 parallel
+    // workers from index 0 so every room downloads and builds as fast as possible behind the card.
+    let nextIdx = 0;
     if (onCampReady) {
+      const preEntryGroups = ['camp_extras', 'ramp_corridors'] as const;
+      for (const id of preEntryGroups) {
+        try {
+          await this.triggerGroupById(id, null);
+        } catch (err) {
+          console.warn(`[prepare] group "${id}" failed during pre-headset prep:`, err);
+        }
+        if (this.disposed) return;
+        completed += 1;
+        onProgress?.(completed / total);
+      }
       await onCampReady();
+      if (this.disposed) return;
+      nextIdx = preEntryGroups.length;
     }
-    if (this.disposed) return;
-
-    let nextIdx = 1;
-    // Order 390: Once `onCampReady` unlocks Enter VR, the player can enter VR at any moment.
-    // Launching 6 parallel workers here would leave 6 GLB parses/builds in flight that land
-    // concurrently during the first XR walk frames (and finish out of walk order). Use 1 worker
-    // in exact WALK_PREFETCH_ORDER whenever early Enter VR is active or already in session,
-    // yielding between groups so no walk freeze returns.
+    // Order 390 + 402: Once `onCampReady` unlocks Enter VR, use 1 worker in exact
+    // WALK_PREFETCH_ORDER, yielding between groups and pausing while gameplay events play
+    // (`isEventBusy`) so a deferred room build never lands on an active event frame.
     const workerCount =
       onCampReady || isInSession?.() ? 1 : Math.min(6, Math.max(1, total - nextIdx));
     const worker = async (workerId: number): Promise<void> => {
@@ -1908,6 +1978,13 @@ export class BlockoutSceneCore {
         const idx = nextIdx++;
         if (idx >= total) return;
         const id = groups[idx];
+        // Wait out any active gameplay event before starting the next room's build.
+        let eventWaitFrames = 0;
+        while (isInSession?.() && isEventBusy?.() && !this.disposed && eventWaitFrames < 180) {
+          eventWaitFrames += 1;
+          await yieldAnimationFrame();
+        }
+        if (this.disposed) return;
         try {
           await this.triggerGroupById(id, null);
         } catch (err) {

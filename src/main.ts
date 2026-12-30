@@ -551,18 +551,15 @@ async function start() {
           engine.setHeadsetPrewarmActive(true);
         }
         try {
+          // Order 402: Download/build all 10 groups with 6 parallel workers before Enter VR
+          // (eliminating in-play buildKeyroomArea / room-build stalls) and let
+          // warmupHeadsetAllAreas() run parallel KHR_parallel_shader_compile for all areas
+          // + layer-isolated 4x-MSAA pre-upload of Camp/Front/Hands/Tools before Enter VR.
           await engine.blockout!.prepareAllAreasForHeadset(
             (f) => reportProgress(f * 0.65),
             () => engine.inSession,
-            async () => {
-              // Order 390: warm Dig Camp + Tomb Front + hands/tools right after camp_extras
-              // finishes, then unlock Enter VR immediately so the player doesn't wait for all
-              // 9 interior rooms; remaining rooms warm in small slices after entry.
-              if (!engine.inSession) {
-                await engine.warmupHeadsetCamp?.();
-                allowEarlyEnterVr();
-              }
-            },
+            undefined,
+            () => engine.isWarmupPausedForEvent?.() ?? false,
           );
         } finally {
           engine.setHeadsetPrewarmActive(false);

@@ -134,12 +134,12 @@ describe('Order 392: Key Room (Area 6) warms on blade-bridge approach before cro
     }
 
     expect(initTexCalls).toEqual([texA, texB]);
-    expect(renderCalls).toHaveLength(1);
-    expect(renderCalls[0]!.camZ).toBeCloseTo(-64.5, 3);
-    expect(renderCalls[0]!.hiddenVisAtDraw).toBe(true);
-    expect(renderCalls[0]!.rt).not.toBeNull();
-    expect(renderCalls[0]!.rt!.samples).toBe(4);
-    expect((renderCalls[0]!.rt as { isXRRenderTarget?: boolean }).isXRRenderTarget).toBe(true);
+    // Order 402: SLICE_SIZE = 1 warms 1 isolated mesh per slice (2 draws for 2 Area 6 meshes).
+    expect(renderCalls).toHaveLength(2);
+    expect(renderCalls.every((c) => Math.abs(c.camZ - -64.5) < 1e-3)).toBe(true);
+    expect(renderCalls.some((c) => c.hiddenVisAtDraw)).toBe(true);
+    expect(renderCalls.every((c) => c.rt !== null && c.rt.samples === 4)).toBe(true);
+    expect(renderCalls.every((c) => (c.rt as { isXRRenderTarget?: boolean }).isXRRenderTarget === true)).toBe(true);
     // Hidden mesh visibility restored after warm-up draw
     expect(hiddenMesh.visible).toBe(false);
     expect(engine.keyroomBridgeWarmupDone).toBe(true);
@@ -150,6 +150,6 @@ describe('Order 392: Key Room (Area 6) warms on blade-bridge approach before cro
     for (let i = 0; i < 6; i++) {
       engine.stepDeferredEventWarmup(camera);
     }
-    expect(renderCalls).toHaveLength(1);
+    expect(renderCalls).toHaveLength(2);
   });
 });

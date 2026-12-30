@@ -328,6 +328,10 @@ function traceForwardStoneDistance(
  * Returns zero tuck (`0` offset, `0` rotation) whenever the hand/tool envelope clears all stone walls by >= HAND_TUCK_START_M
  * and no wall lies directly ahead within HAND_FWD_TUCK_START_M.
  */
+const PROBE_SX = [0.05, 0.05, 0.07, 0.09, 0.07] as const;
+const PROBE_DY = [-0.12, 0, 0.02, 0.14, 0.24] as const;
+const PROBE_DZ = [0.02, 0.06, -0.04, -0.08, -0.12] as const;
+
 export function computeHandWallTuck(
   rootMatrixWorld: THREE.Matrix4,
   side: 'left' | 'right',
@@ -337,18 +341,11 @@ export function computeHandWallTuck(
 ): HandWallTuckResult {
   const s = side === 'left' ? -1 : 1;
   // Five probe points spanning lower forearm/cuff, wrist outer edge, gripped palm, tool head/cage/collar, and upper flame/claw tip
-  const offsets: readonly (readonly [number, number, number])[] = [
-    [handLocalX + s * 0.05, handLocalY - 0.12, handLocalZ + 0.02],
-    [handLocalX + s * 0.05, handLocalY, handLocalZ + 0.06],
-    [handLocalX + s * 0.07, handLocalY + 0.02, handLocalZ - 0.04],
-    [handLocalX + s * 0.09, handLocalY + 0.14, handLocalZ - 0.08],
-    [handLocalX + s * 0.07, handLocalY + 0.24, handLocalZ - 0.12],
-  ];
-
   let minClearanceM = Infinity;
-  for (let i = 0; i < offsets.length; i++) {
-    const o = offsets[i];
-    _probe.set(o[0], o[1], o[2]).applyMatrix4(rootMatrixWorld);
+  for (let i = 0; i < 5; i++) {
+    _probe
+      .set(handLocalX + s * PROBE_SX[i], handLocalY + PROBE_DY[i], handLocalZ + PROBE_DZ[i])
+      .applyMatrix4(rootMatrixWorld);
     const d = distanceToNearestStoneWall(_probe.x, _probe.y, _probe.z);
     if (d < minClearanceM) {
       minClearanceM = d;
