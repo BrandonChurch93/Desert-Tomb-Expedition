@@ -955,7 +955,7 @@ export class WalkSimulation {
         m.escapeFurthestRoom = 'burial';
         m.escapeRoomEntrySandM.burial = 0;
         holsterTool(s.tools, 'prybar');
-        pickUpTool(s.tools, 'mask', 'main');
+        pickUpTool(s.tools, 'mask', cmd.hand ?? 'main');
         break;
       case 'transition_state':
         break;
