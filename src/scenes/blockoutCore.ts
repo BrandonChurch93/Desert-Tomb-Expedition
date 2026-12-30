@@ -28,6 +28,13 @@ import { NEAR_LIGHT_KNEE_CEILING, TOOLS_BESIDE_FLAME_SHARE, applyNearLightKnee }
 import { setKingEscapeMode } from '../world/gallery/kings/surface';
 import { ensureMessageFontLoaded, isMessageFontLoadedInBrowser } from '../hands/font';
 import {
+  RESTART_WORDS_CONTROLLER,
+  RESTART_WORDS_CONTROLLER_HANDS_FULL,
+  RESTART_WORDS_DESKTOP,
+  RESTART_WORDS_HAND,
+  RESTART_WORDS_HAND_HANDS_FULL,
+} from '../walk/live-restart';
+import {
   collectMeshInventory,
   syncStandInFlags,
   type MeshInventoryRow,
@@ -1449,6 +1456,14 @@ export class BlockoutSceneCore {
       { thing: 'prybar', text: 'E: Take pry bar — doors stay open' },
       { thing: 'prybar', text: 'Squeeze to take pry bar — doors stay open' },
       { thing: 'prybar', text: 'Pinch to take pry bar — doors stay open' },
+      // Order 367: Pre-warm escape_canyon_mouth restart prompts (all 5 desktop/controller/hand
+      // variants from liveRestartPrompts) so arriving at z >= 28.5 never builds/uploads a
+      // large CanvasTexture + mipmap chain on the first canyon-mouth frame.
+      { thing: 'mask', kind: 'take', strongShadow: true, text: RESTART_WORDS_DESKTOP },
+      { thing: 'mask', kind: 'take', strongShadow: true, text: RESTART_WORDS_CONTROLLER },
+      { thing: 'mask', kind: 'take', strongShadow: true, text: RESTART_WORDS_HAND },
+      { thing: 'mask', kind: 'take', strongShadow: true, text: RESTART_WORDS_CONTROLLER_HANDS_FULL },
+      { thing: 'mask', kind: 'take', strongShadow: true, text: RESTART_WORDS_HAND_HANDS_FULL },
     ];
     let warmed = false;
     for (const entry of galleryPrompts) {

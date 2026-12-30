@@ -308,9 +308,20 @@ async function attachWebXRButton(engine: Engine, mode: string): Promise<void> {
             reportRecorder.recordFrame(time, areaId, rate);
             if (!escapeReported && st?.stateId === 'escape_canyon_mouth' && reportRecorder.hasFrames()) {
               escapeReported = true;
-              const snap = reportRecorder.snapshot('escape_finished');
-              saveSessionReport(snap);
-              reportWidget?.show(snap);
+              // Order 367: Defer snapshot sorting, JSON localStorage write, and DOM widget
+              // layout off the escape_canyon_mouth XR frame so arriving at z >= 28.5 never
+              // stalls the canyon-mouth render callback.
+              const rec = reportRecorder;
+              const widget = reportWidget;
+              setTimeout(() => {
+                try {
+                  const snap = rec.snapshot('escape_finished');
+                  saveSessionReport(snap);
+                  widget?.show(snap);
+                } catch {
+                  // Never let report code throw.
+                }
+              }, 0);
             }
           } catch {
             // Never let report code stop the game loop.
