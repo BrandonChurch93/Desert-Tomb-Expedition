@@ -744,6 +744,22 @@ export function tryTouchLightKeyRoomTorch(
 }
 
 /** Steps `ticks` whole ticks of the live walk from one input. Returns the ticks stepped. */
+/**
+ * Order 422: near-ledge chasm brink soft stop wherever stepping north across `BRIDGE_SHAFT.maxZ` would drop into the
+ * shaft (the whole ledge before the bridge is level, and the oil-basin/chain wings even after it lowers). Catches a
+ * first-time player running in from Hall of Pillars or nudging forward near the edge after lighting the oil basin,
+ * holding them 12 cm short of the shaft for ~0.47 s (28 ticks) before a deliberate sustained push steps off into the
+ * shaft.
+ */
+export const BRIDGE_NEAR_BRINK_SOFT_STOP_Z = -55.88;
+export const BRIDGE_BRINK_SOFT_STOP_TICKS = 28;
+
+const bridgeBrinkHoldTicks = new WeakMap<WalkSimulation, number>();
+
+export function resetBridgeBrinkSoftStop(sim: WalkSimulation): void {
+  bridgeBrinkHoldTicks.set(sim, 0);
+}
+
 export function stepLiveTicks(
   sim: WalkSimulation,
   colliders: readonly BoxCollider[],
@@ -797,13 +813,33 @@ export function stepLiveTicks(
       const cosY = Math.cos(s.walker.yaw);
       const dx = (-sinY * f + cosY * r) * speed * dt;
       const dz = (-cosY * f - sinY * r) * speed * dt;
-      moveTo(sim, colliders, n, s.walker.x + dx, s.walker.z + dz);
+      const nextX = s.walker.x + dx;
+      let nextZ = s.walker.z + dz;
+      const atUnreadyNearBrink =
+        !s.mechanisms.escapeActive &&
+        s.walker.z >= BRIDGE_SHAFT.maxZ + 0.02 &&
+        fallsIntoBridgeShaft(nextX, BRIDGE_SHAFT.maxZ - 0.05, s.mechanisms.bridgeSwingProgress, 0);
+      if (atUnreadyNearBrink && dz < 0 && nextZ < BRIDGE_NEAR_BRINK_SOFT_STOP_Z) {
+        const held = (bridgeBrinkHoldTicks.get(sim) ?? 0) + 1;
+        bridgeBrinkHoldTicks.set(sim, held);
+        if (held <= BRIDGE_BRINK_SOFT_STOP_TICKS) {
+          nextZ = Math.max(nextZ, BRIDGE_NEAR_BRINK_SOFT_STOP_Z);
+        }
+      } else if (!atUnreadyNearBrink || s.walker.z > BRIDGE_NEAR_BRINK_SOFT_STOP_Z + 0.05 || dz >= 0) {
+        bridgeBrinkHoldTicks.set(sim, 0);
+      }
+      moveTo(sim, colliders, n, nextX, nextZ);
     } else if (!steering && s.danger.setBackCount === setbacks) {
+      bridgeBrinkHoldTicks.set(sim, 0);
       bladeReachesStandingWalker(sim, colliders, n);
     }
     // A return to a checkpoint is not a stride, even if it carries the player toward daylight.
-    if (s.danger.setBackCount !== setbacks) sim.stepOneTick();
-    else sim.stepOneTick({ resolved: true, dx: s.walker.x - x0, dz: s.walker.z - z0, running: steering && input.run });
+    if (s.danger.setBackCount !== setbacks) {
+      bridgeBrinkHoldTicks.set(sim, 0);
+      sim.stepOneTick();
+    } else {
+      sim.stepOneTick({ resolved: true, dx: s.walker.x - x0, dz: s.walker.z - z0, running: steering && input.run });
+    }
     syncDoorSealWords(sim, n, x0, z0);
     // The loose map goes with the hand that holds it (kit/09 item 11: no message, not needed to finish).
     carryCampMap(s.tools, s.mechanisms, s.walker, n.eyeHeightM, colliders, {
@@ -860,6 +896,8 @@ export const SCORPION_TORCH_CUE_TEXT = 'Hold your lit torch in hand to drive it 
 
 /** Plain-language Blade Bridge near-ledge cue (no key names: works for desktop, controllers, and tracked hands). */
 export const BRIDGE_CROSSING_CUE_TEXT = 'Wait for the gap, then walk across.';
+/** Plain-language Blade Bridge cue while the span swings down over the shaft (Order 422). */
+export const BRIDGE_LOWERING_CUE_TEXT = 'Bridge lowering — wait.';
 
 /**
  * Plain-language auto-return cue for each tool when it returns from `'unreachable'` after `messages.returnSeconds`,
@@ -1457,10 +1495,12 @@ function pressLive(
       const canLightBasin = !m.bridgeOilBasinLit && hasHeldLitTorch(s) && basinDist < 3.5;
       const canPullChain = !m.bridgeChainPulled && chainDist < 3.5;
       if (canPullChain && (!canLightBasin || chainDist < basinDist)) {
+        resetBridgeBrinkSoftStop(sim);
         sim.performAction({ kind: 'action', action: 'pull_bridge_chain', targetStateId: 'bridge_extended' });
         return { action: 'pull_bridge_chain', detail: 'Pulled blade bridge chain' };
       }
       if (canLightBasin) {
+        resetBridgeBrinkSoftStop(sim);
         sim.performAction({ kind: 'action', action: 'light_bridge_oil', targetStateId: 'bridge_lit' });
         return { action: 'light_bridge_oil', detail: 'Lit blade bridge oil basin' };
       }
@@ -2146,7 +2186,7 @@ export function liveInteractionPrompts(
     }
     const onNearLedgeFacingBridge =
       !m.escapeActive &&
-      m.bridgeSwingProgress >= 1 &&
+      (m.bridgeSwingProgress >= 1 || m.bridgeChainPulled) &&
       w.z >= -56.4 &&
       w.z <= -54.0 &&
       Math.abs(w.x) <= 2.2 &&
@@ -2159,7 +2199,7 @@ export function liveInteractionPrompts(
       out.push({
         thing: 'prybar',
         kind: 'leftBehind',
-        text: BRIDGE_CROSSING_CUE_TEXT,
+        text: m.bridgeSwingProgress >= 1 ? BRIDGE_CROSSING_CUE_TEXT : BRIDGE_LOWERING_CUE_TEXT,
         worldPosition: [w.x + fx * d, y, w.z + fz * d],
         atReadingDistance: true,
         strongShadow,
