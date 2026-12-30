@@ -1322,6 +1322,7 @@ function pressLive(
       }
       m.treasuryChestOpened = true;
       m.treasurySmallCreaturesScattered = true;
+      s.tools.doorSealMessages = [];
       return { action: 'pry_treasury_chest', detail: 'Pried open treasury chest' };
     }
     if (!m.treasuryJewelTaken && (!by || !by.useOnly)) {
@@ -1348,6 +1349,7 @@ function pressLive(
         };
       }
       s.mechanisms.treasuryWallBrushed = true;
+      s.tools.doorSealMessages = [];
       return { action: 'brush_treasury_wall', detail: 'Brushed dust off treasury relief wall' };
     }
   }
@@ -2032,18 +2034,38 @@ export function liveInteractionPrompts(
       TREASURY_CHEST_INTERACT_POS[1] - (w.y + RIDE_HEIGHT_M),
       TREASURY_CHEST_INTERACT_POS[2] - w.z,
     );
+    const heroChestActive = !m.treasuryChestOpened || !m.treasuryJewelTaken;
     if (chestDist3d <= TREASURY_CHEST_DESKTOP_REACH_M) {
-      if (!m.treasuryChestOpened) {
-        add('prybar', 'E: Pry open chest', TREASURY_CHEST_INTERACT_POS[0], -2.5, TREASURY_CHEST_INTERACT_POS[2], TREASURY_CHEST_DESKTOP_REACH_M);
-      } else if (!m.treasuryJewelTaken && !inSession) {
-        add('prybar', 'E: Take gold scorpion jewel', TREASURY_CHEST_INTERACT_POS[0], -2.5, TREASURY_CHEST_INTERACT_POS[2], TREASURY_CHEST_DESKTOP_REACH_M);
+      if (!inSession) {
+        if (!m.treasuryChestOpened) {
+          addDesktopCentered('prybar', 'E: Pry open chest');
+        } else if (!m.treasuryJewelTaken) {
+          addDesktopCentered('prybar', 'E: Take gold scorpion jewel');
+        }
+      } else if (!m.treasuryChestOpened) {
+        add(
+          'prybar',
+          'E: Pry open chest',
+          TREASURY_CHEST_INTERACT_POS[0] - 0.25,
+          Math.max(-2.15, w.y + eyeHeightM - 0.18),
+          TREASURY_CHEST_INTERACT_POS[2],
+          TREASURY_CHEST_DESKTOP_REACH_M,
+        );
       }
     }
     if (!m.treasuryWallBrushed) {
       const wallX = Math.max(6.25, Math.min(10.95, w.x));
-      add('brush', 'E: Brush carved wall', wallX, -2.2, -42.195);
+      if (!inSession) {
+        if (Math.hypot(wallX - w.x, -42.195 - w.z) <= 1.8) {
+          addDesktopCentered('brush', 'E: Brush carved wall');
+        }
+      } else {
+        add('brush', 'E: Brush carved wall', wallX, -2.2, -42.195);
+      }
     }
-    treasuryPropPrompts(state, add);
+    if (!heroChestActive || chestDist3d > TREASURY_CHEST_DESKTOP_REACH_M) {
+      treasuryPropPrompts(state, add);
+    }
   } else if (state.areaId === '5') {
     if (!inSession) {
       const basinDist = Math.hypot(-1.75 - w.x, -55.2 - w.z);
@@ -2541,8 +2563,8 @@ export function sessionPickupPrompts(
     add(
       'prybar',
       'Squeeze to take the gold scorpion jewel.',
-      TREASURY_CHEST_INTERACT_POS[0],
-      TREASURY_CHEST_INTERACT_POS[1] + 0.35,
+      TREASURY_CHEST_INTERACT_POS[0] - 0.25,
+      Math.max(TREASURY_CHEST_INTERACT_POS[1] + 0.55, w.y + eyeHeightM - 0.18),
       TREASURY_CHEST_INTERACT_POS[2],
     );
   } else if (state.areaId === '6' && keyRoomSide(w.z) === 1 && state.tools.inventory.key.location === 'pedestal') {
