@@ -1961,11 +1961,11 @@ export class BlockoutSceneCore {
     onProgress?.(0);
 
     // Order 390 + 402: When an early-entry `onCampReady` hook is supplied, load `camp_extras`
-    // and `ramp_corridors` first before unlocking Enter VR; otherwise launch all 6 parallel
-    // workers from index 0 so every room downloads and builds as fast as possible behind the card.
+    // first solo so Dig Camp gets 100% of the pipe and Enter VR unlocks immediately; otherwise
+    // launch all 6 parallel workers from index 0 behind the loading card.
     let nextIdx = 0;
     if (onCampReady) {
-      const preEntryGroups = ['camp_extras', 'ramp_corridors'] as const;
+      const preEntryGroups = ['camp_extras'] as const;
       for (const id of preEntryGroups) {
         try {
           await this.triggerGroupById(id, null);

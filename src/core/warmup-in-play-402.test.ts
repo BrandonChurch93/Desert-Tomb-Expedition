@@ -277,22 +277,105 @@ describe('Order 402 + 395: event-paused isolated warm-up + hands-only warm-up & 
       },
     };
 
-    // Head looking toward -Z; right hand in front (-Z), left hand well behind head (+Z)
+    // Head looking toward -Z; right hand empty & well behind head (+Z), left hand holding torch behind head (+Z)
     (Engine.prototype as any).placeSessionHands.call(
       fake,
       { x: 0, y: 0, z: 50, yaw: 0 },
       {
         head: { position: [0, 1.6, 0], quaternion: [0, 0, 0, 1] },
-        right: { position: [0.2, 1.3, -0.4], quaternion: [0, 0, 0, 1] },
+        right: { position: [0.2, 1.3, 0.55], quaternion: [0, 0, 0, 1] },
         left: { position: [-0.2, 1.3, 0.55], quaternion: [0, 0, 0, 1] },
       },
     );
 
-    expect(rightForearm.visible).toBe(true);
-    expect(leftForearm.visible).toBe(false);
-    // Held torch remains visible & mounted so its PointLight stays lit
+    // Empty off-screen right hand hides its forearm
+    expect(rightForearm.visible).toBe(false);
+    // Left hand holds the torch: forearm stays visible so palm->toolMount->torch_point_light stay lit
+    expect(leftForearm.visible).toBe(true);
     expect(leftRoot.visible).toBe(true);
     expect(torchObj.parent).toBe(leftMount);
     expect(torchObj.visible).toBe(true);
+  });
+
+  it('preuploadMeshSlice uses non-blocking 2-stage compileAsync -> 4x-MSAA draw gate during inSession', async () => {
+    const scene = new THREE.Scene();
+    const cam = new THREE.PerspectiveCamera(60, 1, 0.1, 100);
+    const root = new THREE.Group();
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial());
+    mesh.visible = false;
+    root.add(mesh);
+    scene.add(root);
+
+    let resolveCompile!: () => void;
+    const compileAsync = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveCompile = resolve;
+        }),
+    );
+    const render = vi.fn();
+    let currentTarget: THREE.WebGLRenderTarget | null = null;
+    const rt = new THREE.WebGLRenderTarget(1, 1);
+    (rt as { isXRRenderTarget?: boolean }).isXRRenderTarget = true;
+
+    const fake: any = {
+      inSession: true,
+      scene,
+      camera: cam,
+      sampler: { exposure: 1.0 },
+      stereoWarmupRt: rt,
+      deferredWarmedMeshes: new WeakSet<THREE.Object3D>(),
+      deferredUploadedTextures: new WeakSet<THREE.Texture>(),
+      deferredEventCooldown: 0,
+      deferredEventTexQueue: [],
+      deferredEventTexIndex: 0,
+      deferredEventMeshQueue: [{ root, mesh, force: true }],
+      deferredEventMeshIndex: 0,
+      pendingSliceCompile: null,
+      blockout: { areas: new Map(), galleryUnit: null },
+      pointLightPool: { restore: vi.fn() },
+      applyPointLightCullingFor: vi.fn(),
+      preuploadMeshSlice: (Engine.prototype as any).preuploadMeshSlice,
+      renderer: {
+        xr: { enabled: true },
+        toneMapping: THREE.NoToneMapping,
+        toneMappingExposure: 1,
+        autoClear: true,
+        shadowMap: { autoUpdate: true },
+        getRenderTarget: () => currentTarget,
+        setRenderTarget: (t: THREE.WebGLRenderTarget | null) => {
+          currentTarget = t;
+        },
+        getViewport: (v: THREE.Vector4) => v.set(0, 0, 100, 100),
+        setViewport: vi.fn(),
+        getScissor: (v: THREE.Vector4) => v.set(0, 0, 100, 100),
+        setScissor: vi.fn(),
+        getScissorTest: () => false,
+        setScissorTest: vi.fn(),
+        clear: vi.fn(),
+        compileAsync,
+        render,
+      },
+    };
+
+    // Frame 1: dispatches compileAsync without synchronous render
+    (Engine.prototype as any).stepDeferredEventWarmup.call(fake, cam);
+    expect(compileAsync).toHaveBeenCalledTimes(1);
+    expect(render).toHaveBeenCalledTimes(0);
+    expect(fake.pendingSliceCompile).not.toBeNull();
+
+    // Frame 2 (still compiling): 0 ms no-op, still no synchronous render
+    (Engine.prototype as any).stepDeferredEventWarmup.call(fake, cam);
+    expect(render).toHaveBeenCalledTimes(0);
+
+    // Background KHR_parallel_shader_compile finishes
+    resolveCompile();
+    await new Promise((r) => setTimeout(r, 0));
+
+    // Frame 3: completes fast 4x-MSAA draw against already-linked program
+    (Engine.prototype as any).stepDeferredEventWarmup.call(fake, cam);
+    expect(render).toHaveBeenCalledTimes(1);
+    expect(fake.pendingSliceCompile).toBeNull();
+    expect(fake.deferredWarmedMeshes.has(mesh)).toBe(true);
   });
 });

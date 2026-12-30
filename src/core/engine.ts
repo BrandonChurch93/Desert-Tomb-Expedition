@@ -629,6 +629,15 @@ export class Engine {
   private warmupEventHoldFrames = 0;
   private lastEngineWarmupActiveToken = -100;
   private lastSessionRenderMs = 0;
+  // Order 402: Non-blocking 2-stage compileAsync -> 4x-MSAA draw gate for in-play preuploadMeshSlice
+  // so no deferred warm-up slice ever blocks the main thread in synchronous gl.getProgramParameter.
+  private pendingSliceCompile: {
+    root: THREE.Object3D;
+    meshes: THREE.Object3D[];
+    cam: THREE.Camera;
+    overrideFog?: THREE.Fog | null;
+    ready: boolean;
+  } | null = null;
   // Order 395: Scratch objects for zero-allocation out-of-view hand culling in placeSessionHands.
   private readonly handCullHeadFwd = new THREE.Vector3();
   private readonly handCullDelta = new THREE.Vector3();
@@ -1819,9 +1828,9 @@ export class Engine {
               r.setRenderTarget(null);
               r.toneMapping = headsetToneMapping;
               r.toneMappingExposure = this.sampler.exposure;
-              const isDeferredArea = deferredAreaGroups.has(target);
-              uploadTexturesIn(target, true);
-              preuploadTargetBuffers(target, undefined, true, isDeferredArea);
+              const includeHidden = !deferredAreaGroups.has(target);
+              uploadTexturesIn(target, includeHidden);
+              preuploadTargetBuffers(target, undefined, includeHidden);
               if (pass.upload) {
                 this.headsetWarmedObjects.add(target);
               }
@@ -2532,6 +2541,7 @@ export class Engine {
     this.sessionRig.remove(this.camera);
     this.scene.remove(this.sessionRig);
     this.sessionRig = null;
+    this.pendingSliceCompile = null;
     if (this.stereoWarmupRt) {
       this.stereoWarmupRt.dispose();
       this.stereoWarmupRt = null;
@@ -2778,13 +2788,17 @@ export class Engine {
       const hand = isRight ? sample.right : sample.left;
       const location = isRight ? 'main_hand' : 'other_hand';
       const visible = hand !== null;
+      const heldId = isRight ? rightHeldId : leftHeldId;
+      const holdsJewel = jewelSideLoc === location;
       model.root.visible = visible;
       let forearmInView = visible;
       if (hand) {
         anyHand = true;
         model.root.position.set(hand.position[0], hand.position[1], hand.position[2]);
         model.root.quaternion.set(hand.quaternion[0], hand.quaternion[1], hand.quaternion[2], hand.quaternion[3]);
-        if (hasHeadView && headPos) {
+        // Only cull empty off-screen hands; toolMount is a child of palm->forearm, so a hand
+        // holding a tool (especially the lit torch and its PointLight) must stay visible.
+        if (!heldId && !holdsJewel && hasHeadView && headPos) {
           this.handCullDelta.set(
             hand.position[0] - headPos[0],
             hand.position[1] - headPos[1],
@@ -2800,8 +2814,6 @@ export class Engine {
       if (model.forearm) {
         model.forearm.visible = forearmInView;
       }
-      const heldId = isRight ? rightHeldId : leftHeldId;
-      const holdsJewel = jewelSideLoc === location;
       if (forearmInView) {
         model.setGrip(heldId ?? (holdsJewel ? 'key' : 'relaxed'));
       }
@@ -4393,6 +4405,16 @@ export class Engine {
   private stepDeferredEventWarmup(cam: THREE.Camera): void {
     const blockout = this.blockout;
     if (!blockout) return;
+    if (this.pendingSliceCompile) {
+      if (!this.pendingSliceCompile.ready) {
+        return;
+      }
+      const pending = this.pendingSliceCompile;
+      this.pendingSliceCompile = null;
+      this.preuploadMeshSlice(pending.root, pending.meshes, pending.cam, pending.overrideFog, true);
+      this.deferredEventCooldown = 2;
+      return;
+    }
     if (this.deferredEventCooldown > 0) {
       this.deferredEventCooldown -= 1;
       return;
@@ -5343,10 +5365,11 @@ export class Engine {
   }
 
   private preuploadMeshSlice(
-    _root: THREE.Object3D,
+    root: THREE.Object3D,
     meshes: readonly THREE.Object3D[],
     cam: THREE.Camera,
     overrideFog?: THREE.Fog | null,
+    skipAsyncCompile = false,
   ): void {
     const r = this.renderer;
     const WARMUP_LAYER = 30;
@@ -5437,6 +5460,36 @@ export class Engine {
         } catch {
           this.stereoWarmupRt = null;
         }
+      }
+      if (this.inSession && !skipAsyncCompile && typeof r.compileAsync === 'function') {
+        if (this.stereoWarmupRt && typeof r.setRenderTarget === 'function') {
+          r.setRenderTarget(this.stereoWarmupRt);
+        }
+        const pending = {
+          root,
+          meshes: [...meshes],
+          cam,
+          overrideFog,
+          ready: false,
+        };
+        this.pendingSliceCompile = pending;
+        const promises: Promise<unknown>[] = [];
+        for (const mesh of meshes) {
+          try {
+            promises.push(Promise.resolve(r.compileAsync(mesh, cam, this.scene)).catch(() => undefined));
+          } catch {
+            // Non-fatal: falls back to synchronous draw once ready.
+          }
+        }
+        Promise.all(promises).then(
+          () => {
+            pending.ready = true;
+          },
+          () => {
+            pending.ready = true;
+          },
+        );
+        return;
       }
       if (this.stereoWarmupRt && typeof r.setRenderTarget === 'function') {
         r.setRenderTarget(this.stereoWarmupRt);
