@@ -126,10 +126,17 @@ describe('hand-driven play: Hall of Pillars (area 4)', () => {
   });
   it('with the troughs unlit no mirror turns: the table has the troughs first', () => {
     const h = new Hand('pillars_entry');
-    for (const [, x, z] of MIRROR_STANDS) {
-      expect(h.walkTo(x, z).reached).toBe(true);
+    // In mirror reach along the centre aisle (past the entry trough), no prompt shows and E does nothing.
+    for (const [, , z] of MIRROR_STANDS) {
+      if (z > -33) continue;
+      expect(h.walkTo(0, z).reached).toBe(true);
       expect(h.prompts()).toEqual([]);
       expect(h.press()).toBe('none');
+    }
+    // Even standing right at each mirror stand beside the unlit troughs, E: Turn mirror never shows.
+    for (const [, x, z] of MIRROR_STANDS) {
+      expect(h.walkTo(x, z).reached).toBe(true);
+      expect(h.prompts()).not.toContain('E: Turn mirror');
     }
     expect(h.m.mirrorsAligned).toEqual([false, false, false, false]);
     expect(h.s.stateId).toBe('pillars_entry');

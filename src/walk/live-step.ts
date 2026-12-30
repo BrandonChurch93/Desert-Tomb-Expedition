@@ -161,8 +161,8 @@ export type LiveReach = Pick<LiveNumbers, 'doorSealReachM' | 'ironHolderDesktopR
 export const PILLARS_TROUGH_POINT: readonly [number, number] = [-1.9, -29.6];
 /** How near the walker must stand to the doorway trough point, in metres on the floor plan. */
 export const PILLARS_TROUGH_REACH_M = 3.5;
-/** How near the walker must stand to either oil trough's centerline along the Hall of Pillars aisle, in metres (0.8 m from the trough's inner edge). */
-export const PILLARS_TROUGH_SEGMENT_REACH_M = 1.1;
+/** How near the walker must stand to either oil trough's centerline along the Hall of Pillars aisle, in metres (1.55 m from the trough's inner edge, covering standing beside the rim, far end, and mirrors while leaving the center aisle out of reach). */
+export const PILLARS_TROUGH_SEGMENT_REACH_M = 1.85;
 /** Aisle-side half-width limit so the Treasury room behind the right trough (x >= 4.0) stays out of reach. */
 const PILLARS_TROUGH_AISLE_MAX_X = 3.2;
 
