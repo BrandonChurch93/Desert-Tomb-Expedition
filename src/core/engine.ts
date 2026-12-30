@@ -613,6 +613,19 @@ export class Engine {
   private tombSealWarmupMeshQueue: Array<{ root: THREE.Object3D; mesh: THREE.Object3D }> = [];
   private tombSealWarmupMeshIndex = 0;
   private tombSealWarmupCam: THREE.Camera | null = null;
+  // Order 398: Dedicated Scorpion fight & defeat warm-up during the Gallery approach
+  // (z <= -62 or standing in keyroom/gallery) so scorpion hero meshes, scorpion_contact_shadow
+  // (dust/haze shader + atlas), fight cue sprites, Gallery far-bay dust/lights, and Burial
+  // Door-5 defeat meshes are all hot in 4x-MSAA before emergence, strikes, and defeat.
+  private scorpionWarmupStage: 0 | 1 | 2 | 3 = 0;
+  private scorpionStageQueued = false;
+  private scorpionPromptsWarmed = false;
+  private scorpionWarmupTexQueue: THREE.Texture[] = [];
+  private scorpionWarmupTexIndex = 0;
+  private scorpionWarmupMeshQueue: Array<{ root: THREE.Object3D; mesh: THREE.Object3D; camKind: 'fight' | 'defeat' }> = [];
+  private scorpionWarmupMeshIndex = 0;
+  private scorpionFightWarmupCam: THREE.Camera | null = null;
+  private burialDefeatWarmupCam: THREE.Camera | null = null;
   // Order 386: Compact 1x1 4x-MSAA XR warmup render target shared between
   // pre-Enter-VR non-deferred target warm-ups and post-Enter-VR sliced deferred warm-ups so
   // every material compiles its 4x-MSAA GPU PSO on a cold shader cache without the 135 s wait.
@@ -2567,6 +2580,15 @@ export class Engine {
     this.escapeNightCanyonTexIndex = 0;
     this.escapeNightCanyonMeshQueue = [];
     this.escapeNightCanyonMeshIndex = 0;
+    this.scorpionWarmupStage = 0;
+    this.scorpionStageQueued = false;
+    this.scorpionPromptsWarmed = false;
+    this.scorpionWarmupTexQueue = [];
+    this.scorpionWarmupTexIndex = 0;
+    this.scorpionWarmupMeshQueue = [];
+    this.scorpionWarmupMeshIndex = 0;
+    this.scorpionFightWarmupCam = null;
+    this.burialDefeatWarmupCam = null;
     this.escapeNightCanyonWarmupCam = null;
     this.escapeNightCanyonWarmupFog = null;
     this.tombSealWarmupQueued = false;
@@ -4450,6 +4472,15 @@ export class Engine {
       return;
     }
 
+    // Order 398: Prioritize Scorpion fight & defeat warm-up (scorpion hero meshes,
+    // scorpion_contact_shadow dust/haze shader + atlas, fight cue sprites, Gallery far-bay
+    // dust/lights, and Burial Door-5 defeat meshes) while approaching or walking the Gallery
+    // (z <= -62 or standing in 'keyroom'/'gallery') so emergence, strikes, and defeat compile
+    // 0 new programs and upload 0 textures.
+    if (typeof this.stepScorpionGalleryWarmup === 'function' && this.stepScorpionGalleryWarmup(cam, SLICE_SIZE)) {
+      return;
+    }
+
     // Phase 0 (Order 386): upload 1 deduplicated deferred interior texture per slice via
     // initTexture() so Phase 1's 1-mesh slices never stall on multi-texture texSubImage2D bursts.
     if (this.deferredEventTexIndex < this.deferredEventTexQueue.length) {
@@ -4643,11 +4674,266 @@ export class Engine {
       this.headsetAllAreasWarmed &&
       this.escapeStartWarmupDone &&
       this.escapeNightCanyonWarmupDone &&
+      this.scorpionWarmupStage === 3 &&
       this.stereoWarmupRt
     ) {
       this.stereoWarmupRt.dispose();
       this.stereoWarmupRt = null;
     }
+  }
+
+  /**
+   * Order 398: Warm everything the Scorpion fight and defeat need during the Gallery approach
+   * (z <= -62 or standing in 'keyroom'/'gallery'): scorpion hero GLB meshes/materials/textures,
+   * scorpion_contact_shadow (custom dust/haze shader + scorpion_dust_atlas.png, rendered with
+   * WARMUP_LAYER_BIT so bodyGroup.updateMatrix() keeps it visible), scorpion fight cue sprites,
+   * Area 7 Gallery far-bay dust/embers/lights, and Area 8 Burial Chamber Door-5 defeat meshes.
+   * Mirrors Order 392's stepKeyroomBridgeWarmup pattern so emergence, strikes, and defeat do
+   * not stall on cold compiles or texture/buffer uploads.
+   */
+  private stepScorpionGalleryWarmup(cam: THREE.Camera, sliceSize: number): boolean {
+    const blockout = this.blockout;
+    if (!blockout) return false;
+    const standing = this.lastRoomVisibility?.standingIn ?? [];
+    const walkerZ = this.walkSim?.state.walker.z ?? cam.position.z;
+    const approachingGallery =
+      standing.includes('keyroom') ||
+      standing.includes('gallery') ||
+      walkerZ <= -62 ||
+      cam.position.z <= -62;
+    if (!approachingGallery) return false;
+    // Never run background warm-up slices during the active scorpion fight or defeat fall.
+    if (this.walkSim?.state.mechanisms?.scorpionEmerged) return false;
+
+    const galleryArea = blockout.areas.get('7');
+    const burialArea = blockout.areas.get('8');
+    const scorpionRoot = blockout.scorpionRig?.root ?? null;
+    if (!galleryArea && !scorpionRoot) return false;
+
+    // Warm the missing scorpion fight cue sprites once at Gallery approach so the first fight
+    // frame never builds/uploads a ~1 MB CanvasTexture + SpriteMaterial mid-encounter.
+    if (!this.scorpionPromptsWarmed) {
+      this.scorpionPromptsWarmed = true;
+      const prewarmFn = (
+        blockout as unknown as {
+          prewarmMessageSprite?: (msg: {
+            thing: string;
+            kind: string;
+            text: string;
+            worldPosition: readonly [number, number, number];
+            atReadingDistance: boolean;
+            strongShadow: boolean;
+            style: unknown;
+            opacity: number;
+          }) => boolean;
+        }
+      ).prewarmMessageSprite;
+      if (typeof prewarmFn === 'function') {
+        const fightCuePrompts: ReadonlyArray<{ thing: string; kind: string; text: string }> = [
+          {
+            thing: 'torch',
+            kind: 'leftBehind',
+            text: 'Hold your lit torch in hand to drive it back; strike with the pry bar.',
+          },
+          { thing: 'prybar', kind: 'take', text: 'Torch wards it — squeeze to take pry bar' },
+          { thing: 'prybar', kind: 'take', text: 'Squeeze to take pry bar to strike scorpion' },
+          { thing: 'prybar', kind: 'take', text: 'Torch wards it — pinch to take pry bar' },
+          { thing: 'prybar', kind: 'take', text: 'Pinch to take pry bar to strike scorpion' },
+          { thing: 'prybar', kind: 'take', text: 'Torch wards it — switch to pry bar (E)' },
+          { thing: 'prybar', kind: 'take', text: 'Switch to pry bar to strike scorpion (E)' },
+          { thing: 'prybar', kind: 'take', text: 'Get pry bar to strike scorpion (E)' },
+        ];
+        for (const prompt of fightCuePrompts) {
+          try {
+            prewarmFn.call(blockout, {
+              thing: prompt.thing,
+              kind: prompt.kind,
+              text: prompt.text,
+              worldPosition: [0, -1.9, -95.0],
+              atReadingDistance: true,
+              strongShadow: true,
+              style: MESSAGE_VISUAL_STYLE,
+              opacity: 1,
+            });
+          } catch {
+            // Non-fatal in headless/Node tests.
+          }
+        }
+      }
+    }
+
+    // Re-check if scorpion hero GLB or Burial meshes arrived after initial 3-stage completion.
+    if (this.scorpionWarmupStage === 3) {
+      let hasNewScorpion = false;
+      let hasNewBurial = false;
+      const checkRoot = (root: THREE.Object3D | null | undefined): boolean => {
+        if (!root) return false;
+        let found = false;
+        root.traverse((obj) => {
+          if (found || (obj as THREE.Light).isLight) return;
+          const m = obj as THREE.Mesh;
+          if (!m.geometry || !m.material) return;
+          if (!this.deferredWarmedMeshes.has(obj)) found = true;
+        });
+        return found;
+      };
+      hasNewScorpion = checkRoot(scorpionRoot);
+      if (!hasNewScorpion) hasNewBurial = checkRoot(burialArea?.group);
+      if (!hasNewScorpion && !hasNewBurial) return false;
+      this.scorpionWarmupStage = hasNewScorpion ? 0 : 1;
+      this.scorpionStageQueued = false;
+    }
+
+    if (!this.scorpionFightWarmupCam) {
+      const fCam = this.camera.clone();
+      fCam.position.set(0, -1.85, -96.0);
+      fCam.lookAt(0, -2.5, -99.5);
+      fCam.updateMatrixWorld(true);
+      this.scorpionFightWarmupCam = fCam;
+    }
+    if (!this.burialDefeatWarmupCam) {
+      const dCam = this.camera.clone();
+      dCam.position.set(0, -1.85, -102.5);
+      dCam.lookAt(0, -2.1, -110.0);
+      dCam.updateMatrixWorld(true);
+      this.burialDefeatWarmupCam = dCam;
+    }
+
+    // Staged priority queue:
+    // Stage 0: Scorpion contact shadow (dust/haze shader + atlas) FIRST, then scorpion hero rig.
+    // Stage 1: Area 8 Burial Chamber (Door 5 opening sightline on scorpion defeat).
+    // Stage 2: Area 7 Gallery (far-bay dust, embers, haze, torches, kings).
+    while (!this.scorpionStageQueued && this.scorpionWarmupStage < 3) {
+      this.scorpionStageQueued = true;
+      this.scorpionWarmupTexQueue = [];
+      this.scorpionWarmupTexIndex = 0;
+      this.scorpionWarmupMeshQueue = [];
+      this.scorpionWarmupMeshIndex = 0;
+
+      const queuedTex = new Set<THREE.Texture>();
+      const queuedMeshes = new Set<THREE.Object3D>();
+      const collectTex = (tex: unknown) => {
+        if (!tex || typeof tex !== 'object' || !(tex as THREE.Texture).isTexture) return;
+        const t = tex as THREE.Texture;
+        if (!t.image || this.deferredUploadedTextures.has(t) || queuedTex.has(t)) return;
+        queuedTex.add(t);
+        this.scorpionWarmupTexQueue.push(t);
+      };
+      const collectMatTex = (mat: THREE.Material | null | undefined) => {
+        if (!mat) return;
+        for (const val of Object.values(mat as unknown as Record<string, unknown>)) {
+          collectTex(val);
+        }
+        const uniforms = (mat as THREE.ShaderMaterial).uniforms;
+        if (uniforms && typeof uniforms === 'object') {
+          for (const u of Object.values(uniforms)) {
+            collectTex(u?.value);
+          }
+        }
+      };
+      const enqueueObj = (
+        obj: THREE.Object3D,
+        sliceRoot: THREE.Object3D,
+        camKind: 'fight' | 'defeat',
+      ) => {
+        if ((obj as THREE.Light).isLight) return;
+        const m = obj as THREE.Mesh;
+        if (!m.geometry || !m.material) return;
+        if (Array.isArray(m.material)) {
+          for (const mat of m.material) collectMatTex(mat);
+        } else {
+          collectMatTex(m.material);
+        }
+        if (!this.deferredWarmedMeshes.has(obj) && !queuedMeshes.has(obj)) {
+          queuedMeshes.add(obj);
+          this.scorpionWarmupMeshQueue.push({ root: sliceRoot, mesh: obj, camKind });
+        }
+      };
+
+      if (this.scorpionWarmupStage === 0) {
+        const sSliceRoot = galleryArea?.group ?? scorpionRoot;
+        if (scorpionRoot && sSliceRoot) {
+          // Put scorpion_contact_shadow first so its custom dust/haze shader compiles on frame 1–2.
+          const shadow = scorpionRoot.getObjectByName('scorpion_contact_shadow');
+          if (shadow) enqueueObj(shadow, sSliceRoot, 'fight');
+          scorpionRoot.traverse((obj) => enqueueObj(obj, sSliceRoot, 'fight'));
+        }
+      } else if (this.scorpionWarmupStage === 1) {
+        if (burialArea?.group) {
+          burialArea.group.traverse((obj) => enqueueObj(obj, burialArea.group, 'defeat'));
+        }
+      } else if (this.scorpionWarmupStage === 2) {
+        if (galleryArea?.group) {
+          galleryArea.group.traverse((obj) => enqueueObj(obj, galleryArea.group, 'fight'));
+        }
+      }
+
+      if (this.scorpionWarmupTexQueue.length === 0 && this.scorpionWarmupMeshQueue.length === 0) {
+        this.scorpionWarmupStage = (this.scorpionWarmupStage + 1) as 0 | 1 | 2 | 3;
+        this.scorpionStageQueued = false;
+      }
+    }
+
+    if (this.scorpionWarmupStage === 3) {
+      return false;
+    }
+
+    const r = this.renderer;
+    if (this.scorpionWarmupTexIndex < this.scorpionWarmupTexQueue.length) {
+      const tex = this.scorpionWarmupTexQueue[this.scorpionWarmupTexIndex]!;
+      this.scorpionWarmupTexIndex += 1;
+      if (this.scorpionWarmupTexIndex >= this.scorpionWarmupTexQueue.length) {
+        this.scorpionWarmupTexQueue = [];
+      }
+      if (!this.deferredUploadedTextures.has(tex) && typeof r.initTexture === 'function' && tex.image) {
+        if ((tex as THREE.CompressedTexture).isCompressedTexture && tex.generateMipmaps) {
+          tex.generateMipmaps = false;
+        }
+        try {
+          r.initTexture(tex);
+          this.deferredUploadedTextures.add(tex);
+        } catch {
+          // Non-fatal: falls back to first draw upload.
+        }
+      }
+      this.deferredEventCooldown = 0;
+      return true;
+    }
+
+    const stageSliceSize = Math.max(sliceSize, 4);
+    if (this.scorpionWarmupMeshIndex < this.scorpionWarmupMeshQueue.length) {
+      const batch: THREE.Object3D[] = [];
+      let batchRoot: THREE.Object3D | null = null;
+      let batchCamKind: 'fight' | 'defeat' = 'fight';
+      while (
+        this.scorpionWarmupMeshIndex < this.scorpionWarmupMeshQueue.length &&
+        batch.length < stageSliceSize
+      ) {
+        const entry = this.scorpionWarmupMeshQueue[this.scorpionWarmupMeshIndex]!;
+        if (batchRoot && (entry.root !== batchRoot || entry.camKind !== batchCamKind)) break;
+        this.scorpionWarmupMeshIndex += 1;
+        if (this.deferredWarmedMeshes.has(entry.mesh)) continue;
+        batchRoot = entry.root;
+        batchCamKind = entry.camKind;
+        batch.push(entry.mesh);
+      }
+      if (batch.length > 0 && batchRoot && typeof r.getViewport === 'function') {
+        const targetCam =
+          batchCamKind === 'defeat'
+            ? (this.burialDefeatWarmupCam ?? cam)
+            : (this.scorpionFightWarmupCam ?? cam);
+        this.preuploadMeshSlice(batchRoot, batch, targetCam);
+        this.deferredEventCooldown = 0;
+        return true;
+      }
+    }
+
+    // Current stage finished; advance to next stage on next frame.
+    this.scorpionWarmupStage = (this.scorpionWarmupStage + 1) as 0 | 1 | 2 | 3;
+    this.scorpionStageQueued = false;
+    this.scorpionWarmupTexQueue = [];
+    this.scorpionWarmupMeshQueue = [];
+    return this.scorpionWarmupStage < 3;
   }
 
   /**
