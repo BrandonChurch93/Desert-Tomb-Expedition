@@ -562,10 +562,18 @@ export function applyGalleryFireLight(
         '#include <lights_fragment_maps>',
         mirrorOnlyWhereUsed
           ? `${sampleBlock}
+        galleryLight = clamp( galleryLight, vec3( 0.0 ), vec3( 65504.0 ) );
+        if ( !( galleryLight.r >= 0.0 ) ) galleryLight.r = 0.0;
+        if ( !( galleryLight.g >= 0.0 ) ) galleryLight.g = 0.0;
+        if ( !( galleryLight.b >= 0.0 ) ) galleryLight.b = 0.0;
         galleryLight *= min( 1.0, uGalleryMax / max( max( galleryLight.r, max( galleryLight.g, galleryLight.b ) ), 1e-4 ) );
         float galleryLum = dot( galleryLight, vec3( 0.3, 0.5, 0.2 ) );
-        float galleryEnvWeight = mix( galleryLum / ( galleryLum + uGalleryEnv ), 1.0, uGalleryLocalCapture );
+        float galleryEnvWeight = mix( galleryLum / max( galleryLum + uGalleryEnv, 1e-6 ), 1.0, uGalleryLocalCapture );
         ${leanMaps}
+        radiance = clamp( radiance, vec3( 0.0 ), vec3( 65504.0 ) );
+        if ( !( radiance.r >= 0.0 ) ) radiance.r = 0.0;
+        if ( !( radiance.g >= 0.0 ) ) radiance.g = 0.0;
+        if ( !( radiance.b >= 0.0 ) ) radiance.b = 0.0;
         // Room capture (envMap) is mirrored only; its diffuse light is already in the baked fire sheets. Zero constant floor.
         iblIrradiance = vec3( 0.0 );
         irradiance += galleryLight * uGalleryGain;
@@ -574,12 +582,20 @@ export function applyGalleryFireLight(
         radiance = radiance * galleryEnvWeight * galleryStoneEnv + galleryLight * uGalleryGlow * galleryGlowScale;`
           : `#include <lights_fragment_maps>
         ${sampleBlock}
+        galleryLight = clamp( galleryLight, vec3( 0.0 ), vec3( 65504.0 ) );
+        if ( !( galleryLight.r >= 0.0 ) ) galleryLight.r = 0.0;
+        if ( !( galleryLight.g >= 0.0 ) ) galleryLight.g = 0.0;
+        if ( !( galleryLight.b >= 0.0 ) ) galleryLight.b = 0.0;
         galleryLight *= min( 1.0, uGalleryMax / max( max( galleryLight.r, max( galleryLight.g, galleryLight.b ) ), 1e-4 ) );
+        radiance = clamp( radiance, vec3( 0.0 ), vec3( 65504.0 ) );
+        if ( !( radiance.r >= 0.0 ) ) radiance.r = 0.0;
+        if ( !( radiance.g >= 0.0 ) ) radiance.g = 0.0;
+        if ( !( radiance.b >= 0.0 ) ) radiance.b = 0.0;
         // Room capture (envMap) is mirrored only; its diffuse light is already in the baked fire sheets. Zero constant floor.
         iblIrradiance = vec3( 0.0 );
         irradiance += galleryLight * uGalleryGain;
         float galleryLum = dot( galleryLight, vec3( 0.3, 0.5, 0.2 ) );
-        float galleryEnvWeight = mix( galleryLum / ( galleryLum + uGalleryEnv ), 1.0, uGalleryLocalCapture );
+        float galleryEnvWeight = mix( galleryLum / max( galleryLum + uGalleryEnv, 1e-6 ), 1.0, uGalleryLocalCapture );
         float galleryGlowScale = mix( 1.0 - metalnessFactor * 0.72, uGalleryGoldGlowScale, uGalleryLocalCapture );
         // On local-capture kings, scale environment mirror on dielectric stone inlays independently of gold.
         float galleryStoneEnv = mix( 1.0, mix( uGalleryStoneEnv, 1.0, metalnessFactor ), uGalleryLocalCapture );
@@ -915,6 +931,7 @@ export function createGalleryEnvCapture(
   let capturing = false;
   /** The viewport that stood when a capture began (one capture at a time: see `capturing`). */
   const standingViewport = new THREE.Vector4();
+  const prevScissor = new THREE.Vector4();
   let tier = detectInitialTier();
   const exactFrames = detectExactFrames();
   let perGoldAllowed = look.filmPerGoldCapture;
@@ -1199,10 +1216,18 @@ export function createGalleryEnvCapture(
       // This step is drawn from inside the visitor's picture, for a headset from inside one eye: that eye's
       // viewport is kept and put back with the target (standingViewport.ts, Ruling 538ev).
       const heldViewport = readStandingViewport(renderer, standingViewport);
+      const hasScissor =
+        typeof renderer.getScissorTest === 'function' &&
+        typeof renderer.getScissor === 'function' &&
+        typeof renderer.setScissorTest === 'function' &&
+        typeof renderer.setScissor === 'function';
+      const prevScissorTest = hasScissor ? renderer.getScissorTest() : false;
+      if (hasScissor) renderer.getScissor(prevScissor);
       const prevXr = renderer.xr.enabled;
       const prevShadow = renderer.shadowMap.autoUpdate;
       renderer.xr.enabled = false;
       renderer.shadowMap.autoUpdate = false;
+      if (hasScissor) renderer.setScissorTest(false);
       hangFirePoints();
       firePointsGroup.visible = true;
       lendFirePoint();
@@ -1367,6 +1392,10 @@ export function createGalleryEnvCapture(
         renderer.shadowMap.autoUpdate = prevShadow;
         renderer.setRenderTarget(prevTarget);
         if (heldViewport) restoreStandingViewport(renderer, standingViewport);
+        if (hasScissor) {
+          renderer.setScissor(prevScissor);
+          renderer.setScissorTest(prevScissorTest);
+        }
         capturing = false;
       }
       return;
@@ -1382,10 +1411,18 @@ export function createGalleryEnvCapture(
 
     const prevTarget = renderer.getRenderTarget();
     const heldViewport = readStandingViewport(renderer, standingViewport);
+    const hasScissor =
+      typeof renderer.getScissorTest === 'function' &&
+      typeof renderer.getScissor === 'function' &&
+      typeof renderer.setScissorTest === 'function' &&
+      typeof renderer.setScissor === 'function';
+    const prevScissorTest = hasScissor ? renderer.getScissorTest() : false;
+    if (hasScissor) renderer.getScissor(prevScissor);
     const prevXr = renderer.xr.enabled;
     const prevShadow = renderer.shadowMap.autoUpdate;
     renderer.xr.enabled = false;
     renderer.shadowMap.autoUpdate = false;
+    if (hasScissor) renderer.setScissorTest(false);
     hangFirePoints();
     firePointsGroup.visible = true;
     lendFirePoint();
@@ -1501,6 +1538,10 @@ export function createGalleryEnvCapture(
     renderer.shadowMap.autoUpdate = prevShadow;
     renderer.setRenderTarget(prevTarget);
     if (heldViewport) restoreStandingViewport(renderer, standingViewport);
+    if (hasScissor) {
+      renderer.setScissor(prevScissor);
+      renderer.setScissorTest(prevScissorTest);
+    }
     const viewport = (camera as THREE.PerspectiveCamera & { viewport?: THREE.Vector4 }).viewport;
     if (viewport !== undefined) renderer.state.viewport(viewport);
     capturing = false;
