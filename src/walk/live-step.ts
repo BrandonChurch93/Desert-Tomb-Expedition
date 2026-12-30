@@ -1899,47 +1899,19 @@ export function liveInteractionPrompts(
         if (out.length > beforeLen) out[out.length - 1].maxDisplayDistanceM = 6.5;
       }
     }
-    if (m.keyRoomGearsJammed && m.keyRoomDoorsLockedOpen && m.keyRoomDoorDropProgress <= 0 && state.tools.inventory.prybar.location === 'gear_recess') {
-      const gearDist = Math.hypot(-1.9 - w.x, -68.8 - w.z);
+    const keyRoomLeavePrybarReminder =
+      m.keyRoomGearsJammed &&
+      m.keyRoomDoorsLockedOpen &&
+      m.keyRoomDoorDropProgress <= 0 &&
+      state.tools.inventory.prybar.location === 'gear_recess';
+    const keyRoomGearDist = Math.hypot(-1.9 - w.x, -68.8 - w.z);
+    if (keyRoomLeavePrybarReminder) {
       if (!inSession) {
-        if (gearDist < 3.5) {
+        if (keyRoomGearDist < 3.5) {
           addDesktopCentered('prybar', KEYROOM_TAKE_PRYBAR_DESKTOP_TEXT, 0.25);
-        } else if (w.z <= -70.0) {
-          // Order 291: short reminder when leaving the Key Room with the pry bar still in the gears.
-          const fx = -Math.sin(w.yaw);
-          const fz = -Math.cos(w.yaw);
-          const y = w.y + eyeHeightM - 0.04;
-          const d = Math.min(1.25, clearReadDistanceM(w.x, y, w.z, fx, fz));
-          out.push({
-            thing: 'prybar',
-            kind: 'leftBehind',
-            text: KEYROOM_LEAVE_PRYBAR_REMINDER_TEXT,
-            worldPosition: [w.x + fx * d, y, w.z + fz * d],
-            atReadingDistance: true,
-            strongShadow,
-            style: MESSAGE_VISUAL_STYLE,
-            walkerDistanceM: d,
-            opacity: 1,
-          });
         }
-      } else if (gearDist <= 3.5) {
+      } else if (keyRoomGearDist <= 3.5) {
         add('prybar', KEYROOM_TAKE_PRYBAR_CONTROLLER_TEXT, -1.9, -2.0, -68.8);
-      } else if (w.z <= -70.0) {
-        const fx = -Math.sin(w.yaw);
-        const fz = -Math.cos(w.yaw);
-        const y = w.y + eyeHeightM - 0.04;
-        const d = Math.min(1.25, clearReadDistanceM(w.x, y, w.z, fx, fz));
-        out.push({
-          thing: 'prybar',
-          kind: 'leftBehind',
-          text: KEYROOM_LEAVE_PRYBAR_REMINDER_TEXT,
-          worldPosition: [w.x + fx * d, y, w.z + fz * d],
-          atReadingDistance: true,
-          strongShadow,
-          style: MESSAGE_VISUAL_STYLE,
-          walkerDistanceM: d,
-          opacity: 1,
-        });
       }
     }
     if (!inSession && keyRoomSide(w.z) === 1 && state.tools.inventory.key.location === 'pedestal') {
@@ -1955,13 +1927,9 @@ export function liveInteractionPrompts(
       const flame = KEYROOM_TORCHES[wallTorch].flamePos;
       add('torch', 'E: Light wall torch', flame[0], flame[1], flame[2]);
     }
-  } else if (state.areaId === '7') {
-    if (
-      state.tools.inventory.prybar.location === 'gear_recess' &&
-      !m.scorpionDefeated &&
-      !m.escapeActive &&
-      w.z >= -76.0
-    ) {
+    // Order 291 + Order 330: short reminder when leaving the Key Room with the pry bar still in the gears,
+    // shown only when no active action prompt is usable at this spot (desktop, controllers, and tracked hands).
+    if (keyRoomLeavePrybarReminder && out.length === 0 && (!inSession ? keyRoomGearDist >= 3.5 : keyRoomGearDist > 3.5) && w.z <= -70.0) {
       const fx = -Math.sin(w.yaw);
       const fz = -Math.cos(w.yaw);
       const y = w.y + eyeHeightM - 0.04;
@@ -1978,6 +1946,7 @@ export function liveInteractionPrompts(
         opacity: 1,
       });
     }
+  } else if (state.areaId === '7') {
     const showScorpionCue =
       !m.escapeActive &&
       !m.scorpionDefeated &&
@@ -2076,7 +2045,38 @@ export function liveInteractionPrompts(
     }
     if (hasCarriedLitTorch(state)) {
       const nearest = findNearestUnlitGalleryTorch(w.x, w.z, m.galleryTorchesLit, GALLERY_TORCH_REACH_M);
-      if (nearest) add('torch', 'E: Light wall torch', nearest.x, nearest.firePoint[1], nearest.z);
+      if (nearest) {
+        if (!inSession) {
+          addDesktopCentered('torch', 'E: Light wall torch');
+        } else {
+          add('torch', 'E: Light wall torch', nearest.x, nearest.firePoint[1], nearest.z);
+        }
+      }
+    }
+    // Order 330: the pry-bar reminder never replaces an active line for an action that works right now
+    // (such as lighting an unlit wall torch). Show it only when nothing else at this spot is usable.
+    if (
+      out.length === 0 &&
+      state.tools.inventory.prybar.location === 'gear_recess' &&
+      !m.scorpionDefeated &&
+      !m.escapeActive &&
+      w.z >= -76.0
+    ) {
+      const fx = -Math.sin(w.yaw);
+      const fz = -Math.cos(w.yaw);
+      const y = w.y + eyeHeightM - 0.04;
+      const d = Math.min(1.25, clearReadDistanceM(w.x, y, w.z, fx, fz));
+      out.push({
+        thing: 'prybar',
+        kind: 'leftBehind',
+        text: KEYROOM_LEAVE_PRYBAR_REMINDER_TEXT,
+        worldPosition: [w.x + fx * d, y, w.z + fz * d],
+        atReadingDistance: true,
+        strongShadow,
+        style: MESSAGE_VISUAL_STYLE,
+        walkerDistanceM: d,
+        opacity: 1,
+      });
     }
   } else if (state.areaId === '8' || state.areaId === '9') {
     const atDaisFront = Math.abs(w.x) <= 0.9 && w.z > -109.5;
