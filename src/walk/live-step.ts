@@ -2066,12 +2066,36 @@ export function liveInteractionPrompts(
       } else if (distToScorpion < SCORPION_APPROACH_PROMPT_REACH_M) {
         emitScorpionNote(SCORPION_APPROACH_STRIKE_TEXT);
       }
-    } else if (!m.burialOilLit && hasCarriedLitTorch(state) && Math.abs(w.x) <= 1.25 && w.z <= -102.5) {
-      add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
+    } else if (!m.burialOilLit && Math.abs(w.x) <= 1.25 && w.z <= -102.5) {
+      if (hasHeldLitTorch(state)) {
+        add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375);
+      } else if (
+        state.tools.inventory.torch.lit &&
+        state.tools.inventory.torch.location === 'rides_at' &&
+        state.tools.torchHolderId === null
+      ) {
+        if (inSession) {
+          add('torch', 'Squeeze belt for torch to light oil channel', -0.25, -2.5, -105.375, 4.0);
+        } else {
+          addDesktopCentered('torch', 'Hold your lit torch to light the oil channel', 0.4, 'leftBehind');
+        }
+      }
     }
     if (hasCarriedLitTorch(state)) {
       const nearest = findNearestUnlitGalleryTorch(w.x, w.z, m.galleryTorchesLit, GALLERY_TORCH_REACH_M);
-      if (nearest) {
+      const scorpionActive = m.scorpionEmerged && !m.scorpionDefeated && !m.escapeActive;
+      const prybarLoc = state.tools.inventory.prybar.location;
+      const prybarCarried = prybarLoc === 'main_hand' || prybarLoc === 'other_hand' || prybarLoc === 'rides_at';
+      const suppressWallTorchForStrike =
+        scorpionActive &&
+        prybarCarried &&
+        (!inSession
+          ? canDesktopStrikeScorpion(state)
+          : nearest !== null &&
+            Math.hypot(m.scorpionPosition[0] - w.x, m.scorpionPosition[2] - w.z) <= 3.5 &&
+            Math.hypot(w.x - nearest.x, w.z - nearest.z) >=
+              Math.hypot(m.scorpionPosition[0] - w.x, m.scorpionPosition[2] - w.z));
+      if (nearest && !suppressWallTorchForStrike) {
         if (!inSession) {
           addDesktopCentered('torch', 'E: Light wall torch');
         } else {
@@ -2106,18 +2130,58 @@ export function liveInteractionPrompts(
     }
   } else if (state.areaId === '8' || state.areaId === '9') {
     const atDaisFront = Math.abs(w.x) <= 0.9 && w.z > -109.5;
+    const sidePromptX = w.x > 0.9 ? 1.312 : -1.312;
     const frontPromptZ = Math.min(BURIAL_SARCOPHAGUS.lockCentre[2], w.z - 1.25);
     if (!m.burialOilLit) {
-      if (hasCarriedLitTorch(state)) {
-        const oilDist = Math.hypot(-0.25 - w.x, -105.375 - w.z);
-        if (oilDist < 3.8) {
+      if (state.areaId === '8') {
+        const emitBurialNote = (text: string, kind: WorldMessagePlacement['kind'] = 'leftBehind') => {
           if (!inSession) {
-            addDesktopCentered('torch', 'E: Light oil channel');
-          } else if (w.z < -106.5) {
-            add('torch', 'E: Light oil channel', 0, -2.0, frontPromptZ, 4.0);
-          } else {
-            add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375, 3.8);
+            addDesktopCentered('torch', text, 0.4, kind);
+            return;
           }
+          const fx = -Math.sin(w.yaw);
+          const fz = -Math.cos(w.yaw);
+          const y = w.y + eyeHeightM - 0.04;
+          const d = Math.min(1.25, clearReadDistanceM(w.x, y, w.z, fx, fz));
+          out.push({
+            thing: 'torch',
+            kind,
+            text,
+            worldPosition: [w.x + fx * d, y, w.z + fz * d],
+            atReadingDistance: true,
+            strongShadow,
+            style: MESSAGE_VISUAL_STYLE,
+            walkerDistanceM: d,
+            opacity: 1,
+          });
+        };
+        const oilDist = Math.hypot(-0.25 - w.x, -105.375 - w.z);
+        if (hasHeldLitTorch(state)) {
+          if (oilDist < 3.8) {
+            if (!inSession) {
+              addDesktopCentered('torch', 'E: Light oil channel');
+            } else if (w.z < -106.5) {
+              add('torch', 'E: Light oil channel', 0, -2.0, frontPromptZ, 4.0);
+            } else {
+              add('torch', 'E: Light oil channel', -0.25, -2.5, -105.375, 3.8);
+            }
+          } else {
+            emitBurialNote('Light the oil channel by the doorway first');
+          }
+        } else if (
+          state.tools.inventory.torch.lit &&
+          state.tools.inventory.torch.location === 'rides_at' &&
+          state.tools.torchHolderId === null
+        ) {
+          if (inSession) {
+            emitBurialNote('Squeeze belt for torch to light oil channel', 'take');
+          } else {
+            emitBurialNote('Hold your lit torch to light the oil channel');
+          }
+        } else if (state.tools.inventory.torch.lit && state.tools.torchHolderId !== null) {
+          emitBurialNote('Take your lit torch to light the chamber');
+        } else {
+          emitBurialNote('Bring a lit torch to light the chamber');
         }
       }
     } else if (!inSession) {
@@ -2144,13 +2208,13 @@ export function liveInteractionPrompts(
       if (atDaisFront) {
         add('prybar', 'E: Push sarcophagus lid', 0, -2.0, Math.min(-110.0, w.z - 1.25));
       } else {
-        add('prybar', 'E: Push sarcophagus lid', -1.312, -2.0, -110.25);
+        add('prybar', 'E: Push sarcophagus lid', sidePromptX, -2.0, -110.25);
       }
     } else if (m.sarcophagusLidOpenProgress >= 0.85 && state.tools.inventory.mask.location === 'sarcophagus') {
       if (atDaisFront) {
         add('mask', 'E: Lift golden mask', 0, -2.0, Math.min(-110.15, w.z - 1.25));
       } else {
-        add('mask', 'E: Lift golden mask', -1.312, -2.0, -111.0);
+        add('mask', 'E: Lift golden mask', sidePromptX, -2.0, -111.0);
       }
     }
   }
