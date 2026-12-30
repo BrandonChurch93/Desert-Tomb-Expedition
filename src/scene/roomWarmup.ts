@@ -245,6 +245,7 @@ const WARMUP_LAYER_BIT = 1 << 30;
 const NOOP_RENDER_HOOK = (): void => {};
 
 let sharedWarmupTarget: THREE.WebGLRenderTarget | null = null;
+let sharedXrWarmupTarget: THREE.WebGLRenderTarget | null = null;
 let sharedWarmupCamera: THREE.PerspectiveCamera | null = null;
 
 function getWarmupTarget(): THREE.WebGLRenderTarget {
@@ -263,6 +264,32 @@ function getWarmupTarget(): THREE.WebGLRenderTarget {
   return sharedWarmupTarget;
 }
 
+/**
+ * 4x4 single-sampled (`samples: 0`) offscreen target tagged `isXRRenderTarget = true` with
+ * matching `outputColorSpace` so Three.js selects the exact live-XR shader variant
+ * (`TONE_MAPPING` + sRGB output) during Phase B JIT draws without touching the live XR
+ * framebuffer, compiling an unused offscreen variant, or triggering `glBlitFramebuffer`
+ * multisample resolve errors (Order 316).
+ */
+function getXrWarmupTarget(outputColorSpace?: string): THREE.WebGLRenderTarget {
+  if (!sharedXrWarmupTarget) {
+    sharedXrWarmupTarget = new THREE.WebGLRenderTarget(4, 4, {
+      minFilter: THREE.NearestFilter,
+      magFilter: THREE.NearestFilter,
+      generateMipmaps: false,
+      samples: 0,
+      stencilBuffer: false,
+      type: THREE.UnsignedByteType,
+      format: THREE.RGBAFormat,
+      depthBuffer: true,
+    });
+    (sharedXrWarmupTarget as THREE.WebGLRenderTarget & { isXRRenderTarget?: boolean }).isXRRenderTarget = true;
+  }
+  sharedXrWarmupTarget.texture.colorSpace =
+    (outputColorSpace as THREE.ColorSpace | undefined) ?? THREE.SRGBColorSpace;
+  return sharedXrWarmupTarget;
+}
+
 function getWarmupCamera(): THREE.PerspectiveCamera {
   if (!sharedWarmupCamera) {
     sharedWarmupCamera = new THREE.PerspectiveCamera();
@@ -278,6 +305,7 @@ export type WarmupRendererLike = Pick<THREE.WebGLRenderer, 'compile' | 'compileA
   getRenderTarget?: () => THREE.WebGLRenderTarget | null;
   setRenderTarget?: (target: THREE.WebGLRenderTarget | null) => void;
   toneMapping?: THREE.ToneMapping;
+  outputColorSpace?: string;
   shadowMap?: { autoUpdate: boolean };
   xr?: { enabled: boolean; isPresenting?: boolean };
 };
@@ -395,6 +423,7 @@ export function runWarmupJitDraw(
   objs: readonly THREE.Object3D[],
   allowHiddenAncestors = false,
   warmupTarget?: THREE.WebGLRenderTarget | null,
+  useWarmupCamera = false,
 ): void {
   if (
     objs.length === 0 ||
@@ -405,7 +434,8 @@ export function runWarmupJitDraw(
     return;
   }
 
-  const useMainTarget = Boolean(warmupTarget);
+  const useMainTarget = Boolean(warmupTarget) && !useWarmupCamera;
+  const renderTarget = warmupTarget ?? getWarmupTarget();
   const prevCamMask = camera.layers.mask;
   let drawCam: THREE.Camera;
   if (useMainTarget) {
@@ -461,7 +491,7 @@ export function runWarmupJitDraw(
     scene.userData.skipEnvCapture = true;
     scene.onBeforeRender = NOOP_RENDER_HOOK;
     scene.onAfterRender = NOOP_RENDER_HOOK;
-    renderer.setRenderTarget(useMainTarget ? warmupTarget! : getWarmupTarget());
+    renderer.setRenderTarget(renderTarget);
     renderer.render(scene, drawCam);
   } catch {
     // Ignore transient offscreen warmup errors.
@@ -1596,18 +1626,23 @@ export class EngineWarmupQueue {
         }
       }
       // On desktop, Sampler renders into an offscreen WebGLRenderTarget matching `getWarmupTarget()`.
-      // In immersive XR (or direct-framebuffer TONE_MAPPING warmup), Three.js renders directly to
-      // the main/XR framebuffer (`renderTarget === null`), so Phase A `compileAsync` already compiled
-      // the exact shader variant; skip the offscreen JIT draw to avoid compiling an unused variant
-      // or drawing into the live canvas.
-      if (!inXr && !pending.directFramebuffer) {
+      // In immersive XR (Order 316), `compileAsync` only parses/links programs without triggering
+      // `getProgramParameter` uniform reflection, `useProgram`, VBO/IBO upload, or backend PSO JIT;
+      // issuing a 1-mesh 4x4 single-sampled (`samples: 0`) draw into `getXrWarmupTarget`
+      // (`isXRRenderTarget = true`, matching `outputColorSpace` and `toneMapping`) warms the exact
+      // live-XR pipeline per slice ahead of opening behind-the-door rooms with no `glBlitFramebuffer`.
+      if (!pending.directFramebuffer) {
+        const jitTarget = inXr
+          ? getXrWarmupTarget(ctx.renderer.outputColorSpace)
+          : (pending.requiresMainTarget ? ctx.warmupTarget : null);
         runWarmupJitDraw(
           ctx.renderer,
           ctx.scene,
           ctx.camera,
           pending.slice,
           pending.allowHiddenAncestors,
-          pending.requiresMainTarget ? ctx.warmupTarget : null,
+          jitTarget,
+          inXr,
         );
       }
     } catch {
