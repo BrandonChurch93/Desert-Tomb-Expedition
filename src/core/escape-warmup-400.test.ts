@@ -231,4 +231,158 @@ describe('Order 400: Night escape warms start-of-escape and night canyon mouth b
     expect(engine.escapeNightCanyonWarmedMeshes.has(frontCanyonWall)).toBe(true);
     expect(engine.escapeNightCanyonWarmedMeshes.has(campCanyonWall)).toBe(true);
   });
+
+  it('Order 412: waits for isEscapeReady, drains staged maps 1-per-slice before compiling, and warms post-map material versions', async () => {
+    const { Engine } = await import('./engine');
+    const proto = Engine.prototype as unknown as {
+      stepDeferredEventWarmup: (cam: THREE.Camera) => void;
+      stepEscapeStartWarmup: (cam: THREE.Camera, sliceSize: number) => boolean;
+      stepEscapeNightCanyonWarmup: (cam: THREE.Camera, sliceSize: number) => boolean;
+      preuploadMeshSlice: (
+        root: THREE.Object3D,
+        meshes: readonly THREE.Object3D[],
+        cam: THREE.Camera,
+        overrideFog?: THREE.Fog | null,
+      ) => void;
+    };
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(75, 1, 0.1, 100);
+    camera.position.set(0, -1.5, -80.0);
+
+    const escapeGroup = new THREE.Group();
+    escapeGroup.name = 'escape_area';
+    escapeGroup.visible = false;
+    scene.add(escapeGroup);
+
+    const fallingBlocksMat = new THREE.MeshStandardMaterial({ color: 0xbba07a });
+    const fallingBlocksMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), fallingBlocksMat);
+    fallingBlocksMesh.name = 'falling_blocks_hero';
+
+    const stagedTexA = new THREE.Texture({ width: 16, height: 16 } as HTMLImageElement);
+    const stagedTexB = new THREE.Texture({ width: 16, height: 16 } as HTMLImageElement);
+    let ready = false;
+    const pendingMaps: Array<() => void> = [
+      () => {
+        fallingBlocksMat.map = stagedTexA;
+        fallingBlocksMat.needsUpdate = true;
+      },
+      () => {
+        fallingBlocksMat.roughnessMap = stagedTexB;
+        fallingBlocksMat.needsUpdate = true;
+      },
+    ];
+    let stepMapCalls = 0;
+    const renderedMatVersions: number[] = [];
+
+    const renderer = {
+      initTexture: () => {},
+      getViewport: () => new THREE.Vector4(0, 0, 1, 1),
+      setViewport: () => {},
+      getScissor: () => new THREE.Vector4(0, 0, 1, 1),
+      setScissor: () => {},
+      getScissorTest: () => false,
+      setScissorTest: () => {},
+      getRenderTarget: () => null,
+      setRenderTarget: () => {},
+      clear: () => {},
+      clearDepth: () => {},
+      getContext: () => ({
+        getContextAttributes: () => ({ antialias: true, depth: true, stencil: false }),
+      }),
+      render: () => {
+        renderedMatVersions.push(fallingBlocksMat.version);
+      },
+      xr: { enabled: false },
+      toneMapping: THREE.NoToneMapping,
+      capabilities: { isWebGL2: true, maxSamples: 4 },
+    } as unknown as THREE.WebGLRenderer;
+
+    const engine = Object.create(proto);
+    engine.scene = scene;
+    engine.camera = camera;
+    engine.renderer = renderer;
+    engine.sampler = { exposure: 1 };
+    engine.deferredEventCooldown = 0;
+    engine.deferredEventTexQueue = [];
+    engine.deferredEventTexIndex = 0;
+    engine.deferredEventMeshQueue = [];
+    engine.deferredEventMeshIndex = 0;
+    engine.deferredUploadedTextures = new WeakSet<THREE.Texture>();
+    // Simulate mesh having already been warmed in an earlier phase BEFORE staged maps mutated its material.
+    engine.deferredWarmedMeshes = new WeakSet<THREE.Object3D>([fallingBlocksMesh]);
+    engine.deferredGalleryEnvPending = false;
+    engine.deferredGalleryPostEnvPending = false;
+    engine.deferredGalleryPostEnvQueue = [];
+    engine.deferredGalleryPostEnvIndex = 0;
+    engine.tombSealWarmupDone = true;
+    engine.keyroomBridgeWarmupDone = true;
+    engine.escapeStartWarmupQueued = false;
+    engine.escapeStartWarmupDone = false;
+    engine.escapeStartWarmupTexQueue = [];
+    engine.escapeStartWarmupTexIndex = 0;
+    engine.escapeStartWarmupMeshQueue = [];
+    engine.escapeStartWarmupMeshIndex = 0;
+    engine.escapeStartWarmupCam = null;
+    engine.escapeStartWarmedKeys = new Set<string>();
+    engine.escapeNightCanyonWarmupQueued = false;
+    engine.escapeNightCanyonWarmupDone = false;
+    engine.escapeNightCanyonTexQueue = [];
+    engine.escapeNightCanyonTexIndex = 0;
+    engine.escapeNightCanyonMeshQueue = [];
+    engine.escapeNightCanyonMeshIndex = 0;
+    engine.escapeNightCanyonWarmupCam = null;
+    engine.escapeNightCanyonWarmedMeshes = new WeakSet<THREE.Object3D>();
+    engine.headsetAllAreasWarmed = false;
+    engine.stereoWarmupRt = null;
+    engine.applyPointLightCullingFor = () => {};
+    engine.pointLightPool = { restore: () => {} };
+    engine.lastRoomVisibility = { zone: 'rooms', standingIn: ['gallery'], visible: ['gallery'] };
+    engine.walkSim = {
+      state: {
+        walker: { z: -80.0 },
+        mechanisms: { escapeActive: false, pillarsOilLit: true, sarcophagusLidOpenProgress: 1 },
+      },
+    };
+    engine.blockout = {
+      areas: new Map(),
+      escapeUnit: {
+        group: escapeGroup,
+        isEscapeReady: () => ready,
+        isMapUploadQueueEmpty: () => pendingMaps.length === 0,
+        stepMapUpload: () => {
+          const next = pendingMaps.shift();
+          if (!next) return false;
+          stepMapCalls += 1;
+          next();
+          return true;
+        },
+      },
+    };
+
+    // Before isEscapeReady() resolves, Phase 6 must wait without marking warmup done.
+    for (let i = 0; i < 6; i++) {
+      engine.stepDeferredEventWarmup(camera);
+    }
+    expect(engine.escapeStartWarmupQueued).toBe(false);
+    expect(engine.escapeStartWarmupDone).toBe(false);
+    expect(stepMapCalls).toBe(0);
+    expect(renderedMatVersions).toEqual([]);
+
+    // Now async escapeReady finishes and attaches the real falling_blocks hero mesh.
+    escapeGroup.add(fallingBlocksMesh);
+    ready = true;
+    const preMapVersion = fallingBlocksMat.version;
+
+    // Step slices: 2 staged map slices (1 per slice), then textures, then 1 mesh compile slice.
+    for (let i = 0; i < 16; i++) {
+      engine.stepDeferredEventWarmup(camera);
+    }
+
+    expect(stepMapCalls).toBe(2);
+    expect(pendingMaps).toHaveLength(0);
+    expect(engine.escapeStartWarmupDone).toBe(true);
+    // Mesh MUST be rendered AFTER both staged maps incremented material.version, even though it was in deferredWarmedMeshes!
+    expect(renderedMatVersions).toEqual([preMapVersion + 2]);
+  });
 });

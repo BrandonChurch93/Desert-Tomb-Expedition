@@ -593,6 +593,7 @@ export class Engine {
   private escapeStartWarmupMeshQueue: THREE.Object3D[] = [];
   private escapeStartWarmupMeshIndex = 0;
   private escapeStartWarmupCam: THREE.Camera | null = null;
+  private escapeStartWarmedKeys = new Set<string>();
   private escapeNightCanyonWarmedMeshes = new WeakSet<THREE.Object3D>();
   private escapeNightCanyonWarmupQueued = false;
   private escapeNightCanyonWarmupDone = false;
@@ -2359,6 +2360,7 @@ export class Engine {
     this.escapeStartWarmupMeshQueue = [];
     this.escapeStartWarmupMeshIndex = 0;
     this.escapeStartWarmupCam = null;
+    this.escapeStartWarmedKeys.clear();
     this.escapeNightCanyonWarmupQueued = false;
     this.escapeNightCanyonWarmupDone = false;
     this.escapeNightCanyonTexQueue = [];
@@ -4086,17 +4088,11 @@ export class Engine {
       return;
     }
 
-    // Order 400: Prioritize night-escape pre-warming in tiny 1-texture / 1-mesh 4x-MSAA
-    // slices before escape starts and again during the run back out before reaching the night canyon mouth.
+    // Order 400: Prioritize night canyon mouth pre-warming in tiny 1-texture / 1-mesh 4x-MSAA
+    // slices during the run back out before reaching the night canyon mouth.
     if (
       typeof this.stepEscapeNightCanyonWarmup === 'function' &&
       this.stepEscapeNightCanyonWarmup(cam, 1)
-    ) {
-      return;
-    }
-    if (
-      typeof this.stepEscapeStartWarmup === 'function' &&
-      this.stepEscapeStartWarmup(cam, 1)
     ) {
       return;
     }
@@ -4288,7 +4284,22 @@ export class Engine {
       return;
     }
 
-    if (this.headsetAllAreasWarmed && this.escapeNightCanyonWarmupDone && this.stereoWarmupRt) {
+    // Phase 6 (Order 411 / Order 400 Phase A): after escapeReady + staged PBR map uploads finish,
+    // drain 1 staged map / 1 texture / 1 mesh per slice into the 4x-MSAA XR target BEFORE mask lift
+    // so escape_gallery_start has zero map flushes and zero post-map shader recompiles.
+    if (
+      typeof this.stepEscapeStartWarmup === 'function' &&
+      this.stepEscapeStartWarmup(cam, 1)
+    ) {
+      return;
+    }
+
+    if (
+      this.headsetAllAreasWarmed &&
+      this.escapeStartWarmupDone &&
+      this.escapeNightCanyonWarmupDone &&
+      this.stereoWarmupRt
+    ) {
       this.stereoWarmupRt.dispose();
       this.stereoWarmupRt = null;
     }
@@ -4509,11 +4520,15 @@ export class Engine {
   }
 
   /**
-   * Order 400 (Phase A): Warm Area 9 (`escapeUnit.group`) collapse rubble, falling blocks,
+   * Order 411 / Order 400 (Phase A): Warm Area 9 (`escapeUnit.group`) collapse rubble, falling blocks,
    * dust sheets, debris sparks, sand cones/curtains/flood, king, night sky, starfield, and
-   * exterior night framing in 1-texture / 1-mesh 4x-MSAA slices once `escapeUnit` is built
+   * exterior night framing in 1-map / 1-texture / 1-mesh 4x-MSAA slices once `escapeUnit` is ready
    * (`z <= -72`, pausing through the scorpion fight zone `z in [-97, -92]`, and never running
-   * once `escapeActive` is true so `escape_gallery_start` has zero stacked program links).
+   * once `escapeActive` is true so `escape_gallery_start` has zero map flushes and zero post-map
+   * shader recompiles).
+   * Waits for `isEscapeReady()`, drains staged PBR map uploads 1-per-slice BEFORE compiling meshes,
+   * and keys warmed meshes by `${obj.uuid}:${mat.uuid}:${mat.version}` so any post-map
+   * `material.needsUpdate = true` is always compiled in its final state.
    * Compatible with Order 394 `instanceFrustumCull` (never mutates `InstancedMesh.count`).
    */
   private stepEscapeStartWarmup(cam: THREE.Camera, sliceSize: number): boolean {
@@ -4533,6 +4548,39 @@ export class Engine {
       walkerZ <= -72.0 ||
       cam.position.z <= -72.0;
     if (!readyForEscapeStart) return false;
+
+    // Order 411: Wait until async hero GLBs (falling_blocks, broken_pillar_drums, doorway_frame,
+    // fractured_lintels, fallen_king_waist_break, sand_flood maps) and prebuilt collapse/night FX
+    // are attached before snapshotting escapeUnit.group.
+    if (typeof escapeUnit.isEscapeReady === 'function' && !escapeUnit.isEscapeReady()) {
+      return false;
+    }
+
+    const r = this.renderer;
+    this.escapeStartWarmedKeys ??= new Set<string>();
+
+    // Order 411: Drain staged PBR map uploads 1 map per slice BEFORE queueing/compiling meshes so
+    // setActive(true) at lift_mask never flushes maps synchronously AND every material is compiled
+    // with its final post-map shader program.
+    if (
+      typeof escapeUnit.stepMapUpload === 'function' &&
+      typeof escapeUnit.isMapUploadQueueEmpty === 'function' &&
+      !escapeUnit.isMapUploadQueueEmpty()
+    ) {
+      if (escapeUnit.stepMapUpload(r)) {
+        this.deferredEventCooldown = 1;
+        return true;
+      }
+    }
+
+    const makeEscapeMeshKey = (obj: THREE.Object3D): string => {
+      const m = obj as THREE.Mesh;
+      const mat = m.material;
+      const matKey = Array.isArray(mat)
+        ? mat.map((item) => `${item?.uuid ?? 'none'}:${item?.version ?? 0}`).join('|')
+        : `${mat?.uuid ?? 'none'}:${mat?.version ?? 0}`;
+      return `${obj.uuid}:${matKey}`;
+    };
 
     if (!this.escapeStartWarmupQueued) {
       this.escapeStartWarmupQueued = true;
@@ -4565,7 +4613,7 @@ export class Engine {
         } else {
           collectMatTex(m.material);
         }
-        if (!this.deferredWarmedMeshes.has(obj)) {
+        if (!this.escapeStartWarmedKeys.has(makeEscapeMeshKey(obj))) {
           this.escapeStartWarmupMeshQueue.push(obj);
         }
       });
@@ -4585,7 +4633,6 @@ export class Engine {
       }
     }
 
-    const r = this.renderer;
     if (this.escapeStartWarmupTexIndex < this.escapeStartWarmupTexQueue.length) {
       const tex = this.escapeStartWarmupTexQueue[this.escapeStartWarmupTexIndex]!;
       this.escapeStartWarmupTexIndex += 1;
@@ -4609,17 +4656,21 @@ export class Engine {
 
     if (this.escapeStartWarmupMeshIndex < this.escapeStartWarmupMeshQueue.length) {
       const batch: THREE.Object3D[] = [];
+      const batchKeys: string[] = [];
       while (
         this.escapeStartWarmupMeshIndex < this.escapeStartWarmupMeshQueue.length &&
         batch.length < sliceSize
       ) {
         const mesh = this.escapeStartWarmupMeshQueue[this.escapeStartWarmupMeshIndex]!;
         this.escapeStartWarmupMeshIndex += 1;
-        if (this.deferredWarmedMeshes.has(mesh)) continue;
+        const key = makeEscapeMeshKey(mesh);
+        if (this.escapeStartWarmedKeys.has(key)) continue;
         batch.push(mesh);
+        batchKeys.push(key);
       }
       if (batch.length > 0 && typeof r.getViewport === 'function') {
         this.preuploadMeshSlice(escapeUnit.group, batch, this.escapeStartWarmupCam ?? cam);
+        for (const key of batchKeys) this.escapeStartWarmedKeys.add(key);
         this.deferredEventCooldown = 1;
         return true;
       }
