@@ -159,6 +159,77 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
 
   const ownedMaterials: THREE.Material[] = [];
   const ownedGeometries: THREE.BufferGeometry[] = [];
+  // Order 417: Pre-create front_rim_dust_veil (`front_rim_dust_veil_mat`) synchronously so the
+  // warm-up gate can discover and link it before escape_bridge_span_run (visible once sharedSandMaps loads).
+  const prebuiltVeilGeo = new THREE.PlaneGeometry(4.8, 4.4, 2, 2);
+  const prebuiltVeilNightUniform = { value: readFrontEscapeNightBlend(group) };
+  const prebuiltVeilMat = new THREE.MeshBasicMaterial({
+    name: 'front_rim_dust_veil_mat',
+    color: 0xffebd0,
+    transparent: true,
+    opacity: 1.0,
+    depthWrite: false,
+    side: THREE.FrontSide,
+  });
+  prebuiltVeilMat.userData.frontNightBlendUniform = prebuiltVeilNightUniform;
+  prebuiltVeilMat.customProgramCacheKey = () => 'MeshBasicMaterial_front_rim_dust_veil_v1';
+  prebuiltVeilMat.onBeforeCompile = (shader) => {
+    shader.uniforms.uFrontNightBlend = prebuiltVeilNightUniform;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec2 vVeilUv;\nvarying vec3 vVeilPos;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvVeilUv = uv;\nvVeilPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        '#include <common>',
+        '#include <common>\nuniform float uFrontNightBlend;\nvarying vec2 vVeilUv;\nvarying vec3 vVeilPos;',
+      )
+      .replace(
+        '#include <dithering_fragment>',
+        `{
+  float u = vVeilUv.x;
+  float v = vVeilUv.y;
+  float edgeX = smoothstep(0.0, 0.22, u) * (1.0 - smoothstep(0.78, 1.0, u));
+  float edgeY = smoothstep(0.0, 0.26, v) * (1.0 - smoothstep(0.84, 1.0, v));
+  float dR = (u - 0.64) + (v - 0.55) * 0.16;
+  float dC = (u - 0.44) - (v - 0.62) * 0.34;
+  float dL = (u - 0.30) - (v - 0.46) * 0.28;
+  float dRn = dR / 0.14;
+  float dCn = dC / 0.17;
+  float dLn = dL / 0.15;
+  float plumeR = exp(-(dRn * dRn)) * smoothstep(0.08, 0.72, v);
+  float plumeC = exp(-(dCn * dCn)) * smoothstep(0.14, 0.80, v);
+  float plumeL = exp(-(dLn * dLn)) * smoothstep(0.12, 0.66, v) * 0.72;
+  float wispTex = 0.78 + 0.14 * sin(vVeilPos.x * 4.3 + vVeilPos.y * 2.1) + 0.08 * sin(vVeilPos.x * 9.7 - vVeilPos.y * 3.8);
+  float veil = clamp(0.14 + 0.48 * plumeR + 0.44 * plumeC + 0.34 * plumeL, 0.0, 1.0);
+  float camFade = smoothstep(2.6, 4.8, cameraPosition.z) * (1.0 - smoothstep(22.0, 30.0, cameraPosition.z));
+  float alpha = veil * wispTex * edgeX * edgeY * camFade * mix(0.24, 0.02, uFrontNightBlend);
+  gl_FragColor = vec4(gl_FragColor.rgb, alpha);
+}
+#include <dithering_fragment>`,
+      );
+  };
+  const prebuiltVeilMesh = new THREE.Mesh(prebuiltVeilGeo, prebuiltVeilMat);
+  prebuiltVeilMesh.name = 'front_rim_dust_veil';
+  prebuiltVeilMesh.position.set(0.0, 3.05, 1.85);
+  prebuiltVeilMesh.rotation.x = 0.07;
+  prebuiltVeilMesh.renderOrder = 5;
+  prebuiltVeilMesh.castShadow = false;
+  prebuiltVeilMesh.receiveShadow = false;
+  prebuiltVeilMesh.visible = false;
+  prebuiltVeilMesh.userData.unit = FRONT_UNIT;
+  prebuiltVeilMesh.userData.areaId = FRONT_AREA_ID;
+  prebuiltVeilMesh.userData.standin = true;
+  prebuiltVeilMesh.userData.isStandIn = true;
+  prebuiltVeilMesh.userData.partId = built.sandWisps[0]?.mesh.userData.partId ?? 'front.falling-sand-wisps';
+  prebuiltVeilMesh.onBeforeRender = (_renderer, scene) => {
+    setFrontMaterialNightBlend(prebuiltVeilMat, readFrontEscapeNightBlend(scene));
+  };
+  ownedGeometries.push(prebuiltVeilGeo);
+  ownedMaterials.push(prebuiltVeilMat);
+  group.add(prebuiltVeilMesh);
   let loadedFallbackHero: LoadedCampHeroUnit | null = null;
   let loadedSlotCanyon: LoadedSlotCanyonAsset | null = null;
   let loadedTombFacade: LoadedTombFacadeAsset | null = null;
@@ -543,73 +614,11 @@ export function buildFrontUnit(options: FrontBuildOptions = {}): FrontUnitResult
                 w.mesh.userData.standin = false;
                 w.mesh.userData.isStandIn = false;
               }
-              // Soft airborne sand-dust veil cascading from upper canyon rim across the sunlit seated guardians (S02)
-              const veilGeo = new THREE.PlaneGeometry(4.8, 4.4, 2, 2);
-              const veilNightUniform = { value: readFrontEscapeNightBlend(group) };
-              const veilMat = new THREE.MeshBasicMaterial({
-                name: 'front_rim_dust_veil_mat',
-                color: 0xffebd0,
-                transparent: true,
-                opacity: 1.0,
-                depthWrite: false,
-                side: THREE.FrontSide,
-              });
-              veilMat.userData.frontNightBlendUniform = veilNightUniform;
-              veilMat.customProgramCacheKey = () => 'MeshBasicMaterial_front_rim_dust_veil_v1';
-              veilMat.onBeforeCompile = (shader) => {
-                shader.uniforms.uFrontNightBlend = veilNightUniform;
-                shader.vertexShader = shader.vertexShader
-                  .replace('#include <common>', '#include <common>\nvarying vec2 vVeilUv;\nvarying vec3 vVeilPos;')
-                  .replace(
-                    '#include <begin_vertex>',
-                    '#include <begin_vertex>\nvVeilUv = uv;\nvVeilPos = (modelMatrix * vec4(transformed, 1.0)).xyz;',
-                  );
-                shader.fragmentShader = shader.fragmentShader
-                  .replace(
-                    '#include <common>',
-                    '#include <common>\nuniform float uFrontNightBlend;\nvarying vec2 vVeilUv;\nvarying vec3 vVeilPos;',
-                  )
-                  .replace(
-                    '#include <dithering_fragment>',
-                    `{
-  float u = vVeilUv.x;
-  float v = vVeilUv.y;
-  float edgeX = smoothstep(0.0, 0.22, u) * (1.0 - smoothstep(0.78, 1.0, u));
-  float edgeY = smoothstep(0.0, 0.26, v) * (1.0 - smoothstep(0.84, 1.0, v));
-  float dR = (u - 0.64) + (v - 0.55) * 0.16;
-  float dC = (u - 0.44) - (v - 0.62) * 0.34;
-  float dL = (u - 0.30) - (v - 0.46) * 0.28;
-  float dRn = dR / 0.14;
-  float dCn = dC / 0.17;
-  float dLn = dL / 0.15;
-  float plumeR = exp(-(dRn * dRn)) * smoothstep(0.08, 0.72, v);
-  float plumeC = exp(-(dCn * dCn)) * smoothstep(0.14, 0.80, v);
-  float plumeL = exp(-(dLn * dLn)) * smoothstep(0.12, 0.66, v) * 0.72;
-  float wispTex = 0.78 + 0.14 * sin(vVeilPos.x * 4.3 + vVeilPos.y * 2.1) + 0.08 * sin(vVeilPos.x * 9.7 - vVeilPos.y * 3.8);
-  float veil = clamp(0.14 + 0.48 * plumeR + 0.44 * plumeC + 0.34 * plumeL, 0.0, 1.0);
-  float camFade = smoothstep(2.6, 4.8, cameraPosition.z) * (1.0 - smoothstep(22.0, 30.0, cameraPosition.z));
-  float alpha = veil * wispTex * edgeX * edgeY * camFade * mix(0.24, 0.02, uFrontNightBlend);
-  gl_FragColor = vec4(gl_FragColor.rgb, alpha);
-}
-#include <dithering_fragment>`,
-                  );
-              };
-              const veilMesh = new THREE.Mesh(veilGeo, veilMat);
-              veilMesh.name = 'front_rim_dust_veil';
-              veilMesh.position.set(0.0, 3.05, 1.85);
-              veilMesh.rotation.x = 0.07;
-              veilMesh.renderOrder = 5;
-              veilMesh.castShadow = false;
-              veilMesh.receiveShadow = false;
-              veilMesh.userData.standin = false;
-              veilMesh.userData.isStandIn = false;
-              veilMesh.userData.partId = built.sandWisps[0]?.mesh.userData.partId ?? 'front.falling-sand-wisps';
-              veilMesh.onBeforeRender = (_renderer, scene) => {
-                setFrontMaterialNightBlend(veilMat, readFrontEscapeNightBlend(scene));
-              };
-              ownedGeometries.push(veilGeo);
-              ownedMaterials.push(veilMat);
-              group.add(veilMesh);
+              // Order 417: Reveal the pre-created front_rim_dust_veil now that shared sand maps resolved.
+              prebuiltVeilNightUniform.value = readFrontEscapeNightBlend(group);
+              prebuiltVeilMesh.userData.standin = false;
+              prebuiltVeilMesh.userData.isStandIn = false;
+              prebuiltVeilMesh.visible = true;
             }
           },
         ).catch(() => {

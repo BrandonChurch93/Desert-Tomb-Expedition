@@ -332,6 +332,7 @@ export function createNightSkyDome(existingTexture?: THREE.Texture | null): THRE
   }
 
   const mat = new THREE.MeshBasicMaterial({
+    name: 'escape_night_sky_dome_mat',
     map: tex,
     side: THREE.BackSide,
     depthWrite: false,
@@ -486,6 +487,7 @@ export function createNightStarfieldPoints(seed = 1): THREE.Points {
   });
 
   const points = new THREE.Points(geo, mat);
+  mat.name = 'escape_night_stars_mat';
   points.name = 'escape_night_stars';
   points.frustumCulled = false;
   points.renderOrder = 900;
