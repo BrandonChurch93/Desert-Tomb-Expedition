@@ -949,7 +949,7 @@ describe('RoomWarmupQueue (Ruling 529d Part A)', () => {
 
     const fb = byMatName.get('escape_hero_falling_blocks_pbr') as THREE.InstancedMesh;
     expect(fb.isInstancedMesh).toBe(true);
-    expect((fb.material as THREE.MeshStandardMaterial).customProgramCacheKey()).toBe('escape-falling-blocks-rim-v9');
+    expect((fb.material as THREE.MeshStandardMaterial).customProgramCacheKey()).toBe('escape-falling-blocks-rim-v10');
 
     const q = new EngineWarmupQueue();
     const scene = new THREE.Scene();

@@ -5,9 +5,9 @@
   "blenderVersion": "4.5.17 LTS",
   "totals": {
     "assets": 7,
-    "triangles": 14454,
+    "triangles": 16698,
     "drawCalls": 7,
-    "glbMb": 1.294,
+    "glbMb": 1.295,
     "textureMb": 15.806,
     "emissive": false
   },
@@ -53,9 +53,9 @@
     },
     {
       "id": "falling_blocks",
-      "description": "Chiseled sandstone ceiling coffer slab with indigo/gold star plaster and stepped cleavage ledges (SR3 12)",
+      "description": "Smooth Loop-subdivided gilded tomb ceiling coffer slab with indigo/gold star plaster and satin gold finish (SR3 12 / Order 389)",
       "glb": "falling_blocks.glb",
-      "glbBytes": 77028,
+      "glbBytes": 77732,
       "maps": {
         "albedo": "maps/falling_blocks_albedo.png",
         "normal": "maps/falling_blocks_normal.png",
@@ -64,8 +64,8 @@
         "bytes": 2965466
       },
       "metrics": {
-        "triangles": 748,
-        "vertices": 380,
+        "triangles": 2992,
+        "vertices": 1502,
         "drawCalls": 1,
         "emissive": false,
         "aoMean": 0.406,
