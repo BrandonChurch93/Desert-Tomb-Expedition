@@ -30,6 +30,10 @@ function poseWrist(hand: Object3D, age: number) {
 }
 
 const restLeft = [-.22, -.11, -.52, .14, .24, -.12];
+// Order 417 (F10): lower-right/left desktop carry pose for the burial mask so it sits cleanly
+// in the lower corner instead of covering the right half of the desktop view.
+const maskDesktopRest = [rest[0] + 0.11, rest[1] - 0.16, rest[2] - 0.14, rest[3] + 0.12, rest[4] - 0.10, rest[5] + 0.06];
+const maskDesktopRestLeft = [restLeft[0] - 0.11, restLeft[1] - 0.16, restLeft[2] - 0.14, restLeft[3] + 0.12, restLeft[4] + 0.10, restLeft[5] - 0.06];
 
 /** Only the ordinary desktop frame borrows the actual rig. Keep the inventory, world prop,
  * film mounts and XR state untouched, including when a renderer throws. No second mesh. */
@@ -167,8 +171,8 @@ export function withDesktopMask<T>(
     root.quaternion.copy(camera.quaternion);
     root.visible = right.root.visible = mask.visible = true;
     left.root.visible = false;
-    right.root.position.set(rest[0], rest[1], rest[2]);
-    right.root.rotation.set(rest[3], rest[4], rest[5]);
+    right.root.position.set(maskDesktopRest[0], maskDesktopRest[1], maskDesktopRest[2]);
+    right.root.rotation.set(maskDesktopRest[3], maskDesktopRest[4], maskDesktopRest[5]);
     if (grip !== 'mask') right.setGrip('mask');
     right.toolMount.add(mask);
     mask.position.set(0, 0, 0);
@@ -249,6 +253,9 @@ export function withDesktopHeldTools<T>(
       } else if (rightMount.grip === 'disc') {
         right.root.position.set(rest[0] + 0.04, rest[1] - 0.12, rest[2] - 0.06);
         right.root.rotation.set(rest[3] + 0.32, rest[4], rest[5]);
+      } else if (rightMount.grip === 'mask') {
+        right.root.position.set(maskDesktopRest[0], maskDesktopRest[1], maskDesktopRest[2]);
+        right.root.rotation.set(maskDesktopRest[3], maskDesktopRest[4], maskDesktopRest[5]);
       } else {
         right.root.position.set(rest[0], rest[1], rest[2]);
         right.root.rotation.set(rest[3], rest[4], rest[5]);
@@ -265,6 +272,9 @@ export function withDesktopHeldTools<T>(
       if (leftMount.grip === 'disc') {
         left.root.position.set(restLeft[0] - 0.04, restLeft[1] - 0.12, restLeft[2] - 0.06);
         left.root.rotation.set(restLeft[3] + 0.32, restLeft[4], restLeft[5]);
+      } else if (leftMount.grip === 'mask') {
+        left.root.position.set(maskDesktopRestLeft[0], maskDesktopRestLeft[1], maskDesktopRestLeft[2]);
+        left.root.rotation.set(maskDesktopRestLeft[3], maskDesktopRestLeft[4], maskDesktopRestLeft[5]);
       } else {
         left.root.position.set(restLeft[0], restLeft[1], restLeft[2]);
         left.root.rotation.set(restLeft[3], restLeft[4], restLeft[5]);

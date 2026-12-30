@@ -182,10 +182,11 @@ export const HERO_TOOL_SPECS: readonly HeroToolSpec[] = [
     orm: 'mask_orm.png',
     manifest: 'manifest.json',
     // burial/mask/mask.glb lies face-up (+Y), crown -Z, collar +Z; +90 deg X stands it upright face +Z.
-    // Scaled and offset above/forward of right.toolMount so the gold face reads cleanly with zero right-cuff cheek clip.
-    localPosition: [-0.06, 0.115, -0.065],
+    // Order 417 (F10): compact held scale & lowered outward offset so the mask reads cleanly in hand
+    // without blocking the right half of desktop view or crowding headset eye-level FOV.
+    localPosition: [-0.015, 0.055, -0.035],
     localRotationX: Math.PI / 2,
-    localScale: 0.72,
+    localScale: 0.56,
     standInMeshNames: [
       'mask_hammered_gold',
       'mask_lapis_star_headdress',

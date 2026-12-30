@@ -1034,6 +1034,7 @@ export class EscapeGalleryCollapseController {
     const flameTex = createTorchFlameTexture();
     if (flameTex) this.disposables.push(flameTex);
     const flameMat = new THREE.MeshBasicMaterial({
+      name: 'escape_collapse_torch_flame_mat',
       color: 0xffd280,
       ...(flameTex ? { map: flameTex } : {}),
       transparent: true,
@@ -1060,6 +1061,7 @@ export class EscapeGalleryCollapseController {
     const glowTex = createWallGlowTexture();
     if (glowTex) this.disposables.push(glowTex);
     const glowMat = new THREE.MeshBasicMaterial({
+      name: 'escape_collapse_torch_glow_mat',
       color: 0xffbc68,
       ...(glowTex ? { map: glowTex } : {}),
       transparent: true,
@@ -1085,6 +1087,7 @@ export class EscapeGalleryCollapseController {
 
     const flagColor = new THREE.Color(0xdccbb2).multiplyScalar(ESCAPE_FLAGSTONE_COLOR_SCALE);
     const flagMat = new THREE.MeshLambertMaterial({
+      name: 'escape_collapse_flagstones_mat',
       color: flagColor,
       vertexColors: true,
       emissive: new THREE.Color(0x181410),
@@ -1121,6 +1124,7 @@ export class EscapeGalleryCollapseController {
     const shardGeo = buildFallenStatueShardsGeometry();
     this.disposables.push(shardGeo);
     const shardMat = new THREE.MeshStandardMaterial({
+      name: 'escape_collapse_statue_shards_mat',
       vertexColors: true,
       roughness: 0.32,
       metalness: 0.52,
@@ -1141,6 +1145,7 @@ export class EscapeGalleryCollapseController {
     const dustFalloffTex = createForegroundDustFalloffTexture();
     if (dustFalloffTex) this.disposables.push(dustFalloffTex);
     const dustFalloffMat = new THREE.MeshBasicMaterial({
+      name: 'escape_collapse_dust_falloff_mat',
       color: 0xffffff,
       vertexColors: true,
       ...(dustFalloffTex ? { map: dustFalloffTex } : { color: 0xc8a06a }),
@@ -1165,6 +1170,7 @@ export class EscapeGalleryCollapseController {
     group.add(dustFalloffMesh);
 
     const ceilingVaultMat = new THREE.MeshBasicMaterial({
+      name: 'escape_collapse_ceiling_vault_mat',
       color: this.loadedAssets ? 0xffffff : 0x3b4d78,
       vertexColors: true,
       ...(this.loadedAssets ? { map: this.loadedAssets.ceilingDepthMap } : {}),

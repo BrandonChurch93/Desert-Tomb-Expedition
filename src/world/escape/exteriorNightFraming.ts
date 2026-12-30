@@ -1358,6 +1358,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   if (rockTex) textures.push(rockTex);
 
   const rockMat = new THREE.MeshLambertMaterial({
+    name: 'escape_night_s13a_rock_mat',
     color: 0xc4bcb0,
     vertexColors: true,
     ...(rockTex ? { map: rockTex } : {}),
@@ -1369,6 +1370,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   // warm-to-cool moonlit sandstone shading, chipped-edge catchlights, sand-contact
   // grounding, and directional canyon-bounce fill (0 extra draw calls/textures).
   const mouthRockMat = new THREE.MeshLambertMaterial({
+    name: 'escape_night_mouth_rock_mat',
     color: 0x9a9496,
     emissive: new THREE.Color(0x000000),
     vertexColors: true,
@@ -1741,6 +1743,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   const collapseDustTex = createSandImpactHaloTexture((seed ^ 0x9412c) >>> 0);
   if (collapseDustTex) textures.push(collapseDustTex);
   const collapseDustMat = new THREE.MeshBasicMaterial({
+    name: 'escape_night_collapse_dust_mat',
     ...(collapseDustTex ? { map: collapseDustTex } : { color: 0xbcc4d2 }),
     color: 0xc2cad6,
     transparent: true,
@@ -2104,6 +2107,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   if (mistTex) textures.push(mistTex);
 
   const mistMat = new THREE.MeshBasicMaterial({
+    name: 'escape_night_mist_s13a_mat',
     color: 0xd2e0f4,
     ...(mistTex ? { map: mistTex } : { color: 0xb8c8dc }),
     transparent: true,
@@ -2142,6 +2146,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   const impactHaloTex = createSandImpactHaloTexture((seed ^ 0x5c3a7) >>> 0);
   if (impactHaloTex) textures.push(impactHaloTex);
   const impactHaloMat = new THREE.MeshBasicMaterial({
+    name: 'escape_night_impact_halo_s13a_mat',
     color: 0xc4d4ea,
     ...(impactHaloTex ? { map: impactHaloTex } : { color: 0xb0c0d6 }),
     transparent: true,
@@ -2177,6 +2182,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   if (s13bDustTex) textures.push(s13bDustTex);
 
   const s13bMistMat = new THREE.MeshBasicMaterial({
+    name: 'escape_night_mist_s13b_mat',
     color: 0xa4bede,
     vertexColors: true,
     ...(s13bDustTex ? { map: s13bDustTex } : {}),
@@ -2234,6 +2240,7 @@ export function createExteriorNightFraming(seed = 1): ExteriorNightFramingBundle
   const campShadowTex = createCampMoonShadowTexture();
   if (campShadowTex) textures.push(campShadowTex);
   const campShadowMat = new THREE.MeshBasicMaterial({
+    name: 'escape_night_camp_shadow_mat',
     color: 0xffffff,
     vertexColors: true,
     ...(campShadowTex ? { map: campShadowTex } : { color: 0x080f1e }),
@@ -2378,6 +2385,7 @@ attribute float aMouthWing;`,
   if (sandFloorTex) textures.push(sandFloorTex);
 
   const sandFloorMat = new THREE.MeshBasicMaterial({
+    name: 'escape_night_sand_floor_s13b_mat',
     color: 0xffffff,
     vertexColors: true,
     fog: true,
@@ -2534,6 +2542,7 @@ attribute float aMouthWing;`,
   const sandSpillTex = createNightSandSpillTexture((seed ^ 0x91e4f) >>> 0);
   if (sandSpillTex) textures.push(sandSpillTex);
   const sandSpillMat = new THREE.MeshBasicMaterial({
+    name: 'escape_night_sand_spill_s13b_mat',
     color: 0xffffff,
     vertexColors: true,
     fog: true,
