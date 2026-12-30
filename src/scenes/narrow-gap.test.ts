@@ -81,7 +81,9 @@ function awayFrom(c: BoxCollider, x: number, z: number): number {
   const dx = x - c.centre[0], dz = z - c.centre[2];
   const lx = dx * Math.cos(-turn) - dz * Math.sin(-turn), lz = dx * Math.sin(-turn) + dz * Math.cos(-turn);
   const hx = c.size[0] / 2, hz = c.size[2] / 2;
-  const r = c.cornerRadius ? Math.max(0, Math.min(c.cornerRadius, hx, hz)) : 0;
+  const r = c.rounded
+    ? Math.min(hx, hz)
+    : (c.cornerRadius ? Math.max(0, Math.min(c.cornerRadius, hx, hz)) : 0);
   const ex = Math.abs(lx) - (hx - r), ez = Math.abs(lz) - (hz - r);
   return (ex > 0 || ez > 0 ? Math.hypot(Math.max(ex, 0), Math.max(ez, 0)) : Math.max(ex, ez)) - r;
 }
@@ -307,6 +309,7 @@ function onePass(x: number, y: number, z: number, bodyRadius: number, bodyHeight
   for (const c of colliders) {
     if (!c.active) continue;
     if (c.category !== 'wall' && c.category !== 'obstacle') continue;
+    if (c.stepOver && bodyRadius >= 0.05) continue;
     const cMinY = c.centre[1] - c.size[1] / 2, cMaxY = c.centre[1] + c.size[1] / 2;
     if (cMaxY < yMin || cMinY > yMax) continue;
     const dx = rx - c.centre[0], dz = rz - c.centre[2];
@@ -314,7 +317,9 @@ function onePass(x: number, y: number, z: number, bodyRadius: number, bodyHeight
     const cos = Math.cos(-turn), sin = Math.sin(-turn);
     const lx = dx * cos - dz * sin, lz = dx * sin + dz * cos;
     const hx = c.size[0] / 2, hz = c.size[2] / 2;
-    const cornerR = c.cornerRadius ? Math.max(0, Math.min(c.cornerRadius, hx, hz)) : 0;
+    const cornerR = (c.rounded && bodyRadius >= 0.05)
+      ? Math.min(hx, hz)
+      : (c.cornerRadius ? Math.max(0, Math.min(c.cornerRadius, hx, hz)) : 0);
     const ihx = hx - cornerR, ihz = hz - cornerR;
     const cx = Math.max(-ihx, Math.min(ihx, lx)), cz = Math.max(-ihz, Math.min(ihz, lz));
     const ex = lx - cx, ez = lz - cz;
@@ -361,8 +366,8 @@ describe('Ruling 538ng: the rest of the tomb, the walker being shared', () => {
           const was = onePass(tx, y, tz, RADIUS, EYE, near);
           const is = resolveHorizontalCollision(tx, y, tz, RADIUS, EYE, near, { x, z });
           moves++;
-          const wasDeep = Math.max(0, ...near.filter((c) => c.active && (c.category === 'wall' || c.category === 'obstacle') && c.centre[1] + c.size[1] / 2 >= y + 0.15 && c.centre[1] - c.size[1] / 2 <= y + EYE).map((c) => RADIUS - awayFrom(c, was.x, was.z)));
-          const isDeep = Math.max(0, ...near.filter((c) => c.active && (c.category === 'wall' || c.category === 'obstacle') && c.centre[1] + c.size[1] / 2 >= y + 0.15 && c.centre[1] - c.size[1] / 2 <= y + EYE).map((c) => RADIUS - awayFrom(c, is.x, is.z)));
+          const wasDeep = Math.max(0, ...near.filter((c) => c.active && !c.stepOver && (c.category === 'wall' || c.category === 'obstacle') && c.centre[1] + c.size[1] / 2 >= y + 0.15 && c.centre[1] - c.size[1] / 2 <= y + EYE).map((c) => RADIUS - awayFrom(c, was.x, was.z)));
+          const isDeep = Math.max(0, ...near.filter((c) => c.active && !c.stepOver && (c.category === 'wall' || c.category === 'obstacle') && c.centre[1] + c.size[1] / 2 >= y + 0.15 && c.centre[1] - c.size[1] / 2 <= y + EYE).map((c) => RADIUS - awayFrom(c, is.x, is.z)));
           oldDeepest = Math.max(oldDeepest, wasDeep); newDeepest = Math.max(newDeepest, isDeep);
           if (wasDeep > TOUCH_M) oldLeftIn++;
           if (isDeep > TOUCH_M) newLeftIn++;

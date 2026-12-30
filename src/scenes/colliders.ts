@@ -56,6 +56,8 @@ export interface BoxCollider {
   shape: 'box' | 'cylinder';
   /** Order 206: round horizontal corners (circle when size[0] == size[2], capsule/stadium otherwise) so a running walker slides past. */
   rounded?: boolean;
+  /** Order 407: ankle-height loose rocks (~18-24 cm) that a walking player steps right over without stopping, while remaining solid to 1 mm dropped-tool probes. */
+  stepOver?: boolean;
   centre: Vec3;
   size: Vec3;
   turnYRad: number;
@@ -94,6 +96,20 @@ const ROUNDED_ESCAPE_OBSTACLES = new Set([
   'Sand cone on the gallery floor, 1',
   'Sand cone on the gallery floor, 2',
   'Sand cone on the gallery floor, 3',
+]);
+// Order 407: small ankle-height loose rocks (~18-24 cm) at the canyon mouth must not stop a walking player.
+const STEP_OVER_LOOSE_ROCKS = new Set([
+  'Loose rock 5 at the canyon mouth',
+  'Loose rock 8 at the canyon mouth',
+]);
+// Order 407: taller loose rocks at the canyon mouth (30-72 cm) use rounded horizontal profiles so a player slides smoothly past.
+const ROUNDED_FRONT_LOOSE_ROCKS = new Set([
+  'Loose rock 1 at the canyon mouth',
+  'Loose rock 2 at the canyon mouth',
+  'Loose rock 3 at the canyon mouth',
+  'Loose rock 4 at the canyon mouth',
+  'Loose rock 6 at the canyon mouth',
+  'Loose rock 7 at the canyon mouth',
 ]);
 // Low 0.2 m trickle mound in the middle of the Gallery aisle: walk-over floor, not a wall.
 const GALLERY_WALK_OVER_SAND_CONE = 'Sand cone under the ceiling crack';
@@ -232,7 +248,10 @@ export function buildLayoutColliders(): BoxCollider[] {
         kind: s.kind,
         category: walkOverFloor ? 'floor' : classifySolid(s.kind),
         shape: s.shape === 'cylinder' ? 'cylinder' : 'box',
-        ...(area.unit === 'escape' && ROUNDED_ESCAPE_OBSTACLES.has(s.name) ? { rounded: true } : {}),
+        ...((area.unit === 'escape' && ROUNDED_ESCAPE_OBSTACLES.has(s.name)) ||
+          (area.id === '2' && ROUNDED_FRONT_LOOSE_ROCKS.has(s.name))
+          ? { rounded: true } : {}),
+        ...(area.id === '2' && STEP_OVER_LOOSE_ROCKS.has(s.name) ? { stepOver: true } : {}),
         centre,
         size,
         turnYRad: seamOverride?.turnYRad ?? (s.turn_y_deg ?? 0) * DEG2RAD,
@@ -611,6 +630,7 @@ function pushOutOnce(
   for (const c of colliders) {
     if (!c.active) continue;
     if (c.category !== 'wall' && c.category !== 'obstacle') continue;
+    if (c.stepOver && bodyRadius >= 0.05) continue;
     const cMinY = c.centre[1] - c.size[1] / 2;
     const cMaxY = c.centre[1] + c.size[1] / 2;
     if (cMaxY < yMin || cMinY > yMax) continue;
@@ -627,7 +647,7 @@ function pushOutOnce(
 
     const hx = c.size[0] / 2;
     const hz = c.size[2] / 2;
-    const cornerR = c.rounded
+    const cornerR = (c.rounded && bodyRadius >= 0.05)
       ? Math.min(hx, hz)
       : (c.cornerRadius ? Math.max(0, Math.min(c.cornerRadius, hx, hz)) : 0);
     const ihx = hx - cornerR;
