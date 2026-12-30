@@ -347,9 +347,11 @@ export async function loadEscapeHeroAsset(
  * Leaves floor-resting chunks (`y < -1.55`) untouched; 0 extra draw calls/textures.
  */
 export function finishFallingBlocks(m: THREE.MeshStandardMaterial): void {
-  m.normalScale.set(1.85, 1.85);
-  m.aoMapIntensity = 1.25;
-  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v9';
+  // Order 389: smooth Loop-subdivided falling_blocks.glb + restrained normalScale so coarse
+  // Voronoi normal ridges never stamp hard facets onto close-up toppling gold pieces.
+  m.normalScale.set(0.24, 0.24);
+  m.aoMapIntensity = 0.65;
+  m.customProgramCacheKey = () => 'escape-falling-blocks-rim-v10';
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
       .replace(
@@ -440,24 +442,32 @@ if (fbBlueFace > 0.01) {
   diffuseColor.rgb = mix(diffuseColor.rgb, fbPlasterCol, fbBlueFace);
   fbStarMask *= (1.0 - fbExposedStone);
 }
-// Broken limestone side & underside faces: freshly-sheared pale sandstone strata, fracture seams, and crushed-limestone bevel dust
+// Order 389: smooth, finished burnished antique-gold surface on non-blue faces so close-up
+// toppling pieces read as finished royal gold in the headset rather than coarse Voronoi facets.
 float fbSideFace = 1.0 - fbBlueFace;
 if (fbSideFace > 0.01) {
-  float fbWarp = sin(vFbLocalPos.x * 7.5 + vFbLocalPos.z * 6.2) * 0.35 + cos(vFbLocalPos.x * 16.0 - vFbLocalPos.z * 14.0) * 0.14;
-  float fbStrata = 0.5 + 0.5 * sin(vFbLocalPos.y * 24.0 + fbWarp * 3.8);
-  float fbFineBed = 0.5 + 0.5 * sin(vFbLocalPos.y * 56.0 - fbWarp * 5.2);
-  float fbCrackDist1 = abs(vFbLocalPos.x * 0.62 - vFbLocalPos.y * 0.78 + fbWarp * 0.24 - 0.08);
-  float fbCrackDist2 = abs(vFbLocalPos.z * 0.74 + vFbLocalPos.y * 0.67 - fbWarp * 0.19 + 0.05);
-  float fbCrackMin = min(fbCrackDist1, fbCrackDist2);
-  float fbSideCrack = 1.0 - smoothstep(0.010, 0.036, fbCrackMin);
-  float fbCrackDust = smoothstep(0.022, 0.055, fbCrackMin) * (1.0 - smoothstep(0.055, 0.115, fbCrackMin));
-  float fbSideTone = 0.94 + 0.22 * fbStrata + 0.08 * fbFineBed;
-  vec3 fbSideCol = mix(diffuseColor.rgb * fbSideTone, vec3(0.74, 0.62, 0.45) * fbSideTone, 0.42);
-  fbSideCol = mix(fbSideCol, vec3(0.28, 0.19, 0.11), (1.0 - fbStrata) * 0.24);
-  fbSideCol = mix(fbSideCol, vec3(0.78, 0.68, 0.52), fbCrackDust * 0.36);
-  fbSideCol = mix(fbSideCol, vec3(0.14, 0.09, 0.05), fbSideCrack * 0.58);
-  diffuseColor.rgb = mix(diffuseColor.rgb, fbSideCol, fbSideFace * 0.90);
+  float fbFineGrain = 0.5 + 0.5 * sin(vFbLocalPos.x * 28.0 + vFbLocalPos.z * 24.0) * cos(vFbLocalPos.y * 32.0 - vFbLocalPos.x * 19.0);
+  float fbSheen = 0.5 + 0.5 * sin(vFbLocalPos.y * 9.5 + vFbLocalPos.x * 4.0);
+  float fbBevelShade = 0.88 + 0.14 * fbSheen + 0.05 * fbFineGrain;
+  vec3 fbAntiqueGold = vec3(0.84, 0.63, 0.22) * fbBevelShade;
+  vec3 fbWarmBronze = vec3(0.56, 0.39, 0.13);
+  vec3 fbSideCol = mix(fbWarmBronze, fbAntiqueGold, smoothstep(-0.35, 0.65, fbLn.y) * 0.45 + 0.55);
+  // Keep only a soft 16% warmth from the base map so coarse baked Voronoi crack lines vanish.
+  fbSideCol = mix(fbSideCol, diffuseColor.rgb * vec3(1.06, 0.88, 0.46), 0.16);
+  diffuseColor.rgb = mix(diffuseColor.rgb, fbSideCol, fbSideFace);
 }`,
+      )
+      .replace(
+        '#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>
+roughnessFactor = mix(roughnessFactor, 0.28, fbSideFace * 0.88);
+roughnessFactor = mix(roughnessFactor, mix(0.86, 0.26, fbStarMask), fbBlueFace * 0.85);`,
+      )
+      .replace(
+        '#include <metalnessmap_fragment>',
+        `#include <metalnessmap_fragment>
+metalnessFactor = mix(metalnessFactor, 0.78, fbSideFace * 0.88);
+metalnessFactor = mix(metalnessFactor, mix(0.05, 0.72, fbStarMask), fbBlueFace * 0.85);`,
       )
       .replace(
         '#include <emissivemap_fragment>',
@@ -467,11 +477,9 @@ if (fbMidAir > 0.001) {
   float fbDown = (1.0 - smoothstep(-0.78, -0.14, vFbWorldNormal.y));
   float fbSide = 0.45 + 0.55 * abs(vFbWorldNormal.x);
   float fbFresnel = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 2.8);
-  // Warm hall-torchlight wrap across every tumble face so falling stone blocks read as lit,
-  // textured hall sandstone rather than flat near-black squares when turned away from floor torches (Order 202).
-  float fbRimCatch = fbMidAir * (0.28 * fbSide + fbDown * 0.52 + fbFresnel * (0.28 + 0.55 * fbDown));
-  vec3 fbWarmTorch = vec3(0.22, 0.128, 0.048);
-  totalEmissiveRadiance += fbWarmTorch * (vec3(0.18) + diffuseColor.rgb * 0.92) * fbRimCatch;
+  float fbRimCatch = fbMidAir * (0.24 * fbSide + fbDown * 0.42 + fbFresnel * (0.28 + 0.48 * fbDown));
+  vec3 fbWarmTorch = vec3(0.14, 0.088, 0.028);
+  totalEmissiveRadiance += fbWarmTorch * (vec3(0.16) + diffuseColor.rgb * 0.88) * fbRimCatch;
   // Subtle ambient lapis ceiling-plaster lift on mid-air blue faces so they match the deep indigo starry vault
   if (fbBlueFace > 0.01) {
     totalEmissiveRadiance += vec3(0.016, 0.028, 0.068) * fbBlueFace * fbMidAir;
