@@ -83,6 +83,97 @@ const OUTDOOR_PATH_AREA2_ESCAPE: readonly XZ[] = [
   [4.3, 27.2],
 ];
 
+// Order 416: extend nearest-path rescue to indoor areas (3–8, 4a) and the night escape (areas 9–13 back to the canyon mouth),
+// so Hold R returns the player to the nearest walkable path point facing forward along the direction of travel.
+const PATH_AREA3_WAY_IN: readonly XZ[] = [
+  [0, -1.5],
+  [0, -26.2],
+];
+const PATH_AREA3_ESCAPE: readonly XZ[] = [
+  [0, -26.2],
+  [0, -1.5],
+];
+const PATH_AREA4_WAY_IN: readonly XZ[] = [
+  [0, -29.5],
+  [0, -51.8],
+];
+const PATH_AREA4_ESCAPE: readonly XZ[] = [
+  [0, -51.8],
+  [0, -29.5],
+];
+const PATH_AREA4A_WAY_IN: readonly XZ[] = [
+  [6.0, -39.75],
+  [8.2, -39.75],
+];
+const PATH_AREA4A_ESCAPE: readonly XZ[] = [
+  [8.2, -39.75],
+  [6.0, -39.75],
+];
+const PATH_AREA5_WAY_IN: readonly XZ[] = [
+  [0, -55.0],
+  [0, -64.2],
+];
+const PATH_AREA5_ESCAPE: readonly XZ[] = [
+  [0, -64.2],
+  [0, -55.0],
+];
+const PATH_AREA5_NEAR_LEDGE_WAY_IN: readonly XZ[] = [
+  [0, -54.6],
+  [0, -55.4],
+];
+const PATH_AREA5_FAR_LEDGE_WAY_IN: readonly XZ[] = [
+  [0, -64.0],
+  [0, -64.5],
+];
+const PATH_AREA6_WAY_IN: readonly XZ[] = [
+  [0, -66.6],
+  [0.45, -67.3],
+  [0.45, -68.5],
+  [0, -69.0],
+];
+const PATH_AREA6_ESCAPE: readonly XZ[] = [
+  [0, -69.0],
+  [0.45, -68.5],
+  [0.45, -67.3],
+  [0, -66.6],
+];
+const PATH_AREA7_WAY_IN: readonly XZ[] = [
+  [0, -72.0],
+  [0, -103.0],
+];
+const PATH_AREA7_ESCAPE: readonly XZ[] = [
+  [0, -103.0],
+  [0, -72.0],
+];
+const PATH_AREA8_WAY_IN: readonly XZ[] = [
+  [0, -106.2],
+  [0, -108.2],
+];
+const PATH_AREA8_ESCAPE: readonly XZ[] = [
+  [0, -108.2],
+  [0, -106.2],
+];
+
+const INDOOR_RESCUE_PATH_WAY_IN: Readonly<Record<string, readonly XZ[]>> = {
+  '3': PATH_AREA3_WAY_IN,
+  '4': PATH_AREA4_WAY_IN,
+  '4a': PATH_AREA4A_WAY_IN,
+  '5': PATH_AREA5_WAY_IN,
+  '6': PATH_AREA6_WAY_IN,
+  '7': PATH_AREA7_WAY_IN,
+  '8': PATH_AREA8_WAY_IN,
+};
+
+const INDOOR_RESCUE_PATH_ESCAPE: Readonly<Record<string, readonly XZ[]>> = {
+  '3': PATH_AREA3_ESCAPE,
+  '4': PATH_AREA4_ESCAPE,
+  '4a': PATH_AREA4A_ESCAPE,
+  '5': PATH_AREA5_ESCAPE,
+  '6': PATH_AREA6_ESCAPE,
+  '7': PATH_AREA7_ESCAPE,
+  '8': PATH_AREA8_ESCAPE,
+};
+
 /** Exported for tests verifying every outdoor rescue path stays clear of colliders. */
 export const OUTDOOR_RESCUE_PATHS: ReadonlyArray<{ label: string; areaId: string; escape: boolean; points: readonly XZ[] }> = [
   { label: 'area1-way-in', areaId: '1', escape: false, points: OUTDOOR_PATH_AREA1_WAY_IN },
@@ -91,7 +182,28 @@ export const OUTDOOR_RESCUE_PATHS: ReadonlyArray<{ label: string; areaId: string
   { label: 'area2-escape', areaId: '2', escape: true, points: OUTDOOR_PATH_AREA2_ESCAPE },
 ];
 
-function nearestPointOnPath(areaId: string, points: readonly XZ[], px: number, pz: number): RescueDoorway {
+/** Exported for tests verifying every rescue path (outdoor + indoor + night escape) stays clear of colliders and hazards. */
+export const ALL_RESCUE_PATHS: ReadonlyArray<{ label: string; areaId: string; escape: boolean; points: readonly XZ[] }> = [
+  ...OUTDOOR_RESCUE_PATHS,
+  { label: 'area3-way-in', areaId: '3', escape: false, points: PATH_AREA3_WAY_IN },
+  { label: 'area3-escape', areaId: '3', escape: true, points: PATH_AREA3_ESCAPE },
+  { label: 'area4-way-in', areaId: '4', escape: false, points: PATH_AREA4_WAY_IN },
+  { label: 'area4-escape', areaId: '4', escape: true, points: PATH_AREA4_ESCAPE },
+  { label: 'area4a-way-in', areaId: '4a', escape: false, points: PATH_AREA4A_WAY_IN },
+  { label: 'area4a-escape', areaId: '4a', escape: true, points: PATH_AREA4A_ESCAPE },
+  { label: 'area5-way-in', areaId: '5', escape: false, points: PATH_AREA5_WAY_IN },
+  { label: 'area5-escape', areaId: '5', escape: true, points: PATH_AREA5_ESCAPE },
+  { label: 'area5-near-ledge-way-in', areaId: '5', escape: false, points: PATH_AREA5_NEAR_LEDGE_WAY_IN },
+  { label: 'area5-far-ledge-way-in', areaId: '5', escape: false, points: PATH_AREA5_FAR_LEDGE_WAY_IN },
+  { label: 'area6-way-in', areaId: '6', escape: false, points: PATH_AREA6_WAY_IN },
+  { label: 'area6-escape', areaId: '6', escape: true, points: PATH_AREA6_ESCAPE },
+  { label: 'area7-way-in', areaId: '7', escape: false, points: PATH_AREA7_WAY_IN },
+  { label: 'area7-escape', areaId: '7', escape: true, points: PATH_AREA7_ESCAPE },
+  { label: 'area8-way-in', areaId: '8', escape: false, points: PATH_AREA8_WAY_IN },
+  { label: 'area8-escape', areaId: '8', escape: true, points: PATH_AREA8_ESCAPE },
+];
+
+export function nearestPointOnPath(areaId: string, points: readonly XZ[], px: number, pz: number): RescueDoorway {
   let bestDistSq = Infinity;
   let bestX = points[0]![0];
   let bestZ = points[0]![1];
@@ -111,7 +223,7 @@ function nearestPointOnPath(areaId: string, points: readonly XZ[], px: number, p
       bestDistSq = distSq;
       bestX = cx;
       bestZ = cz;
-      bestYaw = Math.atan2(-dx, -dz);
+      bestYaw = Math.atan2(dx === 0 ? 0 : -dx, dz === 0 ? 0 : -dz);
     }
   }
 
@@ -240,25 +352,49 @@ export function observeDoorwayCrossing(
   }
 }
 
-/** Return the doorway or outdoor path spot the player should be rescued to for their current position and phase. */
+/** Return the nearest path spot the player should be rescued to for their current position and phase, facing forward. */
 export function resolveRescueDoorway(
   rescue: StuckRescueState,
   state: Pick<FullWalkState, 'walker' | 'mechanisms'>,
 ): RescueDoorway {
   const currAreaId = areaIdAtPosition(state.walker.x, state.walker.z);
+  const escape = state.mechanisms.escapeActive;
   // Order 407: in outdoor areas ("Hold R to step back to the path"), return to the nearest point on the path facing the direction of travel.
   if (currAreaId === '1') {
-    const path = state.mechanisms.escapeActive ? OUTDOOR_PATH_AREA1_ESCAPE : OUTDOOR_PATH_AREA1_WAY_IN;
+    const path = escape ? OUTDOOR_PATH_AREA1_ESCAPE : OUTDOOR_PATH_AREA1_WAY_IN;
     return nearestPointOnPath('1', path, state.walker.x, state.walker.z);
   }
   if (currAreaId === '2') {
-    const path = state.mechanisms.escapeActive ? OUTDOOR_PATH_AREA2_ESCAPE : OUTDOOR_PATH_AREA2_WAY_IN;
+    const path = escape ? OUTDOOR_PATH_AREA2_ESCAPE : OUTDOOR_PATH_AREA2_WAY_IN;
     return nearestPointOnPath('2', path, state.walker.x, state.walker.z);
+  }
+  // Order 416: extend nearest-path rescue to indoor areas (3–8, 4a) and the night escape (areas 9–13).
+  if (currAreaId === '5') {
+    if (!escape && state.mechanisms.bridgeSwingProgress < 0.99) {
+      const path = state.walker.z > -59.75 ? PATH_AREA5_NEAR_LEDGE_WAY_IN : PATH_AREA5_FAR_LEDGE_WAY_IN;
+      return nearestPointOnPath('5', path, state.walker.x, state.walker.z);
+    }
+    if (escape && state.mechanisms.escapeBridgeSegmentsBroken > 0) {
+      const broken = state.mechanisms.escapeBridgeSegmentsBroken;
+      if (broken >= 5) {
+        const ledgePath: readonly XZ[] = state.walker.z > -59.75
+          ? [[0, -55.4], [0, -54.6]]
+          : [[0, -64.5], [0, -64.0]];
+        return nearestPointOnPath('5', ledgePath, state.walker.x, state.walker.z);
+      }
+      const safeStartZ = Math.min(-55.4, -63.5 + broken * 1.5 + 0.3);
+      return nearestPointOnPath('5', [[0, safeStartZ], [0, -55.0]], state.walker.x, state.walker.z);
+    }
+  }
+  const indoorTable = escape ? INDOOR_RESCUE_PATH_ESCAPE : INDOOR_RESCUE_PATH_WAY_IN;
+  const indoorPath = indoorTable[currAreaId];
+  if (indoorPath) {
+    return nearestPointOnPath(currAreaId, indoorPath, state.walker.x, state.walker.z);
   }
   if (rescue.lastDoorway && rescue.lastDoorway.areaId === currAreaId) {
     return rescue.lastDoorway;
   }
-  const table = state.mechanisms.escapeActive ? DEFAULT_ESCAPE_DOORWAY : DEFAULT_WAY_IN_DOORWAY;
+  const table = escape ? DEFAULT_ESCAPE_DOORWAY : DEFAULT_WAY_IN_DOORWAY;
   const spec = table[currAreaId] ?? DEFAULT_WAY_IN_DOORWAY['1']!;
   return materializeDoorway(spec);
 }

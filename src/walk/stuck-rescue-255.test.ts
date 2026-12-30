@@ -168,36 +168,41 @@ describe('Order 255 Item 1: stuck-player rescue anywhere in the tomb', () => {
     }
   });
 
-  it('tracks the exact doorway the player came through (e.g., Area 4 from Area 3 vs from Area 4a vs from Area 5)', () => {
+  it('tracks doorway crossings and rescues to the nearest path point facing forward (Order 416)', () => {
     const sim = new WalkSimulation();
     const rescue = newStuckRescueState();
     const s = sim.state;
 
-    // Cross 3 -> 4 (way in)
+    // Cross 3 -> 4 (way in): doorway crossing is recorded, and Hold R returns to nearest path point facing -Z
     s.walker.x = 0; s.walker.z = -30;
     observeDoorwayCrossing(rescue, '3', s);
+    expect(rescue.lastDoorway?.z).toBeCloseTo(-29.5, 4);
     s.walker.x = -3.8; s.walker.z = -41; // stuck in Pillars pocket
     const from3 = applyStuckRescue(rescue, s)!;
-    expect(from3.z).toBeCloseTo(-29.5, 4);
+    expect(from3.x).toBeCloseTo(0, 4);
+    expect(from3.z).toBeCloseTo(-41, 4);
     expect(from3.yaw).toBeCloseTo(0, 4); // facing -Z into Pillars
 
-    // Cross 4 -> 4a (into Treasury), then 4a -> 4 (back into Pillars)
+    // Cross 4 -> 4a (into Treasury): Hold R returns to nearest Treasury path point facing +X
     s.walker.x = 6.5; s.walker.z = -39.75;
     observeDoorwayCrossing(rescue, '4', s);
-    s.walker.x = 4.0; s.walker.z = -39.75;
-    observeDoorwayCrossing(rescue, '4a', s);
-    s.walker.x = -3.8; s.walker.z = -41;
-    const from4a = applyStuckRescue(rescue, s)!;
-    expect(from4a.x).toBeCloseTo(3.5, 4);
-    expect(from4a.yaw).toBeCloseTo(Math.PI / 2, 4); // facing -X into Pillars
+    expect(rescue.lastDoorway?.x).toBeCloseTo(6.0, 4);
+    s.walker.x = 7.2; s.walker.z = -38.8;
+    const in4a = applyStuckRescue(rescue, s)!;
+    expect(in4a.areaId).toBe('4a');
+    expect(in4a.x).toBeCloseTo(7.2, 4);
+    expect(in4a.z).toBeCloseTo(-39.75, 4);
+    expect(in4a.yaw).toBeCloseTo(-Math.PI / 2, 4); // facing +X into Treasury
 
-    // Cross 5 -> 4 (during escape)
+    // Cross 5 -> 4 (during night escape): Hold R returns to nearest path point facing +Z toward exit
     s.mechanisms.escapeActive = true;
     s.walker.x = 0; s.walker.z = -52;
     observeDoorwayCrossing(rescue, '5', s);
+    expect(rescue.lastDoorway?.z).toBeCloseTo(-51.8, 4);
     s.walker.x = -3.8; s.walker.z = -41;
     const from5 = applyStuckRescue(rescue, s)!;
-    expect(from5.z).toBeCloseTo(-51.8, 4);
+    expect(from5.x).toBeCloseTo(0, 4);
+    expect(from5.z).toBeCloseTo(-41, 4);
     expect(from5.yaw).toBeCloseTo(Math.PI, 4); // facing +Z toward exit
   });
 

@@ -96,8 +96,8 @@ export const BURIAL_SARCOPHAGUS = {
   bottomThickness: 0.14,
   lidRestCentre: [0.0, -2.125, -110.25] as Vec3,
   lidSize: [1.5, 0.25, 2.75] as Vec3,
-  /** Horizontal slide distance toward +x when frac = 1.0 (never falls). */
-  lidMaxSlideX: 0.75,
+  /** Horizontal slide distance toward +x when frac = 1.0 (never falls; clears the entire golden mask by frac = 0.85). */
+  lidMaxSlideX: 1.2,
   lockCentre: [0.0, -2.562, -108.85] as Vec3,
   lockSize: [0.15, 0.15, 0.04] as Vec3,
 } as const;
