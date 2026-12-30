@@ -1398,7 +1398,7 @@ export class BlockoutSceneCore {
    */
   private prewarmGalleryPromptSprites(): boolean {
     if (this.disposed || typeof document === 'undefined' || !isMessageFontLoadedInBrowser()) return false;
-    const galleryPrompts: readonly { thing: ToolId; text: string }[] = [
+    const galleryPrompts: readonly { thing: ToolId; text: string; kind?: 'take' | 'leftBehind' }[] = [
       { thing: 'torch', text: 'E: Light wall torch' },
       { thing: 'torch', text: 'Light wall torch' },
       { thing: 'torch', text: 'E: Light oil channel' },
@@ -1408,7 +1408,7 @@ export class BlockoutSceneCore {
       { thing: 'prybar', text: 'Your pry bar is in the Key Room gears. Go back and take it; the doors stay open.' },
       { thing: 'prybar', text: 'You dropped your pry bar. Go back and pick it up.' },
       { thing: 'prybar', text: 'Your pry bar is back in the camp crate. Go back and take it.' },
-      { thing: 'prybar', text: 'Take your pry bar with you' },
+      { thing: 'prybar', text: 'Take your pry bar with you', kind: 'leftBehind' },
       { thing: 'prybar', text: 'Strike scorpion with pry bar (trigger or swing)' },
       { thing: 'prybar', text: 'Squeeze belt for pry bar to strike scorpion' },
       { thing: 'prybar', text: 'Strike scorpion with pry bar (pinch or swing)' },
@@ -1436,7 +1436,7 @@ export class BlockoutSceneCore {
     for (const entry of galleryPrompts) {
       const ok = this.prewarmMessageSprite({
         thing: entry.thing,
-        kind: 'take',
+        kind: entry.kind ?? 'take',
         text: entry.text,
         worldPosition: [0, -1.9, -74.0],
         atReadingDistance: true,
