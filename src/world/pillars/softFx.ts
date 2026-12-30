@@ -314,7 +314,7 @@ const SHAFT_FRAGMENT = /* glsl */ `
         float e0 = max(0.0, 1.0 - vUv.y * 3.6);
         float e1 = max(0.0, 1.0 - (1.0 - vUv.y) * 3.6);
         float endZone = e0 * e0 * e0 + e1 * e1 * e1;
-        float endCap = smoothstep(0.0, 0.11, vUv.y) * smoothstep(1.0, 0.89, vUv.y);
+        float endCap = smoothstep(0.0, 0.11, vUv.y) * (1.0 - smoothstep(0.89, 1.0, vUv.y));
         flareZone = endZone * endCap;
       }
       float flareRim = pow(ndv, 3.0) * smoothstep(0.0, 0.60, ndv);

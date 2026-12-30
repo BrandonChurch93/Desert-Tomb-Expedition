@@ -360,13 +360,13 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
                 reflectedLight.indirectDiffuse *= _sdTarnish;
                 reflectedLight.directSpecular *= _sdTarnish;
                 reflectedLight.indirectSpecular *= _sdTarnish;
-                float _sdLow = smoothstep( -1.56, -1.94, vBurialWorldPos.y );
+                float _sdLow = (1.0 - smoothstep(-1.94, -1.56, vBurialWorldPos.y ));
                 float _sdDome = ( 1.0 - smoothstep( 0.03, 0.228, _sdR ) ) * ( 0.24 + 0.76 * _sdLow );
                 float _sdLowerPool = clamp( ( -_sdRel.y - 0.02 ) * 5.2, 0.0, 1.0 ) * ( 1.0 - clamp( ( _sdR - 0.03 ) * 5.0, 0.0, 1.0 ) );
                 float _sdBz = ( _sdR - 0.264 ) / 0.022;
                 float _sdBz2 = _sdBz * _sdBz;
                 float _sdBezel = ( 1.0 / ( 1.0 + _sdBz2 * ( 1.0 + 0.5 * _sdBz2 ) ) ) * 1.24;
-                float _sdRays = smoothstep( 0.295, 0.40, _sdR ) * smoothstep( 0.88, 0.36, _sdR ) * 0.84;
+                float _sdRays = smoothstep( 0.295, 0.40, _sdR ) * (1.0 - smoothstep(0.36, 0.88, _sdR )) * 0.84;
                 float _sdRelief = clamp( ( vBurialWorldPos.z + 112.476 ) * 26.0, 0.0, 1.0 );
                 float _sdMask = ( 0.35 + 0.65 * _sdRelief ) * _sdTarnish * _gLit;
                 reflectedLight.indirectDiffuse += vec3( 0.105, 0.052, 0.011 ) * ( ( _sdDome * 0.88 + _sdLowerPool * 0.46 ) * _sdHammer + _sdBezel * 0.54 ) * _sdMask;
@@ -518,7 +518,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _inN2 = _bVNoise( mat2( 0.80, -0.60, 0.60, 0.80 ) * _inP * 17.5 + vec2( _inN1 * 1.6, -_inN1 * 1.3 ) );
               float _inGrain = _inN1 * 0.58 + _inN2 * 0.42;
               float _inTop = smoothstep( -2.68, -2.25, vBurialWorldPos.y );
-              float _inEdge = smoothstep( 0.53, 0.63, abs( vBurialWorldPos.x ) ) + smoothstep( -111.50, -111.56, vBurialWorldPos.z );
+              float _inEdge = smoothstep( 0.53, 0.63, abs( vBurialWorldPos.x ) ) + (1.0 - smoothstep(-111.56, -111.50, vBurialWorldPos.z ));
               diffuseColor.rgb = diffuseColor.rgb * ( 0.92 + 0.24 * _inGrain )
                 + vec3( 0.034, 0.024, 0.013 ) * ( 0.45 + 0.55 * _inGrain ) * ( 0.35 + 0.65 * _inTop ) * ( 0.55 + 0.45 * clamp( _inEdge, 0.0, 1.0 ) );
             } else if ( vBurialWorldPos.y > -2.19 && vBurialWorldNormal.y > 0.32 ) {
@@ -655,7 +655,7 @@ float _bVNoise( vec2 p ) { vec2 i = floor( p ); vec2 f = fract( p ); f = f * f *
               float _chBreak = _bVNoise( _chP * 26.0 );
               float _chRidge = smoothstep( 0.42, 0.94, _chStroke ) * ( 0.35 + 0.65 * _chBreak );
               float _chRim = smoothstep( -2.62, -2.25, vBurialWorldPos.y ) * step( -111.72, vBurialWorldPos.z );
-              float _chDark = smoothstep( 0.28, 0.10, dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) ) * smoothstep( 0.14, 0.05, reflectedLight.directDiffuse.r );
+              float _chDark = (1.0 - smoothstep(0.10, 0.28, dot( diffuseColor.rgb, vec3( 0.299, 0.587, 0.114 ) ) )) * (1.0 - smoothstep(0.05, 0.14, reflectedLight.directDiffuse.r ));
               reflectedLight.indirectDiffuse += vec3( 0.072, 0.048, 0.016 ) * _mFall * _mFace * _mTex * _mLit;
               reflectedLight.indirectSpecular += vec3( 0.056, 0.040, 0.024 ) * _chRidge * _chRim * _chDark * ( 0.30 + 0.70 * _bFresnel ) * _mLit;
             }
@@ -1601,7 +1601,7 @@ varying vec3 vDiskWorldNormal;`,
           float _vZenMist = _vZenX * ( 0.42 + 0.58 * _vZenZ ) * _vZenY * _vCloud * clamp( uVaultLit, 0.0, 1.25 );
           _vNight += vec3( 0.024, 0.044, 0.088 ) * _vZenMist;
           // Warm firelight amber kiss along the lower cornice transition above the gold walls
-          float _vLowSmoke = smoothstep( -0.14, -0.74, vVaultWorldPos.y ) * ( 0.60 + 0.40 * _vW2 ) * clamp( uVaultLit, 0.0, 1.2 );
+          float _vLowSmoke = (1.0 - smoothstep(-0.74, -0.14, vVaultWorldPos.y )) * ( 0.60 + 0.40 * _vW2 ) * clamp( uVaultLit, 0.0, 1.2 );
           _vNight += vec3( 0.056, 0.032, 0.012 ) * _vLowSmoke * ( 1.0 - _vSide * 0.42 );
           // Crisp warm hand-gilded antique-gold stars softly modulated across the arch
           vec2 _vStarVar = abs( fract( vVaultWorldPos.xz * 0.64 + vec2( vVaultWorldPos.z * 0.27, -vVaultWorldPos.x * 0.31 ) ) * 2.0 - 1.0 );

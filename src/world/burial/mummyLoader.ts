@@ -330,7 +330,7 @@ export function finishBurialMummyLinenWeave(mat: THREE.MeshStandardMaterial): vo
               float cRad = length(cOff);
               float cT = (cRad - 0.185) / 0.042;
               float cHem = exp(-(cT * cT)) * smoothstep(-0.88, -0.80, vMummyLocalPos.z);
-              float cUnder = smoothstep(0.225, 0.155, cRad) * smoothstep(-0.88, -0.80, vMummyLocalPos.z);
+              float cUnder = (1.0 - smoothstep(0.155, 0.225, cRad)) * smoothstep(-0.88, -0.80, vMummyLocalPos.z);
               float foldBoost = mix(1.32, 0.78, crease);
               float collarAo = clamp(1.0 - (0.50 * cHem + 0.24 * cUnder) * foldBoost, 0.34, 1.0);
               khaki *= collarAo;
@@ -341,7 +341,7 @@ export function finishBurialMummyLinenWeave(mat: THREE.MeshStandardMaterial): vo
               float gSide = vMummyLocalPos.x < 0.0 ? -1.0 : 1.0;
               float gCenter = gSide * (0.156 + 0.036 * sin(gT * 3.14159 * 0.85)) + 0.011 * sin(gT * 3.14159 * 3.4 + gSide * 0.7);
               float gDist = abs(vMummyLocalPos.x - gCenter);
-              float gEnd = smoothstep(-0.94, -0.88, vMummyLocalPos.z) * smoothstep(-0.22, -0.28, vMummyLocalPos.z);
+              float gEnd = smoothstep(-0.94, -0.88, vMummyLocalPos.z) * (1.0 - smoothstep(-0.28, -0.22, vMummyLocalPos.z));
               float gDt = gDist / 0.028;
               float gAo = clamp(1.0 - 0.44 * exp(-(gDt * gDt)) * gEnd, 0.56, 1.0);
               khaki *= gAo;

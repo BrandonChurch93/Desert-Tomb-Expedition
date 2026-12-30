@@ -110,7 +110,7 @@ export async function loadHallTroughFlamesAsset(
           float _lu = clamp(fract(vMapUv.x * 2.0), 0.0, 1.0);
           float _lv = clamp(vMapUv.y, 0.0, 1.0);
           // Soft horizontal envelope dissolves card edges completely
-          float _side = smoothstep(0.0, 0.34, _lu) * smoothstep(1.0, 0.66, _lu);
+          float _side = smoothstep(0.0, 0.34, _lu) * (1.0 - smoothstep(0.66, 1.0, _lu));
           float _t = uTime * 2.6 + vFlamePhase;
           // Gentle rising flame sway and curl
           float _curl = (sin(_lv * 5.2 - _t * 1.45 + vFlamePhase) * 0.09 + sin(_lv * 9.0 - _t * 2.3 + _lu * 4.0) * 0.04) * _lv;

@@ -299,7 +299,7 @@ varying vec2 vEscapeCurtainUv;`,
         `#include <map_fragment>
 float escapeCurtainEyeDist = length(cameraPosition - vEscapeCurtainWorldPos);
 diffuseColor.a *= smoothstep(0.45, 2.20, escapeCurtainEyeDist);
-float escVertFade = smoothstep(0.03, 0.30, vEscapeCurtainUv.y) * smoothstep(0.99, 0.85, vEscapeCurtainUv.y);
+float escVertFade = smoothstep(0.03, 0.30, vEscapeCurtainUv.y) * (1.0 - smoothstep(0.85, 0.99, vEscapeCurtainUv.y));
 float escEdgeDist = 1.0 - abs(vEscapeCurtainUv.x * 2.0 - 1.0);
 float escBandRnd = fract(sin(floor(vEscapeCurtainUv.x * 24.0) * 12.9898 + floor(vEscapeCurtainWorldPos.z * 2.0) * 78.233) * 43758.5453);
 float escEdgeTear = smoothstep(0.02 + escBandRnd * 0.26, 0.52, escEdgeDist);

@@ -344,7 +344,7 @@ function createRampDayShafts(): {
         float shaftFeather = pow( max( 0.0, shaftAcross ), 0.95 )
           * smoothstep( 0.0, 0.16, shaftU )
           * smoothstep( 0.0, 0.16, 1.0 - shaftU );
-        float shaftBottomMist = smoothstep( 1.0, 0.72, shaftV );
+        float shaftBottomMist = (1.0 - smoothstep(0.72, 1.0, shaftV ));
         // Luminous pale-gold skylight entry warming into dusty atmospheric depth down the slope (S03)
         vec3 shaftDepthTint = mix( vec3( 1.05, 1.02, 0.96 ), vec3( 0.92, 0.80, 0.64 ), smoothstep( 0.18, 0.92, shaftV ) );
         float shaftMidDepth = 1.0 + 0.10 * sin( shaftV * 9.5 + shaftU * 6.0 ) * smoothstep( 0.15, 0.85, shaftV );
@@ -1173,9 +1173,9 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                   exp( -fR1 * fR1 ) * min( 1.25, uRampA.z * 0.84 ) +
                   exp( -fL2 * fL2 ) * min( 1.25, uRampB.x * 0.90 );
                 // Continuous subtle warm brazier/torch fire-bounce transition along the lower ramp steps leading toward the Hall of Pillars doorway
-                float lowerRampBand = smoothstep( -11.5, -16.5, vRampFloorXZ.y ) * ( 1.0 - smoothstep( -25.5, -29.5, vRampFloorXZ.y ) );
+                float lowerRampBand = (1.0 - smoothstep(-16.5, -11.5, vRampFloorXZ.y )) * ( 1.0 - (1.0 - smoothstep(-29.5, -25.5, vRampFloorXZ.y )) );
                 float lowerFireWeight = min( 1.20, ( uRampA.x * 0.25 + uRampA.y * 0.30 + uRampA.z * 0.25 + uRampB.x * 0.25 ) );
-                float lowerFireGlow = lowerRampBand * lowerFireWeight * ( 0.75 + 0.25 * smoothstep( 1.6, 0.0, abs( vRampFloorXZ.x ) ) );
+                float lowerFireGlow = lowerRampBand * lowerFireWeight * ( 0.75 + 0.25 * (1.0 - smoothstep(0.0, 1.6, abs( vRampFloorXZ.x ) )) );
                 // Luminous cream-ivory desert sun glare core + subtle warm sandstone floor-bounce glow around the sunlit trap slab (S03)
                 float sunGlare = clamp( vRampDayMod.y, 0.0, 1.0 );
                 vec2 slabBounceD = vec2( ( vRampFloorXZ.x + 0.05 ) / 2.15, ( vRampFloorXZ.y + 7.85 ) / 3.25 );
@@ -1220,7 +1220,8 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float sparkle = smoothstep( 0.86, 0.99, fract( sin( dot( floor( vRampSandXZ * 132.0 ), vec2( 91.7, 37.3 ) ) ) * 29431.7 ) );
                 // Grounded contact shadow where the sand drift meets the fresco wall base (|x| ~ 1.88..2.22) and flagstone toe
                 float wallCove = smoothstep( 1.88, 2.22, abs( sx ) );
-                float toeCrease = exp( -pow( ( abs( sx ) - 1.18 ) * 4.5, 2.0 ) );
+                float toeCreaseD = ( abs( sx ) - 1.18 ) * 4.5;
+                float toeCrease = exp( -( toeCreaseD * toeCreaseD ) );
                 float rPos = clamp( ripple, 0.0, 1.0 );
                 float rNeg = clamp( -ripple, 0.0, 1.0 );
                 float crest = rPos * ( 0.72 + 0.28 * rPos );
@@ -1360,7 +1361,8 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 lightMapIrradiance += ( vec3( 1.24, 0.88, 0.48 ) * exitSkyBounce
                                       + vec3( 2.15, 1.52, 0.82 ) * exitLintelBounce ) * lightMapIntensity;
                 // Warm ochre floor-sunlight bounce along the lower arris & soffit of forward-facing mid-corridor ceiling beams
-                float sunBeamZ = exp( -pow( ( vRampStoneWPos.z + 10.4 ) * 0.22, 2.0 ) );
+                float sunBeamZd = ( vRampStoneWPos.z + 10.4 ) * 0.22;
+                float sunBeamZ = exp( -( sunBeamZd * sunBeamZd ) );
                 float sunBeamX = 0.55 + 0.45 * smoothstep( -1.4, 1.8, vRampStoneWPos.x );
                 float sunBeamFace = clamp( underFace * 0.80 + clamp( stN.z, 0.0, 1.0 ) * 0.90, 0.0, 1.0 );
                 float sunBeamBounce = sunBeamZ * sunBeamX * exitLowEdge * sunBeamFace * min( 1.20, uRampA.x );
@@ -1500,7 +1502,7 @@ export async function loadRampArchitecture(baseUrl: string = RAMP_BASE_URL): Pro
                 float rakingSun = pow( clamp( dot( normal, vRampDayDir ), 0.0, 1.0 ), 2.2 ) * reliefBand * min( 1.25, uRampB.y ) * vRampDayMod.x;
                 float rakingFire = pow( 1.0 - clamp( abs( normal.z ), 0.0, 1.0 ), 1.35 ) * reliefBand;
                 float reliefMod = 0.86 + 0.34 * rakingFire;
-                float reliefFalloffLift = reliefBand * smoothstep( -6.0, -14.0, vRampWallZY.x ) * ( 1.0 - smoothstep( -24.5, -29.0, vRampWallZY.x ) );
+                float reliefFalloffLift = reliefBand * (1.0 - smoothstep(-14.0, -6.0, vRampWallZY.x )) * ( 1.0 - (1.0 - smoothstep(-29.0, -24.5, vRampWallZY.x )) );
                 float reliefLiftWeight = min( 1.20, max( uRampB.y * 0.55, ( uRampA.y + uRampA.z + uRampB.x ) * 0.32 ) );
                 lightMapIrradiance += ( vec3( 0.58, 0.25, 0.048 ) * ( bGlow * reliefMod )
                                       + vec3( 0.30, 0.21, 0.11 ) * slabWallBounce

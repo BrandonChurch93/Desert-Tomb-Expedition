@@ -396,7 +396,7 @@ varying float vFbFloorBounce;`,
 // crisp straight-edged 5-pointed antique-gold tomb stars, pale limestone fracture cracks, and collapse dust (SR3 12).
 // Mask strictly by local face geometry so baked daisy motifs in the GLB albedo are fully replaced.
 vec3 fbLn = normalize(vFbLocalNormal);
-float fbBlueFace = smoothstep(-0.32, -0.68, fbLn.y) * smoothstep(-0.125, -0.175, vFbLocalPos.y);
+float fbBlueFace = (1.0 - smoothstep(-0.68, -0.32, fbLn.y)) * (1.0 - smoothstep(-0.175, -0.125, vFbLocalPos.y));
 float fbStarMask = 0.0;
 if (fbBlueFace > 0.01) {
   vec2 fbP = vFbLocalPos.xz;
@@ -464,7 +464,7 @@ if (fbSideFace > 0.01) {
         `#include <emissivemap_fragment>
 float fbMidAir = smoothstep(-1.45, 0.35, vFbWorldY);
 if (fbMidAir > 0.001) {
-  float fbDown = smoothstep(-0.14, -0.78, vFbWorldNormal.y);
+  float fbDown = (1.0 - smoothstep(-0.78, -0.14, vFbWorldNormal.y));
   float fbSide = 0.45 + 0.55 * abs(vFbWorldNormal.x);
   float fbFresnel = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 2.8);
   // Warm hall-torchlight wrap across every tumble face so falling stone blocks read as lit,
@@ -558,7 +558,7 @@ float tcY = vTcLocalPos.y;
 float tcAng = atan(vTcLocalPos.z, vTcLocalPos.x);
 float tcPetalWave = cos(tcAng * 12.0);
 float tcPetal = 0.5 + 0.5 * tcPetalWave;
-float tcGroove = smoothstep(0.18, 0.0, abs(tcPetalWave));
+float tcGroove = (1.0 - smoothstep(0.0, 0.18, abs(tcPetalWave)));
 float tcBandCollar = smoothstep(1.94, 2.02, tcY) * (1.0 - smoothstep(2.36, 2.42, tcY));
 float tcBandBell = smoothstep(2.36, 2.44, tcY) * (1.0 - smoothstep(2.70, 2.76, tcY));
 float tcBandAbacus = smoothstep(2.70, 2.78, tcY) * (1.0 - smoothstep(3.16, 3.24, tcY));
