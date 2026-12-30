@@ -1155,14 +1155,23 @@ function pressLive(
       const riding = Boolean(by) && (t.location === 'rides_at' || t.location === 'door_seal_holder');
       // Desktop keys: the torch standing in an iron holder is taken back like a thing lying in reach. At the shut
       // door seal the press is the seal's, so the torch in the stake beside it stays put until the door is open.
+      // Order 421 (F08): in the Key Room with the pry bar wedged in the gears (after jamming), E in gear reach
+      // belongs to pulling the pry bar free so Q/E never loops with the Key Room iron torch holder.
       const atShutSeal =
         !s.mechanisms.doorSunDiscTurned &&
         Math.hypot(DOOR_SEAL_AT[0] - pos[0], DOOR_SEAL_AT[1] - pos[2]) < n.doorSealReachM;
+      const atKeyRoomJammedPrybar =
+        s.areaId === '6' &&
+        s.mechanisms.keyRoomGearsJammed &&
+        s.mechanisms.keyRoomDoorsLockedOpen &&
+        s.tools.inventory.prybar.location === 'gear_recess' &&
+        Math.hypot(-1.9 - pos[0], -68.8 - pos[2]) < 3.5;
       const standing =
         !by &&
         id === 'torch' &&
         (t.location === 'door_seal_holder' || (t.location === 'rides_at' && s.tools.torchHolderId !== null)) &&
-        !(t.location === 'door_seal_holder' && atShutSeal);
+        !(t.location === 'door_seal_holder' && atShutSeal) &&
+        !atKeyRoomJammedPrybar;
       if (!lying && !riding && !standing) continue;
       // The key is taken from inside the key room only (kit/02-SUBJECT.md line 307: taking it drops both slabs shut).
       // From the far ledge it is within 3.2 m of the set-back point: taken there, the slabs shut the walker out.
@@ -2041,9 +2050,24 @@ export function liveInteractionPrompts(
       add('torch', 'Hold lit torch in hand to light oil', pt.x, -2.5, pt.z);
     }
   }
+  // Order 421 (F08): after jamming the Key Room gears, put 'E: Take pry bar — doors stay open' first
+  // and keep the Key Room iron torch holder ('Q: Stand torch in holder' / 'E: Take torch') from masking it
+  // or looping Q/E while the pry bar is still wedged in the gears.
+  const atKeyRoomJammedPrybar =
+    state.areaId === '6' &&
+    m.keyRoomGearsJammed &&
+    m.keyRoomDoorsLockedOpen &&
+    state.tools.inventory.prybar.location === 'gear_recess' &&
+    Math.hypot(-1.9 - w.x, -68.8 - w.z) < 3.5;
+  let emittedDesktopKeyRoomTakePrybar = false;
+  if (!inSession && atKeyRoomJammedPrybar && m.keyRoomDoorDropProgress <= 0) {
+    addDesktopCentered('prybar', KEYROOM_TAKE_PRYBAR_DESKTOP_TEXT, 0.25);
+    emittedDesktopKeyRoomTakePrybar = true;
+  }
+
   // Desktop keys and the iron torch holders: standing the torch (let-go key) and taking it back (use key).
   // Not in a headset session: there the hands do both at arm's length, and no control is named (Ruling 538lz).
-  if (!inSession) {
+  if (!inSession && !atKeyRoomJammedPrybar) {
     const torch = state.tools.inventory.torch;
     if (torch.location === 'main_hand' || torch.location === 'other_hand') {
       const h = ironHolderInDesktopReach(w.x, w.z, reach.ironHolderDesktopReachM);
@@ -2202,7 +2226,7 @@ export function liveInteractionPrompts(
     const keyRoomGearDist = Math.hypot(-1.9 - w.x, -68.8 - w.z);
     if (keyRoomLeavePrybarReminder) {
       if (!inSession) {
-        if (keyRoomGearDist < 3.5) {
+        if (keyRoomGearDist < 3.5 && !emittedDesktopKeyRoomTakePrybar) {
           addDesktopCentered('prybar', KEYROOM_TAKE_PRYBAR_DESKTOP_TEXT, 0.25);
         }
       } else if (keyRoomGearDist <= 3.5) {
