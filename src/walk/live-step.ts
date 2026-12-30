@@ -1642,12 +1642,29 @@ export const KEYROOM_TAKE_PRYBAR_DESKTOP_TEXT = 'E: Take pry bar — doors stay 
 export const KEYROOM_TAKE_PRYBAR_CONTROLLER_TEXT = 'Squeeze to take pry bar — doors stay open';
 export const KEYROOM_TAKE_PRYBAR_HAND_TEXT = 'Pinch to take pry bar — doors stay open';
 
+export const FRONT_DOOR_SEAL_CONTROLLER_TEXT = 'Pull trigger or touch sun disc to door seal.';
+export const FRONT_DOOR_SEAL_HAND_TEXT = 'Touch sun disc to door seal.';
+export const RAMP_BRAZIER_CONTROLLER_TEXT = 'Pull trigger or touch torch to brazier.';
+export const RAMP_BRAZIER_HAND_TEXT = 'Touch torch to brazier.';
+
 export function formatSessionInteractionPrompt(
   msg: WorldMessagePlacement,
   inSession: boolean,
   inputKind: 'controller' | 'hand' = 'controller',
 ): WorldMessagePlacement {
   if (!inSession || msg.kind !== 'take') return msg;
+  if (msg.thing === 'disc' && msg.text === 'Fit sun disc in door') {
+    return {
+      ...msg,
+      text: inputKind === 'hand' ? FRONT_DOOR_SEAL_HAND_TEXT : FRONT_DOOR_SEAL_CONTROLLER_TEXT,
+    };
+  }
+  if (msg.thing === 'torch' && msg.text === 'Light brazier') {
+    return {
+      ...msg,
+      text: inputKind === 'hand' ? RAMP_BRAZIER_HAND_TEXT : RAMP_BRAZIER_CONTROLLER_TEXT,
+    };
+  }
   if (msg.thing === 'prybar') {
     if (inputKind === 'hand' && msg.text === 'Press stone with pry bar') {
       return { ...msg, text: RAMP_STONE_HAND_HINT_TEXT };
@@ -2380,6 +2397,9 @@ export function formatSessionPickupMessage(
 ): WorldMessagePlacement {
   if (!inSession) return msg;
   if (msg.kind === 'leftBehind') return msg;
+  if (msg.thing === 'disc' && msg.text === FRONT_DOOR_SEAL_CONTROLLER_TEXT) {
+    return inputKind === 'hand' ? { ...msg, text: FRONT_DOOR_SEAL_HAND_TEXT } : msg;
+  }
   const text = msg.text;
   const verb = inputKind === 'hand' ? 'Pinch' : 'Squeeze';
   if (/^(squeeze|pinch)\b/i.test(text)) {
@@ -2429,7 +2449,21 @@ export function sessionPickupPrompts(
     }
   };
 
-  if (state.areaId === TREASURY_AREA_ID && m.treasuryChestOpened && !m.treasuryJewelTaken) {
+  if (
+    !m.doorSunDiscTurned &&
+    m.tombDoorOpenProgress <= 0 &&
+    !m.escapeActive &&
+    Math.hypot(DOOR_SEAL_AT[0] - w.x, DOOR_SEAL_AT[1] - w.z) < LIVE_REACH_AS_BUILT.doorSealReachM &&
+    isToolWithWalker(state.tools.inventory.disc, true)
+  ) {
+    add(
+      'disc',
+      FRONT_DOOR_SEAL_CONTROLLER_TEXT,
+      DOOR_SEAL_SOCKET_POS[0],
+      Math.max(DOOR_SEAL_SOCKET_POS[1] + 0.35, w.y + eyeHeightM - 0.15),
+      DOOR_SEAL_SOCKET_POS[2] + 0.45,
+    );
+  } else if (state.areaId === TREASURY_AREA_ID && m.treasuryChestOpened && !m.treasuryJewelTaken) {
     add(
       'prybar',
       'Squeeze to take the gold scorpion jewel.',
@@ -2830,7 +2864,7 @@ export function toggleSatchelKeyLive(
 /** World rest centre of the Area 2 tomb door bronze sun-disc seal socket (src/world/front/geometry.ts). */
 export const DOOR_SEAL_SOCKET_POS: Vec3 = [0, 0.9, 0.32];
 /** 3D touch radius from a hand holding the sun disc (or brush) to the Area 2 door seal socket. */
-export const DOOR_SEAL_TOUCH_M = 0.45;
+export const DOOR_SEAL_TOUCH_M = 0.65;
 /** 3D touch radius from a hand holding the tomb key to the Area 8 sarcophagus lock. */
 export const SARCOPHAGUS_LOCK_TOUCH_M = 0.45;
 /** Dwell (in ticks) required for a held tool touching its valid target to trigger: 0 (immediate, matching campTouchUse.ts). */
