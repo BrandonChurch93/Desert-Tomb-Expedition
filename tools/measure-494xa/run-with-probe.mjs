@@ -16,6 +16,8 @@ import { RUN_SIZE } from '../lib/emulator.mjs';
 import { DRAW_FLAGS, glProbe } from './launch.mjs';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { PROBE_SCRIPT, summarise, causeTable, splitTable, longTaskProfiles, eachTraceEvent } from './probe.mjs';
+import { frameProfiles, fpReader, fpCallScript, traceFeeder } from './fp324.mjs';
+import { createGunzip } from 'node:zlib';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const [label, tool, ...toolArgs] = process.argv.slice(2);
@@ -47,6 +49,11 @@ const CAUSE = !!process.env.DTE_CAUSE; const linkAll = []; let inv = []; let tra
 // that a task can be set against the call before it. The page's clock is tied to this one at every probe read (clock).
 const LT = CAUSE && process.env.DTE_LT === '1'; meta.longTaskRun = LT; const pageCalls = []; const clock = []; const own = new AsyncLocalStorage(); let prof = [];
 const nodeEpoch = () => performance.timeOrigin + performance.now();
+// DTE_FP=1 with DTE_CAUSE=1 and DTE_LT=1 (Lead Order 324, Dec 29): a frame-profile run. The trace also holds the events of the
+// GPU process (categories gpu and gpu.angle; DTE_FP_CATS=<a+b> adds more), every complete event of 0.2 ms or more of every
+// thread is kept, and each presenting frame over DTE_FP_MIN_MS (100) gets its cause profile (fp324.mjs frameProfiles). The
+// page gets the named pass-through functions of fp324.mjs before the probe, and the probe then counts uploads per frame.
+const FP = LT && process.env.DTE_FP === '1'; meta.frameProfileRun = FP; const FP_CATS = ['v8', 'gpu', 'gpu.angle', ...(process.env.DTE_FP_CATS || '').split('+').filter(Boolean)]; if (FP) meta.fpCategories = FP_CATS;
 const SPLIT = process.env.DTE_SPLIT || ''; let gpuAll = []; meta.splitRun = SPLIT || null;
 // DTE_NO_FRAME_CLEAR=1: the emulator's own clear at the start of every headset frame is turned off (its documented
 // switch XRDevice.frameClearEnabled). That clear reads three values back from the GPU side and so waits for it;
@@ -149,6 +156,34 @@ const pull1 = async () => {
   } catch { /* the page is busy or gone: the next pull has it */ }
   pulling = false;
 };
+// The trace of a frame-profile run is asked for straight from the browser (not through Playwright's startTracing), so that the
+// trace store can be made large (DTE_FP_BUF_KB, 1,000,000 KB) and the text can come back packed and be read piece by piece.
+// meta.fpDataLoss says whether the browser lost events because the store was full; meta.fpBufferUse is the fullest it was seen.
+let fpCdp = null;
+const fpStart = async (browser) => {
+  fpCdp = await browser.newBrowserCDPSession(); meta.fpBufferUse = { reports: 0, maxPercentFull: 0, maxEvents: 0 };
+  fpCdp.on('Tracing.bufferUsage', (u) => { const b = meta.fpBufferUse; b.reports++; if (u.percentFull > b.maxPercentFull) b.maxPercentFull = u.percentFull; if (u.eventCount > b.maxEvents) b.maxEvents = u.eventCount; });
+  const cats = ['devtools.timeline', 'disabled-by-default-v8.cpu_profiler', 'blink.user_timing', ...FP_CATS];
+  await fpCdp.send('Tracing.start', { transferMode: 'ReturnAsStream', streamFormat: 'json', streamCompression: 'gzip', bufferUsageReportingInterval: 2000, traceConfig: { recordMode: 'recordUntilFull', traceBufferSizeInKb: Number(process.env.DTE_FP_BUF_KB || 1000000), includedCategories: cats, excludedCategories: ['*'] } });
+};
+const fpStop = async () => {
+  const tStop = Date.now(); const keep = []; const rd = fpReader(200); meta.fpTraceStats = rd.stats;
+  const feed = traceFeeder((e) => { if (e.name === 'Profile' || e.name === 'ProfileChunk') prof.push(e); else { const k = rd.add(e); if (k) keep.push(k); } });
+  const fin = await new Promise((ok, no) => { const t = setTimeout(() => no(new Error('no tracingComplete in 120 s')), 120000); fpCdp.once('Tracing.tracingComplete', (x) => { clearTimeout(t); ok(x); }); fpCdp.send('Tracing.end').catch(no); });
+  meta.fpDataLoss = fin.dataLossOccurred; meta.traceEndMs = Date.now() - tStop;
+  const gun = createGunzip(); gun.on('data', (c) => feed.push(c)); const ended = new Promise((ok, no) => { gun.on('end', ok); gun.on('error', no); });
+  let packed = 0; const save = process.env.DTE_TRACE_SAVE; if (save) writeFileSync(save, '');
+  for (;;) {
+    const r = await fpCdp.send('IO.read', { handle: fin.stream, size: 4 << 20 }); const b = Buffer.from(r.data, r.base64Encoded ? 'base64' : 'utf8'); packed += b.length;
+    if (save) appendFileSync(save, b);
+    if (b.length && !gun.write(b)) await new Promise((ok) => gun.once('drain', ok));
+    if (r.eof) break;
+  }
+  gun.end(); await ended; try { await fpCdp.send('IO.close', { handle: fin.stream }); } catch { /* the stream is already gone */ }
+  meta.traceBytes = feed.stats.bytes; meta.tracePackedBytes = packed; meta.traceEventsAll = feed.stats.events; meta.traceBadEvents = feed.stats.bad; meta.traceListEnded = feed.stats.done; meta.traceStopMs = Date.now() - tStop;
+  trace = keep; meta.traceKept = keep.length; meta.profEvents = prof.length;
+};
+const fpTable = () => { if (!trace) return { error: meta.traceError || 'no trace read yet' }; try { return frameProfiles(trace, prof, rowsAll, samples, { minMs: Number(process.env.DTE_FP_MIN_MS || 100), maxFrames: Number(process.env.DTE_FP_MAX || 400) }); } catch (e) { return { error: String((e && e.stack) || e).slice(0, 600) }; } };
 const writeSummary = (final) => {
   const s = {
     ...meta, final, endedIso: new Date().toISOString(), wallS: Math.round((Date.now() - Date.parse(meta.startedIso)) / 100) / 10,
@@ -160,6 +195,7 @@ const writeSummary = (final) => {
     // Holds of a drive (make-torch-drive.mjs, DTE_DRIVE_HOLDS): the same split per hold, between the marks hold_start:<name> and hold_end:<name>.
     ...(SPLIT && marks.some((x) => String(x.label).startsWith('hold_start:')) ? { holds: Object.fromEntries(marks.filter((x) => String(x.label).startsWith('hold_start:')).map((x) => { const n = String(x.label).slice(11); const e1 = marks.find((y) => y.label === 'hold_end:' + n); const t1 = e1 ? e1.t : Infinity; return [n, splitTable(rowsAll.filter((r) => r[0] >= x.t && r[0] <= t1), samples, gpuAll, { onlyPresenting: true })]; })) } : {}),
     ...(SPLIT ? { split: { presenting: splitTable(rowsAll, samples, gpuAll, { onlyPresenting: true }), notPresenting: splitTable(rowsAll, samples, gpuAll, { onlyPresenting: false }) }, gpuAnswers: gpuAll.length } : {}),
+    ...(FP ? { fp: fpTable() } : {}),
     ...(CAUSE ? { linkList: linkAll, causeTable: causeTable(rowsAll, samples, inv, trace), traceEvents: trace ? (meta.traceEventsAll || trace.length) : null, ...(LT ? { longTasks: longTaskTable() } : {}), traceError: meta.traceError || null, meshReadCostMs: inv.length ? inv.map((v) => v[2]).sort((x, y) => x - y)[Math.floor(inv.length / 2)] : null, meshReads: inv.length } : {}),
   };
   writeFileSync(join(OUT, 'summary.json'), JSON.stringify(s));
@@ -234,8 +270,8 @@ chromium.launch = async (opts) => {
       }
       if (PAGE_QUERY) { const goto0 = p.goto.bind(p); p.goto = (url, o) => goto0(String(url) + (String(url).includes('?') ? '&' : '?') + PAGE_QUERY, o); }
       if (STILLWANT.length) { try { await p.exposeFunction('__p494still', (name, t) => { own.run('probe', async () => { const t0 = Date.now(); const file = `still-${String(name).replace(/[^a-z0-9]/gi, '')}.png`; try { await p.screenshot({ path: join(OUT, file), timeout: 15000 }); meta.stillsWanted.push({ file, name, pageMs: t, tookMs: Date.now() - t0 }); } catch (e) { meta.stillsWanted.push({ name, pageMs: t, error: String(e.message || e).slice(0, 200) }); } }); }); } catch (e) { meta.stillWantError = String(e.message || e).slice(0, 200); } }
-      await p.addInitScript({ content: (STILLWANT.length ? `window.__P494_STILLWANT__ = ${JSON.stringify(STILLWANT)};\n` : '') + ((HOOK || PROMPTS) ? SCENE_HOOK : '') + (PROMPTS ? 'window.__P494_PROMPTS__ = true;\n' : '') + (CAUSE ? 'window.__P494_CAUSE__ = true;\n' : '') + (SPLIT ? `window.__P494_SPLIT__ = ${JSON.stringify(SPLIT)};\n` : '') + (NOCLEAR ? "(() => { const t = setInterval(() => { if (window.__EMU__) { window.__EMU__.frameClearEnabled = false; window.__P494_NOCLEAR_SET__ = true; clearInterval(t); } }, 5); })();\n" : '') + PROBE_SCRIPT });
-      if (CAUSE && !tracing) { try { await browser.startTracing(p, { categories: LT ? ['-*', 'devtools.timeline', 'disabled-by-default-v8.cpu_profiler', 'blink.user_timing'] : ['-*', 'v8', 'disabled-by-default-v8.gc', 'disabled-by-default-v8.compile', 'blink.user_timing'] }); tracing = true; } catch (e) { meta.traceError = String(e.message || e).slice(0, 200); } }
+      await p.addInitScript({ content: (STILLWANT.length ? `window.__P494_STILLWANT__ = ${JSON.stringify(STILLWANT)};\n` : '') + ((HOOK || PROMPTS) ? SCENE_HOOK : '') + (PROMPTS ? 'window.__P494_PROMPTS__ = true;\n' : '') + (CAUSE ? 'window.__P494_CAUSE__ = true;\n' : '') + (FP ? fpCallScript() : '') + (SPLIT ? `window.__P494_SPLIT__ = ${JSON.stringify(SPLIT)};\n` : '') + (NOCLEAR ? "(() => { const t = setInterval(() => { if (window.__EMU__) { window.__EMU__.frameClearEnabled = false; window.__P494_NOCLEAR_SET__ = true; clearInterval(t); } }, 5); })();\n" : '') + PROBE_SCRIPT });
+      if (CAUSE && !tracing) { try { let viaPw = !FP; if (FP) { try { await fpStart(browser); meta.fpDirect = true; } catch (e) { meta.fpDirect = false; meta.fpStartError = String(e.message || e).slice(0, 200); viaPw = true; } } if (viaPw) await browser.startTracing(p, { categories: LT ? ['-*', 'devtools.timeline', 'disabled-by-default-v8.cpu_profiler', 'blink.user_timing', ...(FP ? FP_CATS : [])] : ['-*', 'v8', 'disabled-by-default-v8.gc', 'disabled-by-default-v8.compile', 'blink.user_timing'] }); tracing = true; } catch (e) { meta.traceError = String(e.message || e).slice(0, 200); } }
       if (LT) {
         const wrap = (obj, name, tag) => { const f0 = obj && obj[name]; if (typeof f0 !== 'function') return; obj[name] = function (...a) {
           const rec = [(own.getStore() ? 'probe.' : '') + tag, nodeEpoch(), null, String(a[0] === undefined ? '' : a[0]).replace(/\s+/g, ' ').slice(0, 100)]; if (pageCalls.length < 300000) pageCalls.push(rec);
@@ -298,7 +334,7 @@ chromium.launch = async (opts) => {
     if (tracing && LT) {
       // The trace of a long-task run can be larger than one string may be: it is read event by event, and only the sync
       // mark, the complete events of 1 ms or more, the garbage-collection events and the CPU profile are kept.
-      try { const buf = await browser.stopTracing(); meta.traceBytes = buf.length; const keep = []; meta.traceEventsAll = eachTraceEvent(buf, (e) => { if (e.name === 'Profile' || e.name === 'ProfileChunk') prof.push(e); else if ((e.ph === 'X' && e.dur >= 1000) || e.name === 'MajorGC' || e.name === 'MinorGC' || (typeof e.name === 'string' && e.name.startsWith('p494sync:'))) keep.push(e); }); trace = keep; meta.traceKept = keep.length; meta.profEvents = prof.length; } catch (e) { meta.traceError = String(e.message || e).slice(0, 200); }
+      if (FP && meta.fpDirect) { try { await fpStop(); } catch (e) { meta.traceError = String((e && e.stack) || e).slice(0, 400); } } else try { const tStop = Date.now(); const buf = await browser.stopTracing(); meta.traceBytes = buf.length; meta.traceStopMs = Date.now() - tStop; if (process.env.DTE_TRACE_SAVE) { try { writeFileSync(process.env.DTE_TRACE_SAVE, buf); } catch (e) { meta.traceSaveError = String(e.message || e).slice(0, 160); } } const keep = []; const rd = FP ? fpReader(200) : null; if (rd) meta.fpTraceStats = rd.stats; meta.traceEventsAll = eachTraceEvent(buf, (e) => { if (e.name === 'Profile' || e.name === 'ProfileChunk') prof.push(e); else if (rd) { const k = rd.add(e); if (k) keep.push(k); } else if ((e.ph === 'X' && e.dur >= 1000) || e.name === 'MajorGC' || e.name === 'MinorGC' || (typeof e.name === 'string' && e.name.startsWith('p494sync:'))) keep.push(e); }); trace = keep; meta.traceKept = keep.length; meta.profEvents = prof.length; } catch (e) { meta.traceError = String(e.message || e).slice(0, 200); }
     } else if (tracing) { try { const buf = await browser.stopTracing(); const j = JSON.parse(buf.toString('utf8')); trace = Array.isArray(j) ? j : (j.traceEvents || []); } catch (e) { meta.traceError = String(e.message || e).slice(0, 200); } }
     closed = true;
     const s = writeSummary(true);

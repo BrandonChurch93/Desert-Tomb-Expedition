@@ -8,6 +8,7 @@
 export const PROBE_SCRIPT = `(() => {
   if (window.__P494__) return;
   const rows = [];           // [tMs, gapMs, sampleIndex, workMs, programs linked in the frame, ms inside shader build calls in the frame]
+  // frame-profile run (Order 324): after the six cause-run counts [6..11] come [12] texture calls, [13] ms in them, [14] KB handed over, [15] buffer calls, [16] ms, [17] KB, [18] ms in getParameter, [19] ms in other read-backs, [20] ms in shader-build calls
   const samples = [];        // { t, a: areaId, s: stateId, z, x, p: presenting, esc: escapeActive, mask: mask location, mw: mask waiting message up, tick }
   const marks = [];          // { t, label, ... } events the probe saw
   let last = 0, lastSampleT = -1e9, cur = -1, frames = 0, work = 0, presenting = false, xrWrapped = null;
@@ -49,6 +50,25 @@ export const PROBE_SCRIPT = `(() => {
       }
     }
   });
+  // Frame-profile run only (window.__P494_FP__ set by the test before this script, env DTE_FP=1; Lead Order 324): the WebGL
+  // calls that hand texture or buffer data to the GPU side, build shading programs or read back from the GPU side are
+  // passed on through a function with a name of its own (gl_<call>, see fp324.mjs), so that the CPU profile books the
+  // browser's time inside each call under that name. Per frame: texture calls, ms in them, KB handed over; the same for
+  // buffer calls; ms inside getParameter; ms inside the other read-back calls; ms inside the shader-build calls.
+  // This layer is put on first, so it is the innermost one. Every call is passed on unchanged.
+  const FPX = window.__P494_FP__ || null; const F = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+  if (FPX) {
+    const size = (a) => { let n = 0; for (let i = 0; i < a.length; i++) { const v = a[i]; if (v && typeof v === 'object') { if (v.byteLength != null) n = Math.max(n, v.byteLength); else if (v.width && v.height) n = Math.max(n, (v.videoWidth || v.naturalWidth || v.width) * (v.videoHeight || v.naturalHeight || v.height) * 4); } } return n; };
+    for (const C of [window.WebGL2RenderingContext, window.WebGLRenderingContext]) {
+      if (!C || !C.prototype) continue; const P = C.prototype;
+      const wrap = (name, k, bytes) => { const f0 = P[name]; const call = FPX.call[name]; if (typeof f0 !== 'function' || !call) return; P[name] = function (...a) { const t0 = performance.now(); try { return call(f0, this, a); } finally { F[k + 1] += performance.now() - t0; if (bytes) { F[k]++; try { F[k + 2] += bytes(a); } catch (e) { /* count only */ } } } }; };
+      for (const n of FPX.kinds.tex) wrap(n, 0, size);
+      wrap('bufferData', 3, (a) => (typeof a[1] === 'number' ? a[1] : size(a))); wrap('bufferSubData', 3, size);
+      for (const n of FPX.kinds.gp) wrap(n, 5, null);
+      for (const n of FPX.kinds.read) wrap(n, 6, null);
+      for (const n of FPX.kinds.sh) wrap(n, 7, null);
+    }
+  }
   // Shading-program builds, counted frame by frame: every call that compiles, links or asks for the link result of a
   // shading program is counted and timed as it runs (WebGL 1 and 2). The calls themselves are passed on unchanged.
   let links = 0, shMs = 0;
@@ -402,6 +422,7 @@ export const PROBE_SCRIPT = `(() => {
       lookForMask(now);
       const row = [Math.round(now * 10) / 10, Math.round(dt * 100) / 100, cur, Math.round(work * 100) / 100, links, Math.round(shMs)];
       if (CAUSE || SPLIT) { row.push(G.prog, G.tex, G.buf, G.vao, G.draws, G.tris); G.draws = 0; G.tris = 0; }
+      if (FPX) { const q = (v) => Math.round(v * 10) / 10; row.push(F[0], q(F[1]), Math.round(F[2] / 1024), F[3], q(F[4]), Math.round(F[5] / 1024), q(F[6]), q(F[7]), q(F[8])); F.fill(0); }
       if (CAUSE) { const h = heapNow(); if (dt >= 400 && longF.length < 300) longF.push([Math.round(now), Math.round(dt), cur, Math.round(work), links, heapPrev, h]); heapPrev = h; }
       if (CAUSE && window.__DTE__ && window.__DTE__.meshInventory && (now - lastInvT >= 1000 || dt >= 1000)) readInv(now);
       if (SPLIT) { row.push(frames, Math.round(finMs * 100) / 100); finMs = 0; }
