@@ -137,8 +137,8 @@ describe('Order 244: headset session prompt fixes', () => {
     s5.state.tools.inventory.torch.lit = true;
     expect(sessionLinesFor(s5, 'controller')).toContain('Squeeze to pull bridge chain');
     expect(sessionLinesFor(s5, 'hand')).toContain('Pinch to pull bridge chain');
-    expect(sessionLinesFor(s5, 'controller')).toContain('Squeeze to light oil basin');
-    expect(sessionLinesFor(s5, 'hand')).toContain('Pinch to light oil basin');
+    expect(sessionLinesFor(s5, 'controller')).toContain('Touch torch to oil basin.');
+    expect(sessionLinesFor(s5, 'hand')).toContain('Touch torch to oil basin.');
 
     // Area 6 jam gears + post-jam pry bar retake
     const s6 = new WalkSimulation();
